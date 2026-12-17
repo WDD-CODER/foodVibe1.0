@@ -73,12 +73,18 @@ router.get('/frontdesk', verifyToken, (req, res, next) => (isPlatformAdmin(req) 
     const admin = isPlatformAdmin(req)
     const wanted = req.query.businessId
     if (wanted !== undefined && !admin) return res.status(403).json({ error: 'Owner only' })
-    if (wanted === undefined && !can(req.user, 'editMoney', { type: 'menuEvents' }).ok) return res.status(403).json({ error: 'Owner only' })
     const range = parseRange(req.query, 7)
     if (!range) return res.status(400).json({ error: 'Invalid range' })
     const business = await getBusiness(wanted === undefined ? req.user.businessId : String(wanted))
     if (!business) return res.status(404).json({ error: 'Business not found' })
-    res.json(await frontDeskStats(mongoose.connection.db, business._id, range, business))
+    const stats = await frontDeskStats(mongoose.connection.db, business._id, range, business)
+    // Plan 919: staff get the counts only; the closed-event revenue and the owner's baseline are money.
+    if (wanted === undefined && !can(req.user, 'editMoney', { type: 'menuEvents' }).ok) {
+      const { baseline, ...rest } = stats
+      const { revenue, ...events } = rest.eventsFromRequests ?? {}
+      return res.json({ ...rest, eventsFromRequests: events })
+    }
+    res.json(stats)
   } catch (err) {
     req.log.error({ err, event: 'stats.frontdesk.failed' })
     res.status(500).json({ error: 'Server error' })

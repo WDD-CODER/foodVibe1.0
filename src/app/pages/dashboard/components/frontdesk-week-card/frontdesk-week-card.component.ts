@@ -6,7 +6,6 @@ import type { FrontDeskStats } from '@models/frontdesk-stats.model'
 import { BusinessService } from '@services/business.service'
 import { BusinessStatsService } from '@services/business-stats.service'
 import { LoggingService } from '@services/logging.service'
-import { PermissionService } from '@services/permission.service'
 import { TranslationService } from '@services/translation.service'
 
 /** The look-back that decides whether the business uses the front desk at all. */
@@ -15,7 +14,7 @@ const DAY_MS = 86400000
 const israelDate = (ms: number): string =>
   new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jerusalem' }).format(new Date(ms))
 
-/** Plan 559: this week's front desk numbers as one sentence. Owner only; hidden while the business has no requests at all. */
+/** Plan 559: this week's front desk numbers as one sentence. Any member (plan 919: staff get the counts, no money); hidden while the business has no requests at all. */
 @Component({
   selector: 'app-frontdesk-week-card',
   standalone: true,
@@ -27,7 +26,6 @@ const israelDate = (ms: number): string =>
 export class FrontDeskWeekCardComponent {
   private readonly stats = inject(BusinessStatsService)
   private readonly businessService = inject(BusinessService)
-  private readonly permission = inject(PermissionService)
   private readonly logging = inject(LoggingService)
   private readonly translation = inject(TranslationService)
 
@@ -35,9 +33,7 @@ export class FrontDeskWeekCardComponent {
   private readonly usedRecently_ = signal(false)
   private readonly isRequested_ = signal(false)
 
-  protected readonly visible = computed(
-    () => this.permission.isOwner_() && this.week_() !== null && this.usedRecently_()
-  )
+  protected readonly visible = computed(() => this.week_() !== null && this.usedRecently_())
 
   /** «השבוע התקבלו {{m}} בקשות ({{k}} מחוץ לשעות הפתיחה). אישרת {{x}} בחציון של {{y}} דקות.» — parts with no value are left out. */
   protected readonly sentence = computed(() => {
@@ -63,7 +59,7 @@ export class FrontDeskWeekCardComponent {
   constructor() {
     effect(() => {
       const business = this.businessService.business_()
-      if (!this.permission.isOwner_() || !business) return
+      if (!business) return
       untracked(() => {
         if (this.isRequested_()) return
         this.isRequested_.set(true)

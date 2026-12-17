@@ -94,10 +94,12 @@ describe('SettingsPage', () => {
     }
   })
 
-  it('staff: the owner-only empty state and no tabs', () => {
+  it('staff: only the business tab (plan 919), no owner-only state, no team, access, baseline or usage tab', () => {
     setup(STAFF)
-    expect(el().querySelector('[data-testid="settings-owner-only"]')).not.toBeNull()
-    expect(el().querySelectorAll('[role="tab"]').length).toBe(0)
+    expect(el().querySelector('[data-testid="settings-owner-only"]')).toBeNull()
+    const keys = Array.from(el().querySelectorAll('[role="tab"]')).map((t) => t.getAttribute('data-testid'))
+    expect(keys).toEqual(['settings-tab-business'])
+    expect(el().querySelector('[data-testid="business-stub"]')).not.toBeNull()
     expect(el().querySelector('[data-testid="team-stub"]')).toBeNull()
   })
 
@@ -170,10 +172,10 @@ describe('SettingsPage', () => {
     expect(el().querySelector('[data-testid="baseline-stub"]')).toBeNull()
   })
 
-  it('staff: ?tab=business shows only the owner-only state and no tab or numbers', () => {
+  it('staff: ?tab=business opens the business tab (plan 919)', () => {
     setup(STAFF, { tab: 'business' })
-    expect(el().querySelector('[data-testid="settings-owner-only"]')).not.toBeNull()
-    expect(el().querySelector('[data-testid="settings-tab-business"]')).toBeNull()
-    expect(el().querySelector('[data-testid="business-stub"]')).toBeNull()
+    expect(el().querySelector('[data-testid="settings-owner-only"]')).toBeNull()
+    expect(el().querySelector('[data-testid="settings-tab-business"]')).not.toBeNull()
+    expect(el().querySelector('[data-testid="business-stub"]')).not.toBeNull()
   })
 })

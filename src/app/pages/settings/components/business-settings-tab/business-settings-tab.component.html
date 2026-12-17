@@ -13,142 +13,149 @@
       {{ 'settings_ai_load_failed' | translatePipe }}
     </p>
   }
-  <form class="business-form c-glass-panel" data-testid="business-settings-form" [formGroup]="form" (ngSubmit)="save()">
-    @for (field of fields; track field.key) {
-      <app-form-field appNumberBox [label]="field.labelKey" [forId]="'business-' + field.key">
-        <span class="c-input-wrapper" [class.c-input--invalid]="hasError(field.key)">
-          <input
-            [id]="'business-' + field.key"
-            type="number"
-            inputmode="decimal"
-            step="0.1"
-            dir="ltr"
-            [formControlName]="field.key"
-            [attr.data-testid]="'business-' + field.key"
-            [attr.aria-invalid]="hasError(field.key)"
-          />
-          <span class="business-field__suffix" aria-hidden="true">%</span>
-        </span>
-        @if (hasError(field.key)) {
-          <span class="c-field-error" role="alert" [attr.data-testid]="'business-error-' + field.key">
-            {{ field.errorKey | translatePipe }}
+  @if (!isStaff_()) {
+    <form
+      class="business-form c-glass-panel"
+      data-testid="business-settings-form"
+      [formGroup]="form"
+      (ngSubmit)="save()"
+    >
+      @for (field of fields; track field.key) {
+        <app-form-field appNumberBox [label]="field.labelKey" [forId]="'business-' + field.key">
+          <span class="c-input-wrapper" [class.c-input--invalid]="hasError(field.key)">
+            <input
+              [id]="'business-' + field.key"
+              type="number"
+              inputmode="decimal"
+              step="0.1"
+              dir="ltr"
+              [formControlName]="field.key"
+              [attr.data-testid]="'business-' + field.key"
+              [attr.aria-invalid]="hasError(field.key)"
+            />
+            <span class="business-field__suffix" aria-hidden="true">%</span>
           </span>
-        } @else {
-          <span class="business-field__help">{{ field.helpKey | translatePipe }}</span>
-        }
-      </app-form-field>
-    }
-    <div class="business-field" data-testid="business-dealerType-row">
-      <span class="business-field__label">{{ 'dealer_type' | translatePipe }}</span>
-      <app-custom-select formControlName="dealerType" [options]="dealerOptions" />
-      <span class="business-field__help">{{ 'dealer_type_help' | translatePipe }}</span>
-    </div>
-    <div class="business-field" data-testid="business-kind-row">
-      <span class="business-field__label">{{ 'business_kind' | translatePipe }}</span>
-      <app-custom-select
-        [formControl]="kindControl"
-        [options]="kindOptions_()"
-        [disabledWhy]="kindWhy_()"
-        (valueChange)="changeKind($event)"
-      />
-      @if (kindMissing_(); as missing) {
-        <span class="business-field__help" role="status" data-testid="business-kind-missing">{{ missing }}</span>
-      }
-    </div>
-    <div class="business-group" formGroupName="monthTargets" data-testid="business-month-targets">
-      <h3 class="business-group__title">{{ 'mp_settings_targets_title' | translatePipe }}</h3>
-      @for (field of monthTargetFields; track field.key) {
-        <label class="business-field">
-          <span class="business-field__label">{{ field.labelKey | translatePipe }}</span>
-          <!-- prettier-ignore -->
-          <span class="c-input-wrapper" appNumberBox><input type="number" inputmode="decimal" step="0.1" dir="ltr" [formControlName]="field.key" [attr.data-testid]="'business-month-' + field.key" /><span class="business-field__suffix" aria-hidden="true">%</span></span>
-          <span class="business-field__help">{{ band(field.key) }}</span>
-        </label>
-      }
-    </div>
-    <div class="business-group" formGroupName="deliveryCommission" data-testid="business-delivery-commission">
-      <h3 class="business-group__title">{{ 'delivery_commission_title' | translatePipe }}</h3>
-      @for (field of commissionFields; track field.key) {
-        <label class="business-field">
-          <span class="business-field__label">{{ field.labelKey | translatePipe }}</span>
-          <!-- prettier-ignore -->
-          <span class="c-input-wrapper" appNumberBox><input type="number" inputmode="decimal" step="0.1" dir="ltr" [formControlName]="field.key" [attr.data-testid]="field.testId" /><span class="business-field__suffix" aria-hidden="true">%</span></span>
-          @if (form.controls.deliveryCommission.controls[field.key].invalid) {
-            <span class="c-field-error" role="alert" [attr.data-testid]="'business-error-' + field.testId">
-              {{ 'delivery_commission_range' | translatePipe }}
+          @if (hasError(field.key)) {
+            <span class="c-field-error" role="alert" [attr.data-testid]="'business-error-' + field.key">
+              {{ field.errorKey | translatePipe }}
             </span>
           } @else {
-            <span class="business-field__help">{{ 'delivery_commission_help' | translatePipe }}</span>
+            <span class="business-field__help">{{ field.helpKey | translatePipe }}</span>
           }
-        </label>
+        </app-form-field>
       }
-    </div>
-    <div class="c-form-actions">
-      <button
-        type="submit"
-        class="c-btn-primary"
-        data-testid="business-settings-save"
-        [disabled]="isSaving_()"
-        [appDisabledWhy]="saveWhy_() ? (saveWhy_()! | translatePipe) : null"
-        [attr.aria-busy]="isSaving_() || null"
-      >
-        {{ (isSaving_() ? 'saving' : 'save') | translatePipe }}
-      </button>
-    </div>
-  </form>
-  <section class="c-glass-panel business-rates" data-testid="labour-rates">
-    <h3 class="business-group__title">{{ 'labour_rates_title' | translatePipe }}</h3>
-    <p class="business-field__help">{{ 'labour_rates_help' | translatePipe }}</p>
-    @for (rate of rates_(); track rate.key; let i = $index) {
-      <div class="business-rate-row">
-        <input
-          class="business-rate-row__name"
-          type="text"
-          maxlength="60"
-          [value]="rate.name"
-          [attr.aria-label]="'labour_rate_name' | translatePipe"
-          [attr.data-testid]="'labour-rate-name-' + i"
-          (input)="setRateName(i, $any($event.target).value)"
-        />
-        <!-- prettier-ignore -->
-        <span class="c-input-wrapper business-rate-row__value" appNumberBox><input type="number" inputmode="decimal" step="0.1" min="0" dir="ltr" [value]="rate.rate" [attr.aria-label]="'labour_rate' | translatePipe" [attr.data-testid]="'labour-rate-value-' + i" (input)="setRateValue(i, $any($event.target).value)" /></span>
+      <div class="business-field" data-testid="business-dealerType-row">
+        <span class="business-field__label">{{ 'dealer_type' | translatePipe }}</span>
+        <app-custom-select formControlName="dealerType" [options]="dealerOptions" />
+        <span class="business-field__help">{{ 'dealer_type_help' | translatePipe }}</span>
+      </div>
+      <div class="business-field" data-testid="business-kind-row">
+        <span class="business-field__label">{{ 'business_kind' | translatePipe }}</span>
         <app-custom-select
-          class="business-rate-row__unit"
-          [options]="rateUnitOptions"
-          [ngModel]="rate.unit"
-          (valueChange)="setRateUnit(i, $event)"
-          [attr.data-testid]="'labour-rate-unit-' + i"
+          [formControl]="kindControl"
+          [options]="kindOptions_()"
+          [disabledWhy]="kindWhy_()"
+          (valueChange)="changeKind($event)"
         />
+        @if (kindMissing_(); as missing) {
+          <span class="business-field__help" role="status" data-testid="business-kind-missing">{{ missing }}</span>
+        }
+      </div>
+      <div class="business-group" formGroupName="monthTargets" data-testid="business-month-targets">
+        <h3 class="business-group__title">{{ 'mp_settings_targets_title' | translatePipe }}</h3>
+        @for (field of monthTargetFields; track field.key) {
+          <label class="business-field">
+            <span class="business-field__label">{{ field.labelKey | translatePipe }}</span>
+            <!-- prettier-ignore -->
+            <span class="c-input-wrapper" appNumberBox><input type="number" inputmode="decimal" step="0.1" dir="ltr" [formControlName]="field.key" [attr.data-testid]="'business-month-' + field.key" /><span class="business-field__suffix" aria-hidden="true">%</span></span>
+            <span class="business-field__help">{{ band(field.key) }}</span>
+          </label>
+        }
+      </div>
+      <div class="business-group" formGroupName="deliveryCommission" data-testid="business-delivery-commission">
+        <h3 class="business-group__title">{{ 'delivery_commission_title' | translatePipe }}</h3>
+        @for (field of commissionFields; track field.key) {
+          <label class="business-field">
+            <span class="business-field__label">{{ field.labelKey | translatePipe }}</span>
+            <!-- prettier-ignore -->
+            <span class="c-input-wrapper" appNumberBox><input type="number" inputmode="decimal" step="0.1" dir="ltr" [formControlName]="field.key" [attr.data-testid]="field.testId" /><span class="business-field__suffix" aria-hidden="true">%</span></span>
+            @if (form.controls.deliveryCommission.controls[field.key].invalid) {
+              <span class="c-field-error" role="alert" [attr.data-testid]="'business-error-' + field.testId">
+                {{ 'delivery_commission_range' | translatePipe }}
+              </span>
+            } @else {
+              <span class="business-field__help">{{ 'delivery_commission_help' | translatePipe }}</span>
+            }
+          </label>
+        }
+      </div>
+      <div class="c-form-actions">
         <button
-          type="button"
-          class="c-icon-btn"
-          [attr.aria-label]="'labour_rate_remove' | translatePipe"
-          [appTooltip]="'labour_rate_remove' | translatePipe"
-          [attr.data-testid]="'labour-rate-remove-' + i"
-          (click)="removeRate(i)"
+          type="submit"
+          class="c-btn-primary"
+          data-testid="business-settings-save"
+          [disabled]="isSaving_()"
+          [appDisabledWhy]="saveWhy_() ? (saveWhy_()! | translatePipe) : null"
+          [attr.aria-busy]="isSaving_() || null"
         >
-          <lucide-icon name="trash-2" [size]="18"></lucide-icon>
+          {{ (isSaving_() ? 'saving' : 'save') | translatePipe }}
         </button>
       </div>
-    } @empty {
-      <p class="business-field__help" data-testid="labour-rates-empty">{{ 'labour_rates_empty' | translatePipe }}</p>
-    }
-    <div class="c-form-actions">
-      <button type="button" class="c-btn-ghost" data-testid="labour-rate-add" (click)="addRate()">
-        <lucide-icon name="plus" [size]="18"></lucide-icon>
-        {{ 'labour_rate_add' | translatePipe }}
-      </button>
-      <button
-        type="button"
-        class="c-btn-primary"
-        data-testid="labour-rate-save"
-        [disabled]="ratesSaving_()"
-        [appDisabledWhy]="ratesWhy_()"
-        [attr.aria-busy]="ratesSaving_() || null"
-        (click)="saveRates()"
-      >
-        {{ 'labour_rate_save' | translatePipe }}
-      </button>
-    </div>
-  </section>
+    </form>
+    <section class="c-glass-panel business-rates" data-testid="labour-rates">
+      <h3 class="business-group__title">{{ 'labour_rates_title' | translatePipe }}</h3>
+      <p class="business-field__help">{{ 'labour_rates_help' | translatePipe }}</p>
+      @for (rate of rates_(); track rate.key; let i = $index) {
+        <div class="business-rate-row">
+          <input
+            class="business-rate-row__name"
+            type="text"
+            maxlength="60"
+            [value]="rate.name"
+            [attr.aria-label]="'labour_rate_name' | translatePipe"
+            [attr.data-testid]="'labour-rate-name-' + i"
+            (input)="setRateName(i, $any($event.target).value)"
+          />
+          <!-- prettier-ignore -->
+          <span class="c-input-wrapper business-rate-row__value" appNumberBox><input type="number" inputmode="decimal" step="0.1" min="0" dir="ltr" [value]="rate.rate" [attr.aria-label]="'labour_rate' | translatePipe" [attr.data-testid]="'labour-rate-value-' + i" (input)="setRateValue(i, $any($event.target).value)" /></span>
+          <app-custom-select
+            class="business-rate-row__unit"
+            [options]="rateUnitOptions"
+            [ngModel]="rate.unit"
+            (valueChange)="setRateUnit(i, $event)"
+            [attr.data-testid]="'labour-rate-unit-' + i"
+          />
+          <button
+            type="button"
+            class="c-icon-btn"
+            [attr.aria-label]="'labour_rate_remove' | translatePipe"
+            [appTooltip]="'labour_rate_remove' | translatePipe"
+            [attr.data-testid]="'labour-rate-remove-' + i"
+            (click)="removeRate(i)"
+          >
+            <lucide-icon name="trash-2" [size]="18"></lucide-icon>
+          </button>
+        </div>
+      } @empty {
+        <p class="business-field__help" data-testid="labour-rates-empty">{{ 'labour_rates_empty' | translatePipe }}</p>
+      }
+      <div class="c-form-actions">
+        <button type="button" class="c-btn-ghost" data-testid="labour-rate-add" (click)="addRate()">
+          <lucide-icon name="plus" [size]="18"></lucide-icon>
+          {{ 'labour_rate_add' | translatePipe }}
+        </button>
+        <button
+          type="button"
+          class="c-btn-primary"
+          data-testid="labour-rate-save"
+          [disabled]="ratesSaving_()"
+          [appDisabledWhy]="ratesWhy_()"
+          [attr.aria-busy]="ratesSaving_() || null"
+          (click)="saveRates()"
+        >
+          {{ 'labour_rate_save' | translatePipe }}
+        </button>
+      </div>
+    </section>
+  }
 </section>
