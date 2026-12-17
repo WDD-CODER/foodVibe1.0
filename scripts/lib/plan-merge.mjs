@@ -105,22 +105,28 @@ export function unionLinesText(base, ours, theirs) {
     rmSync(dir, { recursive: true, force: true })
   }
 }
-/** FoodVibe bandage: a `key: value` line with no trailing comma, followed (past comment lines) by another `key: value` line, gets a comma. */
+/**
+ * A `key: value` line with no trailing comma that is followed (past comment lines) by another `key: value` line gets a
+ * comma: two sides that each added the last entry of a JS/TS object come out of a line union without one.
+ */
 export function addMissingEntryCommas(text) {
   const eol = text.includes('\r\n') ? '\r\n' : '\n'
   const lines = text.split(/\r?\n/)
   const entry = /^\s*(?:[A-Za-z_$][\w$]*|'[^']*'|"[^"]*")\s*:\s*\S/
   const comment = /^\s*\/\//
   for (let i = 0; i < lines.length; i++) {
-    const l = lines[i]
-    if (!entry.test(l) || /[,{([]\s*$/.test(l) || comment.test(l)) continue
+    if (!entry.test(lines[i]) || /[,;{([]\s*$/.test(lines[i])) continue
     let j = i + 1
     while (j < lines.length && comment.test(lines[j])) j++
-    if (j < lines.length && entry.test(lines[j])) lines[i] = l.replace(/\s*$/, ',')
+    if (j < lines.length && entry.test(lines[j])) lines[i] = lines[i].replace(/\s*$/, ',')
   }
   return lines.join(eol)
 }
-
+/** The commas a union lost, for JS/TS only; a file whose own sides write such lines without a comma (a type, a class) is left as it is. */
+function unionCommas(file, merged, sides) {
+  if (!/\.[cm]?[jt]s$/i.test(file) || sides.some((s) => addMissingEntryCommas(s) !== s)) return merged
+  return addMissingEntryCommas(merged)
+}
 /**
  * Resolves the conflict of one append-only file in `cwd` (a merge in progress) and stages it: a JSON file gets both
  * sides' new keys (a key both set keeps the run branch's value); any other text file both sides' new lines. `runStage`
@@ -135,13 +141,9 @@ export function resolveAppendOnly(cwd, file, { runStage = 2 } = {}) {
   const [base, ours, theirs] = [side(1), side(2), side(3)]
   if (ours === null || theirs === null) return false
   const [run, plan] = runStage === 3 ? [theirs, ours] : [ours, theirs]
-  let merged = /\.json$/i.test(file) ? unionJsonText(run, plan) : unionLinesText(base, run, plan)
+  const merged = /\.json$/i.test(file) ? unionJsonText(run, plan) : unionLinesText(base, run, plan)
   if (merged === null) return false
-  // FoodVibe bandage (2026-12-06, until the kit fix): in a .ts/.js object, two sides that each added a last entry
-  // come out of the union as `a: x` then `b: y` with no comma between; put the comma back.
-  // Only the registry files (no classes there, whose `x: T` fields must not get commas).
-  if (['server/constants/collections.js', 'shared/schemas/entities/index.ts', 'shared/schemas/money-fields.ts'].includes(String(file).replace(/\\/g, '/'))) merged = addMissingEntryCommas(merged)
-  try { writeFileSync(join(cwd, file), merged) } catch { return false }
+  try { writeFileSync(join(cwd, file), unionCommas(file, merged, [run, plan])) } catch { return false }
   return rawGit(cwd, 'add', '--', file).status === 0
 }
 
@@ -197,6 +199,9 @@ export async function mergePlan({ root, run, nnn, branch, runBranch, mergeFolder
   const m = git(mf, 'merge', '--no-ff', '--no-edit', '-m', mergeSubject(branch, runBranch, nnn), `origin/${branch}`)
   const planFiles = []
   const unionFiles = []
+  // A clean `git merge` (no conflict to resolve) runs no merge check: the plan's own gate passed, the final gate runs
+  // every whole suite once. A resolved conflict or union-resolve still runs them.
+  const cleanMerge = m.status === 0
   if (m.status !== 0) {
     const conflicted = git(mf, 'diff', '--name-only', '--diff-filter=U').out.split('\n').filter(Boolean)
     // Only plans/** and append-only files in conflict. A plan file: the run branch's copy wins (in the merge folder the
@@ -223,7 +228,7 @@ export async function mergePlan({ root, run, nnn, branch, runBranch, mergeFolder
     undo()
     return { merged: false, why: `merge-verify: ${v.error}` }
   }
-  if (checks.length) {
+  if (checks.length && !cleanMerge) {
     // ensure(clean, command, result): ensure-env in the merge folder; before the checks, and (clean) before a check's one retry.
     if (ensure) await ensure(false)
     const g = await runGate({ folder: mf, commands: checks, timeoutMin, receipt: false, onResult, beforeRetry: ensure ? (command, r) => ensure(true, command, r) : null })
@@ -250,5 +255,5 @@ export async function mergePlan({ root, run, nnn, branch, runBranch, mergeFolder
     return { merged: false, env: true, why: `merge: git push origin ${runBranch} failed: ${lastLine(p.err)}` }
   }
   git(mf, 'fetch', '--quiet', 'origin', runBranch)
-  return { merged: true, sha, pinned: v.pinned !== false, ...(planFiles.length ? { planFiles } : {}), ...(unionFiles.length ? { unionFiles } : {}), ...(planChange ? { planChange } : {}) }
+  return { merged: true, sha, pinned: v.pinned !== false, ...(checks.length && cleanMerge ? { checkSkipped: 'clean merge' } : {}),...(planFiles.length ? { planFiles } : {}), ...(unionFiles.length ? { unionFiles } : {}), ...(planChange ? { planChange } : {}) }
 }

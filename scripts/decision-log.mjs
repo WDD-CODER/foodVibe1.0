@@ -32,6 +32,12 @@
  *       one row per named card (the plan's [human] / [ui] Done-when items, numbered) in docs/brain/card-outcomes.jsonl
  *   node scripts/decision-log.mjs note    --text "<the Human's note>" [--plan NNN] [--run <name>]
  *       the note as given, one row in docs/brain/validation-notes.jsonl
+ *   node scripts/decision-log.mjs note    --design --family <id> --text "<the Human's design correction>" [--plan NNN] [--run <name>]
+ *       one row in docs/brain/remarks/design.jsonl; a ✗ on an exception-list item tagged `[design:<family-id>]` writes the
+ *       same row. From the 2nd remark of a family (defaults.suggestAfter) it prints `DEFAULTS: suggest design-<family> …`
+ *       and the line proposed for the family's `when:` guidance — shown only.
+ *   node scripts/decision-log.mjs note    --design --family <id> --accept-when "<line>"
+ *       after the Human's `default yes design-<family>` (the default is `on`): adds the line to the family's `when:`.
  *   node scripts/decision-log.mjs stats   [--kind K] [--last N] [--dir <folder>]
  *       agreement between the recorded triage verdicts and the Human per kind (printed only)
  *   node scripts/decision-log.mjs follow-ups --open [--files a,b] [--dir <folder>]
@@ -75,6 +81,9 @@ const CHECKERS = ['orch-check-plan', 'orch-check-bugs', 'orch-check-rules']
 const GRADES = 'docs/brain/decision-grades.jsonl'
 const FOLLOWUPS = 'docs/brain/follow-ups.md'
 const LOG = 'docs/brain/decision-log.md'
+const DESIGN = 'docs/brain/remarks/design.jsonl'
+// The settings of the design remarks; the CLI lays the project's own over them (paths and defaults.suggestAfter).
+const DESIGN_SETTINGS = { contract: 'docs/project/product-defaults.md', registry: 'docs/brain/component-families.md', suggestAfter: 2 }
 const RULES = 'docs/brain/agent-rules.md'
 const USAGE = 'usage: decision-log.mjs add --reply "decisions: ok | D<n> ✗ <what I\'d choose>[, D<m> ✗ …]" --decisions <list.json|->  (also: learn, repeats, rules --check|--add)'
 const HEADER = [
@@ -428,7 +437,44 @@ const cell = (s) => String(s ?? '').replace(/\r?\n/g, ' ').replace(/\|/g, '/').r
 const today = () => new Date().toISOString().slice(0, 10)
 const pairs = (s) => Object.fromEntries(String(s === true ? '' : (s ?? '')).split(',').map((p) => p.trim()).filter(Boolean).map((p) => p.split('=').map((x) => x.trim())))
 
-function main(argv) {
+/** The family of a design item (`[design:<family-id>]` in its text, or kind `design` with a family), else null. */
+export function designFamily(item) {
+  const m = /\[design[:\s]\s*([a-z0-9][a-z0-9-]*)\]/i.exec(String(item?.text ?? ''))
+  if (m) return m[1].toLowerCase()
+  return item?.kind === 'design' && /^[a-z0-9][a-z0-9-]*$/.test(String(item.family ?? '')) ? item.family : null
+}
+
+/** The proposed layout line an exception item carries (`[layout:<family>:<breakpoint>] <line>`), else null. */
+export function layoutOf(item) {
+  const m = /\[layout:([a-z0-9][a-z0-9-]*):([a-z][\w-]*)\]\s*(\S.*)$/i.exec(String(item?.text ?? ''))
+  return m ? { family: m[1].toLowerCase(), breakpoint: m[2].toLowerCase(), line: m[3].trim() } : null
+}
+
+/** The status of the default `id` in the contract text, or null when it has no such entry. */
+function defaultStatus(text, id) {
+  const part = String(text ?? '').split(/^###\s+/m).slice(1).find((p) => p.split(/\r?\n/)[0].trim() === id)
+  return part === undefined ? null : /^[-*]\s+status\s*:\s*(\w+)/m.exec(part)?.[1] ?? ''
+}
+
+/** The registry text with `line` added to the family's `when:` guidance, or null when it has no such family. */
+export function withWhen(text, family, line) {
+  const lines = String(text).split(/(?<=\n)/)
+  const head = lines.findIndex((l) => new RegExp(`^### ${family}\\s*[—-]`).test(l))
+  if (head < 0) return null
+  let end = head + 1
+  while (end < lines.length && !/^#{1,3} /.test(lines[end])) end++
+  const eol = String(text).includes('\r\n') ? '\r\n' : '\n'
+  const at = lines.findIndex((l, i) => i > head && i < end && /^\s*[-*]\s+when\s*:/i.test(l))
+  if (at < 0) lines.splice(head + 1, 0, `${eol}- when: ${line}${eol}`)
+  else {
+    const old = lines[at].replace(/^\s*[-*]\s+when\s*:\s*/i, '').trim()
+    if (old.includes(line)) return String(text)
+    lines[at] = `- when: ${!old || old === '(fill in)' ? line : `${old}; ${line}`}${eol}`
+  }
+  return lines.join('')
+}
+
+function main(argv, design = DESIGN_SETTINGS) {
   const cmd = argv[0]
   const flags = {}
   // A folder whose checkout is the main branch (origin/HEAD, else main): grade must not write there. Returns the refusal
@@ -684,12 +730,16 @@ function main(argv) {
     let followOut = []
     let date = typeof flags.date === 'string' ? flags.date : today()
     let listGraded = null
+    let designs = []
+    let layouts = []
     if (typeof flags.list === 'string') {
       if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) usage(`--date "${flags.date}" is not YYYY-MM-DD`)
       const r = gradeList(date)
       rowsOut = r.rowsOut
       followOut = r.followOut
       listGraded = r.graded
+      designs = r.designs
+      layouts = r.layouts
     } else {
     if (typeof flags.reply !== 'string') usage('--reply is required')
     if (typeof flags.decisions !== 'string') usage('--decisions <file> is required')
@@ -733,6 +783,8 @@ function main(argv) {
     const x = rowsOut.filter((l) => JSON.parse(l).humanVerdict === '✗').length
     const un = rowsOut.filter((l) => JSON.parse(l).humanVerdict === 'unshown').length
     process.stdout.write(`DECISION_LOG: graded ${rowsOut.length} item(s) (${x} ✗${un ? `, ${un} unshown` : ''}) → ${GRADES}; ${followOut.length} follow-up(s) → ${FOLLOWUPS}\n`)
+    for (const d of designs) recordDesign({ ...d, date, source: 'grade', run: flags.run })
+    for (const lay of layouts) writeLayout(lay)
     // --mark <plan>: the graded lines of the plan get `[graded D<n> ok|✗ date]`, so a later /ship lists only new ones.
     if (typeof flags.mark === 'string') {
       const planFile = resolve(dir, flags.mark)
@@ -962,10 +1014,17 @@ function main(argv) {
     const version = kitVersion()
     const verdictOf = (it, isShown) => (noReply || !isShown ? 'unshown' : wrong.has(it.n) ? '✗' : 'ok')
     const rowsOut = []
+    const designs = []
+    const layouts = []
     for (const [it, isShown] of [...list.shown.map((i) => [i, true]), ...list.unshown.map((i) => [i, false])]) {
       if (have.has(it.id)) continue
       have.add(it.id)
       const v = verdictOf(it, isShown)
+      const family = v === '✗' ? designFamily(it) : null
+      // A proposed layout line the Human said `ok` to (shown, not yet in the registry) is written once the grade is.
+      const lay = v === 'ok' ? layoutOf(it) : null
+      if (lay) layouts.push(lay)
+      if (family) designs.push({ family, text: wrong.get(it.n) || squash(it.text), plan: String(it.plan ?? '') })
       const kind = String(it.kind ?? '-').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '')
       rowsOut.push({
         date, run: flags.run, plan: String(it.plan ?? ''), id: it.id, type: it.type ?? 'self', kind: kind || '-', text: squash(it.text).slice(0, 400),
@@ -977,7 +1036,7 @@ function main(argv) {
     const haveFollow = new Set(followRows().filter((r) => r.run === flags.run).map((r) => r.id))
     const followOut = (Array.isArray(list.seen) ? list.seen : []).filter((d) => d.verdict !== 'noise' && !haveFollow.has(d.id))
       .map((d) => `| ${date} | ${cell(flags.run)} | ${cell(d.plan)} | ${d.id} | ${cell(fileLineOf(d.text))} | ${cell(String(d.text).slice(0, 400))} | - |`)
-    return { rowsOut: rowsOut.map((r) => JSON.stringify(r)), followOut, graded: [...rowsOut.map((r) => { const it = [...list.shown, ...list.unshown].find((i) => i.id === r.id) ?? {}; return { id: r.id, text: it.planText ?? it.text, verdict: r.humanVerdict } }),
+    return { designs, layouts, rowsOut: rowsOut.map((r) => JSON.stringify(r)), followOut, graded: [...rowsOut.map((r) => { const it = [...list.shown, ...list.unshown].find((i) => i.id === r.id) ?? {}; return { id: r.id, text: it.planText ?? it.text, verdict: r.humanVerdict } }),
       ...(Array.isArray(list.seen) ? list.seen : []).map((d) => ({ id: d.id, text: d.text, verdict: 'unshown' }))] }
   }
 
@@ -1024,10 +1083,68 @@ function main(argv) {
       })
     }
   }
+  // One design correction per family. From the suggestAfter-th one the family's default and its `when:` line are
+  // proposed — printed only; the Human's `default yes` writes them. A family that has a default is not asked again.
+  function recordDesign({ family, text, date, source, run = '', plan = '' }) {
+    const said = oneLine(text).slice(0, 400)
+    // `tag` makes the row a product-defaults remark too (the same count, the same default id).
+    appendJsonl(DESIGN, [{ date, tag: `design-${family}`, family, text: said, source, run, plan }])
+    const rows = readJsonl(join(dir, DESIGN)).filter((r) => r.family === family)
+    process.stdout.write(`DESIGN: recorded ${family} (${rows.length}) → ${DESIGN}\n`)
+    if (rows.length < design.suggestAfter) return
+    const id = `design-${family}`
+    const contract = join(dir, design.contract)
+    const status = existsSync(contract) ? defaultStatus(readFileSync(contract, 'utf8'), id) : null
+    if (status !== null) {
+      process.stdout.write(`DEFAULTS: noted ${id} — already a default (${status}); not asked again\n`)
+      return
+    }
+    process.stdout.write(`DEFAULTS: suggest ${id} — ${rows.length} times — reply: default yes ${id} | default no ${id}\n`)
+    process.stdout.write(`REGISTRY: proposed for the ${family} when: line — "${said}" (not written; only after default yes ${id})\n`)
+  }
+
+  // The Human's `ok` on a proposed layout line: it becomes the family's `layout:` line for that breakpoint.
+  function writeLayout({ family, breakpoint, line }) {
+    const registry = join(dir, design.registry)
+    const next = existsSync(registry) && design.withLayout ? design.withLayout(readFileSync(registry, 'utf8'), family, breakpoint, oneLine(line)) : null
+    if (next === null) {
+      process.stdout.write(`REGISTRY: layout ${breakpoint} not written — no "### ${family}" family in ${design.registry}\n`)
+      return
+    }
+    writeFileSync(registry, next)
+    process.stdout.write(`REGISTRY: layout ${breakpoint} written to the ${family} family → ${design.registry}\n`)
+  }
+
   const noteCmd = () => {
-    if (typeof flags.text !== 'string' || !flags.text.trim()) usage('--text "<the note>" is required')
     const date = typeof flags.date === 'string' ? flags.date : today()
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) usage(`--date "${flags.date}" is not YYYY-MM-DD`)
+    if (flags.layout === true) {
+      if (!/^[a-z0-9][a-z0-9-]*$/.test(String(flags.family ?? '')) || !/^[a-z][\w-]*$/.test(String(flags.breakpoint ?? '')) || typeof flags.text !== 'string' || !flags.text.trim()) usage('note --layout needs --family <family-id> --breakpoint <name> --text "<the layout line>"')
+      writeLayout({ family: flags.family, breakpoint: String(flags.breakpoint).toLowerCase(), line: flags.text })
+      return
+    }
+    if (flags.design === true) {
+      const family = String(flags.family ?? '')
+      if (!/^[a-z0-9][a-z0-9-]*$/.test(family)) usage('note --design needs --family <family-id>')
+      if (typeof flags['accept-when'] === 'string') {
+        const contract = join(dir, design.contract)
+        const fail = (why) => {
+          process.stderr.write(`DECISION_LOG: ${why}\n`)
+          process.exit(1)
+        }
+        if (!existsSync(contract) || defaultStatus(readFileSync(contract, 'utf8'), `design-${family}`) !== 'on') fail(`design-${family} is not an on default — the when: line is written only after the Human's default yes design-${family}`)
+        const registry = join(dir, design.registry)
+        const next = existsSync(registry) ? withWhen(readFileSync(registry, 'utf8'), family, oneLine(flags['accept-when'])) : null
+        if (next === null) fail(`no "### ${family}" family in ${design.registry}`)
+        writeFileSync(registry, next)
+        process.stdout.write(`REGISTRY: added to the ${family} when: line → ${design.registry}\n`)
+        return
+      }
+      if (typeof flags.text !== 'string' || !flags.text.trim()) usage('--text "<the Human\'s words>" is required')
+      recordDesign({ family, text: flags.text, date, source: 'chat', run: typeof flags.run === 'string' ? flags.run : '', plan: typeof flags.plan === 'string' ? flags.plan : '' })
+      return
+    }
+    if (typeof flags.text !== 'string' || !flags.text.trim()) usage('--text "<the note>" is required')
     appendJsonl(NOTES, [{ date, run: typeof flags.run === 'string' ? flags.run : '', plan: typeof flags.plan === 'string' ? flags.plan : '', text: flags.text, kitVersion: kitVersion() }])
     process.stdout.write(`NOTE: recorded → ${NOTES}\n`)
   }
@@ -1066,4 +1183,15 @@ function main(argv) {
   else usage(cmd ? `unknown command "${cmd}"` : 'a command is required')
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main(process.argv.slice(2))
+/** The project's own paths and threshold, where the installed libs load; the kit's defaults otherwise. */
+async function designSettings() {
+  const out = { ...DESIGN_SETTINGS }
+  try {
+    const d = await import('./lib/product-defaults.mjs')
+    const r = await import('./lib/registry.mjs')
+    Object.assign(out, { contract: d.CONTRACT_PATH, suggestAfter: d.SUGGEST_AFTER, registry: r.REGISTRY_PATH, withLayout: r.withLayout })
+  } catch { /* scripts/node_modules not installed: the defaults */ }
+  return out
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main(process.argv.slice(2), await designSettings())

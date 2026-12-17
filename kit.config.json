@@ -85,6 +85,15 @@
           "shared/**"
         ]
       }
+    ],
+    "onPark": "depends-on",
+    "registries": [
+      "server/db.js",
+      "server/app.js",
+      "server/constants/collections.js",
+      "shared/schemas/entities/index.ts",
+      "shared/schemas/money-fields.ts",
+      "**/breadcrumbs.md"
     ]
   },
   "ci": {
@@ -141,22 +150,6 @@
     "domainSummary": "Ingredient Ledger, Triple-Unit conversion, Recursive Compounding, Waste Factor"
   },
   "overrides": [
-    {
-      "path": "scripts/orch-state.mjs",
-      "reason": "TEMPORARY bandage 2026-12-06 (Dandan): more append-only registries (server/db.js, app.js, collections.js, entities/index.ts, money-fields.ts, breadcrumbs) — remove when the kit fix lands"
-    },
-    {
-      "path": "scripts/run-plans.mjs",
-      "reason": "TEMPORARY bandage 2026-12-06 (Dandan): same append-only list; a parked plan no longer skips the plans that only share files with it — remove when the kit fix lands"
-    },
-    {
-      "path": "scripts/lib/run-order.mjs",
-      "reason": "TEMPORARY bandage 2026-12-06 (Dandan): blockedBy blocks only on Depends-on, not on shared files — remove when the kit fix lands"
-    },
-    {
-      "path": "scripts/lib/plan-merge.mjs",
-      "reason": "TEMPORARY bandage 2026-12-06 (Dandan): comma fix after a union merge of the schema/collection registries — remove when the kit fix lands"
-    },
     {
       "path": "docs/brain/component-families.md",
       "reason": "the project's own family registry (plan 450); the kit ships only an empty seed"
@@ -240,6 +233,14 @@
     {
       "path": ".claude/skills/save-plan/SKILL.md",
       "reason": "plan 450 reuse layer on top of kit v1.13.0: reuse-gate checklist line + Phase 2 rule, rebased by plan 524; queued as a kit PR"
+    },
+    {
+      "path": "scripts/styleqa/probe.mjs",
+      "reason": "plans 817, 821: honest style check (hex and alpha colours, hit areas, screen-reader-only text, SVG parts); merged with the kit copy 2026-12-17"
+    },
+    {
+      "path": "scripts/styleqa/sweep.mjs",
+      "reason": "plans 817, 821: uses tokenSets from the project's probe.mjs; merged with the kit copy 2026-12-17"
     }
   ],
   "styleqa": {
@@ -250,7 +251,10 @@
     "tokenPrefixes": {
       "color": "--color-",
       "fontSize": "--fs-",
-      "radius": "--radius-"
+      "radius": "--radius-",
+      "shadow": "--shadow-",
+      "blur": "--blur-",
+      "spacing": "--space-"
     },
     "tokenFiles": [
       "src/styles.scss"

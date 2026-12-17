@@ -68,6 +68,24 @@ export function manifestNeeded(root, planText) {
   return fresh.length ? [MANIFEST] : []
 }
 
+// A new piece the registries must learn about: a component, a stylesheet or a design-token file.
+const NEW_PIECE = /\.component\.[cm]?[jt]sx?$|\.component\.html$|\.(?:vue|svelte)$|\.(?:s?css|sass|less)$|(?:^|\/)_?(?:tokens?|variables|theme)[^/]*\.(?:json|[cm]?[jt]s)$/i
+
+/**
+ * The registry and baseline files (`paths.reuseRegistry`, `paths.debtBaseline`, when the project sets them) a plan whose
+ * scope adds a component, stylesheet or token file will need, and no scope line covers: asked up front with the tests
+ * and the manifest, not one builder stop per file.
+ */
+export function registriesNeeded(root, planText, { reuseRegistry = null, debtBaseline = null } = {}) {
+  const wanted = [reuseRegistry, debtBaseline].filter((x) => typeof x === 'string' && x.trim()).map((x) => x.trim().replace(/\\/g, '/'))
+  if (!wanted.length) return []
+  const globs = extractScopeGlobs(String(planText).replace(/\r\n/g, '\n')) ?? []
+  const adds = globs.map((g) => g.replace(/\\/g, '/')).filter((g) => !/[*?{}[\]]/.test(g) && NEW_PIECE.test(g) && !existsSync(join(root, g)))
+  if (!adds.length) return []
+  const covered = match(globs)
+  return wanted.filter((f) => !covered(f))
+}
+
 /** The value of each key a .env text sets (non-empty only); never logged. */
 export function envKeys(envText) {
   const out = {}
@@ -91,17 +109,18 @@ export function needsLogin(cards, envHave = {}) {
 }
 
 /** One plan's readiness asks: { paths, tests, manifest, problems, lines, question }. `envText` is the main folder's .env (null: none). */
-export function readinessAsks({ root, planText, envText = null, files }) {
+export function readinessAsks({ root, planText, envText = null, files, reuseRegistry = null, debtBaseline = null }) {
   const tests = importerTests(root, planText, files)
   const manifest = manifestNeeded(root, planText)
-  const paths = [...tests, ...manifest]
+  const registries = registriesNeeded(root, planText, { reuseRegistry, debtBaseline })
+  const paths = [...new Set([...tests, ...manifest, ...registries])]
   const problems = []
   const have = envKeys(envText)
   // The QA login is needed only by a [ui] check that signs in: the project's UI checks sign in (ORCH_UI_LOGIN_URL in
   // .env), or a card says so itself. A card on a page anyone can open runs without it, as before.
   if (needsLogin(uiItems(planText), have) && QA_KEYS.some((k) => !have[k])) problems.push(QA_PROBLEM)
   return {
-    paths, tests, manifest, problems,
+    paths, tests, manifest, registries, problems,
     lines: [paths.length ? `readiness asks: scope — ${paths.join(', ')}` : 'readiness asks: none'],
     question: paths.length ? `scope: the plan needs these files in its scope block: ${paths.join(', ')}. Answer approve to add them before the run starts.` : null,
   }

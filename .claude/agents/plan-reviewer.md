@@ -71,6 +71,9 @@ bug on a likely path is `major`; a real but unlikely or cosmetic defect is `mino
   "role": "plan-reviewer",
   "model": "<the model id you run on>",
   "effort": "high",
+  "checked": [
+    { "id": "C1", "file": "src/parser.mjs", "line": 12, "how": "quoted paths are read whole; parser.test.mjs:40 asserts it" }
+  ],
   "problems": [
     {
       "id": "rev-1",
@@ -85,6 +88,10 @@ bug on a likely path is `major`; a real but unlikely or cosmetic defect is `mino
   "verdict": "STOP"
 }
 ```
+
+`checked` has one entry for every criterion the prompt numbers (`C1`, `C2`, …): the changed line that meets it and, in a
+few words, how you know. Open the file around that line; a passing command in the receipt alone is not how. A criterion you
+cannot find a line for is a problem, not a `checked` entry.
 
 `verdict` is `STOP` when any problem is `blocker` or `major`, else `PASS`; `pass` is `true` exactly when the verdict
 is `PASS`. The block must parse as JSON: escape every `"` and backslash inside a string (or quote code with

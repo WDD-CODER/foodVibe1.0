@@ -18,7 +18,7 @@
  * Commands are run without a shell: `node …` with this node, `npm|pnpm run <script>` with the package manager (through
  * the shell on Windows only, where it is a .cmd shim; a script name is letters, digits and `:_-`).
  */
-import { mkdirSync, writeFileSync, readFileSync, existsSync, appendFileSync, rmSync } from 'node:fs'
+import { mkdirSync, writeFileSync, readFileSync, existsSync, appendFileSync, rmSync, mkdtempSync, readdirSync } from 'node:fs'
 import { join, dirname, isAbsolute } from 'node:path'
 import { tmpdir } from 'node:os'
 import { spawn, spawnSync } from 'node:child_process'
@@ -80,7 +80,9 @@ export async function relatedTests({ folder, base, pm = 'npm', script = '', time
 }
 
 /** Output that names an environment problem, not a code problem. */
-export const ENV_FAIL_RE = /\b(EBUSY|EPERM|EACCES|ENOSPC|EADDRINUSE|ECONNRESET|ECONNREFUSED|EAI_AGAIN|ENOTFOUND|EMFILE)\b|socket hang up|getaddrinfo|is not recognized as an internal or external command|command not found/
+export const ENV_FAIL_RE = /\b(EBUSY|EPERM|EACCES|ENOSPC|EADDRINUSE|ECONNRESET|ECONNREFUSED|EAI_AGAIN|ENOTFOUND|EMFILE)\b|socket hang up|getaddrinfo|is not recognized as an internal or external command|command not found|buffering timed out|MongoMemoryServer[^\n]*\bfailed\b|UnableToUnlockLockfileError|Disconnected, because no message in/
+/** The first environment pattern the output names (for the `machine stall` line), or ''. */
+export const envReasonOf = (out) => ENV_FAIL_RE.exec(String(out ?? '').replace(/\r\n/g, '\n').split('\n').slice(-20).join('\n'))?.[0]?.slice(0, 80) ?? ''
 export const RECEIPT_REL = '.claude/gate-receipt.json'
 export const TAIL_LINES = 50
 
@@ -125,19 +127,50 @@ export function gateCommands({ prepare = [], pm = 'npm', build = '', lint = '', 
 export function commandArgv(cmd, pm = 'npm') {
   const w = words(cmd)
   if (w[0] === 'node') return { file: process.execPath, args: w.slice(1), shell: false }
-  if ((w[0] === 'npm' || w[0] === 'pnpm') && w[1] === 'run' && /^[A-Za-z0-9:_-]+$/.test(w[2] ?? '') && w.length === 3) {
+  // `<pm> run <script>`, or with `-- <test files>` (a focused suite: only plain path words follow the `--`).
+  const files = w[3] === '--' && w.length > 4 && w.slice(4).every((f) => /^[\w./@+-]+$/.test(f) && !f.includes('..')) ? w.slice(4) : null
+  if ((w[0] === 'npm' || w[0] === 'pnpm') && w[1] === 'run' && /^[A-Za-z0-9:_-]+$/.test(w[2] ?? '') && (w.length === 3 || files)) {
     // Windows: npm is a .cmd shim, so it runs through the shell as one string (the script name is a safe word).
-    return process.platform === 'win32' ? { file: `${w[0]} run ${w[2]}`, args: [], shell: true } : { file: w[0], args: ['run', w[2]], shell: false }
+    const tail = files ? ['--', ...files] : []
+    return process.platform === 'win32' ? { file: [`${w[0]} run ${w[2]}`, ...tail].join(' '), args: [], shell: true } : { file: w[0], args: ['run', w[2], ...tail], shell: false }
   }
   return null
 }
 
 /**
- * Run one command in `cwd` with a time limit; resolves { exit, seconds, out, timedOut, startError }. `extra` = words
- * added after the command (the related-tests file list), each quoted on Windows; the caller allows only safe words.
+ * A temp folder of its own for one check (`kit-step-*` under the OS temp): the check's TEMP, TMP and TMPDIR point at it,
+ * so whatever its tests leave there goes with it when the check ends — a killed check's folder is swept as `kit-*`.
+ * KIT_STEP_TEMP=off runs the check with the caller's temp. Returns { env, done() → entries removed }.
+ */
+export function stepTemp(env = process.env) {
+  if (String(env.KIT_STEP_TEMP ?? '').toLowerCase() === 'off') return { env, dir: null, done: () => 0 }
+  let dir
+  try { dir = mkdtempSync(join(tmpdir(), 'kit-step-')) } catch { return { env, dir: null, done: () => 0 } }
+  let gone = false
+  return {
+    dir,
+    env: { ...env, TEMP: dir, TMP: dir, TMPDIR: dir },
+    done() {
+      if (gone) return 0
+      gone = true
+      let n = 0
+      try { n = readdirSync(dir).length } catch { /* gone */ }
+      try { rmSync(dir, { recursive: true, force: true, maxRetries: 3, retryDelay: 200 }) } catch { /* a locked file: the temp sweep takes it later */ }
+      return n
+    },
+  }
+}
+
+/**
+ * Run one command in `cwd` with a time limit; resolves { exit, seconds, out, timedOut, startError, tempLeft }. `extra` =
+ * words added after the command (the related-tests file list), each quoted on Windows; the caller allows only safe words.
+ * The command runs with a temp folder of its own (stepTemp), removed when it ends; tempLeft = what it had left there.
  */
 export function runCommand(cmd, cwd, timeoutMs, env = process.env, extra = []) {
-  return new Promise((done) => {
+  const temp = stepTemp(env)
+  env = temp.env
+  return new Promise((resolve) => {
+    const done = (r) => resolve({ ...r, tempLeft: temp.done() })
     const base = commandArgv(cmd)
     const argv = base && extra.length
       ? (base.shell ? { ...base, file: `${base.file} ${extra.map((w) => `"${w}"`).join(' ')}` } : { ...base, args: [...base.args, ...extra] })
@@ -285,6 +318,7 @@ export async function runGate(opts) {
 async function runGateCommands({ folder, commands: given, timeoutMin = 15, receipt = true, onResult = null, onStart = null, env = process.env, builtins = {}, beforeRetry = null, cheapFirst = false, stopOnCheap = false }) {
   const results = []
   const flaky = []
+  const stalls = []
   // cheapFirst: the seconds-long checks (isCheapCheck) run before the rest, in their order; stopOnCheap: a cheap check
   // that fails stops the gate before the slow ones, which are reported `not-run` (never a pass, never a failure).
   const cheap = cheapFirst ? given.filter((c) => isCheapCheck(c, builtins)) : []
@@ -316,7 +350,7 @@ async function runGateCommands({ folder, commands: given, timeoutMin = 15, recei
       const again = await run(command)
       seconds += again.seconds
       const st = statusOf(again)
-      if (st === 'pass') flaky.push(command)
+      if (st === 'pass') { flaky.push(command); stalls.push({ command, reason: envReasonOf(r.out) }) }
       r = again
       status = st
     }
@@ -330,7 +364,7 @@ async function runGateCommands({ folder, commands: given, timeoutMin = 15, recei
   const status = !commands.length ? 'fail' : failed.length ? 'fail' : env_.length ? 'env' : 'pass'
   const exit = status === 'pass' ? 0 : status === 'env' ? 2 : 1
   const head = spawnSync('git', ['rev-parse', 'HEAD'], { cwd: folder, encoding: 'utf8' })
-  const out = { status, exit, head: head.status === 0 ? String(head.stdout).trim() : null, results, flaky, failed: [...failed, ...env_].map((x) => x.command), notRun }
+  const out = { status, exit, head: head.status === 0 ? String(head.stdout).trim() : null, results, flaky, stalls, failed: [...failed, ...env_].map((x) => x.command), notRun }
   if (receipt) {
     try {
       excludeReceipt(folder)
@@ -339,4 +373,25 @@ async function runGateCommands({ folder, commands: given, timeoutMin = 15, recei
     } catch { /* a folder that cannot take the file still has the answer */ }
   }
   return out
+}
+
+/**
+ * A gate step that timed out is not run again and costs no fix round when it is one of `deferrable` (the slow tests a
+ * plan's gate picked): its row becomes `deferred` — neither a pass (so no cache or same-tree record skips it later) nor a
+ * failure — and the final gate runs those tests. Returns { g, deferred: [command] }; `g` is a new gate result with its
+ * status recomputed (and its receipt rewritten in `folder`, when given).
+ */
+export function deferTimedOut(g, deferrable = [], { folder = null } = {}) {
+  const set = new Set(deferrable)
+  const hit = g.results.filter((x) => x.timedOut && x.status === 'fail' && set.has(x.command))
+  if (!hit.length) return { g, deferred: [] }
+  const results = g.results.map((x) => (hit.includes(x) ? { ...x, status: 'deferred', tail: `${x.tail}\ndeferred: it runs in the final gate`.trim() } : x))
+  const failed = results.filter((x) => x.status === 'fail')
+  const env_ = results.filter((x) => x.status === 'env-fail')
+  const status = failed.length ? 'fail' : env_.length ? 'env' : 'pass'
+  const next = { ...g, results, status, exit: status === 'pass' ? 0 : status === 'env' ? 2 : 1, failed: [...failed, ...env_].map((x) => x.command), deferred: hit.map((x) => x.command) }
+  if (folder) {
+    try { writeFileSync(join(folder, RECEIPT_REL), `${JSON.stringify({ at: new Date().toISOString(), ...next }, null, 2)}\n`) } catch { /* the in-memory result still holds it */ }
+  }
+  return { g: next, deferred: next.deferred }
 }

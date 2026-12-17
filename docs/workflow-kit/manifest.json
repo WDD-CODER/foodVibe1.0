@@ -3542,6 +3542,30 @@
       "notes": "Plan 331 lessons extractor: lands transfer/generalize brain lessons from lessons-triage.md in the kit (FoodVibe-side; stays here)."
     },
     {
+      "path": "scripts/lib/new-design-notice.mjs",
+      "tier": "project",
+      "action": "stay",
+      "params": [],
+      "refs": [],
+      "notes": "Installed by kit-sync (.kit/install.json, managed, kit main f74684e, after 3.12.0). Classified project/stay like the other kit-synced files."
+    },
+    {
+      "path": "scripts/lib/pc-room.mjs",
+      "tier": "project",
+      "action": "stay",
+      "params": [],
+      "refs": [],
+      "notes": "Installed by kit-sync (.kit/install.json, managed, kit main f74684e, after 3.12.0). Classified project/stay like the other kit-synced files."
+    },
+    {
+      "path": "scripts/lib/run-procs.mjs",
+      "tier": "project",
+      "action": "stay",
+      "params": [],
+      "refs": [],
+      "notes": "Installed by kit-sync (.kit/install.json, managed, kit main f74684e, after 3.12.0). Classified project/stay like the other kit-synced files."
+    },
+    {
       "path": "scripts/lib/slot.mjs",
       "tier": "core",
       "action": "parameterize",
@@ -3580,6 +3604,22 @@
       "notes": "Slot detection: folder-name `wt-N`, ports `4200+N` / `3000+N` (slots.nameFormat, slots.fePorts, slots.bePorts, slots.count)."
     },
     {
+      "path": "scripts/lib/style-local-control.mjs",
+      "tier": "project",
+      "action": "stay",
+      "params": [],
+      "refs": [],
+      "notes": "Installed by kit-sync (.kit/install.json, managed, kit main f74684e, after 3.12.0). Classified project/stay like the other kit-synced files."
+    },
+    {
+      "path": "scripts/lib/temp-sweep.mjs",
+      "tier": "project",
+      "action": "stay",
+      "params": [],
+      "refs": [],
+      "notes": "Installed by kit-sync (.kit/install.json, managed, kit main f74684e, after 3.12.0). Classified project/stay like the other kit-synced files."
+    },
+    {
       "path": "scripts/lib/todo-parse.mjs",
       "tier": "core",
       "action": "copy",
@@ -3588,6 +3628,22 @@
         ".claude/todo.md"
       ],
       "notes": "Todo parsing helper."
+    },
+    {
+      "path": "scripts/lib/ui-spec-lint.mjs",
+      "tier": "project",
+      "action": "stay",
+      "params": [],
+      "refs": [],
+      "notes": "Installed by kit-sync (.kit/install.json, managed, kit main f74684e, after 3.12.0). Classified project/stay like the other kit-synced files."
+    },
+    {
+      "path": "scripts/lib/visual-check.mjs",
+      "tier": "project",
+      "action": "stay",
+      "params": [],
+      "refs": [],
+      "notes": "Installed by kit-sync (.kit/install.json, managed, kit main f74684e, after 3.12.0). Classified project/stay like the other kit-synced files."
     },
     {
       "path": "scripts/plan-ledger-check.mjs",
@@ -3717,6 +3773,14 @@
       "notes": "Prunes `.claude/sessions`."
     },
     {
+      "path": "scripts/run-restarter-schedule.ps1",
+      "tier": "project",
+      "action": "stay",
+      "params": [],
+      "refs": [],
+      "notes": "Installed by kit-sync (.kit/install.json, managed, kit main f74684e, after 3.12.0). Classified project/stay like the other kit-synced files."
+    },
+    {
       "path": "scripts/scope-check.mjs",
       "tier": "core",
       "action": "parameterize",
@@ -3839,6 +3903,30 @@
         "scripts/todo-query.mjs"
       ],
       "notes": "Lane classifier. SENSITIVE_PATHS_RE (line ~27) hardcodes `server\\/routes`, `package(-lock)?.json`, `.github/workflows`, `.claude/(settings|commands/ship)` and auth/crypto/guard/interceptor words -> security.sensitivePaths. ULTRA_TRIVIAL_RE treats `docs/*.md` as trivial. Escaped slashes defeat the checker's term scan, so these are recorded by hand."
+    },
+    {
+      "path": "scripts/styleqa/breakpoints.mjs",
+      "tier": "project",
+      "action": "stay",
+      "params": [],
+      "refs": [],
+      "notes": "Installed by kit-sync (.kit/install.json, managed, kit main f74684e, after 3.12.0). Classified project/stay like the other kit-synced files."
+    },
+    {
+      "path": "scripts/styleqa/layout-draft.mjs",
+      "tier": "project",
+      "action": "stay",
+      "params": [],
+      "refs": [],
+      "notes": "Installed by kit-sync (.kit/install.json, managed, kit main f74684e, after 3.12.0). Classified project/stay like the other kit-synced files."
+    },
+    {
+      "path": "scripts/styleqa/shot.mjs",
+      "tier": "project",
+      "action": "stay",
+      "params": [],
+      "refs": [],
+      "notes": "Installed by kit-sync (.kit/install.json, managed, kit main f74684e, after 3.12.0). Classified project/stay like the other kit-synced files."
     },
     {
       "path": "scripts/take-plan.mjs",

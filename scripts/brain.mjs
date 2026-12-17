@@ -21,9 +21,12 @@
  * Flags: --root <folder> (default: the folder above scripts/), --home, --driver <module.mjs> (tests: the stub driver).
  * `send` always exits 0 (a failure queues the documents); exit 2 = bad arguments, 1 = `check`, `setup` or `digest` could not finish.
  * Node built-ins only; the driver is loaded from <home>/.kit-brain/node_modules only when a send is attempted.
+ * Under `node --test` (NODE_TEST_CONTEXT) with no stub driver nothing is sent (`test run: not sent`): the documents queue
+ * only in a KIT_BRAIN_HOME under the OS temp folder (else a temp folder of their own), never in the developer's queue.
  */
-import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs'
-import { dirname, join, resolve } from 'node:path'
+import { existsSync, mkdirSync, readFileSync, readdirSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { dirname, join, resolve, sep } from 'node:path'
 import { spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import { COLLECTIONS, SCHEMA, digestRun, gradeDocs, toilDocs, lessonDoc, planStageDocs, soloDoc, machineId, projectInfo, tokensForRun, brainHome, loadDriver } from './lib/brain-doc.mjs'
@@ -118,11 +121,41 @@ const isDuplicate = (e) => e?.code === 11000 || /E11000/.test(String(e?.message 
 const isDenied = (e) => e?.code === 13 || e?.codeName === 'Unauthorized' || /not allowed to do action \[insert\]/.test(String(e?.message ?? ''))
 const deniedReason = (list) => `the writer may not insert into ${list.join(', ')} — add INSERT on ${list.length > 1 ? 'them' : 'it'} to the brainInsert role: docs/agent/kit-brain.md, Setup step 2`
 
+/** True when the folder is the OS temp folder or under it (both sides resolved; case-blind on Windows). */
+export function underTemp(folder) {
+  const real = (p) => {
+    try {
+      return realpathSync(resolve(p))
+    } catch {
+      return resolve(p)
+    }
+  }
+  const norm = (p) => (process.platform === 'win32' ? p.toLowerCase() : p)
+  const f = norm(real(folder))
+  return [tmpdir(), real(tmpdir())].map(norm).some((t) => f === t || f.startsWith(t.endsWith(sep) ? t : t + sep))
+}
+
+/** A test run's send: the documents go to the queue of `home` (a temp folder) and nothing is loaded or sent. */
+function testQueue(items, home) {
+  const dir = queueDir(home)
+  mkdirSync(dir, { recursive: true })
+  for (const it of items) writeFileSync(join(dir, fileName(it.doc._id)), JSON.stringify(it))
+  return { sent: 0, drained: 0, queued: items.length, reason: 'test run: not sent' }
+}
+
 /**
  * Writes the items to the queue first (so a crash loses nothing), then tries to send the whole queue, oldest first.
  * Returns { sent, drained, queued, reason }: new documents sent, older queued ones sent, new documents still queued.
  */
 export async function deliver(items, { home, driverPath, uri, timeoutMs }) {
+  // Inside a test run (`node --test` sets NODE_TEST_CONTEXT for its children) with no stub driver, nothing reaches a real
+  // store: the documents are queued in the test's own brain home when it is under the OS temp folder (else in a temp
+  // folder of their own, never the developer's queue); a driver is loaded only from a temp home that holds one (a fixture).
+  if (process.env.NODE_TEST_CONTEXT && !driverPath) {
+    const own = home || process.env.KIT_BRAIN_HOME || ''
+    if (!own || !underTemp(own)) return testQueue(items, join(tmpdir(), 'kit-brain-test-run'))
+    if (!existsSync(join(brainHome(own), 'node_modules', 'mongodb'))) return testQueue(items, own)
+  }
   const dir = queueDir(home)
   mkdirSync(dir, { recursive: true })
   const fresh = new Set()

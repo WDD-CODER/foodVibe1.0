@@ -153,15 +153,48 @@ export function newestChange(dir) {
   return newest
 }
 
+/** This PC's processes as [{ pid, ppid, name }] (Windows: PowerShell's Win32_Process, else `ps`); [] when it cannot be read. */
+export function processTable() {
+  const win = process.platform === 'win32'
+  const r = win
+    ? spawnSync('powershell', ['-NoProfile', '-NonInteractive', '-Command', 'Get-CimInstance Win32_Process | ForEach-Object { "$($_.ProcessId) $($_.ParentProcessId) $($_.Name)" }'], { encoding: 'utf8', windowsHide: true, timeout: 30_000 })
+    : spawnSync('ps', ['-A', '-o', 'pid=,ppid=,comm='], { encoding: 'utf8', timeout: 30_000 })
+  if (r.status !== 0 || !r.stdout) return []
+  return String(r.stdout).split(/\r?\n/).map((l) => /^\s*(\d+)\s+(\d+)\s*(.*)$/.exec(l)).filter(Boolean).map((m) => ({ pid: Number(m[1]), ppid: Number(m[2]), name: m[3].trim() }))
+}
+
+/**
+ * The live descendants of `pid` at `minDepth` or deeper (1 = its children), console hosts left out — out of `table`
+ * (processTable()). A guard against a pid loop: each process is visited once.
+ */
+export function descendantsOf(pid, table, { minDepth = 1 } = {}) {
+  const kids = new Map()
+  for (const p of table) if (p.pid !== p.ppid) kids.set(p.ppid, [...(kids.get(p.ppid) ?? []), p])
+  const out = []
+  const seen = new Set([pid])
+  const walk = (id, depth) => {
+    for (const k of kids.get(id) ?? []) {
+      if (seen.has(k.pid)) continue
+      seen.add(k.pid)
+      if (depth >= minDepth && !/^conhost(?:\.exe)?$/i.test(k.name)) out.push(k)
+      walk(k.pid, depth + 1)
+    }
+  }
+  walk(pid, 1)
+  return out
+}
+
 /**
  * Spawn `bin args…` in `cwd` with `input` on stdin. Resolves { stdout, stderr, code, timedOut, idle, error } — never
  * rejects. A `.mjs`/`.js` bin runs with this node; on Windows any other bin runs through the shell with quoted arguments.
  * `timeoutMs` is a wall-clock limit (0 = none). `idleMs` with `watchDir` is an idle limit instead: every `pollMs` the
  * newest file change under `watchDir` (and any output) counts as activity, and the call is stopped only after `idleMs`
- * with none (`idle: true`) — a call that keeps changing files is never stopped.
+ * with none (`idle: true`) — a call that keeps changing files is never stopped. At the limit, a call that has a live
+ * child process of its own (a check it runs: the agent's children, under the Windows shell its grandchildren) is busy,
+ * not idle: the limit starts over. `busy(child)` replaces that check (tests).
  * `onLine(line)`: called with each whole stdout line as it arrives (a throw in it is ignored); stdout is still kept whole.
  */
-export function spawnClaude({ bin, args, cwd, input = '', timeoutMs = 600_000, idleMs = 0, watchDir = null, pollMs = 30_000, env = process.env, onLine = null }) {
+export function spawnClaude({ bin, args, cwd, input = '', timeoutMs = 600_000, idleMs = 0, watchDir = null, pollMs = 30_000, env = process.env, onLine = null, busy = null }) {
   return new Promise((done) => {
     const script = /\.m?js$/i.test(bin) && existsSync(bin)
     const win = process.platform === 'win32' && !script
@@ -184,14 +217,21 @@ export function spawnClaude({ bin, args, cwd, input = '', timeoutMs = 600_000, i
     }, timeoutMs) : null
     let lastActive = Date.now()
     let lastSeen = idleMs > 0 && watchDir ? newestChange(watchDir) : 0
+    // The agent itself is the child (under the Windows shell: the shell's child), so a check it runs is one level below.
+    const working = busy ?? ((c) => Boolean(c.pid) && descendantsOf(c.pid, processTable(), { minDepth: win ? 2 : 1 }).length > 0)
     const watch = idleMs > 0 && watchDir ? setInterval(() => {
       const seen = newestChange(watchDir)
       if (seen > lastSeen) {
         lastSeen = seen
         lastActive = Date.now()
       } else if (Date.now() - lastActive >= idleMs) {
-        idle = true
-        killTree(child)
+        let live = false
+        try { live = Boolean(working(child)) } catch { /* unreadable: idle, as before */ }
+        if (live) lastActive = Date.now()
+        else {
+          idle = true
+          killTree(child)
+        }
       }
     }, Math.max(10, pollMs)) : null
     const stop = () => {
@@ -234,7 +274,7 @@ export function spawnClaude({ bin, args, cwd, input = '', timeoutMs = 600_000, i
  * `result` event is read exactly as the JSON mode's whole output. Streamed stdout holds tool results (file text), so
  * a rate limit is then read only from the result's text, stderr, `api_error_status` and a `rejected` rate_limit_event.
  */
-export async function runAgent({ agent = null, agentFile = null, model = null, cwd, prompt, timeoutMs = 600_000, idleMs = 0, watchDir = null, pollMs = 30_000, bin = process.env.RUN_PLANS_CLAUDE || 'claude', allow = false, settings = null, trustCwdSettings = true, env = process.env, stream = null }) {
+export async function runAgent({ agent = null, agentFile = null, model = null, cwd, prompt, timeoutMs = 600_000, idleMs = 0, watchDir = null, pollMs = 30_000, bin = process.env.RUN_PLANS_CLAUDE || 'claude', allow = false, settings = null, trustCwdSettings = true, env = process.env, stream = null, busy = null }) {
   const a = agent ?? readAgent(agentFile)
   // An untrusted folder with its own local settings: refused before anything is spawned.
   const planted = trustCwdSettings ? null : untrustedSettings(cwd)
@@ -255,7 +295,7 @@ export async function runAgent({ agent = null, agentFile = null, model = null, c
       if (ev.type === 'rate_limit_event' && ev.rate_limit_info?.status === 'rejected') limitRejected = true
       if (typeof stream.onEvent === 'function') stream.onEvent(ev)
     } : null
-    const r = await spawnClaude({ bin, args, cwd, input: prompt, timeoutMs, idleMs, watchDir, pollMs, env, onLine })
+    const r = await spawnClaude({ bin, args, cwd, input: prompt, timeoutMs, idleMs, watchDir, pollMs, env, onLine, busy })
     const seconds = Math.round((Date.now() - started) / 100) / 10
     let json = null
     if (stream) json = streamed
@@ -270,7 +310,7 @@ export async function runAgent({ agent = null, agentFile = null, model = null, c
     const tail = (s) => String(s ?? '').trim().split(/\r?\n/).filter(Boolean).slice(-3).join(' | ')
     let error = null
     if (r.error) error = `claude could not start: ${r.error}`
-    else if (r.idle) error = `claude idle for ${Math.round(idleMs / 60000)} min (no file changed in its folder)`
+    else if (r.idle) error = `claude idle for ${Math.round(idleMs / 60000)} min (no file changed in its folder, no check running)`
     else if (r.timedOut) error = `claude timed out after ${Math.round(timeoutMs / 60000)} min`
     else if (r.code !== 0) error = `claude exited ${r.code}: ${tail(text || r.stderr || (stream ? '' : r.stdout))}`
     else if (!json) error = stream ? `claude printed no result event: ${tail(r.stderr)}` : `claude printed no JSON: ${tail(r.stdout || r.stderr)}`

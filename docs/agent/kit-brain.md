@@ -255,3 +255,6 @@ install and sync refuse a value that looks like a connection string.
 - No code, no file contents and no transcript text leave the machine: only the run's facts and the token counts.
 - The kit repository stays public; this store is the only place run evidence lives outside the project.
 - Under `node --test`, `brain.mjs send` does nothing unless the test names its own `KIT_BRAIN_HOME` or a stub driver.
+  Even then nothing reaches a real store: without a stub driver the send never loads the driver from a brain home outside
+  the OS temp folder, and the documents wait in the test's temporary queue with `BRAIN: queued <n> (test run: not sent)`
+  (a `KIT_BRAIN_URI` in the developer's environment included).

@@ -15,7 +15,7 @@ export const id = 'style-raw-values'
 const SETTINGS = {
   tokenPrefixes: {
     color: "--color-", fontSize: "--fs-", radius: "--radius-",
-    shadow: "", blur: "", spacing: "",
+    shadow: "--shadow-", blur: "--blur-", spacing: "--space-",
   },
   tokenFiles: ["src/styles.scss"],
   componentStylesheets: ["src/app/**/*.scss"],
