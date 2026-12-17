@@ -29,7 +29,8 @@
  *   live: at most maxLiveRuns(total GB) = total ÷ 8, never below 1 (two on a 16 GB PC); `--free-mem` prints 0 at that cap.
  * - C12: `--then "<run> --plans <NNN,…> [flags]"`: when this run is finished with no plan parked, the next run starts
  *   (its own supervisor), its run branch cut from this run's branch tip on origin; a parked or refused run starts nothing
- *   and the supervisor says why.
+ *   and the supervisor says why. Several steps are separated by `;`; a step of just `<NNN,…>` continues the same run on the
+ *   same branch. A run marked finished and launched with plans its status does not hold is relaunched and supervised.
  * Writes .claude/orchestrator-runs/<run>/supervisor.json (pid, launches, relaunches, waits).
  * Tests only: RUN_SUPERVISOR_MAX_RELAUNCHES, RUN_SUPERVISOR_MIN_FREE_MEM_GB replace the two limits;
  * RUN_SUPERVISOR_RUN_PLANS replaces the run-plans.mjs path (a fake child).
@@ -100,11 +101,24 @@ export function startRefusal({ root, except = null, freeGb, totalGb, minFreeGb =
 }
 
 /** C12: `--then "<run> --plans <NNN,…> [flags]"` as run-plans arguments, or { problem }. */
-export function parseThen(text) {
-  const words = String(text ?? '').trim().split(/\s+/).filter(Boolean)
-  const run = words.shift()
-  const problem = !run ? '--then is empty' : runNameProblem(run) ?? (!valueOf(words, 'plans') ? '--then needs --plans <NNN,…>' : null)
-  return problem ? { problem } : { run, argv: ['--run', run, ...words] }
+export function parseThen(text, current = null) {
+  // Steps separated by `;`. A step is `<run> --plans <NNN,…> [flags]` (a new run, its branch cut from this
+  // run's tip) or just `<NNN,…> [flags]` (more plans on this same run and branch). The first step starts when this run
+  // ends; the later ones ride on its own `--then` (`rest`).
+  const [first, ...later] = String(text ?? '').split(';').map((s) => s.trim()).filter(Boolean)
+  const words = String(first ?? '').split(/\s+/).filter(Boolean)
+  const same = /^\d[\d,]*$/.test(words[0] ?? '')
+  const run = same ? current : words.shift()
+  if (same) words.unshift('--plans', words.shift())
+  const problem = !first ? '--then is empty' : !run ? 'a --then step of plans only needs the run it continues' : runNameProblem(run) ?? (!valueOf(words, 'plans') ? '--then needs --plans <NNN,…>' : null)
+  if (problem) return { problem }
+  return { run, argv: ['--run', run, ...words], ...(same ? { same: true } : {}), ...(later.length ? { rest: later.join('; ') } : {}) }
+}
+/** The plan numbers `--plans` names that the run's status does not hold yet (a finished run given new plans). */
+export function newPlansOf(runArgs, status) {
+  const named = String(valueOf(runArgs, 'plans') ?? '').split(',').map((p) => p.trim()).filter(Boolean)
+  const have = Object.keys(status?.plans ?? {})
+  return named.filter((p) => !have.includes(p) && !have.includes(p.padStart(3, '0')))
 }
 /** C12: the next run's branch, cut from this run's branch tip on origin (an existing one is kept). Returns { ok, line }. */
 export function cutNextBranch({ root, from, next }) {
@@ -222,7 +236,7 @@ export function refusalLine(root, run, fallback) {
 }
 
 /** One launch of run-plans.mjs, detached too (a supervisor that dies leaves the run alive): resolves with its exit. */
-function runChild({ root, runPlans, runArgs, finishGraceMs = FINISH_GRACE_MS, pollMs = FINISH_POLL_MS }) {
+function runChild({ root, runPlans, runArgs, finishGraceMs = FINISH_GRACE_MS, pollMs = FINISH_POLL_MS, staleAttempts = null }) {
   return new Promise((done) => {
     const log = consoleLogPath(root, valueOf(runArgs, 'run'))
     mkdirSync(dirname(log), { recursive: true })
@@ -232,7 +246,10 @@ function runChild({ root, runPlans, runArgs, finishGraceMs = FINISH_GRACE_MS, po
     // B10: a run that wrote phase finished and whose process still lingers after the grace time is done.
     let finishedAt = null
     const watch = setInterval(() => {
-      if (readJson(statusFile(root, valueOf(runArgs, 'run')))?.phase !== 'finished') return void (finishedAt = null)
+      const st = readJson(statusFile(root, valueOf(runArgs, 'run')))
+      // A finished run launched again still says `finished` until run-plans.mjs starts it again (its attempt count
+      // moves): that old phase is not this launch's end.
+      if (st?.phase !== 'finished' || (staleAttempts !== null && (st.attempts ?? 0) <= staleAttempts)) return void (finishedAt = null)
       finishedAt ??= Date.now()
       if (Date.now() - finishedAt >= finishGraceMs) {
         clearInterval(watch)
@@ -246,7 +263,7 @@ function runChild({ root, runPlans, runArgs, finishGraceMs = FINISH_GRACE_MS, po
 
 /** `orch-state.mjs stop --reason <reason>`: the stop is appended to status.json stops[] and the slots go back. */
 function stopRun(root, run, reason) {
-  const r = spawnSync(process.execPath, [join(root, 'scripts', 'orch-state.mjs'), 'stop', '--run', run, '--reason', reason], { cwd: root, encoding: 'utf8', windowsHide: true })
+  const r = spawnSync(process.execPath, [join(root, 'scripts', 'orch-state.mjs'), 'stop', '--run', run, '--reason', reason, '--keep-processes'], { cwd: root, encoding: 'utf8', windowsHide: true })
   return r.status === 0
 }
 
@@ -286,14 +303,17 @@ export async function supervise({ root = ROOT, runArgs, runPlans = process.env.R
     log(`SUPERVISOR: ${outcome} — ${reason}`)
     // C12: the next run starts only after a finished run with no parked plan, and only when the PC can carry it.
     if (then) {
-      const next = parseThen(then)
+      const next = parseThen(then, run)
       const why = next.problem ?? (outcome === 'done' ? chainRefusal(root, run) : `this supervisor ${outcome}: ${reason}`)
       const refusal = why ?? startRefusal({ root, except: run, freeGb: freeMem(), totalGb })
+      // The later steps of the chain ride on the next supervisor's own --then.
+      const nextArgv = next.rest ? [...(next.argv ?? []), '--then', next.rest] : next.argv
       if (refusal) log(`SUPERVISOR: --then not started — ${refusal}`)
+      else if (next.same) log(`SUPERVISOR: --then continued run ${run} with plans ${valueOf(next.argv, 'plans')} on the same branch, supervisor pid ${startNext(nextArgv)}`)
       else {
         const cut = cutBranch({ from: run, next: next.run })
         if (!cut.ok) log(`SUPERVISOR: --then not started — ${cut.line}`)
-        else log(`SUPERVISOR: --then started run ${next.run} (${cut.line}), supervisor pid ${startNext(next.argv)}`)
+        else log(`SUPERVISOR: --then started run ${next.run} (${cut.line}), supervisor pid ${startNext(nextArgv)}`)
       }
     }
     return { outcome, reason, launches: sup.launches.length, relaunches: sup.relaunches, rateWaitMin: sup.waits.filter((w) => w.kind === 'rate-limit').reduce((a, w) => a + w.minutes, 0) }
@@ -305,12 +325,19 @@ export async function supervise({ root = ROOT, runArgs, runPlans = process.env.R
   // Written before anything else: until run-plans.mjs writes status.json (after its preflight and plan lint), this file
   // is how `orch-state.mjs watch` tells a run that is starting from one that does not exist.
   save()
-  if (sweep) for (const l of sweepLeftovers({ root })) log(`SUPERVISOR_SWEEP: ${l}`)
+  if (sweep) {
+    for (const l of closeStaleRuns({ root, except: run })) log(`SUPERVISOR: ${l}`)
+    for (const l of sweepLeftovers({ root })) log(`SUPERVISOR_SWEEP: ${l}`)
+  }
   let rateWaitMs = 0
   for (;;) {
     const before = readJson(statusFile(root, run))
     log(`SUPERVISOR: launch ${sup.launches.length + 1} · ${nowIso()} · node ${runPlans.replace(/\\/g, '/')} ${runArgs.join(' ')}`)
-    const r = await runChild({ root, runPlans, runArgs, finishGraceMs, pollMs })
+    // A run marked finished is relaunched like any other start, with new plans or with the ones it left (parked, skipped):
+    // its old `finished` phase is not this launch's end (staleAttempts).
+    const fresh = before?.phase === 'finished' && newPlansOf(runArgs, before).length > 0
+    if (fresh) log(`SUPERVISOR: run ${run} was finished; relaunching it with new plan(s) ${newPlansOf(runArgs, before).join(', ')}`)
+    const r = await runChild({ root, runPlans, runArgs, finishGraceMs, pollMs, staleAttempts: before?.phase === 'finished' ? (before.attempts ?? 0) : null })
     const c = classify(before, readJson(statusFile(root, run)), r.exit)
     sup.launches.push({ at: nowIso(), pid: r.pid, exit: r.exit, kind: c.kind, reason: c.reason })
     save()
@@ -358,6 +385,27 @@ export async function supervise({ root = ROOT, runArgs, runPlans = process.env.R
   }
 }
 
+/**
+ * Runs whose status.json still says `running` but that nothing carries (no live supervisor, no fresh heartbeat, no status
+ * update for a long time) are closed as `stopped` — `orch-state.mjs watch` does the judging and the closing, so their
+ * evidence reaches the brain and their folders and open questions are listed. `except` (this supervisor's own run) is
+ * left alone. Returns one line per run closed.
+ */
+export function closeStaleRuns({ root = ROOT, except = null, run = (args) => spawnSync(process.execPath, args, { cwd: root, encoding: 'utf8', timeout: 60_000, windowsHide: true }) } = {}) {
+  const lines = []
+  let names = []
+  try {
+    names = readdirSync(runsDir(root), { withFileTypes: true }).filter((d) => d.isDirectory() && d.name !== except).map((d) => d.name)
+  } catch { /* no runs yet */ }
+  for (const n of names) {
+    if (readJson(statusFile(root, n))?.phase !== 'running') continue
+    const r = run([join(root, 'scripts', 'orch-state.mjs'), 'watch', '--run', n])
+    const first = String(r.stdout ?? '').split(/\r?\n/).find((l) => l.trim())
+    if (first && /^STOPPED: process died/.test(first)) lines.push(`closed run ${n} as stopped — ${first.replace(/^STOPPED: /, '')}`)
+  }
+  return lines
+}
+
 // ---- the leftover sweep -----------------------------------------------------------------------------------------
 
 /**
@@ -399,8 +447,8 @@ if (isMain) {
   const thenAt = all.findIndex((a) => a === '--then' || a.startsWith('--then='))
   const then = thenAt === -1 ? null : all[thenAt].startsWith('--then=') ? all[thenAt].slice(7) : all[thenAt + 1] ?? ''
   const runArgs = thenAt === -1 ? all : all.filter((_, i) => i !== thenAt && !(!all[thenAt].startsWith('--then=') && i === thenAt + 1))
-  if (then !== null && parseThen(then).problem) {
-    console.error(`usage: --then "<run> --plans <NNN,NNN>" — ${parseThen(then).problem}`)
+  if (then !== null && parseThen(then, valueOf(runArgs, 'run')).problem) {
+    console.error(`usage: --then "<run> --plans <NNN,NNN>[; <NNN,NNN>…]" — ${parseThen(then, valueOf(runArgs, 'run')).problem}`)
     process.exit(2)
   }
   const run = valueOf(runArgs, 'run')

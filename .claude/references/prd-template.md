@@ -64,9 +64,10 @@ One line per new component, util, pipe, service or `.c-*` class this plan create
 `docs/brain/inventory.md` first, then `docs/brain/component-families.md`; climb the ladder in
 `docs/agent/standards-reuse.md` (1 use as is · 2 existing inputs · 3 extend the family · 4 new family + why).
 `family:` is a `###` heading of `docs/brain/component-families.md`, or `none` (rung 4 only). Gate:
-`node scripts/scope-check.mjs --reuse --plan=<this file>`.
+`node scripts/scope-check.mjs --reuse --plan=<this file>`. When the scope touches a stylesheet or template, end the row
+with the engine classes and tokens the UI uses (`uses: .c-input, --space-md`), or `uses: none (<why>)`.
 
-- [new piece] — family: [family-id | none] — rung: [1-4] — why: [one line; required for rung 4]
+- [new piece] — family: [family-id | none] — rung: [1-4] — why: [one line; required for rung 4] — uses: [.class, --token — UI plans only]
 - none — [why this plan creates no new piece]
 
 ## Adopt Check

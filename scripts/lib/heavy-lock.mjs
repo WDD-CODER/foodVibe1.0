@@ -141,8 +141,16 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
     let code = 1
     try { code = spawnSync(command, { shell: true, stdio: 'inherit', env: process.env }).status ?? 1 } finally { release() }
     process.exit(code)
+  } else if (verb === 'run-b64' && /^[A-Za-z0-9+/=]+$/.test(rest[0] ?? '')) {
+    // The builder hook's form: the command's exact bytes as base64 (no quoting layer), run as `<bash> -c "<exact string>"` —
+    // the shell the builder's own Bash tool uses (KIT_BUILDER_SHELL = hooks.shellPath, else bash) — never cmd.exe.
+    const command = Buffer.from(rest[0], 'base64').toString('utf8')
+    const release = holdHeavyLockSync(`${command.slice(0, 60)} (builder)`)
+    let code = 1
+    try { code = spawnSync(process.env.KIT_BUILDER_SHELL || 'bash', ['-c', command], { stdio: 'inherit', env: process.env }).status ?? 1 } finally { release() }
+    process.exit(code)
   } else {
-    console.error('usage: node scripts/lib/heavy-lock.mjs run -- <command…> | status')
+    console.error('usage: node scripts/lib/heavy-lock.mjs run -- <command…> | run-b64 <base64> | status')
     process.exit(1)
   }
 }

@@ -169,7 +169,7 @@ export const isChainProc = (p) => Boolean(p) && CHAIN_NAME.test(p.name) && (CHAI
 export const isDevServer = (cmd) => DEV_SERVER.test(cmd)
 
 /** This process and its ancestors: never part of a chain we kill. */
-function selfLine(table) {
+export function selfLine(table) {
   const set = new Set()
   let cur = table.get(process.pid)
   for (let i = 0; cur && i < 64; i++) {

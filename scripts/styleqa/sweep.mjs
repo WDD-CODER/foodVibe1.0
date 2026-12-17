@@ -232,8 +232,9 @@ export async function sweep(opts) {
             await waitLoaded(pg, settings.loaderText ?? [])
             if (declared.has(name)) await runSteps(pg, declared.get(name).steps)
             const rec = await pg.evaluate(collectPage, { tokenPrefixes: settings.tokenPrefixes })
+            // FoodVibe (plan 817): tokenSets puts hex and alpha colours in the form the page reports them in.
             const tokens = tokensOn ? tokenSets(rec.tokens) : null
-            const m = measure(rec, { direction: settings.uiDirection, oneRow: !!page.oneRow, touch: vp.width <= PHONE_MAX, tokens })
+            const m = measure(rec, { direction: settings.uiDirection, oneRow: !!page.oneRow, touch: vp.width <= PHONE_MAX, phone: vp.width <= PHONE_MAX, tokens })
             for (const n of m.notes) if (!notes.includes(n)) notes.push(n)
             const sub = { layer: 'sweep', page: page.slug, state: name, widths: [vp.width] }
             const mine = m.findings.map((f) => ({ ...f, ...sub, source: locate(f.component) }))

@@ -3,6 +3,7 @@
  * nothing a plan's tiers decide (INV-1). It never kills or signals a process.
  *
  *   node scripts/run-restarter.mjs --once            one sweep of .claude/orchestrator-runs/, one line per run it looked at
+ *   scripts/run-restarter-schedule.ps1 -Register    registers that task on Windows from the XML below (-Status, -Unregister, -PrintOnly)
  *   node scripts/run-restarter.mjs --print-schedule  the hidden Windows scheduled task (every 10 min, AC power only, a time
  *                                                    limit) as XML, and the equivalent cron line; nothing is registered
  *
@@ -103,7 +104,7 @@ const isMain = process.argv[1] && resolve(process.argv[1]) === SELF
 if (isMain) {
   const argv = process.argv.slice(2)
   if (argv.includes('--print-schedule')) {
-    console.log(['# Windows: save as restarter.xml, replace NODE_EXE_PATH (the full path of node.exe) and PROJECT_FOLDER_PATH (this project folder), then', '#   schtasks /create /tn "run-restarter" /xml restarter.xml', scheduleXml(), '', '# cron (macOS, Linux):', cronLine()].join('\n'))
+    console.log(['# Windows: register it with one command, in an administrator PowerShell (-PrintOnly first shows what it registers):', '#   .\\scripts\\run-restarter-schedule.ps1 -Register   (-Status, -Unregister)', scheduleXml(), '', '# cron (macOS, Linux):', cronLine()].join('\n'))
     process.exit(0)
   }
   if (argv.includes('--once')) {

@@ -29,6 +29,8 @@
  *                                          [--calls-b64 <base64 JSON list of { stage, model, seconds, input, output, exit }>]
  *   node scripts/orch-state.mjs flake     --run <name> [--plan <NNN>] --command "<cmd>" [--round n] --via rerun|same-commit --where gate|main|final [--sha x]
  *                                          records a check that passed only on a rerun (plans[NNN].flakes[], run-level flakes[])
+ *   node scripts/orch-state.mjs limit     --run <name> --plan <NNN> --kind sameFailure|shellTimeouts|builderCalls|builderMinutes --count n --limit n [--form "<cmd>"]
+ *                                          records a limit a plan reached (plans[NNN].limits[], the learning loop's evidence)
  *   node scripts/orch-state.mjs handoff    --run <name> --plan <NNN> --step s --check c --tail t --tried x [--failed t] [--replan yes|no --replan-why t --not-done t]
  *                                          the hand-off file a fresh judgment-tier builder reads (the escalation is recorded);
  *                                          its Done: line is derived here (ticked sub-task ids in the plan + the branch diff)
@@ -42,7 +44,8 @@
  *                                          --plan <NNN> --dup-of D<n> --text "<line>" --role r --round n   a duplicate of one
  *   node scripts/orch-state.mjs decisions  --run <name> --b64 <base64 of a JSON list of decision objects>   every decision in one call, all-or-nothing
  *   node scripts/orch-state.mjs brain-commit --run <name>                   commit docs/brain in the merge folder, push the run branch
- *   node scripts/orch-state.mjs stop       --run <name> --reason "<why the run stopped>"   (gives every held slot back)
+ *   node scripts/orch-state.mjs stop       --run <name> --reason "<why the run stopped>"   (ends the run's supervisor, runner and builders,
+ *                              gives every held slot back; --keep-processes: the run's own call, ends nothing)
  *   node scripts/orch-state.mjs watch      --run <name> [--stale-min <n>]   one line: STARTING, RUNNING, FINISHED, STOPPED: <why>
  *                                          or STUCK: plan <NNN> · <state> · no progress for <n> min · last: <note>
  *                                          (exit 1); reads status.json only — no git, no agent, no lock;
@@ -50,8 +53,9 @@
  *   node scripts/orch-state.mjs asks                                       one card per open ask of every run whose phase is
  *                                          running, nothing at all when there is none (exit 0, no ORCH_JSON line); reads
  *                                          files only; a run it cannot read is one "SKIPPED …" line
- *   node scripts/orch-state.mjs answer     --run <name> --id <NNN-n> --choice <n> | --text "<answer>"
- *                                          writes asks/<id>.answer.json (by: human); the run resumes the plan
+ *   node scripts/orch-state.mjs answer     --run <name> --id <NNN-n> --choice <n> | --text "<answer>" [--replace]
+ *                                          writes asks/<id>.answer.json (by: human; --replace swaps an answer the run has
+ *                                          not consumed yet); the run resumes the plan
  *   node scripts/orch-state.mjs disk       [--min <gb>]                     free disk vs orchestrator.minFreeDiskGb
  *   node scripts/orch-state.mjs clean      --run <name>                     the merge folder has no uncommitted file
  *   node scripts/orch-state.mjs finish     --run <name>                     report on the run branch + local copy
@@ -81,7 +85,8 @@ import { uiItems } from './lib/done-when.mjs'
 import { copyQaLogin } from './lib/readiness-asks.mjs'
 import { listSlots } from './lib/slot.mjs'
 import { ensureDeps, idleSlot, claimSlot, releaseSlot, releaseRunSlots, retryGit, isWorktree, branchHolder, samePath, removeFolder, dropScopeCommitsOnRef, repairWorktree, withStartFailure } from './lib/orch-folders.mjs'
-import { removeMergedBuilder } from './worktree-clean.mjs'
+import { removeMergedBuilder, workChanges } from './worktree-clean.mjs'
+import { runProcesses, stopRunProcesses } from './lib/run-procs.mjs'
 import { agreementStats, stripLegacy, lessonParts, ruleLines, LESSON_ROLES } from './decision-log.mjs'
 import { isLegacy } from './lib/lesson-rules.mjs'
 import { failingLines, planWithoutNotes, triageForce, triageView, decisionsInView, mergePlanFile, decisionType, runNameProblem, PLAN_STATES, planBranch, planBranchProblem, startTier, humanItems, freeGb, formatReport, addedCodeFiles, uiCardProblem, watchLine, planLines, logQueryArgs, runLogRow, updateRunLog, parseRunLog, parseDecisionRows, trendOf, contextBudget, INJECTED_ROLES, askCard, ASK_ID_RE, scorecard, numberSelfDecided } from './lib/orch-run.mjs'
@@ -103,10 +108,7 @@ const SERVER_ROOT = 'server/'
 const APPEND_ONLY = [
   'public/assets/data/dictionary.json',
   'src/styles.scss', 'src/app/app.routes.ts'
-].concat("docs/brain/component-families.md" || 'docs/brain/component-families.md', "docs/brain/inventory.md" || 'docs/brain/inventory.md').filter(Boolean)
-  // FoodVibe bandage (2026-12-06, until the kit fix): the server and schema registries every new collection appends to,
-  // and the folder maps. Plan 848 parked on server/db.js + shared/schemas/entities/index.ts (both sides only added lines).
-  .concat('server/db.js', 'server/app.js', 'server/constants/collections.js', 'shared/schemas/entities/index.ts', 'shared/schemas/money-fields.ts', '**/breadcrumbs.md')
+].concat("docs/brain/component-families.md" || 'docs/brain/component-families.md', "docs/brain/inventory.md" || 'docs/brain/inventory.md', ["server/db.js","server/app.js","server/constants/collections.js","shared/schemas/entities/index.ts","shared/schemas/money-fields.ts","**/breadcrumbs.md"]).filter(Boolean)
 // Minutes without a status.json update after which `watch` prints STUCK (orchestrator.staleMin).
 const STALE_MIN = 10
 // The project's log query (commands.logQuery, optional): `finish` runs it once from the main folder for the report's
@@ -136,6 +138,8 @@ const FLAGS = new Set(['from', 'run', 'started', 'plans', 'plan', 'state', 'roun
   'candidates', 'refuted', 'refuted-rules', 'verify-by', 'late-low', 'reappeared', 'miss', 'round-cause', 'gate-event', 'asked', 'ready', 'final-gate', 'final-gate-command', 'final-gate-command-b64', 'final-gate-tail-b64', 'final-gate-plans', 'final-gate-no-plan-file', 'result',
   // the hand-off's replan verdict and the builder's receipt
   'replan', 'replan-why', 'not-done', 'failed',
+  // `limit`: what a plan reached (orchestrator.limits)
+  'count', 'limit', 'form',
   // run notes riding on set, and the one-call decisions list
   'note', 'b64', 'with-worktree',
   // a reason as base64 of its UTF-8 text (quotes, brackets and $ survive any shell)
@@ -143,7 +147,9 @@ const FLAGS = new Set(['from', 'run', 'started', 'plans', 'plan', 'state', 'roun
   // `prepare`: the generated path, the npm script, the folder it runs in and the package manager
   'missing', 'script', 'in', 'pm',
   // switches (no value needed; `--key=<value>` is accepted too): plan-info's redacted copy, handoff's reset to the base
-  'no-notes', 'reset-base',
+  'no-notes', 'reset-base', 'replace',
+  // `stop`: the run's own call (run-plans.mjs, the supervisor), which ends no process
+  'keep-processes',
   // run-plans.mjs: the model calls of a step (base64 JSON list of { stage, model, seconds, input, output, exit })
   'calls-b64',
   // run-plans.mjs: the tier of the model a call starts on (with --role/--model)
@@ -152,7 +158,7 @@ const FLAGS = new Set(['from', 'run', 'started', 'plans', 'plan', 'state', 'roun
   'commit', 'author', 'subject', 'diff-b64', 'warning-b64', 'from-branch',
   // `answer`: the option number the Human picked (or --text)
   'choice'])
-const SWITCHES = new Set(['no-notes', 'reset-base'])
+const SWITCHES = new Set(['no-notes', 'reset-base', 'replace', 'keep-processes'])
 function parseArgs(argv) {
   const out = { _: [] }
   for (let i = 0; i < argv.length; i++) {
@@ -1040,8 +1046,11 @@ const commands = {
       lines.push(gone.ok ? `removed ${own}: left by an earlier run, no longer a git worktree` : `renamed ${own} to ${gone.aside}: left by an earlier run, no longer a git worktree (${gone.error})`)
       if (!gone.ok && !gone.aside) fail(`${own} is left by an earlier run, is no longer a git worktree, and could not be removed or renamed: ${gone.error}`, { envFailure: true })
     }
-    // A branch an earlier run's folder still has checked out: that folder is removed when it is a kit-made builder
-    // folder, clean and pushed; any other folder (a person's, a slot) is never touched and the plan parks naming it.
+    // A branch an earlier run's folder still has checked out. A kit-made builder folder of a run that is not running gives
+    // it back: clean and pushed, the folder is removed; else it is detached (unpushed commits stay on the branch,
+    // uncommitted files stay in the folder, named). A person's folder, a slot and a live run's folder are never touched:
+    // the plan parks naming it. A folder deleted by hand is first forgotten by git.
+    if (branchHolder(root, branch) && !existsSync(branchHolder(root, branch))) git(root, 'worktree', 'prune')
     const holder = branchHolder(root, branch)
     if (holder && !samePath(holder, wt)) {
       const name = holder.replace(/\\/g, '/').split('/').pop()
@@ -1049,11 +1058,21 @@ const commands = {
       const clean = kitMade && git(holder, 'status', '--porcelain').out.split('\n').filter((l) => l && !/^\?\? \.worktree-/.test(l)).length === 0
       const pushed = clean && git(holder, 'branch', '-r', '--contains', 'HEAD').out.split('\n').some((l) => /^\s*origin\//.test(l) && !l.includes('->'))
       const stuck = `plan branch ${branch} is checked out in ${holder} — run git switch --detach in that folder, or close the session using it`
-      if (!pushed) fail(stuck)
-      if (git(root, 'worktree', 'remove', holder).status !== 0) removeFolder(holder)
-      git(root, 'worktree', 'prune')
-      if (branchHolder(root, branch)) fail(stuck)
-      lines.push(`freed ${branch} from ${holder} (an earlier run's builder folder)`)
+      if (!kitMade) fail(stuck)
+      const owner = name.slice(`${repoName}-orch-`.length).replace(/-\d+$/, '')
+      const procs = owner === run ? [] : runProcesses(root, owner)
+      if (!procs || procs.length) fail(`plan branch ${branch} is checked out in ${holder}, and run ${owner} ${procs ? 'is still running' : 'may still be running (the process list could not be read)'} — stop it first: node scripts/orch-state.mjs stop --run ${owner} --reason "<why>"`)
+      if (pushed) {
+        if (git(root, 'worktree', 'remove', holder).status !== 0) removeFolder(holder)
+        git(root, 'worktree', 'prune')
+        if (branchHolder(root, branch)) fail(stuck)
+        lines.push(`freed ${branch} from ${holder} (an earlier run's builder folder)`)
+      } else {
+        const left = workChanges(git(holder, 'status', '--porcelain', '--untracked-files=all').out).map((l) => l.slice(3))
+        const d = git(holder, 'switch', '--quiet', '--detach')
+        if (d.status !== 0) fail(`${stuck} (${d.err.split('\n').pop()})`)
+        lines.push(`freed ${branch} from ${holder} (run ${owner} is not running)${left.length ? `; its uncommitted work stays in that folder: ${left.slice(0, 5).join(', ')}${left.length > 5 ? ` and ${left.length - 5} more` : ''}` : ''}`)
+      }
     }
     // The run's own folder left on no branch by an earlier attempt: put back on the plan branch (nothing uncommitted), or park.
     if (!slot && existsSync(own) && isWorktree(root, own) && !git(own, 'branch', '--show-current').out) {
@@ -1553,6 +1572,24 @@ const commands = {
     emit({ ok: true, recorded: !r.dup, flakes: r.flakes }, [r.dup ? `${r.text} (already recorded)` : r.text])
   },
 
+  // A limit a plan reached (orchestrator.limits: sameFailure, shellTimeouts, builderCalls, builderMinutes): one `limit` row in
+  // plans[NNN].limits[] — the run evidence the learning loop reads to tune the numbers. The same kind and count is one row.
+  limit() {
+    const run = runName()
+    const status = needStatus(run)
+    const nnn = planNumber(String(args.plan ?? ''))
+    if (!nnn) fail('--plan takes a plan number')
+    const kind = String(args.kind ?? '')
+    if (!['sameFailure', 'shellTimeouts', 'builderCalls', 'builderMinutes'].includes(kind)) fail(`--kind "${kind}" — allowed: sameFailure, shellTimeouts, builderCalls, builderMinutes`)
+    for (const k of ['count', 'limit']) if (!/^\d+$/.test(String(args[k] ?? ''))) fail(`--${k} takes a whole number`)
+    const p = (status.plans[nnn] ??= { nnn, round: 0, models: {}, state: 'queued' })
+    p.limits ??= []
+    const dup = p.limits.some((x) => x.kind === kind && x.count === Number(args.count))
+    if (!dup) p.limits.push({ kind, count: Number(args.count), limit: Number(args.limit), ...(args.form && args.form !== true ? { form: String(args.form).slice(0, 200) } : {}), at: nowIso() })
+    if (!dup) writeStatus(run, status)
+    emit({ ok: true, recorded: !dup, limits: p.limits.length }, [`limit: ${nnn} ${kind} ${args.count} of ${args.limit}${dup ? ' (already recorded)' : ''}`])
+  },
+
   // The hand-off file a fresh builder reads (docs/agent/model-routing.md rule 5), written from the failure facts.
   handoff() {
     const run = runName()
@@ -1770,14 +1807,11 @@ const commands = {
 
   stop() {
     const run = runName()
+    // First the processes: a runner left alive goes on to its next plan and writes `running` over the stop.
+    const ended = args['keep-processes'] ? [] : stopRunProcesses(root, run)
     const status = needStatus(run)
-    status.phase = 'stopped'
-    // Every stop is kept in stops[] (a later attempt's stop never replaces an earlier one); stopReason stays the latest.
-    status.stopReason = String(args.reason ?? 'stopped')
-    status.stops = [...(Array.isArray(status.stops) ? status.stops : []), { at: nowIso(), reason: status.stopReason, attempt: status.attempts ?? 1 }]
-    const slots = giveSlotsBack(run, status)
-    writeStatus(run, status)
-    emit({ ok: true, phase: status.phase, slots: slots.lines }, slots.lines)
+    const c = closeRun(run, status, String(args.reason ?? 'stopped'))
+    emit({ ok: true, phase: status.phase, processes: ended, slots: c.slots.lines, folders: c.folders, asks: c.asks, ...(c.brain ? { brain: c.brain } : {}) }, [...ended, ...c.slots.lines, ...c.folders, ...c.asks, ...(c.brain ? [c.brain] : [])])
   },
 
   // One line that says whether the run is stuck, from status.json only (no git, no agent, no lock): RUNNING,
@@ -1803,14 +1837,18 @@ const commands = {
     }
     const staleMin = args['stale-min'] !== undefined ? Number(args['stale-min']) : STALE_MIN
     if (!(Number.isFinite(staleMin) && staleMin > 0)) fail('--stale-min takes a number of minutes')
+    // A `running` status nothing carries any more (the process died, the session was closed): closed as stopped here, so
+    // its evidence reaches the brain and its folders and open questions are listed.
+    const dead = deadRunReason(run, status, staleMin)
+    const closed = dead ? closeRun(run, status, dead) : null
     const w = watchLine(status, { nowMs: Date.now(), staleMin })
     // One line per plan under the run's line: stage, round, tier + model, minutes in that stage, the last calls.csv row.
     const csv = join(runsDir(), run, 'calls.csv')
     const perPlan = planLines(status, { nowMs: Date.now(), calls: existsSync(csv) ? readFileSync(csv, 'utf8') : '' })
     // Then one card per open ask: the plan still asking, no answer file yet.
     const asks = openAsks(run, status)
-    emit({ ok: !w.stuck, stuck: w.stuck, line: w.line, phase: status.phase ?? 'unknown', updatedAt: status.updatedAt ?? null, asks: asks.map((a) => ({ id: a.id, plan: a.plan, kind: a.kind, humanOnly: a.humanOnly })) },
-      [w.line, ...perPlan, ...asks.flatMap((a) => ['', ...askCard(a, run)])])
+    emit({ ok: !w.stuck, stuck: w.stuck, line: w.line, phase: status.phase ?? 'unknown', updatedAt: status.updatedAt ?? null, asks: asks.map((a) => ({ id: a.id, plan: a.plan, kind: a.kind, humanOnly: a.humanOnly })), ...(closed ? { closed: true, brain: closed.brain } : {}) },
+      [w.line, ...(closed ? [...closed.folders, ...closed.asks, ...(closed.brain ? [closed.brain] : [])] : []), ...perPlan, ...asks.flatMap((a) => ['', ...askCard(a, run)])])
   },
 
   // Every running run's open questions, as the cards `watch` prints, for the session's own check and the
@@ -1852,7 +1890,9 @@ const commands = {
     }
     const state = readStatus(run)?.plans?.[ask.plan]?.state
     if (state !== 'asking') fail(`plan ${ask.plan} is ${state ?? 'unknown'}, not waiting on an answer`)
-    if (existsSync(join(dir, `${id}.answer.json`))) fail(`ask ${id} already has an answer`)
+    const answerFile = join(dir, `${id}.answer.json`)
+    // --replace: an answer the run has not consumed yet (the plan is still asking) is set aside and written again.
+    if (existsSync(answerFile) && !args.replace) fail(`ask ${id} already has an answer — --replace swaps it while plan ${ask.plan} still waits`)
     if ((args.choice !== undefined) === (args.text !== undefined)) fail('give one of --choice <n> or --text "<answer>"')
     const options = Array.isArray(ask.options) ? ask.options : []
     let choice = null
@@ -1867,7 +1907,8 @@ const commands = {
       if (!text) fail('--text is empty')
     }
     const answer = { id, by: 'human', choice, option, text, at: nowIso() }
-    writeFileSync(join(dir, `${id}.answer.json`), `${JSON.stringify(answer, null, 2)}\n`)
+    if (existsSync(answerFile)) renameSync(answerFile, join(dir, `${id}.replaced-${Date.now()}.json`))
+    writeFileSync(answerFile, `${JSON.stringify(answer, null, 2)}\n`)
     emit({ ok: true, answer }, [`ask ${id} answered: ${option ?? text} — run ${run} resumes plan ${ask.plan} at its next poll`])
   },
 
@@ -1939,6 +1980,91 @@ const commands = {
     fetchOrigin()
     publishReport(run, status, { merged: mergedPlans(run), slots: { lines: [] }, message: `orch(${run}): final gate ${result}`, brain: false })
   },
+}
+
+/**
+ * A run closed as stopped (`stop`, or found dead by `watch` / the next supervisor start): the stop is kept in stops[],
+ * the slots go back, each clean builder folder is detached (its plan branch is free for a slot; a folder with uncommitted
+ * work is kept and named), every unanswered ask is listed with its one-line answer command (a run note too, so the
+ * hand-off and the report carry it), and the run's evidence goes to the brain like a finished run's. status.json is written.
+ */
+function closeRun(run, status, reason) {
+  status.phase = 'stopped'
+  // Every stop is kept in stops[] (a later attempt's stop never replaces an earlier one); stopReason stays the latest.
+  status.stopReason = reason
+  status.stops = [...(Array.isArray(status.stops) ? status.stops : []), { at: nowIso(), reason, attempt: status.attempts ?? 1 }]
+  const slots = giveSlotsBack(run, status)
+  const folders = freeBuilderFolders(run, status)
+  const asks = openAsks(run, status).map((a) => {
+    const rec = Number(a.recommendation) >= 1 ? Number(a.recommendation) : 1
+    return `open ask ${a.id} (plan ${a.plan}): ${String(a.question ?? '').replace(/\s+/g, ' ').slice(0, 140)} — answer: node scripts/orch-state.mjs answer --run ${run} --id ${a.id} --choice ${rec}`
+  })
+  if (folders.length || asks.length) {
+    status.notes ??= []
+    for (const line of [...folders, ...asks]) status.notes.push({ at: nowIso(), text: `stop: ${line}` })
+  }
+  writeStatus(run, status)
+  return { slots, folders, asks, brain: brainSend(['--run', run, `--final-gate=${fgWord(status)}`]) }
+}
+
+/**
+ * The builder folders of a stopped run's unmerged plans: a clean one is detached (the plan branch stays with its commits and
+ * is free for a slot or a relaunch), one with uncommitted work is kept and named. One line per folder.
+ */
+function freeBuilderFolders(run, status) {
+  const lines = []
+  for (const p of Object.values(status.plans ?? {})) {
+    if (p.state === 'merged' || p.slot) continue
+    const folder = builderFolder(run, p.nnn)
+    if (!existsSync(folder) || !isWorktree(root, folder)) continue
+    const st = git(folder, 'status', '--porcelain', '--untracked-files=all')
+    if (st.status !== 0) {
+      lines.push(`plan ${p.nnn}: folder ${folder.replace(/\\/g, '/')} kept — git cannot read its status`)
+      continue
+    }
+    const work = workChanges(st.out)
+    if (work.length) {
+      lines.push(`plan ${p.nnn}: folder ${folder.replace(/\\/g, '/')} kept — uncommitted work: ${work.slice(0, 5).map((l) => l.slice(3)).join(', ')}${work.length > 5 ? ` and ${work.length - 5} more` : ''}`)
+      continue
+    }
+    const here = git(folder, 'branch', '--show-current').out
+    if (!here) continue
+    const d = git(folder, 'switch', '--quiet', '--detach')
+    lines.push(d.status === 0 ? `plan ${p.nnn}: folder ${folder.replace(/\\/g, '/')} detached — ${here} is free` : `plan ${p.nnn}: folder ${folder.replace(/\\/g, '/')} kept on ${here} — ${d.err.split('\n').pop()}`)
+  }
+  return lines
+}
+
+/** True when a pid is alive (signal 0; EPERM means it exists). */
+function pidAliveNow(pid) {
+  if (!Number.isInteger(pid) || pid <= 0) return false
+  try {
+    process.kill(pid, 0)
+    return true
+  } catch (e) {
+    return e?.code === 'EPERM'
+  }
+}
+/**
+ * A run whose status still says `running` but that nothing carries: no status update for more than three times the stale
+ * minutes, no live supervisor pid and no fresh heartbeat. Returns the stop reason, or null.
+ */
+function deadRunReason(run, status, staleMin) {
+  if (status?.phase !== 'running') return null
+  const idle = (Date.now() - Date.parse(status.updatedAt ?? '')) / 60000
+  if (!Number.isFinite(idle) || idle <= staleMin * 3) return null
+  const read = (f) => {
+    try {
+      return JSON.parse(readFileSync(join(runsDir(), run, f), 'utf8'))
+    } catch {
+      return null
+    }
+  }
+  const sup = read('supervisor.json')
+  if (sup?.phase === 'supervising' && pidAliveNow(sup.pid)) return null
+  const beat = Date.parse(read('heartbeat.json')?.at ?? '')
+  if (Number.isFinite(beat) && Date.now() - beat < Math.max(5, staleMin) * 60000 && pidAliveNow(read('heartbeat.json')?.pid)) return null
+  return `process died: no status update for ${Math.floor(idle)} min and no live supervisor (closed as stopped by ${cmd})`
 }
 
 /** The open asks of a run: an ask file whose plan is still `asking` and that has no answer file yet, in id order. */

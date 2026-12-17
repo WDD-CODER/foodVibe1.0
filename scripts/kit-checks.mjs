@@ -36,11 +36,19 @@ export const CHECKS_CONFIG = {
 
 export const CHECKS_DIR = join(dirname(fileURLToPath(import.meta.url)), 'lib', 'checks')
 
+// Checks that live beside the other libs; each runs wherever the check it follows is installed.
+const BESIDE = [
+  { after: 'style-raw-values.mjs', file: '../style-local-control.mjs' },
+  { after: 'inventory-fresh.mjs', file: '../ui-spec-lint.mjs' },
+]
+
 /** Every check module, sorted by file name: [{ id, run?, counts?, file }]. A module without an id throws naming it. */
 export async function loadChecks(dir = CHECKS_DIR) {
   if (!existsSync(dir)) return []
   const out = []
-  for (const f of readdirSync(dir).filter((x) => x.endsWith('.mjs')).sort()) {
+  const found = readdirSync(dir).filter((x) => x.endsWith('.mjs')).sort()
+  for (const b of BESIDE) if (found.includes(b.after) && existsSync(join(dir, b.file))) found.push(b.file)
+  for (const f of found) {
     const mod = await import(pathToFileURL(join(dir, f)).href)
     const check = mod.default ?? mod
     if (!check || typeof check.id !== 'string' || !check.id) throw new Error(`scripts/lib/checks/${f} exports no check id`)
