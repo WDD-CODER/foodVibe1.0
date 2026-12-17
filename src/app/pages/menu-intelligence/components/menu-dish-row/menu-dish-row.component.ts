@@ -66,6 +66,8 @@ export class MenuDishRowComponent {
   readonly portionInfo = input<ItemPortions | null>(null)
   /** The event's guests: one guest's share of a measured preparation's cost. */
   readonly guestCount = input<number>(0)
+  /** Plan 925: the open event, so the row's cost follows its saved supplier moves. */
+  readonly eventId = input<string | null>(null)
 
   // ── State ─────────────────────────────────────────────────────────────────
   /** Text being typed in the coefficient box (null = show the stored value). */
@@ -143,7 +145,7 @@ export class MenuDishRowComponent {
   getAutoFoodCost(): number {
     const recipeId = this.itemGroup()?.get('recipeId')?.value as string | undefined
     if (!recipeId) return 0
-    return roundMoney(this.eventPlan_.costFor(recipeId, this.getDerivedPortions()).cost)
+    return roundMoney(this.eventPlan_.costFor(recipeId, this.getDerivedPortions(), this.eventId() ?? '').cost)
   }
 
   getFoodCostPerPortion(): number {

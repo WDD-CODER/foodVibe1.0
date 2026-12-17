@@ -29,7 +29,7 @@ import { PermissionService } from '@services/permission.service'
 import { formatMoney } from 'src/app/core/engine/rounding'
 import { RouterLink } from '@angular/router'
 import { ClientDataService } from '@services/client-data.service'
-import { PlanSnapshotService } from '@services/plan-snapshot.service'
+import { EventSnapshotService } from '../../services/event-snapshot.service'
 import { TranslationService } from '@services/translation.service'
 import { UserMsgService } from '@services/user-msg.service'
 import { DateFieldComponent } from 'src/app/shared/date-field/date-field.component'
@@ -85,7 +85,7 @@ export class EventStageBarComponent {
   private readonly pipeline = inject(EventPipelineService)
   private readonly permission = inject(PermissionService)
   private readonly clientData = inject(ClientDataService)
-  private readonly snapshots = inject(PlanSnapshotService)
+  private readonly snapshots = inject(EventSnapshotService)
   private readonly confirmModal = inject(ConfirmModalService)
   private readonly userMsg = inject(UserMsgService)
   private readonly translation = inject(TranslationService)
@@ -219,7 +219,7 @@ export class EventStageBarComponent {
     const snapshot =
       snapshotOnStageChange('post_production', event.planSnapshot) === 'none'
         ? undefined
-        : this.snapshots.buildFor(event)
+        : await this.snapshots.build(event)
     const result = await this.pipeline.finish(event._id, snapshot)
     this.isBusy_.set(false)
     if (result.ok) this.userMsg.onSetSuccessMsg(this.translation.translate('stage_changed'))
@@ -302,7 +302,7 @@ export class EventStageBarComponent {
     const withSnapshot =
       snapshotOnStageChange(change.stage, event.planSnapshot) === 'none'
         ? change
-        : { ...change, planSnapshot: this.snapshots.buildFor(event) }
+        : { ...change, planSnapshot: await this.snapshots.build(event) }
     const result = await this.pipeline.changeStage(event._id, withSnapshot)
     this.isBusy_.set(false)
     if (!result.ok) return false

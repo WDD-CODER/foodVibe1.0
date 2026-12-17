@@ -452,6 +452,10 @@
                 </dd>
               </div>
               <div>
+                <dt>{{ 'closing_actual_costs' | translatePipe }}</dt>
+                <dd dir="ltr">{{ formatMoney(result.actualCosts) }}</dd>
+              </div>
+              <div>
                 <dt>{{ 'closing_difference' | translatePipe }}</dt>
                 <dd dir="ltr" [class.is-bad]="result.profitDiff < 0">{{ formatMoney(result.profitDiff) }}</dd>
               </div>

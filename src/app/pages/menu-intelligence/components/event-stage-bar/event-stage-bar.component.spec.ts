@@ -11,7 +11,7 @@ import { EventPipelineService } from '@services/event-pipeline.service'
 import { MenuEventDataService } from '@services/menu-event-data.service'
 import { PermissionService } from '@services/permission.service'
 import { ClientDataService } from '@services/client-data.service'
-import { PlanSnapshotService } from '@services/plan-snapshot.service'
+import { EventSnapshotService } from '../../services/event-snapshot.service'
 import { EventClosingDialogComponent } from '../event-closing-dialog/event-closing-dialog.component'
 import { TranslationService } from '@services/translation.service'
 import { UserMsgService } from '@services/user-msg.service'
@@ -35,7 +35,7 @@ describe('EventStageBarComponent', () => {
   let allowed: Record<string, boolean>
   let clients: Client[]
   let confirmAnswer: boolean
-  let snapshots: { buildFor: jasmine.Spy }
+  let snapshots: { build: jasmine.Spy }
   let confirmOpen: jasmine.Spy
   const snapshot = { at: 9, suppliers: [], extraCosts: 0, plannedRevenue: 0, plannedProfit: 0, plannedProfitPct: 0 }
 
@@ -71,7 +71,7 @@ describe('EventStageBarComponent', () => {
       { _id: 'c2', name: 'רוני', phone: '0539999999', phoneNormalized: '0539999999', clientType: 'private' }
     ] as Client[]
     store = signal<MenuEvent[]>([base])
-    snapshots = { buildFor: jasmine.createSpy('buildFor').and.returnValue(snapshot) }
+    snapshots = { build: jasmine.createSpy('build').and.resolveTo(snapshot) }
     pipeline = jasmine.createSpyObj<EventPipelineService>('EventPipelineService', ['changeStage', 'finish'])
     pipeline.changeStage.and.resolveTo({ ok: true, event: base })
     pipeline.finish.and.resolveTo({ ok: true, event: base })
@@ -88,7 +88,7 @@ describe('EventStageBarComponent', () => {
         provideHttpClientTesting(),
         { provide: MenuEventDataService, useValue: eventData },
         { provide: EventPipelineService, useValue: pipeline },
-        { provide: PlanSnapshotService, useValue: snapshots },
+        { provide: EventSnapshotService, useValue: snapshots },
         {
           provide: ClientDataService,
           useValue: { allClients_: () => clients, getClientById: (id: string) => clients.find((c) => c._id === id) }
@@ -148,7 +148,7 @@ describe('EventStageBarComponent', () => {
     it('sends no snapshot when the event already has a frozen one', async () => {
       await setup({ ...base, stage: 'execution', planSnapshot: { ...snapshot, frozenAt: 5 } })
       await click()
-      expect(snapshots.buildFor).not.toHaveBeenCalled()
+      expect(snapshots.build).not.toHaveBeenCalled()
       expect(pipeline.finish).toHaveBeenCalledWith('e1', undefined)
     })
 
@@ -456,7 +456,8 @@ describe('EventStageBarComponent', () => {
     it('attaches the planning snapshot when entering "ordering"', async () => {
       await setup({ ...base, stage: 'deposit_paid' })
       pill('ordering').click()
-      expect(snapshots.buildFor).toHaveBeenCalled()
+      await fixture.whenStable()
+      expect(snapshots.build).toHaveBeenCalled()
       expect(pipeline.changeStage).toHaveBeenCalledWith('e1', { stage: 'ordering', planSnapshot: snapshot })
     })
 
@@ -469,7 +470,7 @@ describe('EventStageBarComponent', () => {
     it('does not rebuild a frozen snapshot', async () => {
       await setup({ ...base, stage: 'execution', planSnapshot: { ...snapshot, frozenAt: 5 } })
       pill('ordering').click()
-      expect(snapshots.buildFor).not.toHaveBeenCalled()
+      expect(snapshots.build).not.toHaveBeenCalled()
       expect(pipeline.changeStage).toHaveBeenCalledWith('e1', { stage: 'ordering' })
     })
 

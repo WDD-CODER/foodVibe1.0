@@ -82,6 +82,14 @@ describe('MenuDishRowComponent coefficient (plan 441)', () => {
     expect(text()).not.toContain('coefficient_manual')
   })
 
+  it('prices the dish for the open event, so its saved supplier moves count (plan 925)', () => {
+    const costFor = spyOn(TestBed.inject(EventPlanService), 'costFor').and.returnValue({ cost: 77, partial: false })
+    fixture.componentRef.setInput('eventId', 'e1')
+    fixture.detectChanges()
+    expect(component.getAutoFoodCost()).toBe(77)
+    expect(costFor.calls.mostRecent().args[2]).toBe('e1')
+  })
+
   it('shows portions without a float tail', () => {
     fixture.componentRef.setInput('portionInfo', {
       portions: 110.00000000000001,
