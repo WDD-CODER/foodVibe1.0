@@ -80,6 +80,7 @@ src/app/pages/monthly-plan/monthly-plan.page.scss
 src/app/pages/monthly-plan/monthly-plan.page.spec.ts
 src/app/pages/monthly-plan/services/month-plan.service.ts
 src/app/pages/monthly-plan/services/month-plan.service.spec.ts
+src/app/pages/monthly-plan/month-draft.spec.ts
 ```
 
 ## Read Scope
