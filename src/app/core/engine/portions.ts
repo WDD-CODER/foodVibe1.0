@@ -28,6 +28,11 @@ export function formatCoefficient(x: number): string {
   return String(Math.round(clean(x, 2)) / 100)
 }
 
+/** Display only: up to 3 decimals, no trailing zeros (1.265 -> '1.265', 1.1 -> '1.1', 1.32 -> '1.32'). */
+export function formatCoefficientExact(x: number): string {
+  return String(Math.round(clean(x, 3)) / 1000)
+}
+
 /** A typed coefficient equals the default when both show the same 2-decimal value (1.27 matches 1.265). */
 export function isDefaultCoefficient(value: number, fallback: number): boolean {
   return formatCoefficient(value) === formatCoefficient(fallback)

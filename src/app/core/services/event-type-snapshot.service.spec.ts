@@ -32,6 +32,17 @@ describe('EventTypeSnapshotService', () => {
     expect(service.snapshotFor('eventType', 'חתונה', stored)).toEqual({ key: 'חתונה', name: 'חתונה', coefficient: 1.2 })
   })
 
+  it('copies the master style multiplier 1.1 into the event snapshot and keeps a saved one (plan 915)', () => {
+    terms['menuType:buffet_familycc'] = { key: 'buffet_familycc', coefficient: 1.1 }
+    expect(service.snapshotFor('menuType', 'buffet_familycc')).toEqual({
+      key: 'buffet_familycc',
+      name: 'buffet_familycc',
+      coefficient: 1.1
+    })
+    const saved: TypeSnapshot = { key: 'buffet_familycc', name: 'buffet_familycc', coefficient: 1 }
+    expect(service.snapshotFor('menuType', 'buffet_familycc', saved)).toBe(saved)
+  })
+
   it('uses the translated name', () => {
     expect(service.snapshotFor('menuType', 'buffet_family')?.name).toBe('בופה')
   })
