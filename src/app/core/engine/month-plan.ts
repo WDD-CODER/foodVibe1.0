@@ -128,6 +128,8 @@ function column(
   const ofRevenue = (v: number | null): number | null =>
     v === null || revenue === null || revenue === 0 ? null : pct1((v / revenue) * 100)
   const foodPct = ofRevenue(foodCost)
+  // Plan 924 (R-D04): the break-even divides by the exact food share; only the shown percent is rounded.
+  const exactFoodPct = foodCost === null || !revenue ? targets.foodPct : (foodCost / revenue) * 100
   const fixedCosts = sum(fixed, labour)
   return {
     revenue: money(revenue),
@@ -137,7 +139,7 @@ function column(
     fixed: money(fixed),
     profit: money(profit),
     roomForTeam: money(roomForTeam),
-    breakEven: fixedCosts === null ? null : breakEven(fixedCosts, foodPct ?? targets.foodPct),
+    breakEven: fixedCosts === null ? null : breakEven(fixedCosts, exactFoodPct),
     foodPct,
     labourPct: ofRevenue(labour),
     primePct: ofRevenue(primeCost),

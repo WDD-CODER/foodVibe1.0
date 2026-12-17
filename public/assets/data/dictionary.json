@@ -4949,6 +4949,14 @@
     "export_prep_held_too_many_batches": "יותר מ-10 מנות הכנה למנה אחת — כדאי לבדוק את ההמרה",
     "why_product_edit_own_only": "אפשר לערוך רק מוצרים שיצרת — את השאר עורך בעל העסק",
     "why_product_delete_own_only": "אפשר למחוק רק מוצרים שיצרת — את השאר מוחק בעל העסק",
-    "ingredient_unit_reset": "היחידה {unit} לא מתאימה למוצר הזה. הוזנה היחידה של המוצר, הקלידו את הכמות מחדש."
+    "ingredient_unit_reset": "היחידה {unit} לא מתאימה למוצר הזה. הוזנה היחידה של המוצר, הקלידו את הכמות מחדש.",
+    "mp_invoices_summary_count": "{{count}} חשבוניות · {{undated}} ללא תאריך · שורות לא סגורות: {{unfinished}}",
+    "mp_unfinished_title": "שורות לא סגורות בחשבוניות",
+    "mp_unfinished_close": "סגירת שורה",
+    "mp_unfinished_close_hint": "מאשרים שהמחיר בשורה נכון. השורה נכנסת לסכום החודש.",
+    "mp_unfinished_failed": "לא הצלחנו לסגור את השורה. נסו שוב.",
+    "mp_closed_invoices_changed": "מאז הסגירה נוספו חשבוניות לחודש: לפי החשבוניות {{live}}, בחודש הסגור {{closed}}. פתחו מחדש כדי לעדכן.",
+    "mp_close_confirm_future": "החודש עוד לא התחיל.",
+    "mp_fixed_unused_hint": "שורה שאינה בשימוש אפשר למחוק עם הפח."
   }
 }

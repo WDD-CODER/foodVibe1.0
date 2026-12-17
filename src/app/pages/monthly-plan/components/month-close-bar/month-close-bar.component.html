@@ -41,7 +41,8 @@
       <ul>
         @for (row of history_(); track $index) {
           <li data-testid="mp-history-row">
-            {{ row.label }}{{ row.reason ? ' — ' + row.reason : '' }} · {{ row.date }}
+            {{ row.label }}{{ row.reason ? ' — ' + row.reason : '' }} · {{ row.date
+            }}{{ row.byName ? ' · ' + row.byName : '' }}
           </li>
         }
       </ul>

@@ -4,6 +4,7 @@ import type { MonthPlan } from '@schemas/entities'
 import { ConfirmModalService } from '@services/confirm-modal.service'
 import { TranslationService } from '@services/translation.service'
 import { TranslatePipe } from '@pipes/translation-pipe.pipe'
+import { currentMonthKey } from 'src/app/core/utils/month-key.util'
 import { DisabledWhyDirective } from 'src/app/shared/tooltip/disabled-why.directive'
 import { FormFieldComponent } from 'src/app/shared/form-field/form-field.component'
 
@@ -15,6 +16,7 @@ const dateOf = (at: number): string => new Date(at).toLocaleDateString('he-IL')
 /**
  * Plan 868: the close bar of the monthly plan. An open month shows «סגירת חודש» (asks first, then emits); a closed month
  * shows when it closed, the reason box with «פתיחה מחדש» (blocked until the reason has 3 characters) and the history.
+ * Plan 924: the confirm warns about a month that has not started, and a history row names who did it.
  * Controlled: the page calls the server and passes the stored month back in.
  */
 @Component({
@@ -57,6 +59,7 @@ export class MonthCloseBarComponent {
     (this.month().history ?? []).map((row) => ({
       label: this.translation_.translate(row.action === 'closed' ? 'mp_history_closed' : 'mp_history_reopened'),
       date: dateOf(row.at),
+      byName: row.byName ?? '',
       reason: row.reason ?? ''
     }))
   )
@@ -67,6 +70,7 @@ export class MonthCloseBarComponent {
     const t = (key: string): string => this.translation_.translate(key)
     const missing = this.missing()
     const lines = [t('mp_close_confirm_body')]
+    if (this.month().month > currentMonthKey()) lines.push(t('mp_close_confirm_future'))
     if (missing.length > 0) lines.push(t('mp_close_confirm_missing').replace('{{list}}', () => missing.join(', ')))
     const ok = await this.confirm_.open(lines.join('\n'), {
       headerKey: 'mp_close_confirm_title',

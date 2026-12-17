@@ -64,6 +64,32 @@ describe('MonthFiguresComponent (plan 728)', () => {
     expect(text('mf-actual-revenue')).not.toContain('mp_not_entered')
   })
 
+  it('plan 924: the plan column says in or out of range like the actual column', () => {
+    const words = { mp_in_band: 'בטווח', mp_out_of_band: 'מחוץ לטווח' }
+    render(
+      input({
+        revenue: { plan: 70000, actual: 10000 },
+        foodCost: { plan: null, actual: 3200 },
+        labour: { plan: 25000, actual: 9000, estimate: false },
+        fixed: { plan: 15450, actual: 1000, entered: 1, lines: 1 }
+      }),
+      words
+    )
+    const cell = (id: string) =>
+      (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>(`[data-testid="${id}"]`)!
+    const chips = (id: string) => [...cell(id).querySelectorAll('.c-chip')].map((c) => c.textContent!.trim())
+    expect(text('mf-plan-labour')).toContain('35.7%')
+    expect(chips('mf-plan-labour')).toEqual([words.mp_out_of_band])
+    expect(text('mf-plan-primeCost')).toContain('67.7%')
+    expect(chips('mf-plan-primeCost')).toEqual([words.mp_out_of_band])
+    expect(text('mf-plan-foodCost')).toContain('32.0%')
+    expect(chips('mf-plan-foodCost')).toContain(words.mp_in_band)
+    expect(chips('mf-plan-revenue')).toEqual([])
+    expect(chips('mf-plan-breakEven')).toEqual([])
+    expect(chips('mf-actual-foodCost')).toEqual([words.mp_in_band])
+    expect(chips('mf-actual-labour')).toEqual([words.mp_out_of_band])
+  })
+
   describe('plan 749: what «חלקי» is missing', () => {
     const el = () => fixture.nativeElement as HTMLElement
     const partial = (id: string) => el().querySelector<HTMLElement>(`[data-testid="${id}"] [data-testid="mf-partial"]`)!
