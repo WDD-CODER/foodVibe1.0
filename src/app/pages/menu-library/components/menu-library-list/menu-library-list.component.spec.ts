@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing'
 import { signal } from '@angular/core'
+import { TranslationService } from '@services/translation.service'
 import { Bookmark, LucideAngularModule, Palette } from 'lucide-angular'
 import { TEST_LUCIDE_ICONS } from 'src/testing/test-lucide-icons'
 import { provideHttpClient } from '@angular/common/http'
@@ -78,6 +79,11 @@ describe('MenuLibraryListComponent stage filter', () => {
         {
           provide: KitchenStateService,
           useValue: {
+            productsById_: () =>
+              new Map([
+                ['p1', { _id: 'p1', nameHebrew: 'עגבניות', baseUnit: 'kg' }],
+                ['p2', { _id: 'p2', nameHebrew: 'סלמון', baseUnit: 'kg' }]
+              ]),
             recipes_: () => [
               { _id: 'r1', ingredients: [{ type: 'product', referenceId: 'p1' }] },
               { _id: 'r2', ingredients: [{ type: 'product', referenceId: 'p2' }] }
@@ -355,6 +361,56 @@ describe('MenuLibraryListComponent stage filter', () => {
       rises = [rise('p1', 2000)]
       await reload([make('x', 'inquiry', { pricing: cache, ...withItem('r1') })])
       expect(marker()).not.toBeNull()
+    })
+
+    describe('the tip names the product (plan 937)', () => {
+      const TEXTS: Record<string, string> = {
+        event_price_stale_rise_detail: '{product} עלה ב־{pct}% ל־{price}. פתחו ושמרו כדי לעדכן.',
+        event_price_stale_more: ' ועוד {n}',
+        kg: 'ק"ג'
+      }
+      const tip = (event: MenuEvent): string =>
+        (component as unknown as { staleTip(e: MenuEvent): string }).staleTip(event)
+      const risen = (productId: string, from: number, to: number, changePct: number): PriceRise => ({
+        productId,
+        supplierId: 's',
+        from,
+        to,
+        changePct,
+        at: 2000
+      })
+
+      beforeEach(() => {
+        const translation = TestBed.inject(TranslationService)
+        spyOn(translation, 'translate').and.callFake((key: string) => TEXTS[key] ?? key)
+      })
+
+      it('names tomatoes, the percent and the new price per kilo', async () => {
+        rises = [risen('p1', 8, 10, 25)]
+        const event = make('x', 'inquiry', { pricing: cache, ...withItem('r1') })
+        await reload([event])
+        expect(tip(event)).toBe('עגבניות עלה ב־25.0% ל־₪10.00 לק"ג. פתחו ושמרו כדי לעדכן.')
+      })
+
+      it('names the bigger rise and adds "ועוד 1" when another product rose too', async () => {
+        rises = [risen('p1', 8, 10, 25), risen('p2', 90, 99, 10)]
+        const event = make('x', 'inquiry', {
+          pricing: cache,
+          sections: [
+            {
+              _id: 's1',
+              name: '',
+              sortOrder: 1,
+              items: [
+                { recipeId: 'r1', recipeType: 'dish', derivedPortions: 0 },
+                { recipeId: 'r2', recipeType: 'dish', derivedPortions: 0 }
+              ]
+            }
+          ]
+        })
+        await reload([event])
+        expect(tip(event)).toBe('עגבניות ועוד 1 עלה ב־25.0% ל־₪10.00 לק"ג. פתחו ושמרו כדי לעדכן.')
+      })
     })
 
     it('does not show for a rise before computedAt or on an unused product', async () => {

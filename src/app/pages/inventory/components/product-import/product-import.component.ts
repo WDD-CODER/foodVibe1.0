@@ -69,6 +69,7 @@ import { InvoiceHeaderStripComponent } from './invoice-header-strip/invoice-head
 import { PriceImpactPanelComponent, PriceImpactRow } from './price-impact-panel/price-impact-panel.component'
 import { CreditRequestDialogComponent } from 'src/app/shared/credit-request-dialog/credit-request-dialog.component'
 import {
+  invoiceQtyInBase,
   priceGap,
   type CreditLine,
   type CreditReference
@@ -539,10 +540,12 @@ export class ProductImportComponent {
 
   /** Plan 857: rows saved above the same supplier's agreed price (not another supplier's, not held). None without money rights. */
   private gapLines_(): CreditLine[] {
-    if (!this.allowed_()) return []
+    // Plan 937: only a read invoice can charge above the agreed price; a pasted price list is a new agreement.
+    if (!this.allowed_() || this.invoice_() === null) return []
     const lines: CreditLine[] = []
+    const rates = this.unitRegistry_.globalUnits_()
     for (const item of this.view_()) {
-      const { status, match, oldPrice, unitHeld, savePrice, comparedName, row } = item
+      const { status, match, oldPrice, unitHeld, savePrice, comparedName, row, printed } = item
       if (status !== 'update' || !match || unitHeld || oldPrice === null || savePrice === null) continue
       // The average is nobody's agreed price.
       if (comparedName === null) continue
@@ -554,7 +557,7 @@ export class ProductImportComponent {
         unit: match.baseUnit,
         agreedPrice: oldPrice,
         chargedPrice: savePrice,
-        qty: null
+        qty: invoiceQtyInBase(printed?.quantity, printed?.unit, match.baseUnit, rates)
       })
     }
     return lines
@@ -780,7 +783,10 @@ export class ProductImportComponent {
   ): PriceImpactRow[] {
     const rows: PriceImpactRow[] = []
     const menu = this.allowed_() && this.menuDishes_.loadState_() === 'ready' ? this.menuDishes_.allDishes_() : []
-    for (const recipe of affected) {
+    const fresh = this.kitchenState_.recipesById_()
+    for (const captured of affected) {
+      // Plan 937: the recipe is read again after the save, as the recipe screen reads it.
+      const recipe = fresh.get(captured._id) ?? captured
       const was = before.get(recipe._id) ?? 0
       const now = this.recipeCost_.computeRecipeCost(recipe)
       if (roundMoney(now) === roundMoney(was)) continue

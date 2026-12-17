@@ -43,6 +43,25 @@ export function priceGap(agreed: number | null | undefined, charged: number | nu
   return { diff, pct: (diff / agreed) * 100 }
 }
 
+/**
+ * Plan 937: the quantity an invoice printed, in the product's base unit.
+ * `rates` maps a unit key to the size of one unit in a common base (gram, millilitre); `null` when a unit is unknown.
+ */
+export function invoiceQtyInBase(
+  quantity: number | null | undefined,
+  unit: string | null | undefined,
+  baseUnit: string,
+  rates: Readonly<Record<string, number>>
+): number | null {
+  if (typeof quantity !== 'number' || !Number.isFinite(quantity) || !(quantity > 0)) return null
+  const from = unit?.trim() || baseUnit
+  if (from === baseUnit) return quantity
+  const fromRate = rates[from]
+  const toRate = rates[baseUnit]
+  if (!(fromRate > 0) || !(toRate > 0)) return null
+  return (quantity * fromRate) / toRate
+}
+
 /** The money of one line, or `null` when it cannot be worked out yet. */
 export function lineAmount(line: CreditLine): number | null {
   if (line.qty === null || !(line.qty > 0)) return null

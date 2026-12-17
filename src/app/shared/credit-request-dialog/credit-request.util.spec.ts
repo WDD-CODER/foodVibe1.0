@@ -3,6 +3,7 @@ import {
   buildCreditRequestMessage,
   creditLinesFromReceipt,
   creditTotal,
+  invoiceQtyInBase,
   lineAmount,
   priceGap,
   type CreditHeader,
@@ -152,6 +153,35 @@ describe('credit-request.util (plan 857)', () => {
     })
     it('a plain receipt gives nothing', () => {
       expect(creditLinesFromReceipt(receipt(true, [{ expectedPrice: 5, paidPrice: 5 }]))).toEqual([])
+    })
+  })
+
+  describe('invoiceQtyInBase (plan 937)', () => {
+    const rates = { kg: 1000, gram: 1, liter: 1000, ml: 1 }
+    it('converts kilos to grams', () => {
+      expect(invoiceQtyInBase(2, 'kg', 'gram', rates)).toBe(2000)
+    })
+    it('keeps the quantity when the unit is the base unit or the invoice names none', () => {
+      expect(invoiceQtyInBase(20, 'kg', 'kg', rates)).toBe(20)
+      expect(invoiceQtyInBase(20, null, 'kg', rates)).toBe(20)
+    })
+    it('gives null for an unknown unit or a missing quantity', () => {
+      expect(invoiceQtyInBase(3, 'crate', 'kg', rates)).toBeNull()
+      expect(invoiceQtyInBase(null, 'kg', 'kg', rates)).toBeNull()
+    })
+    it('plan 937 invoice B: 20, 25 and 1 kilos give ₪16.00, ₪12.50, ₪4.00 and a total of ₪32.50', () => {
+      const line = (agreed: number, charged: number, qty: number | null): CreditLine => ({
+        id: 'x',
+        kind: 'price',
+        name: 'x',
+        unit: 'kg',
+        agreedPrice: agreed,
+        chargedPrice: charged,
+        qty: invoiceQtyInBase(qty, 'kg', 'kg', rates)
+      })
+      const lines = [line(8, 8.8, 20), line(5, 5.5, 25), line(80, 84, 1)]
+      expect(lines.map((l) => lineAmount(l))).toEqual([16, 12.5, 4])
+      expect(creditTotal(lines).total).toBe(32.5)
     })
   })
 })

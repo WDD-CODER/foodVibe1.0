@@ -3,6 +3,7 @@ import { LoggingService } from '@services/logging.service'
 import { PermissionService } from '@services/permission.service'
 import { KitchenStateService } from '@services/kitchen-state.service'
 import { ProductImportService, type PriceRise } from '@services/product-import.service'
+import { priceForReading } from '@schemas/units/price-unit'
 import { recipesUsingProducts } from 'src/app/core/utils/price-change.util'
 import { TooltipDirective } from 'src/app/shared/tooltip/tooltip.directive'
 import { CommonModule } from '@angular/common'
@@ -57,6 +58,13 @@ import { NameFitDirective } from 'src/app/shared/list-shell/name-fit.directive'
 export type SortField = 'name' | 'date' | 'food_cost' | 'guest_count'
 
 /** Plan 443: `active` (the default; since plan 880 every event but a lost one), `all`, or one stage key. */
+/** Plan 937: why an event's figures are out of date; a price rise carries the biggest rise and how many others rose. */
+interface StaleInfo {
+  key: string
+  rise?: PriceRise
+  more?: number
+}
+
 const STAGE_FILTER_VALUES: readonly string[] = ['active', 'all', ...EVENT_STAGE_ORDER]
 const StageFilterParam: ParamSerializer<string> = {
   toUrl: (v) => (v === 'active' ? null : v),
@@ -205,7 +213,7 @@ export class MenuLibraryListComponent {
 
   /** Plan 828: the tooltip key of an active event whose stored figures are out of date; missing = no marker. */
   private readonly staleKeys_ = computed(() => {
-    const keys = new Map<string, string>()
+    const keys = new Map<string, StaleInfo>()
     if (!this.canEditMoney_()) return keys
     const rises = this.priceRises_()
     const recipes = this.kitchenState_.recipes_()
@@ -213,16 +221,24 @@ export class MenuLibraryListComponent {
       const pricing = event.pricing
       if (!pricing || !isActiveStage(event.stage)) continue
       if (pricing.grossRevenue === undefined) {
-        keys.set(event._id, 'event_price_stale_vat')
+        keys.set(event._id, { key: 'event_price_stale_vat' })
         continue
       }
       const since = new Set(rises.filter((rise) => rise.at > pricing.computedAt).map((rise) => rise.productId))
       if (since.size === 0) continue
-      const used = new Set(recipesUsingProducts(recipes, since).map((recipe) => recipe._id))
-      const hit = (event.sections ?? []).some((section) =>
-        (section.items ?? []).some((item) => used.has(item.recipeId))
-      )
-      if (hit) keys.set(event._id, 'event_price_stale_rise')
+      const inEvent = new Set((event.sections ?? []).flatMap((section) => (section.items ?? []).map((i) => i.recipeId)))
+      // Plan 937: the products of this event whose price rose since it was saved, each with its biggest rise.
+      const risen = new Map<string, PriceRise>()
+      for (const rise of rises) {
+        if (rise.at <= pricing.computedAt) continue
+        const used = recipesUsingProducts(recipes, new Set([rise.productId]))
+        if (!used.some((recipe) => inEvent.has(recipe._id))) continue
+        const known = risen.get(rise.productId)
+        if (!known || rise.changePct > known.changePct) risen.set(rise.productId, rise)
+      }
+      if (risen.size === 0) continue
+      const biggest = [...risen.values()].sort((a, b) => b.changePct - a.changePct)[0]
+      keys.set(event._id, { key: 'event_price_stale_rise', rise: biggest, more: risen.size - 1 })
     }
     return keys
   })
@@ -231,8 +247,21 @@ export class MenuLibraryListComponent {
     return this.staleKeys_().has(event._id)
   }
 
-  protected staleTipKey(event: MenuEvent): string {
-    return this.staleKeys_().get(event._id) ?? ''
+  /** Plan 937: the marker's tip; a price rise names the product, its percent and its new price. */
+  protected staleTip(event: MenuEvent): string {
+    const info = this.staleKeys_().get(event._id)
+    if (!info) return ''
+    const t = (key: string) => this.translation.translate(key)
+    const rise = info.rise
+    if (!rise) return t(info.key)
+    const product = this.kitchenState_.productsById_().get(rise.productId)
+    if (!product) return t(info.key)
+    const reading = priceForReading(rise.to, product.baseUnit)
+    const more = info.more ? t('event_price_stale_more').replace('{n}', String(info.more)) : ''
+    return t('event_price_stale_rise_detail')
+      .replace('{product}', `${product.nameHebrew}${more}`)
+      .replace('{pct}', formatPct1(rise.changePct).replace('%', ''))
+      .replace('{price}', `${formatMoney(reading.price)} ל${t(reading.unit)}`)
   }
 
   protected readonly events_ = this.menuEventData.allMenuEvents_

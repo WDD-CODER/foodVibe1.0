@@ -148,12 +148,19 @@ describe('ProductImportComponent', () => {
           provide: ProductNameMatcherService,
           useValue: { matchExact: (name: string) => matchProductName(name, PRODUCTS), matchNames }
         },
-        { provide: UnitRegistryService, useValue: { allUnitKeys_: signal(['crate']) } },
+        {
+          provide: UnitRegistryService,
+          useValue: {
+            allUnitKeys_: signal(['crate']),
+            globalUnits_: () => ({ kg: 1000, gram: 1, liter: 1000, ml: 1, unit: 1, crate: 1 })
+          }
+        },
         {
           provide: KitchenStateService,
           useValue: {
             products_: signal(PRODUCTS),
             recipes_: () => recipes,
+            recipesById_: () => new Map(recipes.map((r) => [r._id, r])),
             ensureRecipesLoaded: async () => {
               if (lateRecipes && recipesReady) recipes = lateRecipes
               return recipesReady
@@ -285,6 +292,28 @@ describe('ProductImportComponent', () => {
       fixture.componentInstance['supplierId_'].set('sup1')
       await pasteAndParse()
       expect(all('import-flag-rise').length).toBe(0)
+    })
+
+    it('plan 937: the card takes the cost of the recipe read again after the save (₪16.25 → ₪16.80)', async () => {
+      await setup(of({ rows: [row('עגבנייה', 6.2)], truncated: false }))
+      const stale = { ...USER_RECIPE, nameHebrew: 'בורגר' } as unknown as Recipe
+      const freshRecipe = { ...stale, fresh: true } as unknown as Recipe
+      recipes = [stale]
+      ;(TestBed.inject(RecipeCostService) as unknown as { computeRecipeCost(r: Recipe): number }).computeRecipeCost = (
+        r: Recipe
+      ) => ((r as unknown as { fresh?: boolean }).fresh ? 16.8 : 16.25)
+      apply.and.callFake(async () => {
+        recipes = [freshRecipe]
+        return { created: 0, updated: 1, skipped: 0, skippedRows: [] }
+      })
+      fixture.componentInstance['supplierId_'].set('sup1')
+      await pasteAndParse()
+      await fixture.componentInstance['saveAll']()
+      fixture.detectChanges()
+      const text = byId('price-impact')?.textContent ?? ''
+      expect(text).toContain('בורגר')
+      expect(text).toContain('₪16.25')
+      expect(text).toContain('₪16.80')
     })
 
     it('after a save lists the recipe that uses the product with the cost before and after', async () => {
@@ -1589,13 +1618,66 @@ describe('ProductImportComponent', () => {
   })
 
   describe('credit request strip (plan 857)', () => {
-    async function saveWith(rows: ImportRow[], supplier: string, can = true): Promise<void> {
-      await setup(of({ rows, truncated: false }), can)
-      fixture.componentInstance['supplierId_'].set(supplier)
-      await pasteAndParse()
+    /** Reads an invoice file into the preview (after `setup`). */
+    async function readFileOf(
+      rows: ImportRow[],
+      supplier: string,
+      printed: InvoiceReadResult['printed'] = []
+    ): Promise<void> {
+      readInvoice.and.resolveTo(
+        readResult(rows, {
+          printed,
+          ...(supplier ? { supplier: { supplierId: supplier, supplierKey: 'name:x' } } : {})
+        })
+      )
+      const input = byId<HTMLInputElement>('import-photo-upload-input')!
+      const transfer = new DataTransfer()
+      transfer.items.add(new File(['x'], 'receipt.jpg', { type: 'image/jpeg' }))
+      input.files = transfer.files
+      input.dispatchEvent(new Event('change'))
+      await fixture.whenStable()
+      fixture.detectChanges()
+    }
+
+    /** Plan 937: the strip belongs to an invoice, so the rows come from a read invoice file. */
+    async function saveWith(
+      rows: ImportRow[],
+      supplier: string,
+      printed: InvoiceReadResult['printed'] = [],
+      can = true
+    ): Promise<void> {
+      await setup(of({ rows: [], truncated: false }), can)
+      await readFileOf(rows, supplier, printed)
+      if (supplier) fixture.componentInstance['supplierId_'].set(supplier)
       await fixture.componentInstance['saveAll']()
       fixture.detectChanges()
     }
+
+    it('plan 937: a pasted price list above the agreed price saves the row and shows no strip', async () => {
+      await setup(of({ rows: [row('עגבנייה', 10.4)], truncated: false }))
+      fixture.componentInstance['supplierId_'].set('sup1')
+      await pasteAndParse()
+      await fixture.componentInstance['saveAll']()
+      fixture.detectChanges()
+      expect(apply).toHaveBeenCalled()
+      expect(byId('credit-strip')).toBeNull()
+      expect(byId('credit-open')).toBeNull()
+    })
+
+    it('plan 937: the credit dialog opens with the invoice quantities, in the product base unit', async () => {
+      await saveWith([row('עגבנייה', 6.2), row('מלפפון', 5.5)], 'sup1', [
+        { name: 'עגבנייה', quantity: 20, unit: 'kg', unitPrice: 6.2, lineTotal: 124 },
+        { name: 'מלפפון', quantity: 2000, unit: 'gram', unitPrice: 5.5, lineTotal: 11 }
+      ])
+      const lines = (fixture.componentInstance['gap_']() as { lines: { qty: number | null }[] }).lines
+      expect(lines.map((l) => l.qty)).toEqual([20, 2])
+    })
+
+    it('plan 937: a row with no printed quantity keeps an empty quantity', async () => {
+      await saveWith([row('עגבנייה', 6.2)], 'sup1')
+      const lines = (fixture.componentInstance['gap_']() as { lines: { qty: number | null }[] }).lines
+      expect(lines.map((l) => l.qty)).toEqual([null])
+    })
 
     it('shows after a save above its own supplier old price, and the button opens the popup', async () => {
       await saveWith([row('עגבנייה', 6.2)], 'sup1')
@@ -1630,11 +1712,11 @@ describe('ProductImportComponent', () => {
         const [name, unit, , , price] = line.split(',')
         return row(name, Number(price), { baseUnit: unit })
       })
-      await setup(of({ rows, truncated: false }))
+      await setup(of({ rows: [], truncated: false }))
       ;(TestBed.inject(KitchenStateService).products_ as unknown as { set(p: Product[]): void }).set(seeded)
       TestBed.inject(ProductNameMatcherService).matchExact = (name: string) => matchProductName(name, seeded)
+      await readFileOf(rows, 'sup1')
       fixture.componentInstance['supplierId_'].set('sup1')
-      await pasteAndParse()
       const comp = fixture.componentInstance as unknown as { gapLines_(): { name: string }[] }
       expect(comp.gapLines_().map((l) => l.name)).toEqual(['מלפפון', 'פלפל אדום'])
       await fixture.componentInstance['saveAll']()
@@ -1643,8 +1725,8 @@ describe('ProductImportComponent', () => {
     })
 
     it('plan 887: with no supplier chosen a file gives no strip (a file does not choose one)', async () => {
-      await setup(of({ rows: [row('עגבנייה', 6.2)], truncated: false }))
-      await pasteAndParse()
+      await setup(of({ rows: [], truncated: false }))
+      await readFileOf([row('עגבנייה', 6.2)], '')
       await fixture.componentInstance['saveAll']()
       fixture.detectChanges()
       expect(byId('credit-strip')).toBeNull()
@@ -1668,9 +1750,11 @@ describe('ProductImportComponent', () => {
       const comp = fixture.componentInstance as unknown as {
         rows_: { set(rows: unknown[]): void }
         supplierId_: { set(id: string): void }
+        invoice_: { set(state: unknown): void }
         toPreviewRow_(r: ImportRow): unknown
         gapLines_(): unknown[]
       }
+      comp.invoice_.set({ header: {}, printed: [], source: 'photo', supplierKey: 'name:x' })
       comp.supplierId_.set('sup1')
       comp.rows_.set([comp.toPreviewRow_(row('עגבנייה', 6.2))])
       expect(comp.gapLines_()).toEqual([])
