@@ -1,6 +1,6 @@
 # Plan 905 — Recipe builder: open a sub-recipe from its row and come back to the recipe
 
-Status: draft
+Status: active
 Track: feature
 Depends-on: none
 Snapshot: 6d0e3d87
