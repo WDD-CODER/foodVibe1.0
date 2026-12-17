@@ -691,3 +691,12 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 - [ ] A3: Prove that broken answers are refused and good ones pass unchanged — server/test/ai-patch-check.test.js, server/test/ai-menu.test.js, server/test/ai-menu-patch.test.js, server/test/ai-known-metadata.test.js
 - [ ] A4: Show in the app that a refused edit leaves the ingredient list alone — e2e/ui/955-1.spec.ts
 - [ ] A5: Record the new shapes in the folder map and the registry — server/breadcrumbs.md, docs/brain/inventory.md, docs/brain/component-families.md
+
+### Plan 956 — One shared prompt builder keeps the app's rules apart from the chef's text in the recipe AI (`plans/956-shared-recipe-prompt-builder.plan.md`)
+- [ ] A1: Build the one function that lays out an AI request: rules, data and request kept apart — server/services/ai-prompt-builder.js
+- [ ] A2: Describe the five recipe requests once, so the app and the quality test send the same thing — server/services/ai-recipe-helpers.js
+- [ ] A3: Switch the five recipe AI routes to the shared requests — server/routes/ai.js
+- [ ] A4: Prove that the chef's text and web pages never land among the rules — server/test/ai-prompt-builder.test.js, server/test/ai-recipe-helpers.test.js, server/test/ai-shots.test.js, server/test/ai-shots-saved.test.js, server/test/ai-shots-shared.test.js, server/test/generate-from-url.test.js
+- [ ] A5: Let the quality test compare the old layout with the new one on all four text features — server/scripts/ai-eval-recipes.js
+- [ ] A6: Run the comparison on the real model and stop if the new layout is worse — plans/956-shared-recipe-prompt-builder.plan.md
+- [ ] A7: Record the new piece in the folder map and the registry — server/breadcrumbs.md, docs/brain/inventory.md, docs/brain/component-families.md
