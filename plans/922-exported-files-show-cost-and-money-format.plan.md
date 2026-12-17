@@ -75,6 +75,11 @@ src/app/pages/inventory/components/invoices-list/invoices-list.component.scss
 src/app/pages/inventory/components/invoices-list/invoices-list.component.spec.ts
 src/app/pages/frontdesk/frontdesk-settings/components/data-export-card/data-export-card.component.ts
 src/app/pages/frontdesk/frontdesk-settings/components/data-export-card/data-export-card.component.spec.ts
+src/app/core/services/export.service.spec.ts
+src/app/pages/cook-view/services/cook-view-export.service.spec.ts
+src/app/pages/frontdesk/frontdesk-settings/frontdesk-settings.page.spec.ts
+src/app/pages/recipe-builder/services/recipe-builder-export.service.spec.ts
+docs/workflow-kit/manifest.json
 ```
 
 ## Read Scope
