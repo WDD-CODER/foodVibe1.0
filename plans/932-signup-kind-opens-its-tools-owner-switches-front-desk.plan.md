@@ -78,6 +78,8 @@ server/test/invoice-memory.test.js
 server/test/prep-sheets.test.js
 server/test/restaurant-registry.test.js
 docs/workflow-kit/manifest.json
+src/app/pages/diagnosis/diagnosis.guard.spec.ts
+src/app/pages/monthly-plan/monthly-plan.guard.spec.ts
 ```
 
 ## Read Scope

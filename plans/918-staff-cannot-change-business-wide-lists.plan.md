@@ -102,6 +102,8 @@ src/app/core/services/waste-export.service.spec.ts
 src/app/pages/dashboard/dashboard.page.spec.ts
 src/app/pages/metadata-manager/components/station-manager/station-manager.component.spec.ts
 docs/workflow-kit/manifest.json
+src/app/pages/metadata-manager/components/logistics-item-manager/**
+src/app/pages/metadata-manager/components/logistics-item-manager/logistics-item-manager.component.spec.ts
 ```
 
 ## Read Scope

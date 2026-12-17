@@ -82,6 +82,7 @@ server/test/helpers/conversation-fixtures.js
 server/test/outbound.test.js
 server/test/scheduler.test.js
 server/test/sim-router.test.js
+server/test/restaurant-schema.test.js
 ```
 
 ## Read Scope
