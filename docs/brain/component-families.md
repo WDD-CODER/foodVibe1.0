@@ -202,6 +202,7 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - Also: `server/services/price-history.js` (`price-history.js`: `manualPriceEntries`, `recordManualPrices`; one priceHistory row per supplier price a hand-typed product save created or changed, never throws, plan 844).
 - Plan 856: `price-history.js` (`server/routes/price-history.js`) — the read-only router of the price trail, `GET /api/v1/price-history?productId=`, behind `editMoney` on products.
 - Plan 849: `customer-import.js` (`server/routes/customer-import.js`) — bulk suppliers and clients behind `verifyToken` and `editMoney` on products, with its own limiter; see the server-auth family below.
+- Plan 917 (ADR 0038): STAFF_HIDDEN_MONEY_FIELDS, hideMoneyFromStaff, restoreHiddenMoney — the list in `shared/schemas/money-fields.ts` and the two helpers in `server/utils/permissions.js`: every answer that carries a stored document to a staff token goes through `hideMoneyFromStaff`; a staff save calls `restoreHiddenMoney` before the money check. A new money field goes in both lists.
 - Known copies: none.
 
 ### auth-card — the card of the public account pages
@@ -710,7 +711,6 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 
 - Plan 849: `customer-import.js` (`server/routes/customer-import.js`) — bulk suppliers and clients behind `verifyToken` and `assertCan(..., 'editMoney', { type: 'products' })`, its own limiter, `scopeFilter`, `checkStoredDoc` and `upsertClientByPhone`; no second way to find a client by phone.
 - Plan 856: `price-history.js` (`server/routes/price-history.js`) — one read-only router at `/api/v1/price-history` behind `verifyToken` and `assertCan(..., 'editMoney', { type: 'products' })`.
-- Plan 917 (ADR 0038): `STAFF_HIDDEN_MONEY_FIELDS` (`shared/schemas/money-fields.ts`), `hideMoneyFromStaff` and `restoreHiddenMoney` (`server/utils/permissions.js`) — every answer that carries a stored document to a staff token goes through `hideMoneyFromStaff`; a staff save calls `restoreHiddenMoney` before the money check. A new money field goes in both lists.
 - Status: converging — plan 458 (rule sweep) decides
 - Use: `server/middleware/auth.js` (token check), `server/utils/business-scope.js` (the only tenant-scoping path,
   ADR 0023), `server/utils/permissions.js` (the only write-permission path), `server/middleware/write-limit.js`,
