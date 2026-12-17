@@ -212,6 +212,17 @@ export class RecipeHeaderComponent {
     }
   )
 
+  /**
+   * Plan 905: dish or preparation, from the page's `recipeType` when it gives one. The yield helper's own value is
+   * kept from the form and is not told when the same page loads another recipe (a dish, then its preparation).
+   */
+  protected readonly typeDisplay_ = computed<'dish' | 'prep'>(() => {
+    this.resetTrigger()
+    const type = this.recipeType()
+    if (type) return type === 'dish' ? 'dish' : 'prep'
+    return this.yield.currentRecipeTypeDisplay_()
+  })
+
   constructor() {
     effect(() => {
       const computed = this.yield.computedYieldAmount_()
@@ -273,7 +284,7 @@ export class RecipeHeaderComponent {
   }
 
   isYieldManualOverride(): boolean {
-    if (this.yield.currentRecipeTypeDisplay_() === 'dish') {
+    if (this.typeDisplay_() === 'dish') {
       return this.yield.isManualOverride_()
     }
     return this.yield.isManualOverride_() && this.yield.yieldDiffersFromComputed_()

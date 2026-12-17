@@ -412,7 +412,8 @@ export class RecipeBuilderPage implements OnInit, OnDestroy {
     this.resetToNewForm_()
     this.recipeHeaderRef_()?.yield.isManualOverride_.set(false)
     this.unsaved_.reset()
-    void this.ngOnInit()
+    // The header's yield helpers read the form; a new trigger after the load makes them read the new recipe.
+    void this.ngOnInit().then(() => this.resetTrigger_.update((v) => v + 1))
   }
 
   private onRecipeTypeChange(type: string | null): void {

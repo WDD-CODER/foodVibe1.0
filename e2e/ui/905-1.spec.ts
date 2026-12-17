@@ -4,6 +4,7 @@ import { signInQa } from '../helpers/qa-session'
 const API = (process.env['E2E_API_URL'] ?? 'http://localhost:3000').replace(/\/$/, '')
 
 interface Line {
+  type?: string
   item_type?: string
   referenceId?: string
 }
@@ -21,10 +22,13 @@ test('905-1: open a preparation from its row and come back to the dish', async (
     const body = await (await request.get(`${API}/api/v1/data/${path}`, { headers })).json()
     return Array.isArray(body) ? body : (body.data ?? body.items ?? [])
   }
-  const owners = [...(await list('dishes')), ...(await list('recipes'))]
-  const dish = owners.find((d) => d.ingredients?.some((l) => l.item_type === 'recipe' && l.referenceId))
+  const recipes = await list('recipes')
+  const recipeIds = new Set(recipes.map((r) => r._id))
+  // Stored lines name their kind in `type` (the form calls it `item_type`).
+  const isPrep = (l: Line): boolean => (l.type ?? l.item_type) === 'recipe' && recipeIds.has(l.referenceId ?? '')
+  const dish = [...(await list('dishes')), ...recipes].find((d) => d.ingredients?.some(isPrep))
   expect(dish, 'a QA recipe that uses a preparation').toBeTruthy()
-  const prepId = dish!.ingredients!.find((l) => l.item_type === 'recipe')!.referenceId!
+  const prepId = dish!.ingredients!.find(isPrep)!.referenceId!
 
   await page.setViewportSize({ width: 1280, height: 900 })
   await page.goto(`/recipe-builder/${dish!._id}`)
@@ -34,7 +38,7 @@ test('905-1: open a preparation from its row and come back to the dish', async (
   await name.fill(changed)
 
   // The pencil on the preparation's row: no question, the preparation's builder.
-  const row = dish!.ingredients!.findIndex((l) => l.item_type === 'recipe')
+  const row = dish!.ingredients!.findIndex(isPrep)
   const pencil = page.locator(`[data-testid="rb-row-edit"][data-row="${row}"]`)
   await pencil.click({ force: true })
   await expect(page).toHaveURL(new RegExp(`/recipe-builder/${prepId}`))
