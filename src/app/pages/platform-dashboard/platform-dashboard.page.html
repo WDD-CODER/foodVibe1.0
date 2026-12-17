@@ -199,13 +199,16 @@
             {{ row.lastEventDate ? (row.lastEventDate | date: "dd/MM/yyyy") : "—" }}
           </div>
           <div
-            class="c-list-body-cell cell-line"
+            class="c-list-body-cell"
             data-testid="frontdesk-cell"
             *appFallColumn="'frontDesk'; label: 'platform_frontdesk_col' | translatePipe"
           >
-            @if (row.frontDesk; as fd) { {{ fd.done }}/{{ fd.total }} · {{ "fd_status_" + fd.status | translatePipe }} ·
-            <span data-testid="fd-level">{{ "fd_assistant_level_" + (fd.assistantLevel ?? 0) | translatePipe }}</span>
-            } @else { — }
+            <span appNameFit
+              >@if (row.frontDesk; as fd) { {{ fd.done }}/{{ fd.total }} · {{ "fd_status_" + fd.status | translatePipe
+              }} ·
+              <span data-testid="fd-level">{{ "fd_assistant_level_" + (fd.assistantLevel ?? 0) | translatePipe }}</span>
+              } @else { — }</span
+            >
           </div>
           <div
             class="c-list-body-cell cell-nowrap c-num"
@@ -235,12 +238,13 @@
             </label>
           </div>
           <div
-            class="c-list-body-cell cell-line"
+            class="c-list-body-cell"
             data-testid="biz-modules"
             *appFallColumn="'modules'; label: 'platform_col_modules' | translatePipe"
             [appTooltip]="modulesText(row)"
           >
-            {{ modulesText(row) }}
+            <!-- Card reply 2026-12-17: a long module list drops to two smaller lines instead of being cut. -->
+            <span appNameFit>{{ modulesText(row) }}</span>
           </div>
           <div
             class="c-list-body-cell cell-nowrap"
