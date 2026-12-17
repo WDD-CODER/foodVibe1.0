@@ -549,6 +549,7 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - Plan 881: `pending-units.util.ts` (`pendingUnitFor`, `completePendingUnit`) in `src/app/pages/inventory/components/product-import/` — the waiting purchase units, pure.
 - Plan 881: `server/migrations/0013-supplier-packs-to-purchase-options.js` — supplier packs to purchase units; the shape of migration 0011 (dry run, `--write=yes`, `--verify=yes`).
 - Plan 883: `recipe-units.util.ts` (`src/app/core/utils/`: `recipeUnitsOf`) — the units a recipe or dish declares (yield unit, then its yield conversions), for a quantity picker.
+- Plan 927: `recipe-row-units.util.ts` (`src/app/core/utils/`: `defaultRowUnit`, `rowUnitsFor`) — a recipe row's start unit (the product's base unit, never a pack) and its unit list (base, gram↔kg or ml↔liter partner, pack units without the English-only unnamed ones).
 - Plan 889: `supplier-unit.util.ts` (`src/app/core/utils/`: `purchaseOptionFor`, `supplierUnitOf`, `convertLineAmount`, `pricedSupplierIds`, `sharedSymbolSupplierIds`) — the one purchase-unit lookup that knows suppliers (`purchaseOptions[].supplierIds`) and the same food quantity in another unit; converts only through the shared `optionRateInBase` / `isUnitRecognised`. Use it instead of `purchaseOptions.find(o => o.unitSymbol === unit)`.
 - Plan 864: `sales-import.util.ts` (guess columns, read dates and quantities, link names, sum per day) — pure, spec-covered; reads files through `import-file.util.ts`.
 - Status: stable
