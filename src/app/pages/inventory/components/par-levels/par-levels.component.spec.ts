@@ -51,7 +51,10 @@ describe('ParLevelsComponent', () => {
         { provide: PermissionService, useValue: { isOwner_: isOwner } },
         { provide: Router, useValue: { navigate: jasmine.createSpy('navigate').and.resolveTo(true) } },
         { provide: ActivatedRoute, useValue: { snapshot: { queryParamMap: convertToParamMap(query) } } },
-        { provide: TranslationService, useValue: { translate: (k: string) => k } }
+        {
+          provide: TranslationService,
+          useValue: { translate: (k: string) => (k === 'par_one_day_note' ? 'par_one_day_note {day} par_day_all' : k) }
+        }
       ]
     })
     fixture = TestBed.createComponent(ParLevelsComponent)
@@ -148,6 +151,34 @@ describe('ParLevelsComponent', () => {
     expect(q('par-day-all')?.classList).toContain('active')
     await type(q('par-target') as HTMLInputElement, '60')
     expect(saveProduct.calls.mostRecent().args[0].par).toEqual({ base: 60 })
+  })
+
+  it('plan 941 (F-076): no weekday line on «every day»; with a weekday it names the day and «every day»; the chip removes it', async () => {
+    products.set([product('a', 'אורז')])
+    await setup()
+    expect(q('par-one-day-note')).toBeNull()
+    q('par-day-3')!.click()
+    await settle()
+    expect(q('par-one-day-note')?.textContent).toContain('par_one_day_note')
+    expect(q('par-one-day-note')?.textContent).toContain('day_wed')
+    expect(q('par-one-day-note')?.textContent).toContain('par_day_all')
+    q('par-day-all')!.click()
+    await settle()
+    expect(q('par-one-day-note')).toBeNull()
+  })
+
+  it('plan 941: opening with ?day=3 shows the weekday line at once', async () => {
+    products.set([product('a', 'אורז')])
+    query = { day: '3' }
+    await setup()
+    expect(q('par-one-day-note')?.textContent).toContain('day_wed')
+  })
+
+  it('plan 941 (F-037): a tomatoes target of 20 with 8 on hand reads 12 missing', async () => {
+    products.set([product('t', 'עגבניות', { par: { base: 20 } })])
+    await setup({ onHand: [{ productId: 't', baseQuantity: 8, countedAt: Date.now() }] })
+    expect((q('par-target') as HTMLInputElement).value).toBe('20')
+    expect(q('par-missing')?.textContent).toContain('12 kg')
   })
 
   it('plan 908: a product with no target shows an empty box, not "0", and leaving it empty saves nothing', async () => {

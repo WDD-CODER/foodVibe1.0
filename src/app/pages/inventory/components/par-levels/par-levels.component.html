@@ -24,6 +24,10 @@
     }
   </app-scroll-rail>
 
+  @if (oneDayNote_(); as note) {
+    <p data-testid="par-one-day-note">{{ note }}</p>
+  }
+
   <div class="par__bar">
     <div class="par__chips">
       <button
