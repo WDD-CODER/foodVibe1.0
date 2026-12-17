@@ -56,6 +56,8 @@ src/app/shared/credit-request-dialog/credit-request.util.spec.ts
 src/app/pages/menu-library/components/menu-library-list/menu-library-list.component.ts
 src/app/pages/menu-library/components/menu-library-list/menu-library-list.component.html
 src/app/pages/menu-library/components/menu-library-list/menu-library-list.component.spec.ts
+src/app/pages/diagnosis/components/diag-invoice-queue/diag-invoice-queue.component.spec.ts
+src/app/shared/credit-request-dialog/credit-request-dialog.component.spec.ts
 ```
 
 ## Read Scope
