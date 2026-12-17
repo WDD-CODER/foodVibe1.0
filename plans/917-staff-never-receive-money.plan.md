@@ -103,6 +103,14 @@ src/app/pages/menu-intelligence/components/event-stage-bar/event-stage-bar.compo
 src/app/pages/menu-intelligence/components/event-stage-bar/event-stage-bar.component.html
 docs/brain/invariants.md
 docs/brain/decisions/0038-staff-never-read-money-fields.md
+server/test/event-payments.test.js
+server/test/restaurant-registry.test.js
+src/app/core/services/export.service.spec.ts
+src/app/core/services/menu-dish-cost.service.spec.ts
+src/app/core/services/recipe-export.service.spec.ts
+src/app/core/services/waste-export.service.spec.ts
+src/app/pages/recipe-book/recipe-book.page.spec.ts
+docs/workflow-kit/manifest.json
 ```
 
 ## Read Scope
