@@ -1,6 +1,6 @@
 # Plan 905 — Recipe builder: open a sub-recipe from its row and come back to the recipe
 
-Status: draft
+Status: active
 Track: feature
 Depends-on: none
 Snapshot: 6d0e3d87
@@ -123,10 +123,10 @@ line per commit: `ok` or `conflict: <what>`. STOP for a go only on a `conflict`.
 ## Functional Requirements
 
 ### Must Have (P0)
-- [ ] The pencil on a preparation row opens `/recipe-builder/<sub id>` with `returnUrl` to the parent, keeping the parent's unsaved work as a draft (as `onEditProduct` does), and no leave question.
-- [ ] In the sub-recipe, saving or pressing back returns to the parent with its kept work restored; the returned-to row is focused.
-- [ ] Leaving the chain to any other page asks once: it names the recipes that changed (parent, sub, or both) and offers save all and leave / leave without saving / stay. With no changes, it does not ask.
-- [ ] A sub-recipe of a sub-recipe works the same way (the chain is the nested `returnUrl`s; drafts are keyed per recipe id).
+- [x] The pencil on a preparation row opens `/recipe-builder/<sub id>` with `returnUrl` to the parent, keeping the parent's unsaved work as a draft (as `onEditProduct` does), and no leave question.
+- [x] In the sub-recipe, saving or pressing back returns to the parent with its kept work restored; the returned-to row is focused.
+- [x] Leaving the chain to any other page asks once: it names the recipes that changed (parent, sub, or both) and offers save all and leave / leave without saving / stay. With no changes, it does not ask.
+- [x] A sub-recipe of a sub-recipe works the same way (the chain is the nested `returnUrl`s; drafts are keyed per recipe id).
 
 ### Should Have (P1)
 - none
@@ -142,10 +142,10 @@ line per commit: `ok` or `conflict: <what>`. STOP for a go only on a `conflict`.
 
 These are the plan's milestones: a Worker does them in order and ticks each one after it is checked.
 
-- [ ] D1: Make the pencil on a preparation row open that preparation's builder and keep the dish's work — row action, builder page, return-to draft — src/app/pages/recipe-builder/**
-- [ ] D2: Bring the chef back to the dish with its work restored after the sub-recipe — back and save paths — src/app/pages/recipe-builder/**, src/app/core/services/return-to.service.ts
-- [ ] D3: Ask once, naming every changed recipe, when the chef leaves the chain for another page — guard and question — src/app/core/guards/pending-changes.guard.ts, src/app/core/utils/unsaved-changes.ts
-- [ ] D4: Prove the round trip and the one question with a screen test — 905-1 — e2e/ui/905-1.spec.ts
+- [x] D1: Make the pencil on a preparation row open that preparation's builder and keep the dish's work — row action, builder page, return-to draft — src/app/pages/recipe-builder/**
+- [x] D2: Bring the chef back to the dish with its work restored after the sub-recipe — back and save paths — src/app/pages/recipe-builder/**, src/app/core/services/return-to.service.ts
+- [x] D3: Ask once, naming every changed recipe, when the chef leaves the chain for another page — guard and question — src/app/core/guards/pending-changes.guard.ts, src/app/core/utils/unsaved-changes.ts
+- [x] D4: Prove the round trip and the one question with a screen test — 905-1 — e2e/ui/905-1.spec.ts
 
 ## Technical Considerations
 - The builder instance is reused across `recipe-builder/:id` (comments ~489, ~570) and listens to NavigationStart (~606-615): reset per-recipe state carefully.
@@ -160,3 +160,12 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 ## Execution Notes
 - origin: Dandan 2026-12-15, card replies on the combined pilot-w3 + style-w3 validation list (wt-3, orch/style-w3), then "write the plans to all needed ... so I resume them one by one later".
 - recipe builder extra a.
+- Loop 2026-12-17 (merges into orch/cardfix-w3 pre-approved by Dandan; main waits for his ok).
+- Step 0: REALITY drift - none of the listed commits touch this scope in a conflicting way - all ok.
+- D1: table `editRecipe` output; page `onEditSubRecipe` keeps the work as `onEditProduct` does plus a `:chain` link {name, changed, row} and `leaveFor`s `/recipe-builder/<id>` (no question).
+- Found while building: the router reuses this page across `recipe-builder/:id`, and `ngOnInit` ran only once, so a second recipe id showed the first recipe. Fixed: `route.data` (skip 1) reloads (`loadNextRecipe_`). The header type chip read a cached value (yield helper) - it now follows the page `recipeType` input (`typeDisplay_`).
+- D2: browser back / the new "חזרה אל <name>" button / save return through `returnUrl`; the kept work is restored and the row pencil gets the focus. Kept-work key ignores `?saved=`.
+- D3: `pendingChangesGuard` passes `nextState.url` to an optional `confirmLeaveTo`; `ReturnToService.peekDraft`. Back up the chain = usual question about this recipe only; elsewhere = one question naming changed recipes (save all / leave / stay), none when nothing changed; the chain drafts are dropped on leave.
+- behaviour: the "חזרה אל" button was added (the plan says only "back"; the browser arrow is hard to find on a phone).
+- behaviour: "save all" saves a kept parent from its kept copy (`saveRecipe` with auto labels); the parent page own gates (type change, portions confirm) do not run for it.
+- Evidence: recipe-builder/**, return-to, guard specs 203/203; UI 905-1 green 3/3 on 4203/3003; real-app probe: one question "יש שינויים שלא נשמרו ב: פיצה X, רוטב לפיצה Y", stay keeps the page, no question with no change; direct vs chained preparation header identical; build ok; lint 0 errors; log-query no entries; REUSE ok; breadcrumbs clean.

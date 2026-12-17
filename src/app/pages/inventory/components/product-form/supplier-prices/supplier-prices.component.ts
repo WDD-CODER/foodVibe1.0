@@ -1,6 +1,15 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject, input, output, untracked } from '@angular/core'
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  inject,
+  input,
+  output,
+  signal,
+  untracked
+} from '@angular/core'
 import { FormsModule } from '@angular/forms'
-import { RouterLink } from '@angular/router'
 import { NumberBoxDirective } from '@directives/number-box.directive'
 import { SelectOnFocusDirective } from '@directives/select-on-focus.directive'
 import { TranslatePipe } from 'src/app/core/pipes/translation-pipe.pipe'
@@ -9,6 +18,8 @@ import { CustomSelectComponent } from 'src/app/shared/custom-select/custom-selec
 import { FormFieldComponent } from 'src/app/shared/form-field/form-field.component'
 import { DisabledWhyDirective } from 'src/app/shared/tooltip/disabled-why.directive'
 import { TooltipDirective } from 'src/app/shared/tooltip/tooltip.directive'
+import { ModalShellComponent } from 'src/app/shared/modal-shell/modal-shell.component'
+import { PriceHistoryComponent } from '../../price-history/price-history.component'
 import { fillSupplierPrices, type SupplierPrices } from './supplier-prices.util'
 
 /**
@@ -28,7 +39,8 @@ import { fillSupplierPrices, type SupplierPrices } from './supplier-prices.util'
     FormFieldComponent,
     DisabledWhyDirective,
     TooltipDirective,
-    RouterLink
+    ModalShellComponent,
+    PriceHistoryComponent
   ],
   templateUrl: './supplier-prices.component.html',
   styleUrl: './supplier-prices.component.scss',
@@ -68,6 +80,16 @@ export class SupplierPricesComponent {
   protected readonly canSeeHistory_ = computed(
     () => !!this.productId() && this.permission.can('editMoney', { type: 'products' })
   )
+  /** Plan 904: the price history popup over the form. */
+  protected readonly isHistoryOpen_ = signal(false)
+
+  protected openHistory_(): void {
+    this.isHistoryOpen_.set(true)
+  }
+
+  protected closeHistory_(): void {
+    this.isHistoryOpen_.set(false)
+  }
 
   constructor() {
     // Rows follow the supplier chips: a new supplier gets a row, a removed one loses it.

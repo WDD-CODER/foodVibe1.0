@@ -24,6 +24,12 @@ export interface PendingChangesComponent {
    * can also ask without a navigation (a click outside a card) and both must share one popup.
    */
   confirmLeave?: () => Promise<boolean>
+  /**
+   * Optional (plan 905): the page knows about work kept further up a leave chain (a dish waiting while its
+   * preparation is open). Given where the person is going, it asks its own question (true = leave, false = stay),
+   * or returns null to let the usual question run.
+   */
+  confirmLeaveTo?: (nextUrl: string) => Promise<boolean> | null
 }
 
 /**
@@ -36,7 +42,12 @@ export interface PendingChangesComponent {
  * Otherwise, we show the legacy binary modal:
  *   Cancel (stay) | Leave without saving.
  */
-export const pendingChangesGuard: CanDeactivateFn<PendingChangesComponent> = async (component) => {
+export const pendingChangesGuard: CanDeactivateFn<PendingChangesComponent> = async (
+  component,
+  _route,
+  _state,
+  nextState
+) => {
   // Plan 782: a leave the page started through `leaveFor` keeps its work, so there is nothing to ask about.
   if (inject(ReturnToService).consumeSkipLeaveQuestion()) return true
   const confirmModal = inject(ConfirmModalService)
@@ -44,6 +55,10 @@ export const pendingChangesGuard: CanDeactivateFn<PendingChangesComponent> = asy
   const form = component?.readProductForm_ ?? component?.recipeForm_
   if (component?.isSubmitted) return true
   if (form?.disabled) return true
+  // Plan 905: a page inside a leave chain asks one question about every changed recipe of the chain.
+  const chainAnswer =
+    typeof component?.confirmLeaveTo === 'function' && nextState ? component.confirmLeaveTo(nextState.url) : null
+  if (chainAnswer) return chainAnswer
   if (typeof component?.confirmLeave === 'function') return component.confirmLeave()
 
   const hasRealChanges =

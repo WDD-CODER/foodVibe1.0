@@ -109,6 +109,11 @@
                 <button
                   type="button"
                   class="c-chip c-chip--tag c-chip--sm c-chip--teal rb-reveal"
+                  data-testid="rb-row-edit"
+                  [attr.data-row]="$index"
+                  [attr.aria-label]="
+                    (group.get('item_type')?.value === 'recipe' ? 'rb_open_sub_recipe' : 'edit') | translatePipe
+                  "
                   (click)="$event.stopPropagation(); onQuickEditBadgeClick(group, $index, 'incomplete')"
                 >
                   <lucide-icon name="pencil" [size]="14"></lucide-icon>
