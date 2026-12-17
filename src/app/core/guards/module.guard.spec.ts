@@ -4,6 +4,8 @@ import { signal } from '@angular/core'
 import type { ModuleKey } from '@schemas/modules-pure'
 import { BusinessService } from '@services/business.service'
 import { ModuleService } from '@services/module.service'
+import { TranslationService } from '@services/translation.service'
+import { UserMsgService } from '@services/user-msg.service'
 import { UserService } from '@services/user.service'
 import { moduleGuard } from './module.guard'
 
@@ -12,6 +14,7 @@ describe('moduleGuard', () => {
   let on: ModuleKey[]
   let resolveReady: () => void
   let readyPromise: Promise<void>
+  let userMsg: jasmine.SpyObj<UserMsgService>
 
   const run = (keys: ModuleKey[]) =>
     TestBed.runInInjectionContext(() => moduleGuard(keys)({} as ActivatedRouteSnapshot, {} as RouterStateSnapshot))
@@ -19,10 +22,13 @@ describe('moduleGuard', () => {
   beforeEach(() => {
     user.set({ _id: 'u1' })
     on = ['events']
+    userMsg = jasmine.createSpyObj<UserMsgService>('UserMsgService', ['onSetErrorMsg'])
     readyPromise = Promise.resolve()
     TestBed.configureTestingModule({
       providers: [
         { provide: UserService, useValue: { user_: user } },
+        { provide: UserMsgService, useValue: userMsg },
+        { provide: TranslationService, useValue: { translate: (k: string) => k } },
         {
           provide: ModuleService,
           useValue: {
@@ -44,6 +50,16 @@ describe('moduleGuard', () => {
     expect(res.path).toBe('/dashboard')
   })
 
+  it('says the page is not open, once, when the module is closed (plan 932)', async () => {
+    await run(['frontdesk'])
+    expect(userMsg.onSetErrorMsg).toHaveBeenCalledOnceWith('module_closed_page')
+  })
+
+  it('shows no message when the module is open (plan 932)', async () => {
+    await run(['events'])
+    expect(userMsg.onSetErrorMsg).not.toHaveBeenCalled()
+  })
+
   it('waits for ready() before it answers', async () => {
     readyPromise = new Promise<void>((r) => (resolveReady = r))
     let answered = false
@@ -61,6 +77,8 @@ describe('moduleGuard', () => {
     TestBed.configureTestingModule({
       providers: [
         { provide: UserService, useValue: { user_: user } },
+        { provide: UserMsgService, useValue: userMsg },
+        { provide: TranslationService, useValue: { translate: (k: string) => k } },
         { provide: BusinessService, useValue: { business_: business, loaded_: signal(true) } },
         { provide: Router, useValue: { createUrlTree: (c: string[]) => ({ path: c.join('/') }) as unknown as UrlTree } }
       ]
