@@ -4968,6 +4968,7 @@
     "receiving_line_credit": "זיכוי",
     "receiving_received_with_rejects": "התקבל, חלק נפסל",
     "stk_past_open_lines": "הצגת שורות הספירה",
-    "par_prep_on_hand_note": "לחישוב בלבד — לא נשמר. את המלאי של היום מזינים בדף ההכנות"
+    "par_prep_on_hand_note": "לחישוב בלבד — לא נשמר. את המלאי של היום מזינים בדף ההכנות",
+    "par_one_day_note": "היעד כאן חל רק על {day}. כדי לקבוע יעד לכל השבוע בחרו \"כל הימים\""
   }
 }

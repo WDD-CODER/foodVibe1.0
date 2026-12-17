@@ -205,6 +205,12 @@ export class ParLevelsComponent implements OnInit {
       .replace('{shown}', String(this.shownRows_().length))
       .replace('{total}', String(this.totalRows_()))
   )
+  /** Plan 941: while a weekday chip is picked, says the typed target counts for that weekday only. */
+  protected readonly oneDayNote_ = computed(() => {
+    const day = this.day_()
+    if (day === 'all') return null
+    return this.translation_.translate('par_one_day_note').replace('{day}', this.translation_.translate(DAY_KEYS[day]))
+  })
   protected readonly productsLabel_ = computed(() => this.tabLabel('par_tab_products', this.productRows_()))
   protected readonly prepsLabel_ = computed(() => this.tabLabel('par_tab_preps', this.prepRows_()))
 
