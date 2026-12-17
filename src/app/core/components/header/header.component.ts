@@ -46,7 +46,7 @@ const NAV_LINKS = [
 ]
 /** Plan 646: the consultant's tool, shown with the consultant_diag module (the home module while acting). */
 const DIAGNOSIS_LINK = { path: '/diagnosis', key: 'diagnosis', icon: 'stethoscope' }
-/** Plan 725: the restaurant's standing menu, for the owner (or acting consultant) of a business with dish_analysis. */
+/** Plan 725: the restaurant's standing menu, for a signed-in member (plan 919: staff read it) of a business with dish_analysis. */
 const RESTAURANT_MENU_LINK = { path: '/restaurant-menu', key: 'restaurant_menu', icon: 'utensils' }
 /** Only the business owner gets this one (plan 428). */
 const SETTINGS_LINK = { path: '/settings', key: 'settings', icon: 'sliders-vertical' }
@@ -120,10 +120,8 @@ export class HeaderComponent {
       ? this.userService.homeModules_().includes('consultant_diag')
       : this.modules.has('consultant_diag')
   )
-  /** Plan 725: owner-only (the owner or an acting consultant) and only with dish analysis switched on. */
-  protected readonly showRestaurantMenu_ = computed(
-    () => this.modules.has('dish_analysis') && this.permission.isOwner_()
-  )
+  /** Plan 725: any signed-in member (plan 919: staff read it, no money) and only with dish analysis switched on. */
+  protected readonly showRestaurantMenu_ = computed(() => this.modules.has('dish_analysis') && this.isLoggedIn())
   protected readonly navLinks_ = computed(() => [
     ...NAV_LINKS.filter(
       (link) =>
@@ -131,7 +129,7 @@ export class HeaderComponent {
     ),
     ...(this.showDiagnosis_() ? [DIAGNOSIS_LINK] : []),
     ...(this.showRestaurantMenu_() ? [RESTAURANT_MENU_LINK] : []),
-    ...(this.isOwner_() ? [SETTINGS_LINK] : []),
+    ...(this.isLoggedIn() ? [SETTINGS_LINK] : []),
     ...(this.isPlatformAdmin_() ? [PLATFORM_LINK] : [])
   ])
   protected readonly business_ = this.businessService.business_

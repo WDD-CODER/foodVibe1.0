@@ -10,7 +10,7 @@ import { By } from '@angular/platform-browser'
 import { ArrowLeftRight, Bell, LucideAngularModule, Stethoscope, Utensils } from 'lucide-angular'
 import { PermissionService } from '@services/permission.service'
 import { TEST_LUCIDE_ICONS } from 'src/testing/test-lucide-icons'
-import { Component, signal } from '@angular/core'
+import { Component, computed, signal } from '@angular/core'
 import { LoaderComponent } from 'src/app/shared/loader/loader.component'
 import { of, throwError } from 'rxjs'
 import { ConfirmModalService } from '@services/confirm-modal.service'
@@ -45,10 +45,12 @@ const moduleStub = {
 }
 /** Plan 725: who has the owner's rights (the owner or an acting consultant); staff and guests do not. */
 const ownerRights = signal(false)
+const signedIn = signal(false)
 const permissionStub = { provide: PermissionService, useValue: { isOwner_: ownerRights.asReadonly() } }
 beforeEach(() => {
   modulesOn.set(ALL_MODULES)
   ownerRights.set(false)
+  signedIn.set(false)
   openCount.set(0)
   openTotal.set(0)
 })
@@ -75,8 +77,8 @@ describe('HeaderComponent', () => {
         {
           provide: UserService,
           useValue: {
-            isLoggedIn: () => false,
-            user_: signal(null),
+            isLoggedIn: signedIn,
+            user_: computed(() => (signedIn() ? { _id: 'u1', name: 'dana' } : null)),
             isPlatformAdmin_: signal(false),
             isOwner_: signal(false),
             acting_: signal(null),
@@ -170,15 +172,20 @@ describe('HeaderComponent', () => {
       expect(diag().length).toBe(0)
     })
 
-    it('shows «תפריט המסעדה» only to the owner of a business with dish_analysis, in the pills and the phone bar (plan 725)', () => {
+    it('shows «תפריט המסעדה» to a signed-in member of a business with dish_analysis, in the pills and the phone bar (plans 725, 919)', () => {
       const pills = () => fixture.nativeElement.querySelectorAll('.nav-pills a[href="/restaurant-menu"]').length
       const bar = () => fixture.nativeElement.querySelectorAll('.bottom-nav a[href="/restaurant-menu"]').length
-      // module on, not an owner (staff or guest): hidden
+      // module on, a guest: hidden
       modulesOn.set([...ALL_MODULES, 'dish_analysis'])
       fixture.detectChanges()
       expect(pills()).toBe(0)
       expect(bar()).toBe(0)
-      // owner, module off: hidden
+      // staff (signed in, not owner), module on: shown
+      signedIn.set(true)
+      fixture.detectChanges()
+      expect(pills()).toBe(1)
+      expect(bar()).toBe(1)
+      // signed in, module off: hidden
       ownerRights.set(true)
       modulesOn.set(ALL_MODULES)
       fixture.detectChanges()
@@ -300,11 +307,11 @@ describe('HeaderComponent business and platform admin (plan 426)', () => {
     expect(host.querySelector('.user-chip .business-name')?.textContent?.trim()).toBe('מטבח בדיקה')
   })
 
-  it('shows the settings link in the pills, the drawer and the profile menu only to the owner (plan 428)', () => {
+  it('shows the settings link in the pills, the drawer and the profile menu to any signed-in member, staff too (plans 428, 919)', () => {
     const host: HTMLElement = fixture.nativeElement
     const settingsLinks = () => host.querySelectorAll('a[href="/settings"]')
-    expect(settingsLinks().length).toBe(0)
-    isOwner.set(true)
+    // this suite's member is signed in and not an owner (staff)
+    expect(isOwner()).toBeFalse()
     fixture.detectChanges()
     // desktop pill + drawer entry; the profile menu item exists once the mobile profile menu is open
     expect(settingsLinks().length).toBe(2)

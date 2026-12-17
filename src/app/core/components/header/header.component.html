@@ -213,7 +213,7 @@
             <lucide-icon name="message-circle" size="16"></lucide-icon>
             {{ 'support_open' | translatePipe }}
           </button>
-          @if (isOwner_()) {
+          @if (isLoggedIn()) {
             <a class="profile-menu__item" role="menuitem" routerLink="/settings" (click)="toggleMobileAvatar()">
               <lucide-icon name="sliders-vertical" size="16"></lucide-icon>
               {{ 'settings' | translatePipe }}
