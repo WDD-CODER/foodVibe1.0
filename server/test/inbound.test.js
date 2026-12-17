@@ -153,6 +153,18 @@ describe('handleInbound', () => {
   })
 })
 
+describe('plan 931: a known client and request', () => {
+  it('with clientId and requestId no client is written and the request is on the conversation', async () => {
+    setTurnHandler(async () => {})
+    const r = await inbound({ channel: 'web_form', waId: 'fabc', clientId: 'c9', requestId: 'r9', providerMessageId: 'form:r9' })
+    await r.settled
+    expect(await db().collection('clients').countDocuments({})).toBe(0)
+    const [c] = await conv()
+    expect(c).toMatchObject({ channel: 'web_form', clientId: 'c9', requestId: 'r9', status: 'bot' })
+    expect(await db().collection('messages').countDocuments({ conversationId: c._id })).toBe(1)
+  })
+})
+
 describe('plan 753: what a message does next', () => {
   const { nextStep } = require('../services/inbound')
   const at = 90000

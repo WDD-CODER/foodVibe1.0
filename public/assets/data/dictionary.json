@@ -4978,6 +4978,9 @@
     "labour_add_staff": "הוספת צוות",
     "labour_lines_count": "שורות: {n}",
     "labour_price_hour": "מחיר לשעה",
-    "labour_price_event": "מחיר לאירוע"
+    "labour_price_event": "מחיר לאירוע",
+    "pb_message": "ההודעה שלכם",
+    "pb_message_hint": "אפשר לכתוב כאן מה חשוב לכם — נחזור אליכם",
+    "pb_replies_title": "תשובת {name}"
   }
 }

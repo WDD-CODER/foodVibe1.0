@@ -84,6 +84,9 @@ export class PublicRequestStatusPage {
   protected readonly referenceText_ = computed(() =>
     this.translation.translate('pb_reference').replace('{ref}', this.status_()?.reference ?? '')
   )
+  protected readonly repliesTitle_ = computed(() =>
+    this.translation.translate('pb_replies_title').replace('{name}', this.status_()?.displayName ?? '')
+  )
   protected readonly declinedText_ = computed(() =>
     this.translation.translate('pb_status_declined').replace('{name}', this.status_()?.displayName ?? '')
   )

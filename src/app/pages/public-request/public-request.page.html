@@ -264,6 +264,20 @@
         <span class="c-field-error" role="alert">{{ 'pb_invalid_field' | translatePipe }}</span>
         }
       </div>
+      <div class="c-input-stack">
+        <label for="pb-message">{{ 'pb_message' | translatePipe }}</label>
+        <textarea
+          id="pb-message"
+          name="pb-message"
+          class="c-input"
+          rows="3"
+          maxlength="1000"
+          data-testid="pb-message"
+          [placeholder]="'pb_message_hint' | translatePipe"
+          [ngModel]="message_()"
+          (ngModelChange)="message_.set($event)"
+        ></textarea>
+      </div>
       <label class="c-chip c-chip--toggle pb-consent">
         <input
           type="checkbox"

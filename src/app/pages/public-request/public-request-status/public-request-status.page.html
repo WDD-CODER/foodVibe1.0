@@ -86,6 +86,13 @@
     >
       {{ 'pb_cancel' | translatePipe }}
     </button>
+    } @if (s.replies?.length) {
+    <div class="pb-replies" data-testid="pb-replies">
+      <h3 class="pb-title">{{ repliesTitle_() }}</h3>
+      @for (r of s.replies; track r.at) {
+      <p data-testid="pb-reply">{{ r.text }}</p>
+      }
+    </div>
     }
   </section>
   } } }

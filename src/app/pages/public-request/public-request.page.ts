@@ -99,6 +99,7 @@ export class PublicRequestPage {
   protected readonly name_ = signal('')
   protected readonly phone_ = signal('')
   protected readonly consent_ = signal(false)
+  protected readonly message_ = signal('')
   protected readonly website_ = signal('')
   protected readonly touched_ = signal(false)
   protected readonly isSaving_ = signal(false)
@@ -404,6 +405,7 @@ export class PublicRequestPage {
       wanted,
       answers,
       ...(this.tableMode_() && this.area_() && { areaKey: this.area_() }),
+      ...(this.message_().trim() && { message: this.message_().trim() }),
       consentTerms: true,
       ...(this.website_() && { website: this.website_() })
     }

@@ -13,7 +13,7 @@ function bad(issues) {
 }
 
 /** Finds the live conversation of this guest on this channel, or creates it as `bot`. */
-async function findOrCreateConversation(db, { businessId, channel, waId, clientId, at, test }) {
+async function findOrCreateConversation(db, { businessId, channel, waId, clientId, at, test, requestId }) {
   const col = db.collection('conversations');
   const liveKey = channel + ':' + waId;
   const found = await col.findOne({ businessId, liveKey });
@@ -21,7 +21,7 @@ async function findOrCreateConversation(db, { businessId, channel, waId, clientI
   const doc = {
     _id: newId(), schemaVersion: 2, businessId, createdBy: 'server', createdAt: at, updatedAt: at,
     clientId, channel, waId, status: 'bot', lastMessageAt: at, lastInboundAt: at, unread: 0,
-    windowExpiresAt: at + DAY_MS, liveKey, ...(test && { test: true }),
+    windowExpiresAt: at + DAY_MS, liveKey, ...(requestId && { requestId }), ...(test && { test: true }),
   };
   const check = checkStoredDoc('conversations', doc);
   if (!check.ok) throw bad(check.issues);
