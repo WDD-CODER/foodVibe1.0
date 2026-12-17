@@ -32,6 +32,23 @@ function figuresOf(guestCount, pricePerGuest, vatRatePct) {
   return { total, vatAmount, netTotal: round2(total - vatAmount) }
 }
 
+/** The business's front-desk phone and address as one line, or '' when it has neither. */
+function defaultContactLine(profile) {
+  const part = v => (typeof v === 'string' ? v.trim() : '')
+  return [part(profile?.phone), part(profile?.address)].filter(Boolean).join(' · ').slice(0, 120)
+}
+
+/** A PDF file name from the event name and the version: no forbidden characters, the name part at most 80 characters. */
+function quoteFileName(eventName, version) {
+  const clean = String(eventName ?? '')
+    .replace(/[\\/:*?"<>|\u0000-\u001f\u007f]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, 80)
+    .trim()
+  return `${clean ? `${clean} - ` : ''}הצעה ${version}.pdf`
+}
+
 function isDuplicateKey(err) {
   return err && (err.code === 11000 || err.code === 11001)
 }
@@ -39,7 +56,7 @@ function isDuplicateKey(err) {
 /**
  * @returns {Promise<{ ok: true, doc: object } | { ok: false, status: number, error: string }>} the stored document, or why not
  */
-async function buildQuote({ event, business, input, actor, now }) {
+async function buildQuote({ event, business, profile, input, actor, now }) {
   const parsed = eventQuoteInputSchema.safeParse(input)
   if (!parsed.success) return fail(400, 'INVALID_QUOTE')
   const data = parsed.data
@@ -50,6 +67,13 @@ async function buildQuote({ event, business, input, actor, now }) {
 
   const { validityDays, ...rest } = data
   const snapshot = { ...rest, businessName: String(business?.name ?? '').slice(0, 200), validUntil: addDays(jerusalemDay(now), validityDays) }
+  const clientName = String(rest.clientName ?? event.clientName ?? '').trim().slice(0, 200)
+  if (clientName) snapshot.clientName = clientName
+  else delete snapshot.clientName
+  if (!snapshot.contactLine) {
+    const line = defaultContactLine(profile)
+    if (line) snapshot.contactLine = line
+  }
   for (let attempt = 0; attempt < 2; attempt++) {
     const last = await quotes().find({ businessId: event.businessId, eventId: event._id }).sort({ version: -1 }).limit(1).next()
     const doc = {
@@ -77,7 +101,7 @@ async function buildQuote({ event, business, input, actor, now }) {
 const ESCAPES = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }
 const esc = value => String(value ?? '').replace(/[&<>"']/g, ch => ESCAPES[ch])
 const multiline = value => esc(value).replace(/\r?\n/g, '<br>')
-const money = n => `₪${Number(n).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 })}`
+const money = n => `₪${Number(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
 
 function dayLabel(day) {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(day ?? '')
@@ -113,7 +137,7 @@ function renderQuoteHtml(doc, { fonts, newerExists = false, today = jerusalemDay
   if (newerExists) banners.push(`קיימת גרסה חדשה יותר של ההצעה — פנו אל ${esc(s.businessName)}`)
   const meta = [s.eventType, s.eventDate ? dayLabel(s.eventDate) : '', s.venueName].filter(Boolean).map(esc).join(' · ')
   const sections = s.sections
-    .map(sec => `<h2>${esc(sec.title)}</h2><ul>${sec.dishes.map(d => `<li>${esc(d)}</li>`).join('')}</ul>`)
+    .map(sec => `${String(sec.title ?? '').trim() ? `<h2>${esc(sec.title)}</h2>` : ''}<ul>${sec.dishes.map(d => `<li>${esc(d)}</li>`).join('')}</ul>`)
     .join('')
   const rows = [
     `<tr><td>מחיר לסועד (כולל מע״מ)</td><td class="v">${money(s.pricePerGuest)}</td></tr>`,
@@ -164,4 +188,4 @@ function quoteEmail(doc, link) {
   }
 }
 
-module.exports = { buildQuote, renderQuoteHtml, quoteEmail, figuresOf, jerusalemDay }
+module.exports = { quoteFileName, buildQuote, renderQuoteHtml, quoteEmail, figuresOf, jerusalemDay }

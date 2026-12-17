@@ -138,12 +138,12 @@ line per commit: `ok` or `conflict: <what>`. STOP for a go only on a `conflict`.
 
 These are the plan's milestones: a Worker does them in order and ticks each one after it is checked.
 
-- [ ] A1: Name the client on the quote and show how to reach the business — the server takes the client name from the stored event when the request has none, builds a default contact line from the business's front-desk phone and address when the owner typed none, and never invents one when neither exists — server/services/event-quote.js, server/routes/event-quotes.js
-- [ ] A2: Draw the quote page cleanly — amounts always with two decimals, no heading for a course with no name — server/services/event-quote.js
-- [ ] A3: Name the PDF after the event — a file name from the event name and the version with forbidden characters removed and a length cap, sent as both the plain and the UTF-8 form of the header — server/routes/event-quotes.js, server/services/event-quote.js
-- [ ] A4: Prove the page, the footer and the file name with the numbers of F-121 and F-122 — server/test/event-quotes.test.js
-- [ ] A5: Open WhatsApp on the client's number — the panel reads the stored event's client phone and name, builds the link with the shared `waLink` (fallback: the link with no number), and sends the stored name with the quote — src/app/pages/menu-intelligence/components/event-quote-panel/event-quote-panel.component.ts
-- [ ] A6: Say what an empty contact line does and prove the WhatsApp link — placeholder text in the box and the cases of the second Done-when item — src/app/pages/menu-intelligence/components/event-quote-panel/event-quote-panel.component.html, src/app/pages/menu-intelligence/components/event-quote-panel/event-quote-panel.component.spec.ts
+- [x] A1: Name the client on the quote and show how to reach the business — the server takes the client name from the stored event when the request has none, builds a default contact line from the business's front-desk phone and address when the owner typed none, and never invents one when neither exists — server/services/event-quote.js, server/routes/event-quotes.js
+- [x] A2: Draw the quote page cleanly — amounts always with two decimals, no heading for a course with no name — server/services/event-quote.js
+- [x] A3: Name the PDF after the event — a file name from the event name and the version with forbidden characters removed and a length cap, sent as both the plain and the UTF-8 form of the header — server/routes/event-quotes.js, server/services/event-quote.js
+- [x] A4: Prove the page, the footer and the file name with the numbers of F-121 and F-122 — server/test/event-quotes.test.js
+- [x] A5: Open WhatsApp on the client's number — the panel reads the stored event's client phone and name, builds the link with the shared `waLink` (fallback: the link with no number), and sends the stored name with the quote — src/app/pages/menu-intelligence/components/event-quote-panel/event-quote-panel.component.ts
+- [x] A6: Say what an empty contact line does and prove the WhatsApp link — placeholder text in the box and the cases of the second Done-when item — src/app/pages/menu-intelligence/components/event-quote-panel/event-quote-panel.component.html, src/app/pages/menu-intelligence/components/event-quote-panel/event-quote-panel.component.spec.ts
 
 ## Technical Considerations
 - Server: the quote is built from the stored event, so the client name is read there (`event.clientName`); the browser value, when present, still passes the existing schema check. The profile read is `frontDeskProfiles` by `businessId`, projection `phone` and `address` only, with the live-record filter other routes use.
@@ -170,3 +170,7 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - behaviour: amounts keep the shekel sign and thousands comma; only the decimals change to always two.
 - size: 6 files (0 new, 6 changed) plus the dictionary hotspot; one cause, one plan.
 - Overlap: no open plan shares these files.
+- evidence: `vitest run test/event-quotes.test.js` → exit 0, 20 passed; `ng test --include=event-quote-panel spec` → 11 SUCCESS; `pnpm run build` → 0; `pnpm run lint` → 0 errors.
+- scope: public/assets/data/dictionary.json is an append-only hotspot (new key event_quote_contact_default_hint).
+- behaviour: the stored client name wins over the live form's name in the panel (the form has none).
+- the two [human] items are left unticked.

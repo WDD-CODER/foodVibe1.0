@@ -21,7 +21,9 @@ import { DisabledWhyDirective } from 'src/app/shared/tooltip/disabled-why.direct
 import { TooltipDirective } from 'src/app/shared/tooltip/tooltip.directive'
 import { ConfirmModalService } from '@services/confirm-modal.service'
 import { EventQuoteService, type EventQuoteRow } from '@services/event-quote.service'
+import { MenuEventDataService } from '@services/menu-event-data.service'
 import { PermissionService } from '@services/permission.service'
+import { waLink } from 'src/app/core/utils/wa-link.util'
 import { TranslationService } from '@services/translation.service'
 import { UserMsgService } from '@services/user-msg.service'
 import type { MenuEvent } from '@models/menu-event.model'
@@ -74,6 +76,7 @@ export class EventQuotePanelComponent {
   private readonly confirm_ = inject(ConfirmModalService)
   private readonly translation_ = inject(TranslationService)
   private readonly userMsg_ = inject(UserMsgService)
+  private readonly eventData_ = inject(MenuEventDataService)
 
   readonly eventId = input<string | null>(null)
   /** The live event: name, date, type, client, sections, guest count. */
@@ -97,6 +100,11 @@ export class EventQuotePanelComponent {
   protected readonly note_ = signal('')
   protected readonly emailFor_ = signal<string | null>(null)
   protected readonly emailTo_ = signal('')
+
+  /** The saved copy of the event: the client name and phone are saved by the stage bar, not held in the live form. */
+  private readonly stored_ = computed(
+    () => this.eventData_.allMenuEvents_().find((e) => e._id === this.eventId()) ?? null
+  )
 
   protected readonly visible_ = computed(() => !!this.eventId() && this.permission_.can('editMoney'))
 
@@ -150,7 +158,8 @@ export class EventQuotePanelComponent {
     }
     if (event.eventDate) input.eventDate = event.eventDate
     if (event.eventType) input.eventType = event.eventType.slice(0, 80)
-    if (event.clientName) input.clientName = event.clientName
+    const clientName = (this.stored_()?.clientName || event.clientName || '').trim()
+    if (clientName) input.clientName = clientName.slice(0, 200)
     const inclusions = text(this.inclusions_())
     const paymentTerms = text(this.paymentTerms_())
     const contactLine = text(this.contactLine_())
@@ -219,10 +228,10 @@ export class EventQuotePanelComponent {
   }
 
   protected async whatsapp(row: EventQuoteRow): Promise<void> {
-    const digits = (this.event().clientPhone ?? '').replace(/\D/g, '')
     const greeting = this.translation_.translate('event_quote_whatsapp_text')
-    const text = encodeURIComponent(`${greeting} ${this.linkOf(row)}`)
-    window.open(`https://wa.me/${digits}?text=${text}`, '_blank', 'noopener')
+    const message = `${greeting} ${this.linkOf(row)}`
+    const phone = this.stored_()?.clientPhone || this.event().clientPhone
+    window.open(waLink(phone, message) ?? `https://wa.me/?text=${encodeURIComponent(message)}`, '_blank', 'noopener')
     await this.markSent(row, 'whatsapp')
   }
 
