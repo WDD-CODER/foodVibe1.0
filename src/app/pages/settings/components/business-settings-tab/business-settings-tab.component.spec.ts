@@ -11,6 +11,7 @@ import { UserMsgService } from '@services/user-msg.service'
 import type { Business } from '@schemas/entities'
 import type { BusinessKind } from '@schemas/modules-pure'
 import { ConfirmModalService } from '@services/confirm-modal.service'
+import { PermissionService } from '@services/permission.service'
 import { BusinessSettingsTabComponent } from './business-settings-tab.component'
 import { stubPhoneWidth } from 'src/testing/phone-width'
 
@@ -43,6 +44,7 @@ describe('BusinessSettingsTabComponent', () => {
   let updateKind: jasmine.Spy
   let userMsg: jasmine.SpyObj<UserMsgService>
   let fetchUsage: jasmine.Spy
+  const staff_ = signal(false)
   const AI_TEXTS: Record<string, string> = {
     settings_ai_line: 'נוצלו {{used}} מתוך {{total}} קריאות AI · מתחדש ב-{{date}}',
     settings_ai_scans_unlimited: 'סריקות חשבוניות החודש: {{used}} (ללא הגבלה)',
@@ -60,6 +62,7 @@ describe('BusinessSettingsTabComponent', () => {
   })
 
   beforeEach(() => {
+    staff_.set(false)
     fetchUsage = jasmine
       .createSpy('fetchUsage')
       .and.resolveTo(usage({ mine: MINE, scans: { used: 0, allowance: null, remaining: null } }))
@@ -76,6 +79,7 @@ describe('BusinessSettingsTabComponent', () => {
       imports: [BusinessSettingsTabComponent, LucideAngularModule.pick(TEST_LUCIDE_ICONS)],
       providers: [
         { provide: BusinessService, useValue: { business_: business_.asReadonly(), updateSettings, updateKind } },
+        { provide: PermissionService, useValue: { isStaff_: staff_ } },
         { provide: UserMsgService, useValue: userMsg },
         { provide: LoggingService, useValue: jasmine.createSpyObj<LoggingService>('LoggingService', ['warn']) },
         { provide: HttpClient, useValue: { get: () => from(fetchUsage()) } },
@@ -463,6 +467,37 @@ describe('BusinessSettingsTabComponent', () => {
       fixture.detectChanges()
       expect(confirm).toHaveBeenCalled()
       expect(text('labour-rates-empty')).toBe('labour_rates_empty')
+    })
+  })
+
+  describe('staff see it read-only (plan 919)', () => {
+    beforeEach(async () => {
+      fixture.destroy()
+      staff_.set(true)
+      await create()
+    })
+
+    it('shows the locked business name with the owner-only reason and the AI usage card', () => {
+      const name = el().querySelector('[data-testid="business-name-input"]') as HTMLInputElement
+      expect(name.value).toBe('x')
+      expect(name.readOnly).toBeTrue()
+      expect(name.getAttribute('aria-disabled')).toBe('true')
+      expect(text('settings-ai-calls')).toContain('נוצלו 0 מתוך 300')
+    })
+
+    it('shows none of the number, commission, month target or labour rate blocks', () => {
+      for (const id of [
+        'business-settings-form',
+        'business-profitTargetPct',
+        'business-month-targets',
+        'business-delivery-commission',
+        'labour-rates',
+        'business-settings-save'
+      ]) {
+        expect(el().querySelector(`[data-testid="${id}"]`))
+          .withContext(id)
+          .toBeNull()
+      }
     })
   })
 })

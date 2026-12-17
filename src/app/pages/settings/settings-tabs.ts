@@ -9,6 +9,8 @@ export interface SettingsTabDef {
   icon: string
   /** Only the business owner sees and may open this tab. */
   ownerOnly: boolean
+  /** Plan 919: staff may open this tab read-only (the page hides every money part of it). */
+  staffReadable?: boolean
   /** The permission that opens the tab: the team for `team` and `access`, the business settings for the rest (plan 632). */
   action: PermissionAction
 }
@@ -17,7 +19,14 @@ export interface SettingsTabDef {
 export const SETTINGS_TABS: SettingsTabDef[] = [
   { key: 'team', labelKey: 'settings_tab_team', icon: 'users', ownerOnly: true, action: 'manageTeam' },
   { key: 'access', labelKey: 'settings_tab_access', icon: 'user-check', ownerOnly: true, action: 'manageTeam' },
-  { key: 'business', labelKey: 'settings_tab_business', icon: 'building-2', ownerOnly: true, action: 'editSettings' },
+  {
+    key: 'business',
+    labelKey: 'settings_tab_business',
+    icon: 'building-2',
+    ownerOnly: true,
+    staffReadable: true,
+    action: 'editSettings'
+  },
   {
     key: 'baseline',
     labelKey: 'settings_tab_baseline',
