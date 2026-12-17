@@ -1210,6 +1210,12 @@ export class MenuIntelligencePage implements AfterViewInit, OnInit, OnDestroy {
       ...this.menuPortions_.snapshots(raw.eventType || '', servingType),
       sections: sections,
       ...moneyFieldsFromForm(raw.money),
+      // Plan 919: a staff answer has no pay rate on its labour lines; keep those lines (the form does not ask staff for a rate).
+      ...(this.permission_.isStaff_() && {
+        labour: (raw.money?.labour ?? [])
+          .filter((line) => !!line.roleKey && line.count >= 1)
+          .map(({ rate, ...line }) => (Number.isFinite(rate) ? { ...line, rate } : line)) as MenuEvent['labour']
+      }),
       performanceTags: {
         foodCostPct: 0,
         primaryServingStyle: servingType
