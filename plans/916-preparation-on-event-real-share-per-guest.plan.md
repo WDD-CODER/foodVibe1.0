@@ -62,6 +62,7 @@ src/app/pages/menu-intelligence/components/menu-dish-row/menu-dish-row.component
 src/app/pages/menu-intelligence/components/menu-dish-row/menu-dish-row.component.spec.ts
 src/app/core/engine/portions-plan.spec.ts
 src/app/pages/menu-intelligence/services/menu-event-save.service.spec.ts
+src/app/pages/metadata-manager/metadata-manager.page.component.spec.ts
 ```
 
 ## Read Scope
