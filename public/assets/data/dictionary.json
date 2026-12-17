@@ -4936,6 +4936,10 @@
     "rb_chain_unsaved_confirm": "יש שינויים שלא נשמרו ב: {names}",
     "rb_chain_save_all_and_leave": "שמור הכל וצא",
     "rb_untitled_recipe": "מתכון ללא שם",
-    "rb_back_to_recipe": "חזרה אל"
+    "rb_back_to_recipe": "חזרה אל",
+    "labour_add_staff": "הוספת צוות",
+    "labour_lines_count": "שורות: {n}",
+    "labour_price_hour": "מחיר לשעה",
+    "labour_price_event": "מחיר לאירוע"
   }
 }

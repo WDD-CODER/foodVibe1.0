@@ -1,5 +1,17 @@
 import { ScrollIndicatorsDirective } from 'src/app/core/directives/scroll-indicators.directive'
-import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal, untracked } from '@angular/core'
+import {
+  afterNextRender,
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  ElementRef,
+  inject,
+  Injector,
+  input,
+  signal,
+  untracked
+} from '@angular/core'
 import { NgTemplateOutlet } from '@angular/common'
 import { FormsModule, ReactiveFormsModule } from '@angular/forms'
 import { LucideAngularModule } from 'lucide-angular'
@@ -58,6 +70,8 @@ import { NumberBoxDirective } from '@directives/number-box.directive'
 export class PricingMeterComponent {
   // 1. INJECTED
   private readonly business_ = inject(BusinessService)
+  private readonly host_ = inject(ElementRef)
+  private readonly injector_ = inject(Injector)
   private readonly permission_ = inject(PermissionService)
   private readonly portions_ = inject(MenuPortionsService)
   private readonly translation_ = inject(TranslationService)
@@ -71,6 +85,9 @@ export class PricingMeterComponent {
 
   // 4. SIGNALS
   private readonly isTargetsOpened_ = signal(false)
+  /** Plan 906: the staff lines show only once the chef opens the section; it starts closed. */
+  readonly isStaffOpen_ = signal(false)
+  private readonly pendingFocus_ = signal<string | null>(null)
   private readonly isSheetOpen_ = signal(false)
   readonly isSheetOpen = this.isSheetOpen_.asReadonly()
 
@@ -104,6 +121,10 @@ export class PricingMeterComponent {
   readonly labourLines_ = computed<LabourLine[]>(() => this.event().labour ?? [])
   readonly labourTotalValue_ = computed(() => labourTotal(this.labourLines_()))
   readonly labourTotal_ = computed(() => formatMoney(this.labourTotalValue_()))
+  /** Plan 906: "N lines" on the closed staff chip. */
+  readonly labourLinesLabel_ = computed(() =>
+    this.translation_.translate('labour_lines_count').replace('{n}', String(this.labourLines_().length))
+  )
   /** The business roles (name, rate, unit) the picker offers. */
   readonly roles_ = computed(() => this.business_.business_()?.settings?.labourRates ?? [])
   readonly addLabourWhy_ = computed<string | null>(() => {
@@ -157,6 +178,23 @@ export class PricingMeterComponent {
   )
 
   constructor() {
+    // Plan 906: focus the waiting box after the render that shows it; retried whenever the lines or the fold change.
+    effect(() => {
+      this.labourLines_()
+      this.isStaffOpen_()
+      const testId = this.pendingFocus_()
+      if (!testId) return
+      afterNextRender(
+        () => {
+          const host = this.host_.nativeElement as HTMLElement
+          const box = host.querySelector<HTMLElement>(`[data-testid="${testId}"]`)
+          if (!box) return
+          box.focus()
+          this.pendingFocus_.set(null)
+        },
+        { injector: this.injector_ }
+      )
+    })
     effect(() => {
       const form = this.moneyForm()
       const editable = this.canEditMoney_()
@@ -181,9 +219,31 @@ export class PricingMeterComponent {
     return line.unit === 'hour' && !(line.hours && line.hours > 0)
   }
 
+  /** Plan 906: opens or closes the staff lines; opening puts the focus on the first line's amount. */
+  toggleStaff(): void {
+    const open = !this.isStaffOpen_()
+    this.isStaffOpen_.set(open)
+    if (open) this.focusAfterRender_('labour-count-0')
+  }
+
+  /** Plan 906: "add staff" on an event with none: opens the section with one new line, focused. */
+  openStaffWithLine(): void {
+    // The new line comes back through the parent's form a moment later: its index is the current length.
+    const index = this.labourLines_().length
+    if (!this.roles_().length || !this.canEditMoney_()) return
+    this.addLabourLine()
+    this.focusAfterRender_(`labour-count-${index}`)
+  }
+
+  /** The box to focus once it is on screen (a new line arrives through the parent's form a moment later). */
+  private focusAfterRender_(testId: string): void {
+    this.pendingFocus_.set(testId)
+  }
+
   addLabourLine(): void {
     const role = this.roles_()[0]
     if (!role || !this.canEditMoney_() || this.labourLines_().length >= 20) return
+    this.isStaffOpen_.set(true)
     const line: LabourLine = {
       roleKey: role.key,
       roleName: role.name,

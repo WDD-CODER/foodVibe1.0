@@ -110,9 +110,9 @@ line per commit: `ok` or `conflict: <what>`. STOP for a go only on a `conflict`.
 ## Functional Requirements
 
 ### Must Have (P0)
-- [ ] With no labour lines the section shows only an add-staff button; pressing it opens the section with one new line.
-- [ ] With labour lines the section starts closed, showing the labour total and the number of lines; a tap opens it.
-- [ ] Each line: role, amount, hours (per-hour roles only) and price per unit, each with a small visible label; boxes sized to their content; the role select no longer takes a full line on a wide panel.
+- [x] With no labour lines the section shows only an add-staff button; pressing it opens the section with one new line.
+- [x] With labour lines the section starts closed, showing the labour total and the number of lines; a tap opens it.
+- [x] Each line: role, amount, hours (per-hour roles only) and price per unit, each with a small visible label; boxes sized to their content; the role select no longer takes a full line on a wide panel.
 
 ### Should Have (P1)
 - none
@@ -128,9 +128,9 @@ line per commit: `ok` or `conflict: <what>`. STOP for a go only on a `conflict`.
 
 These are the plan's milestones: a Worker does them in order and ticks each one after it is checked.
 
-- [ ] E1: Fold the staff fields behind an add-staff button and show the labour total while closed — toggle like the targets chip — src/app/pages/menu-intelligence/components/pricing-meter/**
-- [ ] E2: Make each staff line compact with a small label over every box — role, amount, hours, price — src/app/pages/menu-intelligence/components/pricing-meter/**
-- [ ] E3: Prove the fold and the labels with a screen test — 906-1 — e2e/ui/906-1.spec.ts
+- [x] E1: Fold the staff fields behind an add-staff button and show the labour total while closed — toggle like the targets chip — src/app/pages/menu-intelligence/components/pricing-meter/**
+- [x] E2: Make each staff line compact with a small label over every box — role, amount, hours, price — src/app/pages/menu-intelligence/components/pricing-meter/**
+- [x] E3: Prove the fold and the labels with a screen test — 906-1 — e2e/ui/906-1.spec.ts
 
 ## Technical Considerations
 - The meter body renders in the bar and in a phone sheet (`app-modal-shell`, ~21-53): both get the fold.
@@ -144,3 +144,9 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 ## Execution Notes
 - origin: Dandan 2026-12-15, card replies on the combined pilot-w3 + style-w3 validation list (wt-3, orch/style-w3), then "write the plans to all needed ... so I resume them one by one later".
 - menu-intelligence extra.
+- Loop 2026-12-17 (merges into orch/cardfix-w3 pre-approved by Dandan; main waits for his ok).
+- E1: `isStaffOpen_` (starts closed). No lines: one "הוספת צוות" chip that opens the section with one line, focused on its amount. With lines: a "צוות · שורות: N" chip (aria-expanded) plus the staff total while closed.
+- E2: each box sits in a `.labour-field` with a small label (תפקיד / כמות / שעות / מחיר לשעה|לאירוע); role 7-9rem instead of a full line; numbers 4.25rem, price 5.25rem. The old aria-labels gave way to the visible labels.
+- Found while building: on the dark bar the chip engine fill made the "יעד לאירוע זה" chip a blank white pill (white text on white); both bar chips now have a transparent fill.
+- behaviour: the closed add-staff chip has no native `disabled` (reuse ratchet `house-disabled-why`); `appDisabledWhy` explains and the handler adds nothing without roles or rights.
+- Evidence: pricing-meter spec 34/34; UI 906-1 green 3/3 on 4203/3003 (one run failed on a backend watch restart, not the code); build ok; lint 0 errors; log-query no entries; REUSE ok; breadcrumbs clean.

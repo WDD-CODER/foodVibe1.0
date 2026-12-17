@@ -16,25 +16,65 @@
     padding-block: var(--space-1);
   }
 
+  /* Plan 906: one line while closed: the chip, and the staff total when there are lines. */
+  .labour-fold {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    align-items: center;
+  }
+
+  .labour-chip {
+    display: inline-flex;
+    gap: var(--space-1);
+    align-items: center;
+  }
+
+  .labour-chip__count {
+    font-size: var(--fs-xs);
+    opacity: 0.8;
+  }
+
   .labour-row {
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-2);
-    align-items: center;
+    align-items: flex-end;
     padding-block-end: var(--space-1);
   }
 
+  /* Plan 906: every box says what it is, and is only as wide as its content. */
+  .labour-field {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .labour-field__label {
+    font-size: var(--fs-xs);
+    line-height: var(--lh-tight);
+    color: var(--color-text-muted);
+  }
+
+  .labour-field--role {
+    flex: 0 1 9rem;
+    min-inline-size: 7rem;
+  }
+
   .labour-row__role {
-    flex: 1 1 100%;
-    min-inline-size: 8rem;
+    inline-size: 100%;
   }
 
   .labour-row__num {
-    inline-size: 5rem;
+    inline-size: 4.25rem;
+  }
+
+  .labour-row__num--rate {
+    inline-size: 5.25rem;
   }
 
   .labour-row__cost {
-    margin-inline-start: auto;
+    align-self: center;
   }
 
   .labour-actions {
@@ -107,7 +147,14 @@
     }
 
     /* The chip engine is unlayered and would win over this layer, so these two are marked important. */
-    .targets-chip {
+    .labour-field__label {
+      color: var(--color-on-bar-muted);
+    }
+
+    /* Plan 906: the chip engine's light fill made the bar's white chip text unreadable (a blank pill). */
+    .targets-chip,
+    .labour-chip {
+      background: transparent !important;
       color: var(--color-on-bar) !important;
 
       border-color: var(--border-bar) !important;

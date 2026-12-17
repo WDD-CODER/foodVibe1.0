@@ -426,13 +426,49 @@ describe('PricingMeterComponent', () => {
     it('without roles the add button is disabled and the hint shows', () => {
       ;(businessSettings as { labourRates?: unknown }).labourRates = undefined
       create(event())
-      expect((tid('labour-add') as HTMLButtonElement).disabled).toBeTrue()
+      // Plan 906: the closed add-staff chip says why (aria-disabled + reason) and adds nothing.
+      expect(tid('labour-add').getAttribute('aria-disabled')).toBe('true')
+      ;(tid('labour-add') as HTMLButtonElement).click()
+      sync()
+      expect(comp().labourLines_().length).toBe(0)
       expect(tid('labour-no-roles').textContent).toContain('labour_no_roles_hint')
+    })
+
+    it('plan 906: with no lines only the add-staff button shows; it opens one labelled line', () => {
+      create(event())
+      expect(tid('labour-add')).not.toBeNull()
+      expect(tid('labour-count-0')).toBeNull()
+      expect(tid('labour-toggle')).toBeNull()
+      ;(tid('labour-add') as HTMLButtonElement).click()
+      sync()
+      expect(comp().labourLines_().length).toBe(1)
+      expect(tid('labour-count-0')).not.toBeNull()
+      const labels = Array.from(tid('labour-block').querySelectorAll('.labour-field__label')).map((l) =>
+        l.textContent?.trim()
+      )
+      expect(labels).toEqual(['labour_role', 'labour_count', 'labour_hours', 'labour_price_hour'])
+      expect(tid('labour-toggle').getAttribute('aria-expanded')).toBe('true')
+    })
+
+    it('plan 906: with lines the section starts closed, showing the total and the line count', () => {
+      create(event({ labour: [{ roleKey: 'cook', roleName: 'טבח', count: 2, hours: 5, rate: 80, unit: 'hour' }] }))
+      expect(tid('labour-count-0')).toBeNull()
+      expect(tid('labour-total').textContent).toContain('800')
+      expect(tid('labour-lines-count').textContent).toContain('labour_lines_count')
+      expect(tid('labour-toggle').getAttribute('aria-expanded')).toBe('false')
+      ;(tid('labour-toggle') as HTMLButtonElement).click()
+      fixture.detectChanges()
+      expect(tid('labour-count-0')).not.toBeNull()
+      ;(tid('labour-toggle') as HTMLButtonElement).click()
+      fixture.detectChanges()
+      expect(tid('labour-count-0')).toBeNull()
     })
 
     it('locked for a member without editMoney', () => {
       canEditMoney = false
       create(event({ labour: [{ roleKey: 'cook', roleName: 'טבח', count: 1, hours: 1, rate: 80, unit: 'hour' }] }))
+      ;(tid('labour-toggle') as HTMLButtonElement).click()
+      fixture.detectChanges()
       expect((tid('labour-add') as HTMLButtonElement).disabled).toBeTrue()
       comp().removeLine(0)
       comp().addLabourLine()
