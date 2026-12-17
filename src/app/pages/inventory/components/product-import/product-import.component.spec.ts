@@ -1671,4 +1671,30 @@ describe('ProductImportComponent', () => {
       expect(byId('credit-strip')).toBeNull()
     })
   })
+
+  describe('a new row changes its unit (plan 929)', () => {
+    const turn = async (price: number | null, from: string, to: string): Promise<number | null> => {
+      await setup(of({ rows: [row('טחינה גולמית', price, { baseUnit: from })], truncated: false }))
+      await pasteAndParse('טחינה גולמית')
+      const id = fixture.componentInstance['rows_']()[0].id
+      fixture.componentInstance['setRowUnit'](id, to)
+      return fixture.componentInstance['rows_']()[0].price
+    }
+
+    it('converts the price inside the family', async () => {
+      expect(await turn(0.025, 'gram', 'kg')).toBe(25)
+    })
+
+    it('converts 0.022 a gram to 22 a kg', async () => {
+      expect(await turn(0.022, 'gram', 'kg')).toBe(22)
+    })
+
+    it('keeps the price across families', async () => {
+      expect(await turn(6, 'kg', 'unit')).toBe(6)
+    })
+
+    it('leaves a row with no price without a price', async () => {
+      expect(await turn(null, 'gram', 'kg')).toBeNull()
+    })
+  })
 })

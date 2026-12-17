@@ -751,6 +751,67 @@ describe('ProductFormComponent', () => {
     })
   })
 
+  describe('plan 929: a unit change keeps the real price', () => {
+    let toast: jasmine.Spy
+    const form = (): FormGroup => component['productForm_']
+    beforeEach(() => {
+      toast = jasmine.createSpy('onSetSuccessMsg')
+      ;(TestBed.inject(UserMsgService) as unknown as { onSetSuccessMsg: jasmine.Spy }).onSetSuccessMsg = toast
+      form().patchValue({ baseUnit: 'gram' })
+    })
+
+    it('converts the supplier prices, the plain price and the no-supplier price inside the family, with one message', () => {
+      form().patchValue({
+        supplierIds_: ['s1', 's2'],
+        supplierPrices_: { s1: 0.005, s2: 0.0042 },
+        buy_price_global_: 0.0042,
+        noSupplierPrice_: 0.005
+      })
+      form().patchValue({ baseUnit: 'kg' })
+      expect(form().get('supplierPrices_')?.value).toEqual({ s1: 5, s2: 4.2 })
+      expect(form().get('buy_price_global_')?.value).toBe(4.2)
+      expect(form().get('noSupplierPrice_')?.value).toBe(5)
+      expect(toast).toHaveBeenCalledTimes(1)
+      expect(toast.calls.mostRecent().args[0]).toBe('price_converted_to_unit')
+    })
+
+    it('keeps every price and says nothing across families', () => {
+      form().patchValue({ baseUnit: 'kg', supplierPrices_: { s1: 5 }, buy_price_global_: 5 })
+      toast.calls.reset()
+      form().patchValue({ baseUnit: 'unit' })
+      expect(form().get('supplierPrices_')?.value).toEqual({ s1: 5 })
+      expect(form().get('buy_price_global_')?.value).toBe(5)
+      expect(toast).not.toHaveBeenCalled()
+    })
+
+    it('does not convert when a saved product is opened', () => {
+      const hydrate = (component as unknown as { hydrateForm: (p: Product) => void }).hydrateForm.bind(component)
+      hydrate({
+        _id: 'p1',
+        nameHebrew: 'סוכר',
+        baseUnit: 'gram',
+        categories: [],
+        sources: [{ supplierId: 's1', price: 0.005 }],
+        purchaseOptions: [],
+        yieldFactor: 1,
+        allergens: []
+      } as unknown as Product)
+      expect(form().get('buy_price_global_')?.value).toBe(0.005)
+      expect(toast).not.toHaveBeenCalled()
+    })
+
+    it('shows the no-supplier hint while a price is above 0 with no supplier, and not after a supplier is picked', () => {
+      const hint = (): string | null =>
+        (fixture.nativeElement as HTMLElement).querySelector('.form-field__hint')?.textContent?.trim() ?? null
+      form().patchValue({ buy_price_global_: 6 })
+      fixture.detectChanges()
+      expect(hint()).toBe('price_no_supplier_hint')
+      form().patchValue({ supplierIds_: ['s1'], supplierPrices_: { s1: 6 } })
+      fixture.detectChanges()
+      expect(hint()).toBeNull()
+    })
+  })
+
   describe('Allergen Management', () => {
     it('should toggle allergens in the form control', () => {
       const ctrl = component['productForm_'].get('allergens')

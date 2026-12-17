@@ -863,6 +863,16 @@ export class ProductImportComponent {
     this.updateRow(id, { supplierChoice: choice })
   }
 
+  /** Plan 929: a new-product row's unit changed; a present price converts inside the family, else it stays. */
+  protected setRowUnit(id: number, unit: string): void {
+    const current = this.rows_().find((r) => r.id === id)
+    const converted =
+      current?.price != null && current.baseUnit && current.baseUnit !== unit
+        ? priceInProductUnit(current.price, current.baseUnit, unit)
+        : null
+    this.updateRow(id, converted === null ? { baseUnit: unit } : { baseUnit: unit, price: converted })
+  }
+
   protected setPrice(id: number, value: string | number | null): void {
     this.updateRow(id, { price: positiveNumber(value) })
   }

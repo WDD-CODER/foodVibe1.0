@@ -23,6 +23,9 @@
             <span class="c-num" dir="ltr">{{ formatMoney(row.from) }}</span>
             <span aria-hidden="true">←</span>
             <span class="c-num" dir="ltr">{{ formatMoney(row.to) }}</span>
+            @if (row.unit) {
+              <span class="pr-card__unit">{{ row.unit }}</span>
+            }
             <span class="c-num pr-card__pct" dir="ltr">{{ row.pct }}</span>
             <span class="c-num pr-card__date" dir="ltr">{{ row.date }}</span>
           </span>
