@@ -91,11 +91,14 @@ export function buildJournalRows(
   const isPatur = options.dealerType === 'patur'
   const rows: JournalRow[] = []
   for (const { invoice, day } of dated) {
-    const sum = linesTotalAgorot(invoice)
-    if (sum === null) {
+    const rawSum = linesTotalAgorot(invoice)
+    if (rawSum === null) {
       counts.left++
       continue
     }
+    const isCredit = invoice.isCreditNote === true
+    // A credit note is booked by the absolute value of its lines, on the opposite sides.
+    const sum = isCredit ? Math.abs(rawSum) : rawSum
     let net: number
     let gross: number
     if (invoice.vatIncluded === true) {
@@ -119,17 +122,18 @@ export function buildJournalRows(
       description: `${invoice.supplierName} ${documentNo}`.trim()
     }
     const vat = gross - net
+    const side = (amount: number, onDebit: boolean) =>
+      onDebit ? { debitAgorot: amount, creditAgorot: 0 } : { debitAgorot: 0, creditAgorot: amount }
     rows.push({
       ...base,
       role: 'purchases',
       code: options.codes.purchases,
-      debitAgorot: isPatur ? gross : net,
-      creditAgorot: 0
+      ...side(isPatur ? gross : net, !isCredit)
     })
     if (!isPatur && vat !== 0) {
-      rows.push({ ...base, role: 'input_vat', code: options.codes.inputVat, debitAgorot: vat, creditAgorot: 0 })
+      rows.push({ ...base, role: 'input_vat', code: options.codes.inputVat, ...side(vat, !isCredit) })
     }
-    rows.push({ ...base, role: 'supplier', code: options.codes.supplier, debitAgorot: 0, creditAgorot: gross })
+    rows.push({ ...base, role: 'supplier', code: options.codes.supplier, ...side(gross, isCredit) })
   }
   return { rows, counts }
 }

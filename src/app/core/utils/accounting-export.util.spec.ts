@@ -1,5 +1,5 @@
 import type { Invoice } from '@schemas/entities'
-import { buildJournalRows, journalCsv, type JournalOptions } from './accounting-export.util'
+import { buildJournalRows, journalCsv, type JournalOptions, type JournalRow } from './accounting-export.util'
 
 const OPTS: JournalOptions = {
   fromDate: '2026-11-01',
@@ -118,6 +118,54 @@ describe('buildJournalRows', () => {
       '2:ספק mid',
       '3:ספק late'
     ])
+  })
+
+  describe('credit notes', () => {
+    const credit = (total: number, extra: Partial<Invoice> = {}) =>
+      inv('c', { isCreditNote: true, lines: [{ printedName: 'a', lineTotal: total }] as Invoice['lines'], ...extra })
+    const reversed: [JournalRow['role'], number, number][] = [
+      ['purchases', 0, 10000],
+      ['input_vat', 0, 1800],
+      ['supplier', 11800, 0]
+    ]
+
+    it('books a credit note stored negative on the opposite sides', () => {
+      expect(amounts(credit(-118))).toEqual(reversed)
+    })
+
+    it('books a credit note stored with the signs removed on the opposite sides', () => {
+      expect(amounts(credit(59))).toEqual([
+        ['purchases', 0, 5000],
+        ['input_vat', 0, 900],
+        ['supplier', 5900, 0]
+      ])
+    })
+
+    it('leaves out the VAT row for a patur dealer credit note', () => {
+      expect(amounts(credit(-118), { dealerType: 'patur' })).toEqual([
+        ['purchases', 0, 11800],
+        ['supplier', 11800, 0]
+      ])
+    })
+
+    it('keeps the ordinary invoice unchanged and every entry balanced', () => {
+      expect(amounts(inv('a'))).toEqual([
+        ['purchases', 10000, 0],
+        ['input_vat', 1800, 0],
+        ['supplier', 0, 11800]
+      ])
+      const { rows } = buildJournalRows([credit(-118), credit(59), inv('a')], OPTS)
+      for (const no of [1, 2, 3]) {
+        const entry = rows.filter((r) => r.entryNo === no)
+        expect(entry.reduce((s, r) => s + r.debitAgorot, 0)).toBe(entry.reduce((s, r) => s + r.creditAgorot, 0))
+      }
+    })
+
+    it('writes no apostrophe in the file', () => {
+      const text = journalCsv(buildJournalRows([credit(-118)], OPTS).rows)
+      expect(text).not.toContain("'")
+      expect(text).toContain(',supplier,2000,118.00,0.00,')
+    })
   })
 
   it('writes the BOM, \\r\\n and a safe cell for a name starting with =', () => {
