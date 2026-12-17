@@ -604,7 +604,7 @@
       }
     },
     "style-raw.spacing": {
-      "total": 677,
+      "total": 678,
       "files": {
         "src/app/core/components/acting-banner/acting-banner.component.scss": 4,
         "src/app/core/components/auth-modal/auth-modal.component.scss": 14,
@@ -633,7 +633,7 @@
         "src/app/pages/menu-intelligence/_paper-ui.scss": 20,
         "src/app/pages/menu-intelligence/_toolbar.scss": 6,
         "src/app/pages/menu-intelligence/components/event-dietary-panel/event-dietary-panel.component.scss": 1,
-        "src/app/pages/menu-intelligence/components/menu-dish-row/menu-dish-row.component.scss": 7,
+        "src/app/pages/menu-intelligence/components/menu-dish-row/menu-dish-row.component.scss": 8,
         "src/app/pages/menu-intelligence/components/menu-export-sheet/export-sheet.component.scss": 1,
         "src/app/pages/menu-intelligence/components/pricing-meter/pricing-meter.component.scss": 3,
         "src/app/pages/menu-intelligence/menu-intelligence.page.scss": 1,
