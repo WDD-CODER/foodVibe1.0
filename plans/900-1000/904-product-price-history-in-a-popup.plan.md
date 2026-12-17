@@ -1,6 +1,6 @@
 # Plan 904 — Product form: price history opens in a popup over the form
 
-Status: active
+Status: done
 Track: split
 Depends-on: none
 Snapshot: 6d0e3d87

@@ -1,6 +1,6 @@
 # Plan 907 — Platform page on the shared list frame, and menu import match chips spaced as asked
 
-Status: active
+Status: done
 Track: design
 Depends-on: none
 Snapshot: 6d0e3d87
