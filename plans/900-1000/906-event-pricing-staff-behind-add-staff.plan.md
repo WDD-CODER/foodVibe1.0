@@ -1,6 +1,6 @@
 # Plan 906 — Event pricing: staff fields fold behind an add-staff button, compact and labelled
 
-Status: active
+Status: done
 Track: design
 Depends-on: none
 Snapshot: 6d0e3d87

@@ -290,27 +290,6 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 - [x] A8: Add the on-screen texts
 - [ ] A9: One browser check
 
-### Plan 904 — Product form: price history opens in a popup over the form (`plans/design/904-product-price-history-in-a-popup.plan.md`)
-- [ ] C1: Let the price history show without its page frame when it sits in a popup — product id input and embedded mode — src/app/pages/inventory/components/price-history/**
-- [ ] C2: Open the price history in a popup from the product form instead of leaving the page — supplier-prices button and modal shell — src/app/pages/inventory/components/product-form/supplier-prices/**
-- [ ] C3: Prove the popup with a screen test — 904-1 — e2e/ui/904-1.spec.ts
-
-### Plan 905 — Recipe builder: open a sub-recipe from its row and come back to the recipe (`plans/905-recipe-builder-open-sub-recipe-and-return.plan.md`)
-- [ ] D1: Make the pencil on a preparation row open that preparation's builder and keep the dish's work — row action, builder page, return-to draft — src/app/pages/recipe-builder/**
-- [ ] D2: Bring the chef back to the dish with its work restored after the sub-recipe — back and save paths — src/app/pages/recipe-builder/**, src/app/core/services/return-to.service.ts
-- [ ] D3: Ask once, naming every changed recipe, when the chef leaves the chain for another page — guard and question — src/app/core/guards/pending-changes.guard.ts, src/app/core/utils/unsaved-changes.ts
-- [ ] D4: Prove the round trip and the one question with a screen test — 905-1 — e2e/ui/905-1.spec.ts
-
-### Plan 906 — Event pricing: staff fields fold behind an add-staff button, compact and labelled (`plans/design/906-event-pricing-staff-behind-add-staff.plan.md`)
-- [ ] E1: Fold the staff fields behind an add-staff button and show the labour total while closed — toggle like the targets chip — src/app/pages/menu-intelligence/components/pricing-meter/**
-- [ ] E2: Make each staff line compact with a small label over every box — role, amount, hours, price — src/app/pages/menu-intelligence/components/pricing-meter/**
-- [ ] E3: Prove the fold and the labels with a screen test — 906-1 — e2e/ui/906-1.spec.ts
-
-### Plan 907 — Platform page on the shared list frame, and menu import match chips spaced as asked (`plans/design/907-platform-list-frame-and-menu-import-chips.plan.md`)
-- [ ] F1: Move the platform business list onto the shared list frame and its folding columns — list-shell slots and fall columns — src/app/pages/platform-dashboard/**
-- [ ] F2: Space the menu import match chips the way the Human set them — scoped rule on the matches group — src/app/pages/recipe-book/components/menu-import/**
-- [ ] F3: Prove the platform list frame with a screen test — 907-1 — e2e/ui/907-1.spec.ts
-
 ### Plan 883 — The restaurant dish popup: food cost %, several recipes and products, units of a recipe, and its cost bugs (`plans/883-dish-popup-cost-sources.plan.md`)
 - [ ] 883-1: Find why saving an existing product is refused — reproduce on a product, name the exact schema issue, write it in Execution Notes — one server test that saves a dish with each seeded product's base unit and purchase units through `menuDishSchema`, plus the popup spec with a product shaped like the demo products; if the issue is a schema or popup bug, fix it here (the fix must not weaken `strictObject`) — server/test/dish-analysis-schema.test.js, src/app/pages/restaurant-menu/components/menu-dish-dialog/menu-dish-dialog.component.spec.ts, shared/schemas/entities/menu-dish.schema.ts
 - [ ] 883-2: Let a dish hold a list of recipes and products in the stored shape — add `components` as a cost source, keep reading old dishes — `DISH_COST_SOURCES` + `components`, `FIELDS_OF`/`SOURCE_FIELDS` extended, new `dishComponentsOf`, exported `DishComponent` type, strict rules from Functional Requirement 4 — shared/schemas/entities/menu-dish.schema.ts, src/app/core/models/menu-dish.model.ts, server/test/dish-analysis-schema.test.js, server/test/dish-analysis-store.test.js
