@@ -332,7 +332,10 @@ export class ProductImportComponent {
       }
       if (isCredit) status = 'same'
       const unitText = row.purchaseUnit.trim()
-      const hasUnknownPurchaseUnit = !match && status !== 'matching' && unitText !== '' && !knownUnits.has(unitText)
+      const unknownPack = !match && status !== 'matching' && unitText !== '' && !knownUnits.has(unitText)
+      // Plan 930: an unknown pack name with a quantity is kept on the new product; with no quantity it is not saved.
+      const hasNewPack = unknownPack && (row.purchaseQty ?? 0) > 0
+      const hasUnknownPurchaseUnit = unknownPack && !hasNewPack
       const changePct = status === 'update' ? priceChangePct(oldPrice, rowPrice) : null
       const isRiseAlert = isPriceRiseAlert(changePct, threshold)
       return {
@@ -344,6 +347,7 @@ export class ProductImportComponent {
         isRiseAlert,
         isBigChange: isBigPriceChange(changePct, threshold),
         hasUnknownPurchaseUnit,
+        hasNewPack,
         unitHeld,
         newUnit,
         comparedName,

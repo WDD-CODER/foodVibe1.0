@@ -497,6 +497,7 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - Plan 579: kind `logisticsSection` (a business's own sections); `logisticsItem` gains `removedAt` (removed from that date, older events keep it) and `foldedAt` (server-written when promoted: the business's own copy is kept, not deleted, so it still dates the question). `LogisticsItemRegistryService` adds `allItems_`, `hiddenAt_`, `defaultItems_`, `sections_`, `sectionLabel()` and `forEvent()` (the date rule); `items_` is the live list.
 - Plan 622: `visibleLogisticsItems` in `shared/schemas/logistics/visible-items.ts` is the one date and environment rule for which logistics questions an event sees; the server's notes-to-checklist draft and the browser both call it.
 - Plan 623: LogisticsItemRegistryService.forEvent calling visibleLogisticsItems in `shared/schemas/logistics/visible-items.ts`, the one rule the server uses too.
+- Plan 930: `deriveUnitKey(name, takenKeys)` in `src/app/core/utils/unit-key.util.ts` turns a Hebrew unit name into its key (`_2` on a clash); `KeyResolutionService.ensureKeyForContext(name, 'unit')` uses it, so a unit is added with a Hebrew name only and the English-key modal is not opened for units. `isRecipeMeasureUnit` in `supplier-unit.util.ts` tells a spoon, cup, gram or liter from a real pack: a measure is never an order pack.
 - Plan 827: `isUnitRecognised` in `shared/schemas/units/to-base.ts` is the one rule for whether a unit is known; browser and server share it.
 - Known copies: none.
 

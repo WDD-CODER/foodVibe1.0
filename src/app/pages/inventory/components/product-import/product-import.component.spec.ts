@@ -692,7 +692,7 @@ describe('ProductImportComponent', () => {
       jasmine.clock().install()
       expect(tooltipOf('import-flag-review')).toBe('import_review_price_mismatch')
       expect(tooltipOf('import-flag-duplicate')).toBe('import_flag_duplicate_hint')
-      expect(tooltipOf('import-flag-unknown-unit')).toBe('import_flag_unknown_unit_hint')
+      expect(tooltipOf('import-flag-new-pack')).toBe('import_flag_new_pack_hint')
       expect(tooltipOf('import-flag-rise')).toBe('import_flag_rise_hint')
       expect(tooltipOf('import-status')).toBe('import_flag_new_hint')
       const statuses = all('import-status')
@@ -829,7 +829,7 @@ describe('ProductImportComponent', () => {
     await setup(
       of({
         rows: [
-          row('בצל', 3, { purchaseUnit: 'עוהל', purchaseQty: 1 }),
+          row('בצל', 3, { purchaseUnit: 'עוהל', purchaseQty: null }),
           row('חסה', 2, { purchaseUnit: 'crate', purchaseQty: 10 })
         ],
         truncated: false
@@ -838,6 +838,13 @@ describe('ProductImportComponent', () => {
     await pasteAndParse()
     expect(all('import-flag-unknown-unit').length).toBe(1)
     expect(all('import-row')[0].querySelector('[data-testid="import-flag-unknown-unit"]')).not.toBeNull()
+  })
+
+  it('plan 930: an unknown pack name with a quantity shows the new-pack chip, not the not-saved one', async () => {
+    await setup(of({ rows: [row('שוקולד', 60, { purchaseUnit: 'מארז', purchaseQty: 2 })], truncated: false }))
+    await pasteAndParse()
+    expect(all('import-flag-new-pack').length).toBe(1)
+    expect(all('import-flag-unknown-unit').length).toBe(0)
   })
 
   it('plan 489: a row trashed while the AI step runs never reaches the save request', async () => {

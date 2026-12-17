@@ -28,7 +28,8 @@ describe('buildPlanSnapshot (plan-433 fixture)', () => {
 
   it('has the greengrocer row and a "no supplier" row', () => {
     const greengrocer = snapshot.suppliers.find((s) => s.name === 'ירקן')
-    expect(greengrocer?.plannedCost).toBeCloseTo(157.75, 2)
+    // Plan 930: the tomato crate that lists no supplier counts: 2 whole crates (100) + the oil (64).
+    expect(greengrocer?.plannedCost).toBeCloseTo(164, 2)
     expect(snapshot.suppliers.find((s) => s.supplierId === null)).toEqual({
       supplierId: null,
       name: 'ללא ספק',
@@ -38,7 +39,8 @@ describe('buildPlanSnapshot (plan-433 fixture)', () => {
 
   it('adds up to the food cost of the plan', () => {
     const total = snapshot.suppliers.reduce((sum, s) => sum + s.plannedCost, 0)
-    expect(total).toBeCloseTo(plan.eventFoodCost, 6)
+    // The cards round the tomatoes up to whole crates (plan 930): 6.25 more than the plan's food cost.
+    expect(total).toBeCloseTo(plan.eventFoodCost + 6.25, 6)
   })
 
   it('carries the pricing figures and the time', () => {

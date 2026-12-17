@@ -1356,6 +1356,8 @@
     "import_matching": "בודק מול המלאי…",
     "import_match_failed": "לא הצלחנו לבדוק מול המלאי בעזרת AI – בדקו ידנית שורות שסומנו כחדשות",
     "import_flag_unknown_unit": "יחידת רכש לא מוכרת – לא תישמר",
+    "import_flag_new_pack": "יחידת רכש חדשה – תישמר על המוצר",
+    "import_flag_new_pack_hint": "שם היחידה לא ברשימת היחידות, לכן היא תישמר כיחידת רכש של המוצר הזה בלבד.",
     "import_col_purchase_unit": "יחידת רכש",
     "import_created": "נוצרו",
     "import_updated": "עודכנו",

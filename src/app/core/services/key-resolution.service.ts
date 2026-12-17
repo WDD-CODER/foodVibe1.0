@@ -2,6 +2,7 @@ import { Injectable, inject } from '@angular/core'
 import { TranslationService } from './translation.service'
 import { TranslationKeyModalService, isTranslationKeyResult } from './translation-key-modal.service'
 import { sanitizeKey } from '../utils/sanitize-key.util'
+import { deriveUnitKey } from '../utils/unit-key.util'
 
 export type KeyResolutionContext =
   'category' | 'allergen' | 'unit' | 'supplier' | 'generic' | 'preparation_category' | 'section_category' | 'course'
@@ -27,6 +28,19 @@ export class KeyResolutionService {
 
     if (!HEBREW_SCRIPT.test(trimmed)) {
       return sanitizeKey(trimmed)
+    }
+
+    if (context === 'unit') {
+      // Plan 930: a unit's key is derived from its Hebrew name; the English-key modal is not opened for units.
+      const taken = new Set<string>()
+      let key = deriveUnitKey(trimmed, taken)
+      while (key && this.translation.translate(key) !== key) {
+        taken.add(key)
+        key = deriveUnitKey(trimmed, taken)
+      }
+      if (!key) return null
+      this.translation.addKeyAndHebrew(key, trimmed)
+      return key
     }
 
     const modalContext = this.toModalContext(context)

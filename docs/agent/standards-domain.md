@@ -30,6 +30,7 @@ paths:
 ## Translation Modal (Hebrew → English key)
 
 * For flows that need a prompt for the English canonical key, use the existing **translation-key modal** in `src/app/shared/` — not a new dialog. Match its implementation for editable Hebrew, initial focus, and when "Continue without saving" appears.
+* **Units are the exception (plan 930):** a new unit with a Hebrew name gets its key derived (`deriveUnitKey`) and its Hebrew label written to the dictionary; the modal is not opened for units. Categories, allergens, suppliers and the other contexts keep the modal.
 
 ---
 

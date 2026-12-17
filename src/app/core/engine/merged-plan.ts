@@ -85,6 +85,20 @@ function sortByEntries(shares: EventShare[], entries: MergedEntry[]): EventShare
 
 const byName = (a: string, b: string): number => a.localeCompare(b, 'he')
 
+/** Plan 930: a merged line with a pack gets `ceil(merged quantity / pack size)` once; its cost is one pack × the count. */
+function roundMergedPacks(line: MergedLine): MergedLine {
+  const pack = line.pack
+  if (!pack || !(pack.size > 0) || !(pack.count > 0) || line.buyQty <= 0) return line
+  const count = Math.max(1, Math.ceil(Math.round((line.buyQty / pack.size) * 1e6) / 1e6))
+  if (count === pack.count && line.purchase?.count === count) return line
+  return {
+    ...line,
+    pack: { ...pack, count },
+    purchase: line.purchase ? { ...line.purchase, count } : { unit: pack.unit, count },
+    lineCost: line.lineCost == null ? null : (line.lineCost / pack.count) * count
+  }
+}
+
 export function mergePurchases(
   entries: MergedEntry[],
   productsById: Map<string, Product>,
@@ -119,6 +133,7 @@ export function mergePurchases(
         if (existing.purchase && line.purchase) {
           existing.purchase = { ...existing.purchase, count: cleanFloat(existing.purchase.count + line.purchase.count) }
         }
+        // Plan 930: the summed pack count is only a start; `roundMergedPacks` recounts it once on the merged quantity.
         if (existing.pack && line.pack) {
           existing.pack = { ...existing.pack, count: existing.pack.count + line.pack.count }
         }
@@ -146,6 +161,7 @@ export function mergePurchases(
 
   const list = [...cards.values()]
   for (const card of list) {
+    card.lines = card.lines.map(roundMergedPacks)
     card.lines.sort((a, b) => byName(a.name, b.name))
     card.total = card.lines.reduce((sum, l) => sum + (l.lineCost ?? 0), 0)
     card.partial = card.lines.some((l) => l.lineCost == null)

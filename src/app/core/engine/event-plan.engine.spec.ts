@@ -428,3 +428,52 @@ describe('computeEventPlan supplier choice and moves (plan 536)', () => {
     expect(p.rawLines[0]).toEqual(jasmine.objectContaining({ supplierId: 'grocery', lineCost: 15 }))
   })
 })
+
+describe('computeEventPlan purchase unit choice (plan 930)', () => {
+  type Options = NonNullable<ReturnType<typeof makeProduct>['purchaseOptions']>
+  const planFor = (options: Options, base: string, amount: number, unit: string) => {
+    const product = makeProduct({ _id: 'x', nameHebrew: 'מוצר', baseUnit: base, purchaseOptions: options })
+    const dish = makeRecipe({
+      _id: 'd',
+      nameHebrew: 'מנה',
+      recipeType: 'dish',
+      yieldAmount: 1,
+      yieldUnit: 'portion',
+      ingredients: [productIng('x', amount, unit)]
+    })
+    return computeEventPlan(makeInput(makeEvent([{ recipeId: 'd', derivedPortions: 1 }]), [product], [dish]))
+  }
+
+  it('skips a tablespoon and takes the 16-liter tin as the purchase unit', () => {
+    const plan = planFor(
+      [
+        { unitSymbol: 'tablespoon', conversionRate: 0.015, uom: 'liter' },
+        { unitSymbol: 'פח', conversionRate: 16, uom: 'liter' }
+      ],
+      'liter',
+      8,
+      'liter'
+    )
+    expect(plan.rawLines[0].purchase?.unit).toBe('פח')
+    expect(plan.rawLines[0].purchase?.count).toBeCloseTo(0.5, 9)
+  })
+
+  it('has no purchase unit when the only option is a tablespoon', () => {
+    const plan = planFor([{ unitSymbol: 'tablespoon', conversionRate: 0.015, uom: 'liter' }], 'liter', 8, 'liter')
+    expect(plan.rawLines[0].purchase).toBeUndefined()
+  })
+
+  it('gives eggs the tray, not a starter gram option', () => {
+    const plan = planFor(
+      [
+        { unitSymbol: 'gram', conversionRate: 60, uom: 'unit' },
+        { unitSymbol: 'מגש', conversionRate: 30, uom: 'unit' }
+      ],
+      'unit',
+      60,
+      'unit'
+    )
+    expect(plan.rawLines[0].purchase?.unit).toBe('מגש')
+    expect(plan.rawLines[0].purchase?.count).toBeCloseTo(2, 9)
+  })
+})

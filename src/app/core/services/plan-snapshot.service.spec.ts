@@ -37,10 +37,11 @@ describe('PlanSnapshotService', () => {
   it('builds one row per supplier order card, adding up to the event food cost', () => {
     const snapshot = TestBed.inject(PlanSnapshotService).buildFor(input.event)
     expect(planFor).toHaveBeenCalledWith(input.event)
-    expect(snapshot.suppliers.find((s) => s.name === 'ירקן')?.plannedCost).toBeCloseTo(157.75, 2)
+    expect(snapshot.suppliers.find((s) => s.name === 'ירקן')?.plannedCost).toBeCloseTo(164, 2)
     expect(snapshot.suppliers.some((s) => s.supplierId === null && s.name === 'ללא ספק')).toBeTrue()
     const total = snapshot.suppliers.reduce((sum, s) => sum + s.plannedCost, 0)
-    expect(total).toBeCloseTo(plan.eventFoodCost, 6)
+    // Plan 930: whole crates for the tomatoes: 6.25 more than the plan's food cost.
+    expect(total).toBeCloseTo(plan.eventFoodCost + 6.25, 6)
     expect(snapshot.frozenAt).toBeUndefined()
     expect(snapshot.at).toBeGreaterThan(0)
   })
