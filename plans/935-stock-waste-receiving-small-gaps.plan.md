@@ -103,7 +103,8 @@ offer `approved: <path>`; then append the path to the scope block above and retr
 
 ## Reuse Check
 
-- none — every change extends an existing file; the date box reuses `DateFieldComponent`, the units reuse `unitLabel`, the money reuses `formatMoney`, and the remaining quantity reuses `remainingByLine` and `receivingUnitOf` from `@schemas/receiving/receiving-input.schema`.
+- new classes in `stock-count.component.scss` (read-only lines list under a finished count row, no shared family fits a nested list inside a `.c-list-row`): `.stock-count__past-lines`, `.stock-count__past-line`, `.stock-count__past-line--total` (tokens only, logical properties).
+- every other change extends an existing file; the date box reuses `DateFieldComponent`, the units reuse `unitLabel`, the money reuses `formatMoney`, and the remaining quantity reuses `remainingByLine` and `receivingUnitOf` from `@schemas/receiving/receiving-input.schema`.
 
 ## Adopt Check
 - none — why: no rung-4 row and no package.json change.
