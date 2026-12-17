@@ -1,10 +1,9 @@
 import { MODULE_KEYS } from '@schemas/modules-pure'
-import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } from '@angular/core'
+import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal, WritableSignal } from '@angular/core'
 import { DatePipe } from '@angular/common'
 import { RouterLink } from '@angular/router'
 import { LucideAngularModule } from 'lucide-angular'
 import { TranslatePipe } from 'src/app/core/pipes/translation-pipe.pipe'
-import { PageHeaderComponent } from 'src/app/shared/page-header/page-header.component'
 import { LoaderComponent } from 'src/app/shared/loader/loader.component'
 import { EmptyStateComponent } from 'src/app/shared/empty-state/empty-state.component'
 import type { FrontDeskAdminRow } from 'src/app/core/models/frontdesk-stats.model'
@@ -28,6 +27,10 @@ import { COLUMN_CAROUSEL } from 'src/app/shared/column-carousel'
 import { RowActionsMenuComponent } from 'src/app/shared/row-actions-menu/row-actions-menu.component'
 import { formatPctInt } from 'src/app/core/engine/rounding'
 import { TooltipDirective } from 'src/app/shared/tooltip/tooltip.directive'
+import { ListShellComponent } from 'src/app/shared/list-shell/list-shell.component'
+import type { ListColumn } from 'src/app/shared/list-shell/list-columns.util'
+import { NameFitDirective } from 'src/app/shared/list-shell/name-fit.directive'
+import { useResponsivePanelState } from 'src/app/core/utils/panel-preference.util'
 
 export type SortKey =
   | 'name'
@@ -47,6 +50,12 @@ export type IdleClass = '' | 'is-idle-7' | 'is-idle-14'
 
 interface Column {
   key: SortKey
+  labelKey: string
+}
+
+/** Plan 907: a column that shows a value but does not sort. */
+interface InfoColumn {
+  key: string
   labelKey: string
 }
 
@@ -77,7 +86,8 @@ function sortValue(row: BusinessRow, key: SortKey): string | number | null {
     RouterLink,
     LucideAngularModule,
     TranslatePipe,
-    PageHeaderComponent,
+    ListShellComponent,
+    NameFitDirective,
     LoaderComponent,
     EmptyStateComponent,
     PlatformLogisticsItemsComponent,
@@ -109,6 +119,10 @@ export class PlatformDashboardPage implements OnInit {
   protected readonly sortKey_ = signal<SortKey>('lastActivityAt')
   protected readonly sortDir_ = signal<SortDir>('desc')
   protected readonly isLoading_ = signal(true)
+  /** Plan 907: the business list did not load; the list shows the error with a retry. */
+  protected readonly isLoadFailed_ = signal(false)
+  protected readonly isPanelOpen_: WritableSignal<boolean>
+  private readonly togglePanelState_: () => void
   /** Plan 566: this month's AI usage per business, and the per-feature breakdown of the open row. */
   protected readonly aiUsage_ = signal<AiUsageReport | null>(null)
   protected readonly aiDrill_ = signal<{ businessId: string; rows: AiUsageRow[] } | null>(null)
@@ -131,6 +145,43 @@ export class PlatformDashboardPage implements OnInit {
   ]
   /** The sortable columns after the pinned name column; the phone carousel shows one at a time. */
   protected readonly carouselColumns: Column[] = this.columns.slice(1)
+  /** Plan 907: the columns after the sortable ones (front desk, internal, modules, AI). */
+  protected readonly infoColumns: InfoColumn[] = [
+    { key: 'frontDesk', labelKey: 'platform_frontdesk_col' },
+    { key: 'fdRequests', labelKey: 'platform_col_fd_requests' },
+    { key: 'fdMedian', labelKey: 'platform_col_fd_median' },
+    { key: 'fdNoShow', labelKey: 'platform_col_fd_no_show' },
+    { key: 'internal', labelKey: 'platform_col_internal' },
+    { key: 'modules', labelKey: 'platform_col_modules' },
+    { key: 'aiMonth', labelKey: 'platform_col_ai_month' }
+  ]
+  /**
+   * Plan 907: the shared list frame's columns. The name and the actions stay; the rest fall into the switching
+   * column, the front desk detail first and the last activity last.
+   */
+  protected readonly listColumns: readonly ListColumn[] = [
+    { id: 'name', track: 'minmax(10rem, 2fr)', min: '11rem', phoneMin: '7rem', stay: true },
+    { id: 'ownerName', track: '1.2fr', min: '8rem', fall: 17 },
+    { id: 'staffCount', track: '0.6fr', min: '4.5rem', fall: 14 },
+    { id: 'createdAt', track: '0.9fr', min: '6.5rem', fall: 6 },
+    { id: 'lastActivityAt', track: '0.9fr', min: '6.5rem', fall: 18 },
+    { id: 'activeDays7', track: '0.6fr', min: '4.5rem', fall: 8 },
+    { id: 'total', track: '0.6fr', min: '4.5rem', fall: 16 },
+    { id: 'active', track: '0.6fr', min: '4.5rem', fall: 11 },
+    { id: 'closed', track: '0.6fr', min: '4.5rem', fall: 10 },
+    { id: 'finished', track: '0.6fr', min: '4.5rem', fall: 9 },
+    { id: 'closeRate', track: '0.6fr', min: '4.5rem', fall: 15 },
+    { id: 'lastEventDate', track: '0.9fr', min: '6.5rem', fall: 7 },
+    { id: 'frontDesk', track: '1.6fr', min: '11rem', fall: 12 },
+    { id: 'fdRequests', track: '0.6fr', min: '4.5rem', fall: 3 },
+    { id: 'fdMedian', track: '0.6fr', min: '4.5rem', fall: 1 },
+    { id: 'fdNoShow', track: '0.6fr', min: '4.5rem', fall: 2 },
+    { id: 'internal', track: '0.6fr', min: '4.5rem', fall: 5 },
+    { id: 'modules', track: '1.2fr', min: '8rem', fall: 4 },
+    { id: 'aiMonth', track: '1fr', min: '7rem', fall: 13 },
+    // Up to five row actions sit on one line (2.25 rem each and the gaps); on a phone they open from the ⋮.
+    { id: 'actions', track: '13rem', min: '13rem', phoneTrack: '40px', phoneMin: '40px', stay: true }
+  ]
 
   // 5. COMPUTED
   protected readonly rows_ = this.platformAdmin.rows_
@@ -168,19 +219,40 @@ export class PlatformDashboardPage implements OnInit {
     }
   })
 
+  constructor() {
+    const panel = useResponsivePanelState('platform')
+    this.isPanelOpen_ = panel.isPanelOpen_
+    this.togglePanelState_ = panel.togglePanel
+  }
+
   // 6. METHODS
   async ngOnInit(): Promise<void> {
     void this.loadAiUsage()
     void this.loadFrontDeskStats()
+    await this.loadBusinesses_()
+  }
+
+  protected togglePanel(): void {
+    this.togglePanelState_()
+  }
+
+  /** Plan 907: the list's retry after a failed load. */
+  protected onRetry(): void {
+    void this.loadBusinesses_()
+  }
+
+  private async loadBusinesses_(): Promise<void> {
+    this.isLoading_.set(true)
+    this.isLoadFailed_.set(false)
     try {
       await this.platformAdmin.load()
     } catch (err) {
+      this.isLoadFailed_.set(true)
       this.logging.error({
         event: 'platform.load_failed',
         message: 'Loading the business table failed',
         context: { err: String(err) }
       })
-      this.userMsg.onSetErrorMsg(this.translation.translate('save_failed'))
     } finally {
       this.isLoading_.set(false)
     }

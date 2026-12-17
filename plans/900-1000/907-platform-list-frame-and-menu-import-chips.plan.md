@@ -1,6 +1,6 @@
 # Plan 907 — Platform page on the shared list frame, and menu import match chips spaced as asked
 
-Status: draft
+Status: done
 Track: design
 Depends-on: none
 Snapshot: 6d0e3d87
@@ -55,6 +55,8 @@ docs/brain/inventory.md
 docs/brain/component-families.md
 docs/workflow-kit/manifest.json
 _shared/debt-baseline.json
+src/app/shared/loader/loader.component.scss
+src/app/shared/loader/loader.component.ts
 ```
 
 ## Read Scope
@@ -118,8 +120,8 @@ line per commit: `ok` or `conflict: <what>`. STOP for a go only on a `conflict`.
 ## Functional Requirements
 
 ### Must Have (P0)
-- [ ] The platform business list renders inside `app-list-shell` (title, actions with the CSV button, header and body slots, `[columns]`), with `*appFallColumn` columns; stat tiles and the AI usage section stay outside the shell.
-- [ ] Menu import match chips: gap one space step, 5 px block padding and a 50 px inline-start indent, scoped to `.menu-import__matches` (the engine class `.c-chip-group--tight` is also used by the menu library and event logistics, which keep their look).
+- [x] The platform business list renders inside `app-list-shell` (title, actions with the CSV button, header and body slots, `[columns]`), with `*appFallColumn` columns; stat tiles and the AI usage section stay outside the shell.
+- [x] Menu import match chips: gap one space step, 5 px block padding and a 50 px inline-start indent, scoped to `.menu-import__matches` (the engine class `.c-chip-group--tight` is also used by the menu library and event logistics, which keep their look).
 
 ### Should Have (P1)
 - none
@@ -135,9 +137,9 @@ line per commit: `ok` or `conflict: <what>`. STOP for a go only on a `conflict`.
 
 These are the plan's milestones: a Worker does them in order and ticks each one after it is checked.
 
-- [ ] F1: Move the platform business list onto the shared list frame and its folding columns — list-shell slots and fall columns — src/app/pages/platform-dashboard/**
-- [ ] F2: Space the menu import match chips the way the Human set them — scoped rule on the matches group — src/app/pages/recipe-book/components/menu-import/**
-- [ ] F3: Prove the platform list frame with a screen test — 907-1 — e2e/ui/907-1.spec.ts
+- [x] F1: Move the platform business list onto the shared list frame and its folding columns — list-shell slots and fall columns — src/app/pages/platform-dashboard/**
+- [x] F2: Space the menu import match chips the way the Human set them — scoped rule on the matches group — src/app/pages/recipe-book/components/menu-import/**
+- [x] F3: Prove the platform list frame with a screen test — 907-1 — e2e/ui/907-1.spec.ts
 
 ## Technical Considerations
 - The shell sets its height to the viewport minus chrome: keep the tiles above it, or move them into the shell header slot.
@@ -151,3 +153,15 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 ## Execution Notes
 - origin: Dandan 2026-12-15, card replies on the combined pilot-w3 + style-w3 validation list (wt-3, orch/style-w3), then "write the plans to all needed ... so I resume them one by one later".
 - platform extra a, card ㉑.
+- Loop 2026-12-17 (merges into orch/cardfix-w3 pre-approved by Dandan; main waits for his ok).
+- F1: the list is `app-list-shell` (title, CSV in `shell-actions`, `[columns]` with 20 declared columns, `*appFallColumn` cells, the row actions menu). The name and actions stay; the front-desk detail falls first and the last activity last.
+- behaviour: the totals sit in the shell's `shell-selection-bar` slot (under the header, inside the frame); on a phone they are one strip that slides sideways inside itself, so the list keeps the screen.
+- behaviour: the filter panel holds a sort chip group (every sortable column); the header buttons still sort and reverse.
+- behaviour: the actions column is 13rem so up to five actions stay on one line (80px wrapped them to two lines).
+- Added: a failed business load now shows the shared error with a retry inside the list (it was a toast only).
+- F2: unlayered `.menu-import__matches` x3 (outranks the unlayered engine rule without naming it; naming the engine raised the reuse ratchet): padding-block 5px, margin-inline-start 50px; the engine tight group already gives the one-step gap.
+- F3: 907-1 runs with the admin flag on the session user and the admin endpoints answered in the browser (the QA user is not a platform admin; the shared database is untouched).
+- Evidence: platform-dashboard/** + menu-import specs 130/130; UI 907-1 green 3/3 on 4203/3003; screenshots at 1440/1024/375 (one line per row, no sideways scroll at 375; the 7px at 1024 exists on /dashboard too, not this page); build ok; lint 0 errors; REUSE ok; kit-checks ok; breadcrumbs clean; log-query: the only errors since plan start are 503s my own probe mocks answered, none from a test run after the fix.
+- Card reply 2026-12-17 ("modules too long to show on mobile, same behaviour as long rows"): the modules and front-desk cells use appNameFit: one line while it fits, else two smaller lines (clamped; the tooltip keeps the whole list). Evidence: platform specs 109/109, 907-1 green, 375px probe: long module lists is-two-lines, short ones one line.
+- Remark 2026-12-17 (page loader is a white box in the middle of the screen): the Human approved the two loader files, added to the scope block. The overlay now paints the page background (kitchen glow fixed to the window), no card fill, shadow or blur. Evidence: overlay colour equals body at 1920, 375 and kitchen; header spec 35/35; build ok; lint 0 errors.
+- Validated by the Human 2026-12-17: all cards of 904-907 and the two follow-up cards ("the cards are done").

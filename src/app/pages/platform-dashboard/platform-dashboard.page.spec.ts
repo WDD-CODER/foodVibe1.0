@@ -161,10 +161,23 @@ describe('PlatformDashboardPage', () => {
       add: { imports: [StubLogisticsItemsComponent, StubAiShotsComponent, StubLearningComponent] }
     })
     fixture = TestBed.createComponent(PlatformDashboardPage)
+    // Plan 907: the list frame measures its width; a wide host keeps every column as its own cell.
+    const host = fixture.nativeElement as HTMLElement
+    host.style.display = 'block'
+    host.style.width = '6000px'
+    document.body.appendChild(host)
+    fixture.detectChanges()
+    // The page caps its width at 90rem; lifted here so the frame has room for every column.
+    host.querySelector<HTMLElement>('.platform-page')?.style.setProperty('max-inline-size', 'none')
+    await fixture.whenStable()
+    await new Promise((resolve) => requestAnimationFrame(resolve))
+    await new Promise((resolve) => requestAnimationFrame(resolve))
     fixture.detectChanges()
     await fixture.whenStable()
     fixture.detectChanges()
   }
+
+  afterEach(() => (fixture?.nativeElement as HTMLElement | undefined)?.remove())
 
   const names = (): string[] =>
     Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('[data-testid="biz-name"]')).map(
@@ -172,7 +185,7 @@ describe('PlatformDashboardPage', () => {
     )
   const header = (index: number): HTMLButtonElement =>
     (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLButtonElement>(
-      '.platform-grid button.c-sortable-header'
+      'app-list-shell button.c-sortable-header'
     )[index]
 
   it('sorts by last activity, newest first, never-active last', async () => {
@@ -197,7 +210,7 @@ describe('PlatformDashboardPage', () => {
   it('shows the shared empty state when there are no businesses', async () => {
     await setup([])
     expect((fixture.nativeElement as HTMLElement).querySelector('app-empty-state')).not.toBeNull()
-    expect((fixture.nativeElement as HTMLElement).querySelector('.platform-grid')).toBeNull()
+    expect((fixture.nativeElement as HTMLElement).querySelector('[data-testid="biz-row"]')).toBeNull()
   })
 
   it('colours idle rows', async () => {
@@ -387,19 +400,30 @@ describe('PlatformDashboardPage', () => {
     })
   })
 
-  describe('pinned name column (plan 611)', () => {
-    it('keeps the name cells and header above anything that scrolls under them', async () => {
+  describe('the shared list frame (plan 907, was the pinned name column of plan 611)', () => {
+    it('shows the businesses in app-list-shell, the name header first and the totals under the header', async () => {
       await setup([row('a'), row('b')])
       const host = fixture.nativeElement as HTMLElement
-      const z = (el: Element): number => Number(getComputedStyle(el).zIndex)
-      const head = host.querySelector('.platform-grid .c-grid-header-cell.col-name')!
-      const bodies = Array.from(host.querySelectorAll('[data-testid="biz-name"]'))
-      expect(getComputedStyle(head).position).toBe('sticky')
-      for (const cell of bodies) {
-        expect(getComputedStyle(cell).position).toBe('sticky')
-        expect(z(cell)).toBeGreaterThanOrEqual(1)
-        expect(z(head)).toBeGreaterThan(z(cell))
-      }
+      const shell = host.querySelector('app-list-shell')!
+      expect(shell).not.toBeNull()
+      expect(shell.querySelectorAll('[data-testid="biz-row"]').length).toBe(2)
+      expect(shell.querySelector('.table-header .c-grid-header-cell')?.classList).toContain('col-name')
+      expect(shell.querySelector('.selection-bar-area [data-testid="platform-totals"]')).not.toBeNull()
+    })
+
+    it('a failed load shows the error with a retry, which asks again', async () => {
+      await setup([])
+      const admin = TestBed.inject(PlatformAdminService) as unknown as { load: () => Promise<void> }
+      const load = spyOn(admin, 'load').and.rejectWith(new Error('x'))
+      ;(fixture.componentInstance as unknown as { onRetry(): void }).onRetry()
+      await fixture.whenStable()
+      fixture.detectChanges()
+      const host = fixture.nativeElement as HTMLElement
+      expect(host.textContent).toContain('load_failed')
+      load.and.resolveTo()
+      ;(host.querySelector('app-list-shell .c-empty-state button') as HTMLButtonElement).click()
+      await fixture.whenStable()
+      expect(load).toHaveBeenCalledTimes(2)
     })
 
     it('puts the front desk edit button in the row actions menu, not in the front desk cell', async () => {

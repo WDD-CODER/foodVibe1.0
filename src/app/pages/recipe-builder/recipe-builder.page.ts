@@ -6,13 +6,25 @@ import {
   OnInit,
   OnDestroy,
   DestroyRef,
+  ElementRef,
   afterNextRender,
   Injector,
   runInInjectionContext,
   viewChild
 } from '@angular/core'
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop'
-import { filter, firstValueFrom, startWith, timer, switchMap, of, take, type Observable, type Subscription } from 'rxjs'
+import {
+  filter,
+  firstValueFrom,
+  startWith,
+  skip,
+  timer,
+  switchMap,
+  of,
+  take,
+  type Observable,
+  type Subscription
+} from 'rxjs'
 import { CommonModule } from '@angular/common'
 import {
   AbstractControl,
@@ -70,6 +82,27 @@ import { useUnsavedChanges } from 'src/app/core/utils/unsaved-changes'
 import { CounterComponent } from 'src/app/shared/counter/counter.component'
 import { EditGateComponent } from 'src/app/shared/edit-gate/edit-gate.component'
 import { DisabledWhyDirective } from 'src/app/shared/tooltip/disabled-why.directive'
+
+/** Plan 905: what a recipe keeps about itself while one of its preparations is open (one link of the leave chain). */
+interface ChainLink {
+  /** The recipe's name, for the one leave question. */
+  name: string
+  /** True when it had unsaved changes when the chef opened the preparation. */
+  changed: boolean
+  /** The ingredient row whose pencil was pressed: it gets the focus back on return. */
+  row: number
+}
+
+/** One recipe up the chain: its kept-work key, its address and its link. */
+interface ChainEntry {
+  key: string
+  url: string
+  link: ChainLink
+}
+
+/** The kept-work keys a recipe page writes next to its form copy. */
+const KEPT_WORK_PARTS = ['', ':yield-manual', ':photo', ':source', ':chain'] as const
+
 @Component({
   selector: 'app-recipe-builder-page',
   standalone: true,
@@ -333,6 +366,10 @@ export class RecipeBuilderPage implements OnInit, OnDestroy {
   })
 
   private destroyRef = inject(DestroyRef)
+  private readonly host_ = inject(ElementRef)
+  private isWatchingNavigation_ = false
+  /** Plan 905: the name of the recipe this one was opened from (its work kept), or null. */
+  protected readonly chainParentName_ = signal<string | null>(null)
 
   private cachedPrepItems_: {
     preparationName?: string
@@ -362,6 +399,21 @@ export class RecipeBuilderPage implements OnInit, OnDestroy {
         this.recipeType_.set(type === 'dish' ? 'dish' : 'preparation')
         this.onRecipeTypeChange(type)
       })
+
+    // Plan 905: the router keeps this page when only the recipe id changes (a dish, its preparation, back again),
+    // and `ngOnInit` runs once; a new id brings new resolved data, which loads that recipe here.
+    this.route_.data.pipe(skip(1), takeUntilDestroyed(this.destroyRef)).subscribe(() => this.loadNextRecipe_())
+  }
+
+  /** Plan 905: the same page instance shows another recipe: start clean, then load it as on first entry. */
+  private loadNextRecipe_(): void {
+    this.isHistoryViewMode_.set(false)
+    if (this.recipeForm_.disabled) this.recipeForm_.enable({ emitEvent: false })
+    this.resetToNewForm_()
+    this.recipeHeaderRef_()?.yield.isManualOverride_.set(false)
+    this.unsaved_.reset()
+    // The header's yield helpers read the form; a new trigger after the load makes them read the new recipe.
+    void this.ngOnInit().then(() => this.resetTrigger_.update((v) => v + 1))
   }
 
   private onRecipeTypeChange(type: string | null): void {
@@ -471,6 +523,7 @@ export class RecipeBuilderPage implements OnInit, OnDestroy {
     // (Angular may reuse the same instance when navigating between recipe-builder/:id routes).
     this.isSubmitted = false
     this.hasUnsavedAiDraft_ = false
+    this.chainParentName_.set(this.leaveChain_()[0]?.link.name ?? null)
     const lsIngredients = localStorage.getItem('rb_col_ingredients')
     if (lsIngredients !== null) this.isTableLogicCollapsed_.set(JSON.parse(lsIngredients))
     const lsWorkflow = localStorage.getItem('rb_col_workflow')
@@ -585,6 +638,9 @@ export class RecipeBuilderPage implements OnInit, OnDestroy {
       })
     }
     this.heroFab_.setPageActions(actions, 'replace')
+    // Plan 905: `ngOnInit` runs again for each recipe this page shows; one watcher is enough.
+    if (this.isWatchingNavigation_) return
+    this.isWatchingNavigation_ = true
     this.router_.events
       .pipe(
         filter((e): e is NavigationStart => e instanceof NavigationStart),
@@ -677,20 +733,136 @@ export class RecipeBuilderPage implements OnInit, OnDestroy {
 
   /** Opens a product's full edit form; the typed work is kept and put back when the chef returns here. */
   protected onEditProduct(id: string): void {
+    const key = this.keepSideWork_()
+    void this.returnTo_.leaveFor(['/inventory/edit', id], { draft: { key, value: this.buildRecipeFromForm() } })
+  }
+
+  /**
+   * Plan 905: the pencil on a preparation row opens that preparation's builder with no question. This recipe's work
+   * is kept (as for a product) with a chain link — its name, whether it had changes, the row — so the preparation
+   * can bring the chef back here, or ask one question about both recipes when the chef goes somewhere else.
+   */
+  protected onEditSubRecipe(target: { id: string; row: number }): void {
+    const key = this.keepSideWork_()
+    const link: ChainLink = { name: this.chainName_(), changed: this.hasRealChanges(), row: target.row }
+    this.returnTo_.keepDraft(key + ':chain', link)
+    void this.returnTo_.leaveFor(['/recipe-builder', target.id], { draft: { key, value: this.buildRecipeFromForm() } })
+  }
+
+  /** Keeps what lives outside the form copy; returns the kept-work key of this page. */
+  private keepSideWork_(): string {
     const key = this.keptWorkKey_()
     // The header's "the chef typed the yield" flag lives outside the form; without it the yield is recalculated.
     this.returnTo_.keepDraft(key + ':yield-manual', this.recipeHeaderRef_()?.yield.isManualOverride_() ?? false)
     // Plan 885: the photo of an unsaved AI draft waits for the save, so it travels with the kept work.
     this.returnTo_.keepDraft(key + ':photo', this.aiFlow_.pendingPhoto())
     this.returnTo_.keepDraft(key + ':source', this.aiFlow_.pendingSourceFileId())
-    void this.returnTo_.leaveFor(['/inventory/edit', id], { draft: { key, value: this.buildRecipeFromForm() } })
+    return key
   }
 
-  /** One key per recipe page. The product form adds `?addedProduct=` on the way back, which is not part of it. */
+  /** Plan 905: back to the recipe this preparation was opened from (the usual question if this one changed). */
+  protected onBackToChainParent(): void {
+    void this.returnTo_.goBack(this.route_, this.backRoute_().join('/'))
+  }
+
+  /** One key per recipe page. */
   private keptWorkKey_(): string {
-    const url = this.router_.parseUrl(this.returnTo_.here())
-    delete url.queryParams['addedProduct']
-    return 'recipe-builder:' + this.router_.serializeUrl(url)
+    return this.keptWorkKeyFor_(this.returnTo_.here())
+  }
+
+  /**
+   * The kept-work key of the recipe page at `url`. The product form adds `?addedProduct=` and a saved preparation
+   * adds `?saved=` on the way back (plan 905); neither is part of it.
+   */
+  private keptWorkKeyFor_(url: string): string {
+    const tree = this.router_.parseUrl(url)
+    delete tree.queryParams['addedProduct']
+    delete tree.queryParams['saved']
+    return 'recipe-builder:' + this.router_.serializeUrl(tree)
+  }
+
+  /** The recipe's name for the leave question; a recipe with no name yet says so. */
+  private chainName_(): string {
+    const name = String(this.recipeForm_.get('nameHebrew')?.value ?? '').trim()
+    return name || this.translation_.translate('rb_untitled_recipe')
+  }
+
+  /** Plan 905: the recipes up the chain that keep their work while this one is open, nearest first. */
+  private leaveChain_(): ChainEntry[] {
+    const chain: ChainEntry[] = []
+    let url = this.returnTo_.safeUrl(this.route_.snapshot.queryParams['returnUrl'] as string | undefined)
+    while (url && url.startsWith('/recipe-builder') && chain.length < 10) {
+      const key = this.keptWorkKeyFor_(url)
+      const link = this.returnTo_.peekDraft<ChainLink>(key + ':chain')
+      if (!link) break
+      chain.push({ key, url, link })
+      const parentReturn = this.router_.parseUrl(url).queryParams['returnUrl'] as string | undefined
+      url = this.returnTo_.safeUrl(parentReturn)
+    }
+    return chain
+  }
+
+  /**
+   * For pendingChangesGuard (plan 905): going back up the chain keeps the usual question about this recipe only (the
+   * recipes up the chain keep their work). Going anywhere else asks once, naming every recipe of the chain that
+   * changed; with no change anywhere it does not ask. Either way the kept work of the chain is let go.
+   */
+  confirmLeaveTo(nextUrl: string): Promise<boolean> | null {
+    const chain = this.leaveChain_()
+    if (!chain.length) return null
+    const pathOf = (url: string): string => url.split(/[?#]/)[0]
+    const nextPath = pathOf(nextUrl)
+    if (nextPath === pathOf(this.router_.url) || chain.some((c) => pathOf(c.url) === nextPath)) return null
+    return this.askLeaveChain_(chain)
+  }
+
+  private async askLeaveChain_(chain: ChainEntry[]): Promise<boolean> {
+    const changedUp = chain.filter((c) => c.link.changed).reverse()
+    const isChangedHere = this.hasRealChanges()
+    if (!changedUp.length && !isChangedHere) {
+      this.dropChain_(chain)
+      return true
+    }
+    const names = [...changedUp.map((c) => c.link.name), ...(isChangedHere ? [this.chainName_()] : [])]
+    const message = this.translation_.translate('rb_chain_unsaved_confirm').replace('{names}', names.join(', '))
+    const answer = await this.confirmModal_.openTernary(message, {
+      variant: 'warning',
+      saveLabel: 'leave_without_saving',
+      saveButtonLabel: 'rb_chain_save_all_and_leave'
+    })
+    if (answer === 'cancel') return false
+    if (answer === 'save') {
+      if (isChangedHere && !(await this.saveAndWait())) return false
+      for (const entry of changedUp) {
+        const kept = this.returnTo_.peekDraft<Recipe>(entry.key)
+        if (!kept) continue
+        try {
+          await this.state_.saveRecipe({ ...kept, autoLabels: this.recipeFormService_.computeAutoLabels(kept) })
+        } catch (err) {
+          if (!refusalShownToUser(err)) this.userMsg_.onSetErrorMsg(this.translation_.translate('approval_error'))
+          return false
+        }
+      }
+    }
+    this.dropChain_(chain)
+    return true
+  }
+
+  /** Lets go of the work the chain kept: the chef left it. */
+  private dropChain_(chain: ChainEntry[]): void {
+    for (const entry of chain) {
+      for (const part of KEPT_WORK_PARTS) this.returnTo_.takeDraft(entry.key + part)
+    }
+  }
+
+  /** Plan 905: back from a preparation, its row's pencil has the focus again. */
+  private focusRowEditAfterRender_(row: number): void {
+    runInInjectionContext(this.injector_, () => {
+      afterNextRender(() => {
+        const host = this.host_.nativeElement as HTMLElement
+        host.querySelector<HTMLElement>(`[data-testid="rb-row-edit"][data-row="${row}"]`)?.focus()
+      })
+    })
   }
 
   /** Puts back the work kept before leaving. The saved snapshot stays, so the leave question still protects it. */
@@ -699,7 +871,9 @@ export class RecipeBuilderPage implements OnInit, OnDestroy {
     const kept = this.returnTo_.takeDraft<Recipe>(key)
     const isYieldManual = this.returnTo_.takeDraft<boolean>(key + ':yield-manual') === true
     const photo = this.returnTo_.takeDraft<File>(key + ':photo')
+    const link = this.returnTo_.takeDraft<ChainLink>(key + ':chain')
     if (!kept) return
+    if (link) this.focusRowEditAfterRender_(link.row)
     this.aiFlow_.holdPhoto(photo)
     this.aiFlow_.holdSourceFileId(this.returnTo_.takeDraft<string>(key + ':source'))
     this.recipeHeaderRef_()?.yield.isManualOverride_.set(isYieldManual)

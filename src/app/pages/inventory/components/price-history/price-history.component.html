@@ -1,10 +1,14 @@
-<app-page-header titleKey="price_history_title" [backLink]="backLink_()">
-  @if (product_(); as product) {
-    <span header-title class="price-history__product" data-testid="price-history-product">{{
-      product.nameHebrew
-    }}</span>
-  }
-</app-page-header>
+@if (!embedded()) {
+  <app-page-header titleKey="price_history_title" [backLink]="backLink_()">
+    @if (product_(); as product) {
+      <span header-title class="price-history__product" data-testid="price-history-product">{{
+        product.nameHebrew
+      }}</span>
+    }
+  </app-page-header>
+} @else if (product_()) {
+  <p class="price-history__product" data-testid="price-history-product">{{ product_()?.nameHebrew }}</p>
+}
 
 @if (!canSee_()) {
   <app-empty-state messageKey="price_history_no_access" icon="lock" />

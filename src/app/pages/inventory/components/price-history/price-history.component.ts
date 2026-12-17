@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject, signal, untracked } from '@angular/core'
+import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal, untracked } from '@angular/core'
 import { DatePipe, DecimalPipe } from '@angular/common'
 import { ActivatedRoute, RouterLink } from '@angular/router'
 import { toSignal } from '@angular/core/rxjs-interop'
@@ -46,7 +46,13 @@ export class PriceHistoryComponent {
   private readonly permission_ = inject(PermissionService)
   private readonly translation_ = inject(TranslationService)
 
-  private readonly id_ = toSignal(this.route_.paramMap.pipe(map((p) => p.get('id') ?? '')), { initialValue: '' })
+  /** Plan 904: the product to show; when set it wins over the route's `:id` (the popup on the product form). */
+  readonly productId = input<string | null>(null)
+  /** Plan 904: inside a popup: no page header or back link, the popup's own title names the screen. */
+  readonly embedded = input(false)
+
+  private readonly routeId_ = toSignal(this.route_.paramMap.pipe(map((p) => p.get('id') ?? '')), { initialValue: '' })
+  private readonly id_ = computed(() => this.productId() || this.routeId_())
   private readonly rows_ = signal<readonly PriceHistoryRow[]>([])
   protected readonly state_ = signal<LoadState>('loading')
 

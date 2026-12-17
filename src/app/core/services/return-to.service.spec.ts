@@ -72,6 +72,14 @@ describe('ReturnToService (plan 782)', () => {
     expect(service.takeDraft('page')).toBeNull()
   })
 
+  it('plan 905: peekDraft reads the value without taking it', () => {
+    service.keepDraft('page', 5)
+    expect(service.peekDraft<number>('page')).toBe(5)
+    expect(service.peekDraft<number>('page')).toBe(5)
+    expect(service.takeDraft<number>('page')).toBe(5)
+    expect(service.peekDraft('page')).toBeNull()
+  })
+
   it('leaveFor with commands adds returnUrl and the query params, and keeps the draft', async () => {
     spyOnProperty(router, 'url').and.returnValue('/menu-intelligence/m1')
     const spy = spyOn(router, 'navigate').and.resolveTo(true)

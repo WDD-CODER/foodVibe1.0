@@ -52,10 +52,12 @@
 
     inline-size: auto;
     block-size: auto;
-    background: var(--bg-glass);
-    box-shadow: var(--shadow-glass);
-    backdrop-filter: var(--blur-glass);
-    -webkit-backdrop-filter: var(--blur-glass);
+    // The page's own background, as `body` paints it: the glow is `none` in the light theme, and `fixed` lines it up
+    // with the window in the kitchen theme. Solid, so the page being left does not show through; a card fill or a
+    // shadow here reads as a white box in the middle of the screen.
+    background:
+      var(--bg-page-glow) fixed,
+      var(--bg-body);
   }
 
   &.size-small {

@@ -16,7 +16,7 @@ export class LoaderComponent {
   size = input<'large' | 'medium' | 'small'>('medium')
   /** Translation key for label below the pot (e.g. loader_please_wait). Shown for large/medium only. */
   label = input<string | undefined>(undefined)
-  /** When true, full-area glass overlay over parent. */
+  /** When true, covers its parent area with the page's own background (the page loader). */
   overlay = input<boolean>(false)
   /** When true, inline-flex (e.g. next to button text). */
   inline = input<boolean>(false)
