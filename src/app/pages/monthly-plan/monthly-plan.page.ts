@@ -43,6 +43,7 @@ import { LoaderComponent } from 'src/app/shared/loader/loader.component'
 import { PageHeaderComponent } from 'src/app/shared/page-header/page-header.component'
 import { MONTH_TARGET_FIELDS, bandLine, isOutOfBand } from './month-target-fields'
 import { MonthPlanService, type UnfinishedLine } from './services/month-plan.service'
+import { DisabledWhyDirective } from 'src/app/shared/tooltip/disabled-why.directive'
 import { TooltipDirective } from 'src/app/shared/tooltip/tooltip.directive'
 
 /** One typed box → a number, or `null` when empty / not a number (N-M2: 0 is a real value). */
@@ -62,6 +63,7 @@ const toNumber = (value: number | string | null): number | null => {
   standalone: true,
   imports: [
     TooltipDirective,
+    DisabledWhyDirective,
     FormsModule,
     NumberBoxDirective,
     TranslatePipe,

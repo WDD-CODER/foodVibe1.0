@@ -136,28 +136,28 @@
         } @else if (invoiceLine_()) {
         <p class="mp-muted" data-testid="mp-invoices-line">{{ invoiceLine_() }}</p>
         } @if (unfinished_().length > 0) {
-        <div class="mp-unfinished" data-testid="mp-unfinished">
-          <h3 class="mp-unfinished__title">{{ 'mp_unfinished_title' | translatePipe }}</h3>
-          <ul class="mp-unfinished__list">
+        <div class="c-stack" data-testid="mp-unfinished">
+          <p class="mp-muted" id="mp-unfinished-title">{{ 'mp_unfinished_title' | translatePipe }}</p>
+          <div class="c-stack" role="list" aria-labelledby="mp-unfinished-title">
             @for (line of unfinished_(); track line.invoiceId + ':' + line.line) {
-            <li class="mp-unfinished__row" data-testid="mp-unfinished-row">
+            <div class="c-cluster" role="listitem" data-testid="mp-unfinished-row">
               <span>{{ unfinishedText(line) }}</span>
               @if (line.amount !== null) {
               <button
                 type="button"
                 class="c-btn-secondary"
                 data-testid="mp-unfinished-close"
-                [appTooltip]="'mp_unfinished_close_hint' | translatePipe"
-                [disabled]="closingLine_() !== null || isReading_()"
+                [appDisabledWhy]="closingLine_() || isReading_() ? ('saving' | translatePipe) : null"
+                [disabledWhyTip]="'mp_unfinished_close_hint' | translatePipe"
                 [attr.aria-busy]="closingLine_() === line || null"
                 (click)="closeLine(line)"
               >
                 {{ (closingLine_() === line ? 'saving' : 'mp_unfinished_close') | translatePipe }}
               </button>
               }
-            </li>
+            </div>
             }
-          </ul>
+          </div>
         </div>
         } }
       </section>

@@ -16,6 +16,7 @@ import { MonthPlanService, type InvoicePurchases, type UnfinishedLine } from './
 import dictionary from '../../../../public/assets/data/dictionary.json'
 import { By } from '@angular/platform-browser'
 import { TooltipDirective } from 'src/app/shared/tooltip/tooltip.directive'
+import { DisabledWhyDirective } from 'src/app/shared/tooltip/disabled-why.directive'
 
 /** The text the shared tooltip on this element carries (what the browser `title` used to hold). */
 function tipOf(fixture: ComponentFixture<unknown>, el: Element | null | undefined): string | null {
@@ -215,7 +216,8 @@ describe('MonthlyPlanPage (plan 727)', () => {
       expect(text('mp-invoices-line')).toBe('5 חשבוניות · 0 ללא תאריך · שורות לא סגורות: 1')
       const row = text('mp-unfinished-row')
       for (const part of ['88140', 'אורז', '₪275.00']) expect(row).toContain(part)
-      expect(tipOf(fixture, byId('mp-unfinished-close'))).toBe('mp_unfinished_close_hint')
+      const closeButton = fixture.debugElement.query(By.css('[data-testid="mp-unfinished-close"]'))
+      expect(closeButton.injector.get(DisabledWhyDirective).disabledWhyTip()).toBe('mp_unfinished_close_hint')
 
       service.invoicePurchases.and.resolveTo(after)
       press('mp-unfinished-close')
@@ -235,7 +237,7 @@ describe('MonthlyPlanPage (plan 727)', () => {
       let done!: () => void
       service.closeInvoiceLine.and.returnValue(new Promise<void>((resolve) => (done = resolve)))
       press('mp-unfinished-close')
-      expect(byId<HTMLButtonElement>('mp-unfinished-close')!.disabled).toBeTrue()
+      expect(byId('mp-unfinished-close')!.getAttribute('aria-disabled')).toBe('true')
       press('mp-unfinished-close')
       press('mp-from-invoices')
       done()
@@ -252,7 +254,7 @@ describe('MonthlyPlanPage (plan 727)', () => {
       await settle()
       expect(userMsg.onSetErrorMsg).toHaveBeenCalledOnceWith('mp_unfinished_failed')
       expect(text('mp-unfinished-row')).toContain('88140')
-      expect(byId<HTMLButtonElement>('mp-unfinished-close')!.disabled).toBeFalse()
+      expect(byId('mp-unfinished-close')!.getAttribute('aria-disabled')).toBeNull()
       expect(purchasesChip()).toContain('₪600.00')
     })
 
