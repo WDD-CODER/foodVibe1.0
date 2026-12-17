@@ -60,6 +60,7 @@ src/app/pages/menu-intelligence/components/menu-dish-row/menu-dish-row.component
 src/app/pages/menu-intelligence/components/menu-dish-row/menu-dish-row.component.html
 src/app/pages/menu-intelligence/components/menu-dish-row/menu-dish-row.component.scss
 src/app/pages/menu-intelligence/components/menu-dish-row/menu-dish-row.component.spec.ts
+src/app/pages/metadata-manager/metadata-manager.page.component.spec.ts
 ```
 
 ## Read Scope
