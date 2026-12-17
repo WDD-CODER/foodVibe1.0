@@ -193,7 +193,11 @@
     <span class="c-chip c-chip--sm c-chip--amber">{{ 'production_unit_changed' | translatePipe }}</span>
     }
     <span class="pu-card-spacer"></span>
-    @if (view.card.supplierId) {
+    @if (view.total; as total) {
+    <span class="pu-card-total" dir="ltr" data-testid="card-total"
+      >{{ 'supplier_orders_est_total' | translatePipe }}: {{ total }}</span
+    >
+    } @if (view.card.supplierId) {
     <button
       type="button"
       class="c-btn-ghost c-btn-ghost--sm"
@@ -214,6 +218,13 @@
     <li class="pu-line">
       <span class="pu-line-name">{{ row.line.supplierProductName || row.line.name }}</span>
       <span class="pu-line-qty" dir="ltr">{{ row.qty }} {{ row.unit }}@if (row.purchase) { ({{ row.purchase }})}</span>
+      @if (row.covered) {
+      <span class="c-chip c-chip--tag c-chip--sm pu-line-covered" data-testid="stock-covered"
+        >{{ 'stock_offset_covered' | translatePipe }}</span
+      >
+      } @if (row.price) {
+      <span class="pu-line-price" dir="ltr" data-testid="line-price">{{ row.price }}</span>
+      }
       <span class="pu-line-split">{{ row.split }}</span>
     </li>
     }
@@ -229,6 +240,10 @@
   </button>
   }
 </section>
+} @if (grandTotal_(); as grand) {
+<p class="pu-grand-total" dir="ltr" data-testid="grand-total">
+  {{ 'supplier_orders_est_total' | translatePipe }}: {{ grand }}
+</p>
 } @if (purchases_().review.length > 0) {
 <section class="c-glass-panel pu-panel">
   <h2>{{ 'production_unit_review' | translatePipe }}</h2>

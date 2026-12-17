@@ -36,6 +36,21 @@ describe('par-level.util', () => {
     })
   })
 
+  describe('plan 941 (F-076): a target typed for one weekday', () => {
+    const wedOnly = { byWeekday: [null, null, null, 4, null, null, null] }
+    it('counts on that weekday only', () => {
+      expect(parFor(wedOnly, 3)).toBe(4)
+      for (const d of [0, 1, 2, 4, 5, 6] as const) expect(parFor(wedOnly, d)).toBe(0)
+      expect(parFor(wedOnly, 'all')).toBe(0)
+    })
+    it('keeps the weekday number when the base is typed later', () => {
+      expect(withPar(wedOnly, 'all', 4)).toEqual({ byWeekday: [null, null, null, 4, null, null, null], base: 4 })
+    })
+    it('keeps a base typed again', () => {
+      expect(withPar({ base: 6 }, 'all', 6)).toEqual({ base: 6 })
+    })
+  })
+
   it('missing is never negative', () => {
     expect(missing(5, 1)).toBe(4)
     expect(missing(5, 8)).toBe(0)

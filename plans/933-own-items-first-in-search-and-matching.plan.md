@@ -81,6 +81,7 @@ docs/brain/inventory.md
 docs/brain/component-families.md
 server/test/stock-extract-util.test.js
 docs/workflow-kit/manifest.json
+server/routes/ai/stock.js
 ```
 
 ## Read Scope

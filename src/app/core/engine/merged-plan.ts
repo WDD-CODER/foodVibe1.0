@@ -5,7 +5,7 @@ import { buildSupplierOrders, type SupplierOrderCard } from '../utils/supplier-o
 import type { EventPlan, PrepLine, RawLine } from './event-plan.types'
 import { cleanFloat } from './rounding'
 import type { OnHandRow } from '@schemas/stock/stock-count-input.schema'
-import { applyStockOffset } from '../utils/stock-offset.util'
+import { applyStockOffset, type StockOffsetResult } from '../utils/stock-offset.util'
 
 /** Plan 850: several events' plans added up. It sums what the engine computed per event; it never recomputes a quantity. */
 export interface MergedEntry {
@@ -23,6 +23,8 @@ export interface EventShare {
 /** A `RawLine` summed over events, with each event's share. */
 export interface MergedLine extends RawLine {
   perEvent: EventShare[]
+  /** Plan 940: what the stock did to this line; null when untouched. */
+  stock?: StockOffsetResult | null
 }
 
 export interface MergedCard extends Omit<SupplierOrderCard, 'lines'> {
@@ -170,8 +172,8 @@ export function mergePurchases(
   list.sort((a, b) => (a.key === 'none' ? 1 : b.key === 'none' ? -1 : byName(a.name, b.name)))
   if (stock && stock.onHand.length > 0) {
     // Plan 854: the same single call as the sheet; one merged line per product, so its stock is spent once.
-    const adjusted = applyStockOffset(list, stock.onHand, new Set(), stock.now).cards
-    adjusted.forEach((card, i) => {
+    const offset = applyStockOffset(list, stock.onHand, new Set(), stock.now)
+    offset.cards.forEach((card, i) => {
       const target = list[i]
       target.total = card.total
       target.partial = card.partial
@@ -180,7 +182,7 @@ export function mergePurchases(
         const ratio = before.buyQty > 0 ? line.buyQty / before.buyQty : 1
         const perEvent =
           ratio === 1 ? before.perEvent : before.perEvent.map((s) => ({ ...s, qty: cleanFloat(s.qty * ratio) }))
-        return { ...line, perEvent }
+        return { ...line, perEvent, stock: offset.lines[i][j] ?? null }
       })
     })
   }
