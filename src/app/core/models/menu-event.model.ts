@@ -58,6 +58,8 @@ export interface MenuPricingCache {
   revenue: number
   /** Plan 828: what the client pays incl. VAT; missing on older caches. */
   grossRevenue?: number
+  /** Plan 921: the VAT rate the cache was computed with. */
+  vatRatePct?: number
   profit: number
   profitPct: number | null
   partial: boolean

@@ -89,7 +89,12 @@ import { MenuPortionsService } from './services/menu-portions.service'
 import { MenuEventSaveService } from './services/menu-event-save.service'
 import { PricingMeterComponent } from './components/pricing-meter/pricing-meter.component'
 import { EventQuotePanelComponent } from './components/event-quote-panel/event-quote-panel.component'
-import { computeEventPricing, DEFAULT_PRICING_SETTINGS, toPricingEvent } from '../../core/engine/event-pricing'
+import {
+  computeEventPricing,
+  DEFAULT_PRICING_SETTINGS,
+  storedVatRateOf,
+  toPricingEvent
+} from '../../core/engine/event-pricing'
 import { createMoneyGroup, moneyFieldsFromForm, moneyFormFromEvent } from './menu-money-form.util'
 import { MenuPickerSearchService } from './services/menu-picker-search.service'
 import type { AiMenuDraft, MatchedMenu } from '@models/ai-menu-draft.model'
@@ -216,6 +221,11 @@ export class MenuIntelligencePage implements AfterViewInit, OnInit, OnDestroy {
   protected readonly storedEvent_ = computed(() => {
     const id = this.editingId_()
     return id ? (this.menuEventData.allMenuEvents_().find((e) => e._id === id) ?? null) : null
+  })
+  /** Plan 921: a finished event is shown at the VAT rate its stored price cache was made with; an open one at the business rate. */
+  protected readonly fixedVatRatePct_ = computed(() => {
+    const event = this.storedEvent_()
+    return event?.stage === 'finished' ? storedVatRateOf(event.pricing) : undefined
   })
   /** Plan 838: who may change the guests' dietary needs: the edit right on the event, never a consultant. */
   protected readonly dietaryCanEdit_ = computed(() => {

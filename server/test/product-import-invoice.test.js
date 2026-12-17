@@ -107,6 +107,22 @@ describe('apply with an invoice', () => {
   })
 })
 
+describe('plan 921: the invoice keeps the business VAT rate', () => {
+  it('an invoice saved at 17% is stored with vatRatePct 17', async () => {
+    await testDb().collection('businesses').insertOne({ _id: 'b1', name: 'business 1', ownerId: 'own1', createdAt: 1, internal: false, lastSyncedMasterVersion: 0, settings: { profitTargetPct: 25, safetyMarginPct: 10, overrunThresholdPct: 10, vatRatePct: 17 } })
+    const res = await apply({ supplierId: 'sup1', rows: threeRows(), invoice: header(threeLines()) })
+    expect(res.status).toBe(200)
+    const [doc] = await col('invoices').find({}).toArray()
+    expect(doc.vatRatePct).toBe(17)
+  })
+
+  it('a business with no stored rate gets the default 18', async () => {
+    await apply({ supplierId: 'sup1', rows: threeRows(), invoice: header(threeLines()) })
+    const [doc] = await col('invoices').find({}).toArray()
+    expect(doc.vatRatePct).toBe(18)
+  })
+})
+
 describe('a failing trail never undoes the prices', () => {
   const failOn = (method, collectionName) => {
     const original = mongoose.mongo.Collection.prototype[method]

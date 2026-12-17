@@ -189,6 +189,19 @@ describe('PricingMeterComponent', () => {
       expect(text()).toContain('price_per_guest_client')
     })
 
+    it('plan 921: a finished event with stored rate 18 and settings at 17 shows 18%; an open one shows 17%', () => {
+      businessSettings = { profitTargetPct: 25, safetyMarginPct: 10, vatRatePct: 17, dealerType: 'murshe' }
+      create(event({ guestCount: 50, pricePerGuest: 100, extraCosts: undefined }))
+      fixture.componentRef.setInput('fixedVatRatePct', 18)
+      fixture.detectChanges()
+      expect(metricValue('meter-net-revenue')).toContain('4,237.29')
+      expect(metricValue('meter-vat')).toContain('762.71')
+      expect(fixture.componentInstance.vatRate_()).toBe(18)
+      fixture.componentRef.setInput('fixedVatRatePct', undefined)
+      fixture.detectChanges()
+      expect(fixture.componentInstance.vatRate_()).toBe(17)
+    })
+
     it('a typed price changes the VAT line live', () => {
       businessSettings = { profitTargetPct: 25, safetyMarginPct: 10, vatRatePct: 18, dealerType: 'murshe' }
       create(event({ guestCount: 100, pricePerGuest: 118, extraCosts: undefined }))

@@ -18,12 +18,15 @@ export interface PricingSettings {
   safetyMarginPct: number
   /** Plan 828: the business VAT rate; missing = the business default. */
   vatRatePct?: number
+  /** Plan 921: the rate a finished event was made with; wins over the business rate and the dealer type. */
+  fixedVatRatePct?: number
   /** Plan 828: `patur` = no VAT. */
   dealerType?: string
 }
 
 /** Plan 828: the VAT rate the engine applies: 0 for an exempt dealer, else the business rate (default when none stored). */
-export function vatRateOf(settings: Pick<PricingSettings, 'vatRatePct' | 'dealerType'>): number {
+export function vatRateOf(settings: Pick<PricingSettings, 'vatRatePct' | 'dealerType' | 'fixedVatRatePct'>): number {
+  if (settings.fixedVatRatePct !== undefined) return settings.fixedVatRatePct
   if (settings.dealerType === 'patur') return 0
   return settings.vatRatePct ?? BUSINESS_SETTINGS_DEFAULTS.vatRatePct
 }
@@ -58,6 +61,8 @@ export interface PricingCache {
   foodCost: number
   revenue: number
   grossRevenue: number
+  /** Plan 921: the VAT rate this cache was computed with. */
+  vatRatePct: number
   profit: number
   profitPct: number | null
   partial: boolean
@@ -150,9 +155,20 @@ export function toPricingCache(result: EventPricing, now: number): PricingCache 
     foodCost: result.foodCost,
     revenue: result.revenue,
     grossRevenue: result.grossRevenue,
+    vatRatePct: result.vatRatePct,
     profit: result.profit,
     profitPct: result.profitPct,
     partial: result.partial,
     computedAt: now
   }
+}
+
+/** Plan 921: the VAT rate a stored cache was computed with — its own field, else derived from gross and net; undefined when neither is usable. */
+export function storedVatRateOf(
+  pricing: { revenue: number; grossRevenue?: number; vatRatePct?: number } | undefined | null
+): number | undefined {
+  if (!pricing) return undefined
+  if (pricing.vatRatePct !== undefined) return pricing.vatRatePct
+  if (pricing.grossRevenue === undefined || !(pricing.revenue > 0)) return undefined
+  return Math.round((pricing.grossRevenue / pricing.revenue - 1) * 10000) / 100
 }

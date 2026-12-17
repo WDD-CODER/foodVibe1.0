@@ -57,6 +57,34 @@ describe('buildJournalRows', () => {
     ])
   })
 
+  it('plan 921: an invoice stored with rate 18 keeps it when the business rate is 17', () => {
+    const excl = inv('1102', {
+      vatIncluded: false,
+      vatRatePct: 18,
+      lines: [{ printedName: 'a', lineTotal: 200 }] as Invoice['lines']
+    })
+    expect(amounts(excl, { vatRatePct: 17 })).toEqual([
+      ['purchases', 20000, 0],
+      ['input_vat', 3600, 0],
+      ['supplier', 0, 23600]
+    ])
+    const incl = inv('1106', { vatIncluded: true, vatRatePct: 18 })
+    expect(amounts(incl, { vatRatePct: 17 })).toEqual([
+      ['purchases', 10000, 0],
+      ['input_vat', 1800, 0],
+      ['supplier', 0, 11800]
+    ])
+  })
+
+  it('plan 921: an invoice with no stored rate uses the business rate', () => {
+    const excl = inv('x', { vatIncluded: false, lines: [{ printedName: 'a', lineTotal: 200 }] as Invoice['lines'] })
+    expect(amounts(excl, { vatRatePct: 17 })).toEqual([
+      ['purchases', 20000, 0],
+      ['input_vat', 3400, 0],
+      ['supplier', 0, 23400]
+    ])
+  })
+
   it('balances to the agora for awkward totals', () => {
     for (const [total, rate, included] of [
       [33.33, 17, true],

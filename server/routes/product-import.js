@@ -319,6 +319,14 @@ router.post('/apply', verifyToken, (req, res, next) => {
     let aliasesOwn = 0
     let aliasesShared = 0
     if (invoice) {
+      // Plan 921: the invoice keeps the VAT rate of the business at this moment.
+      let invoiceVatRatePct = BUSINESS_SETTINGS_DEFAULTS.vatRatePct
+      try {
+        const rate = (await getBusiness(req.user.businessId))?.settings?.vatRatePct
+        if (typeof rate === 'number') invoiceVatRatePct = rate
+      } catch (err) {
+        trailFailed('vat_rate', err)
+      }
       // Plan 641: each saved line records the supplier whose price it changed.
       const savedLines = buildInvoiceLines(invoice.lines, outcomes).map((line, i) => {
         const changedBy = outcomes[invoice.lines[i].row]?.supplierId
@@ -339,6 +347,7 @@ router.post('/apply', verifyToken, (req, res, next) => {
             ...(invoice.isCreditNote !== undefined ? { isCreditNote: invoice.isCreditNote } : {}),
             ...(invoice.total !== undefined ? { total: invoice.total } : {}),
             ...(invoice.vatAmount !== undefined ? { vatAmount: invoice.vatAmount } : {}),
+            vatRatePct: invoiceVatRatePct,
             source: invoice.source,
             ...(invoice.fileId !== undefined ? { fileId: invoice.fileId } : {}),
             ...(invoice.draftId !== undefined ? { draftId: invoice.draftId } : {}),

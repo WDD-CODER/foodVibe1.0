@@ -38,7 +38,7 @@ EntryNo,Date,DocumentNo,SupplierName,SupplierTaxId,AccountRole,AccountCode,Debit
 - VAT included: gross = the sum; net = gross ÷ (1 + rate ÷ 100) rounded to the agora; VAT = gross − net.
 - VAT excluded: net = the sum; VAT = net × rate ÷ 100 rounded to the agora; gross = net + VAT.
 - An exempt dealer (`patur`) cannot reclaim VAT: purchases = gross, supplier = gross, no `input_vat` row.
-- The rate and dealer type are the business settings (18 percent, `murshe` when absent).
+- The rate is the one stored on each invoice (`vatRatePct`, plan 921); an invoice with no stored rate uses the business rate (18 percent when none is set). The dealer type is a business setting (`murshe` when absent).
 - Every entry's debits equal its credits to the agora.
 
 ## Credit notes

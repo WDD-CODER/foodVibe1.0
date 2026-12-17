@@ -63,6 +63,14 @@ async function setBusinessSettings(id, settings) {
   return col().updateOne({ _id: String(id) }, { $set: { settings } })
 }
 
+/** Plan 921: writes `oldRate` onto every live invoice of the business that has no rate yet. Safe to run twice. */
+async function freezeInvoiceVatRate(businessId, oldRate) {
+  return mongoose.connection.db.collection('invoices').updateMany(
+    { businessId: String(businessId), deletedAt: { $exists: false }, vatRatePct: { $exists: false } },
+    { $set: { vatRatePct: oldRate } }
+  )
+}
+
 /** Plan 472: renames the business (already validated by the route). Returns the update result. */
 async function setBusinessName(id, name) {
   return col().updateOne({ _id: String(id) }, { $set: { name } })
@@ -160,4 +168,4 @@ async function setHiddenLogisticsKeys(id, keys, now = Date.now()) {
   return { matchedCount: result.matchedCount, hiddenLogisticsKeys }
 }
 
-module.exports = { setMenuDesignDefault, deleteBusinessServerData,eraseLearnedData, setAiPrivate,setHiddenLogisticsKeys, setStaffVisibleStages, setBusinessName, setBusinessKind, setBusinessSettings, setBusinessBaseline, createBusinessFor, ensureBusinessForUser, defaultBusinessName, getBusiness, setBusinessSyncedVersion }
+module.exports = { setMenuDesignDefault, deleteBusinessServerData,eraseLearnedData, setAiPrivate,setHiddenLogisticsKeys, setStaffVisibleStages, setBusinessName, setBusinessKind, setBusinessSettings, freezeInvoiceVatRate, setBusinessBaseline, createBusinessFor, ensureBusinessForUser, defaultBusinessName, getBusiness, setBusinessSyncedVersion }

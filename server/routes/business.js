@@ -5,7 +5,7 @@ const { publishAfterWrite } = require('../services/live-bus')
 const { createRateLimiter } = require('../middleware/rate-limit')
 const { verifyToken } = require('../middleware/auth')
 const { requireModule } = require('../middleware/require-module')
-const { getBusiness, setHiddenLogisticsKeys, setStaffVisibleStages, setBusinessName, setBusinessKind, setBusinessSettings, setBusinessBaseline, setMenuDesignDefault } = require('../services/business')
+const { getBusiness, setHiddenLogisticsKeys, setStaffVisibleStages, setBusinessName, setBusinessKind, setBusinessSettings, freezeInvoiceVatRate, setBusinessBaseline, setMenuDesignDefault } = require('../services/business')
 const { assertCan, can } = require('../utils/permissions')
 const { checkStoredDoc } = require('../middleware/validate')
 const { actorOf } = require('../utils/actor')
@@ -80,6 +80,11 @@ router.put('/settings', verifyToken, async (req, res) => {
       for (const key of OPTIONAL_SETTINGS_KEYS) {
         if (settings[key] === undefined && storedSettings[key] !== undefined) settings = { ...settings, [key]: storedSettings[key] }
       }
+    }
+    // Plan 921: older invoices have no rate; the old rate is known only now, so it is written onto them before the change.
+    if (settings.vatRatePct !== undefined) {
+      const oldRate = (await getBusiness(req.user.businessId))?.settings?.vatRatePct ?? BUSINESS_SETTINGS_DEFAULTS.vatRatePct
+      if (settings.vatRatePct !== oldRate) await freezeInvoiceVatRate(req.user.businessId, oldRate)
     }
     const result = await setBusinessSettings(req.user.businessId, settings)
     if (!result.matchedCount) return res.status(404).json({ error: 'Business not found' })

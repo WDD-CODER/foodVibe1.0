@@ -28,6 +28,8 @@ export const invoiceSchema = z.strictObject({
   invoiceNumber: z.string().max(40).optional(),
   invoiceDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
   vatIncluded: z.boolean().optional(),
+  /** Plan 921: the business VAT rate when the invoice was made; the accountant file keeps it. Absent on older invoices until the owner changes the rate. */
+  vatRatePct: z.number().min(0).max(100).optional(),
   /** Plan 881: a credit / return note, and the totals the reader found (negative on a credit). */
   isCreditNote: z.boolean().optional(),
   total: z.number().optional(),

@@ -2,6 +2,7 @@ import {
   computeEventPricing,
   labourLineCost,
   labourTotal,
+  storedVatRateOf,
   toPricingCache,
   toPricingEvent,
   vatRateOf,
@@ -179,11 +180,45 @@ describe('toPricingEvent / toPricingCache', () => {
       foodCost: 4000,
       revenue: 10000,
       grossRevenue: 10000,
+      vatRatePct: 0,
       profit: 5000,
       profitPct: 50,
       partial: false,
       computedAt: 99
     })
+  })
+})
+
+describe('a finished event keeps its VAT rate (plan 921)', () => {
+  const at = (vatRatePct: number, fixedVatRatePct?: number) =>
+    computeEventPricing(plan, event({ pricePerGuest: 100, guestCount: 50 }), {
+      profitTargetPct: 25,
+      safetyMarginPct: 10,
+      vatRatePct,
+      ...(fixedVatRatePct === undefined ? {} : { fixedVatRatePct })
+    })
+
+  it('100 per guest × 50 incl. VAT at 18% gives net 4,237.29 and VAT 762.71', () => {
+    const r = at(18)
+    expect(r.revenue).toBeCloseTo(4237.29, 2)
+    expect(r.vatAmount).toBeCloseTo(762.71, 2)
+  })
+
+  it('the stored rate 18 wins while the settings say 17', () => {
+    const r = at(17, 18)
+    expect(r.revenue).toBeCloseTo(4237.29, 2)
+    expect(r.vatAmount).toBeCloseTo(762.71, 2)
+  })
+
+  it('toPricingCache carries the rate', () => {
+    expect(toPricingCache(at(17, 18), 1).vatRatePct).toBe(18)
+  })
+
+  it('storedVatRateOf reads the field, derives it from gross and net, or gives none', () => {
+    expect(storedVatRateOf({ revenue: 4237.29, vatRatePct: 16 })).toBe(16)
+    expect(storedVatRateOf({ revenue: 4237.29, grossRevenue: 5000 })).toBe(18)
+    expect(storedVatRateOf({ revenue: 4237.29 })).toBeUndefined()
+    expect(storedVatRateOf(undefined)).toBeUndefined()
   })
 })
 
