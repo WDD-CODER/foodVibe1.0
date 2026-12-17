@@ -107,6 +107,42 @@ describe('buildShoppingListTable', () => {
   })
 })
 
+describe('pack words of the shopping sheet and trip (plan 930)', () => {
+  const dict: Record<string, string> = { crate: 'ארגז', kg: 'ק"ג' }
+  const td = (key: string): string => dict[key] ?? key
+  const build = (options: { unitSymbol: string; conversionRate: number; uom: string }[]) => {
+    const input = buildFixtureInput()
+    const tomato = input.products.find((p) => p._id === ID.tomato)
+    if (tomato) tomato.purchaseOptions = options
+    return { input, plan: computeEventPlan(input) }
+  }
+
+  it('writes the translated Hebrew name of the pack in the sheet and the trip', () => {
+    const { input, plan } = build([{ unitSymbol: 'crate', conversionRate: 10, uom: 'kg' }])
+    const table = buildShoppingListTable(plan, input.products, td)
+    expect(table.rows.find((r) => r[1] === 'עגבנייה')?.[4]).toBe('2 ארגז')
+    const trip = buildShoppingTrip(plan, input.products, new Map(), undefined, td)
+    const tomatoLine = trip.groups.flatMap((g) => g.lines).find((l) => l.name === 'עגבנייה')
+    expect(tomatoLine?.purchaseText).toBe('2 ארגז')
+  })
+
+  it('falls back to the fixed word list when the dictionary has no word', () => {
+    const { input, plan } = build([{ unitSymbol: 'crate', conversionRate: 10, uom: 'kg' }])
+    const table = buildShoppingListTable(plan, input.products, (k) => k)
+    expect(table.rows.find((r) => r[1] === 'עגבנייה')?.[3]).toBe('ק"ג')
+    expect(table.rows.find((r) => r[1] === 'עגבנייה')?.[4]).toBe('2 crate')
+  })
+
+  it('never shows a spoon or a gram option as the pack', () => {
+    const { input, plan } = build([{ unitSymbol: 'tablespoon', conversionRate: 0.015, uom: 'kg' }])
+    plan.rawLines.forEach((l) => (l.purchase = { unit: 'tablespoon', count: 3 }))
+    const table = buildShoppingListTable(plan, input.products, td)
+    expect(table.rows.every((r) => r[4] === '')).toBeTrue()
+    const trip = buildShoppingTrip(plan, input.products, new Map(), undefined, td)
+    expect(trip.groups.flatMap((g) => g.lines).every((l) => l.purchaseText === '')).toBeTrue()
+  })
+})
+
 describe('buildShoppingTrip', () => {
   const stamp = { at: 1, by: 'u', byName: 'n' }
   const suppliers = new Map<string, Supplier>([

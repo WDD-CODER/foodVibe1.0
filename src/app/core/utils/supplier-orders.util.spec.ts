@@ -68,7 +68,8 @@ describe('buildSupplierOrders (04.1 fixture)', () => {
 
   it('totals the supplier card', () => {
     const veg = fixtureOrders().orders.cards.find((c) => c.name === 'ירקן')
-    expect(veg?.total).toBeCloseTo(157.75, 9)
+    // Plan 930: the unlinked crate counts: 18.75 kg = 2 whole crates at 50 + the oil 64.
+    expect(veg?.total).toBeCloseTo(164, 9)
     expect(veg?.partial).toBeFalse()
     expect(veg?.phone).toBe('052-7654321')
   })
@@ -83,10 +84,10 @@ describe('buildSupplierOrders (04.1 fixture)', () => {
     expect(last.phone).toBeNull()
   })
 
-  it('sums the cards to the event food cost', () => {
+  it('sums the cards to the event food cost plus the rounding up to whole crates', () => {
     const { plan, orders } = fixtureOrders()
     const sum = orders.cards.reduce((s, c) => s + c.total, 0)
-    expect(sum).toBeCloseTo(plan.eventFoodCost, 9)
+    expect(sum).toBeCloseTo(plan.eventFoodCost + 6.25, 9)
   })
 
   it('sends an unlinked, a no_conversion and a deleted line to review, never to a card', () => {
@@ -376,6 +377,84 @@ describe('priceAtSupplier with a purchase unit (plan 881)', () => {
     const out = priceAtSupplier(rawLine({ productId: 'p1', supplierId: 's2', buyQty: 11 }), byId)
     expect(out.pack).toEqual({ count: 3, size: 5, unit: 'שקית' })
     expect(out.lineCost).toBe(60)
+  })
+})
+
+describe('orders in whole real packs (plan 930)', () => {
+  const mk = (
+    id: string,
+    base: string,
+    price: number,
+    options: { unitSymbol: string; conversionRate: number; uom: string; supplierIds?: string[] }[]
+  ) =>
+    ({
+      _id: id,
+      baseUnit: base,
+      sources: [{ supplierId: 's1', price }],
+      purchaseOptions: options
+    }) as unknown as Product
+  const price = (product: Product, buyQty: number, name = 'x') =>
+    priceAtSupplier(
+      rawLine({ productId: product._id, name, supplierId: 's1', buyQty, unit: product.baseUnit }),
+      new Map([[product._id, product]])
+    )
+
+  it('orders a crate that lists no supplier and totals the card with the onion line', () => {
+    const tomato = mk('t', 'kg', 8, [{ unitSymbol: 'crate', conversionRate: 10, uom: 'kg' }])
+    const line = price(tomato, 6.8)
+    expect(line.pack).toEqual({ count: 1, size: 10, unit: 'crate' })
+    expect(line.lineCost).toBe(80)
+    const onion = rawLine({ supplierId: 's1', lineCost: 4.76, name: 'בצל' })
+    const card = { total: (line.lineCost ?? 0) + (onion.lineCost ?? 0) }
+    expect(card.total).toBeCloseTo(84.76, 9)
+  })
+
+  it('rounds eggs to trays even with a starter gram option listed for the supplier', () => {
+    const egg = mk('e', 'unit', 1, [
+      { unitSymbol: 'gram', conversionRate: 60, uom: 'unit', supplierIds: ['s1'] },
+      { unitSymbol: 'tray', conversionRate: 30, uom: 'unit' }
+    ])
+    const a = price(egg, 363)
+    expect(a.pack?.count).toBe(13)
+    expect(a.lineCost).toBe(390)
+    const b = price(egg, 132)
+    expect(b.pack?.count).toBe(5)
+    expect(b.lineCost).toBe(150)
+  })
+
+  it('never orders in a spoon: no pack, plain text, also in the copy-all message', () => {
+    const oil = mk('o', 'liter', 30, [
+      { unitSymbol: 'tablespoon', conversionRate: 0.015, uom: 'liter', supplierIds: ['s1'] }
+    ])
+    const withSpoon = priceAtSupplier(
+      rawLine({
+        productId: 'o',
+        name: 'שמן זית',
+        supplierId: 's1',
+        buyQty: 0.442,
+        unit: 'liter',
+        purchase: { unit: 'tablespoon', count: 29.5 }
+      }),
+      new Map([['o', oil]])
+    )
+    expect(withSpoon.pack).toBeUndefined()
+    expect(withSpoon.purchase).toBeUndefined()
+    expect(withSpoon.lineCost).toBeCloseTo(13.26, 9)
+    const card = { supplierId: 's1', name: 'ס', phone: null, lines: [withSpoon], total: 13.26, partial: false }
+    const text = buildAllOrdersMessage(header, [card], t)
+    expect(text).toContain('שמן זית – 0.44 ליטר')
+    expect(text).not.toContain('tablespoon')
+    expect(text).not.toContain('(')
+  })
+
+  it('does not use an option that lists another supplier, and prefers one that lists this supplier', () => {
+    const other = mk('a', 'kg', 8, [{ unitSymbol: 'crate', conversionRate: 10, uom: 'kg', supplierIds: ['s9'] }])
+    expect(price(other, 6.8).pack).toBeUndefined()
+    const both = mk('b', 'kg', 8, [
+      { unitSymbol: 'any', conversionRate: 20, uom: 'kg' },
+      { unitSymbol: 'mine', conversionRate: 5, uom: 'kg', supplierIds: ['s1'] }
+    ])
+    expect(price(both, 6.8).pack?.unit).toBe('mine')
   })
 })
 

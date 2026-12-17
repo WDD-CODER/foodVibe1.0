@@ -2,6 +2,7 @@ import type { Ingredient } from '@models/ingredient.model'
 import type { Product } from '@models/product.model'
 import type { Recipe } from '@models/recipe.model'
 import { optionRateInBase } from '../utils/purchase-option-rate.util'
+import { isRecipeMeasureUnit } from '../utils/supplier-unit.util'
 import type {
   DishCost,
   EngineError,
@@ -401,7 +402,7 @@ export function computeEventPlan(input: EventPlanInput): EventPlan {
     }
     const baseKey = normalizeUnit(product.baseUnit || 'gram')
     for (const opt of product.purchaseOptions ?? []) {
-      if (normalizeUnit(opt.unitSymbol) === baseKey) continue
+      if (normalizeUnit(opt.unitSymbol) === baseKey || isRecipeMeasureUnit(opt.unitSymbol)) continue
       const rate = optionRateInBase(product, opt, units)
       if (rate > 0) {
         line.purchase = { unit: opt.unitSymbol, count: buyQty / rate }

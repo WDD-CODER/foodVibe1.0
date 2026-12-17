@@ -1,6 +1,7 @@
 import type { Product } from '@models/product.model'
 import {
   convertLineAmount,
+  isRecipeMeasureUnit,
   pricedSupplierIds,
   purchaseOptionFor,
   sharedSymbolSupplierIds,
@@ -90,5 +91,34 @@ describe('supplier-unit util (plan 889)', () => {
       expect(convertLineAmount(rice(), 5, { unit: 'kg' }, { unit: 'box' }, units)).toBeNull()
       expect(convertLineAmount(rice(), 5, { unit: 'box' }, { unit: 'kg' }, units)).toBeNull()
     })
+  })
+})
+
+describe('isRecipeMeasureUnit (plan 930)', () => {
+  const measures = [
+    'tablespoon',
+    'tbsp',
+    'teaspoon',
+    'tsp',
+    'cup',
+    'pinch',
+    'gram',
+    'kg',
+    'ml',
+    'liter',
+    'כף',
+    'כפית',
+    'כוס',
+    'קורט',
+    'גרם'
+  ]
+  const packs = ['crate', 'carton', 'tray', 'ארגז', 'מגש', 'unit']
+
+  it('knows the recipe measures', () => {
+    for (const m of measures) expect(isRecipeMeasureUnit(m)).withContext(m).toBeTrue()
+  })
+
+  it('does not take a pack for a recipe measure', () => {
+    for (const p of packs) expect(isRecipeMeasureUnit(p)).withContext(p).toBeFalse()
   })
 })

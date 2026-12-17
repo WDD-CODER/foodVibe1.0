@@ -4,6 +4,7 @@ import type { EventShopping } from '@models/menu-event.model'
 import type { Product } from '@models/product.model'
 import type { Supplier } from '@models/supplier.model'
 import { heHeader, heUnit, type ExportSectionRow } from './export.util'
+import { isRecipeMeasureUnit } from './supplier-unit.util'
 
 /** Plan 434 — the one shopping-list table, built from the engine plan. Preview and both Excel exports read it. */
 export interface ShoppingListTable {
@@ -17,6 +18,19 @@ export interface ShoppingListTable {
 }
 
 type Translate = (key: string) => string
+
+/** Plan 930: a unit's Hebrew word: the dictionary first, then the fixed word list, then the key itself. */
+function unitWord(unit: string, t: Translate): string {
+  const translated = unit ? t(unit) : ''
+  return translated && translated !== unit ? translated : heUnit(unit)
+}
+
+/** The "count unit" text of a line's purchase unit; empty when none, or when it is a spoon or a gram measure. */
+function purchaseText(line: RawLine, t: Translate): string {
+  if (!line.purchase || isRecipeMeasureUnit(line.purchase.unit)) return ''
+  const p = formatQty(line.purchase.count, line.purchase.unit)
+  return `${p.qty} ${unitWord(line.purchase.unit, t)}`
+}
 
 const GROUP_RANK = { category: 0, unlinked: 1, deleted: 2 } as const
 
@@ -44,13 +58,12 @@ export function buildShoppingListTable(plan: EventPlan, products: Product[], t: 
 
   const rows: ExportSectionRow[] = entries.map(({ line, group }) => {
     const buy = formatQty(line.buyQty, line.unit)
-    const purchase = line.purchase ? formatQty(line.purchase.count, line.purchase.unit) : null
     return [
       group.label,
       line.name,
       buy.qty,
-      heUnit(buy.unit),
-      purchase && line.purchase ? `${purchase.qty} ${heUnit(line.purchase.unit)}` : '',
+      unitWord(buy.unit, t),
+      purchaseText(line, t),
       line.lineCost == null ? '' : roundMoney(line.lineCost),
       line.status === 'no_conversion' ? t('line_status_no_conversion') : ''
     ]
@@ -128,12 +141,11 @@ export function buildShoppingTrip(
     const group = shoppingGroupOf(line, productsById, t)
     const key = line.productId ? `p:${line.productId}` : `n:${line.name}|${line.unit}`
     const buy = formatQty(line.buyQty, line.unit)
-    const purchase = line.purchase ? formatQty(line.purchase.count, line.purchase.unit) : null
     const row: ShoppingTripLine = {
       key,
       name: line.name,
-      qtyText: `${buy.qty} ${heUnit(buy.unit)}`,
-      purchaseText: purchase && line.purchase ? `${purchase.qty} ${heUnit(line.purchase.unit)}` : '',
+      qtyText: `${buy.qty} ${unitWord(buy.unit, t)}`,
+      purchaseText: purchaseText(line, t),
       supplierName: (line.supplierId && suppliersById.get(line.supplierId)?.nameHebrew) || null,
       taken: takenKeys.has(key)
     }

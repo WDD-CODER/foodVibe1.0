@@ -51,7 +51,7 @@ Singleton services for data, state, modals, HTTP concerns, logging, export, and 
 | `activity-log.service.ts` | Activity log | ActivityLogService, ActivityEntry, ACTIVITY_STORAGE_KEY |
 | `version-history.service.ts` | Version history | VersionHistoryService, VersionEntry |
 | `translation.service.ts` | Dictionary / Hebrew resolution | TranslationService |
-| `key-resolution.service.ts` | Canonical key resolution helpers | KeyResolutionService |
+| `key-resolution.service.ts` | Canonical key resolution helpers; a unit's key is derived from its Hebrew name (plan 930) | KeyResolutionService |
 | `keyboard-inset.service.ts` | Detects the on-screen keyboard (visualViewport) and exposes the inset as `--kb-inset` / `kb-open` | KeyboardInsetService, KEYBOARD_OPEN_THRESHOLD_PX |
 | `user-msg.service.ts` | Global user messages | UserMsgService |
 | `logging.service.ts` | App-wide logging; masks a guest token in the URLs it sends (plan 555) | LoggingService, LogEvent, maskTokenUrl |
