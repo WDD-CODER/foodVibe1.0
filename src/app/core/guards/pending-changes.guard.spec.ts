@@ -56,6 +56,21 @@ describe('pendingChangesGuard', () => {
     expect(await run({ hasRealChanges: () => true, confirmLeave })).toBeTrue()
   })
 
+  it('plan 905: confirmLeaveTo gets the next address and its answer wins; null falls back to the usual question', async () => {
+    const next = { url: '/inventory/list' } as RouterStateSnapshot
+    const runTo = (component: PendingChangesComponent): Promise<boolean> =>
+      TestBed.runInInjectionContext(() =>
+        pendingChangesGuard(component, {} as ActivatedRouteSnapshot, {} as RouterStateSnapshot, next)
+      ) as Promise<boolean>
+    const confirmLeaveTo = jasmine.createSpy('confirmLeaveTo').and.returnValue(Promise.resolve(false))
+    expect(await runTo({ hasRealChanges: () => true, confirmLeaveTo })).toBeFalse()
+    expect(confirmLeaveTo).toHaveBeenCalledWith('/inventory/list')
+    expect(open).not.toHaveBeenCalled()
+    confirmLeaveTo.and.returnValue(null)
+    expect(await runTo({ hasRealChanges: () => true, confirmLeaveTo })).toBeTrue()
+    expect(open).toHaveBeenCalledTimes(1)
+  })
+
   it('uses hasRealChanges over the form dirty flag', async () => {
     expect(await run({ readProductForm_: dirtyForm(), hasRealChanges: () => false })).toBeTrue()
     expect(open).not.toHaveBeenCalled()
