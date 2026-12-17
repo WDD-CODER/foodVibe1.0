@@ -120,7 +120,7 @@
       <div class="meter-labour" data-testid="labour-block">
         <!-- Plan 906: the staff section takes one line until the chef opens it. -->
         @if (!labourLines_().length && !isStaffOpen_()) {
-          <div class="labour-fold">
+          <div class="labour-fold c-cluster">
             <button
               type="button"
               class="c-chip c-chip--tap labour-chip"
@@ -132,7 +132,7 @@
             </button>
           </div>
         } @else {
-          <div class="labour-fold">
+          <div class="labour-fold c-cluster">
             <button
               type="button"
               class="c-chip c-chip--tap labour-chip"

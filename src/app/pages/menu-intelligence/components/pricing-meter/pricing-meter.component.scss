@@ -18,16 +18,7 @@
 
   /* Plan 906: one line while closed: the chip, and the staff total when there are lines. */
   .labour-fold {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-3);
-    align-items: center;
-  }
-
-  .labour-chip {
-    display: inline-flex;
-    gap: var(--space-1);
-    align-items: center;
+    --cluster-gap: var(--space-3);
   }
 
   .labour-chip__count {
@@ -52,7 +43,7 @@
 
   .labour-field__label {
     font-size: var(--fs-xs);
-    line-height: var(--lh-tight);
+    font-weight: var(--fw-medium);
     color: var(--color-text-muted);
   }
 
