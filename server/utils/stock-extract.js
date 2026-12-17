@@ -183,6 +183,7 @@ function nameIndex(products, countedIds) {
     const name = foldName(product.nameHebrew)
     return {
       product, name, tokens: new Set(name.split(' ').filter(Boolean)),
+      own: !product._masterId,
       counted: countedIds.has(String(product._id)),
       minimum: Number(product.minStockLevel) > 0,
     }
@@ -234,7 +235,7 @@ function similarity(a, b) {
 }
 
 const byRank = (a, b) =>
-  b.score - a.score || Number(b.entry.counted) - Number(a.entry.counted) ||
+  b.score - a.score || Number(b.entry.own) - Number(a.entry.own) || Number(b.entry.counted) - Number(a.entry.counted) ||
   Number(b.entry.minimum) - Number(a.entry.minimum) || a.entry.name.localeCompare(b.entry.name) ||
   String(a.entry.product._id).localeCompare(String(b.entry.product._id))
 
@@ -261,10 +262,18 @@ function matchSpoken(spoken, index) {
     return { status: 'unmatched', products: nearest.map(s => s.entry.product) }
   }
   const [best, second] = scored
+  // Plan 933: one own product with an exact or starts-with fit wins over starter fits.
+  const ownFits = scored.filter(s => s.entry.own)
+  if (ownFits.length === 1 && ownFits[0].score >= SCORE_STARTS) {
+    return { status: 'matched', products: [ownFits[0].entry.product] }
+  }
   if (!second || (second.score < SCORE_CONTAINS && best.score - second.score >= CLEAR_GAP)) {
     return { status: 'matched', products: [best.entry.product] }
   }
-  const close = scored.filter(s => best.score - s.score < CHOICE_WINDOW || s.score >= SCORE_CONTAINS).slice(0, MAX_CANDIDATES)
+  const window = scored.filter(s => best.score - s.score < CHOICE_WINDOW || s.score >= SCORE_CONTAINS)
+  // Plan 933: the best own fit (any score above 0) is listed first.
+  const bestOwn = ownFits[0]
+  const close = (bestOwn ? [bestOwn, ...window.filter(s => s !== bestOwn)] : window).slice(0, MAX_CANDIDATES)
   return { status: 'choose', products: close.map(s => s.entry.product) }
 }
 
