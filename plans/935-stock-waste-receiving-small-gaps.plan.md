@@ -83,6 +83,7 @@ src/app/pages/inventory/components/par-levels/par-levels.component.html
 src/app/pages/inventory/components/par-levels/par-levels.component.spec.ts
 src/app/pages/daily-prep/daily-prep.page.html
 src/app/pages/daily-prep/daily-prep.page.spec.ts
+src/app/pages/inventory/components/stock-variance/stock-variance.component.spec.ts
 ```
 
 ## Read Scope
