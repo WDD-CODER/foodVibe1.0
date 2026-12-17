@@ -75,6 +75,7 @@ src/app/pages/menu-intelligence/menu-intelligence.page.ts
 src/app/pages/menu-intelligence/menu-intelligence.page.html
 src/app/pages/menu-intelligence/menu-intelligence.page.spec.ts
 docs/finance/accounting-export-format.md
+server/test/dish-analysis-store.test.js
 ```
 
 ## Read Scope
