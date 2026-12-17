@@ -155,6 +155,65 @@ describe('MetadataManagerPageComponent', () => {
     })
   })
 
+  // Plan 918: the lists are business-wide, so a staff user reads them and changes nothing.
+  describe('who may change the lists (plan 918)', () => {
+    const CARDS = [
+      'unit',
+      'category',
+      'allergen',
+      'label',
+      'course',
+      'menu-type',
+      'coefficients',
+      'preparation',
+      'section',
+      'station'
+    ]
+    const setRole = (businessRole: 'owner' | 'staff') => {
+      mockMenuTypes.set([{ key: 'buffet_family', fields: [] }])
+      TestBed.inject(UserService)._saveUserLocal({ _id: 'u1', name: 'u', email: 'u@x', businessRole })
+      fixture.detectChanges()
+    }
+    afterEach(() => mockMenuTypes.set([]))
+    const all = (card: string, selector: string): HTMLElement[] =>
+      Array.from((fixture.nativeElement as HTMLElement).querySelectorAll<HTMLElement>(`#mm-sec-${card} ${selector}`))
+    const isLocked = (el: HTMLElement) => el.getAttribute('aria-disabled') === 'true'
+
+    it('staff: every add box, add button and serving-style tick box is locked', () => {
+      setRole('staff')
+      for (const card of CARDS) {
+        const controls = [...all(card, 'input'), ...all(card, '.c-btn-primary')]
+        expect(controls.length).withContext(card).toBeGreaterThan(0)
+        for (const control of controls) expect(isLocked(control)).withContext(card).toBeTrue()
+      }
+      expect(all('menu-type', 'input[type=checkbox]').length).toBeGreaterThan(0)
+
+      const add = spyOn(component, 'onAddMetadata')
+      const box = all('course', 'input')[0] as HTMLInputElement
+      box.value = 'x'
+      box.dispatchEvent(new KeyboardEvent('keyup', { key: 'Enter' }))
+      all('course', '.c-btn-primary')[0].click()
+      expect(add).not.toHaveBeenCalled()
+    })
+
+    it('staff: the lists still show every term', () => {
+      setRole('staff')
+      expect(all('category', '.c-chip').map((c) => c.textContent?.trim())).toEqual(['vegetables', 'meat'])
+    })
+
+    it('owner: nothing is locked and the add button works', () => {
+      setRole('owner')
+      for (const card of CARDS.filter((c) => c !== 'coefficients')) {
+        for (const control of [...all(card, 'input'), ...all(card, '.c-btn-primary')]) {
+          expect(isLocked(control)).withContext(card).toBeFalse()
+        }
+      }
+      const add = spyOn(component, 'onAddMetadata')
+      all('course', '.c-btn-primary')[0].click()
+      expect(add).toHaveBeenCalledTimes(1)
+    })
+  })
+
   // Plan 385: the server re-keys referencing documents, so a rename is one term write + a reload.
   it('renames a category through the registry only, then reloads products', async () => {
     metadataRegistrySpy.renameCategory.and.resolveTo()

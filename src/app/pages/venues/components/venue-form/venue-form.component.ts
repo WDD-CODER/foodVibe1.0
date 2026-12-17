@@ -51,7 +51,8 @@ import {
   isBrokenHours,
   type HoursDraftRow
 } from 'src/app/core/utils/venue-hours.util'
-import { TooltipDirective } from 'src/app/shared/tooltip/tooltip.directive'
+import { DisabledWhyDirective } from 'src/app/shared/tooltip/disabled-why.directive'
+import { PermissionService } from '@services/permission.service'
 
 /** Plan 373 (Q1 = a): any https:// link is accepted as a tour video. */
 const HTTPS_URL = /^\s*https:\/\/\S+\s*$/i
@@ -66,7 +67,7 @@ const ENV_TYPES: EnvironmentType[] = ['professional_kitchen', 'outdoor_field', '
   selector: 'app-venue-form',
   standalone: true,
   imports: [
-    TooltipDirective,
+    DisabledWhyDirective,
     SelectOnFocusDirective,
     CommonModule,
     ReactiveFormsModule,
@@ -97,6 +98,10 @@ export class VenueFormComponent implements OnInit, PendingChangesComponent {
   private readonly userMsg = inject(UserMsgService)
   private readonly translation = inject(TranslationService)
   private readonly cloudinary = inject(CloudinaryService)
+  private readonly permission = inject(PermissionService)
+
+  /** Plan 918: venues are business-wide, so the form is read-only for staff (a translation key, or null). */
+  protected readonly lockWhy_ = computed(() => this.permission.lockReason('create', { type: 'venues' }))
 
   protected venueForm_!: FormGroup
   protected isEditMode_ = signal(false)

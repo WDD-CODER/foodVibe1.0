@@ -15,6 +15,7 @@ import { Router } from '@angular/router'
 import { LucideAngularModule } from 'lucide-angular'
 import { VenueDataService } from '@services/venue-data.service'
 import { UserService } from '@services/user.service'
+import { PermissionService } from '@services/permission.service'
 import { UserMsgService } from '@services/user-msg.service'
 import { RequireAuthService } from 'src/app/core/utils/require-auth.util'
 import { LoggingService } from '@services/logging.service'
@@ -76,6 +77,12 @@ export class VenueListComponent implements OnInit, OnDestroy {
   private readonly userMsg = inject(UserMsgService)
   private readonly logging = inject(LoggingService)
   private readonly confirmModal = inject(ConfirmModalService)
+  private readonly permission = inject(PermissionService)
+
+  /** Plan 918: venues are business-wide, so staff only read them (a translation key, or null). */
+  private readonly staffLock_ = computed(() => this.permission.lockReason('create', { type: 'venues' }))
+  /** Why the add, edit and delete buttons cannot be used (a translation key), or null when they can. */
+  protected readonly lockWhy_ = computed(() => (this.isLoggedIn() ? this.staffLock_() : 'sign_in_to_use'))
 
   /** When true, add button emits addVenueClick instead of navigating (e.g. dashboard tab switch). */
   embeddedInDashboard = false
@@ -95,14 +102,18 @@ export class VenueListComponent implements OnInit, OnDestroy {
 
   protected envTypes = ENV_TYPES
 
-  protected editableFields_ = computed<BulkEditableField[]>(() => [
-    {
-      key: 'environmentType',
-      label: 'environment_type',
-      options: this.envTypes.map((e) => ({ value: e, label: e })),
-      multi: false
-    }
-  ])
+  protected editableFields_ = computed<BulkEditableField[]>(() =>
+    this.staffLock_()
+      ? []
+      : [
+          {
+            key: 'environmentType',
+            label: 'environment_type',
+            options: this.envTypes.map((e) => ({ value: e, label: e })),
+            multi: false
+          }
+        ]
+  )
 
   protected totalVenues_ = computed(() => this.venueData.allVenues_().length)
 
@@ -182,8 +193,15 @@ export class VenueListComponent implements OnInit, OnDestroy {
     return formatVenueHoursLines(item.operatingHours)
   }
 
+  /** For the actions that have no button of their own to lock (the round button, the selection bar): says why not. */
+  private refusedForStaff_(): boolean {
+    const key = this.staffLock_()
+    if (key) this.userMsg.onSetErrorMsg(this.translation_.translate(key))
+    return key !== null
+  }
+
   protected onAddPlace(): void {
-    if (!this.requireAuthService.requireAuth()) return
+    if (!this.requireAuthService.requireAuth() || this.refusedForStaff_()) return
     if (this.embeddedInDashboard) {
       this.addVenueClick.emit()
     } else {
@@ -235,7 +253,7 @@ export class VenueListComponent implements OnInit, OnDestroy {
 
   protected async onBulkDeleteSelected(ids: string[]): Promise<void> {
     if (ids.length === 0) return
-    if (!this.requireAuthService.requireAuth()) return
+    if (!this.requireAuthService.requireAuth() || this.refusedForStaff_()) return
     const message = this.translation_.translate('confirm_bulk_delete_venues').replace('{n}', String(ids.length))
     if (!(await this.confirmModal.open(message, { variant: 'danger' }))) return
     for (const id of ids) {

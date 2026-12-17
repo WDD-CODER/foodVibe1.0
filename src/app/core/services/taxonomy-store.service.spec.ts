@@ -110,6 +110,27 @@ describe('TaxonomyStore', () => {
       expect(store.canEdit(shared)).toBeTrue()
     })
 
+    it('staff neither add nor edit any term; the owner does, the admin edits shared ones (plan 918)', async () => {
+      await store.ensureLoaded()
+      const shared = store.find('allergen', 'nuts')!
+      const own = store.find('allergen', 'lupin')!
+      user.set({ _id: 'u1', name: 'u', email: 'u@x', businessRole: 'staff' })
+      expect(store.canAdd()).toBeFalse()
+      expect(store.canEdit(own)).toBeFalse()
+      expect(store.canEdit(shared)).toBeFalse()
+      const refused = await store.removeByKey('allergen', 'lupin').catch((e: unknown) => e)
+      expect(store.errorMessage(refused)).toBe('no_permission')
+      expect(storage.remove).not.toHaveBeenCalled()
+
+      user.set({ _id: 'o1', name: 'o', email: 'o@x', businessRole: 'owner' })
+      expect(store.canAdd()).toBeTrue()
+      expect(store.canEdit(own)).toBeTrue()
+      expect(store.canEdit(shared)).toBeFalse()
+
+      user.set({ _id: 'boss', name: 'b', email: 'b@x', businessRole: 'owner', isPlatformAdmin: true })
+      expect(store.canEdit(shared)).toBeTrue()
+    })
+
     it('updateByKey / removeByKey refuse a shared term for a non-admin', async () => {
       await store.ensureLoaded()
       await expectAsync(store.updateByKey('allergen', 'nuts', { sortOrder: 5 })).toBeRejectedWith(

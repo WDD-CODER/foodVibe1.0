@@ -8,6 +8,7 @@ import { SelectOnFocusDirective } from '@directives/select-on-focus.directive'
 import { ConfirmModalService } from '@services/confirm-modal.service'
 import { LoggingService } from '@services/logging.service'
 import { MenuEventTypeService } from '@services/menu-event-type.service'
+import { PermissionService } from '@services/permission.service'
 import { TaxonomyStore } from '@services/taxonomy-store.service'
 import { TranslationService } from '@services/translation.service'
 import { UserMsgService } from '@services/user-msg.service'
@@ -68,6 +69,7 @@ export class CoefficientManagerComponent {
   private readonly userMsg_ = inject(UserMsgService)
   private readonly translation_ = inject(TranslationService)
   private readonly logging_ = inject(LoggingService)
+  private readonly permission_ = inject(PermissionService)
   private readonly host_ = inject<ElementRef<HTMLElement>>(ElementRef)
 
   // 2. VIEW CHILDREN
@@ -92,6 +94,10 @@ export class CoefficientManagerComponent {
   private leavePrompt_: Promise<boolean> | null = null
 
   // 5. COMPUTED
+  /** Plan 918: event and serving types are business-wide, so the card is read-only for staff (a translation key). */
+  protected readonly staffLock_ = computed(() => this.permission_.lockReason('create', { type: 'taxonomyTerms' }))
+  /** Why a row that cannot be edited is locked (a translation key). */
+  protected readonly rowLockKey_ = computed(() => this.staffLock_() ?? 'taxonomy_shared_admin_only')
   protected readonly invalidRowId = computed(() => this.invalid_()?.row ?? null)
   /** Drafts that differ from the stored value (or can't be read as a number). */
   private readonly changes = computed<CoefficientChange[]>(() =>
@@ -110,7 +116,7 @@ export class CoefficientManagerComponent {
   )
   /** Why «שמור» cannot be used (a translation key), or null when it can. A running save is not a reason. */
   protected readonly saveWhy_ = computed<string | null>(() => {
-    if (!this.isDirty()) return 'why_nothing_to_save'
+    if (!this.isDirty()) return this.staffLock_() ?? 'why_nothing_to_save'
     return this.changes().every((c) => c.isValid) ? null : 'coefficient_invalid'
   })
   private readonly invalidRows = computed(
@@ -129,7 +135,7 @@ export class CoefficientManagerComponent {
   // 6. METHODS — Create
   async onAddEventType(nameInput: HTMLInputElement, coefficientInput: HTMLInputElement): Promise<void> {
     const name = nameInput.value.trim()
-    if (!name) return
+    if (!name || this.staffLock_()) return
     const value = parseCoefficient(coefficientInput.value)
     if (!isValidCoefficient(value)) {
       this.invalid_.set({ row: 'new', key: 'coefficient_invalid' })
@@ -154,7 +160,7 @@ export class CoefficientManagerComponent {
   }
 
   // Read
-  /** Own terms are always editable; shared ones only by the platform admin (the server decides again). */
+  /** Own terms are editable by anyone but staff; shared ones only by the platform admin (the server decides again). */
   canEdit(term: TaxonomyTermOf<CoefficientKind>): boolean {
     return this.taxonomy_.canEdit(term)
   }

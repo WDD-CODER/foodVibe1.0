@@ -15,8 +15,8 @@
             <lucide-icon
               name="lock"
               [size]="14"
-              [appTooltip]="'taxonomy_shared_admin_only' | translatePipe"
-              [attr.aria-label]="'taxonomy_shared_admin_only' | translatePipe"
+              [appTooltip]="rowLockKey_() | translatePipe"
+              [attr.aria-label]="rowLockKey_() | translatePipe"
             ></lucide-icon>
           }
         </span>
@@ -33,7 +33,7 @@
             [attr.data-coef-row]="rowId('eventType', term)"
             [attr.aria-invalid]="isRowInvalid(rowId('eventType', term)) ? 'true' : null"
             [value]="formatCoefficient(term.coefficient ?? 1)"
-            [appDisabledWhy]="!canEdit(term) ? ('taxonomy_shared_admin_only' | translatePipe) : null"
+            [appDisabledWhy]="!canEdit(term) ? (rowLockKey_() | translatePipe) : null"
             (input)="onDraftInput('eventType', term, coefInput.value)"
             (keyup.enter)="onSave()"
           />
@@ -66,6 +66,7 @@
       autocomplete="off"
       [placeholder]="'add_new_event_type' | translatePipe"
       [attr.aria-label]="'menu_event_type' | translatePipe"
+      [appDisabledWhy]="staffLock_() ? (staffLock_()! | translatePipe) : null"
       (keyup.enter)="onAddEventType(newName, newCoef)"
     />
     <input
@@ -79,9 +80,15 @@
       value="1"
       [attr.aria-label]="'coefficient_label' | translatePipe"
       [attr.aria-invalid]="invalidRowId() === 'new' ? 'true' : null"
+      [appDisabledWhy]="staffLock_() ? (staffLock_()! | translatePipe) : null"
       (keyup.enter)="onAddEventType(newName, newCoef)"
     />
-    <button type="button" class="c-btn-primary" (click)="onAddEventType(newName, newCoef)">
+    <button
+      type="button"
+      class="c-btn-primary"
+      [appDisabledWhy]="staffLock_() ? (staffLock_()! | translatePipe) : null"
+      (click)="onAddEventType(newName, newCoef)"
+    >
       {{ 'metadata_add' | translatePipe }}
     </button>
   </div>
@@ -99,8 +106,8 @@
             <lucide-icon
               name="lock"
               [size]="14"
-              [appTooltip]="'taxonomy_shared_admin_only' | translatePipe"
-              [attr.aria-label]="'taxonomy_shared_admin_only' | translatePipe"
+              [appTooltip]="rowLockKey_() | translatePipe"
+              [attr.aria-label]="rowLockKey_() | translatePipe"
             ></lucide-icon>
           }
         </span>
@@ -117,7 +124,7 @@
             [attr.data-coef-row]="rowId('menuType', term)"
             [attr.aria-invalid]="isRowInvalid(rowId('menuType', term)) ? 'true' : null"
             [value]="formatCoefficient(term.coefficient ?? 1)"
-            [appDisabledWhy]="!canEdit(term) ? ('taxonomy_shared_admin_only' | translatePipe) : null"
+            [appDisabledWhy]="!canEdit(term) ? (rowLockKey_() | translatePipe) : null"
             (input)="onDraftInput('menuType', term, servingInput.value)"
             (keyup.enter)="onSave()"
           />

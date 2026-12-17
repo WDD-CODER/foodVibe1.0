@@ -23,7 +23,7 @@ describe('TaxonomyKindManagerComponent inline rename', () => {
       imports: [TaxonomyKindManagerComponent, LucideAngularModule.pick(TEST_LUCIDE_ICONS)],
       providers: [
         { provide: TranslationService, useValue: { translate: (k: string) => k } },
-        { provide: UserService, useValue: { isLoggedIn: signal(true) } }
+        { provide: UserService, useValue: { isLoggedIn: signal(true), user_: signal(null) } }
       ]
     }).compileComponents()
     fixture = TestBed.createComponent(TaxonomyKindManagerComponent)
@@ -81,7 +81,7 @@ describe('TaxonomyKindManagerComponent unsaved text (plan 785)', () => {
       imports: [TaxonomyKindManagerComponent, LucideAngularModule.pick(TEST_LUCIDE_ICONS)],
       providers: [
         { provide: TranslationService, useValue: { translate: (k: string) => k } },
-        { provide: UserService, useValue: { isLoggedIn: signal(true) } },
+        { provide: UserService, useValue: { isLoggedIn: signal(true), user_: signal(null) } },
         { provide: ConfirmModalService, useValue: { open: ask } }
       ]
     }).compileComponents()

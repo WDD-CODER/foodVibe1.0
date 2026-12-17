@@ -109,14 +109,12 @@ describe('staff: products and money', () => {
 })
 
 describe('staff: taxonomy terms', () => {
-  it('cannot add eventType or menuType, can add ingredientCategory', async () => {
-    for (const kind of ['eventType', 'menuType']) {
+  it('cannot add a term of any kind (plan 918); the owner can', async () => {
+    for (const kind of ['eventType', 'menuType', 'ingredientCategory']) {
       const res = await request(app).post(url('taxonomyTerms')).set(as(STAFF)).send({ kind, key: 'k1', sortOrder: 0 })
       expect(res.status).toBe(403)
       expect(res.body).toEqual(FORBIDDEN)
     }
-    const ok = await request(app).post(url('taxonomyTerms')).set(as(STAFF)).send({ kind: 'ingredientCategory', key: 'k2', sortOrder: 0 })
-    expect(ok.status).toBe(201)
     const owner = await request(app).post(url('taxonomyTerms')).set(as(OWNER)).send({ kind: 'eventType', key: 'k3', sortOrder: 0 })
     expect(owner.status).toBe(201)
   })
@@ -128,7 +126,7 @@ describe('staff: taxonomy terms', () => {
     expect((await raw('taxonomyTerms', 't-own')).sortOrder).toBe(0)
   })
 
-  it('cannot edit a locked-kind term even when he created it', async () => {
+  it('cannot edit or delete a term even when he created it', async () => {
     await seed('taxonomyTerms', { kind: 'eventType', key: 'mine', sortOrder: 0 }, 't-st', 'st1')
     expect((await request(app).put(url('taxonomyTerms', 't-st')).set(as(STAFF)).send({ sortOrder: 4 })).status).toBe(403)
     expect((await request(app).delete(url('taxonomyTerms', 't-st')).set(as(STAFF))).status).toBe(403)
@@ -227,7 +225,7 @@ describe('plan 449: closed permission holes', () => {
   })
 })
 
-describe('plan 475: staff renames only units he created', () => {
+describe('plans 475, 918: staff renames no unit; the owner does and the products follow', () => {
   const unitTerm = (_id, key, createdBy) =>
     stored({ kind: 'unit', key, gramRate: 5000, sortOrder: 0 }, { _id, userId: createdBy, businessId: 'b1', createdBy })
   const productUsing = (key) =>
@@ -249,10 +247,13 @@ describe('plan 475: staff renames only units he created', () => {
     expect(await raw('products', 'p-unit')).toEqual(before)
   })
 
-  it('re-keying a unit he created is 200 and the product follows', async () => {
+  it('re-keying a unit he created is 403 for staff; for the owner it is 200 and the product follows', async () => {
     await testDb().collection('taxonomyTerms').insertOne(unitTerm('u-st', 'crate', 'st1'))
     await testDb().collection('products').insertOne(productUsing('crate'))
-    const res = await request(app).put(url('taxonomyTerms', 'u-st')).set(as(STAFF)).send({ key: 'carton' })
+    const refused = await request(app).put(url('taxonomyTerms', 'u-st')).set(as(STAFF)).send({ key: 'carton' })
+    expect(refused.status).toBe(403)
+    expect((await raw('taxonomyTerms', 'u-st')).key).toBe('crate')
+    const res = await request(app).put(url('taxonomyTerms', 'u-st')).set(as(OWNER)).send({ key: 'carton' })
     expect(res.status).toBe(200)
     const product = await raw('products', 'p-unit')
     expect(product.baseUnit).toBe('carton')

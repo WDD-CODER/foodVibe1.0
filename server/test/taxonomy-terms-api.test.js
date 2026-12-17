@@ -32,6 +32,28 @@ const term = (userId, kind, key, extra = {}) => ({
   _id: `${kind}:${userId}:${key}`, schemaVersion: 2, userId, businessId: userId === '__master__' ? '__master__' : `b_${userId}`, createdBy: userId, createdAt: 1, updatedAt: 1, sortOrder: 0, kind, key, ...extra,
 });
 
+// Plan 918: the lists are business-wide, so staff write no term of any kind.
+describe('staff writes', () => {
+  const staff = req => req.set('Authorization', `Bearer ${signTestToken({ userId: 'cookA', businessId: 'b_userA', businessRole: 'staff' })}`);
+
+  it('POST, PUT and DELETE are 403 for every kind and nothing changes', async () => {
+    for (const kind of ['allergen', 'course', 'label', 'unit', 'ingredientCategory', 'station', 'eventType']) {
+      const own = term('cookA', kind, 'old', { businessId: 'b_userA' });
+      await testDb().collection('taxonomyTerms').insertOne(own);
+      expect((await staff(request(app).post(URL)).send({ kind, key: 'new', sortOrder: 0 })).status).toBe(403);
+      expect((await staff(request(app).put(`${URL}/${own._id}`)).send({ sortOrder: 3 })).status).toBe(403);
+      expect((await staff(request(app).delete(`${URL}/${own._id}`))).status).toBe(403);
+      expect(await testDb().collection('taxonomyTerms').find({ kind }).toArray()).toEqual([own]);
+    }
+  });
+
+  it('staff still read every term', async () => {
+    await testDb().collection('taxonomyTerms').insertMany([term('__master__', 'allergen', 'nuts'), term('userA', 'allergen', 'lupin')]);
+    const res = await staff(request(app).get(URL));
+    expect(res.body.map(t => t.key).sort()).toEqual(['lupin', 'nuts']);
+  });
+});
+
 describe('reads', () => {
   it('a signed-in user gets master terms plus their own, never another user\'s', async () => {
     await testDb().collection('taxonomyTerms').insertMany([

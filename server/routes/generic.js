@@ -34,7 +34,7 @@ const { PRODUCT_NAME_TAKEN, findProductNameClash, isRename } = require('../utils
 const { PHONE_TAKEN, findLiveClientByPhoneKey, insertClientOrJoin, refreshClientEvents } = require('../utils/client-upsert');
 // Plan 913: a delete remembers what it took away (recipe lines, supplier prices) so a restore puts it back.
 const { DeleteLinksRefusal, stripProductFromRecipes, restoreProductLines, unlinkSupplierRemembering, relinkSupplier } = require('../utils/delete-links');
-const { assertCan, staffProjection, stripMoneyFields, moneyFieldsChanged, hideMoneyFromStaff, restoreHiddenMoney, LOCKED_TAXONOMY_KINDS, SYSTEM_TYPES } = require('../utils/permissions');
+const { assertCan, staffProjection, stripMoneyFields, moneyFieldsChanged, hideMoneyFromStaff, restoreHiddenMoney, OWNER_ONLY_TYPES, SYSTEM_TYPES } = require('../utils/permissions');
 
 const router = Router();
 
@@ -212,14 +212,13 @@ async function withLinkedMenuFile(req, type, body) {
   return linked ? { ...rest, sourceFileId: linked } : rest;
 }
 
-/** Plan 427: permission action for changing or deleting a stored doc (locked taxonomy kinds are owner-only). */
-const writeAction = (type, doc, fallback) =>
-  type === TAXONOMY && LOCKED_TAXONOMY_KINDS.includes(doc?.kind) ? 'editTaxonomy' : fallback;
+/** Plans 427, 918: permission action for writing a doc of `type`; every taxonomy term, of any kind, is owner-only. */
+const writeAction = (type, fallback) => (type === TAXONOMY ? 'editTaxonomy' : fallback);
 
 /** Plan 427: may this caller delete `doc`? Sends the 403 and returns false when not. System collections are exempt. */
 function authorizeDelete(req, res, type, doc) {
   if (SYSTEM_TYPES.includes(type)) return true;
-  return assertCan(req, res, writeAction(type, doc, 'delete'), { type, doc });
+  return assertCan(req, res, writeAction(type, 'delete'), { type, doc });
 }
 
 /**
@@ -228,22 +227,21 @@ function authorizeDelete(req, res, type, doc) {
  */
 function authorizeEdit(req, res, type, current, merged) {
   if (SYSTEM_TYPES.includes(type)) return true;
-  // Locked kinds are owner-only whether the stored term or the resulting one is in a locked kind.
-  const action = writeAction(type, merged, writeAction(type, current, 'edit'));
-  if (!assertCan(req, res, action, { type, doc: current })) return false;
+  if (!assertCan(req, res, writeAction(type, 'edit'), { type, doc: current })) return false;
   if (moneyFieldsChanged(type, current, merged)) return assertCan(req, res, 'editMoney', { type, doc: current });
   return true;
 }
 
 /**
- * Plan 427: extra Trash filter by role. Owner: whole Trash. Staff: only items they created. Any other role is
- * refused (403 sent, `null` returned).
+ * Plan 427: extra Trash filter by role. Owner: whole Trash. Staff: only items they created, and nothing of a type
+ * only the owner may write (plan 918). Anything else is refused (403 sent, `null` returned).
  */
 function trashOwnerFilter(req, res) {
   const role = req.user?.businessRole;
+  const { type } = req.params;
   if (role === 'owner' || role === 'consultant') return {};
-  if (role === 'staff') return { createdBy: req.user.userId };
-  assertCan(req, res, 'delete', {});
+  if (role === 'staff' && type !== TAXONOMY && !OWNER_ONLY_TYPES.has(type)) return { createdBy: req.user.userId };
+  assertCan(req, res, writeAction(type, 'delete'), { type });
   return null;
 }
 
@@ -654,7 +652,7 @@ router.post('/:type', verifyToken, async (req, res) => {
     if (shared && !isPlatformAdmin(req)) return res.status(403).json({ error: 'Only an admin can add a shared term' });
     // Plan 427: permission before any write; a staff member's new doc is saved without money fields.
     if (!SYSTEM_TYPES.includes(entityType)) {
-      if (!assertCan(req, res, writeAction(entityType, safeEntity, 'create'), { type: entityType })) return;
+      if (!assertCan(req, res, writeAction(entityType, 'create'), { type: entityType })) return;
       if (req.user.businessRole === 'staff') {
         safeEntity = stripMoneyFields(entityType, safeEntity);
         // A supplier source is only valid with its price (product schema), so a stripped source is dropped.

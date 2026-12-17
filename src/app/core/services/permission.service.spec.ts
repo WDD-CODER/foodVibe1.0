@@ -69,8 +69,33 @@ describe('PermissionService.can', () => {
   describe('staff', () => {
     beforeEach(() => user_.set(STAFF))
 
-    it('creates anything', () => {
+    it('creates products and recipes', () => {
       expect(service.can('create', { type: 'products' })).toBeTrue()
+      expect(service.can('create', { type: 'recipes' })).toBeTrue()
+    })
+
+    it('never writes the business-wide lists, even what he created; the owner and a consultant do (plan 918)', () => {
+      for (const type of ['suppliers', 'venues', 'taxonomyTerms']) {
+        for (const action of ['create', 'edit', 'delete'] as const) {
+          user_.set(STAFF)
+          expect(service.can(action, { type, doc: { createdBy: 's1' } }))
+            .withContext(`${action} ${type}`)
+            .toBeFalse()
+          for (const user of [OWNER, CONSULTANT]) {
+            user_.set(user)
+            expect(service.can(action, { type, doc: { createdBy: 's1' } })).toBeTrue()
+          }
+        }
+      }
+    })
+
+    it('lockReason names the reason for staff only; a signed-out visitor and the owner get null', () => {
+      expect(service.lockReason('create', { type: 'suppliers' })).toBe('no_permission')
+      expect(service.lockReason('create', { type: 'products' })).toBeNull()
+      user_.set(OWNER)
+      expect(service.lockReason('create', { type: 'suppliers' })).toBeNull()
+      user_.set(null)
+      expect(service.lockReason('create', { type: 'suppliers' })).toBeNull()
     })
 
     it('edits and deletes only what he created', () => {

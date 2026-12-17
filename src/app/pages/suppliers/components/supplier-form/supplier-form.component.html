@@ -1,3 +1,4 @@
+@let lockWhy = lockWhy_() ? (lockWhy_()! | translatePipe) : null;
 <div class="c-form-page supplier-form-container" dir="rtl">
   <app-page-header>
     @if (isEditMode_()) {
@@ -21,16 +22,23 @@
           id="nameHebrew"
           type="text"
           formControlName="nameHebrew"
+          [appDisabledWhy]="lockWhy"
           class="c-input"
           [class.c-input--invalid]="validationErrors_()['nameHebrew']"
           [attr.aria-invalid]="validationErrors_()['nameHebrew'] ? true : null"
         />
       </app-form-field>
       <app-form-field label="contact_person" forId="contactPerson">
-        <input id="contactPerson" type="text" formControlName="contactPerson" class="c-input" />
+        <input
+          id="contactPerson"
+          type="text"
+          [appDisabledWhy]="lockWhy"
+          formControlName="contactPerson"
+          class="c-input"
+        />
       </app-form-field>
       <app-form-field label="phone" forId="phone">
-        <input id="phone" type="tel" formControlName="phone" class="c-input" />
+        <input id="phone" type="tel" [appDisabledWhy]="lockWhy" formControlName="phone" class="c-input" />
       </app-form-field>
       <app-form-field label="email" forId="email" [error]="emailError()">
         <input
@@ -38,6 +46,7 @@
           type="email"
           dir="ltr"
           formControlName="email"
+          [appDisabledWhy]="lockWhy"
           class="c-input"
           [class.c-input--invalid]="emailError()"
           [attr.aria-invalid]="emailError() ? true : null"
@@ -49,14 +58,29 @@
           type="time"
           formControlName="orderCutoffTime"
           class="c-input"
-          [appTooltip]="'supplier_order_cutoff_hint' | translatePipe"
+          [appDisabledWhy]="lockWhy"
+          [disabledWhyTip]="'supplier_order_cutoff_hint' | translatePipe"
         />
       </app-form-field>
       <app-form-field label="min_order" forId="minOrderMov">
-        <input id="minOrderMov" type="number" formControlName="minOrderMov" min="0" class="c-input" />
+        <input
+          id="minOrderMov"
+          type="number"
+          [appDisabledWhy]="lockWhy"
+          formControlName="minOrderMov"
+          min="0"
+          class="c-input"
+        />
       </app-form-field>
       <app-form-field label="lead_time" forId="leadTimeDays">
-        <input id="leadTimeDays" type="number" formControlName="leadTimeDays" min="0" class="c-input" />
+        <input
+          id="leadTimeDays"
+          type="number"
+          [appDisabledWhy]="lockWhy"
+          formControlName="leadTimeDays"
+          min="0"
+          class="c-input"
+        />
       </app-form-field>
     </div>
 
@@ -65,7 +89,7 @@
       <div class="c-chip-group" formArrayName="deliveryDays">
         @for (ctrl of deliveryDaysArray.controls; track $index) {
           <label class="c-chip c-chip--toggle">
-            <input type="checkbox" [formControlName]="$index" />
+            <input type="checkbox" [formControlName]="$index" [appDisabledWhy]="lockWhy" />
             <span>{{ dayKeys[$index] | translatePipe }}</span>
           </label>
         }
@@ -76,7 +100,7 @@
       <button type="button" class="c-btn-ghost" (click)="onCancel()">
         {{ 'cancel' | translatePipe }}
       </button>
-      <button type="submit" class="c-btn-primary" [disabled]="isSaving_()">
+      <button type="submit" class="c-btn-primary" [disabled]="isSaving_()" [appDisabledWhy]="lockWhy">
         {{ 'save' | translatePipe }}
       </button>
     </div>

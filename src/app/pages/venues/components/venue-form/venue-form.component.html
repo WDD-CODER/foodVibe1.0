@@ -1,3 +1,4 @@
+@let lockWhy = lockWhy_() ? (lockWhy_()! | translatePipe) : null;
 <div class="venue-form-container" dir="rtl">
   <header class="form-header">
     @if (isEditMode_()) {
@@ -21,7 +22,13 @@
         @if (isUploadingPhoto_()) {
           <app-loader size="small" [inline]="true" class="venue-photo-loader" />
         }
-        <input type="file" accept="image/*" class="venue-photo-file-input" (change)="onPhotoSelected($event)" />
+        <input
+          type="file"
+          accept="image/*"
+          class="venue-photo-file-input"
+          [appDisabledWhy]="lockWhy"
+          (change)="onPhotoSelected($event)"
+        />
       </label>
     </div>
 
@@ -29,7 +36,7 @@
       <div class="venue-active">
         <div class="c-chip-group">
           <label class="c-chip c-chip--toggle">
-            <input type="checkbox" formControlName="active" />
+            <input type="checkbox" formControlName="active" [appDisabledWhy]="lockWhy" />
             <span>{{ 'venue_active' | translatePipe }}</span>
           </label>
         </div>
@@ -39,6 +46,7 @@
           id="nameHebrew"
           type="text"
           formControlName="nameHebrew"
+          [appDisabledWhy]="lockWhy"
           class="c-input"
           [class.c-input--invalid]="validationErrors_()['nameHebrew']"
           [attr.aria-invalid]="validationErrors_()['nameHebrew'] ? true : null"
@@ -48,18 +56,25 @@
         <app-custom-select
           triggerId="environmentType"
           formControlName="environmentType"
+          [disabledWhy]="lockWhy"
           [options]="envOptions"
           [placeholder]="'environment_type'"
           [typeToFilter]="true"
         />
       </app-form-field>
       <app-form-field label="notes" forId="notes" layout="full">
-        <textarea id="notes" formControlName="notes" rows="2" class="c-input"></textarea>
+        <textarea id="notes" formControlName="notes" rows="2" class="c-input" [appDisabledWhy]="lockWhy"></textarea>
       </app-form-field>
       <app-form-field label="address" forId="address">
         <!-- Human 2026-11-23 (D7): type the address, or tap the pin to save where you stand. -->
         <div class="c-input-wrapper venue-address-input">
-          <input id="address" type="text" formControlName="address" [class.is-auto]="addressAuto_()" />
+          <input
+            id="address"
+            type="text"
+            formControlName="address"
+            [class.is-auto]="addressAuto_()"
+            [appDisabledWhy]="lockWhy"
+          />
           @if (canLocate) {
             <button
               type="button"
@@ -68,7 +83,8 @@
               [disabled]="isLocating_()"
               [attr.aria-busy]="isLocating_() ? true : null"
               [attr.aria-label]="'use_current_location' | translatePipe"
-              [appTooltip]="'use_current_location' | translatePipe"
+              [appDisabledWhy]="lockWhy"
+              [disabledWhyTip]="'use_current_location' | translatePipe"
             >
               @if (isLocating_()) {
                 <app-loader size="small" [inline]="true" />
@@ -82,7 +98,7 @@
           <p class="location-saved">
             <lucide-icon name="map-pin" [size]="16"></lucide-icon>
             <span>{{ locationLabel_() }}</span>
-            <button type="button" class="c-btn-ghost--sm" (click)="clearLocation()">
+            <button type="button" class="c-btn-ghost--sm" (click)="clearLocation()" [appDisabledWhy]="lockWhy">
               {{ 'clear' | translatePipe }}
             </button>
           </p>
@@ -92,14 +108,21 @@
         }
       </app-form-field>
       <app-form-field label="capacity" forId="capacity">
-        <input id="capacity" type="number" formControlName="capacity" min="0" class="c-input" />
+        <input
+          id="capacity"
+          type="number"
+          formControlName="capacity"
+          min="0"
+          class="c-input"
+          [appDisabledWhy]="lockWhy"
+        />
       </app-form-field>
     </div>
 
     <div class="form-section infra-section" formArrayName="contacts">
       <div class="infra-header">
         <h3>{{ 'venue_contacts' | translatePipe }}</h3>
-        <button type="button" class="c-btn-ghost" (click)="addContact()">
+        <button type="button" class="c-btn-ghost" (click)="addContact()" [appDisabledWhy]="lockWhy">
           <lucide-icon name="plus" [size]="16"></lucide-icon>
           {{ 'venue_add_contact' | translatePipe }}
         </button>
@@ -109,6 +132,7 @@
           <input
             type="text"
             formControlName="name"
+            [appDisabledWhy]="lockWhy"
             class="c-input"
             [placeholder]="'contact_name' | translatePipe"
             [attr.aria-label]="'contact_name' | translatePipe"
@@ -117,6 +141,7 @@
           <input
             type="tel"
             formControlName="phone"
+            [appDisabledWhy]="lockWhy"
             class="c-input"
             [placeholder]="'contact_phone' | translatePipe"
             [attr.aria-label]="'contact_phone' | translatePipe"
@@ -124,6 +149,7 @@
           <input
             type="text"
             formControlName="role"
+            [appDisabledWhy]="lockWhy"
             class="c-input"
             [placeholder]="'contact_role' | translatePipe"
             [attr.aria-label]="'contact_role' | translatePipe"
@@ -132,6 +158,7 @@
             type="button"
             class="btn-icon"
             (click)="removeContact(i)"
+            [appDisabledWhy]="lockWhy"
             [attr.aria-label]="'remove' | translatePipe"
           >
             <lucide-icon name="trash-2" [size]="16"></lucide-icon>
@@ -140,12 +167,19 @@
       }
     </div>
 
-    <app-hours-editor [(rows)]="hoursRows_" [showMarks]="hoursSubmitAttempted_()" />
+    <!-- The hours editor has no reason input: the wrapper says why and the editor inside is inert. -->
+    <div [appDisabledWhy]="lockWhy">
+      <app-hours-editor
+        [attr.inert]="lockWhy ? '' : null"
+        [(rows)]="hoursRows_"
+        [showMarks]="hoursSubmitAttempted_()"
+      />
+    </div>
 
     <div class="form-section infra-section" formArrayName="videos">
       <div class="infra-header">
         <h3>{{ 'venue_videos' | translatePipe }}</h3>
-        <button type="button" class="c-btn-ghost" (click)="addVideo()">
+        <button type="button" class="c-btn-ghost" (click)="addVideo()" [appDisabledWhy]="lockWhy">
           <lucide-icon name="plus" [size]="16"></lucide-icon>
           {{ 'venue_add_video' | translatePipe }}
         </button>
@@ -157,6 +191,7 @@
             inputmode="url"
             dir="ltr"
             formControlName="url"
+            [appDisabledWhy]="lockWhy"
             class="c-input video-url"
             [placeholder]="'video_url' | translatePipe"
             [attr.aria-label]="'video_url' | translatePipe"
@@ -167,6 +202,7 @@
             class="video-date"
             [inputId]="'video-date-' + i"
             ariaLabelKey="visit_date"
+            [disabledWhy]="lockWhy"
             [value]="ctrl.get('visitDate')?.value ?? ''"
             (valueChange)="ctrl.get('visitDate')?.setValue($event)"
             (invalidChange)="ctrl.get('visitDateInvalid')?.setValue($event)"
@@ -174,11 +210,18 @@
           <input
             type="text"
             formControlName="note"
+            [appDisabledWhy]="lockWhy"
             class="c-input video-note"
             [placeholder]="'notes' | translatePipe"
             [attr.aria-label]="'notes' | translatePipe"
           />
-          <button type="button" class="btn-icon" (click)="removeVideo(i)" [attr.aria-label]="'remove' | translatePipe">
+          <button
+            type="button"
+            class="btn-icon"
+            (click)="removeVideo(i)"
+            [appDisabledWhy]="lockWhy"
+            [attr.aria-label]="'remove' | translatePipe"
+          >
             <lucide-icon name="trash-2" [size]="16"></lucide-icon>
           </button>
           @if (ctrl.get('url')?.invalid && ctrl.get('url')?.touched) {
@@ -191,7 +234,7 @@
     <div class="form-section infra-section" formArrayName="availableInfrastructure">
       <div class="infra-header">
         <h3>{{ 'venue_infrastructure_group' | translatePipe }}</h3>
-        <button type="button" class="c-btn-ghost" (click)="addInfraRow('infra')">
+        <button type="button" class="c-btn-ghost" (click)="addInfraRow('infra')" [appDisabledWhy]="lockWhy">
           <lucide-icon name="plus" [size]="16"></lucide-icon>
           {{ 'add_row' | translatePipe }}
         </button>
@@ -204,16 +247,24 @@
           <div class="infra-row" [formGroupName]="i">
             <app-custom-select
               formControlName="equipmentId"
+              [disabledWhy]="lockWhy"
               [options]="infraOptions_()"
               [placeholder]="'choose_equipment'"
               [typeToFilter]="true"
               [translateLabels]="false"
             />
-            <input type="number" formControlName="availableQuantity" min="0" placeholder="0" />
+            <input
+              type="number"
+              formControlName="availableQuantity"
+              min="0"
+              placeholder="0"
+              [appDisabledWhy]="lockWhy"
+            />
             <button
               type="button"
               class="btn-icon"
               (click)="removeInfraRow(i)"
+              [appDisabledWhy]="lockWhy"
               [attr.aria-label]="'remove' | translatePipe"
             >
               <lucide-icon name="trash-2" [size]="16"></lucide-icon>
@@ -226,7 +277,7 @@
     <div class="form-section infra-section" formArrayName="availableInfrastructure">
       <div class="infra-header">
         <h3>{{ 'venue_other_equipment_group' | translatePipe }}</h3>
-        <button type="button" class="c-btn-ghost" (click)="addInfraRow('other')">
+        <button type="button" class="c-btn-ghost" (click)="addInfraRow('other')" [appDisabledWhy]="lockWhy">
           <lucide-icon name="plus" [size]="16"></lucide-icon>
           {{ 'add_row' | translatePipe }}
         </button>
@@ -236,16 +287,24 @@
           <div class="infra-row" [formGroupName]="i">
             <app-custom-select
               formControlName="equipmentId"
+              [disabledWhy]="lockWhy"
               [options]="otherEquipmentOptions_()"
               [placeholder]="'choose_equipment'"
               [typeToFilter]="true"
               [translateLabels]="false"
             />
-            <input type="number" formControlName="availableQuantity" min="0" placeholder="0" />
+            <input
+              type="number"
+              formControlName="availableQuantity"
+              min="0"
+              placeholder="0"
+              [appDisabledWhy]="lockWhy"
+            />
             <button
               type="button"
               class="btn-icon"
               (click)="removeInfraRow(i)"
+              [appDisabledWhy]="lockWhy"
               [attr.aria-label]="'remove' | translatePipe"
             >
               <lucide-icon name="trash-2" [size]="16"></lucide-icon>
@@ -259,7 +318,7 @@
       <button type="button" class="c-btn-ghost" (click)="onCancel()">
         {{ 'cancel' | translatePipe }}
       </button>
-      <button type="submit" class="c-btn-primary" [disabled]="isSaving_()">
+      <button type="submit" class="c-btn-primary" [disabled]="isSaving_()" [appDisabledWhy]="lockWhy">
         @if (isSaving_()) {
           <app-loader size="small" [inline]="true" />
         }

@@ -23,6 +23,8 @@ import { TranslatePipe } from 'src/app/core/pipes/translation-pipe.pipe'
 import { DisabledWhyDirective } from 'src/app/shared/tooltip/disabled-why.directive'
 import { LoaderComponent } from 'src/app/shared/loader/loader.component'
 import { UserService } from '@services/user.service'
+import { UserMsgService } from '@services/user-msg.service'
+import { PermissionService } from '@services/permission.service'
 import { RequireAuthService } from 'src/app/core/utils/require-auth.util'
 import { LoggingService } from '@services/logging.service'
 import { ConfirmModalService } from '@services/confirm-modal.service'
@@ -98,6 +100,13 @@ export class SupplierListComponent implements OnInit, OnDestroy {
   private readonly confirmModal = inject(ConfirmModalService)
   private readonly productData = inject(ProductDataService)
   private readonly masterPush = inject(MasterPushService)
+  private readonly permission = inject(PermissionService)
+  private readonly userMsg = inject(UserMsgService)
+
+  /** Plan 918: suppliers are business-wide, so staff only read them (a translation key, or null). */
+  protected readonly staffLock_ = computed(() => this.permission.lockReason('create', { type: 'suppliers' }))
+  /** Why the add, edit and delete buttons cannot be used (a translation key), or null when they can. */
+  protected readonly lockWhy_ = computed(() => (this.isLoggedIn() ? this.staffLock_() : 'sign_in_to_use'))
 
   protected searchQuery_ = signal('')
   protected readonly listControls = useListControls<never>({ search: this.searchQuery_ })
@@ -221,8 +230,15 @@ export class SupplierListComponent implements OnInit, OnDestroy {
     return this.kitchenState.products_().filter((p) => getSupplierIds(p).includes(supplierId)).length
   }
 
+  /** For the actions that have no button of their own to lock (the round button, the selection bar): says why not. */
+  private refusedForStaff_(): boolean {
+    const key = this.staffLock_()
+    if (key) this.userMsg.onSetErrorMsg(this.translation.translate(key))
+    return key !== null
+  }
+
   protected onAdd(): void {
-    if (!this.requireAuthService.requireAuth()) return
+    if (!this.requireAuthService.requireAuth() || this.refusedForStaff_()) return
     this.router.navigate(['/suppliers/add'])
   }
 
@@ -258,7 +274,7 @@ export class SupplierListComponent implements OnInit, OnDestroy {
 
   protected async onBulkDeleteSelected(ids: string[]): Promise<void> {
     if (ids.length === 0) return
-    if (!this.requireAuthService.requireAuth()) return
+    if (!this.requireAuthService.requireAuth() || this.refusedForStaff_()) return
     const idSet = new Set(ids)
     const count = this.kitchenState.products_().filter((p) => getSupplierIds(p).some((id) => idSet.has(id))).length
     const suppliers = this.supplierData.allSuppliers_().filter((s) => idSet.has(s._id))

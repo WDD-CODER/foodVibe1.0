@@ -279,10 +279,23 @@ export class MetadataManagerComponent implements OnInit {
     return unitKey in SYSTEM_UNITS
   }
 
-  /** Shared terms are read-only except for an admin (Human, 2026-10-05); own terms are always editable. */
+  /** Shared terms are read-only except for an admin (Human, 2026-10-05); own terms by anyone but staff (plan 918). */
   canEditTerm(type: MetadataType | 'menuType', key: string): boolean {
     const term = this.taxonomy.find(KIND_BY_TYPE[type], key)
-    return !term || this.taxonomy.canEdit(term)
+    return term ? this.taxonomy.canEdit(term) : this.taxonomy.canAdd()
+  }
+
+  /** Plan 918: serving styles are business-wide, so staff only read them (a translation key, or null). */
+  private readonly staffLock_ = computed(() => this.permission.lockReason('create', { type: 'taxonomyTerms' }))
+  /** Why a serving style cannot be added (a translation key), or null when it can. */
+  protected readonly addMenuTypeWhy_ = computed(() => (this.isLoggedIn() ? this.staffLock_() : 'sign_in_to_use'))
+  /** Why a serving style that cannot be edited is locked (a translation key). */
+  protected readonly termLockKey_ = computed(() => this.staffLock_() ?? 'taxonomy_shared_admin_only')
+
+  /** Why the field chips of serving style `key` cannot be ticked (a translation key), or null when they can. */
+  protected menuTypeFieldsWhy(key: string): string | null {
+    if (!this.isLoggedIn()) return 'sign_in_to_use'
+    return this.canEditTerm('menuType', key) ? null : this.termLockKey_()
   }
 
   /** Dictionary key explaining why a chip is read-only, or null when it can be tapped. */

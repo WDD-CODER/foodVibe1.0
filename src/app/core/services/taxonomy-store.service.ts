@@ -5,6 +5,7 @@ import { UserService } from './user.service'
 import { TranslationService } from './translation.service'
 import { LoggingService } from './logging.service'
 import { LoadingService } from './loading.service'
+import { PermissionService } from './permission.service'
 import type { TaxonomyKind, TaxonomyTerm, TaxonomyTermOf } from '@models/v2'
 
 /** Log entry a registry facade uses for a failed taxonomy load. */
@@ -47,7 +48,7 @@ export class TermInUseError extends Error {
   }
 }
 
-/** Thrown when a non-admin tries to change a shared (master) term. */
+/** Thrown when a non-admin tries to change a shared (master) term, or staff any term. */
 export class TermReadOnlyError extends Error {
   constructor() {
     super('Shared terms can only be changed by an admin')
@@ -60,7 +61,7 @@ export class TermReadOnlyError extends Error {
  *
  * Reads the `taxonomyTerms` collection, which the server returns as master ∪ own. Shared
  * (master) terms are editable only by an admin (Human, 2026-10-05); everyone else edits only
- * their own terms. Ordering: shared terms first, then own, each by `sortOrder`.
+ * their own terms, and staff none (plan 918). Ordering: shared terms first, then own, each by `sortOrder`.
  */
 @Injectable({ providedIn: 'root' })
 export class TaxonomyStore {
@@ -69,6 +70,7 @@ export class TaxonomyStore {
   private readonly translation = inject(TranslationService)
   private readonly logging = inject(LoggingService)
   private readonly loading_ = inject(LoadingService)
+  private readonly permission = inject(PermissionService)
 
   private readonly terms_ = signal<TaxonomyTerm[]>([])
   private readonly loaded_ = signal(false)
@@ -103,9 +105,14 @@ export class TaxonomyStore {
     return term.userId === MASTER
   }
 
-  /** Own terms are always editable; shared terms only by an admin. */
+  /** Plan 918: the lists are business-wide, so staff add no term of any kind. */
+  canAdd(): boolean {
+    return this.permission.lockReason('create', { type: COLLECTION }) === null
+  }
+
+  /** Own terms are editable by anyone but staff; shared terms only by an admin. */
   canEdit(term: TaxonomyTerm): boolean {
-    return !this.isShared(term) || this.isAdmin_()
+    return this.isShared(term) ? this.isAdmin_() : this.canAdd()
   }
 
   /** Loads once; concurrent callers share the same request. */
@@ -222,7 +229,9 @@ export class TaxonomyStore {
 
   /** User-facing text for a store error, or null when it is not one of the store's own. */
   errorMessage(err: unknown): string | null {
-    if (err instanceof TermReadOnlyError) return this.translation.translate('taxonomy_shared_admin_only')
+    if (err instanceof TermReadOnlyError) {
+      return this.translation.translate(this.canAdd() ? 'taxonomy_shared_admin_only' : 'no_permission')
+    }
     if (err instanceof TermInUseError) {
       const names = err.referencedBy.map((r) => r.name).join(', ')
       return this.translation.translate('taxonomy_term_in_use').replace('{names}', names)

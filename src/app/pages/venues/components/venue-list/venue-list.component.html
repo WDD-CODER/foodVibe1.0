@@ -1,3 +1,4 @@
+@let lockWhy = lockWhy_() ? (lockWhy_()! | translatePipe) : null;
 <app-list-shell
   layout="cards"
   cardMin="17.5rem"
@@ -30,12 +31,7 @@
   </ng-container>
 
   <ng-container shell-actions>
-    <button
-      type="button"
-      class="c-btn-primary"
-      (click)="onAddPlace()"
-      [appDisabledWhy]="!isLoggedIn() ? ('sign_in_to_use' | translatePipe) : null"
-    >
+    <button type="button" class="c-btn-primary" (click)="onAddPlace()" [appDisabledWhy]="lockWhy">
       <lucide-icon name="plus" [size]="18"></lucide-icon>
       <span class="btn-label">{{ 'add' | translatePipe }}</span>
     </button>
@@ -161,7 +157,7 @@
               class="c-icon-btn"
               (click)="onEdit(item._id); $event.stopPropagation()"
               [attr.aria-label]="'edit' | translatePipe"
-              [appDisabledWhy]="!isLoggedIn() ? ('sign_in_to_use' | translatePipe) : null"
+              [appDisabledWhy]="lockWhy"
             >
               <lucide-icon name="pencil" [size]="16"></lucide-icon>
             </button>
@@ -173,7 +169,7 @@
                 class="c-icon-btn danger"
                 (click)="onDelete(item); $event.stopPropagation()"
                 [attr.aria-label]="'delete' | translatePipe"
-                [appDisabledWhy]="!isLoggedIn() ? ('sign_in_to_use' | translatePipe) : null"
+                [appDisabledWhy]="lockWhy"
               >
                 <lucide-icon name="trash-2" [size]="16"></lucide-icon>
               </button>

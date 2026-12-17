@@ -60,7 +60,7 @@ describe('StationManagerComponent', () => {
         { provide: ConfirmModalService, useValue: confirm },
         { provide: UserMsgService, useValue: userMsg },
         { provide: TranslationService, useValue: { translate: (k: string) => k } },
-        { provide: UserService, useValue: { isLoggedIn: loggedIn_, isAdmin_: signal(false) } },
+        { provide: UserService, useValue: { isLoggedIn: loggedIn_, isAdmin_: signal(false), user_: signal(null) } },
         { provide: AuthModalService, useValue: authModal },
         { provide: TaxonomyStore, useValue: { errorMessage: () => null } }
       ]

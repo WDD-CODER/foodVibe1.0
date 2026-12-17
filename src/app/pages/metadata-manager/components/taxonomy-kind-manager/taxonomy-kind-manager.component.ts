@@ -14,6 +14,7 @@ import { EmptyStateComponent } from 'src/app/shared/empty-state/empty-state.comp
 import { LucideAngularModule } from 'lucide-angular'
 import { TranslatePipe } from 'src/app/core/pipes/translation-pipe.pipe'
 import { UserService } from '@services/user.service'
+import { PermissionService } from '@services/permission.service'
 import { ConfirmModalService } from '@services/confirm-modal.service'
 import { InlineRenameFieldComponent } from 'src/app/shared/inline-rename-field/inline-rename-field.component'
 import { RowActionsMenuComponent } from 'src/app/shared/row-actions-menu/row-actions-menu.component'
@@ -56,6 +57,7 @@ export interface TaxonomyRenameEvent {
 export class TaxonomyKindManagerComponent {
   //INJECTED
   protected readonly isLoggedIn = inject(UserService).isLoggedIn
+  private readonly permission = inject(PermissionService)
   private readonly confirmModal = inject(ConfirmModalService)
   private readonly translation = inject(TranslationService)
 
@@ -89,6 +91,10 @@ export class TaxonomyKindManagerComponent {
   readonly removeRequested = output<string>()
 
   //SIGNALS
+  /** Plan 918: the lists are business-wide, so every kind's card is read-only for staff. */
+  protected readonly staffLock_ = computed(() => this.permission.lockReason('create', { type: 'taxonomyTerms' }))
+  /** Why the add button cannot be used (a translation key), or null when it can. */
+  protected readonly addWhy_ = computed(() => (this.isLoggedIn() ? this.staffLock_() : 'sign_in_to_use'))
   /** Chip whose tap menu is open. */
   protected readonly menuItem_ = signal<string | null>(null)
   /** The empty text: the given key, or "<prefix> <title> <suffix>" already translated (the pipe leaves it as is). */
@@ -126,10 +132,17 @@ export class TaxonomyKindManagerComponent {
 
   //CREATE
   protected onAdd(inputEl: HTMLInputElement): void {
+    if (this.staffLock_()) return
     this.added.emit({ value: inputEl.value, input: inputEl })
   }
 
   //READ
+  /** Why a chip is read-only (a translation key), or null when it can be tapped. */
+  protected chipLock(item: string): string | null {
+    const reason = this.lockReason()(item)
+    return reason && (this.staffLock_() ?? reason)
+  }
+
   protected onOpenMenu(event: MouseEvent, item: string): void {
     this.menuItem_.set(item)
     this.itemMenu().open(event.currentTarget as HTMLElement)

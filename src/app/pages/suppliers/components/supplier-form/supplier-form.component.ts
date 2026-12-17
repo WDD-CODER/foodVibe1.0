@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, inject, OnInit, signal } from '@angular/core'
+import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, OnInit, signal } from '@angular/core'
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop'
 import { CommonModule } from '@angular/common'
 import {
@@ -29,7 +29,8 @@ import { SelectOnFocusDirective } from '@directives/select-on-focus.directive'
 import { useUnsavedChanges } from 'src/app/core/utils/unsaved-changes'
 import type { PendingChangesComponent } from 'src/app/core/guards/pending-changes.guard'
 import { PageHeaderComponent } from 'src/app/shared/page-header/page-header.component'
-import { TooltipDirective } from 'src/app/shared/tooltip/tooltip.directive'
+import { DisabledWhyDirective } from 'src/app/shared/tooltip/disabled-why.directive'
+import { PermissionService } from '@services/permission.service'
 
 const DAY_KEYS = ['day_sun', 'day_mon', 'day_tue', 'day_wed', 'day_thu', 'day_fri', 'day_sat']
 const LIST_URL = '/suppliers/list'
@@ -54,7 +55,7 @@ function emailValidator(control: AbstractControl): ValidationErrors | null {
     FormFieldComponent,
     SelectOnFocusDirective,
     PageHeaderComponent,
-    TooltipDirective
+    DisabledWhyDirective
   ],
   templateUrl: './supplier-form.component.html',
   styleUrl: './supplier-form.component.scss',
@@ -71,6 +72,10 @@ export class SupplierFormComponent implements OnInit, PendingChangesComponent {
   private readonly translation = inject(TranslationService)
   private readonly requireAuth = inject(RequireAuthService)
   private readonly returnTo = inject(ReturnToService)
+  private readonly permission = inject(PermissionService)
+
+  /** Plan 918: suppliers are business-wide, so the form is read-only for staff (a translation key, or null). */
+  protected readonly lockWhy_ = computed(() => this.permission.lockReason('create', { type: 'suppliers' }))
 
   protected supplierForm_!: FormGroup
   /** Set once saved, so the guard does not ask after a successful save. */

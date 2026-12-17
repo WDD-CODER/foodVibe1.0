@@ -1,4 +1,4 @@
-import { TestBed } from '@angular/core/testing'
+import { ComponentFixture, TestBed } from '@angular/core/testing'
 import { signal } from '@angular/core'
 import { ActivatedRoute, Router } from '@angular/router'
 import { of } from 'rxjs'
@@ -10,6 +10,7 @@ import { MasterPushService, SaveScope } from '@services/master-push.service'
 import { ConfirmModalService } from '@services/confirm-modal.service'
 import { TranslationService } from '@services/translation.service'
 import { UserService } from '@services/user.service'
+import { UserMsgService } from '@services/user-msg.service'
 import { RequireAuthService } from 'src/app/core/utils/require-auth.util'
 import { LoggingService } from '@services/logging.service'
 import { HeroFabService } from '@services/hero-fab.service'
@@ -83,7 +84,7 @@ describe('SupplierListComponent delete flow (plan 366)', () => {
         { provide: MasterPushService, useValue: masterPush },
         { provide: ConfirmModalService, useValue: confirmModal },
         { provide: TranslationService, useValue: translation },
-        { provide: UserService, useValue: { isLoggedIn: signal(true) } },
+        { provide: UserService, useValue: { isLoggedIn: signal(true), user_: signal(null) } },
         { provide: RequireAuthService, useValue: { requireAuth: () => true } },
         { provide: LoggingService, useValue: jasmine.createSpyObj('LoggingService', ['error', 'info']) },
         {
@@ -160,6 +161,79 @@ describe('SupplierListComponent delete flow (plan 366)', () => {
   })
 })
 
+describe('SupplierListComponent permissions (plan 918)', () => {
+  const NO_PERMISSION = 'אין לך הרשאה לפעולה הזו'
+  let fixture: ComponentFixture<SupplierListComponent>
+  let router: jasmine.SpyObj<Router>
+  let removeSupplier: jasmine.Spy
+  let userMsg: jasmine.SpyObj<UserMsgService>
+
+  const add = (): HTMLButtonElement => (fixture.nativeElement as HTMLElement).querySelector('.c-btn-primary')!
+
+  function setup(businessRole: 'owner' | 'staff'): void {
+    router = jasmine.createSpyObj<Router>('Router', ['navigate', 'createUrlTree', 'serializeUrl'], { events: of() })
+    removeSupplier = jasmine.createSpy('removeSupplier').and.resolveTo()
+    userMsg = jasmine.createSpyObj<UserMsgService>('UserMsgService', ['onSetErrorMsg'])
+    const translate = (k?: string): string => (k === 'no_permission' ? NO_PERMISSION : (k ?? ''))
+    TestBed.configureTestingModule({
+      imports: [SupplierListComponent, LucideAngularModule.pick(TEST_LUCIDE_ICONS)],
+      providers: [
+        {
+          provide: SupplierDataService,
+          useValue: { allSuppliers_: signal([supplier('s1')]), loadState_: signal('ready'), removeSupplier }
+        },
+        { provide: ProductDataService, useValue: {} },
+        { provide: KitchenStateService, useValue: { products_: signal([]) } },
+        { provide: MasterPushService, useValue: {} },
+        { provide: ConfirmModalService, useValue: { open: () => Promise.resolve(true) } },
+        { provide: TranslationService, useValue: { translate } },
+        { provide: UserMsgService, useValue: userMsg },
+        {
+          provide: UserService,
+          useValue: { isLoggedIn: signal(true), user_: signal({ _id: 'u1', name: 'u', email: 'u@x', businessRole }) }
+        },
+        { provide: RequireAuthService, useValue: { requireAuth: () => true } },
+        { provide: LoggingService, useValue: jasmine.createSpyObj('LoggingService', ['error', 'info']) },
+        {
+          provide: HeroFabService,
+          useValue: jasmine.createSpyObj('HeroFabService', ['setPageActions', 'clearPageActions'])
+        },
+        { provide: Router, useValue: router },
+        { provide: ActivatedRoute, useValue: { snapshot: { queryParams: {} }, queryParams: of({}) } }
+      ]
+    })
+    fixture = TestBed.createComponent(SupplierListComponent)
+    fixture.detectChanges()
+  }
+
+  it('staff: the add-supplier button is locked with the reason; the row still opens the supplier', () => {
+    setup('staff')
+    expect(add().getAttribute('aria-disabled')).toBe('true')
+    add().click()
+    expect(router.navigate).not.toHaveBeenCalled()
+    add().dispatchEvent(new Event('focus'))
+    fixture.detectChanges()
+    expect(document.body.textContent).toContain(NO_PERMISSION)
+    ;(fixture.nativeElement as HTMLElement).querySelector<HTMLElement>('.c-list-row--link')!.click()
+    expect(router.navigate).toHaveBeenCalledOnceWith(['/suppliers/edit', 's1'])
+  })
+
+  it('staff: the selection bar deletes nothing and says why', async () => {
+    setup('staff')
+    const list = fixture.componentInstance as unknown as { onBulkDeleteSelected: (ids: string[]) => Promise<void> }
+    await list.onBulkDeleteSelected(['s1'])
+    expect(removeSupplier).not.toHaveBeenCalled()
+    expect(userMsg.onSetErrorMsg).toHaveBeenCalledOnceWith(NO_PERMISSION)
+  })
+
+  it('owner: the add-supplier button opens the form', () => {
+    setup('owner')
+    expect(add().getAttribute('aria-disabled')).toBeNull()
+    add().click()
+    expect(router.navigate).toHaveBeenCalledOnceWith(['/suppliers/add'])
+  })
+})
+
 describe('SupplierListComponent empty state (plan 711)', () => {
   it('a search with no match shows one shared empty state', () => {
     const translation = jasmine.createSpyObj<TranslationService>('TranslationService', ['translate'])
@@ -177,7 +251,7 @@ describe('SupplierListComponent empty state (plan 711)', () => {
         { provide: MasterPushService, useValue: {} },
         { provide: ConfirmModalService, useValue: {} },
         { provide: TranslationService, useValue: translation },
-        { provide: UserService, useValue: { isLoggedIn: signal(true) } },
+        { provide: UserService, useValue: { isLoggedIn: signal(true), user_: signal(null) } },
         { provide: RequireAuthService, useValue: { requireAuth: () => true } },
         { provide: LoggingService, useValue: jasmine.createSpyObj('LoggingService', ['error', 'info']) },
         {

@@ -8,6 +8,8 @@ import { SupplierDataService } from './supplier-data.service'
 import { UserMsgService } from './user-msg.service'
 import { TranslationService } from './translation.service'
 import { TranslationKeyModalService } from './translation-key-modal.service'
+import { UserService } from './user.service'
+import type { User } from '../models/user.model'
 
 describe('AddSupplierFlowService', () => {
   let service: AddSupplierFlowService
@@ -15,9 +17,11 @@ describe('AddSupplierFlowService', () => {
   let supplierData: jasmine.SpyObj<SupplierDataService>
   let userMsg: jasmine.SpyObj<UserMsgService>
   let translation: jasmine.SpyObj<TranslationService>
+  const user = signal<User | null>(null)
   const existing = { _id: 'sup-old', nameHebrew: 'ווילד בייקרי' } as Supplier
 
   beforeEach(() => {
+    user.set({ _id: 'o1', name: 'o', email: 'o@x', businessRole: 'owner' })
     addItemModal = jasmine.createSpyObj<AddItemModalService>('AddItemModalService', ['open'])
     addItemModal.open.and.returnValue(Promise.resolve(null))
     supplierData = jasmine.createSpyObj<SupplierDataService>('SupplierDataService', ['addSupplier'])
@@ -35,6 +39,7 @@ describe('AddSupplierFlowService', () => {
         { provide: UserMsgService, useValue: userMsg },
         { provide: TranslationService, useValue: translation },
         { provide: KitchenStateService, useValue: { suppliers_: signal([existing]) } },
+        { provide: UserService, useValue: { user_: user } },
         { provide: TranslationKeyModalService, useValue: jasmine.createSpyObj('TranslationKeyModalService', ['open']) }
       ]
     })
@@ -44,6 +49,14 @@ describe('AddSupplierFlowService', () => {
   it('opens the supplier window with the typed name filled in', async () => {
     await service.open('ספק חדש')
     expect(addItemModal.open).toHaveBeenCalledWith(jasmine.objectContaining({ initialValue: 'ספק חדש' }))
+  })
+
+  it('staff: opens no window, shows the no-permission message and returns nothing (plan 918)', async () => {
+    user.set({ _id: 's1', name: 's', email: 's@x', businessRole: 'staff' })
+    expect(await service.open('ספק חדש')).toBeNull()
+    expect(addItemModal.open).not.toHaveBeenCalled()
+    expect(supplierData.addSupplier).not.toHaveBeenCalled()
+    expect(userMsg.onSetErrorMsg).toHaveBeenCalledOnceWith('no_permission:{name}')
   })
 
   it('opens the window empty when nothing was typed', async () => {

@@ -110,6 +110,31 @@ describe('plan 724: dish analysis types', () => {
   })
 })
 
+describe('plan 918: business-wide lists', () => {
+  const CONSULTANT = { userId: 'c1', businessId: 'b1', businessRole: 'consultant', homeBusinessId: 'b9', acting: 'consultant' }
+
+  it('staff may not create, edit or delete suppliers and venues, even their own; owner and consultant may', () => {
+    for (const type of ['suppliers', 'venues']) {
+      expect(can(STAFF, 'create', { type })).toEqual({ ok: false, reason: 'OWNER_ONLY_TYPE' })
+      expect(can(CONSULTANT, 'create', { type })).toEqual({ ok: true })
+      for (const a of ['edit', 'delete']) {
+        expect(can(STAFF, a, { type, doc: mine })).toEqual({ ok: false, reason: 'OWNER_ONLY_TYPE' })
+        expect(can(OWNER, a, { type, doc: mine })).toEqual({ ok: true })
+      }
+    }
+  })
+  it('a term of any kind is OWNER_ONLY for staff', () => {
+    for (const kind of ['course', 'label', 'unit', 'ingredientCategory', 'eventType']) {
+      expect(can(STAFF, 'editTaxonomy', { type: 'taxonomyTerms', doc: { ...mine, kind } })).toEqual({ ok: false, reason: 'OWNER_ONLY' })
+      expect(can(OWNER, 'editTaxonomy', { type: 'taxonomyTerms', doc: { ...mine, kind } })).toEqual({ ok: true })
+    }
+  })
+  it('Q-007: staff still create supplier orders and edit their own', () => {
+    expect(can(STAFF, 'create', { type: 'purchaseOrders' })).toEqual({ ok: true })
+    expect(can(STAFF, 'edit', { type: 'purchaseOrders', doc: mine })).toEqual({ ok: true })
+  })
+})
+
 describe('plan 549: manageRequests', () => {
   it('any member of the business may, with or without a doc; another business and no role may not', () => {
     for (const u of [OWNER, STAFF]) {
