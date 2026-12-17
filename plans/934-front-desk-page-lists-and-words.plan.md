@@ -74,6 +74,11 @@ src/app/pages/frontdesk/frontdesk-settings/components/request-kind-card/request-
 src/app/pages/frontdesk/frontdesk-settings/components/request-kind-card/request-kind-card.component.spec.ts
 src/app/pages/bookings/bookings.page.ts
 src/app/pages/bookings/bookings.page.spec.ts
+server/test/frontdesk-guardrails.test.js
+server/test/frontdesk-one-run.test.js
+server/test/frontdesk-tables.test.js
+server/test/frontdesk-turn.test.js
+src/app/pages/frontdesk/frontdesk-settings/frontdesk-settings.page.spec.ts
 ```
 
 ## Read Scope
