@@ -183,13 +183,37 @@ describe('RestaurantMenuPage (plan 725)', () => {
     await flush()
   }
 
-  it('staff see only the owner-only notice, no rows and no data request', async () => {
-    await setup([dish('1')], { staff: true })
-    expect(el().querySelector('[data-testid="restaurant-menu-owner-only"]')?.textContent).toContain(
-      'restaurant_menu_owner_only'
+  it('staff see the dishes with name and course only: no money cell, no write control, no owner-only notice', async () => {
+    await setup([dish('1', { course: 'main' }), dish('2', { course: 'starter' })], { staff: true })
+    expect(el().querySelector('[data-testid="restaurant-menu-owner-only"]')).toBeNull()
+    expect(rows().length).toBe(2)
+    expect(rows()[0].textContent).toContain('מנה 2')
+    expect(rows()[0].textContent).toContain('starter')
+    expect(rows()[0].textContent).not.toContain('118')
+    for (const id of [
+      'menu-dish-price',
+      'menu-dish-net',
+      'menu-dish-cost',
+      'menu-dish-left',
+      'menu-dish-profit-pct',
+      'menu-dish-add',
+      'menu-dish-remove',
+      'menu-dish-restore',
+      'menu-dish-confirm-price',
+      'menu-dish-recipe-link'
+    ]) {
+      expect(el().querySelector(`[data-testid="${id}"]`))
+        .withContext(id)
+        .toBeNull()
+    }
+    expect(data.load).toHaveBeenCalled()
+  })
+
+  it('staff in a business with no dish see the empty message', async () => {
+    await setup([], { staff: true })
+    expect(el().querySelector('[data-testid="restaurant-menu-staff-empty"]')?.textContent).toContain(
+      'restaurant_menu_empty'
     )
-    expect(rows().length).toBe(0)
-    expect(data.load).not.toHaveBeenCalled()
   })
 
   it('an empty menu says so and offers the add button', async () => {

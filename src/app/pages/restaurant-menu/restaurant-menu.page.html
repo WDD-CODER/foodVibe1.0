@@ -1,7 +1,51 @@
 @if (isStaff_()) {
-<p class="rm-row__notice c-glass-panel" data-testid="restaurant-menu-owner-only">
-  {{ 'restaurant_menu_owner_only' | translatePipe }}
-</p>
+<app-list-shell
+  appColumnCarouselGroup
+  [isPanelOpen]="false"
+  [columns]="staffColumns"
+  [dir]="'rtl'"
+  [resultCount]="staffRows_().length"
+  [resultTotal]="staffRows_().length"
+>
+  <ng-container shell-title>{{ 'restaurant_menu' | translatePipe }}</ng-container>
+
+  <ng-container shell-table-header>
+    <div class="col-name c-grid-header-cell">{{ 'menu_dish_name' | translatePipe }}</div>
+    <app-column-carousel-header>
+      <div class="c-grid-header-cell" *appFallColumn="'type'; label: 'menu_dish_col_type'" role="presentation">
+        {{ 'menu_dish_col_type' | translatePipe }}
+      </div>
+    </app-column-carousel-header>
+  </ng-container>
+
+  <ng-container shell-table-body>
+    @if (isLoading_()) {
+    <div class="rm-row__state"><app-loader /></div>
+    } @else if (loadFailed_()) {
+    <div class="rm-row__state" data-testid="restaurant-menu-error">
+      <p>{{ 'restaurant_menu_load_failed' | translatePipe }}</p>
+      <button type="button" class="c-btn-ghost" data-testid="restaurant-menu-retry" (click)="load()">
+        {{ 'retry' | translatePipe }}
+      </button>
+    </div>
+    } @else if (staffRows_().length === 0) {
+    <div class="rm-row__state">
+      <p data-testid="restaurant-menu-staff-empty">{{ 'restaurant_menu_empty' | translatePipe }}</p>
+    </div>
+    } @else { @for (dish of staffRows_(); track dish._id) {
+    <div class="c-list-row" role="row" data-testid="menu-dish-row">
+      <div class="col-name c-list-body-cell rm-row__cell rm-row__cell--name" role="cell" [appTooltip]="dish.name">
+        <span class="rm-row__ellipsis" appNameFit>{{ dish.name }}</span>
+      </div>
+      <app-column-carousel-cell>
+        <div class="c-list-body-cell rm-row__cell" *appFallColumn="'type'; label: 'menu_dish_col_type' | translatePipe">
+          <span class="rm-row__ellipsis">{{ courseLabel(dish.course) || '—' }}</span>
+        </div>
+      </app-column-carousel-cell>
+    </div>
+    } }
+  </ng-container>
+</app-list-shell>
 } @else {
 <app-list-shell
   appColumnCarouselGroup
