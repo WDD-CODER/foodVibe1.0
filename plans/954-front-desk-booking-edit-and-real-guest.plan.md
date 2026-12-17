@@ -69,6 +69,22 @@ src/app/pages/bookings/components/edit-booking-dialog/edit-booking-dialog.compon
 src/app/pages/breadcrumbs.md
 docs/brain/inventory.md
 docs/brain/component-families.md
+server/test/assistant-engine-settings.test.js
+server/test/assistant-runs-router.test.js
+server/test/booking-buttons.test.js
+server/test/conversations-router.test.js
+server/test/erase-client.test.js
+server/test/frontdesk-guardrails.test.js
+server/test/frontdesk-one-run.test.js
+server/test/frontdesk-suggested.test.js
+server/test/frontdesk-tables.test.js
+server/test/frontdesk-turn.test.js
+server/test/inbound.test.js
+server/test/invariants.test.js
+server/test/public-availability.test.js
+server/test/requests-approve-tables.test.js
+server/test/waitlist.test.js
+docs/workflow-kit/manifest.json
 ```
 
 ## Read Scope
