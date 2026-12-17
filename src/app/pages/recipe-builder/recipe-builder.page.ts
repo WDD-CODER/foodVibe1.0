@@ -371,12 +371,10 @@ export class RecipeBuilderPage implements OnInit, OnDestroy {
     // Always save current form data to its own type's cache before switching
     if (!isDish) {
       // Was dish, now switching to steps — save dish data
-      this.cachedPrepItems_ = this.workflowArray.controls.map(
-        (c) => c.getRawValue() as (typeof this.cachedPrepItems_)[number]
-      )
+      this.cachedPrepItems_ = this.workflowArray.controls.map((c) => c.getRawValue() as never)
     } else {
       // Was steps, now switching to dish — save steps data
-      this.cachedSteps_ = this.workflowArray.controls.map((c) => c.getRawValue() as (typeof this.cachedSteps_)[number])
+      this.cachedSteps_ = this.workflowArray.controls.map((c) => c.getRawValue() as never)
     }
 
     this.workflowArray.clear()
@@ -386,7 +384,6 @@ export class RecipeBuilderPage implements OnInit, OnDestroy {
         // Restore original prep items (with full quantity/unit/category)
         this.cachedPrepItems_.forEach((row) => this.workflowArray.push(this.recipeFormService_.createPrepItemRow(row)))
       } else {
-        // Plan 914: a first switch leaves one empty prep row; the steps stay in cachedSteps_
         this.workflowArray.push(this.recipeFormService_.createPrepItemRow())
       }
     } else {
@@ -650,7 +647,6 @@ export class RecipeBuilderPage implements OnInit, OnDestroy {
     this.sourceFileId_ = recipe.sourceFileId ?? null
     this.recipeRating_.set(recipe.rating ?? 0)
     this.isNetoConfirmed_.set(recipe.netoConfirmed ?? false)
-    // Plan 914: a dish keeps its cooking steps out of sight so a switch back restores them.
     const stored = recipe.recipeType === 'dish' ? (recipe.steps ?? []) : []
     this.cachedSteps_ = stored.map((s) => ({
       order: s.order,
