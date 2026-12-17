@@ -279,16 +279,27 @@ export class MetadataManagerComponent implements OnInit {
     return unitKey in SYSTEM_UNITS
   }
 
-  /** Shared terms are read-only except for an admin (Human, 2026-10-05); own terms are always editable. */
+  /** Dictionary key explaining why the page's own add button is locked, or null when it works. */
+  protected readonly addWhy_ = computed<string | null>(() => {
+    if (!this.isLoggedIn()) return 'sign_in_to_use'
+    return this.taxonomy.canAdd() ? null : 'no_permission'
+  })
+
+  /** Why a term that `canEditTerm` refuses is read-only: staff change no term (plan 918), others no shared one. */
+  protected readonly readOnlyKey_ = computed(() =>
+    this.taxonomy.canAdd() ? 'taxonomy_shared_admin_only' : 'no_permission'
+  )
+
+  /** Shared terms are read-only except for an admin (Human, 2026-10-05); own terms are read-only for staff (plan 918). */
   canEditTerm(type: MetadataType | 'menuType', key: string): boolean {
     const term = this.taxonomy.find(KIND_BY_TYPE[type], key)
-    return !term || this.taxonomy.canEdit(term)
+    return term ? this.taxonomy.canEdit(term) : this.taxonomy.canAdd()
   }
 
   /** Dictionary key explaining why a chip is read-only, or null when it can be tapped. */
   protected lockReasonKey(type: MetadataType, item: string): string | null {
     if (type === 'unit' && this.isSystemUnit(item)) return 'unit_default_unremovable'
-    if (!this.canEditTerm(type, item)) return 'taxonomy_shared_admin_only'
+    if (!this.canEditTerm(type, item)) return this.readOnlyKey_()
     return null
   }
 

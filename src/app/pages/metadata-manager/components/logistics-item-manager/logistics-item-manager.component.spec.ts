@@ -40,6 +40,8 @@ describe('LogisticsItemManagerComponent', () => {
   let hiddenAt: ReturnType<typeof signal<Map<string, number>>>
   let items: ReturnType<typeof signal<Term[]>>
   let canEditSettings = false
+  /** What `TaxonomyStore.canAdd` answers: false for staff (plan 918). */
+  let canAdd = true
 
   const shared: Term = {
     _id: 't1',
@@ -69,11 +71,12 @@ describe('LogisticsItemManagerComponent', () => {
     hiddenAt = signal(new Map<string, number>())
     store = jasmine.createSpyObj<TaxonomyStore>(
       'TaxonomyStore',
-      ['terms', 'isShared', 'canEdit', 'add', 'update', 'errorMessage', 'loadSafely'],
+      ['terms', 'isShared', 'canAdd', 'canEdit', 'add', 'update', 'errorMessage', 'loadSafely'],
       { isAdmin_: signal(admin) }
     )
+    store.canAdd.and.callFake(() => canAdd)
     store.isShared.and.callFake(((t: Term) => t.userId === '__master__') as never)
-    store.canEdit.and.callFake(((t: Term) => t.userId !== '__master__' || admin) as never)
+    store.canEdit.and.callFake(((t: Term) => (t.userId === '__master__' ? admin : canAdd)) as never)
     store.add.and.callFake((async (_k: string, key: string) => {
       sections.update((l) => [...l, key])
       return { key }
@@ -122,7 +125,24 @@ describe('LogisticsItemManagerComponent', () => {
 
   beforeEach(async () => {
     canEditSettings = false
+    canAdd = true
     await setup(false)
+  })
+
+  it('staff: the whole add form is locked with the reason, own rows have no pencil or trash (plan 918)', async () => {
+    canAdd = false
+    await setup(false)
+    const form = host().querySelector<HTMLElement>('.logistics-add')!
+    expect(form.querySelector<HTMLInputElement>('#logistics-item-text')!.readOnly).toBeTrue()
+    expect(form.querySelector('.logistics-add-submit')?.getAttribute('aria-disabled')).toBe('true')
+    expect(form.querySelectorAll('.logistics-add-envs input[aria-disabled="true"]').length).toBe(4)
+    expect(form.querySelectorAll('app-custom-select [aria-disabled="true"]').length).toBe(3)
+    const row = rowOf(own.key)
+    expect(row.querySelector('[aria-label="edit"]')).toBeNull()
+    expect(row.querySelector('.c-icon-btn.danger')).toBeNull()
+    component.setText('שאלה')
+    expect(await component.onSubmit()).toBeFalse()
+    expect(store.add).not.toHaveBeenCalled()
   })
 
   it('shows the shared item as a locked tag with no trash or pencil for a staff member', () => {

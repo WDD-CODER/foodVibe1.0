@@ -2,6 +2,7 @@ import { Injectable, computed, inject, signal, type Signal } from '@angular/core
 import { HttpErrorResponse } from '@angular/common/http'
 import { StorageService } from './async-storage.service'
 import { UserService } from './user.service'
+import { PermissionService } from './permission.service'
 import { TranslationService } from './translation.service'
 import { LoggingService } from './logging.service'
 import { LoadingService } from './loading.service'
@@ -66,6 +67,7 @@ export class TermReadOnlyError extends Error {
 export class TaxonomyStore {
   private readonly storage = inject(StorageService)
   private readonly userService = inject(UserService)
+  private readonly permission = inject(PermissionService)
   private readonly translation = inject(TranslationService)
   private readonly logging = inject(LoggingService)
   private readonly loading_ = inject(LoadingService)
@@ -103,9 +105,15 @@ export class TaxonomyStore {
     return term.userId === MASTER
   }
 
-  /** Own terms are always editable; shared terms only by an admin. */
+  /** Plan 918: a staff member adds no term of any kind. */
+  canAdd(): boolean {
+    return !this.permission.isLockedForStaff('create', { type: COLLECTION })
+  }
+
+  /** The business's own terms: everyone but staff (plan 918). Shared terms: only an admin. */
   canEdit(term: TaxonomyTerm): boolean {
-    return !this.isShared(term) || this.isAdmin_()
+    if (this.isShared(term)) return this.isAdmin_()
+    return !this.permission.isLockedForStaff('edit', { type: COLLECTION, doc: term })
   }
 
   /** Loads once; concurrent callers share the same request. */
@@ -222,7 +230,9 @@ export class TaxonomyStore {
 
   /** User-facing text for a store error, or null when it is not one of the store's own. */
   errorMessage(err: unknown): string | null {
-    if (err instanceof TermReadOnlyError) return this.translation.translate('taxonomy_shared_admin_only')
+    if (err instanceof TermReadOnlyError) {
+      return this.translation.translate(this.canAdd() ? 'taxonomy_shared_admin_only' : 'no_permission')
+    }
     if (err instanceof TermInUseError) {
       const names = err.referencedBy.map((r) => r.name).join(', ')
       return this.translation.translate('taxonomy_term_in_use').replace('{names}', names)

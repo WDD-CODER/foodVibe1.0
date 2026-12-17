@@ -92,6 +92,12 @@ export class CoefficientManagerComponent {
   private leavePrompt_: Promise<boolean> | null = null
 
   // 5. COMPUTED
+  /** Plan 918: true for staff, who may not add or change an event type or a serving style. */
+  protected readonly staffLocked_ = computed(() => !this.taxonomy_.canAdd())
+  /** Why a row that `canEdit` refuses is read-only (a translation key). */
+  protected readonly readOnlyKey_ = computed(() =>
+    this.staffLocked_() ? 'no_permission' : 'taxonomy_shared_admin_only'
+  )
   protected readonly invalidRowId = computed(() => this.invalid_()?.row ?? null)
   /** Drafts that differ from the stored value (or can't be read as a number). */
   private readonly changes = computed<CoefficientChange[]>(() =>
@@ -110,6 +116,7 @@ export class CoefficientManagerComponent {
   )
   /** Why «שמור» cannot be used (a translation key), or null when it can. A running save is not a reason. */
   protected readonly saveWhy_ = computed<string | null>(() => {
+    if (this.staffLocked_()) return 'no_permission'
     if (!this.isDirty()) return 'why_nothing_to_save'
     return this.changes().every((c) => c.isValid) ? null : 'coefficient_invalid'
   })
@@ -129,7 +136,7 @@ export class CoefficientManagerComponent {
   // 6. METHODS — Create
   async onAddEventType(nameInput: HTMLInputElement, coefficientInput: HTMLInputElement): Promise<void> {
     const name = nameInput.value.trim()
-    if (!name) return
+    if (!name || this.staffLocked_()) return
     const value = parseCoefficient(coefficientInput.value)
     if (!isValidCoefficient(value)) {
       this.invalid_.set({ row: 'new', key: 'coefficient_invalid' })
@@ -154,7 +161,7 @@ export class CoefficientManagerComponent {
   }
 
   // Read
-  /** Own terms are always editable; shared ones only by the platform admin (the server decides again). */
+  /** Own terms: everyone but staff; shared ones: only the platform admin (the server decides again). */
   canEdit(term: TaxonomyTermOf<CoefficientKind>): boolean {
     return this.taxonomy_.canEdit(term)
   }

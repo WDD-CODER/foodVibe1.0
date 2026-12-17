@@ -14,6 +14,7 @@ import { EmptyStateComponent } from 'src/app/shared/empty-state/empty-state.comp
 import { LucideAngularModule } from 'lucide-angular'
 import { TranslatePipe } from 'src/app/core/pipes/translation-pipe.pipe'
 import { UserService } from '@services/user.service'
+import { TaxonomyStore } from '@services/taxonomy-store.service'
 import { ConfirmModalService } from '@services/confirm-modal.service'
 import { InlineRenameFieldComponent } from 'src/app/shared/inline-rename-field/inline-rename-field.component'
 import { RowActionsMenuComponent } from 'src/app/shared/row-actions-menu/row-actions-menu.component'
@@ -35,7 +36,8 @@ export interface TaxonomyRenameEvent {
 /**
  * Plan 321 Phase 3 — one Metadata Manager card for any taxonomy kind: add field, tap chips
  * (edit / delete menu, plan 340), read-only locked chips, optional inline rename. It owns no
- * data rules; the parent decides what add / edit / rename / delete mean for its kind.
+ * data rules; the parent decides what add / edit / rename / delete mean for its kind. The one rule every kind shares is
+ * here: staff change no term (plan 918), so the add field and button lock and every locked chip says why.
  */
 @Component({
   selector: 'app-taxonomy-kind-manager',
@@ -58,6 +60,7 @@ export class TaxonomyKindManagerComponent {
   protected readonly isLoggedIn = inject(UserService).isLoggedIn
   private readonly confirmModal = inject(ConfirmModalService)
   private readonly translation = inject(TranslationService)
+  private readonly taxonomy = inject(TaxonomyStore)
 
   //INPUTS
   readonly items = input.required<string[]>()
@@ -97,6 +100,13 @@ export class TaxonomyKindManagerComponent {
       this.emptyKey() ??
       `${this.translation.translate('metadata_no_items_prefix')} ${this.translation.translate(this.titleKey())} ${this.translation.translate('metadata_no_items_suffix')}`
   )
+  /** Plan 918: true for staff, who may not add, change or delete a term of any kind. */
+  protected readonly staffLocked_ = computed(() => this.isLoggedIn() && !this.taxonomy.canAdd())
+  /** Dictionary key explaining why the add button is locked, or null when it works. */
+  protected readonly addWhy_ = computed<string | null>(() => {
+    if (!this.isLoggedIn()) return 'sign_in_to_use'
+    return this.staffLocked_() ? 'no_permission' : null
+  })
   /** Chip being renamed in place. */
   protected readonly editingItem_ = signal<string | null>(null)
 
@@ -126,10 +136,18 @@ export class TaxonomyKindManagerComponent {
 
   //CREATE
   protected onAdd(inputEl: HTMLInputElement): void {
+    // Enter in the locked field still reaches here (its keyup is not swallowed).
+    if (this.staffLocked_()) return
     this.added.emit({ value: inputEl.value, input: inputEl })
   }
 
   //READ
+  /** The parent's lock reason for a chip; for staff it is always the missing permission. */
+  protected chipLockKey(item: string): string | null {
+    const key = this.lockReason()(item)
+    return key && this.staffLocked_() ? 'no_permission' : key
+  }
+
   protected onOpenMenu(event: MouseEvent, item: string): void {
     this.menuItem_.set(item)
     this.itemMenu().open(event.currentTarget as HTMLElement)

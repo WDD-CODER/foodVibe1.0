@@ -7,6 +7,7 @@ import { TranslationService } from './translation.service'
 import { TranslationKeyModalService, isTranslationKeyResult } from './translation-key-modal.service'
 import { AddItemModalService } from './add-item-modal.service'
 import { KitchenStateService } from './kitchen-state.service'
+import { PermissionService } from './permission.service'
 import { refusalShownToUser } from '@utils/server-refusal.util'
 
 @Injectable({ providedIn: 'root' })
@@ -18,9 +19,17 @@ export class AddSupplierFlowService {
   private translationKeyModal = inject(TranslationKeyModalService)
   private addItemModal = inject(AddItemModalService)
   private kitchenState = inject(KitchenStateService)
+  private permission = inject(PermissionService)
 
-  /** prefillName: the supplier name the chef already typed in the dropdown (add-option rule W). */
+  /**
+   * prefillName: the supplier name the chef already typed in the dropdown (add-option rule W).
+   * Plan 918: staff add no supplier; they get the no-permission message and no dialog.
+   */
   async open(prefillName?: string): Promise<Supplier | null> {
+    if (this.permission.isLockedForStaff('create', { type: 'suppliers' })) {
+      this.userMsgService.onSetErrorMsg(this.translationService.translate('no_permission'))
+      return null
+    }
     const nameHebrew = await this.addItemModal.open({
       title: 'add_supplier',
       label: 'supplier',

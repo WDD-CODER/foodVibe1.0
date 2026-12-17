@@ -82,7 +82,12 @@
                       </button>
                     }
                     @if (row.hidden) {
-                      <button type="button" class="c-icon-btn" (click)="onRestore(row.term)">
+                      <button
+                        type="button"
+                        class="c-icon-btn"
+                        [appDisabledWhy]="staffWhy_()"
+                        (click)="onRestore(row.term)"
+                      >
                         <lucide-icon name="undo-2" [size]="16"></lucide-icon>
                         <span>{{ 'metadata_logistics_restore' | translatePipe }}</span>
                       </button>
@@ -118,7 +123,7 @@
               </span>
               <span class="c-list-body-cell c-col-actions logistics-item-actions">
                 @if (isLoggedIn()) {
-                  <button type="button" class="c-icon-btn" (click)="onRestore(term)">
+                  <button type="button" class="c-icon-btn" [appDisabledWhy]="staffWhy_()" (click)="onRestore(term)">
                     <lucide-icon name="undo-2" [size]="16"></lucide-icon>
                     <span>{{ 'metadata_logistics_restore' | translatePipe }}</span>
                   </button>
@@ -149,6 +154,7 @@
           [class.c-input--invalid]="error()"
           [attr.aria-invalid]="error() ? 'true' : null"
           [placeholder]="'metadata_logistics_placeholder' | translatePipe"
+          [appDisabledWhy]="staffWhy_()"
           [ngModel]="draft().text"
           (ngModelChange)="setText($event)"
           (keyup.enter)="onSubmit()"
@@ -160,6 +166,7 @@
           <app-custom-select
             class="logistics-add-phase"
             [options]="phaseOptions"
+            [disabledWhy]="staffWhy_()"
             [ngModel]="draft().phase"
             (ngModelChange)="setPhase($event)"
           />
@@ -168,6 +175,7 @@
           <app-custom-select
             class="logistics-add-section"
             [options]="sectionOptions()"
+            [disabledWhy]="staffWhy_()"
             [addNewValue]="addSectionValue"
             addNewLabelKey="add_new_logistics_section"
             [ngModel]="draft().section"
@@ -179,6 +187,7 @@
           <app-custom-select
             class="logistics-add-type"
             [options]="typeOptions"
+            [disabledWhy]="staffWhy_()"
             [ngModel]="draft().answerType"
             (ngModelChange)="setAnswerType($event)"
           />
@@ -193,6 +202,7 @@
               <input
                 type="checkbox"
                 [checked]="draft().environments.includes(env)"
+                [appDisabledWhy]="staffWhy_()"
                 (change)="toggleEnvironment(env, $any($event.target).checked)"
               />
               <span>{{ env | translatePipe }}</span>
@@ -230,7 +240,13 @@
         @if (editing()) {
           <button type="button" class="c-btn-ghost" (click)="onCancelEdit()">{{ 'cancel' | translatePipe }}</button>
         }
-        <button type="button" class="c-btn-primary logistics-add-submit" [disabled]="saving()" (click)="onSubmit()">
+        <button
+          type="button"
+          class="c-btn-primary logistics-add-submit"
+          [disabled]="saving()"
+          [appDisabledWhy]="staffWhy_()"
+          (click)="onSubmit()"
+        >
           {{ (editing() ? 'save' : 'metadata_add') | translatePipe }}
         </button>
       </div>

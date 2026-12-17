@@ -17,6 +17,7 @@
           ? (placeholderKey()! | translatePipe)
           : ('add' | translatePipe) + ' ' + (titleKey() | translatePipe) + '...'
       "
+      [appDisabledWhy]="staffLocked_() ? ('no_permission' | translatePipe) : null"
       (keyup.enter)="onAdd(newInput)"
       autocomplete="off"
       autocorrect="off"
@@ -27,7 +28,7 @@
       type="button"
       class="c-btn-primary"
       (click)="onAdd(newInput)"
-      [appDisabledWhy]="!isLoggedIn() ? ('sign_in_to_use' | translatePipe) : null"
+      [appDisabledWhy]="addWhy_() ? (addWhy_()! | translatePipe) : null"
     >
       {{ addLabelKey() | translatePipe }}
     </button>
@@ -37,7 +38,7 @@
     @if (items().length > 0) {
       <div class="c-chip-group">
         @for (item of items(); track item) {
-          @let lockKey = lockReason()(item);
+          @let lockKey = chipLockKey(item);
           @if (editingItem_() === item) {
             <app-inline-rename-field
               [value]="renameValue()(item)"
