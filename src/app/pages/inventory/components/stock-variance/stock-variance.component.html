@@ -132,16 +132,15 @@
                   {{ 'partial_total' | translatePipe }}
                 </span>
               }
-            } @else {
-              <span class="c-chip c-chip--tag" data-testid="var-losses">
-                {{ 'stock_variance_losses' | translatePipe }}
-                <span class="c-num">{{ summary.losses }}</span>
-              </span>
-              <span class="c-chip c-chip--tag" data-testid="var-surpluses">
-                {{ 'stock_variance_surpluses' | translatePipe }}
-                <span class="c-num">{{ summary.surpluses }}</span>
-              </span>
             }
+            <span class="c-chip c-chip--tag" data-testid="var-losses">
+              {{ 'stock_variance_losses' | translatePipe }}
+              <span class="c-num">{{ summary.losses }}</span>
+            </span>
+            <span class="c-chip c-chip--tag" data-testid="var-surpluses">
+              {{ 'stock_variance_surpluses' | translatePipe }}
+              <span class="c-num">{{ summary.surpluses }}</span>
+            </span>
           </div>
         }
       </div>
@@ -166,6 +165,9 @@
                 [attr.data-testid]="'var-' + cell.id"
               >
                 <span dir="ltr">{{ cell.num }}</span> {{ cell.unit }}
+                @if (cell.mark) {
+                  <span data-testid="var-mark">{{ cell.mark }}</span>
+                }
               </div>
             }
           </app-column-carousel-cell>

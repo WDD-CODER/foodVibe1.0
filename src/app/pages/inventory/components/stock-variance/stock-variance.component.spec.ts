@@ -114,6 +114,15 @@ describe('StockVarianceComponent', () => {
     expect(byId('var-unread')).toBeNull()
   })
 
+  it('shows the owner the loss and surplus counts and marks a loss row with a word', async () => {
+    await setup()
+    expect(byId('var-losses')?.textContent).toContain('stock_variance_losses')
+    expect(byId('var-surpluses')?.textContent).toContain('stock_variance_surpluses')
+    expect(byId('var-diff')?.textContent).toContain('stock_variance_mark_loss')
+    expect(byId('var-money')?.textContent).not.toContain('stock_variance_mark')
+    expect(byId('var-period')?.textContent).toContain('stock_variance_period')
+  })
+
   it('shows the empty message with fewer than two final counts', async () => {
     await setup({ counts: [count('c1', 1, 10)] })
     expect(byId('var-empty')?.textContent).toContain('stock_variance_need_two')

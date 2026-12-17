@@ -46,7 +46,7 @@ router.use(verifyToken, requireModule('dish_analysis'))
 
 const col = name => mongoose.connection.db.collection(name)
 
-const USAGE_LINK_FIELDS = { costSource: 1, recipeId: 1, productId: 1, productAmount: 1, productUnit: 1 }
+const USAGE_LINK_FIELDS = { costSource: 1, recipeId: 1, productId: 1, productAmount: 1, productUnit: 1, components: 1 }
 
 // Plan 867: registered above the money gate. The rows are built field by field, so a new stored field never leaks.
 router.get('/usage', async (req, res) => {
