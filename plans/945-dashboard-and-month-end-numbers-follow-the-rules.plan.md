@@ -69,6 +69,14 @@ src/app/pages/recipe-builder/components/recipe-header/recipe-header.component.ts
 src/app/pages/recipe-builder/components/recipe-header/recipe-header.component.spec.ts
 src/app/pages/settings/components/usage-report-tab/usage-report-tab.component.ts
 src/app/pages/settings/components/usage-report-tab/usage-report-tab.component.spec.ts
+server/test/ai-known-metadata.test.js
+server/test/modules-registry.test.js
+server/test/order-text.test.js
+server/test/price-list-prompt.test.js
+src/app/core/engine/event-plan.engine.spec.ts
+src/app/core/engine/event-pricing.spec.ts
+src/app/pages/settings/settings.page.spec.ts
+docs/workflow-kit/manifest.json
 ```
 
 ## Read Scope
