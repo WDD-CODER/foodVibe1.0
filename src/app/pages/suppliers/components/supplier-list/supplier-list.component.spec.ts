@@ -202,18 +202,21 @@ describe('SupplierListComponent permissions (plan 918)', () => {
         { provide: ActivatedRoute, useValue: { snapshot: { queryParams: {} }, queryParams: of({}) } }
       ]
     })
+    // The list keeps its last search in sessionStorage; another spec may have left one.
+    sessionStorage.clear()
     fixture = TestBed.createComponent(SupplierListComponent)
     fixture.detectChanges()
+    // The list writes its filters to the address once; only the clicks below count.
+    router.navigate.calls.reset()
   }
 
   it('staff: the add-supplier button is locked with the reason; the row still opens the supplier', () => {
     setup('staff')
     expect(add().getAttribute('aria-disabled')).toBe('true')
+    add().focus()
+    expect(document.body.querySelector('.c-tooltip')?.textContent).toContain(NO_PERMISSION)
     add().click()
     expect(router.navigate).not.toHaveBeenCalled()
-    add().dispatchEvent(new Event('focus'))
-    fixture.detectChanges()
-    expect(document.body.textContent).toContain(NO_PERMISSION)
     ;(fixture.nativeElement as HTMLElement).querySelector<HTMLElement>('.c-list-row--link')!.click()
     expect(router.navigate).toHaveBeenCalledOnceWith(['/suppliers/edit', 's1'])
   })

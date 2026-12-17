@@ -69,14 +69,20 @@ describe('VenueListComponent permissions (plan 918)', () => {
         { provide: ActivatedRoute, useValue: { snapshot: { queryParams: {} }, queryParams: of({}) } }
       ]
     })
+    // The list keeps its last search in sessionStorage; another spec may have left one.
+    sessionStorage.clear()
     fixture = TestBed.createComponent(VenueListComponent)
     fixture.detectChanges()
+    // The list writes its filters to the address once; only the clicks below count.
+    router.navigate.calls.reset()
   }
 
   it('staff: the add, edit and delete buttons are locked with the reason and do nothing', () => {
     setup('staff')
     const locked = [...buttons('.c-btn-primary'), ...buttons('.venue-card-actions button')]
     expect(locked.length).toBe(3)
+    locked[0].focus()
+    expect(document.body.querySelector('.c-tooltip')?.textContent).toContain(NO_PERMISSION)
     for (const button of locked) {
       expect(button.getAttribute('aria-disabled')).toBe('true')
       button.click()
@@ -84,9 +90,6 @@ describe('VenueListComponent permissions (plan 918)', () => {
     expect(why()).toBe('no_permission')
     expect(router.navigate).not.toHaveBeenCalled()
     expect(deleteVenue).not.toHaveBeenCalled()
-    locked[0].dispatchEvent(new Event('focus'))
-    fixture.detectChanges()
-    expect(document.body.textContent).toContain(NO_PERMISSION)
   })
 
   it('staff: the selection bar deletes nothing and says why', async () => {

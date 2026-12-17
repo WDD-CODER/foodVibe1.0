@@ -157,6 +157,7 @@ describe('MetadataManagerPageComponent', () => {
 
   // Plan 918: the lists are business-wide, so a staff user reads them and changes nothing.
   describe('who may change the lists (plan 918)', () => {
+    /** Every card with a term list but the logistics one: its form has its own template, outside the plan's scope. */
     const CARDS = [
       'unit',
       'category',

@@ -10,6 +10,7 @@ import { EquipmentDataService } from '@services/equipment-data.service'
 import { CloudinaryService } from '@services/cloudinary.service'
 import { UserMsgService } from '@services/user-msg.service'
 import { TranslationService } from '@services/translation.service'
+import { UserService } from '@services/user.service'
 import { RequireAuthService } from 'src/app/core/utils/require-auth.util'
 import { VenueProfile } from '@models/venue.model'
 import { TEST_LUCIDE_ICONS } from 'src/testing/test-lucide-icons'
@@ -78,6 +79,33 @@ describe('VenueFormComponent (pending-changes guard contract)', () => {
     component = fixture.componentInstance
     fixture.detectChanges()
   }
+
+  it('staff read the venue: every field and button but Cancel is locked; the owner gets a working form (plan 918)', async () => {
+    const controls = (): HTMLElement[] =>
+      Array.from(
+        (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLElement>('form input, form textarea, form button')
+      ).filter((el) => !el.closest('[inert]') && !el.matches('.c-form-actions .c-btn-ghost'))
+    await setup({ ...VENUE, contacts: [{ name: 'דנה' }] })
+    const users = TestBed.inject(UserService)
+    const signIn = (businessRole: 'owner' | 'staff'): void => {
+      users._saveUserLocal({ _id: 'u1', name: 'u', email: 'u@x', businessRole })
+      fixture.detectChanges()
+    }
+    try {
+      signIn('staff')
+      expect(controls().length).toBeGreaterThan(10)
+      for (const el of controls())
+        expect(el.getAttribute('aria-disabled')).withContext(el.outerHTML.slice(0, 120)).toBe('true')
+      expect((fixture.nativeElement as HTMLElement).querySelector('app-hours-editor')?.hasAttribute('inert')).toBeTrue()
+      ;(fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>('button[type="submit"]')!.click()
+      expect(venueData.updateVenue).not.toHaveBeenCalled()
+
+      signIn('owner')
+      expect(controls().filter((el) => el.getAttribute('aria-disabled') === 'true')).toEqual([])
+    } finally {
+      users._saveUserLocal(null)
+    }
+  })
 
   it('has no real changes right after loading an existing venue', async () => {
     await setup(VENUE)
