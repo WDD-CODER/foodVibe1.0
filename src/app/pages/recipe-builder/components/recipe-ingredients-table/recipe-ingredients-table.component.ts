@@ -182,6 +182,8 @@ export class RecipeIngredientsTableComponent {
   focusSearchDone = output<void>()
   /** Plan 782: the id of a product to open in its full edit form; the page leaves and keeps its work. */
   readonly editProduct = output<string>()
+  /** Plan 905: open a preparation row's own builder (its id and the row it sits on, to focus on return). */
+  readonly editRecipe = output<{ id: string; row: number }>()
 
   // GETTERS
 
@@ -316,6 +318,12 @@ export class RecipeIngredientsTableComponent {
 
   /** Route the badge click: desktop → inline accordion; mobile → service-driven modal. */
   protected onQuickEditBadgeClick(group: FormGroup, index: number, tier: 'invalid' | 'incomplete'): void {
+    // Plan 905: a preparation row opens that preparation's own builder; the page keeps the dish's work.
+    if (group.get('item_type')?.value === 'recipe') {
+      const id = group.get('referenceId')?.value as string | null
+      if (id) this.editRecipe.emit({ id, row: index })
+      return
+    }
     const product = this.getProductForGroup(group)
     if (!product) return
     if (this.isMobile_()) {

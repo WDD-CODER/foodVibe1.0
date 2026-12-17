@@ -64,6 +64,11 @@ export class ReturnToService {
     this.drafts_.set(key, value)
   }
 
+  /** Plan 905: the kept work without taking it (a page further down a leave chain reads what its parents kept). */
+  peekDraft<T>(key: string): T | null {
+    return this.drafts_.has(key) ? (this.drafts_.get(key) as T) : null
+  }
+
   /** The kept work, once; it is forgotten after this call. */
   takeDraft<T>(key: string): T | null {
     if (!this.drafts_.has(key)) return null

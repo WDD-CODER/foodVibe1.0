@@ -520,6 +520,7 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - Recipes: recipe-form
 - Plan 651 (leave-and-return): `ReturnToService` in `src/app/core/services/return-to.service.ts` — a page that sends the person away passes `?returnUrl=` (an in-app path, checked by `safeUrl`) and keeps the line it came from with `setPending`; the product form returns there with `?addedProduct=<id>`; the stock count takes the line back with `takePending`.
 - Plan 782: ReturnToService gains backUrl, here, leaveFor, keepDraft / takeDraft (and `goBack`) in `src/app/core/services/return-to.service.ts` — the one way to leave a page and come back: send with `leaveFor` (adds `returnUrl`, keeps the draft, skips the leave question for that one navigation), return with `goBack(route, fallback)`, take the kept work once with `takeDraft`.
+- Plan 905: `peekDraft` reads kept work without taking it, and `pendingChangesGuard` passes the next address to a page's optional `confirmLeaveTo(nextUrl)` (its answer wins; null = the usual question). The recipe builder uses both for its leave chain: the pencil on a preparation row keeps the dish's work plus a `:chain` link (name, changed, row) and opens the preparation; back up the chain restores it, leaving the chain asks once naming every changed recipe (save all / leave / stay).
 
 ### table-engine — is there a table, which one, and what else
 

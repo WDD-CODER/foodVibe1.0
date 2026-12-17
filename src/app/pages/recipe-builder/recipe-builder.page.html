@@ -6,6 +6,19 @@
       {{ 'back_to_list' | translatePipe }}
     </button>
   </div>
+  } @if (chainParentName_(); as parentName) {
+  <!-- Plan 905: a preparation opened from a recipe's row goes back to that recipe, its work kept. -->
+  <div class="c-cluster">
+    <button
+      type="button"
+      class="c-btn-ghost c-btn-ghost--sm"
+      data-testid="rb-chain-back"
+      (click)="onBackToChainParent()"
+    >
+      <lucide-icon name="arrow-right" [size]="16"></lucide-icon>
+      {{ 'rb_back_to_recipe' | translatePipe }} {{ parentName }}
+    </button>
+  </div>
   }
 
   <app-export-sheet
@@ -80,6 +93,7 @@
             (addIngredient)="addNewIngredientRow()"
             (focusSearchDone)="onIngredientSearchFocusDone()"
             (editProduct)="onEditProduct($event)"
+            (editRecipe)="onEditSubRecipe($event)"
           >
           </app-recipe-ingredients-table>
 
