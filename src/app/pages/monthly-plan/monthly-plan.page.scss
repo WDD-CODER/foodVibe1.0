@@ -117,37 +117,6 @@
     align-items: center;
   }
 
-  .mp-unfinished,
-  .mp-unfinished__list {
-    display: grid;
-    gap: var(--space-2);
-
-    inline-size: 100%;
-
-    margin: 0;
-    padding: 0;
-  }
-
-  .mp-unfinished__title {
-    color: var(--color-text-main);
-    font-size: var(--fs-sm);
-    font-weight: 600;
-
-    margin: 0;
-  }
-
-  .mp-unfinished__row {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-2) var(--space-4);
-
-    font-size: var(--fs-sm);
-    line-height: var(--lh-snug);
-    overflow-wrap: anywhere;
-  }
-
   .mp-check {
     display: flex;
     align-items: center;
