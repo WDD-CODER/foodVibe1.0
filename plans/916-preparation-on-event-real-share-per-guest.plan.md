@@ -80,7 +80,8 @@ offer `approved: <path>`; then append the path to the scope block above and retr
 
 ## Reuse Check
 
-- none — two small pure functions are added to the existing `src/app/core/engine/portions.ts` (the one place portions are computed, contract C-PORTIONS); the row reuses the shared tooltip, the existing `pencil` icon and the existing `.dish-field` classes.
+- `.dish-field-value--editable` and `.dish-field-pencil` — family: menu-dish-cost — rung: 2 — why: two small modifier classes on the existing `.dish-field-value`, so an editable value shows a quiet border and a pencil like the open input
+- none else — two small pure functions are added to the existing `src/app/core/engine/portions.ts` (the one place portions are computed, contract C-PORTIONS); the row reuses the shared tooltip, the existing `pencil` icon and the existing `.dish-field` classes.
 
 ## Adopt Check
 - none — why: no rung-4 row and no package.json change.
@@ -145,12 +146,12 @@ line per commit: `ok` or `conflict: <what>`. STOP for a go only on a `conflict`.
 
 These are the plan's milestones: a Worker does them in order and ticks each one after it is checked.
 
-- [ ] A1: Work out a preparation's starting amount per guest from its batch and the guests — two small pure functions: one tells a weight or volume preparation from a dish or count preparation (the same test `computePortions` already uses), one returns the batch divided by the guests rounded to 3 decimals, 1 when it is not a measured preparation or there are no guests — src/app/core/engine/portions.ts
-- [ ] A2: Cover them with the numbers of the finding — the cases listed in the first Done-when item — src/app/core/engine/portions.spec.ts
-- [ ] A3: Start a picked preparation at that amount instead of 1 — `selectRecipe` patches `serving_portions` with the function's result using the recipe and `getGuestCount()`; the row gets the event's guest count as a new input — src/app/pages/menu-intelligence/menu-intelligence.page.ts, src/app/pages/menu-intelligence/menu-intelligence.page.html
-- [ ] A4: Show the editable values as editable — a pencil and the shared tooltip on each editable detail value, a quiet border like the open input — src/app/pages/menu-intelligence/components/menu-dish-row/menu-dish-row.component.html, src/app/pages/menu-intelligence/components/menu-dish-row/menu-dish-row.component.scss
-- [ ] A5: Label a preparation's quantity as a quantity and show one guest's cost — for a measured preparation the quantity uses `event_quantity_in_unit` with the yield unit and the cost line uses `dish_food_cost_per_guest` = cost divided by the guests (at least 1); dishes unchanged — src/app/pages/menu-intelligence/components/menu-dish-row/menu-dish-row.component.ts, src/app/pages/menu-intelligence/components/menu-dish-row/menu-dish-row.component.html
-- [ ] A6: Cover the row with specs — the preparation-row and dish-row cases of the second Done-when item — src/app/pages/menu-intelligence/components/menu-dish-row/menu-dish-row.component.spec.ts
+- [x] A1: Work out a preparation's starting amount per guest from its batch and the guests — two small pure functions: one tells a weight or volume preparation from a dish or count preparation (the same test `computePortions` already uses), one returns the batch divided by the guests rounded to 3 decimals, 1 when it is not a measured preparation or there are no guests — src/app/core/engine/portions.ts
+- [x] A2: Cover them with the numbers of the finding — the cases listed in the first Done-when item — src/app/core/engine/portions.spec.ts
+- [x] A3: Start a picked preparation at that amount instead of 1 — `selectRecipe` patches `serving_portions` with the function's result using the recipe and `getGuestCount()`; the row gets the event's guest count as a new input — src/app/pages/menu-intelligence/menu-intelligence.page.ts, src/app/pages/menu-intelligence/menu-intelligence.page.html
+- [x] A4: Show the editable values as editable — a pencil and the shared tooltip on each editable detail value, a quiet border like the open input — src/app/pages/menu-intelligence/components/menu-dish-row/menu-dish-row.component.html, src/app/pages/menu-intelligence/components/menu-dish-row/menu-dish-row.component.scss
+- [x] A5: Label a preparation's quantity as a quantity and show one guest's cost — for a measured preparation the quantity uses `event_quantity_in_unit` with the yield unit and the cost line uses `dish_food_cost_per_guest` = cost divided by the guests (at least 1); dishes unchanged — src/app/pages/menu-intelligence/components/menu-dish-row/menu-dish-row.component.ts, src/app/pages/menu-intelligence/components/menu-dish-row/menu-dish-row.component.html
+- [x] A6: Cover the row with specs — the preparation-row and dish-row cases of the second Done-when item — src/app/pages/menu-intelligence/components/menu-dish-row/menu-dish-row.component.spec.ts
 
 ## Technical Considerations
 - The share is frozen when the preparation is picked: if the chef changes the guest count afterwards, each guest keeps the same share and the total scales (the engine multiplies per-diner by guests).
@@ -171,4 +172,6 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - behaviour: the starting share is the preparation's whole batch divided by the guests at the moment it is picked, rounded to 3 decimals; it is not recomputed when the guest count changes later.
 - behaviour: only a weight or volume preparation gets the new start and labels; a count-yield preparation keeps 1 per guest.
 - behaviour: the pencil appears on every editable detail value of the strip (sell price too), not only the share, so the strip reads the same everywhere.
+- seen: kit-checks reports `default unsaved-changes-on-leave` at menu-dish-row.component.ts:3 (the existing FormGroup import); the row holds no form of its own and the plan declares the exception, so it is left
+- evidence: ng test portions.spec + menu-dish-row spec -> exit 0, 38 SUCCESS; pnpm run build -> 0; pnpm run lint -> 0 errors; lint:icons, lint:no-native-select, override-check, breadcrumbs-check, ci-scope-check, log-query, kit-manifest-check -> 0
 - size: 8 changed files, no new file; one cause, one plan.
