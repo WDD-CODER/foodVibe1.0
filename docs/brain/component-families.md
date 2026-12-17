@@ -1602,7 +1602,7 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 ### price-history — the price changes of one product (plan 856)
 
 - Status: stable — plan 856
-- Use: server `routes/price-history.js` (`GET /api/v1/price-history?productId=`, `editMoney` on products, newest first, 200 rows); browser `PriceHistoryService.getRows` and the screen `app-price-history` at `/inventory/price-history/:id`, opened by the link in `app-supplier-prices` (`productId` input).
+- Use: server `routes/price-history.js` (`GET /api/v1/price-history?productId=`, `editMoney` on products, newest first, 200 rows); browser `PriceHistoryService.getRows` and the screen `app-price-history` at `/inventory/price-history/:id` (direct links). Plan 904: `app-price-history` also takes `productId` (wins over the route `:id`) and `embedded` (no page header or back link, the product name as a line); the history button in `app-supplier-prices` opens it that way in `app-modal-shell` (`topLayer`, the form card is a containing block) over the product form, as `import-preview-embedded` does for the import.
 - Pieces: server/routes/price-history.js, src/app/pages/inventory/components/price-history/, src/app/pages/inventory/components/product-form/supplier-prices/.
 - When: any screen or report that shows how a product's price moved; read the `priceHistory` rows through this route, never a second query of the collection from the browser.
 - Known copies: none (`routes/diag.js` reads the same collection for volatility, a different question).

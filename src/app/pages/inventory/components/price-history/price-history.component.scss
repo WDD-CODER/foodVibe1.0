@@ -3,6 +3,12 @@
     display: block;
   }
 
+  /* Plan 904: in the popup the product name sits under the popup's title. */
+  p.price-history__product {
+    margin-block-end: var(--space-3);
+    color: var(--color-text-muted);
+  }
+
   .price-history__group {
     margin-block-end: var(--space-4);
     padding: var(--space-4);
