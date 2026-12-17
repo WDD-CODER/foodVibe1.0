@@ -72,6 +72,11 @@ const input = (over: Partial<StockVarianceInput> = {}): StockVarianceInput => ({
   ...over
 })
 
+const REAL_UNITS: StockVarianceInput['units'] = {
+  getConversion: (key) => ({ kg: 1000, gram: 1, portion: 1 })[key as 'kg'] ?? 1,
+  has: () => true
+}
+
 const rowOf = (over: Partial<StockVarianceInput>, id: string) =>
   computeStockVariance(input(over)).rows.find((r) => r.productId === id)!
 
@@ -105,6 +110,51 @@ describe('computeStockVariance', () => {
       { name: 'soup', sold: 4 },
       { name: 'water', sold: 2 }
     ])
+    expect(result.rows.every((r) => r.used === 0)).toBeTrue()
+  })
+
+  it('counts a dish built from components: a recipe in its yield unit, a product in grams', () => {
+    const menuDishes = [
+      dish('plate', {
+        costSource: 'components',
+        components: [
+          { kind: 'recipe', id: 'r-pizza', amount: 1, unit: 'portion' },
+          { kind: 'product', id: 'oil', amount: 20, unit: 'gram' }
+        ]
+      })
+    ]
+    const sales = [day(1, { plate: 10 })]
+    expect(rowOf({ menuDishes, sales }, 'flour').used).toBe(2)
+    expect(rowOf({ menuDishes, sales, units: REAL_UNITS }, 'oil').used).toBeCloseTo(0.7, 6)
+  })
+
+  it('reads a recipe component in another mass unit of the yield family', () => {
+    const sauce = { ...recipe('r-sauce', { flour: 1 }), yieldUnit: 'kg' } as Recipe
+    const menuDishes = [
+      dish('pasta', {
+        costSource: 'components',
+        components: [{ kind: 'recipe', id: 'r-sauce', amount: 200, unit: 'gram' }]
+      })
+    ]
+    const used = rowOf(
+      { menuDishes, recipes: [sauce], units: REAL_UNITS, sales: [day(1, { pasta: 10 })] },
+      'flour'
+    ).used
+    expect(used).toBeCloseTo(2, 6)
+  })
+
+  it('skips a components dish whole when one component is gone', () => {
+    const menuDishes = [
+      dish('half', {
+        costSource: 'components',
+        components: [
+          { kind: 'product', id: 'oil', amount: 20, unit: 'gram' },
+          { kind: 'recipe', id: 'gone', amount: 1, unit: 'portion' }
+        ]
+      })
+    ]
+    const result = computeStockVariance(input({ menuDishes, sales: [day(1, { half: 5 })] }))
+    expect(result.skippedDishes).toEqual([{ name: 'half', sold: 5 }])
     expect(result.rows.every((r) => r.used === 0)).toBeTrue()
   })
 

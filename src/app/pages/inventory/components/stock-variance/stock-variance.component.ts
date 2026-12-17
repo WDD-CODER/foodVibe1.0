@@ -73,6 +73,8 @@ interface Cell {
   labelKey: string
   num: string
   unit: string
+  /** The word that marks a loss or a surplus beside the number. */
+  mark: string
   tone: VarianceTone
 }
 
@@ -239,7 +241,7 @@ export class StockVarianceComponent implements OnInit {
     const days = this.result_()?.days
     if (!pick || !days) return ''
     return this.translation_
-      .translate('stock_variance_period')
+      .translate(days.length === 1 ? 'stock_variance_period_one' : 'stock_variance_period')
       .replace('{from}', shortDay(isoFromCountedAt(pick.opening.countedAt)))
       .replace('{to}', shortDay(isoFromCountedAt(pick.closing.countedAt)))
       .replace('{n}', String(days.length))
@@ -249,7 +251,9 @@ export class StockVarianceComponent implements OnInit {
     const days = this.result_()?.noSalesDays ?? []
     if (!days.length) return null
     return {
-      text: this.translation_.translate('stock_variance_no_sales_days').replace('{n}', String(days.length)),
+      text: this.translation_
+        .translate(days.length === 1 ? 'stock_variance_no_sales_one' : 'stock_variance_no_sales_days')
+        .replace('{n}', String(days.length)),
       dates: days.map(shortDay).join(', ')
     }
   })
@@ -397,8 +401,13 @@ export class StockVarianceComponent implements OnInit {
     return price > 0 ? price : null
   }
 
+  private markOf_(tone: VarianceTone): string {
+    if (tone === 'loss') return this.translation_.translate('stock_variance_mark_loss')
+    return tone === 'surplus' ? this.translation_.translate('stock_variance_mark_surplus') : ''
+  }
+
   private cellOf_(row: VarianceRow, def: ColumnDef): Cell {
-    const base = { id: def.id, labelKey: def.labelKey, unit: '', tone: 'none' as VarianceTone }
+    const base = { id: def.id, labelKey: def.labelKey, unit: '', mark: '', tone: 'none' as VarianceTone }
     if (def.id === 'money') return { ...base, num: money(row.money), tone: row.tone }
     const value = {
       open: row.opening,
@@ -415,7 +424,8 @@ export class StockVarianceComponent implements OnInit {
       ...base,
       num: signed(value, String(shown.qty)),
       unit: this.translation_.translate(shown.unit),
-      tone: def.id === 'diff' ? row.tone : 'none'
+      tone: def.id === 'diff' ? row.tone : 'none',
+      mark: def.id === 'diff' ? this.markOf_(row.tone) : ''
     }
   }
 }

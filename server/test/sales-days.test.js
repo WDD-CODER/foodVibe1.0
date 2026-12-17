@@ -193,6 +193,15 @@ describe('usage for the stock variance page (plan 867)', () => {
     expect(JSON.stringify(res.body)).not.toMatch(/netSales|price|typedCost/i)
   })
 
+  it('gives staff the components of a dish built from components, and still no money', async () => {
+    const components = [{ kind: 'recipe', id: 'r1', amount: 1, unit: 'portion' }, { kind: 'product', id: 'p1', amount: 20, unit: 'gram' }]
+    await db('menuDishes').updateOne({ _id: 'd1' }, { $set: { costSource: 'components', components }, $unset: { recipeId: '' } })
+    const res = await get('/usage?month=2026-10', STAFF)
+    expect(res.status).toBe(200)
+    expect(res.body.dishes.find(d => d._id === 'd1')).toEqual({ _id: 'd1', costSource: 'components', components })
+    expect(JSON.stringify(res.body)).not.toMatch(/netSales|price|typedCost/i)
+  })
+
   it('answers the owner and the consultant too', async () => {
     expect((await get('/usage?month=2026-10')).status).toBe(200)
     expect((await get('/usage?month=2026-10', CONSULTANT)).status).toBe(200)
