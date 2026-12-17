@@ -37,6 +37,11 @@ export class StorageService {
     return this.httpAdapter.pushToMaster(entityType, entityId)
   }
 
+  /** Plan 914: keeps a recipe's _id when it becomes a dish (or back). */
+  async convertKind(entityType: 'recipes' | 'dishes', entityId: string): Promise<{ converted: boolean }> {
+    return this.httpAdapter.convertKind(entityType, entityId)
+  }
+
   /** Mirror of pushToMaster for the delete path. */
   async deleteFromMaster(entityType: string, entityId: string): Promise<void> {
     return this.httpAdapter.deleteFromMaster(entityType, entityId)

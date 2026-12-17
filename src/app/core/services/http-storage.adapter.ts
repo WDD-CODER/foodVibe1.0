@@ -269,6 +269,17 @@ export class HttpStorageAdapter {
     )
   }
 
+  /** Plan 914: moves a recipe to dishes (or back) with the same _id; the server also updates the events that use it. */
+  async convertKind(entityType: 'recipes' | 'dishes', entityId: string): Promise<{ converted: boolean }> {
+    return firstValueFrom(
+      this.http.put<{ ok: boolean; converted: boolean }>(
+        `${this.base}${API.data(entityType)}/${entityId}/convert`,
+        {},
+        { headers: this.headers(), withCredentials: true }
+      )
+    )
+  }
+
   /** Mirror of pushToMaster for the delete path: removes the caller's linked
    *  __master__ copy so future/unsynced users stop receiving it. */
   async deleteFromMaster(entityType: string, entityId: string): Promise<void> {

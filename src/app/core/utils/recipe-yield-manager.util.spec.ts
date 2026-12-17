@@ -52,6 +52,16 @@ describe('RecipeYieldManager.toggleType', () => {
     expect(firstConversion()).toEqual({ amount: 1, unit: 'dish' })
   })
 
+  it('plan 914: a preparation with yield "4 מנה" becomes a dish of 4 portions; 5,440 גרם gives 1', () => {
+    build('preparation', 1, { amount: 4, unit: 'dish' })
+    yieldManager.toggleType()
+    expect(form.get('serving_portions')!.value).toBe(4)
+    expect(firstConversion()).toEqual({ amount: 4, unit: 'dish' })
+    build('preparation', 1, { amount: 5440, unit: 'gram' })
+    yieldManager.toggleType()
+    expect(form.get('serving_portions')!.value).toBe(1)
+  })
+
   it('preparation → dish → preparation restores the previous yield and its manual flag', () => {
     build('preparation', 1, { amount: 2, unit: 'kg' })
     yieldManager.isManualOverride_.set(true)

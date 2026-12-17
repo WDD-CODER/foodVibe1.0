@@ -15,6 +15,7 @@ import { ActivityLogService, ActivityChange } from './activity-log.service'
 import { VersionHistoryService } from './version-history.service'
 import { LoggingService } from './logging.service'
 import { TranslationService } from './translation.service'
+import { StorageService } from './async-storage.service'
 import { getEffectivePrice, getSupplierIds } from '../utils/product-source.util'
 import { isProductNameTaken } from 'src/app/core/utils/product-name-error.util'
 
@@ -32,6 +33,7 @@ export class KitchenStateService {
   private versionHistoryService = inject(VersionHistoryService)
   private logging = inject(LoggingService)
   private translation = inject(TranslationService)
+  private storage = inject(StorageService)
 
   // CORE SIGNALS
   products_ = computed(() => this.productDataService.allProducts_())
@@ -390,18 +392,16 @@ export class KitchenStateService {
     }
   }
 
-  /** The data-service write behind saveRecipe: a type change deletes the old doc and adds a new one. */
+  /** The data-service write behind saveRecipe: a type change moves the record (same _id), then saves the form content. */
   private async writeRecipe(
     recipe: Recipe,
     mode: { isDish: boolean; isUpdate: boolean; typeChanged: boolean; previous: Recipe | null | undefined }
   ): Promise<Recipe> {
     const { isDish, isUpdate, typeChanged, previous } = mode
     if (typeChanged && previous) {
-      await this.deleteRecipe(previous)
-      const { _id: _omit, ...payload } = recipe as Recipe & { _id?: string }
-      return isDish
-        ? this.dishDataService.addDish(payload as Omit<Recipe, '_id'>)
-        : this.recipeDataService.addRecipe(payload as Omit<Recipe, '_id'>)
+      await this.storage.convertKind(isDish ? 'recipes' : 'dishes', previous._id)
+      await Promise.all([this.recipeDataService.reloadFromStorage(), this.dishDataService.reloadFromStorage()])
+      return isDish ? this.dishDataService.updateDish(recipe) : this.recipeDataService.updateRecipe(recipe)
     }
     if (isDish) {
       return isUpdate
