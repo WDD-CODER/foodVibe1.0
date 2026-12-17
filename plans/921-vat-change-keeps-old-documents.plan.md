@@ -75,6 +75,17 @@ src/app/pages/menu-intelligence/menu-intelligence.page.ts
 src/app/pages/menu-intelligence/menu-intelligence.page.html
 src/app/pages/menu-intelligence/menu-intelligence.page.spec.ts
 docs/finance/accounting-export-format.md
+server/test/admin-business-delete.test.js
+server/test/admin-platform.test.js
+server/test/daily-prep.test.js
+server/test/event-quotes.test.js
+server/test/frontdesk-runs.test.js
+server/test/invoice-memory.test.js
+server/test/prep-sheets.test.js
+server/test/restaurant-registry.test.js
+src/app/pages/menu-intelligence/components/event-quote-panel/event-quote-panel.component.spec.ts
+src/app/pages/menu-intelligence/services/menu-event-save.service.spec.ts
+docs/workflow-kit/manifest.json
 ```
 
 ## Read Scope
