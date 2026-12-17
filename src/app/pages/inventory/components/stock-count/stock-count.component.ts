@@ -37,6 +37,7 @@ import { TooltipDirective } from 'src/app/shared/tooltip/tooltip.directive'
 import { DisabledWhyDirective } from 'src/app/shared/tooltip/disabled-why.directive'
 import { ScrollRailComponent } from 'src/app/shared/scroll-rail/scroll-rail.component'
 import { formatMoney, formatQty } from 'src/app/core/engine/rounding'
+import { unitLabel } from 'src/app/core/utils/supplier-orders.util'
 import { PermissionService } from '@services/permission.service'
 import { StockAreaService } from './stock-area.service'
 import { canSwitchArea, dueAreas, shelfOrder, type CoveringCount, type DueArea } from './stock-area.util'
@@ -208,6 +209,8 @@ export class StockCountComponent implements OnInit {
   protected readonly topIds_ = signal<string[]>([])
   protected readonly pastCounts_ = signal<StockCount[]>([])
   protected readonly pastState_ = signal<LoadState>('loading')
+  /** The finished count whose lines are open in the past list. */
+  protected readonly openFinalId_ = signal<string | null>(null)
   protected readonly rows_ = signal<Record<string, RowState>>({})
   protected readonly draftId_ = signal<string | null>(null)
   protected readonly draftSavedAt_ = signal<number | null>(null)
@@ -242,6 +245,7 @@ export class StockCountComponent implements OnInit {
   protected readonly products_ = computed(() =>
     [...this.kitchen_.products_()].sort((a, b) => a.nameHebrew.localeCompare(b.nameHebrew, 'he'))
   )
+  private readonly productNames_ = computed(() => new Map(this.products_().map((p) => [p._id, p.nameHebrew])))
   protected readonly countedCount_ = computed(() => Object.values(this.rows_()).filter((r) => r.counted).length)
   protected readonly below_ = computed(() => belowMinimum(this.kitchen_.products_(), this.onHand_()))
   protected readonly dateOk_ = computed(
@@ -764,6 +768,32 @@ export class StockCountComponent implements OnInit {
     } catch {
       this.pastState_.set('failed')
     }
+  }
+
+  /** Plan 935 (F-039): a draft opens on the sheet, a finished count opens or closes its read-only list of lines. */
+  protected onPastRow(count: StockCount): void {
+    if (count.status === 'draft') {
+      void this.openPastDraft(count)
+      return
+    }
+    this.openFinalId_.update((id) => (id === count._id ? null : count._id))
+  }
+
+  /** The lines of a finished count: name, quantity, and the line's value for an owner (null for staff / unpriced). */
+  protected finalLines_(
+    count: StockCount
+  ): { productId: string; name: string; qtyText: string; value: number | null }[] {
+    const names = this.productNames_()
+    const t = (key: string): string => this.translation_.translate(key)
+    return count.lines.map((l) => {
+      const shown = formatQty(l.quantity, l.unit)
+      return {
+        productId: l.productId,
+        name: names.get(l.productId) ?? '',
+        qtyText: `${shown.qty} ${unitLabel(shown.unit, t)}`,
+        value: this.isOwner_() && typeof l.value === 'number' ? l.value : null
+      }
+    })
   }
 
   /** Plan 651: a past draft opens on the sheet (the count in hand is saved first). */

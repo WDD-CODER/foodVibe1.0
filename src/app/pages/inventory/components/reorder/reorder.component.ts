@@ -41,6 +41,8 @@ import { TranslationService } from '@services/translation.service'
 import { UserMsgService } from '@services/user-msg.service'
 import type { OnHandRow } from '@schemas/stock/stock-count-input.schema'
 import type { NewPurchaseOrder, PurchaseOrder, PurchaseOrderSentVia } from '@models/purchase-order.model'
+import { remainingByLine } from '@schemas/receiving/receiving-input.schema'
+import { ReceivingService } from 'src/app/pages/receiving/receiving.service'
 import { StockCountService } from '../../services/stock-count.service'
 
 type LoadState = 'loading' | 'ready' | 'orders-failed'
@@ -89,6 +91,7 @@ export class ReorderComponent implements OnInit {
   private readonly dishData_ = inject(DishDataService)
   private readonly stock_ = inject(StockCountService)
   private readonly orders_ = inject(PurchaseOrderDataService)
+  private readonly receiving_ = inject(ReceivingService)
   private readonly permission_ = inject(PermissionService)
   private readonly translation_ = inject(TranslationService)
   private readonly userMsg_ = inject(UserMsgService)
@@ -103,6 +106,8 @@ export class ReorderComponent implements OnInit {
   protected readonly ordersState_ = signal<LoadState>('loading')
   protected readonly stockState_ = signal<StockState>('loading')
   private readonly onHand_ = signal<OnHandRow[]>([])
+  /** What each partly received order still expects, per line, from its saved receipts. */
+  private readonly remaining_ = signal<ReadonlyMap<string, readonly number[]>>(new Map())
   /** The chef's own quantities by product (base unit); kept only while the screen is open. */
   private readonly edits_ = signal<Readonly<Record<string, number>>>({})
   /** The chef's own supplier pick by product; lasts for this visit only. */
@@ -130,7 +135,8 @@ export class ReorderComponent implements OnInit {
       this.orders_.allOrders_(),
       this.day_(),
       this.now_().getTime(),
-      this.supplierIds_()
+      this.supplierIds_(),
+      this.remaining_()
     )
   )
   protected readonly covered_ = computed(() => this.suggestions_().covered)
@@ -200,7 +206,30 @@ export class ReorderComponent implements OnInit {
         () => false
       )
     ])
-    this.ordersState_.set(this.orders_.loadFailed_() || !catalogOk ? 'orders-failed' : 'ready')
+    const receiptsOk = this.orders_.loadFailed_() || !catalogOk ? false : await this.loadRemaining_()
+    this.ordersState_.set(this.orders_.loadFailed_() || !catalogOk || !receiptsOk ? 'orders-failed' : 'ready')
+  }
+
+  /**
+   * Plan 935 (F-072, R-D21): the part of a half-delivered order that has already arrived is stock, so it is not
+   * on order. Reads the receipts of each partly received order once per load; false when any read fails.
+   */
+  private async loadRemaining_(): Promise<boolean> {
+    const partly = this.orders_.allOrders_().filter((o) => o.status === 'partially_received')
+    try {
+      const rows = await Promise.all(
+        partly.map(async (o) => {
+          const { receipts } = await this.receiving_.loadReceipts(o._id)
+          return [o._id, remainingByLine(o.lines, receipts)] as const
+        })
+      )
+      this.remaining_.set(new Map(rows))
+      return true
+    } catch (err) {
+      this.remaining_.set(new Map())
+      this.logging_.warn('reorder: receipts did not load', { error: String(err) })
+      return false
+    }
   }
 
   /** Plan 896: the page loads the catalog itself (its route no longer blocks); a failed earlier load is tried again. */

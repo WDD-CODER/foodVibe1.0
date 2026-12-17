@@ -1,6 +1,8 @@
 import { signal } from '@angular/core'
 import { ActivatedRoute, convertToParamMap, Router } from '@angular/router'
 import { ComponentFixture, TestBed } from '@angular/core/testing'
+import { By } from '@angular/platform-browser'
+import { TooltipDirective } from 'src/app/shared/tooltip/tooltip.directive'
 import { ListChecks, LucideAngularModule } from 'lucide-angular'
 import { TEST_LUCIDE_ICONS } from 'src/testing/test-lucide-icons'
 import type { Product } from '@models/product.model'
@@ -217,6 +219,15 @@ describe('ParLevelsComponent', () => {
     expect(q('par-make')?.textContent).toContain('4 kg')
     expect(q('par-make')?.textContent).toContain('par_batches')
     expect(q('par-use-by')).not.toBeNull()
+  })
+
+  it('plan 935 (F-038): the prep on-hand box says in a tooltip that it is only a calculator', async () => {
+    recipes.set([prep('r', 'חומוס', { par: { base: 5 } })])
+    await setup()
+    q('par-tab-preps')!.click()
+    await settle()
+    const box = fixture.debugElement.query(By.css('[data-testid="par-typed-on-hand"]'))
+    expect(box.injector.get(TooltipDirective).appTooltip()).toBe('par_prep_on_hand_note')
   })
 
   it('plan 908: typing on hand for a prep does not move its row', async () => {

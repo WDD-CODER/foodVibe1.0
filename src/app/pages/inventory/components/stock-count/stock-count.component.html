@@ -190,15 +190,14 @@
             @for (c of pastCounts_(); track c._id) {
               <li
                 class="c-list-row"
-                [class.c-list-row--link]="c.status === 'draft'"
+                [class.c-list-row--link]="true"
                 role="listitem"
                 data-testid="stk-past-row"
-                [attr.tabindex]="c.status === 'draft' ? 0 : null"
-                [appDisabledWhy]="
-                  c.status !== 'draft' && !c.sourceFileId && !hasValue_(c) ? ('stk_count_final' | translatePipe) : null
-                "
-                (click)="openPastDraft(c)"
-                (keydown.enter)="openPastDraft(c)"
+                tabindex="0"
+                [attr.aria-expanded]="c.status === 'draft' ? null : openFinalId_() === c._id"
+                [appTooltip]="c.status === 'draft' ? null : ('stk_past_open_lines' | translatePipe)"
+                (click)="onPastRow(c)"
+                (keydown.enter)="onPastRow(c)"
               >
                 <span class="c-list-body-cell">{{ c.countedAt | date: 'dd/MM/yyyy' }}</span>
                 <span class="c-list-body-cell" data-testid="stk-past-area">
@@ -206,14 +205,9 @@
                 </span>
                 <span class="c-list-body-cell">{{ c.lines.length }}</span>
                 <span class="c-list-body-cell">
-                  <!-- A blocked row swallows every press inside it, so a row with a file or a value explains itself on the chip. -->
                   <span
                     class="c-chip c-chip--tag"
-                    [appTooltip]="
-                      c.status !== 'draft' && (c.sourceFileId || hasValue_(c))
-                        ? ('stk_count_final' | translatePipe)
-                        : null
-                    "
+                    [appTooltip]="c.status !== 'draft' ? ('stk_count_final' | translatePipe) : null"
                     >{{ countStatusKey_(c) | translatePipe }}</span
                   >
                   @if (c.sourceFileId) {
@@ -228,6 +222,31 @@
                       }}</span>
                     }
                   </span>
+                }
+                @if (c.status !== 'draft' && openFinalId_() === c._id) {
+                  <ul
+                    class="stock-count__past-lines"
+                    role="list"
+                    data-testid="stk-past-lines"
+                    (click)="$event.stopPropagation()"
+                  >
+                    @for (line of finalLines_(c); track line.productId) {
+                      <li class="stock-count__past-line" data-testid="stk-past-line">
+                        <bdi>{{ line.name }}</bdi>
+                        <span dir="ltr">{{ line.qtyText }}</span>
+                        @if (line.value !== null) {
+                          <span dir="ltr" data-testid="stk-past-line-value">{{ money_(line.value) }}</span>
+                        }
+                      </li>
+                    }
+                    @if (isOwner_() && c.totalValue !== undefined) {
+                      <li class="stock-count__past-line stock-count__past-line--total" data-testid="stk-past-total">
+                        <span>{{ 'shopping_total' | translatePipe }}</span>
+                        <span></span>
+                        <span dir="ltr">{{ money_(c.totalValue) }}</span>
+                      </li>
+                    }
+                  </ul>
                 }
               </li>
             }

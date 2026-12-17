@@ -22,7 +22,9 @@ import {
   type WasteKind,
   type WasteReason
 } from '@schemas/waste/waste-input.schema'
+import { israelDayOf } from '@schemas/entities/prep-sheet.schema'
 import { TranslatePipe } from 'src/app/core/pipes/translation-pipe.pipe'
+import { DateFieldComponent } from 'src/app/shared/date-field/date-field.component'
 import { CounterComponent } from 'src/app/shared/counter/counter.component'
 import { CustomSelectComponent } from 'src/app/shared/custom-select/custom-select.component'
 import { EmptyStateComponent } from 'src/app/shared/empty-state/empty-state.component'
@@ -52,7 +54,9 @@ import {
   costOfEntries,
   groupEntries,
   periodBounds,
+  wasteDateAllowed,
   WasteService,
+  wastedAtOf,
   type WasteGroup,
   type WastePeriod
 } from './waste.service'
@@ -93,6 +97,7 @@ function isDish(recipe: Recipe): boolean {
     LucideAngularModule,
     TranslatePipe,
     CounterComponent,
+    DateFieldComponent,
     CustomSelectComponent,
     EmptyStateComponent,
     FormFieldComponent,
@@ -176,7 +181,13 @@ export class WasteComponent implements OnInit {
     return chosen && !known.includes(chosen) ? [...known, chosen] : known
   })
 
+  /** Plan 935 (F-069): the day the waste happened (ISO); today by default. Only the last 30 days can be picked. */
+  protected readonly date_ = signal(israelDayOf(Date.now()))
+  protected readonly dateInvalid_ = signal(false)
+  protected readonly dateOk_ = computed(() => !this.dateInvalid_() && wasteDateAllowed(this.date_(), Date.now()))
+
   protected readonly blockedWhy_ = computed(() => {
+    if (!this.dateOk_()) return this.translation_.translate('waste_date_hint')
     const ready = !!this.itemId_() && this.amount_() > 0 && !!this.reason_() && !this.saving_()
     return ready ? null : this.translation_.translate('waste_save_blocked')
   })
@@ -271,6 +282,7 @@ export class WasteComponent implements OnInit {
     const reason = this.reason_()
     if (this.blockedWhy_() || !reason) return
     const note = this.note_().trim()
+    const wastedAt = wastedAtOf(this.date_(), Date.now())
     this.saving_.set(true)
     this.clearStockLine_()
     try {
@@ -280,6 +292,7 @@ export class WasteComponent implements OnInit {
         quantity: this.amount_(),
         unit: this.unit_(),
         reason,
+        ...(wastedAt !== undefined && { wastedAt }),
         ...(this.station_() && { station: this.station_() }),
         ...(note && { note })
       })
@@ -370,6 +383,9 @@ export class WasteComponent implements OnInit {
       await this.waste_.void(entry._id)
       this.entries_.update((list) => list.filter((e) => e._id !== entry._id))
       this.userMsg_.onSetSuccessMsg(this.translation_.translate('waste_cancelled'))
+      // F-070: the shown "stock now" line is out of date; read it again for a product, drop it for anything else.
+      this.clearStockLine_()
+      if (entry.kind === 'product') void this.showStockLeft_(entry)
     } catch (err) {
       this.logging_.error({ event: 'waste.void_error', message: 'Failed to cancel waste', context: { err } })
       this.userMsg_.onSetErrorMsg(this.translation_.translate('waste_save_failed'))

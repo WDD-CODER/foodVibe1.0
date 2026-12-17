@@ -449,7 +449,7 @@ describe('StockCountComponent', () => {
       expect(listed.length).toBe(2)
       expect(listed[0].textContent).toContain('stk_count_status_draft')
       expect(listed[1].textContent).toContain('stk_count_status_final')
-      expect(listed[1].getAttribute('aria-disabled')).toBe('true')
+      expect(listed[1].getAttribute('aria-disabled')).toBeNull()
       listed[0].click()
       await settle()
       expect(btn('stk-tab-sheet').classList).toContain('active')
@@ -1366,6 +1366,59 @@ describe('StockCountComponent', () => {
       chips()[0].click()
       await settle()
       expect(el().querySelector('[data-testid="stk-area-no-products"]')).not.toBeNull()
+    })
+
+    it('a finished count opens its lines with each value for an owner, none for staff, and opens no sheet (F-039)', async () => {
+      role = 'owner'
+      history = [
+        {
+          _id: 'p1',
+          status: 'final',
+          countedAt: 1,
+          totalValue: 784,
+          lines: [
+            { productId: 'a', quantity: 3, unit: 'kg', baseQuantity: 3, value: 720 },
+            { productId: 'b', quantity: 2, unit: 'kg', baseQuantity: 2, value: 64 }
+          ]
+        }
+      ]
+      await setup(three())
+      btn('stk-tab-past').click()
+      await settle()
+      expect(el().querySelector('[data-testid="stk-past-lines"]')).toBeNull()
+      el().querySelector<HTMLElement>('[data-testid="stk-past-row"]')!.click()
+      await settle()
+      const lines = Array.from(el().querySelectorAll<HTMLElement>('[data-testid="stk-past-line"]'))
+      expect(lines.length).toBe(2)
+      expect(lines[0].textContent).toContain('₪720.00')
+      expect(lines[1].textContent).toContain('₪64.00')
+      expect(el().querySelector('[data-testid="stk-past-total"]')!.textContent).toContain('₪784.00')
+      expect(btn('stk-tab-past').classList).toContain('active')
+      el().querySelector<HTMLElement>('[data-testid="stk-past-row"]')!.click()
+      await settle()
+      expect(el().querySelector('[data-testid="stk-past-lines"]')).toBeNull()
+      TestBed.resetTestingModule()
+      jasmine.clock().uninstall()
+      role = 'staff'
+      history = [
+        {
+          _id: 'p1',
+          status: 'final',
+          countedAt: 1,
+          lines: [
+            { productId: 'a', quantity: 3, unit: 'kg', baseQuantity: 3 },
+            { productId: 'b', quantity: 2, unit: 'kg', baseQuantity: 2 }
+          ]
+        }
+      ]
+      await setup(three())
+      btn('stk-tab-past').click()
+      await settle()
+      el().querySelector<HTMLElement>('[data-testid="stk-past-row"]')!.click()
+      await settle()
+      expect(el().querySelectorAll('[data-testid="stk-past-line"]').length).toBe(2)
+      expect(el().querySelector('[data-testid="stk-past-line-value"]')).toBeNull()
+      expect(el().textContent).not.toContain('₪')
     })
 
     it('the past-counts row shows the area, and the value to the owner only', async () => {
