@@ -1,7 +1,7 @@
 # Orchestrator run readiness-fixes-4
 
-Run branch: `orch/readiness-fixes-4` (from `origin/main` at a7a0b76) · started 2026-12-17T20:11:23.160Z · finished 2026-12-18T03:04:13.541Z
-Result: 8 merged, 3 parked, skipped or left out, 11 in the run (counted from git and status.json).
+Run branch: `orch/readiness-fixes-4` (from `origin/main` at a7a0b76) · started 2026-12-17T20:11:23.160Z · finished 2026-12-18T04:58:29.797Z
+Result: 11 merged, 0 parked, skipped or left out, 11 in the run (counted from git and status.json).
 `main` untouched: yes (4 plan/todo file(s) changed on main) — origin/main is 86f59b6.
 
 ## Stops
@@ -53,10 +53,10 @@ Final gate: ok (attempt 1)
 | 915 A buffet event is costed for 330 portions, not 300: the shipped buffet style gets its 1.1 multiplier | merged | 0 | build | 8555d06 |  |
 | 918 Staff can no longer add or change the business's category lists, suppliers or venues | merged | 2 | build → judgment | c54ec44 |  |
 | 919 Staff can open the restaurant menu, settings and front-desk numbers read-only, and see the event team block without rates | merged | 0 | build | 53c48e1 |  |
-| 921 A VAT-rate change keeps issued invoices and finished events at the rate they were made with | parked | 1 | build → judgment |  | review STOP: major src/app/core/engine/event-pricing.ts:164 done-when: saving a finished event replaces its stored VAT rate with the new business rate; major server/test/dish-analysis-store.test.js:88 weakened test: the staff read no longer asserts that a menuDishes name is hidden (fix rounds used: 1 of 2) — needs the Human — ask 921-3 answered: park (by the advisor) |
+| 921 A VAT-rate change keeps issued invoices and finished events at the rate they were made with | merged | 0 | build | 6b0988f |  |
 | 931 A guest's web-form request opens a conversation, the form has a box for the guest's words, and the guest sees the reply | merged | 0 | build | 2f2e33d |  |
-| 932  | skipped | 0 |  |  | shares files with parked 921 |
-| 936  | skipped | 0 |  |  | shares files with parked 921 |
+| 932 Choosing the business kind at sign-up opens that kind's tools, a closed page says so, and the owner switches her front-desk page on herself | merged | 1 | build | b4dc888 |  |
+| 936 The AI helpers finish the job: the right first step, the quantity kept, a sane product, and a way to ask for pictures | merged | 0 | build | 3461c6c |  |
 | 937 Price-change and credit panels tell the truth: no false overcharge, the dish numbers match the recipe, the credit asks nothing it knows, the events list names the product | merged | 2 | build → judgment | 3f18148 |  |
 | 942 The prep sheet lists the products of every dish and every preparation, and the cook view shows the scale factor and exact amounts | merged | 1 | build | 4e5e59e |  |
 | 944 Price-list and invoice import rows: pick a unit, say why a row is held back, keep the chosen supplier, match short names, store real categories | merged | 0 | build | 7250713 |  |
@@ -64,30 +64,40 @@ Final gate: ok (attempt 1)
 
 ## Scorecard
 
-- Wall: 411.9 min · gate passes: 15 · asks raised mid-run: 4
-- Minutes per state (summed over plans): building 171.3 · parked 163.2 · gate 83.8 · fixing 65.2 · queued 62.8 · checking 12.8 · asking 7.8 · merging 1.2
-- Checks left out (cached, skipped, not run, same tree): 24, about 6.5 min saved
+- Wall: 519 min · gate passes: 19 · asks raised mid-run: 4
+- Minutes per state (summed over plans): building 222.8 · parked 169.1 · gate 118.4 · fixing 69.8 · queued 62.8 · checking 17.7 · asking 7.8 · merging 1.7
+- Checks left out (cached, skipped, not run, same tree): 34, about 12.1 min saved
   - final: node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm — 0.2 s
   - final: pnpm run build — 47.7 s
-  - final: pnpm run lint — 38.2 s
+  - final: pnpm run lint — 38 s
   - final: node scripts/override-check.mjs — 0.1 s
   - final: pnpm run lint:icons — 1.6 s
-  - final: pnpm run lint:no-native-select — 1.3 s
+  - final: pnpm run lint:no-native-select — 1.4 s
   - final: node scripts/plan-ledger-check.mjs — 0.2 s
   - final: node scripts/breadcrumbs-check.mjs — 0.2 s
   - final: node scripts/ci-scope-check.mjs --checkout-branch — 0.1 s
   - 921: node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm — 0.2 s
   - 921: pnpm run build — 47.7 s
-  - 921: pnpm run lint — 38.2 s
+  - 921: pnpm run lint — 38 s
   - 921: pnpm run lint:icons — 1.6 s
-  - 921: pnpm run lint:no-native-select — 1.3 s
-  - 921: pnpm run test:server — 124.3 s
+  - 921: pnpm run lint:no-native-select — 1.4 s
+  - 921: pnpm run test:server — 184.8 s
   - final: node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm — 0.2 s
   - final: pnpm run build — 47.7 s
-  - final: pnpm run lint — 38.2 s
+  - final: pnpm run lint — 38 s
   - final: node scripts/override-check.mjs — 0.1 s
   - final: pnpm run lint:icons — 1.6 s
-  - final: pnpm run lint:no-native-select — 1.3 s
+  - final: pnpm run lint:no-native-select — 1.4 s
+  - final: node scripts/plan-ledger-check.mjs — 0.2 s
+  - final: node scripts/breadcrumbs-check.mjs — 0.2 s
+  - final: node scripts/ci-scope-check.mjs --checkout-branch — 0.1 s
+  - 932: pnpm run test:server — 184.8 s
+  - final: node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm — 0.2 s
+  - final: pnpm run build — 47.7 s
+  - final: pnpm run lint — 38 s
+  - final: node scripts/override-check.mjs — 0.1 s
+  - final: pnpm run lint:icons — 1.6 s
+  - final: pnpm run lint:no-native-select — 1.4 s
   - final: node scripts/plan-ledger-check.mjs — 0.2 s
   - final: node scripts/breadcrumbs-check.mjs — 0.2 s
   - final: node scripts/ci-scope-check.mjs --checkout-branch — 0.1 s
@@ -160,6 +170,14 @@ triage: shadow · agreement (last 50): 56% · collapsed: 0 · ask: 0 · follow-u
 - D51 · 942 · none · seen: C:/coding projects/Cursor/foodVibe1.0/scripts/scope-check.mjs:72 — the main-checkout copy takes the repo root from its own location, so running it from a worktree checks the main checkout and reports SCOPE: out wrongly
 - D52 · 942 · none · seen: the builder shell hook (BUILDER_SHELL) refuses quick checks such as node scripts/override-check.mjs and pnpm run lint:icons as whole suites, although the run lists them in CHECKS
 - D53 · 957 · none · seen: scripts/scope-check.mjs:73 — the main folder's copy, run from a worktree, checks the main folder's files instead of the worktree's, and reports SCOPE: out for files the plan branch never touched
+- D54 · 921 · none · behaviour: saving a finished event again from the menu page re-computes its stored price cache at the event's own VAT rate, so today's rate does not overwrite it — reverse: remove keepFinishedVatRate_ in menu-intelligence.page.ts
+- D55 · 921 · none · behaviour: the quote card on a finished event still uses the business rate, because a new quote is a new document — reverse: pass finishedVatRate_ into quotePricing_
+- D56 · 921 · none · seen: scripts/scope-check.mjs:72 — when run by its main-checkout path from a worktree it reports files from outside the branch, apparently because it takes the repo root from the script's own folder, so the run's scope check may fail falsely
+- D57 · 932 · none · seen: C:/coding projects/Cursor/foodVibe1.0/scripts/scope-check.mjs, run from this worktree with --diff, printed SCOPE: out with files the branch does not change (for example .vscode/settings.json and server/assets/menu-fonts/Untitled); it appears to read the main checkout, while the worktree's scripts/scope-check.mjs prints SCOPE: ok
+- D58 · 936 · none · behaviour: the counted-pack words are the plan's list and their construct forms (חבילת, קופסת); plurals such as בקבוקים are not matched — reverse: add them to COUNTED_PACK in server/utils/ai-product-draft.js
+- D59 · 936 · none · behaviour: the ask button stays pressable while it sends and ignores a second press — reverse: bind a disabled state on the button
+- D60 · 936 · none · behaviour: the new category sentence is in the shared product prompt, so the product-from-picture route sends it too — reverse: append it in /generate-product only
+- D61 · 936 · none · seen: in a builder worktree the shell hook refuses plain check scripts listed in CHECKS as a whole suite (run `node scripts/override-check.mjs` or `node scripts/breadcrumbs-check.mjs`); they run only with test-file arguments added
 
 ## Run notes
 
@@ -264,6 +282,21 @@ triage: shadow · agreement (last 50): 56% · collapsed: 0 · ask: 0 · follow-u
 - 957: merge check: skipped — clean merge
 - FINAL: same tree as plan 957's gate — node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm, pnpm run build, pnpm run lint, pnpm run test:ci, node scripts/override-check.mjs, pnpm run lint:icons, pnpm run lint:no-native-select, node scripts/plan-ledger-check.mjs, node scripts/breadcrumbs-check.mjs, node scripts/ci-scope-check.mjs --checkout-branch
 - builders at once: at most 1
+- 921: the folder foodVibe1.0-orch-readiness-fixes-4-921 was installed (root, scripts, server)
+- 921: builder left undone (round 0): FOCUSED_TESTS: not every printed file was run. The list is nearly the whole suite (the schema files are imported widely), so I ran the files that exercise this change and left the rest to the gate.; The two [human] checks are the Human's.
+- 921: GATE: whole suites — left to the final gate (3 plans in this run)
+- 921: the sweep could not run ( | Node.js v24.18.0) — the visual check was skipped
+- 921: merge check: skipped — clean merge
+- 932: the folder foodVibe1.0-orch-readiness-fixes-4-932 was installed (root, scripts, server)
+- 932: GATE: whole suites — left to the final gate (3 plans in this run)
+- 932: GATE: cached pnpm run test:server — passed on the same files in plan 932
+- 932: GATE: whole suites — left to the final gate (3 plans in this run)
+- 932: merge check: skipped — clean merge
+- 936: the folder foodVibe1.0-orch-readiness-fixes-4-936 was installed (root, scripts, server)
+- 936: GATE: whole suites — left to the final gate (3 plans in this run)
+- 936: merge check: skipped — clean merge
+- FINAL: same tree as plan 936's gate — node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm, pnpm run build, pnpm run lint, node scripts/override-check.mjs, pnpm run lint:icons, pnpm run lint:no-native-select, node scripts/plan-ledger-check.mjs, node scripts/breadcrumbs-check.mjs, node scripts/ci-scope-check.mjs --checkout-branch skipped
+- builders at once: at most 1
 
 ## Models per agent
 
@@ -275,10 +308,15 @@ triage: shadow · agreement (last 50): 56% · collapsed: 0 · ask: 0 · follow-u
 - 918 reviewer: sonnet
 - 919 builder: sonnet
 - 919 reviewer: sonnet
-- 921 builder: opus
+- 921 builder: sonnet
 - 921 reviewer: sonnet
 - 931 builder: sonnet
 - 931 reviewer: sonnet
+- 932 builder: sonnet
+- 932 reviewer: sonnet
+- 932 builder fix: sonnet
+- 936 builder: sonnet
+- 936 reviewer: sonnet
 - 937 builder: sonnet
 - 937 reviewer: sonnet
 - 937 builder fix: sonnet
@@ -313,20 +351,28 @@ triage: shadow · agreement (last 50): 56% · collapsed: 0 · ask: 0 · follow-u
 13. 919 Staff can open the restaurant menu, settings and front-desk numbers read-only, and see the event team block without rates: any page with a disabled button · hover it, or tap it on a phone · a tooltip says why it cannot be used (the locked name box of the settings, the greyed crew buttons).
 14. 919 Staff can open the restaurant menu, settings and front-desk numbers read-only, and see the event team block without rates: the list's page with no items · open the page · a message says the list is empty (the restaurant menu of a staff user in a business with no dish).
 15. 919 Staff can open the restaurant menu, settings and front-desk numbers read-only, and see the event team block without rates: any list page on a phone and on a desktop · look at the rows · the page header matches the other list pages and every row stays on one line (the restaurant menu as a staff user).
-16. 931 A guest's web-form request opens a conversation, the form has a box for the guest's words, and the guest sees the reply: Signed-out page `/book/<slug>` of a page that is switched on · fill the form, type "שלום, אשמח להצעה לאירוע של 8 אורחים" in "ההודעה שלכם", send · "הבקשה נשלחה" shows; then the owner's `/inbox` lists a conversation of that guest with those words as its first message.
-17. 931 A guest's web-form request opens a conversation, the form has a box for the guest's words, and the guest sees the reply: Owner's `/inbox`, that conversation · press the assistant's draft (or type "תודה, נחזור אליך היום") and send · the guest's status page `/book/<slug>/r/<token>`, reloaded, shows the block "תשובת <business name>" with that text.
-18. 937 Price-change and credit panels tell the truth: no false overcharge, the dish numbers match the recipe, the credit asks nothing it knows, the events list names the product: `/inventory/import` · paste a price list whose price is above the one saved for that supplier, pick the supplier, press "שמור הכל" · no line about being charged above the agreed price and no "בקשת זיכוי" button appear.
-19. 937 Price-change and credit panels tell the truth: no false overcharge, the dish numbers match the recipe, the credit asks nothing it knows, the events list names the product: `/inventory/import` · scan or open an invoice file that prices a line above the agreed price, save it, press "בקשת זיכוי" · the boxes "כמות שחויבה" already hold the invoice quantities and the message ends with a total to be credited.
-20. 937 Price-change and credit panels tell the truth: no false overcharge, the dish numbers match the recipe, the credit asks nothing it knows, the events list names the product: `/menu-library` · look at the amber triangle of an event after a price rise · its tip names the product, the percent and the new price.
-21. 942 The prep sheet lists the products of every dish and every preparation, and the cook view shows the scale factor and exact amounts: Event page of the wedding (250 guests) · "פעולות מהירות" > "צ׳קליסט והדפסות" > "דפי הכנה" > "לפי מנה" > "תצוגה" · the salad lists its four products with their amounts and the chicken dish lists the sauce and, below it, the sauce's products with the column "בתוך" saying which preparation each belongs to.
-22. 942 The prep sheet lists the products of every dish and every preparation, and the cook view shows the scale factor and exact amounts: Cook view of the salad · type 12 in the number box next to "מנה" · the badge "×3.00" shows next to the box and the amounts are whole grams with no ½ or ⅓.
-23. 944 Price-list and invoice import rows: pick a unit, say why a row is held back, keep the chosen supplier, match short names, store real categories: Page "ייבוא מקובץ" (`/inventory/import-file`) · choose a price file with no unit column · each row shows a unit picker, picking a unit makes the row saveable, and no English `unit` or `kg` is shown.
-24. 944 Price-list and invoice import rows: pick a unit, say why a row is held back, keep the chosen supplier, match short names, store real categories: Page "ייבוא מקובץ" · choose `docs/demo-files/price-list-other-columns.xlsx` · the box "המחיר בקובץ הוא למארז" is already ticked and the rice row reads 10.5; the oil row says which unit the product is kept in.
-25. 944 Price-list and invoice import rows: pick a unit, say why a row is held back, keep the chosen supplier, match short names, store real categories: Page "ייבוא" (`/inventory/import`) · pick a supplier first, then scan a receipt whose header names a shorter supplier · the supplier you picked is still selected after the scan and the line `תפו״א` is linked to the potatoes.
+16. 921 A VAT-rate change keeps issued invoices and finished events at the rate they were made with: Settings > business · set VAT to 17 and save, then open a finished event made at 18% (50 guests, ₪100 per guest incl. VAT) · the price meter still reads "הכנסה ללא מע״מ ₪4,237.29", "מע״מ (18%) ₪762.71" and 81.8%, the same as the closing box.
+17. 921 A VAT-rate change keeps issued invoices and finished events at the rate they were made with: Invoices page · "ייצוא לרואה החשבון" for the period of an invoice made at 18%, after the VAT was changed to 17 · the file's rows for that invoice are the rows of the file made before the change.
+18. 931 A guest's web-form request opens a conversation, the form has a box for the guest's words, and the guest sees the reply: Signed-out page `/book/<slug>` of a page that is switched on · fill the form, type "שלום, אשמח להצעה לאירוע של 8 אורחים" in "ההודעה שלכם", send · "הבקשה נשלחה" shows; then the owner's `/inbox` lists a conversation of that guest with those words as its first message.
+19. 931 A guest's web-form request opens a conversation, the form has a box for the guest's words, and the guest sees the reply: Owner's `/inbox`, that conversation · press the assistant's draft (or type "תודה, נחזור אליך היום") and send · the guest's status page `/book/<slug>/r/<token>`, reloaded, shows the block "תשובת <business name>" with that text.
+20. 932 Choosing the business kind at sign-up opens that kind's tools, a closed page says so, and the owner switches her front-desk page on herself: Welcome page, "פתיחת חשבון", kind "מסעדה" · finish the sign-up · the top menu shows "תפריט המסעדה" and `/restaurant-menu` opens; no event funnel is shown on the dashboard.
+21. 932 Choosing the business kind at sign-up opens that kind's tools, a closed page says so, and the owner switches her front-desk page on herself: A business without the monthly plan · type `/monthly-plan` in the address bar · the app returns to the dashboard and a message says the page is not open for this business and to ask the FoodVibe team.
+22. 932 Choosing the business kind at sign-up opens that kind's tools, a closed page says so, and the owner switches her front-desk page on herself: `/frontdesk/settings` of a business with a created front-desk page in "טיוטה" · press the switch in the card "סטטוס" · the card says "פעיל" and the public link `/book/<slug>` opens the request form; press the switch again · the card says "טיוטה" and the link answers "לא מקבלים בקשות דרך הדף הזה כרגע".
+23. 932 Choosing the business kind at sign-up opens that kind's tools, a closed page says so, and the owner switches her front-desk page on herself: a dialog with an explained control · hover the control · its explanation shows as a tooltip and no explanation text sits on the modal (the status switch in the card "סטטוס").
+24. 932 Choosing the business kind at sign-up opens that kind's tools, a closed page says so, and the owner switches her front-desk page on herself: any page with a disabled button · hover it, or tap it on a phone · a tooltip says why it cannot be used (the status switch for staff and for a suspended page).
+25. 932 Choosing the business kind at sign-up opens that kind's tools, a closed page says so, and the owner switches her front-desk page on herself: any page with an icon button or an explained control · hover it with the mouse (near the screen's edges too), then reach it with Tab · the same tooltip box appears beside it both times, fully inside the screen; on a touch screen a tap shows it (the status switch).
+26. 936 The AI helpers finish the job: the right first step, the quantity kept, a sane product, and a way to ask for pictures: `/menu-intelligence` (a new, empty menu) · press the round "פעולות מהירות" button, then "AI תפריט" · the window is titled "צור תפריט עם AI" and, after typing a request and pressing "צור תפריט", "החל" gives a menu whose lines come from the chef's own dishes where they match.
+27. 936 The AI helpers finish the job: the right first step, the quantity kept, a sane product, and a way to ask for pictures: `/menu-design/new` as an owner whose pictures are off · "תיארו במילים", type a look, press "הצעת עיצובים" · the red line shows with a button "בקשו מהמנהל להפעיל"; press it and see "הבקשה נשלחה למנהל המערכת."; then, as the platform admin, open the support dialog and see one new idea from that business.
+28. 936 The AI helpers finish the job: the right first step, the quantity kept, a sane product, and a way to ask for pictures: an event with the logistics panel · paste the note "צריך להביא 20 צלחות חד פעמיות", draft, keep only the plates line, save, open "רשימת העמסה" · the row reads "צלחות חד פעמיות" with quantity 20.
+29. 937 Price-change and credit panels tell the truth: no false overcharge, the dish numbers match the recipe, the credit asks nothing it knows, the events list names the product: `/inventory/import` · paste a price list whose price is above the one saved for that supplier, pick the supplier, press "שמור הכל" · no line about being charged above the agreed price and no "בקשת זיכוי" button appear.
+30. 937 Price-change and credit panels tell the truth: no false overcharge, the dish numbers match the recipe, the credit asks nothing it knows, the events list names the product: `/inventory/import` · scan or open an invoice file that prices a line above the agreed price, save it, press "בקשת זיכוי" · the boxes "כמות שחויבה" already hold the invoice quantities and the message ends with a total to be credited.
+31. 937 Price-change and credit panels tell the truth: no false overcharge, the dish numbers match the recipe, the credit asks nothing it knows, the events list names the product: `/menu-library` · look at the amber triangle of an event after a price rise · its tip names the product, the percent and the new price.
+32. 942 The prep sheet lists the products of every dish and every preparation, and the cook view shows the scale factor and exact amounts: Event page of the wedding (250 guests) · "פעולות מהירות" > "צ׳קליסט והדפסות" > "דפי הכנה" > "לפי מנה" > "תצוגה" · the salad lists its four products with their amounts and the chicken dish lists the sauce and, below it, the sauce's products with the column "בתוך" saying which preparation each belongs to.
+33. 942 The prep sheet lists the products of every dish and every preparation, and the cook view shows the scale factor and exact amounts: Cook view of the salad · type 12 in the number box next to "מנה" · the badge "×3.00" shows next to the box and the amounts are whole grams with no ½ or ⅓.
+34. 944 Price-list and invoice import rows: pick a unit, say why a row is held back, keep the chosen supplier, match short names, store real categories: Page "ייבוא מקובץ" (`/inventory/import-file`) · choose a price file with no unit column · each row shows a unit picker, picking a unit makes the row saveable, and no English `unit` or `kg` is shown.
+35. 944 Price-list and invoice import rows: pick a unit, say why a row is held back, keep the chosen supplier, match short names, store real categories: Page "ייבוא מקובץ" · choose `docs/demo-files/price-list-other-columns.xlsx` · the box "המחיר בקובץ הוא למארז" is already ticked and the rice row reads 10.5; the oil row says which unit the product is kept in.
+36. 944 Price-list and invoice import rows: pick a unit, say why a row is held back, keep the chosen supplier, match short names, store real categories: Page "ייבוא" (`/inventory/import`) · pick a supplier first, then scan a receipt whose header names a shorter supplier · the supplier you picked is still selected after the scan and the line `תפו״א` is linked to the potatoes.
 
-- Decide on 921: review STOP: major src/app/core/engine/event-pricing.ts:164 done-when: saving a finished event replaces its stored VAT rate with the new business rate; major server/test/dish-analysis-store.test.js:88 weakened test: the staff read no longer asserts that a menuDishes name is hidden (fix rounds used: 1 of 2) — needs the Human — ask 921-3 answered: park (by the advisor)
-- Decide on 932: shares files with parked 921
-- Decide on 936: shares files with parked 921
 - Review and merge the run branch (PowerShell, one line each):
 
 ```powershell
@@ -336,4 +382,4 @@ gh pr create --base main --head orch/readiness-fixes-4 --title "Orchestrator run
 
 Context added by learning: 1.1k chars across 5 roles
 
-Trend (last 3 runs): ✗ per plan 0 → 0 → - · fix rounds per plan 1.75 → 0.44 → 0.55 · parked 1 → 0 → 1
+Trend (last 3 runs): ✗ per plan 0 → 0 → - · fix rounds per plan 1.75 → 0.44 → 0.55 · parked 1 → 0 → 0

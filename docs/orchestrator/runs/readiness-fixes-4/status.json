@@ -394,18 +394,18 @@
       "nnn": "921",
       "title": "A VAT-rate change keeps issued invoices and finished events at the rate they were made with",
       "branch": "feat/921-vat-change-keeps-old",
-      "state": "parked",
-      "round": 1,
-      "tier": "judgment",
+      "state": "merged",
+      "round": 0,
+      "tier": "build",
       "models": {
         "builder": {
-          "model": "opus",
-          "tier": "judgment",
-          "at": "2026-12-18T00:01:33.828Z"
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-18T03:09:11.879Z"
         },
         "reviewer": {
           "model": "sonnet",
-          "at": "2026-12-18T00:21:17.492Z"
+          "at": "2026-12-18T03:36:32.299Z"
         }
       },
       "humanItems": [
@@ -547,6 +547,41 @@
           "at": "2026-12-18T00:23:35.934Z",
           "state": "parked",
           "round": 1
+        },
+        {
+          "at": "2026-12-18T03:09:11.386Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-18T03:09:11.881Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-18T03:21:29.109Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-18T03:36:22.801Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-18T03:36:32.300Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-18T03:37:39.133Z",
+          "state": "merging",
+          "round": 0
+        },
+        {
+          "at": "2026-12-18T03:37:48.227Z",
+          "state": "merged",
+          "round": 0
         }
       ],
       "earlier": [
@@ -662,45 +697,92 @@
             "reason": "ESCALATE scope: ESCALATE: scope server/test/dish-analysis-store.test.js — `npx vitest run test/dish-analysis-store.test.js` -> exit 1 ('staff > gets 403 on every write of menuDishes and reads base fields only': expected no property \"name\", received \"שניצל\"). It fails the same way with the run branch's versions of a"
           },
           "parkBranch": "park/readiness-fixes-4-921"
+        },
+        {
+          "nnn": "921",
+          "title": "A VAT-rate change keeps issued invoices and finished events at the rate they were made with",
+          "branch": "feat/921-vat-change-keeps-old",
+          "state": "parked",
+          "round": 1,
+          "tier": "judgment",
+          "models": {
+            "builder": {
+              "model": "opus",
+              "tier": "judgment",
+              "at": "2026-12-18T00:01:33.828Z"
+            },
+            "reviewer": {
+              "model": "sonnet",
+              "at": "2026-12-18T00:21:17.492Z"
+            }
+          },
+          "tiers": [
+            "build",
+            "judgment"
+          ],
+          "freeDiskGb": 20.1,
+          "sha": "7db0c3d1d5e6f4085d66ac739f0759be958243aa",
+          "calls": [
+            {
+              "stage": "builder",
+              "model": "opus",
+              "seconds": 228.6,
+              "tokens": {
+                "input": 360688,
+                "output": 5238
+              },
+              "exit": 0
+            },
+            {
+              "stage": "reviewer",
+              "model": "sonnet",
+              "seconds": 79.9,
+              "tokens": {
+                "input": 973097,
+                "output": 10214
+              },
+              "exit": 0
+            }
+          ],
+          "roundCauses": [
+            "round 2: review STOP: major src/app/core/engine/event-pricing.ts:164 done-when: saving a finished event replaces its stored VAT rate with the new business rate; major server/test/dish-analysis-store.test.js:88 weakened test: the staff read no longer asserts that a menuDishes name is hidde"
+          ],
+          "reason": "review STOP: major src/app/core/engine/event-pricing.ts:164 done-when: saving a finished event replaces its stored VAT rate with the new business rate; major server/test/dish-analysis-store.test.js:88 weakened test: the staff read no longer asserts that a menuDishes name is hidden (fix rounds used: 1 of 2) — needs the Human — ask 921-3 answered: park (by the advisor)",
+          "park": {
+            "at": "2026-12-18T00:23:25.076Z",
+            "reason": "review STOP: major src/app/core/engine/event-pricing.ts:164 done-when: saving a finished event replaces its stored VAT rate with the new business rate; major server/test/dish-analysis-store.test.js:88 weakened test: the staff read no longer asserts that a menuDishes name is hidden (fix rounds used: 1 of 2) — needs the Human"
+          },
+          "parkBranch": "park/readiness-fixes-4-921"
         }
       ],
       "tiers": [
-        "build",
-        "judgment"
+        "build"
       ],
-      "freeDiskGb": 20.1,
-      "sha": "7db0c3d1d5e6f4085d66ac739f0759be958243aa",
+      "freeDiskGb": 16.5,
+      "sha": "6b0988f38472cd669bf9cfff3d096fbbcab209db",
       "calls": [
         {
           "stage": "builder",
-          "model": "opus",
-          "seconds": 228.6,
+          "model": "sonnet",
+          "seconds": 734.3,
           "tokens": {
-            "input": 360688,
-            "output": 5238
+            "input": 4094841,
+            "output": 39543
           },
           "exit": 0
         },
         {
           "stage": "reviewer",
           "model": "sonnet",
-          "seconds": 79.9,
+          "seconds": 56.4,
           "tokens": {
-            "input": 973097,
-            "output": 10214
+            "input": 537420,
+            "output": 7121
           },
           "exit": 0
         }
       ],
-      "roundCauses": [
-        "round 2: review STOP: major src/app/core/engine/event-pricing.ts:164 done-when: saving a finished event replaces its stored VAT rate with the new business rate; major server/test/dish-analysis-store.test.js:88 weakened test: the staff read no longer asserts that a menuDishes name is hidde"
-      ],
-      "reason": "review STOP: major src/app/core/engine/event-pricing.ts:164 done-when: saving a finished event replaces its stored VAT rate with the new business rate; major server/test/dish-analysis-store.test.js:88 weakened test: the staff read no longer asserts that a menuDishes name is hidden (fix rounds used: 1 of 2) — needs the Human — ask 921-3 answered: park (by the advisor)",
-      "park": {
-        "at": "2026-12-18T00:23:25.076Z",
-        "reason": "review STOP: major src/app/core/engine/event-pricing.ts:164 done-when: saving a finished event replaces its stored VAT rate with the new business rate; major server/test/dish-analysis-store.test.js:88 weakened test: the staff read no longer asserts that a menuDishes name is hidden (fix rounds used: 1 of 2) — needs the Human"
-      },
-      "parkBranch": "park/readiness-fixes-4-921"
+      "checkedHead": "d30eae4cfc7d33710ea800151bb82bc35aab43ce"
     },
     "931": {
       "nnn": "931",
@@ -807,11 +889,35 @@
     },
     "932": {
       "nnn": "932",
-      "round": 0,
-      "models": {},
-      "state": "skipped",
-      "reason": "shares files with parked 921",
-      "freeDiskGb": 20.1,
+      "title": "Choosing the business kind at sign-up opens that kind's tools, a closed page says so, and the owner switches her front-desk page on herself",
+      "branch": "feat/932-signup-kind-opens-its",
+      "state": "merged",
+      "round": 1,
+      "tier": "build",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-18T03:40:21.301Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-18T04:26:38.055Z"
+        },
+        "builder fix": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-18T04:20:08.393Z"
+        }
+      },
+      "humanItems": [
+        "Welcome page, \"פתיחת חשבון\", kind \"מסעדה\" · finish the sign-up · the top menu shows \"תפריט המסעדה\" and `/restaurant-menu` opens; no event funnel is shown on the dashboard.",
+        "A business without the monthly plan · type `/monthly-plan` in the address bar · the app returns to the dashboard and a message says the page is not open for this business and to ask the FoodVibe team.",
+        "`/frontdesk/settings` of a business with a created front-desk page in \"טיוטה\" · press the switch in the card \"סטטוס\" · the card says \"פעיל\" and the public link `/book/<slug>` opens the request form; press the switch again · the card says \"טיוטה\" and the link answers \"לא מקבלים בקשות דרך הדף הזה כרגע\".",
+        "a dialog with an explained control · hover the control · its explanation shows as a tooltip and no explanation text sits on the modal (the status switch in the card \"סטטוס\").",
+        "any page with a disabled button · hover it, or tap it on a phone · a tooltip says why it cannot be used (the status switch for staff and for a suspended page).",
+        "any page with an icon button or an explained control · hover it with the mouse (near the screen's edges too), then reach it with Tab · the same tooltip box appears beside it both times, fully inside the screen; on a touch screen a tap shows it (the status switch)."
+      ],
       "history": [
         {
           "at": "2026-12-17T23:52:13.083Z",
@@ -822,16 +928,158 @@
           "at": "2026-12-18T00:23:36.374Z",
           "state": "skipped",
           "round": 0
+        },
+        {
+          "at": "2026-12-18T03:40:20.906Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-18T03:40:21.302Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-18T04:04:19.126Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-18T04:18:47.922Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-18T04:18:57.588Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-18T04:20:07.390Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-18T04:20:07.600Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-18T04:20:08.397Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-18T04:24:47.260Z",
+          "state": "gate",
+          "round": 1
+        },
+        {
+          "at": "2026-12-18T04:26:28.392Z",
+          "state": "checking",
+          "round": 1
+        },
+        {
+          "at": "2026-12-18T04:26:38.058Z",
+          "state": "checking",
+          "round": 1
+        },
+        {
+          "at": "2026-12-18T04:27:31.020Z",
+          "state": "merging",
+          "round": 1
+        },
+        {
+          "at": "2026-12-18T04:27:39.831Z",
+          "state": "merged",
+          "round": 1
         }
-      ]
+      ],
+      "earlier": [
+        {
+          "nnn": "932",
+          "round": 0,
+          "models": {},
+          "state": "skipped",
+          "reason": "shares files with parked 921",
+          "freeDiskGb": 20.1
+        }
+      ],
+      "tiers": [
+        "build"
+      ],
+      "freeDiskGb": 16.3,
+      "sha": "b4dc8889bdea5ff31b5fd7bd715e24a3494f6bb1",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 1435,
+          "tokens": {
+            "input": 2989653,
+            "output": 22164
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 67.7,
+          "tokens": {
+            "input": 773609,
+            "output": 8932
+          },
+          "exit": 0
+        },
+        {
+          "stage": "builder fix",
+          "model": "sonnet",
+          "seconds": 276.2,
+          "tokens": {
+            "input": 810817,
+            "output": 16762
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 45.5,
+          "tokens": {
+            "input": 558231,
+            "output": 6210
+          },
+          "exit": 0
+        }
+      ],
+      "roundCauses": [
+        "round 1: review STOP: major src/app/pages/frontdesk/frontdesk-settings/frontdesk-settings.page.html:394 done-when: the status switch's hint does not show on keyboard focus or on tap"
+      ],
+      "checkedHead": "3f1253f096f8fc70acd13bfa589439fd5b2daf8c"
     },
     "936": {
       "nnn": "936",
+      "title": "The AI helpers finish the job: the right first step, the quantity kept, a sane product, and a way to ask for pictures",
+      "branch": "feat/936-ai-helpers-finish-the",
+      "state": "merged",
       "round": 0,
-      "models": {},
-      "state": "skipped",
-      "reason": "shares files with parked 921",
-      "freeDiskGb": 20.1,
+      "tier": "build",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-18T04:30:13.837Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-18T04:49:06.393Z"
+        }
+      },
+      "humanItems": [
+        "`/menu-intelligence` (a new, empty menu) · press the round \"פעולות מהירות\" button, then \"AI תפריט\" · the window is titled \"צור תפריט עם AI\" and, after typing a request and pressing \"צור תפריט\", \"החל\" gives a menu whose lines come from the chef's own dishes where they match.",
+        "`/menu-design/new` as an owner whose pictures are off · \"תיארו במילים\", type a look, press \"הצעת עיצובים\" · the red line shows with a button \"בקשו מהמנהל להפעיל\"; press it and see \"הבקשה נשלחה למנהל המערכת.\"; then, as the platform admin, open the support dialog and see one new idea from that business.",
+        "an event with the logistics panel · paste the note \"צריך להביא 20 צלחות חד פעמיות\", draft, keep only the plates line, save, open \"רשימת העמסה\" · the row reads \"צלחות חד פעמיות\" with quantity 20."
+      ],
       "history": [
         {
           "at": "2026-12-17T23:52:13.297Z",
@@ -842,8 +1090,81 @@
           "at": "2026-12-18T00:23:36.714Z",
           "state": "skipped",
           "round": 0
+        },
+        {
+          "at": "2026-12-18T04:30:13.297Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-18T04:30:13.838Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-18T04:45:23.910Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-18T04:48:56.246Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-18T04:49:06.395Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-18T04:50:12.390Z",
+          "state": "merging",
+          "round": 0
+        },
+        {
+          "at": "2026-12-18T04:50:21.151Z",
+          "state": "merged",
+          "round": 0
         }
-      ]
+      ],
+      "earlier": [
+        {
+          "nnn": "936",
+          "round": 0,
+          "models": {},
+          "state": "skipped",
+          "reason": "shares files with parked 921",
+          "freeDiskGb": 20.1
+        }
+      ],
+      "tiers": [
+        "build"
+      ],
+      "freeDiskGb": 15.4,
+      "sha": "3461c6c5666236385b7db53bec8fdb6cfe7eb9ef",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 907.4,
+          "tokens": {
+            "input": 4645273,
+            "output": 40149
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 58.4,
+          "tokens": {
+            "input": 542645,
+            "output": 8142
+          },
+          "exit": 0
+        }
+      ],
+      "checkedHead": "331cafef3ab34b4bec1be8b7f2db816947d1fb9a"
     },
     "937": {
       "nnn": "937",
@@ -1955,12 +2276,85 @@
     {
       "at": "2026-12-18T03:04:11.867Z",
       "text": "builders at once: at most 1"
+    },
+    {
+      "at": "2026-12-18T03:09:11.111Z",
+      "plan": "921",
+      "text": "the folder foodVibe1.0-orch-readiness-fixes-4-921 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-18T03:21:26.380Z",
+      "plan": "921",
+      "text": "builder left undone (round 0): FOCUSED_TESTS: not every printed file was run. The list is nearly the whole suite (the schema files are imported widely), so I ran the files that exercise this change and left the rest to the gate.; The two [human] checks are the Human's."
+    },
+    {
+      "at": "2026-12-18T03:21:30.876Z",
+      "plan": "921",
+      "text": "GATE: whole suites — left to the final gate (3 plans in this run)"
+    },
+    {
+      "at": "2026-12-18T03:37:38.420Z",
+      "plan": "921",
+      "text": "the sweep could not run ( | Node.js v24.18.0) — the visual check was skipped"
+    },
+    {
+      "at": "2026-12-18T03:37:48.047Z",
+      "plan": "921",
+      "text": "merge check: skipped — clean merge"
+    },
+    {
+      "at": "2026-12-18T03:40:20.744Z",
+      "plan": "932",
+      "text": "the folder foodVibe1.0-orch-readiness-fixes-4-932 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-18T04:04:21.093Z",
+      "plan": "932",
+      "text": "GATE: whole suites — left to the final gate (3 plans in this run)"
+    },
+    {
+      "at": "2026-12-18T04:24:49.309Z",
+      "plan": "932",
+      "text": "GATE: cached pnpm run test:server — passed on the same files in plan 932"
+    },
+    {
+      "at": "2026-12-18T04:24:49.474Z",
+      "plan": "932",
+      "text": "GATE: whole suites — left to the final gate (3 plans in this run)"
+    },
+    {
+      "at": "2026-12-18T04:27:39.663Z",
+      "plan": "932",
+      "text": "merge check: skipped — clean merge"
+    },
+    {
+      "at": "2026-12-18T04:30:13.074Z",
+      "plan": "936",
+      "text": "the folder foodVibe1.0-orch-readiness-fixes-4-936 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-18T04:45:25.922Z",
+      "plan": "936",
+      "text": "GATE: whole suites — left to the final gate (3 plans in this run)"
+    },
+    {
+      "at": "2026-12-18T04:50:20.981Z",
+      "plan": "936",
+      "text": "merge check: skipped — clean merge"
+    },
+    {
+      "at": "2026-12-18T04:51:15.013Z",
+      "text": "FINAL: same tree as plan 936's gate — node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm, pnpm run build, pnpm run lint, node scripts/override-check.mjs, pnpm run lint:icons, pnpm run lint:no-native-select, node scripts/plan-ledger-check.mjs, node scripts/breadcrumbs-check.mjs, node scripts/ci-scope-check.mjs --checkout-branch skipped"
+    },
+    {
+      "at": "2026-12-18T04:58:27.783Z",
+      "text": "builders at once: at most 1"
     }
   ],
-  "attempts": 3,
+  "attempts": 4,
   "phase": "finished",
-  "freeDiskGb": 16.1,
-  "updatedAt": "2026-12-18T03:04:13.543Z",
+  "freeDiskGb": 15.4,
+  "updatedAt": "2026-12-18T04:58:29.801Z",
   "stops": [
     {
       "at": "2026-12-17T22:20:43.265Z",
@@ -2662,9 +3056,113 @@
       "confidence": null,
       "rec": "",
       "why": ""
+    },
+    {
+      "id": "D54",
+      "plan": "921",
+      "type": "behaviour",
+      "text": "behaviour: saving a finished event again from the menu page re-computes its stored price cache at the event's own VAT rate, so today's rate does not overwrite it — reverse: remove keepFinishedVatRate_ in menu-intelligence.page.ts",
+      "alsoFrom": [],
+      "attempt": 4,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D55",
+      "plan": "921",
+      "type": "behaviour",
+      "text": "behaviour: the quote card on a finished event still uses the business rate, because a new quote is a new document — reverse: pass finishedVatRate_ into quotePricing_",
+      "alsoFrom": [],
+      "attempt": 4,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D56",
+      "plan": "921",
+      "type": "seen",
+      "text": "seen: scripts/scope-check.mjs:72 — when run by its main-checkout path from a worktree it reports files from outside the branch, apparently because it takes the repo root from the script's own folder, so the run's scope check may fail falsely",
+      "alsoFrom": [],
+      "attempt": 4,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D57",
+      "plan": "932",
+      "type": "seen",
+      "text": "seen: C:/coding projects/Cursor/foodVibe1.0/scripts/scope-check.mjs, run from this worktree with --diff, printed SCOPE: out with files the branch does not change (for example .vscode/settings.json and server/assets/menu-fonts/Untitled); it appears to read the main checkout, while the worktree's scripts/scope-check.mjs prints SCOPE: ok",
+      "alsoFrom": [],
+      "attempt": 4,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D58",
+      "plan": "936",
+      "type": "behaviour",
+      "text": "behaviour: the counted-pack words are the plan's list and their construct forms (חבילת, קופסת); plurals such as בקבוקים are not matched — reverse: add them to COUNTED_PACK in server/utils/ai-product-draft.js",
+      "alsoFrom": [],
+      "attempt": 4,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D59",
+      "plan": "936",
+      "type": "behaviour",
+      "text": "behaviour: the ask button stays pressable while it sends and ignores a second press — reverse: bind a disabled state on the button",
+      "alsoFrom": [],
+      "attempt": 4,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D60",
+      "plan": "936",
+      "type": "behaviour",
+      "text": "behaviour: the new category sentence is in the shared product prompt, so the product-from-picture route sends it too — reverse: append it in /generate-product only",
+      "alsoFrom": [],
+      "attempt": 4,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D61",
+      "plan": "936",
+      "type": "seen",
+      "text": "seen: in a builder worktree the shell hook refuses plain check scripts listed in CHECKS as a whole suite (run `node scripts/override-check.mjs` or `node scripts/breadcrumbs-check.mjs`); they run only with test-file arguments added",
+      "alsoFrom": [],
+      "attempt": 4,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
     }
   ],
-  "finishedAt": "2026-12-18T03:04:13.541Z",
+  "finishedAt": "2026-12-18T04:58:29.797Z",
   "selfDecided": [
     {
       "plan": "921",
@@ -2733,7 +3231,7 @@
   "finalGate": {
     "ok": true,
     "command": null,
-    "at": "2026-12-18T03:04:13.543Z",
+    "at": "2026-12-18T04:58:29.800Z",
     "attempt": 1,
     "blamed": []
   }
