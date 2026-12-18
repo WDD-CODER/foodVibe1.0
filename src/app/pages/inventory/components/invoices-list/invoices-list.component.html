@@ -184,7 +184,7 @@
         </button>
       </p>
       @if (exportRows_().length) {
-        <table class="c-table c-table--compact export-table" data-testid="export-invoices">
+        <table class="c-table c-table--compact" data-testid="export-invoices">
           <thead>
             <tr>
               <th scope="col">{{ 'accounting_export_col_invoice' | translatePipe }}</th>
@@ -208,21 +208,33 @@
                     >
                       <lucide-icon name="info" [size]="14" aria-hidden="true"></lucide-icon>
                     </button>
-                    <span class="export-table__reason" data-testid="export-check-reason">{{ row.reason }}</span>
+                    <div data-testid="export-check-reason">{{ row.reason }}</div>
                   }
                 </td>
-                <td class="export-table__money" dir="ltr">{{ row.purchases }}</td>
-                <td class="export-table__money" dir="ltr">{{ row.vat }}</td>
-                <td class="export-table__money" dir="ltr">{{ row.credit }}</td>
+                <td>
+                  <span dir="ltr">{{ row.purchases }}</span>
+                </td>
+                <td>
+                  <span dir="ltr">{{ row.vat }}</span>
+                </td>
+                <td>
+                  <span dir="ltr">{{ row.credit }}</span>
+                </td>
               </tr>
             }
           </tbody>
           <tfoot>
             <tr data-testid="export-totals">
               <th scope="row">{{ 'accounting_export_total' | translatePipe }}</th>
-              <td class="export-table__money" dir="ltr">{{ exportTotals_().purchases }}</td>
-              <td class="export-table__money" dir="ltr">{{ exportTotals_().vat }}</td>
-              <td class="export-table__money" dir="ltr">{{ exportTotals_().credit }}</td>
+              <td>
+                <span dir="ltr">{{ exportTotals_().purchases }}</span>
+              </td>
+              <td>
+                <span dir="ltr">{{ exportTotals_().vat }}</span>
+              </td>
+              <td>
+                <span dir="ltr">{{ exportTotals_().credit }}</span>
+              </td>
             </tr>
           </tfoot>
         </table>

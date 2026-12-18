@@ -242,12 +242,11 @@ describe('InvoicesListComponent', () => {
       spyOn(URL, 'createObjectURL').and.returnValue('blob:x')
       spyOn(URL, 'revokeObjectURL')
       spyOn(HTMLAnchorElement.prototype, 'click')
-      // The list button is an anchor-free button; only the download's anchor is stubbed.
-      byId('invoices-export')!.dispatchEvent(new MouseEvent('click'))
+      byId('invoices-export')!.click()
       fixture.detectChanges()
 
       const cells = (row: HTMLElement) =>
-        Array.from(row.querySelectorAll('.export-table__money'))
+        Array.from(row.querySelectorAll('span[dir="ltr"]'))
           .map((c) => c.textContent?.trim())
           .join(' · ')
       const rows = all('export-invoice')
