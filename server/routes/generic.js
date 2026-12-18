@@ -619,19 +619,15 @@ router.get('/:type/:id', optionalToken, expireRequestsOnRead, async (req, res) =
 // POST /api/v1/data/:type
 // Inserts a new document stamped with the authenticated user's id.
 //
-// The server generates `_id` when the body omits one (Plan 321 Phase 1 —
-// HttpStorageAdapter.post() no longer sends a client-picked id for a genuinely
-// new entity; use the `_id` on the returned doc, not one picked beforehand).
-// A client-supplied `_id` IS still honored when present — HttpStorageAdapter's
-// appendExisting() (trash restore, and anything re-appending a doc that must
-// keep its original id/references) relies on this and posts through this same
-// route. Existing ids are never rewritten either way.
+// The server always makes the `_id` of a new record (plan 953): a client-sent one is
+// dropped, so an id taken by another business and a free id are answered alike.
+// Use the `_id` on the returned doc.
 // ---------------------------------------------------------------------------
 router.post('/:type', verifyToken, async (req, res) => {
   try {
     const entityType = req.params.type;
-    const { _id: clientId, userId: _u, businessId: _b, createdBy: _cb, _masterId: _m, _userModified: _um, ...body } = req.body;
-    const _id = typeof clientId === 'string' && clientId ? clientId : makeId();
+    const { _id: _i, userId: _u, businessId: _b, createdBy: _cb, _masterId: _m, _userModified: _um, ...body } = req.body;
+    const _id = makeId();
     // Taxonomy terms: `shared: true` (admin only) creates a master term instead of an own one.
     let shared = false;
     let safeEntity = body;

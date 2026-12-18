@@ -40,6 +40,8 @@ beforeEach(async () => {
     { _id: 'b3', name: 'three', ownerId: 'own3', createdAt: 1, modules: ['monthly_plan'] },
     { _id: 'bHome', name: 'home', ownerId: 'cons1', createdAt: 1 },
   ])
+  const own = ['e1', 'e2', 'e3', 'e-today', 'e-later', 'e-tomorrow-a', 'e-tomorrow-b'].map(_id => ({ _id, businessId: 'b1' }))
+  await db('menuEvents').insertMany([...own, { _id: 'e-other', businessId: 'b2' }])
   await db('businessAccess').insertOne({ _id: 'g1', userId: 'cons1', businessId: 'b1', role: 'consultant', grantedBy: 'x', grantedByName: 'x', grantedAt: 1 })
   clearModuleCache()
 })
@@ -60,6 +62,16 @@ describe('prep sheets', () => {
     const missing = await list('/event/e9')
     expect(missing.status).toBe(404)
     expect(missing.body.error).toBe('SHEET_NOT_FOUND')
+  })
+
+  it('a new sheet needs a live event of the caller\'s own business', async () => {
+    await db('menuEvents').insertOne({ _id: 'e-trashed', businessId: 'b1', deletedAt: 1 })
+    for (const eventId of ['e-other', 'made-up-id', 'e-trashed']) {
+      const res = await save(eventId, body([line('a', 1)]))
+      expect(res.status, eventId).toBe(404)
+      expect(res.body, eventId).toEqual({ error: 'Event not found' })
+    }
+    expect(await db('prepSheets').countDocuments({})).toBe(0)
   })
 
   it('a tick with an earlier time keeps that time', async () => {
@@ -218,7 +230,7 @@ describe('prep sheets', () => {
 
   it('deleting a business removes its sheets', async () => {
     await save('e1', body([line('a', 1)]))
-    await save('e2', body([line('a', 1)]), OWNER_2)
+    await save('e-other', body([line('a', 1)]), OWNER_2)
     const business = await db('businesses').findOne({ _id: 'b1' })
     const counts = await deleteBusinessServerData(testDb(), business)
     expect(counts.prepSheets).toBe(1)
