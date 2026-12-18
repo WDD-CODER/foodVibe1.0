@@ -116,17 +116,17 @@
           </div>
 
           @if (isSignUp) {
-            <!-- Real name (sign-up only, optional; plan 948) -->
+            <!-- Plan 948: real name (sign-up only, optional) -->
             <div class="c-input-stack">
               <label for="auth-display-name">{{ 'display_name' | translatePipe }}</label>
               <input
                 id="auth-display-name"
                 type="text"
                 [(ngModel)]="displayName"
-                (input)="errorKey.set(null)"
                 name="displayName"
                 autocomplete="name"
                 maxlength="60"
+                data-testid="auth-display-name"
               />
             </div>
 

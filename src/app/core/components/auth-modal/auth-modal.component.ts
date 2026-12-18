@@ -125,6 +125,7 @@ export class AuthModalComponent {
   }
 
   protected name = ''
+  /** Plan 948: the person's real name (optional, sign-up only). */
   protected displayName = ''
   protected businessName = ''
   protected email = ''
@@ -337,7 +338,7 @@ export class AuthModalComponent {
         .signup(
           {
             name: this.name.trim(),
-            ...(this.displayName.trim() ? { displayName: this.displayName.trim() } : {}),
+            displayName: this.displayName.trim() || undefined,
             email: this.email.trim(),
             imgUrl: this.imgCloudinaryUrl ?? undefined
           },

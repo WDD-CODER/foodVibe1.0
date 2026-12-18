@@ -22,15 +22,6 @@ function isValidPlainPassword(value) {
   return typeof value === 'string' && value.length >= 8 && value.length <= 128 && /\p{L}/u.test(value) && /\d/.test(value)
 }
 
-/** Plan 948: the longest real name a person may have. */
-const DISPLAY_NAME_MAX = 60
-
-/** Plan 948: the trimmed real name, or null when empty or not a string. A caller refuses one over DISPLAY_NAME_MAX. */
-function cleanDisplayName(value) {
-  if (typeof value !== 'string') return null
-  return value.trim() || null
-}
-
 /**
  * Plan 492: the placeholder name a removed staff member gets so his username can be reused.
  * `~` never passes isValidUsername and the id keeps it unique, so it can never collide with a real name.
@@ -39,4 +30,17 @@ function releasedUsername(name, id) {
   return `${name}~removed~${id}`
 }
 
-module.exports = { isValidUsername, isValidPasswordHash, isValidPlainPassword, releasedUsername, cleanDisplayName, DISPLAY_NAME_MAX }
+/** Plan 948: the longest real name a person may type (sign-up and "add team member"). */
+const DISPLAY_NAME_MAX_LENGTH = 60
+
+/**
+ * Plan 948: the one display-name rule. Returns the trimmed string, or `null` for a non-string or a blank value.
+ * Throws nothing; the caller refuses a result longer than DISPLAY_NAME_MAX_LENGTH.
+ */
+function cleanDisplayName(value) {
+  if (typeof value !== 'string') return null
+  const trimmed = value.trim()
+  return trimmed.length ? trimmed : null
+}
+
+module.exports = { isValidUsername, isValidPasswordHash, isValidPlainPassword, releasedUsername, cleanDisplayName, DISPLAY_NAME_MAX_LENGTH }

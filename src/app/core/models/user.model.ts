@@ -1,8 +1,7 @@
 export interface User {
   _id?: string
-  /** The login name. */
   name: string
-  /** Plan 948: the real name, shown instead of the login name when set. */
+  /** Plan 948: the person's real name (optional, up to 60 chars); screens show it before the login name. */
   displayName?: string
   email: string
   imgUrl?: string

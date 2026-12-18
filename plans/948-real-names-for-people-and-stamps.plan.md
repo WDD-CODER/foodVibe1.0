@@ -100,6 +100,7 @@ src/app/core/services/unit-registry.service.spec.ts
 src/app/pages/settings/components/team-invite-modal/team-invite-modal.component.spec.ts
 src/app/pages/settings/components/team-tab/team-tab.component.spec.ts
 docs/workflow-kit/manifest.json
+scripts/test-server.mjs
 ```
 
 ## Read Scope
@@ -220,8 +221,8 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - behaviour: the loaded-by line shows only when the stored `byName` is not empty; the time is Asia/Jerusalem and gets a date when the tick was not today.
 - behaviour: no job title is added (display name only).
 - size: 20 files (1 new, 19 changed) — larger than the usual 8 because one name must go through the user record, the token, two forms, two lists and the loading list; one cause, two findings.
-- evidence: `pnpm --dir server exec vitest run` on display-name, business-team, events-loading, daily-prep, auth-business, auth-signup-business-name, auth-terms, auth-change-own-password, team-invites, release-removed-staff-names → exit 0, Test Files 10 passed, Tests 101 passed (display-name.test.js: 8 of 8).
-- evidence: `pnpm exec ng test --watch=false --browsers=ChromeHeadless` with `--include` for the loading-list, team-add-modal, team-tab, team.service, user.service, auth-modal and header specs → TOTAL: 153 SUCCESS.
-- evidence: `pnpm run build` → completed, output in dist/food-vibe1.0.
-- note: the focused-test list of this diff (205 client specs, 230 server files) is in effect both whole suites; they are left to the gate.
-- retry 1 (gate-1): `pnpm run test:server` stops at "The command line is too long." before vitest starts: `scripts/test-server.mjs` picks 227 of 274 files for this diff (`TEST_SERVER_DRY=1 node scripts/test-server.mjs`, argument line 6724 chars before the pnpm and vitest `.cmd` shims add their paths; Windows limit 8191). The fix is in `scripts/test-server.mjs`, outside this plan's scope: when the picked list is long (e.g. over 4000 chars), call its own `full()` so the whole suite runs with no file list.
+- round 2 (fresh builder, from base 7fa7141): re-implemented A1–A7 and the approved `scripts/test-server.mjs` change (answer 948-1: a focused list over 4000 characters runs the whole suite through `full()`).
+- evidence: `vitest run test/display-name.test.js` + business-team, auth-business, events-loading, daily-prep, release-removed-staff-names, loading-list → exit 0, 7 files, 81 tests passed.
+- evidence: `ng test` loading-list, team-add-modal, user.service, team-tab → exit 0, TOTAL: 85 SUCCESS; auth-modal + header → exit 0, TOTAL: 64 SUCCESS.
+- evidence: `pnpm run build` → exit 0.
+- gate-1 failure reproduced: `vitest run test/auth-messages.test.js` → 1 failed, "lists every error code written in server/routes/auth.js … to include 'INVALID_DISPLAY_NAME'". The Done-when needs sign-up to answer `INVALID_DISPLAY_NAME`, so the code must be added to `shared/auth-error-codes.json` and, for the app spec that pairs every shared code with a message, to `KEY_OF_CODE` in `src/app/core/utils/auth-messages.util.ts`. Both are outside this plan's scope: asked as `approved:` (ESCALATE).

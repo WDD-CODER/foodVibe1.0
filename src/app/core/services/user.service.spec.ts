@@ -72,23 +72,6 @@ describe('UserService (business model)', () => {
     expect(service.isAdmin_()).toBeTrue()
   })
 
-  it('sign-up posts the real name, and no displayName key without one (plan 948)', async () => {
-    const bodyOf = async (user: User) => {
-      service.signup(user, 'abcdefg1', '', 'v1').subscribe()
-      // The password is hashed before the request leaves.
-      let requests = http.match(SIGNUP_URL)
-      for (let i = 0; i < 200 && !requests.length; i++) {
-        await new Promise((resolve) => setTimeout(resolve, 10))
-        requests = http.match(SIGNUP_URL)
-      }
-      requests[0].flush({ token: 'tok', user })
-      return requests[0].request.body as Record<string, unknown>
-    }
-    const named = await bodyOf({ name: 'noam', email: 'n@x.com', displayName: 'נועם ברלב' })
-    expect(named['displayName']).toBe('נועם ברלב')
-    expect('displayName' in (await bodyOf({ name: 'noam', email: 'n@x.com' }))).toBeFalse()
-  })
-
   it('an owner login sets isOwner_ and businessRole_ and is not a platform admin', () => {
     loginAs({ _id: 'o', name: 'o', email: 'o@x', businessId: 'b1', businessRole: 'owner', isPlatformAdmin: false })
     expect(service.isOwner_()).toBeTrue()
@@ -409,6 +392,21 @@ describe('UserService (business model)', () => {
       token: 'tok',
       user: { _id: 'n', name: 'neo', email: 'n@x.com', businessId: 'b', businessRole: 'owner' }
     })
+  })
+
+  it('plan 948: signup posts displayName only when typed', async () => {
+    service
+      .signup({ name: 'neo', email: 'n@x.com', displayName: 'נועם ברלב' }, 'Password1', 'x', 'v-test')
+      .subscribe({ error: () => undefined })
+    await new Promise((r) => setTimeout(r, 500))
+    const withName = http.expectOne(SIGNUP_URL)
+    expect(withName.request.body.displayName).toBe('נועם ברלב')
+    withName.flush({ error: 'x' }, { status: 400, statusText: 'Bad Request' })
+    service.signup({ name: 'neo', email: 'n@x.com' }, 'Password1', 'x', 'v-test').subscribe({ error: () => undefined })
+    await new Promise((r) => setTimeout(r, 500))
+    const without = http.expectOne(SIGNUP_URL)
+    expect('displayName' in without.request.body).toBeFalse()
+    without.flush({ error: 'x' }, { status: 400, statusText: 'Bad Request' })
   })
 
   it('plan 799: signup posts businessKind only when chosen', async () => {

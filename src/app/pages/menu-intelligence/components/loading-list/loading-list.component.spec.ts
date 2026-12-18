@@ -93,10 +93,7 @@ describe('LoadingListComponent', () => {
           provide: LogisticsItemRegistryService,
           useValue: { sections_: () => ['space'], sectionLabel: (k: string) => `logistics_section_${k}` }
         },
-        {
-          provide: TranslationService,
-          useValue: { translate: (k: string) => (k === 'loading_loaded_by' ? `${k} {name} · {time}` : k) }
-        }
+        { provide: TranslationService, useValue: { translate: (k: string) => k } }
       ]
     }).compileComponents()
   })
@@ -127,6 +124,54 @@ describe('LoadingListComponent', () => {
     await create()
     expect(boxes()[0].checked).toBeTrue()
     expect(el.querySelector('.loading-progress')?.textContent).toBe('loading_list_progress')
+  })
+
+  describe('plan 948 - who loaded each row and when', () => {
+    // 2026-01-05 12:30 UTC is 14:30 in Israel (winter, UTC+2), on a day that is not today.
+    const AT = Date.UTC(2026, 0, 5, 12, 30)
+    const lines = () =>
+      Array.from(el.querySelectorAll('[data-testid="loading-loaded-by"]')).map((n) => n.textContent?.trim())
+    beforeEach(() => {
+      const tr = TestBed.inject(TranslationService) as unknown as { translate: (k: string) => string }
+      tr.translate = (k: string) => (k === 'loading_loaded_by' ? 'נטען על ידי {name} · {time}' : k)
+    })
+
+    it('a loaded row shows the stored name and its Israel time under the item', async () => {
+      store.set([
+        event({ siteLogistics: { answers: [], loaded: [{ key: 'eq:a', at: AT, by: 'st1', byName: 'מיכל סגל' }] } })
+      ])
+      await create()
+      expect(lines()).toEqual(['נטען על ידי מיכל סגל · 05/01 14:30'])
+      const row = el.querySelector('[data-testid="loading-loaded-by"]')!.closest('td')!
+      expect(row.textContent).toContain('ציוד a')
+    })
+
+    it('a tick made today shows the time only', async () => {
+      const now = Date.now()
+      const time = new Date(now).toLocaleTimeString('he-IL', {
+        timeZone: 'Asia/Jerusalem',
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: false
+      })
+      store.set([
+        event({ siteLogistics: { answers: [], loaded: [{ key: 'eq:a', at: now, by: 'st1', byName: 'מיכל סגל' }] } })
+      ])
+      await create()
+      expect(lines()).toEqual([`נטען על ידי מיכל סגל · ${time}`])
+    })
+
+    it('a row not loaded shows no such line', async () => {
+      await create()
+      expect(lines()).toEqual([])
+    })
+
+    it('a stamp with an empty byName shows no line', async () => {
+      store.set([event({ siteLogistics: { answers: [], loaded: [{ key: 'eq:a', at: AT, by: 'st1', byName: '' }] } })])
+      await create()
+      expect(boxes()[0].checked).toBeTrue()
+      expect(lines()).toEqual([])
+    })
   })
 
   it('a finished event disables every box', async () => {
@@ -290,36 +335,6 @@ describe('LoadingListComponent', () => {
       expect(buttons('loading_return_save')[0].getAttribute('aria-disabled')).toBe('true')
       expect(buttons('loading_return_all_back')[0].getAttribute('aria-disabled')).toBe('true')
       expect(num('loading_return_col_missing ציוד a').getAttribute('aria-disabled')).toBe('true')
-    })
-  })
-
-  describe('plan 948 - who loaded each row', () => {
-    const stamp = (at: number, byName: string) =>
-      event({ siteLogistics: { answers: [], loaded: [{ key: 'eq:a', at, by: 'u', byName }] } })
-    const line = () => el.querySelector('.loading-by')?.textContent?.trim()
-
-    it('shows the name with the Israel date and time under a row loaded on another day', async () => {
-      store.set([stamp(Date.UTC(2026, 0, 5, 12, 30), 'מיכל סגל')])
-      await create()
-      expect(line()).toBe('loading_loaded_by מיכל סגל · 05/01 14:30')
-      expect(boxes()[0].closest('tr')!.querySelector('.loading-by')).not.toBeNull()
-    })
-
-    it('shows the time alone for a tick made today', async () => {
-      store.set([stamp(Date.now(), 'מיכל סגל')])
-      await create()
-      expect(line()).toMatch(/^loading_loaded_by מיכל סגל · \d{2}:\d{2}$/)
-    })
-
-    it('a row that is not loaded shows no line', async () => {
-      await create()
-      expect(el.querySelector('.loading-by')).toBeNull()
-    })
-
-    it('a stamp with an empty name shows no line', async () => {
-      store.set([stamp(Date.now(), '')])
-      await create()
-      expect(el.querySelector('.loading-by')).toBeNull()
     })
   })
 

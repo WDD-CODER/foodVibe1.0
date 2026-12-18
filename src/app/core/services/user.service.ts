@@ -237,6 +237,7 @@ export class UserService {
       `${this.authBase}${API.auth('signup')}`,
       {
         name: newUser.name,
+        // Plan 948: the real name is sent only when typed.
         ...(newUser.displayName?.trim() ? { displayName: newUser.displayName.trim() } : {}),
         email: newUser.email,
         imgUrl: newUser.imgUrl,
@@ -306,7 +307,6 @@ export class UserService {
           this._saveUserLocal({
             _id: claims.userId,
             name: claims.name,
-            displayName: claims.displayName,
             email: '',
             businessId: claims.businessId,
             businessRole: claims.businessRole,
@@ -328,7 +328,6 @@ export class UserService {
   private _tokenClaims(token: string): {
     userId: string
     name: string
-    displayName?: string
     businessId?: string
     businessRole?: 'owner' | 'staff' | 'consultant'
     homeBusinessId?: string
@@ -341,7 +340,6 @@ export class UserService {
       const claims = JSON.parse(new TextDecoder().decode(bytes)) as {
         userId?: string
         name?: string
-        displayName?: string
         businessId?: string
         businessRole?: 'owner' | 'staff' | 'consultant'
         homeBusinessId?: string
@@ -352,7 +350,6 @@ export class UserService {
         ? {
             userId: claims.userId,
             name: claims.name ?? '',
-            displayName: claims.displayName,
             businessId: claims.businessId,
             businessRole: claims.businessRole,
             homeBusinessId: claims.homeBusinessId,

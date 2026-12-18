@@ -27,6 +27,7 @@ export class TeamAddModalComponent {
   readonly closed = output<void>()
 
   protected readonly name_ = signal('')
+  /** Plan 948: the person's real name (optional). */
   protected readonly displayName_ = signal('')
   protected readonly password_ = signal('')
   protected readonly isSaving_ = signal(false)

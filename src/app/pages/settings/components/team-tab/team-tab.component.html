@@ -24,8 +24,9 @@
           <li class="c-list-row" data-testid="team-row">
             <span class="c-list-body-cell team-name">
               <span class="c-ellipsis" data-testid="team-name">{{ member.displayName || member.name }}</span>
+              <!-- Plan 948: with a real name the login name stays visible, small, so two people of one name differ. -->
               @if (member.displayName) {
-                <small class="team-login c-ellipsis" data-testid="team-login"
+                <small class="c-ellipsis team-login" data-testid="team-login"
                   ><bdi dir="ltr">{{ member.name }}</bdi></small
                 >
               }

@@ -186,7 +186,7 @@
                       <span class="c-chip c-chip--tag c-chip--red">{{ 'loading_critical' | translatePipe }}</span>
                     }
                     @if (loadedByText(row.key); as loadedBy) {
-                      <small class="loading-hint loading-by">{{ loadedBy }}</small>
+                      <small class="loading-hint" data-testid="loading-loaded-by">{{ loadedBy }}</small>
                     }
                   </td>
                   <td class="c-num">{{ row.quantity }}</td>

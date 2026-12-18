@@ -27,8 +27,9 @@
         type="text"
         autocomplete="off"
         maxlength="60"
+        data-testid="team-display-name"
         [ngModel]="displayName_()"
-        (ngModelChange)="displayName_.set($event); errorKey_.set(null)"
+        (ngModelChange)="displayName_.set($event)"
       />
     </app-form-field>
     <app-form-field label="team_initial_password" forId="team-password">

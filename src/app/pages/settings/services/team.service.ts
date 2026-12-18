@@ -12,7 +12,7 @@ import { hashPassword } from '../../../core/utils/auth-crypto'
 export interface TeamMember {
   _id: string
   name: string
-  /** Plan 948: the real name, when one was typed. */
+  /** Plan 948: the person's real name, when the owner or the person typed one. */
   displayName?: string
   businessRole: 'owner' | 'staff'
   createdAt: number | null
@@ -170,7 +170,10 @@ export class TeamService {
     return { ok: false, errorKey }
   }
 
-  /** Adds a staff member; the password is hashed here and never sent in plain text. */
+  /**
+   * Adds a staff member; the password is hashed here and never sent in plain text.
+   * Plan 948: `displayName` (the real name) is sent only when not blank.
+   */
   async addStaff(name: string, plainPassword: string, displayName?: string): Promise<AddStaffResult> {
     try {
       const password = await hashPassword(plainPassword)

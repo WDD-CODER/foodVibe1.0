@@ -203,6 +203,24 @@ export class LoadingListComponent {
     return this.loadedKeys_().has(key)
   }
 
+  /**
+   * Plan 948 (F-061): «נטען על ידי מיכל · 14:05» from the stored stamp, with the day when the tick was not today
+   * (the rule of `daily_prep_done_by`); '' when the row is not loaded or the stamp has no name.
+   */
+  protected loadedByText(key: string): string {
+    const stamp = (this.event_()?.siteLogistics?.loaded ?? []).find((r) => r.key === key)
+    if (!stamp?.byName) return ''
+    const time = new Date(stamp.at).toLocaleTimeString('he-IL', {
+      timeZone: 'Asia/Jerusalem',
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false
+    })
+    const day = israelDayOf(stamp.at)
+    const when = day === israelDayOf(Date.now()) ? time : `${day.slice(8, 10)}/${day.slice(5, 7)} ${time}`
+    return this.t_('loading_loaded_by').replace('{name}', stamp.byName).replace('{time}', when)
+  }
+
   protected isPending(key: string): boolean {
     return this.pendingKeys_().has(key)
   }
@@ -222,23 +240,6 @@ export class LoadingListComponent {
       // A failed call leaves the box as the stored state says.
       box.checked = this.isLoaded(row.key)
     }
-  }
-
-  /** Plan 948: «נטען על ידי דנה · 14:05», with the day when the tick was not today; '' when there is no name. */
-  protected loadedByText(key: string): string {
-    const stamp = this.event_()?.siteLogistics?.loaded?.find((r) => r.key === key)
-    if (!stamp?.byName) return ''
-    const time = new Date(stamp.at).toLocaleTimeString('he-IL', {
-      timeZone: 'Asia/Jerusalem',
-      hour: '2-digit',
-      minute: '2-digit',
-      hour12: false
-    })
-    const day = israelDayOf(stamp.at)
-    const when = day === israelDayOf(Date.now()) ? time : `${day.slice(8, 10)}/${day.slice(5, 7)} ${time}`
-    return this.t_('loading_loaded_by')
-      .replace('{name}', () => stamp.byName)
-      .replace('{time}', when)
   }
 
   protected draftOf(row: LoadingRow): ReturnDraft {
