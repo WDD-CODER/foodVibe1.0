@@ -784,6 +784,162 @@
       ],
       "checkedHead": "d30eae4cfc7d33710ea800151bb82bc35aab43ce"
     },
+    "922": {
+      "nnn": "922",
+      "title": "Exported files show what the dish costs, money as money, one date style, and the accountant file gets a preview with totals",
+      "branch": "feat/922-exported-files-show-cost",
+      "state": "merged",
+      "round": 0,
+      "tier": "build",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-18T12:28:15.161Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-18T13:14:33.739Z"
+        }
+      },
+      "humanItems": [
+        "Invoices page, \"ייצוא לרואה החשבון\" with invoices in the period · open the dialog · the invoices are listed with their purchases, VAT and supplier credit, the totals row is under them, and each \"לבדיקה\" invoice says in words why.",
+        "a dialog with an explained control · hover the control · its explanation shows as a tooltip and no explanation text sits on the modal (the export dialog: the mark beside a \"לבדיקה\" invoice).",
+        "any page with an icon button or an explained control · hover it with the mouse (near the screen's edges too), then reach it with Tab · the same tooltip box appears beside it both times, fully inside the screen; on a touch screen a tap shows it (the export dialog's reason mark).",
+        "Recipe builder, header \"ייצוא\" > \"צ׳קליסט והדפסות\" > row \"מתכון\" > \"תצוגה\" · look at the preview and open the downloaded Excel · both show the total cost and the cost per portion that the header shows."
+      ],
+      "history": [
+        {
+          "at": "2026-12-18T11:21:55.550Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-18T11:21:56.539Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-18T12:24:37.411Z",
+          "state": "parked",
+          "round": 0
+        },
+        {
+          "at": "2026-12-18T12:26:09.694Z",
+          "state": "asking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-18T12:28:14.606Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-18T12:28:15.163Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-18T13:12:07.069Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-18T13:14:21.910Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-18T13:14:33.740Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-18T13:15:47.670Z",
+          "state": "merging",
+          "round": 0
+        },
+        {
+          "at": "2026-12-18T13:15:57.368Z",
+          "state": "merged",
+          "round": 0
+        }
+      ],
+      "earlier": [
+        {
+          "nnn": "922",
+          "title": "Exported files show what the dish costs, money as money, one date style, and the accountant file gets a preview with totals",
+          "branch": "feat/922-exported-files-show-cost",
+          "state": "asking",
+          "round": 0,
+          "tier": "build",
+          "models": {
+            "builder": {
+              "model": "sonnet",
+              "tier": "build",
+              "at": "2026-12-18T11:21:56.537Z"
+            }
+          },
+          "tiers": [
+            "build"
+          ],
+          "freeDiskGb": 17.2,
+          "reason": "asking 922-1: ESCALATE scope: ESCALATE: scope. `node \"C:/coding projects/Cursor/foodVibe1.0/scripts/kit-checks.mjs\" --base origin/orch/readiness-fixes-4 --plan plans/922-exported-files-show-cost-and-money-format.plan.md` exits 1 with two reuse-registry-missing-piece findings that only an edit to docs/brain/component-families.md ",
+          "calls": [
+            {
+              "stage": "builder",
+              "model": "sonnet",
+              "seconds": 3760.5,
+              "tokens": {
+                "input": 7886398,
+                "output": 62086
+              },
+              "exit": 0
+            }
+          ],
+          "park": {
+            "at": "2026-12-18T12:26:00.484Z",
+            "reason": "ESCALATE scope: ESCALATE: scope. `node \"C:/coding projects/Cursor/foodVibe1.0/scripts/kit-checks.mjs\" --base origin/orch/readiness-fixes-4 --plan plans/922-exported-files-show-cost-and-money-format.plan.md` exits 1 with two reuse-registry-missing-piece findings that only an edit to docs/brain/component-families.md"
+          },
+          "parkBranch": "park/readiness-fixes-4-922"
+        }
+      ],
+      "escalations": [
+        {
+          "step": "resumed after: asking 922-1: ESCALATE scope: ESCALATE: scope. `node \"C:/coding projects/Cursor/foodVibe1.0/scripts/kit-checks.mjs\" --base origin/orch/readiness-fixes",
+          "check": "(not given)"
+        }
+      ],
+      "replan": "no — (not given)",
+      "tiers": [
+        "build"
+      ],
+      "freeDiskGb": 12.1,
+      "sha": "d88f8f04d7372d63867a925b40ac447cc02afc9b",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 2628.6,
+          "tokens": {
+            "input": 852283,
+            "output": 8633
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 67.6,
+          "tokens": {
+            "input": 671708,
+            "output": 9092
+          },
+          "exit": 0
+        }
+      ],
+      "checkedHead": "6a1a1c9e2a637bb9d1409326e3ad801f866e5a91"
+    },
     "923": {
       "nnn": "923",
       "title": "Dates use the Israel calendar day, price history shows the invoice date, and impossible dates are refused",
@@ -1143,6 +1299,110 @@
         "round 1: review STOP: major src/app/pages/frontdesk/frontdesk-settings/frontdesk-settings.page.html:394 done-when: the status switch's hint does not show on keyboard focus or on tap"
       ],
       "checkedHead": "3f1253f096f8fc70acd13bfa589439fd5b2daf8c"
+    },
+    "934": {
+      "nnn": "934",
+      "title": "The front-desk page works the moment it is on: event types are there, every word is Hebrew, past dates are refused, the guest sees hours and phone",
+      "branch": "feat/934-front-desk-page-lists",
+      "state": "merged",
+      "round": 0,
+      "tier": "build",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-18T13:19:52.048Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-18T13:46:10.251Z"
+        }
+      },
+      "humanItems": [
+        "`/book/<slug>` of a catering page that was switched on and never edited · signed out, choose \"אירוע\", open \"סוג האירוע\" · the list shows חתונה, בר/בת מצווה, ברית … and \"שדה חובה\" is gone once one is picked.",
+        "`/book/<slug>` of a private-chef page · open \"יש מטבח במקום?\" · the two options read \"כן\" and \"לא\", and the page shows the street, the opening hours and the phone under the name.",
+        "`/bookings` · press \"ביטול\" on a confirmed booking · the box asks \"לבטל את ההזמנה?\" and its buttons read \"ביטול\" (keep it) and \"כן, לבטל את ההזמנה\"."
+      ],
+      "history": [
+        {
+          "at": "2026-12-18T12:26:10.648Z",
+          "state": "queued",
+          "round": 0
+        },
+        {
+          "at": "2026-12-18T13:19:51.525Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-18T13:19:52.049Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-18T13:39:26.014Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-18T13:45:59.721Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-18T13:46:10.252Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-18T13:47:16.258Z",
+          "state": "merging",
+          "round": 0
+        },
+        {
+          "at": "2026-12-18T13:47:24.825Z",
+          "state": "merged",
+          "round": 0
+        }
+      ],
+      "earlier": [
+        {
+          "nnn": "934",
+          "round": 0,
+          "models": {},
+          "state": "queued",
+          "reason": "waits on the answer to ask 922-1",
+          "freeDiskGb": 17.2
+        }
+      ],
+      "tiers": [
+        "build"
+      ],
+      "freeDiskGb": 17.5,
+      "sha": "aed8eb8740d9f9a40cff98115af5c60de080db9d",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 1171.3,
+          "tokens": {
+            "input": 6038269,
+            "output": 44240
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 60.8,
+          "tokens": {
+            "input": 716127,
+            "output": 7466
+          },
+          "exit": 0
+        }
+      ],
+      "checkedHead": "e2ff48fca94180a3c2e3090522ce5e0b0d044f3d"
     },
     "936": {
       "nnn": "936",
@@ -4469,12 +4729,104 @@
     {
       "at": "2026-12-18T11:14:50.805Z",
       "text": "make this a default? raised the initial-size warning line from 570 kB to 820 kB in all three budget blocks (production, local-prod, gh-pages), not only two, because no single trim reaches 570 kB; the 1 MB error line is un (trigger: screen) — reply: default yes run-screen"
+    },
+    {
+      "at": "2026-12-18T11:21:55.206Z",
+      "plan": "922",
+      "text": "the folder foodVibe1.0-orch-readiness-fixes-4-922 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-18T12:24:37.187Z",
+      "plan": "922",
+      "text": "builder left undone (round 0): Two registry lines in docs/brain/component-families.md: outside the scope block; e2e/ui/751-4.spec.ts, e2e/ui/896-1.spec.ts and e2e-qa/sweep.spec.ts (listed by FOCUSED_TESTS): not run, no running app in this folder"
+    },
+    {
+      "at": "2026-12-18T12:26:09.522Z",
+      "plan": "922",
+      "text": "parked: nothing to save (nothing uncommitted)"
+    },
+    {
+      "at": "2026-12-18T12:26:09.866Z",
+      "plan": "922",
+      "text": "ask 922-1 (scope, the Human or the advisor answers): May plan 922 add two lines under `### helpers` in docs/brain/component-families.md, naming its two reused helpers so that kit-checks passes?"
+    },
+    {
+      "at": "2026-12-18T12:26:10.231Z",
+      "plan": "922",
+      "text": "decided without the Human: advisor · scope: ask 922-1 (\"May plan 922 add two lines under `### helpers` in docs/brain/component-families.md, naming its two reused helpers so that kit-checks passes?\") answered: approved: docs/brain/component-families.md"
+    },
+    {
+      "at": "2026-12-18T12:26:10.829Z",
+      "text": "plan 922 asks 922-1 — 934 wait on the answer; the rest go on"
+    },
+    {
+      "at": "2026-12-18T12:26:11.018Z",
+      "plan": "922",
+      "text": "ask 922-1 answered by the advisor: approved: docs/brain/component-families.md"
+    },
+    {
+      "at": "2026-12-18T12:26:21.714Z",
+      "plan": "922",
+      "text": "scope of plan 922 extended on orch/readiness-fixes-4 by the answer to 922-1: docs/brain/component-families.md"
+    },
+    {
+      "at": "2026-12-18T12:26:27.615Z",
+      "plan": "922",
+      "text": "scope of plan 922 extended on main too: docs/brain/component-families.md"
+    },
+    {
+      "at": "2026-12-18T12:28:07.405Z",
+      "plan": "922",
+      "text": "resumed from park/readiness-fixes-4-922: round 0, tier build, after: asking 922-1: ESCALATE scope: ESCALATE: scope. `node \"C:/coding projects/Cursor/foodVibe1.0/scripts/kit-checks.mjs\" --base origin/orch/readiness-fixes-4 --plan"
+    },
+    {
+      "at": "2026-12-18T12:28:14.371Z",
+      "plan": "922",
+      "text": "the folder foodVibe1.0-orch-readiness-fixes-4-922 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-18T13:12:09.712Z",
+      "plan": "922",
+      "text": "GATE: whole suites — left to the final gate (2 plans in this run)"
+    },
+    {
+      "at": "2026-12-18T13:15:46.812Z",
+      "plan": "922",
+      "text": "the sweep could not run (STYLEQA: status: failed — the app origin http://localhost:4200 does not answer (ECONNREFUSED)) — the visual check was skipped"
+    },
+    {
+      "at": "2026-12-18T13:15:57.165Z",
+      "plan": "922",
+      "text": "merge check: skipped — clean merge"
+    },
+    {
+      "at": "2026-12-18T13:19:51.346Z",
+      "plan": "934",
+      "text": "the folder foodVibe1.0-orch-readiness-fixes-4-934 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-18T13:39:28.304Z",
+      "plan": "934",
+      "text": "GATE: whole suites — left to the final gate (2 plans in this run)"
+    },
+    {
+      "at": "2026-12-18T13:47:24.652Z",
+      "plan": "934",
+      "text": "merge check: skipped — clean merge"
+    },
+    {
+      "at": "2026-12-18T13:48:24.722Z",
+      "text": "FINAL: same tree as plan 934's gate — node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm, pnpm run build, pnpm run lint, node scripts/override-check.mjs, pnpm run lint:icons, pnpm run lint:no-native-select, node scripts/plan-ledger-check.mjs, node scripts/breadcrumbs-check.mjs, node scripts/ci-scope-check.mjs --checkout-branch skipped"
+    },
+    {
+      "at": "2026-12-18T13:59:07.713Z",
+      "text": "builders at once: at most 1"
     }
   ],
-  "attempts": 6,
+  "attempts": 7,
   "phase": "finished",
-  "freeDiskGb": 17.6,
-  "updatedAt": "2026-12-18T11:14:52.663Z",
+  "freeDiskGb": 17.5,
+  "updatedAt": "2026-12-18T13:59:10.114Z",
   "stops": [
     {
       "at": "2026-12-17T22:20:43.265Z",
@@ -5852,9 +6204,230 @@
       "confidence": null,
       "rec": "",
       "why": ""
+    },
+    {
+      "id": "D106",
+      "plan": "922",
+      "type": "behaviour",
+      "text": "behaviour: the clients file now also loads requests and bookings, so it shows the export-failed message if either cannot load — reverse: load only clients and drop the test clients that requests or bookings point to",
+      "alsoFrom": [],
+      "attempt": 7,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D107",
+      "plan": "922",
+      "type": "removes",
+      "text": "removes: dates typed in the accountant export dialog are no longer kept when it is reopened, because it picks the month on every open — reverse: set the period only on the first open",
+      "alsoFrom": [],
+      "attempt": 7,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D108",
+      "plan": "922",
+      "type": "behaviour",
+      "text": "behaviour: the reason of a \"לבדיקה\" invoice is written in its row and also shown in a tooltip, as A7 says, although the [human] tooltip card asks for no explanation text on the modal — reverse: remove the written line in invoices-list.component.html",
+      "alsoFrom": [],
+      "attempt": 7,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D109",
+      "plan": "922",
+      "type": "behaviour",
+      "text": "behaviour: the recipe preview's summary writes the two costs as text with ₪ (₪5.26) — reverse: pass the plain numbers",
+      "alsoFrom": [],
+      "attempt": 7,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D110",
+      "plan": "922",
+      "type": "seen",
+      "text": "seen: src/app/core/services/recipe-export.service.ts:492 — the recipe shopping-list sheets still have unit-price and line-total columns for staff; this plan did not change who sees them",
+      "alsoFrom": [],
+      "attempt": 7,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D111",
+      "plan": "922",
+      "type": "behaviour",
+      "text": "behaviour: a caller who cannot see money (staff) gets no new cost cell, row or column in any file — reverse: drop the editMoney condition in the recipe and event exports",
+      "alsoFrom": [],
+      "attempt": 7,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D112",
+      "plan": "922",
+      "type": "behaviour",
+      "text": "behaviour: every exported file writes dates as 13.12.2026 — reverse: restore the earlier date text in the export services",
+      "alsoFrom": [],
+      "attempt": 7,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D113",
+      "plan": "922",
+      "type": "behaviour",
+      "text": "behaviour: cost per portion for a yield quantity under 1 is the whole cost — reverse: divide by the quantity in every case",
+      "alsoFrom": [],
+      "attempt": 7,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D114",
+      "plan": "922",
+      "type": "behaviour",
+      "text": "behaviour: CSV money stays a plain two-decimal number with no shekel sign — reverse: add the sign in the CSV builders",
+      "alsoFrom": [],
+      "attempt": 7,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D115",
+      "plan": "922",
+      "type": "behaviour",
+      "text": "behaviour: a test-tagged client appears in the clients file only when an exported request or booking points to her — reverse: filter all test clients out again",
+      "alsoFrom": [],
+      "attempt": 7,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D116",
+      "plan": "922",
+      "type": "behaviour",
+      "text": "behaviour: the clients file now also loads requests and bookings, so it fails with the same message when either cannot load — reverse: build the file without the extra clients when they fail to load",
+      "alsoFrom": [],
+      "attempt": 7,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D117",
+      "plan": "922",
+      "type": "behaviour",
+      "text": "behaviour: the export dialog opens on the current month when an invoice is dated in it, else last month — reverse: always open on last month",
+      "alsoFrom": [],
+      "attempt": 7,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D118",
+      "plan": "922",
+      "type": "removes",
+      "text": "removes: dates typed in the accountant export dialog are no longer kept when it is reopened on the same page — reverse: set the period only on the first open",
+      "alsoFrom": [],
+      "attempt": 7,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D119",
+      "plan": "922",
+      "type": "behaviour",
+      "text": "behaviour: the reason of a 'לבדיקה' invoice is written in its row and also shown in a tooltip (the plan's UI note and its tooltip card differ) — reverse: remove the written text and keep the tooltip",
+      "alsoFrom": [],
+      "attempt": 7,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D120",
+      "plan": "934",
+      "type": "behaviour",
+      "text": "behaviour: if the chosen time passes between the details step and sending, the form goes back to the details step, where the date field shows the past-date message — reverse: remove the isPast() guard in submit() in public-request.page.ts",
+      "alsoFrom": [],
+      "attempt": 7,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D121",
+      "plan": "934",
+      "type": "behaviour",
+      "text": "behaviour: the guest page's phone link uses the quieter c-btn-ghost style, not the primary button of the 'unavailable' state — reverse: change the class in public-request.page.html",
+      "alsoFrom": [],
+      "attempt": 7,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D122",
+      "plan": "934",
+      "type": "seen",
+      "text": "seen: C:/coding projects/Cursor/foodVibe1.0/scripts/scope-check.mjs:73 — the script takes its repo from its own folder, so running the main folder's copy from a plan worktree judges the main folder's changes",
+      "alsoFrom": [],
+      "attempt": 7,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
     }
   ],
-  "finishedAt": "2026-12-18T11:14:52.660Z",
+  "finishedAt": "2026-12-18T13:59:10.112Z",
   "selfDecided": [
     {
       "plan": "921",
@@ -5990,12 +6563,21 @@
       "undo": "nothing to undo: the retry is checked by the same gate and review; a second failure parks; the first attempt is kept on park/readiness-fixes-4-946",
       "at": "2026-12-18T10:59:28.677Z",
       "id": "S15"
+    },
+    {
+      "plan": "922",
+      "kind": "advisor · scope",
+      "what": "ask 922-1 (\"May plan 922 add two lines under `### helpers` in docs/brain/component-families.md, naming its two reused helpers so that kit-checks passes?\") answered: approved: docs/brain/component-families.md",
+      "why": "scope: 1 path(s) inside the repo, none sensitive (1 of 5 for this plan)",
+      "undo": "before merge it: on the run branch, git checkout origin/main -- docs/brain/component-families.md (drops the plan's change to that file), commit, push",
+      "at": "2026-12-18T12:26:10.060Z",
+      "id": "S16"
     }
   ],
   "finalGate": {
     "ok": true,
     "command": null,
-    "at": "2026-12-18T11:14:52.662Z",
+    "at": "2026-12-18T13:59:10.113Z",
     "attempt": 1,
     "blamed": []
   }
