@@ -13,6 +13,8 @@ export interface PriceHistoryRow {
   at: number
   source: 'invoice' | 'import' | 'manual'
   invoiceId?: string
+  /** Plan 923: the date on the invoice (`yyyy-mm-dd`); `at` is when the price was saved. */
+  invoiceDate?: string
 }
 
 /** Plan 856: the read-only price trail of one product, newest first (the server sorts and caps it at 200). */

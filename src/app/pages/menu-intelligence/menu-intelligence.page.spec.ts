@@ -239,6 +239,23 @@ describe('MenuIntelligencePage — menu design (plan 769)', () => {
   const subtitleInput = () => query<HTMLInputElement>('#menu-focus-subtitle')
   const noteBox = () => query<HTMLTextAreaElement>('.menu-bottom-note')
 
+  describe('plan 923: a new event opens on the Israel day', () => {
+    afterEach(() => jasmine.clock().uninstall())
+
+    for (const [moment, day] of [
+      ['2026-12-16T22:30:00Z', '2026-12-17'],
+      ['2026-12-31T22:30:00Z', '2027-01-01']
+    ]) {
+      it(`at ${moment} the date box holds ${day}`, async () => {
+        jasmine.clock().mockDate(new Date(moment))
+
+        await render({ noRouteId: true })
+
+        expect(page.form_.value.eventDate).toBe(day)
+      })
+    }
+  })
+
   it('plan 878: a failed event load shows the error with retry, not an empty menu', async () => {
     await render({ eventFails: true })
 

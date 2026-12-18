@@ -216,6 +216,13 @@ describe('ReceivingPage (plan 846)', () => {
       }
     })
 
+    it('plan 923: names the Israel delivery day in the credit reference', async () => {
+      await create()
+      const page = fixture.componentInstance as unknown as { creditReference(r: GoodsReceipt): unknown }
+      const late = receipt({ receivedAt: Date.parse('2026-12-16T22:30:00Z') }, {})
+      expect(page.creditReference(late)).toEqual({ kind: 'delivery', date: '2026-12-17' })
+    })
+
     it('opens the popup', async () => {
       data = { order: makeOrder(), receipts: [receipt({}, { rejectedQty: 1, receivedQty: 9, expectedPrice: 5 })] }
       await create()

@@ -6,6 +6,14 @@ export const INVOICE_SOURCES = ['photo', 'pdf', 'text'] as const
 export const INVOICE_LINE_RESULTS = ['created', 'updated', 'same_price', 'no_price', 'invalid', 'duplicate', 'unit_mismatch', 'unit_pending'] as const
 export const INVOICE_LINES_MAX = 200
 
+/** Plan 923: a day that exists, in the years the typed date box accepts (1900-2999). */
+function isRealDay(value: string): boolean {
+  const [year, month, day] = value.split('-').map(Number)
+  if (year < 1900 || year > 2999 || month < 1 || month > 12 || day < 1) return false
+  return day <= new Date(Date.UTC(year, month, 0)).getUTCDate()
+}
+const invoiceDateSchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine(isRealDay)
+
 export const invoiceLineSchema = z.strictObject({
   printedName: z.string().min(1).max(200),
   quantity: z.number().optional(),
@@ -26,7 +34,7 @@ export const invoiceSchema = z.strictObject({
   supplierName: z.string().min(1).max(200),
   supplierTaxId: z.string().regex(/^\d{9}$/).optional(),
   invoiceNumber: z.string().max(40).optional(),
-  invoiceDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+  invoiceDate: invoiceDateSchema.optional(),
   vatIncluded: z.boolean().optional(),
   /** Plan 921: the business VAT rate this invoice was made with; missing on older ones until the rate changes. */
   vatRatePct: z.number().min(0).max(100).optional(),
@@ -50,7 +58,7 @@ export const invoiceApplyInputSchema = z.strictObject({
   supplierName: z.string().trim().min(1).max(200),
   supplierTaxId: z.string().regex(/^\d{9}$/).optional(),
   invoiceNumber: z.string().trim().min(1).max(40).optional(),
-  invoiceDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+  invoiceDate: invoiceDateSchema.optional(),
   vatIncluded: z.boolean().optional(),
   isCreditNote: z.boolean().optional(),
   total: z.number().optional(),
