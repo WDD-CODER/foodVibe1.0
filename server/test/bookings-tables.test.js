@@ -250,6 +250,7 @@ describe('PUT /:id/tables and /:id/when', () => {
     await dbc('tableHolds').insertMany(ROOM.tables.map((t, i) => ({ _id: 'g' + i, businessId: 'b1', tableKey: t.key, cell: startAt, bookingId: 'ghost' })))
     const res = await put(created.body._id, 'when', { time: '12:00' })
     expect([res.status, res.body.error]).toEqual([409, 'NO_TABLE'])
+    expect(Array.isArray(res.body.alternatives)).toBe(true)
     expect((await dbc('bookings').findOne({ _id: created.body._id })).time).toBe('20:00')
     expect((await dbc('tableHolds').find({ bookingId: created.body._id }).toArray()).map(r => r._id).sort()).toEqual(before)
   })
@@ -315,7 +316,7 @@ describe('GET /availability and /day', () => {
     expect(res.body.holds).toEqual([expect.objectContaining({ tableKey: T1, bookingId: 'bk1' })])
   })
 
-  it('without the tables module: five routes answer 403 MODULE_OFF, day and status as before', async () => {
+  it('without the tables module: four routes answer 403 MODULE_OFF; when, day and status work (plan 954)', async () => {
     await dbc('bookings').insertOne({
       _id: 'fd1', schemaVersion: 2, businessId: 'bFd', createdBy: 'own2', createdAt: 1, updatedAt: 1, kind: 'table', status: 'confirmed', source: 'request',
       date: DATE, time: '20:00', startAt: 1000, endAt: 1000 + 60 * 60000, durationMinutes: 60, partySize: 2, clientId: 'c9', guestName: 'x', guestPhone: '',
@@ -327,12 +328,13 @@ describe('GET /availability and /day', () => {
       request(app).post('/api/v1/bookings').send(phoneBody()),
       request(app).post('/api/v1/bookings/walk-in').send({ partySize: 2, tableKeys: [T1] }),
       request(app).put('/api/v1/bookings/fd1/tables').send({ tableKeys: [T1] }),
-      request(app).put('/api/v1/bookings/fd1/when').send({ time: '21:00' }),
     ]
     for (const c of calls) {
       const res = await c.set(as(FD_ONLY))
       expect([res.status, res.body]).toEqual([403, off])
     }
+    const changed = await request(app).put('/api/v1/bookings/fd1/when').set(as(FD_ONLY)).send({ time: '21:00' })
+    expect([changed.status, changed.body.time]).toEqual([200, '21:00'])
     const day = await request(app).get('/api/v1/bookings/day').query({ date: DATE }).set(as(FD_ONLY))
     expect(Object.keys(day.body).sort()).toEqual(['bookings', 'coversByHour'])
     const seated = await request(app).put('/api/v1/bookings/fd1/status').set(as(FD_ONLY)).send({ status: 'cancelled' })

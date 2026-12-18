@@ -152,6 +152,13 @@ describe('BookingsPage (plan 552)', () => {
     expect(bookingData['reloadFromStorage']).toHaveBeenCalled()
   })
 
+  it('a confirmed row has the edit pencil and a cancelled row has none (plan 954)', async () => {
+    await setup([booking('a', 'confirmed', Date.now() + 3600_000), booking('b', 'cancelled', Date.now() + 3600_001)])
+    const rows = el().querySelectorAll('[data-testid="booking-row"]')
+    expect(rows[0].querySelector('[data-testid="bk-edit"]')).toBeTruthy()
+    expect(rows[1].querySelector('[data-testid="bk-edit"]')).toBeNull()
+  })
+
   it('works the Sunday-first week out', () => {
     expect(weekStartIso('2026-11-12')).toBe('2026-11-08')
     expect(addDaysIso('2026-11-30', 1)).toBe('2026-12-01')
