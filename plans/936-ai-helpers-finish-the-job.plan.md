@@ -241,3 +241,7 @@ Build evidence (orch-builder):
 - A6: `docs/brain/inventory.md` is generated (`node scripts/inventory.mjs`, run -> written, no change); the line lives in `component-families.md` (helpers) and `server/breadcrumbs.md`.
 - `ng test` with every spec `builder-tests.mjs` lists -> exit 0, TOTAL: 952 SUCCESS.
 - `vitest run` with every server test it lists -> exit 0, 44 files, 952 tests passed; `node --test` with the listed script tests -> exit 0, pass 32, fail 0.
+- `pnpm run build` -> exit 0; kit manifest, scope (`SCOPE: ok`), kit checks (`KIT_CHECKS: ok`), override, ledger, breadcrumbs, lint:icons, lint:no-native-select, log query -> exit 0; ci-scope-check -> skipped (exit 0).
+- behaviour: the pack words are the listed ones and their construct forms (חבילת, קופסת); plurals ("בקבוקים") are not matched. Reverse: add them to `COUNTED_PACK` in `server/utils/ai-product-draft.js`.
+- behaviour: the ask button stays pressable while it sends and ignores a second press (`aria-busy`). Reverse: bind a disabled state.
+- behaviour: the new category sentence is in the shared product prompt, so the product-from-picture route sends it too. Reverse: append it in `/generate-product` only.
