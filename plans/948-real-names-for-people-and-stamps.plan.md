@@ -76,6 +76,8 @@ src/app/pages/menu-intelligence/components/loading-list/loading-list.component.t
 src/app/pages/menu-intelligence/components/loading-list/loading-list.component.html
 src/app/pages/menu-intelligence/components/loading-list/loading-list.component.spec.ts
 scripts/test-server.mjs
+shared/auth-error-codes.json
+src/app/core/utils/auth-messages.util.ts
 ```
 
 ## Read Scope
