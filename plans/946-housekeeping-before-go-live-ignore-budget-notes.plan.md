@@ -181,3 +181,6 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - A6: `pnpm run build` -> exit 0, "Initial total 814.02 kB", no line for `cook-view.page.scss` or the initial budget.
 - `ng test --include=src/app/pages/cook-view/cook-view.page.spec.ts` -> 25 of 25 pass; `node --test scripts/test/style-716.test.mjs` -> 3 pass; `styleFindings` on both style files -> none.
 - STOP after the split: `kit-checks.mjs --base origin/orch/readiness-fixes-4` -> fail, 114 findings in `cook-view-body.page.scss` (70 reuse-undeclared, 27 style-raw-spacing, 16 style-duplicate-block, 1 style-local-control) plus `style-duplicate-class 112 → 117`. The check reads every moved line as new code and has no move or waiver rule; clearing the findings would mean restyling, which ask 946-1 excludes.
+
+### Build (builder, third attempt, ask 946-2 answered)
+- A4: the split is undone (`cook-view.page.scss` and `cook-view.page.ts` as on the run branch, `cook-view-body.page.scss` removed). The `anyComponentStyle` warning line is 27 kB (was 20 kB) in all three budget blocks of `angular.json`; the error line stays 28 kB. No look change; the higher line applies to every component. This replaces the "under its 20 kB warning line" requirement, by the Human's answer to 946-2.
