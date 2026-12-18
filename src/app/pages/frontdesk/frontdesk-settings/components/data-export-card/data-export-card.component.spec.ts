@@ -225,6 +225,30 @@ describe('DataExportCardComponent (plan 557)', () => {
       expect(text).not.toContain('ONLYTESTREQUEST')
     })
 
+    it('writes the answers column in Hebrew (plan 934)', async () => {
+      requestRows = [
+        {
+          _id: 'r1',
+          clientId: 'c1',
+          wanted: {},
+          answers: [
+            { questionKey: 'serving_style', label: 'fd_q_serving_style', value: 'fd_opt_buffet' },
+            { questionKey: 'dietary', label: 'fd_q_dietary', value: 'צמחוני' }
+          ]
+        }
+      ]
+      const words: Record<string, string> = {
+        fd_q_serving_style: 'סגנון הגשה',
+        fd_opt_buffet: 'בופה',
+        fd_q_dietary: 'העדפות ומגבלות תזונה'
+      }
+      const el = await setup()
+      const translation = TestBed.inject(TranslationService)
+      spyOn(translation, 'translate').and.callFake((k: string | undefined) => words[k ?? ''] ?? k ?? '')
+      await click(el, 'export-requests')
+      expect(downloads[0].text).toContain('סגנון הגשה: בופה | העדפות ומגבלות תזונה: צמחוני')
+    })
+
     it('writes a budget of 250 as 250.00', async () => {
       requestRows = [{ _id: 'r1', clientId: 'c1', wanted: { budgetPerGuest: 250 }, answers: [] }]
       const el = await setup()

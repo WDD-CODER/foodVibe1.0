@@ -26,6 +26,7 @@ import { UserMsgService } from '@services/user-msg.service'
 import { waLink } from 'src/app/core/utils/wa-link.util'
 import { parseReason, qualify, type Wanted } from '@schemas/front-desk/qualify'
 import { WANTED_QUESTION_KEYS } from '@schemas/front-desk-templates'
+import { jerusalemDateTime } from '@schemas/front-desk/local-time'
 import type { PublicRequestInput } from '@schemas/public/public-request.schema'
 import { PublicRequestService, type PublicKindView, type PublicProfileView } from './services/public-request.service'
 import { bookingIcs, downloadIcs } from './services/booking-calendar.util'
@@ -151,7 +152,7 @@ export class PublicRequestPage {
       .map((q) => ({
         ...q,
         text: this.translation.translate(q.label),
-        choices: (q.options ?? []).map((o) => ({ value: o, label: o }))
+        choices: (q.options ?? []).map((o) => ({ value: o, label: this.translation.translate(o) }))
       }))
   )
   protected readonly isRequired = (key: string): boolean =>
@@ -357,8 +358,16 @@ export class PublicRequestPage {
     return this.touched_() && this.isRequired(key) && (value === '' || value === null || value === undefined)
   }
 
+  /** The server's rule (`PAST_DATE`): a day before today in Israel, or today at a time that has passed. */
+  protected isPast(): boolean {
+    const { date, time } = this.wanted_()
+    if (!date) return false
+    const now = jerusalemDateTime(Date.now())
+    return date < now.date || (date === now.date && !!time && time < now.time)
+  }
+
   protected detailsValid(): boolean {
-    if (!this.kind_()) return false
+    if (!this.kind_() || this.isPast()) return false
     if (this.isRequired('date') && !this.date_()) return false
     if (this.tableMode_()) {
       if (!this.date_() || !this.time_()) return false
@@ -393,6 +402,10 @@ export class PublicRequestPage {
     if (this.isSaving_() || !this.contactValid()) return
     const view = this.kindView_()
     if (!view) return
+    if (this.isPast()) {
+      void this.router.navigate([], { relativeTo: this.route, queryParams: { step: 2 } })
+      return
+    }
     const wanted = this.wanted_()
     const answers = this.extraQuestions_()
       .filter((q) => !(q.key in WANTED_QUESTION_KEYS))

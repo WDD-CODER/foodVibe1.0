@@ -198,3 +198,19 @@ describe('plan 556: a request expires at the earlier of its expiry and its reque
     await testDb().collection('frontDeskProfiles').deleteMany({})
   })
 })
+
+describe('plan 934: choice options', () => {
+  const { choiceOptionsOf, DEFAULT_EVENT_TYPES } = require('../generated/schemas/front-desk-templates')
+  const SEVEN = ['חתונה', 'בר/בת מצווה', 'ברית', 'מסיבה', 'עסקי', 'כנסים', 'פרטי']
+
+  it('an empty or missing event_type list reads as the seven default types', () => {
+    expect(DEFAULT_EVENT_TYPES).toEqual(SEVEN)
+    expect(choiceOptionsOf({ key: 'event_type', options: [] })).toEqual(SEVEN)
+    expect(choiceOptionsOf({ key: 'event_type' })).toEqual(SEVEN)
+  })
+
+  it('the owner\'s own list wins, and no other question gets defaults', () => {
+    expect(choiceOptionsOf({ key: 'event_type', options: ['ימי גיבוש', 'חינה'] })).toEqual(['ימי גיבוש', 'חינה'])
+    expect(choiceOptionsOf({ key: 'custom_1', options: [] })).toEqual([])
+  })
+})

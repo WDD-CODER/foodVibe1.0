@@ -77,6 +77,9 @@
                   (keydown.enter)="$event.preventDefault(); addOption_(i)"
                   (keydown.escape)="setOptionDraft_(q.key, '')"
                 />
+                @if (defaultsHint_(q); as hint) {
+                  <span class="rk-hint" data-testid="default-options">{{ hint }}</span>
+                }
                 @if (showErrors() && isBadChoice_(q)) {
                   <span class="c-field-error" role="alert">{{ 'fd_q_options_min' | translatePipe }}</span>
                 }
