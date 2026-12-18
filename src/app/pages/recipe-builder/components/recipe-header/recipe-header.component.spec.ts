@@ -14,6 +14,18 @@ import { StationRegistryService } from '@services/station-registry.service'
 import { AddItemModalService } from '@services/add-item-modal.service'
 import { LabelCreationModalService } from 'src/app/shared/label-creation-modal/label-creation-modal.service'
 import { computed, signal, WritableSignal } from '@angular/core'
+import dictionary from '../../../../../../public/assets/data/dictionary.json'
+
+describe('recipe header words', () => {
+  it('has Hebrew words for the volume tile and its warning', () => {
+    const general = dictionary.general as Record<string, string>
+    expect(general['volume']).toBe('נפח')
+    for (const key of ['not_convertible', 'items_not_convertible']) {
+      expect(general[key]).toBeTruthy()
+      expect(general[key]).not.toBe(key)
+    }
+  })
+})
 
 describe('RecipeHeaderComponent', () => {
   let component: RecipeHeaderComponent

@@ -17,7 +17,8 @@ const TEXTS: Record<string, string> = {
   sales_import_found: 'נמצאו {n} שורות',
   sales_import_counts: '{n} שורות · {days} ימים · {units} יחידות · {unlinked} לא מקושרים · {problems} דורשות בדיקה',
   sales_import_partial_failed: 'נעצרה אחרי {n} ימים',
-  sales_import_saved: 'נשמרו {days} ימים'
+  sales_import_saved: 'נשמרו {days} ימים',
+  sales_import_field_none: 'ללא'
 }
 
 const DISHES = [
@@ -33,7 +34,7 @@ describe('SalesImportComponent', () => {
   let upload: jasmine.Spy
   let calls: string[]
 
-  async function setup(can = true): Promise<void> {
+  async function setup(can = true, dishes: MenuDish[] = DISHES): Promise<void> {
     allowed = can
     calls = []
     importDays = jasmine.createSpy('importDays').and.callFake(async (days: unknown[]) => {
@@ -55,7 +56,7 @@ describe('SalesImportComponent', () => {
         { provide: PermissionService, useValue: { can: () => allowed } },
         {
           provide: MenuDishDataService,
-          useValue: { allDishes_: signal(DISHES), loadFailed_: signal(false), load: () => Promise.resolve() }
+          useValue: { allDishes_: signal(dishes), loadFailed_: signal(false), load: () => Promise.resolve() }
         },
         {
           provide: DishSalesMonthDataService,
@@ -118,8 +119,9 @@ describe('SalesImportComponent', () => {
     await setup()
     await choose('תאריך,פריט,כמות\n2024-01-01,Burger,3\n2024-01-01,Mystery,2\n2024-01-02,Burger,1\n')
     expect(text('sales-import-found')).toBe('נמצאו 3 שורות')
-    // nothing is linked silently: the name that equals a dish is still unlinked until the tap
-    expect(text('sales-import-counts')).toBe('3 שורות · 0 ימים · 0 יחידות · 2 לא מקושרים · 0 דורשות בדיקה')
+    // the name that equals a dish counts at once; the alias is stored only on the tap
+    expect(text('sales-import-counts')).toBe('3 שורות · 2 ימים · 4 יחידות · 1 לא מקושרים · 0 דורשות בדיקה')
+    expect(saveAlias).not.toHaveBeenCalled()
     expect(fixture.nativeElement.querySelectorAll('[data-testid="sales-import-link-row"]').length).toBe(2)
 
     await click('sales-import-confirm-0')
@@ -177,6 +179,77 @@ describe('SalesImportComponent', () => {
     expect(fixture.nativeElement.querySelector('[data-testid="sales-import-alias-failed"]')).not.toBeNull()
     await click('sales-import-save')
     expect(importDays).toHaveBeenCalledTimes(1)
+  })
+
+  interface Internals {
+    columnOptions_(): { value: string; label: string }[]
+    setDish(key: string, dishId: string): void
+    confirm(key: string): void
+    skip(key: string): void
+    undoSkip(key: string): void
+  }
+  const internals = (): Internals => fixture.componentInstance as unknown as Internals
+
+  it('shows the none option of the column boxes in Hebrew and keeps the header names', async () => {
+    await setup()
+    await choose('תאריך,שם הפריט,כמות\n2024-01-01,Burger,3\n')
+    expect(
+      internals()
+        .columnOptions_()
+        .map((o) => o.label)
+    ).toEqual(['ללא', 'תאריך', 'שם הפריט', 'כמות'])
+    const amountBox = fixture.nativeElement.querySelector('[data-testid="sales-import-col-amount"]') as HTMLElement
+    expect(amountBox.textContent).toContain('ללא')
+    expect(fixture.nativeElement.textContent).not.toContain('sales_import_field_none')
+  })
+
+  it('counts the names that equal a dish at once, and the others once they are linked', async () => {
+    const same = ['Burger', 'Pizza', 'Soup', 'Salad', 'Pasta']
+    const other = ['Mystery A', 'Mystery B', 'Mystery C']
+    const dishes = [...same, 'Fish', 'Cake', 'Rice'].map((name, i) => ({ _id: `d${i + 1}`, name, active: true }))
+    await setup(true, dishes as unknown as MenuDish[])
+    const rows: string[] = []
+    for (let day = 1; day <= 14; day += 1) {
+      const date = `2024-01-${String(day).padStart(2, '0')}`
+      for (const name of same) rows.push(`${date},${name},${day === 1 && name === 'Burger' ? 14 : 10}`)
+      for (const name of other) rows.push(`${date},${name},${day === 1 && name === 'Mystery A' ? 8 : 10}`)
+    }
+    await choose(`תאריך,שם הפריט,כמות\n${rows.join('\n')}\n`)
+    expect(text('sales-import-found')).toBe('נמצאו 112 שורות')
+    expect(text('sales-import-counts')).toBe('112 שורות · 14 ימים · 704 יחידות · 3 לא מקושרים · 0 דורשות בדיקה')
+
+    other.forEach((name, i) => {
+      internals().setDish(name.toLowerCase(), `d${i + 6}`)
+      internals().confirm(name.toLowerCase())
+    })
+    await settle()
+    expect(text('sales-import-counts')).toBe('112 שורות · 14 ימים · 1122 יחידות · 0 לא מקושרים · 0 דורשות בדיקה')
+  })
+
+  it('moves the units of a changed pre-selected dish, and stores the alias on confirm', async () => {
+    await setup()
+    await choose('תאריך,פריט,כמות\n2024-01-01,Burger,3\n')
+    internals().setDish('burger', 'd2')
+    await settle()
+    expect(saveAlias).not.toHaveBeenCalled()
+    await click('sales-import-save')
+    expect(importDays.calls.mostRecent().args[0]).toEqual([
+      jasmine.objectContaining({ rows: [{ menuDishId: 'd2', sold: 3 }] })
+    ])
+
+    await click('sales-import-confirm-0')
+    expect(saveAlias).toHaveBeenCalledOnceWith('Burger', 'dish', 'd2', 1, undefined)
+  })
+
+  it('counts a same-name dish again after a skip is undone', async () => {
+    await setup()
+    await choose('תאריך,פריט,כמות\n2024-01-01,Burger,3\n')
+    internals().skip('burger')
+    await settle()
+    expect(text('sales-import-counts')).toBe('1 שורות · 0 ימים · 0 יחידות · 0 לא מקושרים · 0 דורשות בדיקה')
+    internals().undoSkip('burger')
+    await settle()
+    expect(text('sales-import-counts')).toBe('1 שורות · 1 ימים · 3 יחידות · 0 לא מקושרים · 0 דורשות בדיקה')
   })
 
   it('shows the no-permission state to staff', async () => {

@@ -24,6 +24,16 @@ describe('guessSalesColumns', () => {
     expect(guessSalesColumns(['Date', 'Item', 'Qty'])).toEqual({ date: 0, item: 1, qty: 2, amount: -1 })
     expect(guessSalesColumns(['Product', 'Quantity', 'Total', 'date'])).toEqual({ date: 3, item: 0, qty: 1, amount: 2 })
   })
+  it('reads the definite-article forms of the item column', () => {
+    expect(guessSalesColumns(['תאריך', 'שם הפריט', 'כמות', 'סכום נטו'])).toEqual({
+      date: 0,
+      item: 1,
+      qty: 2,
+      amount: 3
+    })
+    for (const word of ['שם המוצר', 'שם המנה', 'הפריט']) expect(guessSalesColumns([word]).item).toBe(0)
+    expect(guessSalesColumns(['שם']).item).toBe(-1)
+  })
   it('gives nothing for unknown words', () => {
     expect(guessSalesColumns(['a', 'b'])).toEqual({ date: -1, item: -1, qty: -1, amount: -1 })
   })
