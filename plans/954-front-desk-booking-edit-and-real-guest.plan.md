@@ -85,6 +85,7 @@ server/test/public-availability.test.js
 server/test/requests-approve-tables.test.js
 server/test/waitlist.test.js
 docs/workflow-kit/manifest.json
+_shared/debt-baseline.json
 ```
 
 ## Read Scope
