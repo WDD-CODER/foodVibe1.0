@@ -5,11 +5,23 @@ import {
   isListedByDefault,
   needsDateFor,
   selectableStages,
+  stageAfterDeposit,
   stageErrorKey,
   stageLabelKey
 } from './event-stage-ui.util'
 
 describe('event-stage-ui.util', () => {
+  it('a typed deposit moves only a still-open event, and only with a date (plan 938)', () => {
+    expect(stageAfterDeposit('quote_sent', 5000, '2026-12-15')).toBe('deposit_paid')
+    expect(stageAfterDeposit('inquiry', 5000, '2026-12-15')).toBe('deposit_paid')
+    expect(stageAfterDeposit('quote_sent', 5000, undefined)).toBe('needs_date')
+    expect(stageAfterDeposit('quote_sent', 0, '2026-12-15')).toBeNull()
+    expect(stageAfterDeposit('quote_sent', undefined, '2026-12-15')).toBeNull()
+    for (const stage of ['deposit_paid', 'ordering', 'finished', 'not_closed'] as const) {
+      expect(stageAfterDeposit(stage, 5000, '2026-12-15')).toBeNull()
+    }
+  })
+
   it('never offers "finished" as a pick', () => {
     expect(selectableStages('inquiry')).not.toContain('finished')
     expect(selectableStages('execution')).not.toContain('finished')

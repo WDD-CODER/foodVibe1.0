@@ -41,6 +41,11 @@
       <app-empty-state messageKey="loading_list_empty" icon="truck" />
     } @else if (view_() === 'return') {
       <section class="loading-group">
+        @if (finished_()) {
+          <p class="loading-hint loading-locked no-print">
+            {{ (canMoney_() ? 'loading_return_finished_owner' : 'loading_return_finished_staff') | translatePipe }}
+          </p>
+        }
         <table class="c-table c-table--compact loading-table loading-return">
           <thead>
             <tr>

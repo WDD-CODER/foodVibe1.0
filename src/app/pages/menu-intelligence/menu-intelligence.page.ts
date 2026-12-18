@@ -22,7 +22,7 @@ import { TimeFieldComponent } from 'src/app/shared/time-field/time-field.compone
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop'
 import { CommonModule, DOCUMENT, Location } from '@angular/common'
 import { HttpErrorResponse } from '@angular/common/http'
-import { FormArray, FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms'
+import { AbstractControl, FormArray, FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms'
 import { ActivatedRoute, NavigationStart, Router } from '@angular/router'
 import { LucideAngularModule } from 'lucide-angular'
 import { filter, startWith } from 'rxjs'
@@ -33,6 +33,7 @@ import {
   missingMenuFieldsMessage,
   dateMenuName,
   pruneBlankMenuItems,
+  pruneUnnamedEmptySections,
   uniqueMenuName,
   recipeIdValidators,
   menuAiModeFor
@@ -268,6 +269,9 @@ export class MenuIntelligencePage implements AfterViewInit, OnInit, OnDestroy {
   } | null>(null)
 
   protected readonly sectionCategories_ = this.menuSectionCategories.sectionCategories_
+
+  /** Plan 938: the courses the last refused save found without a name; each is marked until it gets one. */
+  private readonly unnamedAtRefusal_ = signal<ReadonlySet<AbstractControl>>(new Set())
 
   /** Guest −/+ press-and-hold repeat (same timing as the shared counter). */
 
@@ -625,7 +629,7 @@ export class MenuIntelligencePage implements AfterViewInit, OnInit, OnDestroy {
     this.sectionsArray.push(
       this.fb.group({
         _id: [crypto.randomUUID()],
-        name: [''],
+        name: ['', Validators.required],
         sortOrder: [this.sectionsArray.length + 1],
         items: this.fb.array<FormGroup>([])
       })
@@ -926,13 +930,35 @@ export class MenuIntelligencePage implements AfterViewInit, OnInit, OnDestroy {
     this.editingField_.set(null)
   }
 
-  protected async save(): Promise<void> {
+  protected isCourseNameMissing(section: AbstractControl): boolean {
+    return this.unnamedAtRefusal_().has(section) && !section.get('name')?.value
+  }
+
+  /** Drops what holds nothing, then refuses a form with a missing field: says which and marks the unnamed courses. */
+  private refuseIncompleteForm_(): boolean {
     pruneBlankMenuItems(this.sectionsArray)
-    if (this.form_.invalid) {
-      this.form_.markAllAsTouched()
-      this.userMsg.onSetErrorMsg(missingMenuFieldsMessage(this.form_, this.translation))
-      return
+    pruneUnnamedEmptySections(this.sectionsArray)
+    // Plan 938: one naming rule for every course, however it was added (the AI builds its courses without it).
+    for (const section of this.sectionsArray.controls) {
+      const name = section.get('name')
+      name?.addValidators(Validators.required)
+      name?.updateValueAndValidity()
     }
+    if (!this.form_.invalid) return false
+    this.form_.markAllAsTouched()
+    this.userMsg.onSetErrorMsg(missingMenuFieldsMessage(this.form_, this.translation))
+    const unnamed = this.sectionsArray.controls.filter((section) => section.get('name')?.invalid)
+    this.unnamedAtRefusal_.set(new Set(unnamed))
+    if (unnamed.length) {
+      this.closeSectionSearch()
+      const id = 'section-title-' + this.sectionsArray.controls.indexOf(unnamed[0])
+      setTimeout(() => document.getElementById(id)?.focus(), 0)
+    }
+    return true
+  }
+
+  protected async save(): Promise<void> {
+    if (this.refuseIncompleteForm_()) return
     await this.saving.withSaving(async () => {
       try {
         await this.persist_()
@@ -955,12 +981,7 @@ export class MenuIntelligencePage implements AfterViewInit, OnInit, OnDestroy {
     const sectionId = section.get('_id')?.value as string | undefined
     const sectionName = ((section.get('name')?.value as string | undefined) ?? '').trim()
     if (!name || !sectionId) return
-    pruneBlankMenuItems(this.sectionsArray)
-    if (this.form_.invalid) {
-      this.form_.markAllAsTouched()
-      this.userMsg.onSetErrorMsg(missingMenuFieldsMessage(this.form_, this.translation))
-      return
-    }
+    if (this.refuseIncompleteForm_()) return
     let opened = false
     await this.saving.withSaving(async () => {
       try {

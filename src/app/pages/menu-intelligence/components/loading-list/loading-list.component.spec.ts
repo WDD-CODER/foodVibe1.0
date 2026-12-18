@@ -290,6 +290,30 @@ describe('LoadingListComponent', () => {
     })
   })
 
+  describe('plan 938 - the locked returns tab says how to open the event', () => {
+    const lockedLine = async () => {
+      await create()
+      Array.from(el.querySelectorAll<HTMLButtonElement>('.loading-views button'))[1].click()
+      fixture.detectChanges()
+      return el.querySelector('.loading-locked')?.textContent?.trim()
+    }
+
+    it('tells the owner how to reopen a finished event', async () => {
+      store.set([event({ stage: 'finished' })])
+      expect(await lockedLine()).toBe('loading_return_finished_owner')
+    })
+
+    it('tells a user without money permission who can', async () => {
+      canMoney = false
+      store.set([event({ stage: 'finished' })])
+      expect(await lockedLine()).toBe('loading_return_finished_staff')
+    })
+
+    it('shows neither line on an event that is not finished', async () => {
+      expect(await lockedLine()).toBeUndefined()
+    })
+  })
+
   it('the close button emits close', async () => {
     await create()
     let closed = false

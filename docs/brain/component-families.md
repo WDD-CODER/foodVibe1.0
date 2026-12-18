@@ -556,6 +556,8 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 
 ### helpers — pure functions
 
+- Plan 938: `stageAfterDeposit` in `src/app/core/utils/event-stage-ui.util.ts` — the stage a typed deposit moves an event to (or «needs a date», or nothing).
+- Plan 938: `pruneUnnamedEmptySections` in `src/app/pages/menu-intelligence/menu-form.util.ts` — drops a course with no name and no dish before the save check.
 - Plan 936: `server/utils/ai-product-draft.js` (`cleanProductDraft`) — the code check on a product the model drafted from a text request (counted pack → `unit`; minimum stock and shelf life only when asked for); `menuAiModeFor` in `src/app/pages/menu-intelligence/menu-form.util.ts` picks the create or edit AI menu window.
 - Plan 914: `server/utils/recipe-convert.js` (`convertRecipeKind`) — a preparation becomes a dish (or back) with the same `_id`, and the business's saved events follow in the same request; used only by `PUT /data/:type/:id/convert` and, from the screen, `KitchenStateService.writeRecipe`.
 - Plan 913: `server/utils/delete-links.js` (`stripProductFromRecipes`, `restoreProductLines`, `unlinkSupplierRemembering`, `relinkSupplier`) — what a product or supplier delete takes away (recipe and dish lines, supplier prices) is written on the deleted document (`removedFromRecipes`, `unlinkedFromProducts`) and the restore from the bin puts it back; used only by the delete and restore routes of `routes/generic.js`.

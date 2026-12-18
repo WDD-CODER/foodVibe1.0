@@ -1,7 +1,14 @@
 import { Location } from '@angular/common'
 import { Component, NO_ERRORS_SCHEMA, forwardRef, signal } from '@angular/core'
 import { ComponentFixture, TestBed } from '@angular/core/testing'
-import { ControlValueAccessor, FormGroup, NG_VALUE_ACCESSOR, ReactiveFormsModule } from '@angular/forms'
+import {
+  ControlValueAccessor,
+  FormArray,
+  FormBuilder,
+  FormGroup,
+  NG_VALUE_ACCESSOR,
+  ReactiveFormsModule
+} from '@angular/forms'
 import { ActivatedRoute, Router, convertToParamMap } from '@angular/router'
 import { LucideAngularModule, Palette } from 'lucide-angular'
 import { EMPTY } from 'rxjs'
@@ -194,7 +201,7 @@ describe('MenuIntelligencePage — menu design (plan 769)', () => {
           schemas: [NO_ERRORS_SCHEMA],
           providers: [
             { provide: MenuAiFlowService, useValue: { init: () => {} } },
-            { provide: MenuPickerSearchService, useValue: {} },
+            { provide: MenuPickerSearchService, useValue: { dish: { query: () => '' } } },
             {
               provide: MenuPortionsService,
               useValue: {
@@ -299,6 +306,75 @@ describe('MenuIntelligencePage — menu design (plan 769)', () => {
     await render({ noRouteId: true })
 
     expect(page.liveEvent_()._id).toBe('')
+  })
+
+  describe('plan 938: every course needs a name, on the first save too', () => {
+    const fb = new FormBuilder()
+    const courses = () => page.form_.get('sections') as FormArray<FormGroup>
+    const addDish = (course: number) =>
+      (courses().at(course).get('items') as FormArray).push(
+        fb.group({ recipeId: ['r1'], recipeType: ['dish'], unlinkedName: [''] })
+      )
+    const emptyCourse = () => fb.group({ _id: ['s2'], name: [''], sortOrder: [2], items: fb.array<FormGroup>([]) })
+    const save = async () => {
+      query<HTMLButtonElement>('.pill--save')!.click()
+      await settle()
+    }
+    const heading = () => query('#section-title-0')!
+    const line = () => query('.section-header .c-field-error')
+
+    it('refuses the first save and marks the heading, then saves once named, and again with 14 guests', async () => {
+      await render({ noRouteId: true })
+      const add = spyOn(TestBed.inject(MenuEventDataService), 'addMenuEvent').and.callFake(async (event) => ({
+        ...event,
+        _id: 'new1'
+      }))
+      page.form_.patchValue({ guestCount: 12 })
+      addDish(0)
+
+      await save()
+
+      expect(add).not.toHaveBeenCalled()
+      expect(heading().classList).toContain('is-missing')
+      expect(line()!.textContent?.trim()).toBe('menu_section_needs_name')
+      expect(userMsg.onSetErrorMsg).toHaveBeenCalledWith('menu_missing_fields: menu_field_course_name')
+
+      courses().at(0).get('name')!.setValue('מנות עיקריות')
+      await settle()
+      expect(heading().classList).not.toContain('is-missing')
+      expect(line()).toBeNull()
+      await save()
+      expect(add).toHaveBeenCalledTimes(1)
+      const added = add.calls.mostRecent().args[0]
+
+      TestBed.resetTestingModule()
+      await render({ event: { ...added, _id: 'ev1' } })
+      page.form_.patchValue({ guestCount: 14 })
+      await save()
+      expect(updateMenuEvent.calls.mostRecent().args[0]).toEqual(jasmine.objectContaining({ guestCount: 14 }))
+    })
+
+    it('drops a course with no name and no dish, and saves', async () => {
+      await render()
+      courses().push(emptyCourse())
+
+      await save()
+
+      const saved = updateMenuEvent.calls.mostRecent().args[0] as MenuEvent
+      expect(saved.sections.map((s) => s.name)).toEqual(['starters'])
+    })
+
+    it('refuses a course added without the rule (the AI builds them so)', async () => {
+      await render()
+      courses().push(emptyCourse())
+      addDish(1)
+
+      await save()
+
+      expect(updateMenuEvent).not.toHaveBeenCalled()
+      expect(query('#section-title-1')!.classList).toContain('is-missing')
+      expect(heading().classList).not.toContain('is-missing')
+    })
   })
 
   describe('with the menu_design module off', () => {
