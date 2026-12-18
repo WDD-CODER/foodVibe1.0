@@ -23,7 +23,7 @@ Done when:
 - [auto] `git check-ignore -v test-results/trace.zip` → exit code 0 and the printed rule comes from `.gitignore` (also for `anything/test-results/x.png`).
 - [auto] `grep -c "300 / 15 min" docs/security-go-live.md` → prints `0`, and `grep -n "Data writes" docs/security-go-live.md` → prints a line that says 1000 / 15 min and names `DATA_WRITE_LIMIT_MAX`.
 - [auto] `grep -c "Choose «ירקות השדה» in the supplier box" docs/demo-files/README.md` → prints `0`, and `grep -c "a warning, not an error" docs/demo-files/README.md` → prints `0`.
-- [auto] `pnpm exec ng test --watch=false --browsers=ChromeHeadless --include=src/app/pages/cook-view/cook-view.page.spec.ts` → passes unchanged (the trimmed style file removes no rule a screen needs).
+- [auto] `pnpm exec ng test --watch=false --browsers=ChromeHeadless --include=src/app/pages/cook-view/cook-view.page.spec.ts` → passes unchanged (the style file is unchanged, by ask 946-2).
 - [auto] `pnpm run build` passes, and its output has no warning line for `cook-view.page.scss` and none that says the initial bundle exceeded its maximum budget (the size and the way it was reached are written in Execution Notes).
 - [auto] `node scripts/log-query.mjs --since=plan-start --level=error` → no entries.
 - [human] `docs/demo-files/README.md` next to the page "ייבוא מקובץ" (`/inventory/import-file`) · follow the README line of `price-list-above-agreed.csv` and of `price-list-hebrew.csv` on a fresh business · what the README says is what the page shows (no box the page does not have, the rows with no unit described as needing review).
@@ -64,11 +64,11 @@ offer `approved: <path>`; then append the path to the scope block above and retr
 
 ## Architecture Impact
 
-- INV-none: preserves — an ignore rule, a size budget number, two documents and a style file's unused rules; no code path, route, schema or tenancy rule changes.
+- INV-none: preserves — an ignore rule, a size budget number, two documents; no code path, route, schema or tenancy rule changes.
 
 ## Reuse Check
 
-- none — no new component, util, pipe, service or class; the style file only loses rules.
+- none — no new component, util, pipe, service or class.
 
 ## Adopt Check
 - none — why: no rung-4 row and no package.json change.
@@ -117,7 +117,7 @@ line per commit: `ok` or `conflict: <what>`. STOP for a go only on a `conflict`.
 - [ ] `test-results/` is ignored at any depth.
 - [ ] The go-live note quotes the write limit the server uses (1000 per 15 minutes, `DATA_WRITE_LIMIT_MAX`, 0 = off).
 - [ ] The README of the demo files describes what the import page does.
-- [ ] `cook-view.page.scss` is under its 20 kB warning line.
+- [ ] `cook-view.page.scss` is under the component style warning line, which is 27 kB (was 20 kB) in every budget block; the file itself is unchanged and the error line stays 28 kB. Amended by the Human's answer to ask 946-2 (replaces "under its 20 kB warning line").
 
 ### Should Have (P1)
 - [ ] The initial bundle is under its warning line, or the warning line is moved on purpose (see Critical Questions).
@@ -126,7 +126,7 @@ line per commit: `ok` or `conflict: <what>`. STOP for a go only on a `conflict`.
 - none
 
 ## UI/UX Notes
-- Page recipe: none — no screen changes; only the size of one style file and two documents.
+- Page recipe: none — no screen changes; only build size budgets and two documents.
 - No dictionary key.
 
 ## Atomic Sub-tasks
@@ -136,7 +136,7 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - [x] A1: Keep test traces out of the repository — add `test-results/` to the ignore file (no leading slash, so it covers every depth) — .gitignore
 - [x] A2: Correct the write limit in the go-live note — the table row reads 1000 / 15 min per user with `DATA_WRITE_LIMIT_MAX` named and 0 = off — docs/security-go-live.md
 - [x] A3: Make the demo-files README match the import page — the supplier line (a file with a supplier column has no file-wide box), the rows with no unit (they need review and are left out until a unit is given, in the file or on the row once plan 944 is in), the above-agreed file (it feeds the dashboard card "מחירים שעלו", not a strip on the import page), and a line that counts differ on a fresh business — docs/demo-files/README.md
-- [x] A4: Bring the cook view's style file under its warning line — find the rules no template uses (compare each selector with `cook-view.page.html`), remove them, keep every look the page has — src/app/pages/cook-view/cook-view.page.scss
+- [x] A4: Settle the cook view's style size warning (amended by the Human's answer to ask 946-2) — leave the style file as it is and raise the `anyComponentStyle` warning line from 20 kB to 27 kB in every budget block; the error line stays 28 kB — angular.json
 - [x] A5: Find what fills the initial bundle and get under the 570 kB line, or move the line on purpose — build once with a stats file written outside the repository, read the largest pieces of the initial chunks, and either shrink them inside this plan's files or, if the cause is a file outside the scope, STOP with `approved: <path>`; only when nothing in reach moves it set `maximumWarning` of `initial` (both configurations) to the measured size rounded up to the next 10 kB and write the number in Execution Notes — angular.json
 - [x] A6: Prove the build output and record the numbers — run the production build, keep the "Initial total" line and the style file size in Execution Notes — angular.json
 
@@ -153,6 +153,7 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 
 ## Critical Questions
 - Q: May the warning line itself be raised if the initial bundle cannot be trimmed inside this plan's files? A: decided by Planner (recommended): yes, as the last step and with the measured number written down; the error line stays at 1 MB. A warning that always fires hides the next real one. A real trim of a file outside this scope is asked as `approved: <path>`.
+- Q: May the component style warning line be raised instead of trimming the cook view's style file? A: decided by the Human (ask 946-2): yes, 20 kB to 27 kB. There was no unused class rule to remove, and splitting the file failed the kit check on moved lines. The higher line applies to every component.
 - Q: Does this plan touch the readiness script that holds the demo password? A: decided by Planner (recommended): no. It is not on main; only the branch `feat/912-readiness-run-three-clients` has it.
 - Q: Ignore only the root `test-results/`? A: decided by Planner (recommended): no; the same line covers the one inside the end-to-end folder without naming that folder.
 
@@ -184,3 +185,6 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 
 ### Build (builder, third attempt, ask 946-2 answered)
 - A4: the split is undone (`cook-view.page.scss` and `cook-view.page.ts` as on the run branch, `cook-view-body.page.scss` removed). The `anyComponentStyle` warning line is 27 kB (was 20 kB) in all three budget blocks of `angular.json`; the error line stays 28 kB. No look change; the higher line applies to every component. This replaces the "under its 20 kB warning line" requirement, by the Human's answer to 946-2.
+
+### Build (builder, retry on review finding rev-1)
+- rev-1: the approval is real (ask 946-2, `by: human`, given in the builder's task). The P0 requirement, A4, the matching Critical Question and the lines that still spoke of a trimmed style file now say what was approved. No code or config change.
