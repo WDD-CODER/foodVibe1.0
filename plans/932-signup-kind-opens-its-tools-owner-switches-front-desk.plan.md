@@ -213,3 +213,4 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - Evidence: `pnpm exec ng test` on the module.guard, front-desk-profile-data.service, frontdesk-settings.page, diagnosis.guard and monthly-plan.guard specs → exit 0, TOTAL: 55 SUCCESS.
 - Evidence: `pnpm run build` → output written to dist/food-vibe1.0; kit-manifest-check → ok, 0 unclassified; `scripts/scope-check.mjs --diff=origin/orch/readiness-fixes-4` → SCOPE: ok; log-query → SKIP: no database configured.
 - Not run by the builder (the shell hook refuses them as whole suites): override-check, lint:icons, lint:no-native-select, plan-ledger-check, breadcrumbs-check, ci-scope-check. The gate runs them.
+- Review fix rev-1: the switch has one tooltip, on the focusable checkbox (`disabledWhyTip`, or the reason while disabled), anchored to the chip, so hover, Tab and tap show it. `pnpm exec ng test` on the same five specs → exit 0, TOTAL: 58 SUCCESS (3 new: focus, hover, tap).

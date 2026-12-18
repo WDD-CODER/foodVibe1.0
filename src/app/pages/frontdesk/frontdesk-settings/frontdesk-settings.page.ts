@@ -1,5 +1,14 @@
 import { HttpErrorResponse } from '@angular/common/http'
-import { ChangeDetectionStrategy, Component, computed, effect, inject, signal, untracked } from '@angular/core'
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  inject,
+  signal,
+  untracked,
+  viewChild
+} from '@angular/core'
 import { FormGroup, FormsModule } from '@angular/forms'
 import { LucideAngularModule } from 'lucide-angular'
 import { TranslatePipe } from 'src/app/core/pipes/translation-pipe.pipe'
@@ -317,6 +326,17 @@ export class FrontdeskSettingsPage {
     if (this.profile_()?.status === 'suspended') return this.translation.translate('fd_status_suspended_why')
     return null
   })
+
+  private readonly statusTip_ = viewChild('statusInput', { read: TooltipDirective })
+  /**
+   * The switch's tooltip, placed against its chip. Set at each event: `appDisabledWhy` drops the anchor when the
+   * switch stops being disabled.
+   */
+  protected anchorStatusTip_(chip: HTMLElement): TooltipDirective | undefined {
+    const tip = this.statusTip_()
+    tip?.anchorTo(chip)
+    return tip
+  }
 
   protected async toggleStatus(event: Event): Promise<void> {
     const input = event.target as HTMLInputElement

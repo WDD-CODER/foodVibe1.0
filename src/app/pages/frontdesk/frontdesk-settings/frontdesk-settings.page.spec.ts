@@ -1,4 +1,5 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing'
+import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing'
+import { TOOLTIP_HOVER_DELAY_MS, TOOLTIP_TAP_QUERY } from 'src/app/shared/tooltip/tooltip.directive'
 import { HttpErrorResponse } from '@angular/common/http'
 import { Component, signal, WritableSignal } from '@angular/core'
 import { provideRouter } from '@angular/router'
@@ -327,6 +328,48 @@ describe('FrontdeskSettingsPage (plan 553)', () => {
     it('staff see it disabled', async () => {
       await setup(withStatus('draft'), false)
       expect(isOff(sw())).toBeTrue()
+    })
+
+    describe('the hint of the switch', () => {
+      const chip = () => el().querySelector('[data-testid="status-switch"]') as HTMLElement
+      const boxes = () => Array.from(document.body.querySelectorAll('.c-tooltip'))
+      const shown = () => boxes().map((b) => b.textContent?.trim())
+
+      beforeEach(async () => {
+        await setup(withStatus('draft'))
+        document.body.appendChild(el())
+      })
+      afterEach(() => {
+        fixture.destroy()
+        el().remove()
+        boxes().forEach((b) => b.remove())
+      })
+
+      it('shows on keyboard focus of the switch and closes on blur', () => {
+        sw().focus()
+        expect(shown()).toEqual(['fd_status_switch_hint'])
+        sw().blur()
+        expect(shown()).toEqual([])
+      })
+
+      it('shows when the mouse hovers the chip', fakeAsync(() => {
+        chip().dispatchEvent(new PointerEvent('pointerenter', { pointerType: 'mouse' }))
+        tick(TOOLTIP_HOVER_DELAY_MS)
+        expect(shown()).toEqual(['fd_status_switch_hint'])
+        chip().dispatchEvent(new PointerEvent('pointerleave', { pointerType: 'mouse' }))
+        expect(shown()).toEqual([])
+      }))
+
+      it('a tap on the chip opens it and it stays open', () => {
+        const real = window.matchMedia.bind(window)
+        spyOn(window, 'matchMedia').and.callFake((query: string) =>
+          query === TOOLTIP_TAP_QUERY ? ({ matches: true } as MediaQueryList) : real(query)
+        )
+        chip().dispatchEvent(new PointerEvent('pointerdown', { pointerType: 'touch', bubbles: true }))
+        chip().click()
+        expect(data.setStatus).toHaveBeenCalledOnceWith(true)
+        expect(shown()).toEqual(['fd_status_switch_hint'])
+      })
     })
 
     it('a suspended page shows it disabled', async () => {
