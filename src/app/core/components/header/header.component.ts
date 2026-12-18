@@ -84,6 +84,7 @@ export class HeaderComponent {
   private readonly userMsg = inject(UserMsgService)
   private readonly confirmModal = inject(ConfirmModalService)
   private readonly navRail = viewChild(ScrollRailComponent)
+  private readonly switcher_ = viewChild(CustomSelectComponent)
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef)
 
   isMobileMenuOpen = signal(false)
@@ -144,7 +145,7 @@ export class HeaderComponent {
   /** Plan 632: the switcher shows only when the user has another business to enter (or is inside one). */
   protected readonly canSwitch_ = this.access.canSwitch_
   protected readonly activeBusinessId_ = computed(() => this.user_()?.businessId ?? '')
-  /** What the switcher shows; set to the picked value while a switch runs and back on failure. */
+  /** What the switcher shows: the active business until the server has answered a switch. */
   protected readonly selectedBusinessId_ = linkedSignal(() => this.activeBusinessId_())
   protected readonly businessOptions_ = computed(() => {
     const homeId = this.userService.homeBusinessId_()
@@ -191,13 +192,16 @@ export class HeaderComponent {
   protected async switchTo(businessId: string): Promise<void> {
     this.isMobileAvatarOpen.set(false)
     if (businessId === this.activeBusinessId_()) return
-    this.selectedBusinessId_.set(businessId)
+    // The select already shows the picked row by itself: put the active one back until the answer.
+    this.switcher_()?.writeValue(this.activeBusinessId_())
     const target = businessId === this.userService.homeBusinessId_() ? null : businessId
     const ok = await this.userService.switchBusiness(target)
     if (!ok) {
-      this.selectedBusinessId_.set(this.activeBusinessId_())
       this.userMsg.onSetErrorMsg(this.translation.translate('switch_failed'))
+      return
     }
+    this.selectedBusinessId_.set(businessId)
+    this.switcher_()?.writeValue(businessId)
   }
 
   openMobileMenu(): void {
