@@ -117,7 +117,7 @@ line per commit: `ok` or `conflict: <what>`. STOP for a go only on a `conflict`.
 - [ ] `test-results/` is ignored at any depth.
 - [ ] The go-live note quotes the write limit the server uses (1000 per 15 minutes, `DATA_WRITE_LIMIT_MAX`, 0 = off).
 - [ ] The README of the demo files describes what the import page does.
-- [ ] `cook-view.page.scss` is under its 20 kB warning line.
+- [ ] `cook-view.page.scss` stays one file and is under its warning line, raised from 20 kB to 27 kB in angular.json `anyComponentStyle` (ask 946-2 of run readiness-fixes-4); the error line stays 28 kB.
 
 ### Should Have (P1)
 - [ ] The initial bundle is under its warning line, or the warning line is moved on purpose (see Critical Questions).
