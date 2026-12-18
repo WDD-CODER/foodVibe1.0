@@ -11,6 +11,7 @@ import type { RecipeCostService } from './recipe-cost.service'
 import type { TranslationService } from './translation.service'
 import { Recipe, RecipeStep } from '@models/recipe.model'
 import { exportDateStr, heHeader, heUnit, roundExportNumber, type RecipeSheetBlock } from '../utils/export.util'
+import { formatDate } from '../utils/supplier-orders.util'
 
 // ── Constants ──────────────────────────────────────────────────────────────────
 
@@ -174,6 +175,9 @@ export function uniqueSheetName(title: string, used: Set<string>, fallback: stri
   return name
 }
 
+/** Money cells read as shekels and stay numbers, so a spreadsheet can still sum them (plan 922). */
+export const MONEY_FORMAT = '"₪"#,##0.00'
+
 /** What one house-style table sheet shows. */
 export interface StyledTableSheetSpec {
   /** Wanted sheet name; made Excel-safe and unique by `uniqueSheetName`. */
@@ -192,6 +196,8 @@ export interface StyledTableSheetSpec {
   totalRow?: CellValue[]
   /** Column widths; default 28 for the first column and 14 for the others. */
   widths?: number[]
+  /** Columns (1-based) whose data and total cells are money (`MONEY_FORMAT`). */
+  moneyColumns?: number[]
 }
 
 /**
@@ -220,6 +226,10 @@ export function addStyledTableSheet(wb: Workbook, spec: StyledTableSheetSpec): W
     ws.addRow(spec.totalRow)
     styleExcelDataRowBorders(ws, rowNum, numCols)
     ws.getRow(rowNum).font = { bold: true }
+  }
+  const lastRow = HOUSE_FIRST_DATA_ROW + spec.rows.length + (spec.totalRow ? 1 : 0) - 1
+  for (const col of spec.moneyColumns ?? []) {
+    for (let r = HOUSE_FIRST_DATA_ROW; r <= lastRow; r++) ws.getCell(r, col).numFmt = MONEY_FORMAT
   }
   for (let c = 1; c <= numCols; c++) ws.getColumn(c).width = spec.widths?.[c - 1] ?? (c === 1 ? 28 : 14)
   return ws
@@ -255,6 +265,14 @@ export function buildRecipeSheetBlock(recipe: Recipe, quantity: number): RecipeS
   }
 }
 
+/** The dish cost a recipe sheet states (plan 922); absent for a caller who cannot see money. */
+export interface RecipeSheetMoney {
+  totalLabel: string
+  perPortionLabel: string
+  total: number
+  perPortion: number
+}
+
 /**
  * Add the recipe-info sheet: the single-sheet block layout of plan 108 (a form, not a table) under the house
  * title band and meta line, right to left, A4 portrait fit to one page wide (plan 471).
@@ -264,18 +282,20 @@ export function addRecipeInfoSheet(
   recipe: Recipe,
   quantity: number,
   heading: { name: string; title: string; meta: string },
-  deps: { scaling: ScalingService; recipeCost: RecipeCostService }
+  deps: { scaling: ScalingService; recipeCost: RecipeCostService },
+  money?: RecipeSheetMoney
 ): Worksheet {
   const used = new Set(wb.worksheets.map((w) => w.name))
   const ws = wb.addWorksheet(uniqueSheetName(heading.name, used, heading.title), {
     views: [{ rightToLeft: true }],
     pageSetup: { ...HOUSE_PAGE_SETUP }
   })
+  const numCols = money ? 5 : 4
   ws.addRow([heading.title])
-  styleExcelTitle(ws, 1, 4)
+  styleExcelTitle(ws, 1, numCols)
   ws.addRow([heading.meta])
-  styleExcelSubtitle(ws, 2, 4)
-  fillRecipeSheetWorksheet(ws, recipe, quantity, deps, 3)
+  styleExcelSubtitle(ws, 2, numCols)
+  fillRecipeSheetWorksheet(ws, recipe, quantity, deps, 3, money)
   return ws
 }
 
@@ -285,7 +305,8 @@ export function fillRecipeSheetWorksheet(
   recipe: Recipe,
   quantity: number,
   deps: { scaling: ScalingService; recipeCost: RecipeCostService },
-  firstRow = 1
+  firstRow = 1,
+  money?: RecipeSheetMoney
 ): void {
   const factor = deps.scaling.getScaleFactor(recipe, quantity)
   const scaledIngredients = deps.scaling.getScaledIngredients(recipe, factor)
@@ -294,10 +315,10 @@ export function fillRecipeSheetWorksheet(
     ingredients: (recipe.ingredients ?? []).map((ing) => ({ ...ing, amount: (ing.amount ?? 0) * factor }))
   }
   const sheetBlock = buildRecipeSheetBlock(recipe, quantity)
-  const numCols = 4
+  const numCols = money ? 5 : 4
   let rowNum = firstRow
 
-  ws.addRow([heHeader('date'), sheetBlock.date])
+  ws.addRow([heHeader('date'), formatDate(sheetBlock.date)])
   styleExcelDataRowBorders(ws, rowNum++, 2)
   ws.addRow([heHeader('recipe_name'), sheetBlock.recipeName])
   styleExcelDataRowBorders(ws, rowNum++, 2)
@@ -313,15 +334,38 @@ export function fillRecipeSheetWorksheet(
 
   ws.addRow([heHeader('ingredients_header')])
   styleExcelTitle(ws, rowNum++, numCols)
-  ws.addRow([heHeader('ingredients_header'), heHeader('amount'), heHeader('unit'), heHeader('unit_price')])
+  ws.addRow([
+    heHeader('ingredients_header'),
+    heHeader('amount'),
+    heHeader('unit'),
+    heHeader('unit_price'),
+    ...(money ? [heHeader('line_total')] : [])
+  ])
   styleExcelColumnHeader(ws, rowNum++, numCols)
   scaledIngredients.forEach((row, i) => {
     const ing = scaledRecipe.ingredients[i]
     const cost = ing ? deps.recipeCost.getCostForIngredient(ing) : 0
     const unitPrice = row.amount > 0 ? cost / row.amount : 0
-    ws.addRow([row.name, roundExportNumber(row.amount), heUnit(row.unit), roundExportNumber(unitPrice)])
-    styleExcelDataRowBorders(ws, rowNum++, numCols)
+    const lineTotal = money ? [roundExportNumber(cost)] : []
+    ws.addRow([row.name, roundExportNumber(row.amount), heUnit(row.unit), roundExportNumber(unitPrice), ...lineTotal])
+    styleExcelDataRowBorders(ws, rowNum, numCols)
+    ws.getCell(rowNum, 4).numFmt = MONEY_FORMAT
+    if (money) ws.getCell(rowNum, 5).numFmt = MONEY_FORMAT
+    rowNum++
   })
+  if (money) {
+    const totals: [string, number][] = [
+      [money.totalLabel, money.total],
+      [money.perPortionLabel, money.perPortion]
+    ]
+    for (const [label, value] of totals) {
+      ws.addRow([label, '', '', '', roundExportNumber(value)])
+      styleExcelDataRowBorders(ws, rowNum, numCols)
+      ws.getRow(rowNum).font = { bold: true }
+      ws.getCell(rowNum, 5).numFmt = MONEY_FORMAT
+      rowNum++
+    }
+  }
   ws.addRow([])
   styleExcelSeparator(ws, rowNum++, numCols)
 
@@ -346,4 +390,5 @@ export function fillRecipeSheetWorksheet(
   ws.getColumn(2).width = 28
   ws.getColumn(3).width = 12
   ws.getColumn(4).width = 14
+  if (money) ws.getColumn(5).width = 14
 }

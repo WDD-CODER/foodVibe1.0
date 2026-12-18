@@ -29,6 +29,8 @@ interface ReportSection {
   header: ExportSectionRow
   rows: ExportSectionRow[]
   total?: ExportSectionRow
+  /** The cost column (1-based); absent when the caller sees no money. */
+  moneyColumns?: number[]
 }
 
 @Injectable({ providedIn: 'root' })
@@ -99,7 +101,8 @@ export class WasteExportService {
         meta,
         header: section.header,
         rows: section.rows,
-        totalRow: section.total
+        totalRow: section.total,
+        moneyColumns: section.moneyColumns
       })
     }
     return wb
@@ -123,7 +126,7 @@ export class WasteExportService {
     const reason = this.t_('waste_reason')
     const station = this.t_('waste_station')
 
-    return [
+    const sections: ReportSection[] = [
       {
         title: this.t_('waste_by_reason'),
         header: [reason, count, ...moneyHeader],
@@ -173,6 +176,8 @@ export class WasteExportService {
           : undefined
       }
     ]
+    // The cost is each section's last column.
+    return cost ? sections.map((s) => ({ ...s, moneyColumns: [s.header.length] })) : sections
   }
 
   private time_(at: number): string {

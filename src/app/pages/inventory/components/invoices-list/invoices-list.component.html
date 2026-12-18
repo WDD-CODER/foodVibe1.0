@@ -183,6 +183,62 @@
           <lucide-icon name="info" [size]="14" aria-hidden="true"></lucide-icon>
         </button>
       </p>
+      @if (exportRows_().length) {
+        <table class="c-table c-table--compact" data-testid="export-invoices">
+          <thead>
+            <tr>
+              <th scope="col">{{ 'accounting_export_col_invoice' | translatePipe }}</th>
+              <th scope="col">{{ 'accounting_export_col_purchases' | translatePipe }}</th>
+              <th scope="col">{{ 'accounting_export_col_vat' | translatePipe }}</th>
+              <th scope="col">{{ 'accounting_export_col_supplier' | translatePipe }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of exportRows_(); track row.id) {
+              <tr data-testid="export-invoice">
+                <td>
+                  <span dir="auto" data-testid="export-invoice-name">{{ row.name }}</span>
+                  @if (row.reason) {
+                    <button
+                      type="button"
+                      class="c-icon-btn"
+                      data-testid="export-check-mark"
+                      [attr.aria-label]="row.reason"
+                      [appTooltip]="row.reason"
+                    >
+                      <lucide-icon name="info" [size]="14" aria-hidden="true"></lucide-icon>
+                    </button>
+                    <div data-testid="export-check-reason">{{ row.reason }}</div>
+                  }
+                </td>
+                <td>
+                  <span dir="ltr">{{ row.purchases }}</span>
+                </td>
+                <td>
+                  <span dir="ltr">{{ row.vat }}</span>
+                </td>
+                <td>
+                  <span dir="ltr">{{ row.credit }}</span>
+                </td>
+              </tr>
+            }
+          </tbody>
+          <tfoot>
+            <tr data-testid="export-totals">
+              <th scope="row">{{ 'accounting_export_total' | translatePipe }}</th>
+              <td>
+                <span dir="ltr">{{ exportTotals_().purchases }}</span>
+              </td>
+              <td>
+                <span dir="ltr">{{ exportTotals_().vat }}</span>
+              </td>
+              <td>
+                <span dir="ltr">{{ exportTotals_().credit }}</span>
+              </td>
+            </tr>
+          </tfoot>
+        </table>
+      }
       @if (exportDone_()) {
         <p data-testid="export-done">{{ exportDone_() }}</p>
       }

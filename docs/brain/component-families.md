@@ -556,6 +556,8 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 
 ### helpers — pure functions
 
+- Plan 922: moneyColumns option and MONEY_FORMAT constant — on addStyledTableSheet in src/app/core/services/excel-workbook.util.ts: the columns of a sheet that read as shekels.
+- Plan 922: the preview rows and totals of the journal — buildJournalRows in src/app/core/utils/accounting-export.util.ts also returns invoices and totals.
 - Plan 938: `stageAfterDeposit` in `src/app/core/utils/event-stage-ui.util.ts` — the stage a typed deposit moves an event to (or «needs a date», or nothing).
 - Plan 938: `pruneUnnamedEmptySections` in `src/app/pages/menu-intelligence/menu-form.util.ts` — drops a course with no name and no dish before the save check.
 - Plan 936: `server/utils/ai-product-draft.js` (`cleanProductDraft`) — the code check on a product the model drafted from a text request (counted pack → `unit`; minimum stock and shelf life only when asked for); `menuAiModeFor` in `src/app/pages/menu-intelligence/menu-form.util.ts` picks the create or edit AI menu window.
