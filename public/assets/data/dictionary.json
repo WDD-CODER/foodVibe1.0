@@ -4142,6 +4142,8 @@
     "min_price_per_guest_incl_vat": "מחיר מינימום לאורח, כולל מע״מ",
     "event_price_stale_vat": "החישוב נשמר לפני שנוסף מס ערך מוסף. פתחו ושמרו כדי לעדכן.",
     "event_price_stale_rise": "מחיר של חומר גלם בתפריט עלה מאז השמירה. פתחו ושמרו כדי לעדכן.",
+    "event_price_stale_rise_detail": "{product} עלה ב־{pct}% ל־{price}. פתחו ושמרו כדי לעדכן.",
+    "event_price_stale_more": " ועוד {n}",
     "food_cost_net_hint": "עלות המזון באחוזים מההכנסה ללא מע״מ",
     "menu_dish_over_target": "מעל היעד",
     "menu_dish_over_target_hint": "עלות המזון {{pct}} מהמחיר ללא מע״מ, מעל היעד {{target}}",

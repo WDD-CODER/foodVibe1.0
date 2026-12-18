@@ -3,11 +3,13 @@ import {
   buildCreditRequestMessage,
   creditLinesFromReceipt,
   creditTotal,
+  invoiceQtyInBase,
   lineAmount,
   priceGap,
   type CreditHeader,
   type CreditLine
 } from './credit-request.util'
+import { SYSTEM_UNITS } from '@schemas/units/to-base'
 
 const TEXTS: Record<string, string> = {
   credit_request_greeting: 'שלום {supplier},',
@@ -153,5 +155,42 @@ describe('credit-request.util (plan 857)', () => {
     it('a plain receipt gives nothing', () => {
       expect(creditLinesFromReceipt(receipt(true, [{ expectedPrice: 5, paidPrice: 5 }]))).toEqual([])
     })
+  })
+})
+
+describe('invoiceQtyInBase (plan 937)', () => {
+  const units = { getConversion: (key: string): number => SYSTEM_UNITS[key] || 1 }
+  const inBase = (quantity: number, unit: string, baseUnit: string): number | null =>
+    invoiceQtyInBase(quantity, unit, { baseUnit, purchaseOptions: [] }, units)
+
+  it('converts inside a family', () => {
+    expect(inBase(20, 'ק"ג', 'gram')).toBe(20000)
+    expect(inBase(2, 'kg', 'gram')).toBe(2000)
+    expect(inBase(500, 'מ"ל', 'liter')).toBe(0.5)
+  })
+  it('keeps the quantity when the unit is the base unit', () => {
+    expect(inBase(25, 'kg', 'kg')).toBe(25)
+    expect(inBase(25, 'ק"ג', 'kg')).toBe(25)
+    expect(inBase(10, 'יח׳', 'unit')).toBe(10)
+  })
+  it('never reads a count unit as a weight or a volume', () => {
+    expect(inBase(10, 'יח׳', 'kg')).toBeNull()
+    expect(inBase(10, 'unit', 'gram')).toBeNull()
+    expect(inBase(2, 'ק"ג', 'liter')).toBeNull()
+  })
+  it('reads a unit by the purchase option of the product, the supplier one first', () => {
+    const product = {
+      baseUnit: 'kg',
+      purchaseOptions: [
+        { unitSymbol: 'unit', conversionRate: 0.3 },
+        { unitSymbol: 'unit', conversionRate: 0.5, supplierIds: ['sup2'] }
+      ]
+    }
+    expect(invoiceQtyInBase(10, 'יח׳', product, units)).toBe(3)
+    expect(invoiceQtyInBase(10, 'יח׳', product, units, 'sup2')).toBe(5)
+  })
+  it('gives null for an unknown unit or a quantity that is not above 0', () => {
+    expect(inBase(3, 'ארגז', 'kg')).toBeNull()
+    expect(inBase(0, 'kg', 'kg')).toBeNull()
   })
 })
