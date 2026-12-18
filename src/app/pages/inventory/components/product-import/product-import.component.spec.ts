@@ -1460,8 +1460,9 @@ describe('ProductImportComponent', () => {
         fixture.detectChanges()
       }
       const sentPrice = () => (apply.calls.mostRecent().args[1] as { price: number }[])[0].price
+      const sentVatIncluded = () => (apply.calls.mostRecent().args[2] as { vatIncluded?: boolean }).vatIncluded
 
-      it('a VAT-inclusive invoice shows the price without VAT and the note, and saves it', async () => {
+      it('a VAT-inclusive invoice shows the price without VAT and the note, and sends the printed price', async () => {
         await setup(of({ rows: [], truncated: false }))
         await read([row('עגבנייה', 118)], { vatIncluded: true })
         expect(byId('import-vat-net')?.textContent).toContain('100')
@@ -1470,7 +1471,8 @@ describe('ProductImportComponent', () => {
         expect(byId('import-change')?.textContent?.trim()).toBe('+1900.0%')
         await save()
         expect(confirmOpen.calls.mostRecent().args[0]).toContain('100')
-        expect(sentPrice()).toBe(100)
+        expect(sentPrice()).toBe(118)
+        expect(sentVatIncluded()).toBeTrue()
       })
 
       it('a business with dealer type patur is not netted', async () => {
@@ -1488,7 +1490,8 @@ describe('ProductImportComponent', () => {
         await read([row('עגבנייה', 118)], { vatIncluded: true })
         expect(byId('import-vat-net')?.textContent).toContain('100')
         await save()
-        expect(sentPrice()).toBe(100)
+        expect(sentPrice()).toBe(118)
+        expect(sentVatIncluded()).toBeTrue()
       })
 
       it('VAT not stated is not netted', async () => {

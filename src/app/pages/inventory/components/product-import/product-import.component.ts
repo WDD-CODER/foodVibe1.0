@@ -662,15 +662,11 @@ export class ProductImportComponent {
     this.isSaving_.set(true)
     try {
       const categoryKeys = await this.resolveCategories_()
-      const vatIncluded = this.invoice_()?.header.vatIncluded
-      const vatSettings = this.business_.business_()?.settings
-      const vatRatePct = vatSettings?.vatRatePct ?? BUSINESS_SETTINGS_DEFAULTS.vatRatePct
-      const dealerType = vatSettings?.dealerType ?? BUSINESS_SETTINGS_DEFAULTS.dealerType
       const rows: ApplyRow[] = this.view_().map(({ row, status, match, targetSupplierId, newUnit }) => ({
         name: match ? match.nameHebrew : row.name.trim(),
         baseUnit: row.baseUnit,
-        // Plan 844: the net price in the row's unit; the server converts the unit and never nets VAT.
-        price: row.price === null ? null : priceToSave(row.price, vatIncluded, vatRatePct, dealerType),
+        // Plan 950: the printed price; the server takes the VAT off (from `invoice.vatIncluded`) and converts the unit.
+        price: row.price,
         category: status === 'new' ? (categoryKeys.get(row.category) ?? null) : null,
         purchaseUnit: status === 'new' && row.purchaseUnit.trim() ? row.purchaseUnit.trim() : null,
         purchaseQty: status === 'new' ? row.purchaseQty : null,
