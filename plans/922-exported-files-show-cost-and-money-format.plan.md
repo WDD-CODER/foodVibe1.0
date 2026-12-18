@@ -226,3 +226,7 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - behaviour: the clients file now also loads requests and bookings, so it fails with the same message when either cannot load.
 - behaviour: the export dialog picks its month on every open; dates typed earlier are not kept.
 - behaviour: the reason of a "לבדיקה" invoice is written in its row and also sits in the tooltip (A7); the [human] tooltip card asks for no explanation text on the modal.
+- Blocked on scope: kit-checks reports two reuse-registry-missing-piece findings; both need a line under "### helpers" in docs/brain/component-families.md (outside the scope block). The two lines, without backticks around the piece name:
+  - "- Plan 922: moneyColumns option and MONEY_FORMAT constant — on addStyledTableSheet in src/app/core/services/excel-workbook.util.ts: the columns of a sheet that read as shekels."
+  - "- Plan 922: the preview rows and totals of the journal — buildJournalRows in src/app/core/utils/accounting-export.util.ts also returns invoices and totals."
+- Final commit: build, kit-manifest, scope-check, override-check, lint:icons, lint:no-native-select, plan-ledger, breadcrumbs, ci-scope (skipped itself), log-query pass; kit-checks fails on the two findings above only.
