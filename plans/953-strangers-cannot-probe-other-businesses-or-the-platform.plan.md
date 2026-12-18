@@ -202,3 +202,5 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - A7 `POST /ai/voice/transcribe`: stays token-only; metered the same way, and `putPrivateFile(req)` stores the recording under `req.user.businessId`.
 - A7 `GET /receiving/orders/:orderId`: stays token-only; order and receipts are read with `scopeFilter(req)` and money is stripped without `editMoney`.
 - A7 `GET /stats/business`: stays token-only; business from `req.user.businessId`, data under `scopeFilter(req)`, usage and open requests only for the owner level.
+- evidence: `vitest run --no-file-parallelism` on 53 route test files → 991 passed, 2 failed, both in `server/test/gemini-client.test.js`; on 39 more files → 595 passed, 1 failed (`prep-sheets.test.js`, fixed, then 15/15); `pnpm run build` → ok.
+- open: `server/test/gemini-client.test.js` (lines 429 and 449) reads `GET /ai/usage` with no token and now gets 401. It is outside the scope. Fix: add `.set('Authorization', admin())` to those two reads. Needs `approved: server/test/gemini-client.test.js`.
