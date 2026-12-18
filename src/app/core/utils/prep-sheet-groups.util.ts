@@ -27,9 +27,11 @@ export interface PrepSheetRow {
 export interface PrepSheetGroup {
   key: string
   title: string
-  /** 'prep' = by dish (an "in preparation" column, no "for dish" column), 'prep_dish' = category / station, 'supplier' = product pages. */
+  /** 'prep' = by dish (no "for dish" column), 'prep_dish' = category / station, 'supplier' = product pages. */
   columns: 'prep' | 'prep_dish' | 'supplier'
   rows: PrepSheetRow[]
+  /** Set on a by-dish group that lists products: it gets the "in preparation" column. */
+  hasProducts?: boolean
   /** Set on a by-dish group that has no preps and no products. */
   emptyText?: string
 }
@@ -137,6 +139,7 @@ export function buildPrepSheetGroups(
       )
       const rows = [...preps, ...products]
       const group: PrepSheetGroup = { key: dish.id, title: dish.name, columns: 'prep', rows }
+      if (products.length > 0) group.hasProducts = true
       if (rows.length === 0) group.emptyText = t('prep_sheets_no_preps')
       return group
     })
@@ -205,11 +208,13 @@ export function prepSheetTableRows(group: PrepSheetGroup, t: Translate): (string
   }
   const withDish = group.columns === 'prep_dish'
   const header = [t('prep_sheets_col_prep'), t('prep_sheets_col_qty'), t('prep_sheets_col_unit')]
-  header.push(t(withDish ? 'prep_sheets_for_dish' : 'prep_sheets_in_prep'))
+  if (withDish) header.push(t('prep_sheets_for_dish'))
+  if (group.hasProducts) header.push(t('prep_sheets_col_from'))
   header.push(t('prep_sheets_col_note'))
   const rows = group.rows.map((r) => {
     const cells: (string | number)[] = [r.name, r.qty, unit(r.unit)]
-    cells.push(withDish ? r.forDishes.join(', ') : (r.inPrep ?? ''))
+    if (withDish) cells.push(r.forDishes.join(', '))
+    if (group.hasProducts) cells.push(r.inPrep ?? '')
     cells.push(r.note ?? '')
     return cells
   })

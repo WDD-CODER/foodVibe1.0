@@ -196,5 +196,7 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - Overlap: 928 and 930 also edit `event-plan.types.ts` / `event-plan.engine.ts`; this plan adds one optional field and one append, so a merge is mechanical.
 - Step 0: drift checked by symbol (computeEventPlan, buildPrepSheetGroups, cook-view badge and amounts): no conflict.
 - evidence: ng test (engine, sheet, rounding, cook view specs) -> 86 of 86; menu-export spec -> 13 of 13; server vitest (11 focused files) -> 328 passed; pnpm run build -> complete.
-- open: src/app/pages/menu-intelligence/components/prep-sheets/prep-sheets.component.spec.ts "by dish: the dish without preps shows its empty text" fails: its pasta dish has a product, so it now lists it (A3). The file is outside the scope block.
+- resolved (ask 942-1): the prep-sheets component spec now expects the pasta dish to list its product and keeps a separate empty-dish case; the two Reuse Check pieces are listed in docs/brain/component-families.md.
+- resume: the "בתוך" column now appears only on a by-dish group that has product rows (UI/UX Notes); its key is `prep_sheets_col_from`, as the plan names it.
+- evidence (resume): ng test, 16 spec files -> 271 of 271; ng test, 11 more spec files -> 214 of 214; server vitest 3 files -> 20 passed, 8 files -> 308 passed; node --test style-716 -> 3 pass, design-handoff-ingest -> 12 pass.
 - behaviour: an amount that would round to 0 g or 0 ml stays in kg or liter; a kg or liter unit picked by hand is written as a decimal.

@@ -29,7 +29,7 @@ const TEXTS: Record<string, string> = {
   prep_sheets_col_note: 'הערה',
   prep_sheets_col_purchase: 'יחידות רכש',
   prep_sheets_for_dish: 'למנה',
-  prep_sheets_in_prep: 'בתוך',
+  prep_sheets_col_from: 'בתוך',
   gram: 'גרם',
   liter: 'ליטר',
   no_supplier: 'ללא ספק',
@@ -206,6 +206,13 @@ describe('prepSheetTableRows', () => {
     const { input, plan } = withStations('קר')
     const [group] = buildPrepSheetGroups(plan, input.event, recipesById(input), 'by_dish', t)
     expect(prepSheetTableRows(group, t)[0]).toEqual(['הכנה', 'כמות', 'יחידה', 'בתוך', 'הערה'])
+  })
+
+  it('a by-dish group with no product rows has no "בתוך" column', () => {
+    const { input, plan } = withStations('קר')
+    const prepsOnly = { ...plan, ingredientLines: [] }
+    const [group] = buildPrepSheetGroups(prepsOnly, input.event, recipesById(input), 'by_dish', t)
+    expect(prepSheetTableRows(group, t)[0]).toEqual(['הכנה', 'כמות', 'יחידה', 'הערה'])
   })
 
   it('meta line: name, dd.mm.yyyy date, guests, serving type', () => {

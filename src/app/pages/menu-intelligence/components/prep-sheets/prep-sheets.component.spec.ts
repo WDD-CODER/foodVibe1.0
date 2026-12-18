@@ -199,8 +199,18 @@ describe('PrepSheetsComponent', () => {
     expect(body).toEqual(expected.slice(1).map((r) => r.map(String)))
   })
 
-  it('by dish: the dish without preps shows its empty text', () => {
+  it('by dish: the dish without preps lists its products', () => {
     create('by_dish')
+    expect(pages().length).toBe(2)
+    expect(pages()[1].querySelector('tbody td:not(.prep-box-cell)')?.textContent).toBe('עגבנייה')
+    expect(pages()[1].querySelector('app-empty-state')).toBeNull()
+  })
+
+  it('by dish: a dish with nothing to list shows its empty text', () => {
+    create('by_dish')
+    plan = { ...plan, ingredientLines: plan.ingredientLines?.filter((l) => l.dishId !== 'r-pasta') }
+    fixture.componentRef.setInput('event', { ...input.event })
+    fixture.detectChanges()
     expect(pages().length).toBe(2)
     expect(pages()[1].querySelector('app-empty-state')?.textContent).toContain('אין הכנות במנה זו')
   })
