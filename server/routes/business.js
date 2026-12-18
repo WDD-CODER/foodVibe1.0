@@ -5,7 +5,7 @@ const { publishAfterWrite } = require('../services/live-bus')
 const { createRateLimiter } = require('../middleware/rate-limit')
 const { verifyToken } = require('../middleware/auth')
 const { requireModule } = require('../middleware/require-module')
-const { getBusiness, setHiddenLogisticsKeys, setStaffVisibleStages, setBusinessName, setBusinessKind, setBusinessSettings, setBusinessBaseline, setMenuDesignDefault } = require('../services/business')
+const { getBusiness, setHiddenLogisticsKeys, setStaffVisibleStages, setBusinessName, setBusinessKind, setBusinessSettings, freezeInvoiceVatRate, setBusinessBaseline, setMenuDesignDefault } = require('../services/business')
 const { assertCan, can } = require('../utils/permissions')
 const { checkStoredDoc } = require('../middleware/validate')
 const { actorOf } = require('../utils/actor')
@@ -75,11 +75,16 @@ router.put('/settings', verifyToken, async (req, res) => {
     }
     // A body without an optional key keeps the stored value (an older form must not wipe it).
     let settings = parsed.data
+    const storedSettings = (await getBusiness(req.user.businessId))?.settings ?? {}
     if (OPTIONAL_SETTINGS_KEYS.some(key => settings[key] === undefined)) {
-      const storedSettings = (await getBusiness(req.user.businessId))?.settings ?? {}
       for (const key of OPTIONAL_SETTINGS_KEYS) {
         if (settings[key] === undefined && storedSettings[key] !== undefined) settings = { ...settings, [key]: storedSettings[key] }
       }
+    }
+    // Plan 921: the invoices made so far keep the old rate; this is the last moment it is known.
+    const oldVatRatePct = storedSettings.vatRatePct ?? BUSINESS_SETTINGS_DEFAULTS.vatRatePct
+    if (settings.vatRatePct !== undefined && settings.vatRatePct !== oldVatRatePct) {
+      await freezeInvoiceVatRate(req.user.businessId, oldVatRatePct)
     }
     const result = await setBusinessSettings(req.user.businessId, settings)
     if (!result.matchedCount) return res.status(404).json({ error: 'Business not found' })

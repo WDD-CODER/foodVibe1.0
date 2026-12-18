@@ -99,6 +99,15 @@ describe('apply with an invoice', () => {
     }
   })
 
+  it('plan 921: the invoice is stored with the VAT rate of the business at that moment, 18 when none', async () => {
+    await apply({ supplierId: 'sup1', rows: threeRows(), invoice: header(threeLines()) })
+    await col('businesses').insertOne({ _id: 'b1', name: 'b1', ownerId: 'own1', createdAt: 1, settings: { vatRatePct: 17 } })
+    const res = await apply({ supplierId: 'sup1', rows: [line('lettuce2', 4)], invoice: header([printed('חסה', 0)]) })
+    expect(res.status).toBe(200)
+    expect((await col('invoices').findOne({ _id: res.body.invoiceId })).vatRatePct).toBe(17)
+    expect((await col('invoices').findOne({ _id: { $ne: res.body.invoiceId } })).vatRatePct).toBe(18)
+  })
+
   it('logs counts only', async () => {
     await apply({ supplierId: 'sup1', rows: threeRows(), invoice: header(threeLines(), { invoiceNumber: 'INV-SECRET-1' }) })
     const applied = logs.byEvent('product_import.applied').at(-1)

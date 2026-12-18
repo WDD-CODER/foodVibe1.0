@@ -68,6 +68,7 @@ describe('MenuEventSaveService', () => {
       foodCost: expected.foodCost,
       revenue: expected.revenue,
       grossRevenue: expected.grossRevenue,
+      vatRatePct: 0,
       profit: expected.profit,
       profitPct: expected.profitPct,
       partial: false,

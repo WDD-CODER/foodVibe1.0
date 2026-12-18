@@ -82,6 +82,8 @@ export class PricingMeterComponent {
   readonly plan = input.required<EventPlan>()
   readonly moneyForm = input.required<MoneyForm>()
   readonly eventId = input<string | null>(null)
+  /** Plan 921: a finished event's own VAT rate; unset = the business rate. */
+  readonly fixedVatRatePct = input<number | undefined>(undefined)
 
   // 4. SIGNALS
   private readonly isTargetsOpened_ = signal(false)
@@ -111,11 +113,10 @@ export class PricingMeterComponent {
   /** The chip alone shows / hides the target boxes; it starts closed even when the event has a target. */
   readonly targetsOpen_ = computed(() => this.isTargetsOpened_() || this.targetsInvalid_())
   readonly result_ = computed(() =>
-    computeEventPricing(
-      this.plan(),
-      toPricingEvent(this.event(), this.portions_.byItem()),
-      this.business_.business_()?.settings ?? DEFAULT_PRICING_SETTINGS
-    )
+    computeEventPricing(this.plan(), toPricingEvent(this.event(), this.portions_.byItem()), {
+      ...(this.business_.business_()?.settings ?? DEFAULT_PRICING_SETTINGS),
+      fixedVatRatePct: this.fixedVatRatePct()
+    })
   )
   /** Plan 830: the staff lines of the live form (the event input follows the form). */
   readonly labourLines_ = computed<LabourLine[]>(() => this.event().labour ?? [])
