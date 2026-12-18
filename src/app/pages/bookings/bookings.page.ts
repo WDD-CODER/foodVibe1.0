@@ -163,6 +163,11 @@ export class BookingsPage {
     this.go({ date: addDaysIso(this.date_(), direction * (this.view_() === 'week' ? 7 : 1)) })
   }
 
+  /** A row with a status move in flight does not open the dialog on what is about to change. */
+  protected openEdit(b: Booking): void {
+    if (this.busyId_() !== b._id) this.editing_.set(b)
+  }
+
   protected async setStatus(b: Booking, status: BookingStatus): Promise<void> {
     if (this.busyId_()) return
     if (status === 'cancelled') {

@@ -86,8 +86,7 @@
               data-testid="bk-edit"
               [attr.aria-label]="'bk_edit' | translatePipe"
               [appTooltip]="'bk_edit' | translatePipe"
-              [disabled]="busyId_() === b._id"
-              (click)="editing_.set(b)"
+              (click)="openEdit(b)"
             >
               <lucide-icon name="pencil" [size]="16"></lucide-icon>
             </button>
