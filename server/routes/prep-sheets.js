@@ -15,6 +15,7 @@ const { scopeFilter } = require('../utils/business-scope')
 const { assertCan } = require('../utils/permissions')
 const { actorOf } = require('../utils/actor')
 const { newId } = require('../utils/id')
+const { LIVE } = require('../jobs/purge-deleted')
 const {
   PREP_SHEET_LIST_MAX,
   PREP_SHEET_RANGE_DAYS_MAX,
@@ -151,6 +152,10 @@ router.put('/event/:eventId', dataWriteLimiter, async (req, res) => {
   try {
     const stored = await col().findOne({ ...scopeFilter(req), eventId })
     if (stored) return await update(req, res, stored, body)
+    // Plan 953: a new sheet only for an event of the caller's own business.
+    const event = await mongoose.connection.db.collection('menuEvents')
+      .findOne({ _id: eventId, ...scopeFilter(req), ...LIVE }, { projection: { _id: 1 } })
+    if (!event) return res.status(404).json({ error: 'Event not found' })
     if (!assertCan(req, res, 'create', { type: TYPE })) return
     const actor = actorOf(req)
     const now = Date.now()
