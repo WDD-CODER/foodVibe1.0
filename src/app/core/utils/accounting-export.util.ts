@@ -33,6 +33,25 @@ export interface JournalOptions {
   codes: JournalCodes
 }
 
+/** Why an invoice needs a look: its VAT mode or its date was assumed. */
+export type CheckReason = 'vat' | 'date'
+
+/** The three amounts of an invoice or of the period, in agorot; a credit note's are negative. */
+export interface JournalAmounts {
+  purchasesAgorot: number
+  vatAgorot: number
+  creditAgorot: number
+}
+
+/** One invoice of the file, as the export dialog lists it (plan 922). */
+export interface JournalInvoice extends JournalAmounts {
+  id: string
+  day: string
+  documentNo: string
+  supplierName: string
+  reasons: CheckReason[]
+}
+
 export interface JournalCounts {
   /** Invoices written to the file. */
   invoices: number
@@ -81,7 +100,9 @@ function formatMoney(agorot: number): string {
 export function buildJournalRows(
   invoices: readonly Invoice[],
   options: JournalOptions
-): { rows: JournalRow[]; counts: JournalCounts } {
+): { rows: JournalRow[]; counts: JournalCounts; invoices: JournalInvoice[]; totals: JournalAmounts } {
+  const listed: JournalInvoice[] = []
+  const totals: JournalAmounts = { purchasesAgorot: 0, vatAgorot: 0, creditAgorot: 0 }
   const counts: JournalCounts = { invoices: 0, entries: 0, left: 0, check: 0 }
   const dated = invoices
     .map((invoice) => ({ invoice, day: invoice.invoiceDate ?? israelDay(invoice.createdAt) }))
@@ -109,7 +130,10 @@ export function buildJournalRows(
       net = sum
       gross = sum + Math.round((sum * rate) / 100)
     }
-    if (invoice.vatIncluded === undefined || invoice.invoiceDate === undefined) counts.check++
+    const reasons: CheckReason[] = []
+    if (invoice.vatIncluded === undefined) reasons.push('vat')
+    if (invoice.invoiceDate === undefined) reasons.push('date')
+    if (reasons.length) counts.check++
     counts.invoices++
     counts.entries++
     const entryNo = counts.entries
@@ -135,8 +159,19 @@ export function buildJournalRows(
       rows.push({ ...base, role: 'input_vat', code: options.codes.inputVat, ...side(vat, !isCredit) })
     }
     rows.push({ ...base, role: 'supplier', code: options.codes.supplier, ...side(gross, isCredit) })
+
+    const sign = isCredit ? -1 : 1
+    const amounts: JournalAmounts = {
+      purchasesAgorot: sign * (isPatur ? gross : net),
+      vatAgorot: isPatur ? 0 : sign * vat,
+      creditAgorot: sign * gross
+    }
+    totals.purchasesAgorot += amounts.purchasesAgorot
+    totals.vatAgorot += amounts.vatAgorot
+    totals.creditAgorot += amounts.creditAgorot
+    listed.push({ id: invoice._id, day, documentNo, supplierName: invoice.supplierName, reasons, ...amounts })
   }
-  return { rows, counts }
+  return { rows, counts, invoices: listed, totals }
 }
 
 export const JOURNAL_COLUMNS: CsvColumn<JournalRow>[] = [

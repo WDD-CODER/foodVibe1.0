@@ -58,9 +58,10 @@ describe('MenuExportService (plan 471: house style, Hebrew)', () => {
   const fixtureInput = buildFixtureInput()
   const fixturePlan = computeEventPlan(fixtureInput)
   const menu: MenuEvent = fixtureInput.event
+  let planSpy: jasmine.SpyObj<EventPlanService>
 
   beforeEach(() => {
-    const planSpy = jasmine.createSpyObj('EventPlanService', ['planFor'])
+    planSpy = jasmine.createSpyObj<EventPlanService>('EventPlanService', ['planFor'])
     planSpy.planFor.and.returnValue(fixturePlan)
     const translation = { translate: (k: string | undefined) => HE[(k ?? '').trim().toLowerCase()] ?? k ?? '' }
 
@@ -217,5 +218,69 @@ describe('MenuExportService (plan 471: house style, Hebrew)', () => {
     expect(ws.getRow(totalRow).font?.bold).toBeTrue()
     const preview = service.getMenuShoppingListPreviewPayload(menu, [], fixtureInput.products)
     expect(preview.title).toBe('אירוע בדיקה — רשימת קניות')
+  })
+
+  describe('plan 922: dish cost, money cells and one date style', () => {
+    const SHEKEL = '"₪"#,##0.00'
+    const dated: MenuEvent = {
+      ...menu,
+      eventDate: '2026-12-13',
+      sections: [
+        {
+          _id: 's1',
+          name: 'מנות עיקריות',
+          sortOrder: 0,
+          items: [{ recipeId: 'chicken', recipeType: 'dish', derivedPortions: 330, sellPrice: 0 }]
+        }
+      ]
+    }
+    const rowNumbers = (ws: Worksheet): number[] => Array.from({ length: ws.rowCount }, (_, i) => i + 1)
+    const allTexts = (wb: Workbook): string =>
+      wb.worksheets.flatMap((ws) => rowNumbers(ws).flatMap((n) => rowTexts(ws, n))).join('|')
+
+    beforeEach(() => {
+      const rawLines = fixturePlan.rawLines.map((l, i) => ({ ...l, lineCost: [43.2, 1680.4, 15609][i] ?? l.lineCost }))
+      planSpy.planFor.and.returnValue({
+        ...fixturePlan,
+        rawLines,
+        dishCosts: [{ ...fixturePlan.dishCosts[0], itemKey: 's1|0', cost: 4728.9 }]
+      })
+    })
+
+    it('a section sheet states portions, food cost, cost per portion and sell price', async () => {
+      const ws = (await service.buildMenuInfoWorkbook(dated, fixtureInput.recipes)).worksheets[1]
+      expect(rowTexts(ws, 3).slice(1)).toEqual(['מנות', 'עלות מזון (₪)', 'עלות למנה', 'מחיר מכירה'])
+      expect([2, 3, 4, 5].map((c) => cell(ws, 4, c))).toEqual([330, 4728.9, 14.33, 0])
+      expect([3, 4, 5].map((c) => ws.getCell(4, c).numFmt)).toEqual([SHEKEL, SHEKEL, SHEKEL])
+      const preview = service.getMenuInfoPreviewPayload(dated, fixtureInput.recipes)
+      expect(preview.sections[1].rows[0].slice(1)).toEqual([330, 4728.9, 14.33, 0])
+    })
+
+    it('the shopping sheet line totals and the total are shekel cells', async () => {
+      const ws = (await service.buildMenuShoppingListWorkbook(dated, [], fixtureInput.products)).worksheets[0]
+      const moneyRows = rowNumbers(ws).filter((n) => n > 3 && typeof cell(ws, n, 6) === 'number')
+      const values = moneyRows.map((n) => cell(ws, n, 6))
+      for (const value of [43.2, 1680.4, 15609]) expect(values).toContain(value)
+      for (const n of moneyRows) expect(ws.getCell(n, 6).numFmt).withContext(`row ${n}`).toBe(SHEKEL)
+    })
+
+    it('every sheet writes the event date as 13.12.2026', async () => {
+      const wb = await service.buildAllTogetherMenuWorkbook(dated, fixtureInput.recipes, fixtureInput.products)
+      expect(allTexts(wb)).not.toContain('2026-12-13')
+      expect(cell(wb.worksheets[0], 6, 2)).toBe('13.12.2026')
+      for (const ws of wb.worksheets) {
+        expect(String(cell(ws, 2, 1)))
+          .withContext(ws.name)
+          .toContain('13.12.2026')
+      }
+    })
+
+    it('staff keep the portions and get no cost, cost per portion or sell price column', async () => {
+      isStaff.set(true)
+      const ws = (await service.buildMenuInfoWorkbook(dated, fixtureInput.recipes)).worksheets[1]
+      expect(rowTexts(ws, 3).slice(1)).toEqual(['מנות'])
+      expect(cell(ws, 4, 2)).toBe(330)
+      expect(cell(ws, 4, 3)).toBeNull()
+    })
   })
 })

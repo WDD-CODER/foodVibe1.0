@@ -5019,6 +5019,26 @@
     "menu_field_course_name": "שם הקורס",
     "menu_section_needs_name": "צריך לבחור קטגוריה לקורס",
     "loading_return_finished_owner": "האירוע הסתיים, ולכן ההחזרות נעולות. כדי להקליד מה חזר: סגירת אירוע ← פתח מחדש.",
-    "loading_return_finished_staff": "האירוע הסתיים, ולכן ההחזרות נעולות. הבעלים יכול לפתוח אותו מחדש מתוך סגירת אירוע."
+    "loading_return_finished_staff": "האירוע הסתיים, ולכן ההחזרות נעולות. הבעלים יכול לפתוח אותו מחדש מתוך סגירת אירוע.",
+    "export_total_cost": "עלות כוללת",
+    "export_cost_per_portion": "עלות למנה",
+    "accounting_export_col_invoice": "חשבונית",
+    "accounting_export_col_purchases": "קניות",
+    "accounting_export_col_vat": "מע״מ תשומות",
+    "accounting_export_col_supplier": "זכות ספק",
+    "accounting_export_total": "סה״כ",
+    "accounting_export_check_vat": "לא ידוע אם המחיר כולל מע״מ",
+    "accounting_export_check_date": "אין תאריך בחשבונית, נלקח יום השמירה",
+    "accounting_export_done_totals": "הקובץ ירד: {entries} פקודות יומן · קניות {purchases} · מע״מ {vat} · זכות ספק {credit} · {check} חשבוניות לבדיקה",
+    "fd_source_manual": "ידני",
+    "fd_source_public_form": "טופס באתר",
+    "fd_source_whatsapp": "וואטסאפ",
+    "fd_source_event_migration": "מאירועים קיימים",
+    "fd_booking_source_request": "בקשה",
+    "fd_booking_source_phone": "טלפון",
+    "fd_booking_source_walk_in": "הגיעו בלי הזמנה",
+    "fd_booking_source_whatsapp": "וואטסאפ",
+    "fd_booking_source_google": "גוגל",
+    "fd_booking_source_ai": "העוזר"
   }
 }

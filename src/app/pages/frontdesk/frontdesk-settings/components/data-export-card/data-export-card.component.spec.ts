@@ -16,7 +16,7 @@ describe('DataExportCardComponent (plan 557)', () => {
   let clientRows: unknown[]
   let requestRows: unknown[]
   let bookingRows: unknown[] = []
-  let bookingsLoad = false
+  let bookingsLoad = true
   let errors: string[]
   let downloads: { name: string; text: string }[]
   let blobReads: Promise<void>[]
@@ -40,7 +40,7 @@ describe('DataExportCardComponent (plan 557)', () => {
         { provide: PermissionService, useValue: { isOwner_ } },
         {
           provide: ClientDataService,
-          useValue: { reloadFromStorage: () => Promise.resolve(), realClients_: () => clientRows }
+          useValue: { reloadFromStorage: () => Promise.resolve(), allClients_: () => clientRows }
         },
         {
           provide: RequestDataService,
@@ -119,7 +119,7 @@ describe('DataExportCardComponent (plan 557)', () => {
 
   afterEach(() => {
     bookingRows = []
-    bookingsLoad = false
+    bookingsLoad = true
   })
 
   it('the bookings file has no booking with test: true', async () => {
@@ -160,6 +160,7 @@ describe('DataExportCardComponent (plan 557)', () => {
   })
 
   it('shows the failure toast when a load fails and downloads nothing', async () => {
+    bookingsLoad = false
     const el = await setup()
     await click(el, 'export-bookings')
     expect(errors).toEqual(['fd_export_failed'])
@@ -170,5 +171,65 @@ describe('DataExportCardComponent (plan 557)', () => {
     isOwner_.set(false)
     const el = await setup()
     expect(el.querySelector('[data-testid="card-export"]')).toBeNull()
+  })
+
+  describe('plan 922: Hebrew words and files that agree', () => {
+    const client = (id: string, name: string, extra: Record<string, unknown> = {}) => ({
+      _id: id,
+      name,
+      phone: '1',
+      clientType: 'private',
+      kinds: [],
+      ...extra
+    })
+
+    it('writes the source in words, never the stored key', async () => {
+      clientRows = [client('c1', 'א', { source: 'manual' }), client('c2', 'ב', { source: 'public_form' })]
+      bookingRows = [{ _id: 'b1', date: '2026-11-23', time: '19:00', source: 'request', guestName: 'ג' }]
+      const words: Record<string, string> = {
+        fd_source_manual: 'ידני',
+        fd_source_public_form: 'טופס באתר',
+        fd_booking_source_request: 'בקשה'
+      }
+      const el = await setup()
+      const translation = TestBed.inject(TranslationService)
+      spyOn(translation, 'translate').and.callFake((k: string | undefined) => words[k ?? ''] ?? k ?? '')
+      await click(el, 'export-clients')
+      expect(downloads[0].text).toContain('ידני')
+      expect(downloads[0].text).toContain('טופס באתר')
+      expect(downloads[0].text).not.toContain('manual')
+      expect(downloads[0].text).not.toContain('public_form')
+      await click(el, 'export-bookings')
+      expect(downloads[1].text).toContain('בקשה')
+      expect(downloads[1].text).not.toContain(',request,')
+    })
+
+    it('keeps a test client an exported request or booking points to, and leaves the others out', async () => {
+      clientRows = [
+        client('c1', 'REAL'),
+        client('c2', 'NAMEDBYREQUEST', { tags: ['test'] }),
+        client('c3', 'NAMEDBYBOOKING', { tags: ['test'] }),
+        client('c4', 'UNNAMED', { tags: ['test'] }),
+        client('c5', 'ONLYTESTREQUEST', { tags: ['test'] })
+      ]
+      requestRows = [
+        { _id: 'r1', clientId: 'c2', wanted: {}, answers: [] },
+        { _id: 'r2', clientId: 'c5', wanted: {}, answers: [], test: true }
+      ]
+      bookingRows = [{ _id: 'b1', clientId: 'c3', source: 'phone' }]
+      const el = await setup()
+      await click(el, 'export-clients')
+      const text = downloads[0].text
+      for (const name of ['REAL', 'NAMEDBYREQUEST', 'NAMEDBYBOOKING']) expect(text).toContain(name)
+      expect(text).not.toContain('UNNAMED')
+      expect(text).not.toContain('ONLYTESTREQUEST')
+    })
+
+    it('writes a budget of 250 as 250.00', async () => {
+      requestRows = [{ _id: 'r1', clientId: 'c1', wanted: { budgetPerGuest: 250 }, answers: [] }]
+      const el = await setup()
+      await click(el, 'export-requests')
+      expect(downloads[0].text).toContain('250.00')
+    })
   })
 })

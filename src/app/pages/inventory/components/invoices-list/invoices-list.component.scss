@@ -20,4 +20,24 @@
     color: var(--color-text-muted);
     font-size: var(--fs-sm);
   }
+
+  .export-table {
+    margin-block-end: var(--space-3);
+
+    th,
+    td {
+      font-size: var(--fs-sm);
+    }
+  }
+
+  .export-table__money {
+    white-space: nowrap;
+    text-align: end;
+  }
+
+  .export-table__reason {
+    display: block;
+    color: var(--color-text-muted);
+    font-size: var(--fs-xs);
+  }
 }

@@ -8,6 +8,7 @@ import { ScalingService, type ScaledIngredientRow, type ScaledPrepRow } from './
 import { RecipeCostService } from './recipe-cost.service'
 import { TranslationService } from './translation.service'
 import { UnitRegistryService } from './unit-registry.service'
+import { PermissionService } from './permission.service'
 import { Recipe } from '../models/recipe.model'
 import { Product } from '../models/product.model'
 
@@ -25,6 +26,8 @@ const HE: Record<string, string> = {
   export_sheet_checklist: 'רשימת הכנות',
   export_category_preps: 'הכנות המתכון',
   export_full_recipe: 'המתכון המלא',
+  export_total_cost: 'עלות כוללת',
+  export_cost_per_portion: 'עלות למנה',
   export_total_prep_time: 'זמן הכנה כולל (דקות)',
   export_labor_time_min: "זמן עבודה (דק')",
   export_cooking_time_sec: "זמן בישול (שנ')"
@@ -47,6 +50,8 @@ function rowTexts(ws: Worksheet, row: number): string[] {
 describe('RecipeExportService (plan 471: house style, Hebrew)', () => {
   let service: RecipeExportService
   let scalingSpy: jasmine.SpyObj<ScalingService>
+  let costSpy: jasmine.SpyObj<RecipeCostService>
+  const seesMoney = signal(true)
   const productsSignal = signal<Product[]>([])
   const recipesSignal = signal<Recipe[]>([])
 
@@ -98,8 +103,10 @@ describe('RecipeExportService (plan 471: house style, Hebrew)', () => {
     scalingSpy.getScaleFactor.and.returnValue(2)
     scalingSpy.getScaledIngredients.and.returnValue(scaledRows)
     scalingSpy.getScaledPrepItems.and.returnValue(prepRows)
-    const costSpy = jasmine.createSpyObj('RecipeCostService', ['getCostForIngredient'])
+    seesMoney.set(true)
+    costSpy = jasmine.createSpyObj('RecipeCostService', ['getCostForIngredient', 'computeRecipeCost'])
     costSpy.getCostForIngredient.and.returnValue(10)
+    costSpy.computeRecipeCost.and.returnValue(20)
     const translation = { translate: (k: string | undefined) => HE[(k ?? '').trim().toLowerCase()] ?? k ?? '' }
 
     TestBed.configureTestingModule({
@@ -121,6 +128,7 @@ describe('RecipeExportService (plan 471: house style, Hebrew)', () => {
         },
         { provide: ScalingService, useValue: scalingSpy },
         { provide: RecipeCostService, useValue: costSpy },
+        { provide: PermissionService, useValue: { can: () => seesMoney() } },
         { provide: TranslationService, useValue: translation },
         {
           provide: UnitRegistryService,
@@ -388,6 +396,95 @@ describe('RecipeExportService (plan 471: house style, Hebrew)', () => {
     it('a recipe with no steps shows the ingredients and no steps section', () => {
       const payload = service.getFullRecipePreviewPayload({ ...recipe, steps: [] }, 4)
       expect(payload.sections.length).toBe(1)
+    })
+  })
+
+  describe('plan 922: the recipe file states what the dish costs', () => {
+    const PRICES: Record<string, number> = { spaghetti: 12, sauce: 11.6, parmesan: 120, oil: 30 }
+    const lines: [string, string, number, string][] = [
+      ['spaghetti', 'ספגטי יבש', 0.12, 'kg'],
+      ['sauce', 'רוטב עגבניות הבית', 0.2, 'kg'],
+      ['parmesan', 'גבינת פרמזן', 0.01, 'kg'],
+      ['oil', 'שמן זית', 0.01, 'liter']
+    ]
+    const pasta: Recipe = {
+      ...recipe,
+      nameHebrew: 'פסטה ברוטב עגבניות',
+      recipeType: 'dish',
+      yieldAmount: 1,
+      ingredients: lines.map(([id, , amount, unit]) => ({
+        _id: id,
+        referenceId: id,
+        type: 'product' as const,
+        amount,
+        unit
+      }))
+    }
+    const costOf = (ing: Recipe['ingredients'][number]): number => (ing.amount ?? 0) * PRICES[ing.referenceId ?? '']
+
+    beforeEach(() => {
+      scalingSpy.getScaleFactor.and.callFake((_r: Recipe, qty: number) => qty)
+      scalingSpy.getScaledIngredients.and.callFake((_r: Recipe, factor: number) =>
+        lines.map(([id, name, amount, unit]) => ({
+          name,
+          amount: amount * factor,
+          unit,
+          availableUnits: [],
+          referenceId: id,
+          type: 'product' as const
+        }))
+      )
+      costSpy.getCostForIngredient.and.callFake(costOf)
+      costSpy.computeRecipeCost.and.callFake((r: Recipe) => r.ingredients.reduce((sum, i) => sum + costOf(i), 0))
+    })
+
+    const rowNumberOf = (ws: Worksheet, text: string): number =>
+      Array.from({ length: ws.rowCount }, (_, i) => i + 1).find((n) => cell(ws, n, 1) === text) ?? 0
+
+    for (const [qty, total] of [
+      [1, 5.26],
+      [4, 21.04]
+    ]) {
+      it(`${qty} portion(s): line totals, total cost ${total} and 5.26 per portion, as shekels`, async () => {
+        const ws = (await service.buildRecipeInfoWorkbook(pasta, qty)).worksheets[0]
+        const first = rowNumberOf(ws, 'ספגטי יבש')
+        const lineTotals = [0, 1, 2, 3].map((i) => cell(ws, first + i, 5))
+        expect(lineTotals).toEqual([1.44, 2.32, 1.2, 0.3].map((v) => Math.round(v * qty * 100) / 100))
+        const totalRow = rowNumberOf(ws, 'עלות כוללת')
+        const perRow = rowNumberOf(ws, 'עלות למנה')
+        expect(cell(ws, totalRow, 5)).toBe(total)
+        expect(cell(ws, perRow, 5)).toBe(5.26)
+        for (const [row, col] of [
+          [first, 4],
+          [first, 5],
+          [first + 3, 5],
+          [totalRow, 5],
+          [perRow, 5]
+        ]) {
+          expect(ws.getCell(row, col).numFmt).withContext(`${row}:${col}`).toBe('"₪"#,##0.00')
+        }
+
+        const preview = service.getRecipeInfoPreviewPayload(pasta, qty)
+        expect(preview.summary).toEqual([
+          { label: 'עלות כוללת', value: `₪${total.toFixed(2)}` },
+          { label: 'עלות למנה', value: '₪5.26' }
+        ])
+        expect(preview.sections[0].headerRow).toContain('סה״כ שורה')
+      })
+    }
+
+    it('a caller who cannot see money gets no line total, total cost or cost per portion', async () => {
+      seesMoney.set(false)
+      const ws = (await service.buildRecipeInfoWorkbook(pasta, 1)).worksheets[0]
+      const first = rowNumberOf(ws, 'ספגטי יבש')
+      expect(cell(ws, first, 5)).toBeNull()
+      expect(rowTexts(ws, first - 1)).not.toContain('סה״כ שורה')
+      expect(rowNumberOf(ws, 'עלות כוללת')).toBe(0)
+      expect(rowNumberOf(ws, 'עלות למנה')).toBe(0)
+      const preview = service.getRecipeInfoPreviewPayload(pasta, 1)
+      expect(preview.summary).toBeUndefined()
+      expect(preview.sections[0].headerRow).not.toContain('סה״כ שורה')
+      expect(preview.sections[0].rows.every((r) => r.length === 4)).toBeTrue()
     })
   })
 })

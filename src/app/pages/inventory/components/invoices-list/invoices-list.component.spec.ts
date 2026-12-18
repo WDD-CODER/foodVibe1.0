@@ -55,7 +55,11 @@ describe('InvoicesListComponent', () => {
         {
           provide: TranslationService,
           useValue: {
-            translate: (key: string) => (key === 'accounting_export_counts' ? 'I={invoices} L={left} C={check}' : key)
+            translate: (key: string) =>
+              ({
+                accounting_export_counts: 'I={invoices} L={left} C={check}',
+                accounting_export_done_totals: 'E={entries} P={purchases} V={vat} S={credit} C={check}'
+              })[key] ?? key
           }
         },
         { provide: UserMsgService, useValue: { onSetErrorMsg } }
@@ -205,6 +209,57 @@ describe('InvoicesListComponent', () => {
       fixture.detectChanges()
       expect(JSON.parse(localStorage.getItem('accounting-export-codes')!).purchases).toBe('5000')
       expect(byId('export-done')).not.toBeNull()
+    })
+
+    it('opens on this month when an invoice is dated in it (plan 922)', async () => {
+      await setup([priced('a'), invoice('now', { invoiceDate: `${currentMonthKey()}-01` })])
+      byId('invoices-export')!.click()
+      fixture.detectChanges()
+      await fixture.whenStable()
+      expect(el().querySelector<HTMLInputElement>('#export-from')).not.toBeNull()
+      const component = fixture.componentInstance as unknown as { exportFrom_: () => string; exportTo_: () => string }
+      expect(component.exportFrom_()).toBe(`${currentMonthKey()}-01`)
+      expect(component.exportTo_().startsWith(currentMonthKey())).toBeTrue()
+    })
+
+    it('opens on last month when this month has no invoice (plan 922)', async () => {
+      await setup([priced('a')])
+      byId('invoices-export')!.click()
+      fixture.detectChanges()
+      const component = fixture.componentInstance as unknown as { exportFrom_: () => string }
+      expect(component.exportFrom_()).toBe(`${shiftMonthKey(currentMonthKey(), -1)}-01`)
+    })
+
+    it('lists the invoices with their amounts and totals, names why one needs a look, and repeats the totals', async () => {
+      const four = [90, 315, 990, 460].map((total, i) =>
+        invoice(`i${i}`, {
+          invoiceDate: lastMonthDay(),
+          vatIncluded: i === 0 ? undefined : false,
+          lines: [{ printedName: 'a', lineTotal: total }] as Invoice['lines']
+        })
+      )
+      await setup(four)
+      spyOn(URL, 'createObjectURL').and.returnValue('blob:x')
+      spyOn(URL, 'revokeObjectURL')
+      spyOn(HTMLAnchorElement.prototype, 'click')
+      // The list button is an anchor-free button; only the download's anchor is stubbed.
+      byId('invoices-export')!.dispatchEvent(new MouseEvent('click'))
+      fixture.detectChanges()
+
+      const cells = (row: HTMLElement) =>
+        Array.from(row.querySelectorAll('.export-table__money'))
+          .map((c) => c.textContent?.trim())
+          .join(' · ')
+      const rows = all('export-invoice')
+      expect(rows.length).toBe(4)
+      expect(rows.map(cells)).toContain('990.00 · 178.20 · 1,168.20')
+      expect(cells(byId('export-totals')!)).toBe('1,855.00 · 333.90 · 2,188.90')
+      expect(all('export-check-reason').map((r) => r.textContent?.trim())).toEqual(['accounting_export_check_vat'])
+      expect(byId('export-check-mark')?.getAttribute('aria-label')).toBe('accounting_export_check_vat')
+
+      byId('export-download')!.click()
+      fixture.detectChanges()
+      expect(byId('export-done')?.textContent).toBe('E=4 P=1,855.00 V=333.90 S=2,188.90 C=1')
     })
   })
 })
