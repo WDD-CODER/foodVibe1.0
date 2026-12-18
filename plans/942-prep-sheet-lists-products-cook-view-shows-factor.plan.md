@@ -56,6 +56,8 @@ src/app/core/engine/rounding.spec.ts
 src/app/pages/cook-view/cook-view.page.ts
 src/app/pages/cook-view/cook-view.page.html
 src/app/pages/cook-view/cook-view.page.spec.ts
+src/app/pages/menu-intelligence/components/prep-sheets/prep-sheets.component.spec.ts
+docs/brain/component-families.md
 ```
 
 ## Read Scope
