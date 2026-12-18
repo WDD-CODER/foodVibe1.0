@@ -97,6 +97,20 @@ describe('PriceHistoryComponent (plan 856)', () => {
     expect(el.textContent).not.toContain('price_history_deleted_supplier')
   })
 
+  it('plan 923: an invoice row shows the invoice date and the day it was saved', async () => {
+    const saved = new Date(2026, 11, 16, 12).getTime()
+    const el = await setup({ rows: [row(saved, 's1', 10, { source: 'invoice', invoiceDate: '2027-01-11' })] })
+    expect(el.querySelector('[data-testid="price-history-date"]')?.textContent?.trim()).toBe('11.1.27')
+    const line = el.querySelector('[data-testid="price-history-saved"]')?.textContent?.replace(/\s+/g, ' ').trim()
+    expect(line).toBe('price_history_saved_on 16.12.26')
+  })
+
+  it('plan 923: a row without an invoice date shows only its saved day', async () => {
+    const el = await setup({ rows: [row(new Date(2026, 11, 16, 12).getTime(), 's1', 10)] })
+    expect(el.querySelector('[data-testid="price-history-date"]')?.textContent?.trim()).toBe('16.12.26')
+    expect(el.querySelector('[data-testid="price-history-saved"]')).toBeNull()
+  })
+
   it('shows the empty state when nothing changed', async () => {
     const el = await setup({ rows: [] })
     expect(el.textContent).toContain('price_history_empty')

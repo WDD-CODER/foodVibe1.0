@@ -16,6 +16,7 @@ import {
   viewChild
 } from '@angular/core'
 import { revealBelow } from '@utils/viewport-placement.util'
+import { israelTodayIso } from 'src/app/core/utils/date-input.util'
 import { DateFieldComponent } from 'src/app/shared/date-field/date-field.component'
 import { TimeFieldComponent } from 'src/app/shared/time-field/time-field.component'
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop'
@@ -278,7 +279,7 @@ export class MenuIntelligencePage implements AfterViewInit, OnInit, OnDestroy {
   protected readonly form_ = this.fb.group({
     name: [''],
     eventType: [''],
-    eventDate: [new Date().toISOString().slice(0, 10)],
+    eventDate: [israelTodayIso()],
     startTime: [''],
     serveTime: [''],
     timeline: [[] as EventTimelineStep[]],

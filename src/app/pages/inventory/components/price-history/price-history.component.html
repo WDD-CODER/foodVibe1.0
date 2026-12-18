@@ -39,7 +39,15 @@
       </div>
       @for (row of group.rows; track row.at + ':' + $index) {
         <div class="price-history__row" data-testid="price-history-row">
-          <span dir="ltr">{{ row.at | date: 'd.M.yy' }}</span>
+          <span dir="ltr">
+            <bdi data-testid="price-history-date">{{ row.invoiceDate ?? row.at | date: 'd.M.yy' }}</bdi>
+            @if (row.invoiceDate) {
+              <br />
+              <small dir="rtl" data-testid="price-history-saved"
+                >{{ 'price_history_saved_on' | translatePipe }} <bdi>{{ row.at | date: 'd.M.yy' }}</bdi></small
+              >
+            }
+          </span>
           <span dir="ltr"
             >{{ row.prevPrice !== undefined ? (read_(row.prevPrice) | number: '1.2-2') : '—' }}
             @if (row.prevPrice !== undefined && unit_()) {

@@ -35,7 +35,19 @@ export function todayIso(now: Date = new Date()): string {
   return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`
 }
 
-/** Plan 373: `yyyy-mm-dd` to local midnight of that day in epoch ms; an empty or malformed value gives undefined. */
+const ISRAEL_DAY = new Intl.DateTimeFormat('en-CA', {
+  timeZone: 'Asia/Jerusalem',
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit'
+})
+
+/** Plan 923: the calendar day in Israel as `yyyy-mm-dd`, whatever the browser's own time zone. */
+export function israelTodayIso(now: Date = new Date()): string {
+  return ISRAEL_DAY.format(now)
+}
+
+/** Plan 373:`yyyy-mm-dd` to local midnight of that day in epoch ms; an empty or malformed value gives undefined. */
 export function isoToLocalEpoch(iso: string | null | undefined): number | undefined {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso ?? '')
   if (!match) return undefined

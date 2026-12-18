@@ -18,6 +18,7 @@ import {
 } from 'src/app/shared/credit-request-dialog/credit-request.util'
 import { toWhatsAppPhone, unitLabel } from 'src/app/core/utils/supplier-orders.util'
 import { formatMoney } from 'src/app/core/engine/rounding'
+import { israelTodayIso } from 'src/app/core/utils/date-input.util'
 import { TranslationService } from '@services/translation.service'
 import { UserMsgService } from '@services/user-msg.service'
 import { useSavingState } from 'src/app/core/utils/saving-state.util'
@@ -388,7 +389,7 @@ export class ReceivingPage {
   }
 
   protected creditReference(receipt: GoodsReceipt): CreditReference {
-    return { kind: 'delivery', date: new Date(receipt.receivedAt).toISOString().slice(0, 10) }
+    return { kind: 'delivery', date: israelTodayIso(new Date(receipt.receivedAt)) }
   }
 
   protected creditPhone(): string | null {
