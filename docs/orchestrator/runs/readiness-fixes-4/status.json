@@ -1591,6 +1591,93 @@
       ],
       "checkedHead": "0d642953f1058f7bfccbd28f33f4615283520ebd"
     },
+    "943": {
+      "nnn": "943",
+      "title": "A consultant who picks a client's business on the dashboard really switches to it",
+      "branch": "feat/943-consultant-business-switch-works",
+      "state": "merged",
+      "round": 0,
+      "tier": "build",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-18T05:00:55.164Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-18T05:11:45.447Z"
+        }
+      },
+      "humanItems": [
+        "Top bar \"החלפת עסק\" of the consultant, while on the dashboard · pick \"קייטרינג אלמוג - יעל ברק\" · the page reloads and reads revenue ₪129,477.97 with 5 closed events, and the banner \"אתם עובדים עכשיו בעסק ... כיועצים\" shows."
+      ],
+      "history": [
+        {
+          "at": "2026-12-18T05:00:54.612Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-18T05:00:55.166Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-18T05:10:01.061Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-18T05:11:35.322Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-18T05:11:45.449Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-18T05:12:09.919Z",
+          "state": "merging",
+          "round": 0
+        },
+        {
+          "at": "2026-12-18T05:12:18.612Z",
+          "state": "merged",
+          "round": 0
+        }
+      ],
+      "tiers": [
+        "build"
+      ],
+      "freeDiskGb": 15.3,
+      "sha": "3959ac5b54c61505b460cc60a8e275fb24f22ed8",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 543.1,
+          "tokens": {
+            "input": 1502333,
+            "output": 19954
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 20.5,
+          "tokens": {
+            "input": 103958,
+            "output": 2294
+          },
+          "exit": 0
+        }
+      ],
+      "checkedHead": "907cc5e2db8702fb0efcede2afea407f74d8aca0"
+    },
     "944": {
       "nnn": "944",
       "title": "Price-list and invoice import rows: pick a unit, say why a row is held back, keep the chosen supplier, match short names, store real categories",
@@ -1694,6 +1781,856 @@
         }
       ],
       "checkedHead": "a97fb261689441536b561ed1eda390da2b5b2c51"
+    },
+    "945": {
+      "nnn": "945",
+      "title": "The dashboard and month-end numbers follow the decided rules: calendar month, -₪51.60, kg from 1,000 g, real inquiries, one AI counter, nothing hidden behind a banner",
+      "branch": "feat/945-dashboard-and-month-end",
+      "state": "merged",
+      "round": 0,
+      "tier": "build",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-18T05:31:21.996Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-18T05:47:39.628Z"
+        }
+      },
+      "humanItems": [
+        "Dashboard of an owner with closed events and no opening details · look at the top of the page · the \"ביצועים\" area (פניות, אירועים שנסגרו, אחוז סגירה, הכנסות, דיוק תמחור) is visible with the opening-details banner next to it, and the first chip reads \"החודש\".",
+        "Event page, \"סגירת אירוע\" of an event that lost money · read \"הפרש\" · it reads like \"-₪51.60\".",
+        "Settings, \"הגדרות עסק\" card of AI use and the tab \"שימוש\" · read the number of AI calls in both · they are the same number."
+      ],
+      "history": [
+        {
+          "at": "2026-12-18T05:14:49.360Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-18T05:14:49.767Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-18T05:26:48.838Z",
+          "state": "parked",
+          "round": 0
+        },
+        {
+          "at": "2026-12-18T05:27:42.843Z",
+          "state": "asking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-18T05:31:21.445Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-18T05:31:21.998Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-18T05:41:37.446Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-18T05:47:24.779Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-18T05:47:39.631Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-18T05:48:49.031Z",
+          "state": "merging",
+          "round": 0
+        },
+        {
+          "at": "2026-12-18T05:49:02.445Z",
+          "state": "merged",
+          "round": 0
+        }
+      ],
+      "earlier": [
+        {
+          "nnn": "945",
+          "title": "The dashboard and month-end numbers follow the decided rules: calendar month, -₪51.60, kg from 1,000 g, real inquiries, one AI counter, nothing hidden behind a banner",
+          "branch": "feat/945-dashboard-and-month-end",
+          "state": "asking",
+          "round": 0,
+          "tier": "build",
+          "models": {
+            "builder": {
+              "model": "sonnet",
+              "tier": "build",
+              "at": "2026-12-18T05:14:49.766Z"
+            }
+          },
+          "tiers": [
+            "build"
+          ],
+          "freeDiskGb": 16.4,
+          "reason": "asking 945-1: replan needed: ESCALATE: scope. server/test/ai-business-allowance.test.js (2 cases fail), src/app/pages/inventory/components/product-import/product-import.component.spec.ts (1 case fails) and docs/brain/component-families.md (kit-checks exit 1, reuse-registry-missing-piece) are needed and outside the Read-Write Sc",
+          "calls": [
+            {
+              "stage": "builder",
+              "model": "sonnet",
+              "seconds": 718.7,
+              "tokens": {
+                "input": 2645625,
+                "output": 37549
+              },
+              "exit": 0
+            }
+          ],
+          "park": {
+            "at": "2026-12-18T05:27:32.263Z",
+            "reason": "replan needed: ESCALATE: scope. server/test/ai-business-allowance.test.js (2 cases fail), src/app/pages/inventory/components/product-import/product-import.component.spec.ts (1 case fails) and docs/brain/component-families.md (kit-checks exit 1, reuse-registry-missing-piece) are needed and outside the Read-Write Sc"
+          },
+          "parkBranch": "park/readiness-fixes-4-945"
+        }
+      ],
+      "escalations": [
+        {
+          "step": "resumed after: asking 945-1: replan needed: ESCALATE: scope. server/test/ai-business-allowance.test.js (2 cases fail), src/app/pages/inventory/components/product-imp",
+          "check": "(not given)"
+        }
+      ],
+      "replan": "no — (not given)",
+      "tiers": [
+        "build"
+      ],
+      "freeDiskGb": 16.2,
+      "sha": "bc89700d71f89ff1efc9af8e78dd1f35e4334815",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 611.9,
+          "tokens": {
+            "input": 1122419,
+            "output": 15209
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 57,
+          "tokens": {
+            "input": 637494,
+            "output": 6283
+          },
+          "exit": 0
+        }
+      ],
+      "checkedHead": "bb12ff37e7812531305637be020f14c078483a61"
+    },
+    "948": {
+      "nnn": "948",
+      "title": "People get real names: sign-up and \"add team member\" take a display name, and prep sheets, loading lists and histories show it",
+      "branch": "feat/948-real-names-for-people",
+      "state": "parked",
+      "round": 2,
+      "tier": "judgment",
+      "models": {
+        "builder": {
+          "model": "opus",
+          "tier": "judgment",
+          "at": "2026-12-18T08:16:31.672Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-18T08:38:39.134Z"
+        }
+      },
+      "humanItems": [
+        "Sign-up card (signed out, `/welcome`) · open \"הרשמה\": between \"שם משתמש\" and \"שם העסק\" there is a box \"שם מלא (לא חובה)\"; type \"נועם ברלב\" and sign up · the top bar shows \"נועם ברלב\" instead of the login name.",
+        "Settings, tab \"צוות\" · \"הוסף בלי אימייל\", type login name `rdpc_cook`, \"שם מלא\" \"יובל ממן\", a password, add · the team row shows \"יובל ממן\" with `rdpc_cook` small beneath it.",
+        "Event page of a catering event, \"רשימת העמסה\" · tick \"שפינג דיש\" · the row shows \"נטען על ידי <the ticker's name> · <hh:mm>\" and the header still says \"נטענו 1 מתוך 6\"."
+      ],
+      "history": [
+        {
+          "at": "2026-12-18T05:27:44.295Z",
+          "state": "queued",
+          "round": 0
+        },
+        {
+          "at": "2026-12-18T05:50:26.555Z",
+          "state": "queued",
+          "round": 0
+        },
+        {
+          "at": "2026-12-18T06:32:04.340Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-18T06:32:04.860Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-18T06:42:39.100Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-18T06:44:32.781Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-18T06:44:32.955Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-18T06:44:33.487Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-18T06:47:00.140Z",
+          "state": "parked",
+          "round": 1
+        },
+        {
+          "at": "2026-12-18T06:47:52.345Z",
+          "state": "asking",
+          "round": 1
+        },
+        {
+          "at": "2026-12-18T06:51:29.191Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-18T06:51:29.624Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-18T07:02:32.727Z",
+          "state": "gate",
+          "round": 1
+        },
+        {
+          "at": "2026-12-18T07:22:47.401Z",
+          "state": "gate",
+          "round": 1
+        },
+        {
+          "at": "2026-12-18T07:22:55.782Z",
+          "state": "fixing",
+          "round": 2
+        },
+        {
+          "at": "2026-12-18T07:22:56.824Z",
+          "state": "fixing",
+          "round": 2
+        },
+        {
+          "at": "2026-12-18T07:34:28.176Z",
+          "state": "parked",
+          "round": 2
+        },
+        {
+          "at": "2026-12-18T07:35:22.439Z",
+          "state": "asking",
+          "round": 2
+        },
+        {
+          "at": "2026-12-18T08:16:31.144Z",
+          "state": "fixing",
+          "round": 2
+        },
+        {
+          "at": "2026-12-18T08:16:31.673Z",
+          "state": "fixing",
+          "round": 2
+        },
+        {
+          "at": "2026-12-18T08:22:16.866Z",
+          "state": "gate",
+          "round": 2
+        },
+        {
+          "at": "2026-12-18T08:38:28.355Z",
+          "state": "checking",
+          "round": 2
+        },
+        {
+          "at": "2026-12-18T08:38:39.136Z",
+          "state": "checking",
+          "round": 2
+        },
+        {
+          "at": "2026-12-18T08:39:32.939Z",
+          "state": "checking",
+          "round": 2
+        },
+        {
+          "at": "2026-12-18T08:39:33.306Z",
+          "state": "parked",
+          "round": 2
+        },
+        {
+          "at": "2026-12-18T08:40:26.628Z",
+          "state": "asking",
+          "round": 2
+        },
+        {
+          "at": "2026-12-18T08:40:28.229Z",
+          "state": "parked",
+          "round": 2
+        }
+      ],
+      "earlier": [
+        {
+          "nnn": "948",
+          "round": 0,
+          "models": {},
+          "state": "queued",
+          "reason": "waits for 943, 953 to end",
+          "freeDiskGb": 16.8
+        },
+        {
+          "nnn": "948",
+          "title": "People get real names: sign-up and \"add team member\" take a display name, and prep sheets, loading lists and histories show it",
+          "branch": "feat/948-real-names-for-people",
+          "state": "asking",
+          "round": 1,
+          "tier": "build",
+          "models": {
+            "builder": {
+              "model": "sonnet",
+              "tier": "build",
+              "at": "2026-12-18T06:32:04.859Z"
+            },
+            "builder fix": {
+              "model": "sonnet",
+              "tier": "build",
+              "at": "2026-12-18T06:44:33.485Z"
+            }
+          },
+          "tiers": [
+            "build"
+          ],
+          "freeDiskGb": 17.3,
+          "sha": "d9993f38cc108c6f0134ed707f801cc70cfd0a2a",
+          "calls": [
+            {
+              "stage": "builder",
+              "model": "sonnet",
+              "seconds": 631.2,
+              "tokens": {
+                "input": 4942948,
+                "output": 49710
+              },
+              "exit": 0
+            },
+            {
+              "stage": "builder fix",
+              "model": "sonnet",
+              "seconds": 146.2,
+              "tokens": {
+                "input": 460295,
+                "output": 9727
+              },
+              "exit": 0
+            }
+          ],
+          "roundCauses": [
+            "round 1: gate: pnpm run test:server"
+          ],
+          "reason": "asking 948-1: replan needed: `pnpm run test:server` exits 1 with 'The command line is too long.' and the fix is in scripts/test-server.mjs, which is outside the Read-Write Scope.",
+          "park": {
+            "at": "2026-12-18T06:47:43.311Z",
+            "reason": "replan needed: `pnpm run test:server` exits 1 with 'The command line is too long.' and the fix is in scripts/test-server.mjs, which is outside the Read-Write Scope."
+          },
+          "parkBranch": "park/readiness-fixes-4-948"
+        },
+        {
+          "nnn": "948",
+          "title": "People get real names: sign-up and \"add team member\" take a display name, and prep sheets, loading lists and histories show it",
+          "branch": "feat/948-real-names-for-people",
+          "state": "asking",
+          "round": 2,
+          "tier": "judgment",
+          "models": {
+            "builder": {
+              "model": "sonnet",
+              "tier": "build",
+              "at": "2026-12-18T06:51:29.623Z"
+            },
+            "judgment builder": {
+              "model": "opus",
+              "tier": "judgment",
+              "at": "2026-12-18T07:22:56.822Z"
+            }
+          },
+          "escalations": [
+            {
+              "step": "resumed after: asking 948-1: replan needed: `pnpm run test:server` exits 1 with 'The command line is too long.' and the fix is in scripts/test-server.mjs, which is o",
+              "check": "(not given)"
+            },
+            {
+              "step": "round 2",
+              "check": "pnpm run test:server"
+            }
+          ],
+          "replan": "no — the builder gave no planChange",
+          "tiers": [
+            "build",
+            "judgment"
+          ],
+          "freeDiskGb": 17,
+          "sha": "fb99d3d3f499187ff0318d6b6f4f15be8512d3b9",
+          "calls": [
+            {
+              "stage": "builder",
+              "model": "sonnet",
+              "seconds": 660,
+              "tokens": {
+                "input": 430257,
+                "output": 7403
+              },
+              "exit": 0
+            },
+            {
+              "stage": "judgment builder",
+              "model": "opus",
+              "seconds": 690.9,
+              "tokens": {
+                "input": 6352414,
+                "output": 42135
+              },
+              "exit": 0
+            }
+          ],
+          "roundCauses": [
+            "round 2: gate: pnpm run test:server"
+          ],
+          "resetToBase": "7fa7141bb4b16c870dfea5e0bb84c8b5e073942a",
+          "resetFrom": "fb99d3d3f499187ff0318d6b6f4f15be8512d3b9",
+          "reason": "asking 948-2: replan needed: ESCALATE: scope — pnpm exec vitest run test/auth-messages.test.js exits 1 ('INVALID_DISPLAY_NAME' is not in shared/auth-error-codes.json); the fix needs shared/auth-error-codes.json and src/app/core/utils/auth-messages.util.ts, both outside the plan's scope.",
+          "park": {
+            "at": "2026-12-18T07:35:13.107Z",
+            "reason": "replan needed: ESCALATE: scope — pnpm exec vitest run test/auth-messages.test.js exits 1 ('INVALID_DISPLAY_NAME' is not in shared/auth-error-codes.json); the fix needs shared/auth-error-codes.json and src/app/core/utils/auth-messages.util.ts, both outside the plan's scope."
+          },
+          "parkBranch": "park/readiness-fixes-4-948"
+        }
+      ],
+      "tiers": [
+        "build",
+        "judgment"
+      ],
+      "freeDiskGb": 17,
+      "sha": "6126ea070bc7ca2bafaef4da4405c01899d40aa6",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "opus",
+          "seconds": 341.9,
+          "tokens": {
+            "input": 791625,
+            "output": 9721
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 51.5,
+          "tokens": {
+            "input": 493285,
+            "output": 6252
+          },
+          "exit": 0
+        }
+      ],
+      "roundCauses": [
+        "round 3: review STOP: major plans/948-real-names-for-people-and-stamps.plan.md:194 A3: a new event's first history stamp still uses the login name"
+      ],
+      "reason": "review STOP: major plans/948-real-names-for-people-and-stamps.plan.md:194 A3: a new event's first history stamp still uses the login name (fix rounds used: 2 of 2) — needs the Human — ask 948-3 answered: park (by the advisor)",
+      "park": {
+        "at": "2026-12-18T08:40:16.689Z",
+        "reason": "review STOP: major plans/948-real-names-for-people-and-stamps.plan.md:194 A3: a new event's first history stamp still uses the login name (fix rounds used: 2 of 2) — needs the Human"
+      },
+      "parkBranch": "park/readiness-fixes-4-948"
+    },
+    "949": {
+      "nnn": "949",
+      "title": "Hebrew words, not raw keys and English: the recipe volume tile and the POS sales import read right",
+      "branch": "feat/949-hebrew-words-not-raw",
+      "state": "merged",
+      "round": 0,
+      "tier": "build",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-18T05:52:05.296Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-18T06:28:33.535Z"
+        }
+      },
+      "humanItems": [
+        "Recipe builder, a saved recipe with a liquid row · click the weight number in the green tile · the tile label reads \"נפח\" and the number \"40 ml\"; hover the small warning icon and open it · the box title and its tooltip are Hebrew sentences, no word with an underscore.",
+        "`/restaurant-menu/sales/import`, choose the sample file with the header `תאריך,שם הפריט,כמות,סכום נטו` · the four column boxes show תאריך, שם הפריט, כמות, סכום נטו with no raw key; open any box · its first option reads \"ללא\"."
+      ],
+      "history": [
+        {
+          "at": "2026-12-18T05:27:44.461Z",
+          "state": "queued",
+          "round": 0
+        },
+        {
+          "at": "2026-12-18T05:52:04.797Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-18T05:52:05.297Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-18T06:26:43.447Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-18T06:28:24.024Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-18T06:28:33.537Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-18T06:29:23.162Z",
+          "state": "merging",
+          "round": 0
+        },
+        {
+          "at": "2026-12-18T06:29:32.173Z",
+          "state": "merged",
+          "round": 0
+        }
+      ],
+      "earlier": [
+        {
+          "nnn": "949",
+          "round": 0,
+          "models": {},
+          "state": "queued",
+          "reason": "waits on the answer to ask 945-1",
+          "freeDiskGb": 16.4
+        }
+      ],
+      "tiers": [
+        "build"
+      ],
+      "freeDiskGb": 11.8,
+      "sha": "96989d13f216dfbd221612e30d5ec48336a14ff7",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 2075.3,
+          "tokens": {
+            "input": 1926338,
+            "output": 24720
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 44.1,
+          "tokens": {
+            "input": 324257,
+            "output": 5403
+          },
+          "exit": 0
+        }
+      ],
+      "checkedHead": "e118cd513b456cf821ef738cf67ea988d6407d4e"
+    },
+    "950": {
+      "nnn": "950",
+      "title": "The price saved from a receipt or invoice is worked out by the server, so any caller gets the same stored price",
+      "branch": "feat/950-receipt-price-without-vat",
+      "state": "merged",
+      "round": 0,
+      "tier": "build",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-18T05:29:22.359Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-18T05:54:04.938Z"
+        }
+      },
+      "humanItems": [
+        "`/inventory/import`, photograph or choose the sample receipt that says prices include VAT (tomatoes ₪14.16, rice ₪17.70 for 2) · open the preview · the tomatoes row shows ₪12.00 and the rice row ₪15.00 (rice marked \"לבדיקה\"); save · open the product \"עגבניות\" · its new supplier line reads ₪12.00."
+      ],
+      "history": [
+        {
+          "at": "2026-12-18T05:29:21.924Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-18T05:29:22.363Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-18T05:45:48.772Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-18T05:53:53.434Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-18T05:54:04.940Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-18T05:54:54.552Z",
+          "state": "merging",
+          "round": 0
+        },
+        {
+          "at": "2026-12-18T05:55:04.493Z",
+          "state": "merged",
+          "round": 0
+        }
+      ],
+      "tiers": [
+        "build"
+      ],
+      "freeDiskGb": 16.7,
+      "sha": "4ec0f62e24678c6f55045a2309d268aadbc240c2",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 981,
+          "tokens": {
+            "input": 1892967,
+            "output": 23921
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 42.3,
+          "tokens": {
+            "input": 436947,
+            "output": 4576
+          },
+          "exit": 0
+        }
+      ],
+      "checkedHead": "ff47f9392e0b78a8f3019b2dc684b289d91d9f95"
+    },
+    "953": {
+      "nnn": "953",
+      "title": "A stranger or another business cannot probe record ids, plant a prep sheet, read the platform's AI use, or reach the dev guest sign-in",
+      "branch": "feat/953-strangers-cannot-probe-other",
+      "state": "merged",
+      "round": 0,
+      "tier": "build",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-18T07:37:28.001Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-18T08:12:45.523Z"
+        }
+      },
+      "humanItems": [
+        "Settings, the card \"שימוש החודש\" (signed in as an owner) · open Settings · the card still shows \"נוצלו N מתוך M קריאות AI\" and the AI recipe window's usage line still shows its number."
+      ],
+      "history": [
+        {
+          "at": "2026-12-18T05:27:44.648Z",
+          "state": "queued",
+          "round": 0
+        },
+        {
+          "at": "2026-12-18T06:30:25.585Z",
+          "state": "queued",
+          "round": 0
+        },
+        {
+          "at": "2026-12-18T06:49:32.254Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-18T06:49:32.701Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-18T07:26:25.027Z",
+          "state": "parked",
+          "round": 0
+        },
+        {
+          "at": "2026-12-18T07:27:18.296Z",
+          "state": "asking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-18T07:37:27.136Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-18T07:37:28.003Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-18T08:04:30.854Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-18T08:12:35.847Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-18T08:12:45.526Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-18T08:13:33.131Z",
+          "state": "merging",
+          "round": 0
+        },
+        {
+          "at": "2026-12-18T08:13:41.877Z",
+          "state": "merged",
+          "round": 0
+        }
+      ],
+      "earlier": [
+        {
+          "nnn": "953",
+          "round": 0,
+          "models": {},
+          "state": "queued",
+          "reason": "waits for 948 to end",
+          "freeDiskGb": 17.3
+        },
+        {
+          "nnn": "953",
+          "title": "A stranger or another business cannot probe record ids, plant a prep sheet, read the platform's AI use, or reach the dev guest sign-in",
+          "branch": "feat/953-strangers-cannot-probe-other",
+          "state": "asking",
+          "round": 0,
+          "tier": "build",
+          "models": {
+            "builder": {
+              "model": "sonnet",
+              "tier": "build",
+              "at": "2026-12-18T06:49:32.699Z"
+            }
+          },
+          "tiers": [
+            "build"
+          ],
+          "freeDiskGb": 16.6,
+          "reason": "asking 953-1: ESCALATE scope: ESCALATE: scope server/test/gemini-client.test.js — `pnpm exec vitest run` on 53 route test files gave 991 passed and 2 failed, both in that out-of-scope file (lines 429 and 449 read /ai/usage with no token), so the gate's test:server would fail.",
+          "calls": [
+            {
+              "stage": "builder",
+              "model": "sonnet",
+              "seconds": 2211.9,
+              "tokens": {
+                "input": 3328989,
+                "output": 26175
+              },
+              "exit": 0
+            }
+          ],
+          "park": {
+            "at": "2026-12-18T07:27:09.378Z",
+            "reason": "ESCALATE scope: ESCALATE: scope server/test/gemini-client.test.js — `pnpm exec vitest run` on 53 route test files gave 991 passed and 2 failed, both in that out-of-scope file (lines 429 and 449 read /ai/usage with no token), so the gate's test:server would fail."
+          },
+          "parkBranch": "park/readiness-fixes-4-953"
+        }
+      ],
+      "escalations": [
+        {
+          "step": "resumed after: asking 953-1: ESCALATE scope: ESCALATE: scope server/test/gemini-client.test.js — `pnpm exec vitest run` on 53 route test files gave 991 passed and 2 ",
+          "check": "(not given)"
+        }
+      ],
+      "replan": "no — (not given)",
+      "tiers": [
+        "build"
+      ],
+      "freeDiskGb": 16.9,
+      "sha": "3339d92f61c4eca253c9ef8ec79497d1ac5ee730",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 1620.2,
+          "tokens": {
+            "input": 926963,
+            "output": 11234
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 44.2,
+          "tokens": {
+            "input": 242036,
+            "output": 4664
+          },
+          "exit": 0
+        }
+      ],
+      "checkedHead": "d445c959eb832a1aaf8e61246623cf5cc0dd67a9"
     },
     "957": {
       "nnn": "957",
@@ -2349,12 +3286,369 @@
     {
       "at": "2026-12-18T04:58:27.783Z",
       "text": "builders at once: at most 1"
+    },
+    {
+      "at": "2026-12-18T05:00:54.446Z",
+      "plan": "943",
+      "text": "the folder foodVibe1.0-orch-readiness-fixes-4-943 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-18T05:10:02.365Z",
+      "plan": "943",
+      "text": "GATE: whole suites — left to the final gate (6 plans in this run)"
+    },
+    {
+      "at": "2026-12-18T05:12:09.094Z",
+      "plan": "943",
+      "text": "the changed templates map to no page of the page map — the visual check was skipped"
+    },
+    {
+      "at": "2026-12-18T05:12:18.451Z",
+      "plan": "943",
+      "text": "merge check: skipped — clean merge"
+    },
+    {
+      "at": "2026-12-18T05:14:49.186Z",
+      "plan": "945",
+      "text": "the folder foodVibe1.0-orch-readiness-fixes-4-945 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-18T05:26:48.617Z",
+      "plan": "945",
+      "text": "builder left undone (round 0): server/test/ai-business-allowance.test.js: 2 old expectations not updated (outside scope); product-import.component.spec.ts:1677-1678: old expectations not updated (outside scope); docs/brain/component-families.md: family entry for formatWeight not added (outside scope)"
+    },
+    {
+      "at": "2026-12-18T05:27:42.681Z",
+      "plan": "945",
+      "text": "parked: nothing to save (nothing uncommitted)"
+    },
+    {
+      "at": "2026-12-18T05:27:43.128Z",
+      "plan": "945",
+      "text": "ask 945-1 (scope, the Human or the advisor answers): May plan 945 also edit server/test/ai-business-allowance.test.js and product-import.component.spec.ts (old expectations) and docs/brain/component-families.md (a family entry for formatWeight)?"
+    },
+    {
+      "at": "2026-12-18T05:27:43.857Z",
+      "plan": "945",
+      "text": "decided without the Human: advisor · scope: ask 945-1 (\"May plan 945 also edit server/test/ai-business-allowance.test.js and product-import.component.spec.ts (old expectations) and docs/brain/component-families.md (a\") answered: approved: server/test/ai-business-allowance.test.js, src/app/pages/inventory/components/product-import/product-import.component.spec.ts, docs/brain/com"
+    },
+    {
+      "at": "2026-12-18T05:29:21.720Z",
+      "plan": "950",
+      "text": "the folder foodVibe1.0-orch-readiness-fixes-4-950 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-18T05:29:23.030Z",
+      "plan": "945",
+      "text": "ask 945-1 answered by the advisor: approved: server/test/ai-business-allowance.test.js, src/app/pages/inventory/components/product-import/product-import.component.spec.ts, docs/brain/component-families.md"
+    },
+    {
+      "at": "2026-12-18T05:29:33.481Z",
+      "plan": "945",
+      "text": "scope of plan 945 extended on orch/readiness-fixes-4 by the answer to 945-1: server/test/ai-business-allowance.test.js, src/app/pages/inventory/components/product-import/product-import.component.spec.ts, docs/brain/component-families.md"
+    },
+    {
+      "at": "2026-12-18T05:29:39.331Z",
+      "plan": "945",
+      "text": "scope of plan 945 extended on main too: server/test/ai-business-allowance.test.js, src/app/pages/inventory/components/product-import/product-import.component.spec.ts, docs/brain/component-families.md"
+    },
+    {
+      "at": "2026-12-18T05:31:14.397Z",
+      "plan": "945",
+      "text": "resumed from park/readiness-fixes-4-945: round 0, tier build, after: asking 945-1: replan needed: ESCALATE: scope. server/test/ai-business-allowance.test.js (2 cases fail), src/app/pages/inventory/components/product-import/produc"
+    },
+    {
+      "at": "2026-12-18T05:31:21.260Z",
+      "plan": "945",
+      "text": "the folder foodVibe1.0-orch-readiness-fixes-4-945 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-18T05:41:41.797Z",
+      "plan": "945",
+      "text": "GATE: whole suites — left to the final gate (6 plans in this run)"
+    },
+    {
+      "at": "2026-12-18T05:45:53.869Z",
+      "plan": "950",
+      "text": "GATE: whole suites — left to the final gate (6 plans in this run)"
+    },
+    {
+      "at": "2026-12-18T05:48:47.452Z",
+      "plan": "945",
+      "text": "the sweep could not run (STYLEQA: status: failed — the app origin http://localhost:4200 does not answer (ECONNREFUSED)) — the visual check was skipped"
+    },
+    {
+      "at": "2026-12-18T05:49:02.093Z",
+      "plan": "945",
+      "text": "merge check: skipped — clean merge"
+    },
+    {
+      "at": "2026-12-18T05:49:05.537Z",
+      "plan": "945",
+      "text": "decided without the Human: design: [design:format-weight] new family format-weight (nearest family: legacy-password-hash-count) — picture: (no picture: no catalog page set)"
+    },
+    {
+      "at": "2026-12-18T05:49:05.826Z",
+      "plan": "945",
+      "text": "new design pieces of plan 945 not shown: no ui.catalogRoute is set and the plan has no page of its own to render them on"
+    },
+    {
+      "at": "2026-12-18T05:50:26.727Z",
+      "plan": "948",
+      "text": "plan 948 freed, but 943, 953 has not ended: it runs in wave 2"
+    },
+    {
+      "at": "2026-12-18T05:52:04.579Z",
+      "plan": "949",
+      "text": "the folder foodVibe1.0-orch-readiness-fixes-4-949 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-18T05:55:04.287Z",
+      "plan": "950",
+      "text": "merge check: skipped — clean merge"
+    },
+    {
+      "at": "2026-12-18T06:26:45.607Z",
+      "plan": "949",
+      "text": "GATE: whole suites — left to the final gate (6 plans in this run)"
+    },
+    {
+      "at": "2026-12-18T06:29:31.992Z",
+      "plan": "949",
+      "text": "merge check: skipped — clean merge"
+    },
+    {
+      "at": "2026-12-18T06:30:25.764Z",
+      "plan": "953",
+      "text": "plan 953 freed, but 948 has not ended: it runs in wave 2"
+    },
+    {
+      "at": "2026-12-18T06:32:04.099Z",
+      "plan": "948",
+      "text": "the folder foodVibe1.0-orch-readiness-fixes-4-948 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-18T06:42:41.614Z",
+      "plan": "948",
+      "text": "GATE: whole suites — left to the final gate (6 plans in this run)"
+    },
+    {
+      "at": "2026-12-18T06:46:59.892Z",
+      "plan": "948",
+      "text": "builder left undone (round 1): gate-1: not fixed, needs scripts/test-server.mjs; override-check, lint:icons, lint:no-native-select, plan-ledger-check, breadcrumbs-check, ci-scope-check: not run, the shell hook refused or would refuse them as whole suites; [human] sign-up, team tab and loading-list cards: for the Human"
+    },
+    {
+      "at": "2026-12-18T06:47:52.149Z",
+      "plan": "948",
+      "text": "parked: nothing to save (nothing uncommitted)"
+    },
+    {
+      "at": "2026-12-18T06:47:52.682Z",
+      "plan": "948",
+      "text": "ask 948-1 (scope, the Human or the advisor answers): May plan 948 also change scripts/test-server.mjs so it runs the whole server suite without a file list when the focused list is too long for Windows?"
+    },
+    {
+      "at": "2026-12-18T06:47:53.147Z",
+      "plan": "948",
+      "text": "decided without the Human: advisor · scope: ask 948-1 (\"May plan 948 also change scripts/test-server.mjs so it runs the whole server suite without a file list when the focused list is too long for Windows?\") answered: approved: scripts/test-server.mjs"
+    },
+    {
+      "at": "2026-12-18T06:49:32.075Z",
+      "plan": "953",
+      "text": "the folder foodVibe1.0-orch-readiness-fixes-4-953 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-18T06:49:33.324Z",
+      "plan": "948",
+      "text": "ask 948-1 answered by the advisor: approved: scripts/test-server.mjs"
+    },
+    {
+      "at": "2026-12-18T06:49:43.775Z",
+      "plan": "948",
+      "text": "scope of plan 948 extended on orch/readiness-fixes-4 by the answer to 948-1: scripts/test-server.mjs"
+    },
+    {
+      "at": "2026-12-18T06:49:49.633Z",
+      "plan": "948",
+      "text": "scope of plan 948 extended on main too: scripts/test-server.mjs"
+    },
+    {
+      "at": "2026-12-18T06:51:22.038Z",
+      "plan": "948",
+      "text": "resumed from park/readiness-fixes-4-948: round 1, tier build, after: asking 948-1: replan needed: `pnpm run test:server` exits 1 with 'The command line is too long.' and the fix is in scripts/test-server.mjs, which is outside the"
+    },
+    {
+      "at": "2026-12-18T06:51:29.028Z",
+      "plan": "948",
+      "text": "the folder foodVibe1.0-orch-readiness-fixes-4-948 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-18T07:02:36.607Z",
+      "plan": "948",
+      "text": "GATE: whole suites — left to the final gate (6 plans in this run)"
+    },
+    {
+      "at": "2026-12-18T07:22:55.571Z",
+      "plan": "948",
+      "text": "escalated to a fresh judgment-tier builder (round 2): gate: pnpm run test:server"
+    },
+    {
+      "at": "2026-12-18T07:26:24.799Z",
+      "plan": "953",
+      "text": "builder left undone (round 0): server/test/gemini-client.test.js: two tests fail, the file is outside the scope; [human] Settings card check: left for the Human"
+    },
+    {
+      "at": "2026-12-18T07:27:17.984Z",
+      "plan": "953",
+      "text": "parked: nothing to save (nothing uncommitted)"
+    },
+    {
+      "at": "2026-12-18T07:27:18.572Z",
+      "plan": "953",
+      "text": "ask 953-1 (scope, the Human or the advisor answers): May server/test/gemini-client.test.js be added to plan 953's scope, so its two anonymous GET /ai/usage reads send the admin token?"
+    },
+    {
+      "at": "2026-12-18T07:27:18.963Z",
+      "plan": "953",
+      "text": "decided without the Human: advisor · scope: ask 953-1 (\"May server/test/gemini-client.test.js be added to plan 953's scope, so its two anonymous GET /ai/usage reads send the admin token?\") answered: approved: server/test/gemini-client.test.js"
+    },
+    {
+      "at": "2026-12-18T07:34:27.940Z",
+      "plan": "948",
+      "text": "builder left undone (round 2): the gate's test:server will fail on server/test/auth-messages.test.js until INVALID_DISPLAY_NAME is in shared/auth-error-codes.json (out of scope); [human] cards (sign-up, team row, loading list) are for the Human"
+    },
+    {
+      "at": "2026-12-18T07:35:22.236Z",
+      "plan": "948",
+      "text": "parked: nothing to save (nothing uncommitted)"
+    },
+    {
+      "at": "2026-12-18T07:35:22.813Z",
+      "plan": "948",
+      "text": "ask 948-2 (scope, the Human or the advisor answers): May plan 948 add INVALID_DISPLAY_NAME to shared/auth-error-codes.json and map it to an existing message key (or a new 'display_name_too_long' dictionary key) in src/app/core/utils/auth-messages.util.ts, so the auth code-list tests pass?"
+    },
+    {
+      "at": "2026-12-18T07:35:23.047Z",
+      "plan": "948",
+      "text": "ask 948-2: advisor declined: a sensitive path"
+    },
+    {
+      "at": "2026-12-18T07:35:23.588Z",
+      "plan": "953",
+      "text": "ask 953-1 answered by the advisor: approved: server/test/gemini-client.test.js"
+    },
+    {
+      "at": "2026-12-18T07:35:34.348Z",
+      "plan": "953",
+      "text": "scope of plan 953 extended on orch/readiness-fixes-4 by the answer to 953-1: server/test/gemini-client.test.js"
+    },
+    {
+      "at": "2026-12-18T07:35:39.952Z",
+      "plan": "953",
+      "text": "scope of plan 953 extended on main too: server/test/gemini-client.test.js"
+    },
+    {
+      "at": "2026-12-18T07:37:20.174Z",
+      "plan": "953",
+      "text": "resumed from park/readiness-fixes-4-953: round 0, tier build, after: asking 953-1: ESCALATE scope: ESCALATE: scope server/test/gemini-client.test.js — `pnpm exec vitest run` on 53 route test files gave 991 passed and 2 failed, bo"
+    },
+    {
+      "at": "2026-12-18T07:37:26.962Z",
+      "plan": "953",
+      "text": "the folder foodVibe1.0-orch-readiness-fixes-4-953 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-18T08:04:31.911Z",
+      "plan": "953",
+      "text": "GATE: skip pnpm run test:ci — no change under src/**, public/**, shared/**, angular.json, tsconfig*.json, karma.conf.*"
+    },
+    {
+      "at": "2026-12-18T08:13:41.702Z",
+      "plan": "953",
+      "text": "merge check: skipped — clean merge"
+    },
+    {
+      "at": "2026-12-18T08:14:33.621Z",
+      "plan": "948",
+      "text": "ask 948-2 answered by the human: approved: shared/auth-error-codes.json, src/app/core/utils/auth-messages.util.ts"
+    },
+    {
+      "at": "2026-12-18T08:14:44.048Z",
+      "plan": "948",
+      "text": "scope of plan 948 extended on orch/readiness-fixes-4 by the answer to 948-2: shared/auth-error-codes.json, src/app/core/utils/auth-messages.util.ts"
+    },
+    {
+      "at": "2026-12-18T08:14:49.972Z",
+      "plan": "948",
+      "text": "scope of plan 948 extended on main too: shared/auth-error-codes.json, src/app/core/utils/auth-messages.util.ts"
+    },
+    {
+      "at": "2026-12-18T08:16:23.923Z",
+      "plan": "948",
+      "text": "resumed from park/readiness-fixes-4-948: round 2, tier judgment, after: asking 948-2: replan needed: ESCALATE: scope — pnpm exec vitest run test/auth-messages.test.js exits 1 ('INVALID_DISPLAY_NAME' is not in shared/auth-error-codes"
+    },
+    {
+      "at": "2026-12-18T08:16:24.123Z",
+      "plan": "948",
+      "text": "starts on the judgment tier: resumed on the tier the stopped attempt ran on"
+    },
+    {
+      "at": "2026-12-18T08:16:30.959Z",
+      "plan": "948",
+      "text": "the folder foodVibe1.0-orch-readiness-fixes-4-948 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-18T08:22:13.748Z",
+      "plan": "948",
+      "text": "builder left undone (round 2): the light checks override-check, lint:icons, lint:no-native-select, plan-ledger-check, breadcrumbs-check and ci-scope-check: the BUILDER_SHELL hook refused each one as a whole suite, so they were not run by hand; the commit hook ran plan-ledger-check and it passed"
+    },
+    {
+      "at": "2026-12-18T08:22:19.234Z",
+      "plan": "948",
+      "text": "GATE: whole suites — left to the final gate (6 plans in this run)"
+    },
+    {
+      "at": "2026-12-18T08:40:26.429Z",
+      "plan": "948",
+      "text": "parked: nothing to save (nothing uncommitted)"
+    },
+    {
+      "at": "2026-12-18T08:40:26.981Z",
+      "plan": "948",
+      "text": "ask 948-3 (technical, the Human or the advisor answers): Plan 948 used its fix rounds (2 of 2) and still fails: review STOP: major plans/948-real-names-for-people-and-stamps.plan.md:194 A3: a new event's first history stamp still uses the login name. Leave it parked, or retry it?"
+    },
+    {
+      "at": "2026-12-18T08:40:27.423Z",
+      "plan": "948",
+      "text": "decided without the Human: advisor · technical: ask 948-3 (\"Plan 948 used its fix rounds (2 of 2) and still fails: review STOP: major plans/948-real-names-for-people-and-stamps.plan.md:194 A3: a new event's first history\") answered: park: leave the plan parked for the Human to replan"
+    },
+    {
+      "at": "2026-12-18T08:40:27.955Z",
+      "plan": "948",
+      "text": "ask 948-3 answered by the advisor: park: leave the plan parked for the Human to replan"
+    },
+    {
+      "at": "2026-12-18T08:40:28.677Z",
+      "plan": "948",
+      "text": "ask 948-3 answered: park (by the advisor) — plan 948 parked; the question was: Plan 948 used its fix rounds (2 of 2) and still fails: review STOP: major plans/948-real-names-for-people-and-stamps.plan.md:194 A3: a new event's first history stamp still uses the login name. Leave it parked, or retry it?"
+    },
+    {
+      "at": "2026-12-18T08:49:58.557Z",
+      "text": "builders at once: at most 2"
+    },
+    {
+      "at": "2026-12-18T08:49:59.023Z",
+      "text": "make this a default? the team list shows the display name first with the login name small beneath it — reverse: show only the login name in team-tab.component.html (trigger: list) — reply: default yes run-list"
+    },
+    {
+      "at": "2026-12-18T08:49:59.194Z",
+      "text": "make this a default? the server ignores a client-sent `_id` on POST /data/:type in every case — reverse: honour the sent id again in server/routes/generic.js (trigger: screen) — reply: default yes run-screen"
     }
   ],
-  "attempts": 4,
+  "attempts": 5,
   "phase": "finished",
-  "freeDiskGb": 15.4,
-  "updatedAt": "2026-12-18T04:58:29.801Z",
+  "freeDiskGb": 17,
+  "updatedAt": "2026-12-18T08:50:00.933Z",
   "stops": [
     {
       "at": "2026-12-17T22:20:43.265Z",
@@ -3160,9 +4454,295 @@
       "confidence": null,
       "rec": "",
       "why": ""
+    },
+    {
+      "id": "D62",
+      "plan": "943",
+      "type": "seen",
+      "text": "seen: C:/coding projects/Cursor/foodVibe1.0/scripts/scope-check.mjs:73 — the kit copy takes its own folder as the repo root, so run from a builder worktree it diffs the main folder and reports SCOPE: out for files that are not on the branch",
+      "alsoFrom": [],
+      "attempt": 5,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D63",
+      "plan": "943",
+      "type": "seen",
+      "text": "seen: the builder shell hook (BUILDER_SHELL) refuses CHECKS entries such as node scripts/override-check.mjs and node scripts/breadcrumbs-check.mjs as whole suites, and tells the builder to append test file paths these scripts do not take",
+      "alsoFrom": [],
+      "attempt": 5,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D64",
+      "plan": "945",
+      "type": "behaviour",
+      "text": "behaviour: an average accuracy that rounds to zero reads '0.0 נק׳ בממוצע', with no sign. Reverse: return '0' in signedDecimal1",
+      "alsoFrom": [],
+      "attempt": 5,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D65",
+      "plan": "945",
+      "type": "behaviour",
+      "text": "behaviour: the comparison line under the accuracy tile stays in whole points with the old minus sign, since the plan names only the tile value. Reverse: use signedDecimal1 in changePoints",
+      "alsoFrom": [],
+      "attempt": 5,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D66",
+      "plan": "949",
+      "type": "behaviour",
+      "text": "behaviour: changing a pre-selected dish moves its units to the new dish at once, without a tap on 'אישור' (the third Done-when item asks for this; sub-task A4 says setDish clears preselected, which would leave them unlinked). The alias is still stored only on 'אישור' — reverse: put `preselected: false` back in setDish",
+      "alsoFrom": [],
+      "attempt": 5,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D67",
+      "plan": "949",
+      "type": "behaviour",
+      "text": "behaviour: undoing a skip on a name that equals a dish counts it as linked again — reverse: drop `preselected` from the patch in undoSkip",
+      "alsoFrom": [],
+      "attempt": 5,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D68",
+      "plan": "949",
+      "type": "seen",
+      "text": "seen: src/app/pages/restaurant-menu/dish-sales/import/sales-import.component.ts:537 — confirm() does not reload the stored days, so a month first reached by a hand-made link can show its preview days as 'new' although they are already saved",
+      "alsoFrom": [],
+      "attempt": 5,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D69",
+      "plan": "948",
+      "type": "seen",
+      "text": "seen: server/routes/generic.js:670 — a new event's first history stamp takes req.user.name instead of actorOf, so it still shows the login name (file is outside this plan's scope)",
+      "alsoFrom": [],
+      "attempt": 5,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D70",
+      "plan": "948",
+      "type": "seen",
+      "text": "seen: src/app/core/components/header/header.component.ts:141 — the avatar initial still comes from the login name while the header text shows the real name (file is outside this plan's scope)",
+      "alsoFrom": [],
+      "attempt": 5,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D71",
+      "plan": "948",
+      "type": "seen",
+      "text": "seen: server/routes/auth.js, GET /invite/:token — the join page names the inviting owner by login name, not the real name",
+      "alsoFrom": [],
+      "attempt": 5,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D72",
+      "plan": "948",
+      "type": "seen",
+      "text": "seen: scripts/scope-check.mjs:73 — run from the main checkout's copy inside a plan worktree, it checks the main checkout instead of the worktree",
+      "alsoFrom": [],
+      "attempt": 5,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D73",
+      "plan": "948",
+      "type": "seen",
+      "text": "seen: C:/coding projects/Cursor/foodVibe1.0/scripts/scope-check.mjs:73 — the kit copy takes its repo root from its own folder, so run from a plan worktree it checks the main checkout and reports `SCOPE: out` for files this branch does not touch (all files in `git diff --name-only origin/orch/readiness-fixes-4...HEAD` are in scope or allowed by the plan)",
+      "alsoFrom": [],
+      "attempt": 5,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D74",
+      "plan": "948",
+      "type": "seen",
+      "text": "seen: the builder shell hook (BUILDER_SHELL) refuses required check commands such as `node scripts/override-check.mjs` and `node scripts/breadcrumbs-check.mjs` as whole suites, and suggests running them with e2e spec paths",
+      "alsoFrom": [],
+      "attempt": 5,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D75",
+      "plan": "948",
+      "type": "behaviour",
+      "text": "behaviour: the display name is optional on both forms and limited to 60 characters (the server refuses longer, the box stops at 60) — reverse: make it required or change the limit in cleanDisplayName and both maxlength attributes",
+      "alsoFrom": [],
+      "attempt": 5,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D76",
+      "plan": "948",
+      "type": "behaviour",
+      "text": "behaviour: the team list shows the display name first with the login name small beneath it — reverse: show only the login name in team-tab.component.html",
+      "alsoFrom": [],
+      "attempt": 5,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D77",
+      "plan": "948",
+      "type": "behaviour",
+      "text": "behaviour: the loaded-by line shows only when a name was stored; the time is Israel time, with the date when the tick was not today — reverse: change loadedByText in loading-list.component.ts",
+      "alsoFrom": [],
+      "attempt": 5,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D78",
+      "plan": "948",
+      "type": "behaviour",
+      "text": "behaviour: when the focused server test list is over 4000 characters, the whole server suite runs — reverse: remove the tooLong check in scripts/test-server.mjs",
+      "alsoFrom": [],
+      "attempt": 5,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D79",
+      "plan": "948",
+      "type": "behaviour",
+      "text": "behaviour: the team list shows the small login-name line only when a display name is set (otherwise the one name already is the login name) — reverse: drop the @if around team-login in team-tab.component.html",
+      "alsoFrom": [],
+      "attempt": 5,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D80",
+      "plan": "948",
+      "type": "behaviour",
+      "text": "behaviour: the login line in the team list uses a plain <small> (no new style; team-tab scss is out of scope), so it is smaller but not greyed — reverse: add a .team-login muted colour in team-tab.component.scss",
+      "alsoFrom": [],
+      "attempt": 5,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D81",
+      "plan": "953",
+      "type": "behaviour",
+      "text": "behaviour: the server ignores a client-sent `_id` on POST /data/:type in every case — reverse: honour the sent id again in server/routes/generic.js",
+      "alsoFrom": [],
+      "attempt": 5,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D82",
+      "plan": "953",
+      "type": "behaviour",
+      "text": "behaviour: no module or role gate was added to the four token-only routes of F-051 — reverse: add the gate to each route",
+      "alsoFrom": [],
+      "attempt": 5,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D83",
+      "plan": "948",
+      "type": "behaviour",
+      "text": "behaviour: INVALID_DISPLAY_NAME shows a new message 'שם מלא עד 60 תווים' (dictionary key display_name_too_long) rather than the general auth error — reverse: map it to 'auth_msg_general' in KEY_OF_CODE and drop the key",
+      "alsoFrom": [],
+      "attempt": 5,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
     }
   ],
-  "finishedAt": "2026-12-18T04:58:29.797Z",
+  "finishedAt": "2026-12-18T08:50:00.930Z",
   "selfDecided": [
     {
       "plan": "921",
@@ -3226,12 +4806,57 @@
       "undo": "nothing to undo: the same file as on main",
       "at": "2026-12-18T02:36:31.403Z",
       "id": "S7"
+    },
+    {
+      "plan": "945",
+      "kind": "advisor · scope",
+      "what": "ask 945-1 (\"May plan 945 also edit server/test/ai-business-allowance.test.js and product-import.component.spec.ts (old expectations) and docs/brain/component-families.md (a\") answered: approved: server/test/ai-business-allowance.test.js, src/app/pages/inventory/components/product-import/product-import.component.spec.ts, docs/brain/component-families.md",
+      "why": "scope: 3 path(s) inside the repo, none sensitive (3 of 5 for this plan)",
+      "undo": "before merge it: on the run branch, git checkout origin/main -- server/test/ai-business-allowance.test.js src/app/pages/inventory/components/product-import/product-import.component.spec.ts docs/brain/component-families.md (drops the plan's change to those files), commit, push",
+      "at": "2026-12-18T05:27:43.613Z",
+      "id": "S8"
+    },
+    {
+      "plan": "945",
+      "kind": "design",
+      "what": "[design:format-weight] new family format-weight (nearest family: legacy-password-hash-count) — picture: (no picture: no catalog page set)",
+      "why": "the plan added a design piece; no ui.catalogRoute is set, so no picture was taken",
+      "undo": "",
+      "at": "2026-12-18T05:49:05.198Z",
+      "id": "S9"
+    },
+    {
+      "plan": "948",
+      "kind": "advisor · scope",
+      "what": "ask 948-1 (\"May plan 948 also change scripts/test-server.mjs so it runs the whole server suite without a file list when the focused list is too long for Windows?\") answered: approved: scripts/test-server.mjs",
+      "why": "scope: 1 path(s) inside the repo, none sensitive (1 of 5 for this plan)",
+      "undo": "before merge it: on the run branch, git checkout origin/main -- scripts/test-server.mjs (drops the plan's change to that file), commit, push",
+      "at": "2026-12-18T06:47:52.927Z",
+      "id": "S10"
+    },
+    {
+      "plan": "953",
+      "kind": "advisor · scope",
+      "what": "ask 953-1 (\"May server/test/gemini-client.test.js be added to plan 953's scope, so its two anonymous GET /ai/usage reads send the admin token?\") answered: approved: server/test/gemini-client.test.js",
+      "why": "scope: 1 path(s) inside the repo, none sensitive (1 of 5 for this plan)",
+      "undo": "before merge it: on the run branch, git checkout origin/main -- server/test/gemini-client.test.js (drops the plan's change to that file), commit, push",
+      "at": "2026-12-18T07:27:18.774Z",
+      "id": "S11"
+    },
+    {
+      "plan": "948",
+      "kind": "advisor · technical",
+      "what": "ask 948-3 (\"Plan 948 used its fix rounds (2 of 2) and still fails: review STOP: major plans/948-real-names-for-people-and-stamps.plan.md:194 A3: a new event's first history\") answered: park: leave the plan parked for the Human to replan",
+      "why": "technical: the judgment-tier builder already failed — INV-1: no third builder, parked for the Human",
+      "undo": "replan it, or answer with a new approach and relaunch the run — the work is kept on park/readiness-fixes-4-948",
+      "at": "2026-12-18T08:40:27.211Z",
+      "id": "S12"
     }
   ],
   "finalGate": {
     "ok": true,
     "command": null,
-    "at": "2026-12-18T04:58:29.800Z",
+    "at": "2026-12-18T08:50:00.932Z",
     "attempt": 1,
     "blamed": []
   }

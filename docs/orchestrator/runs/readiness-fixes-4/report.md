@@ -1,8 +1,8 @@
 # Orchestrator run readiness-fixes-4
 
-Run branch: `orch/readiness-fixes-4` (from `origin/main` at a7a0b76) · started 2026-12-17T20:11:23.160Z · finished 2026-12-18T04:58:29.797Z
-Result: 11 merged, 0 parked, skipped or left out, 11 in the run (counted from git and status.json).
-`main` untouched: yes (4 plan/todo file(s) changed on main) — origin/main is 86f59b6.
+Run branch: `orch/readiness-fixes-4` (from `origin/main` at a7a0b76) · started 2026-12-17T20:11:23.160Z · finished 2026-12-18T08:50:00.930Z
+Result: 16 merged, 1 parked, skipped or left out, 17 in the run (counted from git and status.json).
+`main` untouched: yes (7 plan/todo file(s) changed on main) — origin/main is 790a577.
 
 ## Stops
 
@@ -13,9 +13,9 @@ Final gate: ok (attempt 1)
 
 ## Decided without you
 
-7 decision(s) the run made itself. Read them before `merge it`; each says how to undo it.
+12 decision(s) the run made itself. Read them before `merge it`; each says how to undo it.
 
-### Scope (2)
+### Scope (5)
 
 - plan 921 · advisor · scope: ask 921-2 ("test:server fails on the run branch itself at server/test/dish-analysis-store.test.js:88 (plan 917 made the dish name a staff field). May plan 921 fix that test") answered: approved: server/test/dish-analysis-store.test.js
   - why: scope: 1 path(s) inside the repo, none sensitive (1 of 5 for this plan)
@@ -23,8 +23,17 @@ Final gate: ok (attempt 1)
 - plan 942 · advisor · scope: ask 942-1 ("May plan 942 also edit the prep-sheets component spec and add the two pieces its Reuse Check names to docs/brain/component-families.md?") answered: approved: src/app/pages/menu-intelligence/components/prep-sheets/prep-sheets.component.spec.ts, docs/brain/component-families.md
   - why: scope: 2 path(s) inside the repo, none sensitive (2 of 5 for this plan)
   - undo: before merge it: on the run branch, git checkout origin/main -- src/app/pages/menu-intelligence/components/prep-sheets/prep-sheets.component.spec.ts docs/brain/component-families.md (drops the plan's change to those files), commit, push
+- plan 945 · advisor · scope: ask 945-1 ("May plan 945 also edit server/test/ai-business-allowance.test.js and product-import.component.spec.ts (old expectations) and docs/brain/component-families.md (a") answered: approved: server/test/ai-business-allowance.test.js, src/app/pages/inventory/components/product-import/product-import.component.spec.ts, docs/brain/component-families.md
+  - why: scope: 3 path(s) inside the repo, none sensitive (3 of 5 for this plan)
+  - undo: before merge it: on the run branch, git checkout origin/main -- server/test/ai-business-allowance.test.js src/app/pages/inventory/components/product-import/product-import.component.spec.ts docs/brain/component-families.md (drops the plan's change to those files), commit, push
+- plan 948 · advisor · scope: ask 948-1 ("May plan 948 also change scripts/test-server.mjs so it runs the whole server suite without a file list when the focused list is too long for Windows?") answered: approved: scripts/test-server.mjs
+  - why: scope: 1 path(s) inside the repo, none sensitive (1 of 5 for this plan)
+  - undo: before merge it: on the run branch, git checkout origin/main -- scripts/test-server.mjs (drops the plan's change to that file), commit, push
+- plan 953 · advisor · scope: ask 953-1 ("May server/test/gemini-client.test.js be added to plan 953's scope, so its two anonymous GET /ai/usage reads send the admin token?") answered: approved: server/test/gemini-client.test.js
+  - why: scope: 1 path(s) inside the repo, none sensitive (1 of 5 for this plan)
+  - undo: before merge it: on the run branch, git checkout origin/main -- server/test/gemini-client.test.js (drops the plan's change to that file), commit, push
 
-### Retry or park (2)
+### Retry or park (3)
 
 - plan 921 · advisor · technical: ask 921-1 ("Plan 921 failed twice for the same reason (gate: pnpm run test:server). Leave it parked, or retry it?") answered: retry: a fresh judgment-tier builder with the hand-off and this answer
   - why: technical: one retry on the judgment tier with the hand-off
@@ -32,6 +41,9 @@ Final gate: ok (attempt 1)
 - plan 921 · advisor · technical: ask 921-3 ("Plan 921 used its fix rounds (1 of 2) and still fails: review STOP: major src/app/core/engine/event-pricing.ts:164 done-when: saving a finished event replaces i") answered: park: leave the plan parked for the Human to replan
   - why: technical: the judgment-tier builder already failed — INV-1: no third builder, parked for the Human
   - undo: replan it, or answer with a new approach and relaunch the run — the work is kept on park/readiness-fixes-4-921
+- plan 948 · advisor · technical: ask 948-3 ("Plan 948 used its fix rounds (2 of 2) and still fails: review STOP: major plans/948-real-names-for-people-and-stamps.plan.md:194 A3: a new event's first history") answered: park: leave the plan parked for the Human to replan
+  - why: technical: the judgment-tier builder already failed — INV-1: no third builder, parked for the Human
+  - undo: replan it, or answer with a new approach and relaunch the run — the work is kept on park/readiness-fixes-4-948
 
 ### Written a different way (1)
 
@@ -39,11 +51,13 @@ Final gate: ok (attempt 1)
   - why: the plan was saved after the run branch was cut
   - undo: nothing to undo: the same file as on main
 
-### Other (2)
+### Other (3)
 
 - plan 942 · design: [design:cook-amount] new family cook-amount (nearest family: none) — picture: (no picture: no catalog page set)
   - why: the plan added a design piece; no ui.catalogRoute is set, so no picture was taken
 - plan 942 · design: [design:event-ingredient-lines] new family event-ingredient-lines (nearest family: event-timeline) — picture: (no picture: no catalog page set)
+  - why: the plan added a design piece; no ui.catalogRoute is set, so no picture was taken
+- plan 945 · design: [design:format-weight] new family format-weight (nearest family: legacy-password-hash-count) — picture: (no picture: no catalog page set)
   - why: the plan added a design piece; no ui.catalogRoute is set, so no picture was taken
 
 ## Plans
@@ -59,17 +73,23 @@ Final gate: ok (attempt 1)
 | 936 The AI helpers finish the job: the right first step, the quantity kept, a sane product, and a way to ask for pictures | merged | 0 | build | 3461c6c |  |
 | 937 Price-change and credit panels tell the truth: no false overcharge, the dish numbers match the recipe, the credit asks nothing it knows, the events list names the product | merged | 2 | build → judgment | 3f18148 |  |
 | 942 The prep sheet lists the products of every dish and every preparation, and the cook view shows the scale factor and exact amounts | merged | 1 | build | 4e5e59e |  |
+| 943 A consultant who picks a client's business on the dashboard really switches to it | merged | 0 | build | 3959ac5 |  |
 | 944 Price-list and invoice import rows: pick a unit, say why a row is held back, keep the chosen supplier, match short names, store real categories | merged | 0 | build | 7250713 |  |
+| 945 The dashboard and month-end numbers follow the decided rules: calendar month, -₪51.60, kg from 1,000 g, real inquiries, one AI counter, nothing hidden behind a banner | merged | 0 | build | bc89700 |  |
+| 948 People get real names: sign-up and "add team member" take a display name, and prep sheets, loading lists and histories show it | parked | 2 | build → judgment |  | review STOP: major plans/948-real-names-for-people-and-stamps.plan.md:194 A3: a new event's first history stamp still uses the login name (fix rounds used: 2 of 2) — needs the Human — ask 948-3 answered: park (by the advisor) |
+| 949 Hebrew words, not raw keys and English: the recipe volume tile and the POS sales import read right | merged | 0 | build | 96989d1 |  |
+| 950 The price saved from a receipt or invoice is worked out by the server, so any caller gets the same stored price | merged | 0 | build | 4ec0f62 |  |
+| 953 A stranger or another business cannot probe record ids, plant a prep sheet, read the platform's AI use, or reach the dev guest sign-in | merged | 0 | build | 3339d92 |  |
 | 957 Run branch tests green again: staff dish names and the supplier list staff test | merged | 0 | build | 93a372d |  |
 
 ## Scorecard
 
-- Wall: 519 min · gate passes: 19 · asks raised mid-run: 4
-- Minutes per state (summed over plans): building 222.8 · parked 169.1 · gate 118.4 · fixing 69.8 · queued 62.8 · checking 17.7 · asking 7.8 · merging 1.7
-- Checks left out (cached, skipped, not run, same tree): 34, about 12.1 min saved
+- Wall: 749.1 min · gate passes: 27 · asks raised mid-run: 9
+- Minutes per state (summed over plans): building 379.8 · queued 233.2 · gate 182 · parked 173.5 · fixing 100.7 · asking 66.4 · checking 23.7 · merging 2.5
+- Checks left out (cached, skipped, not run, same tree): 35, about 19.7 min saved
   - final: node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm — 0.2 s
-  - final: pnpm run build — 47.7 s
-  - final: pnpm run lint — 38 s
+  - final: pnpm run build — 47.8 s
+  - final: pnpm run lint — 38.2 s
   - final: node scripts/override-check.mjs — 0.1 s
   - final: pnpm run lint:icons — 1.6 s
   - final: pnpm run lint:no-native-select — 1.4 s
@@ -77,14 +97,14 @@ Final gate: ok (attempt 1)
   - final: node scripts/breadcrumbs-check.mjs — 0.2 s
   - final: node scripts/ci-scope-check.mjs --checkout-branch — 0.1 s
   - 921: node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm — 0.2 s
-  - 921: pnpm run build — 47.7 s
-  - 921: pnpm run lint — 38 s
+  - 921: pnpm run build — 47.8 s
+  - 921: pnpm run lint — 38.2 s
   - 921: pnpm run lint:icons — 1.6 s
   - 921: pnpm run lint:no-native-select — 1.4 s
   - 921: pnpm run test:server — 184.8 s
   - final: node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm — 0.2 s
-  - final: pnpm run build — 47.7 s
-  - final: pnpm run lint — 38 s
+  - final: pnpm run build — 47.8 s
+  - final: pnpm run lint — 38.2 s
   - final: node scripts/override-check.mjs — 0.1 s
   - final: pnpm run lint:icons — 1.6 s
   - final: pnpm run lint:no-native-select — 1.4 s
@@ -93,14 +113,15 @@ Final gate: ok (attempt 1)
   - final: node scripts/ci-scope-check.mjs --checkout-branch — 0.1 s
   - 932: pnpm run test:server — 184.8 s
   - final: node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm — 0.2 s
-  - final: pnpm run build — 47.7 s
-  - final: pnpm run lint — 38 s
+  - final: pnpm run build — 47.8 s
+  - final: pnpm run lint — 38.2 s
   - final: node scripts/override-check.mjs — 0.1 s
   - final: pnpm run lint:icons — 1.6 s
   - final: pnpm run lint:no-native-select — 1.4 s
   - final: node scripts/plan-ledger-check.mjs — 0.2 s
   - final: node scripts/breadcrumbs-check.mjs — 0.2 s
   - final: node scripts/ci-scope-check.mjs --checkout-branch — 0.1 s
+  - 953: pnpm run test:ci — 451.6 s
 
 ## App errors since the run started
 
@@ -178,6 +199,28 @@ triage: shadow · agreement (last 50): 56% · collapsed: 0 · ask: 0 · follow-u
 - D59 · 936 · none · behaviour: the ask button stays pressable while it sends and ignores a second press — reverse: bind a disabled state on the button
 - D60 · 936 · none · behaviour: the new category sentence is in the shared product prompt, so the product-from-picture route sends it too — reverse: append it in /generate-product only
 - D61 · 936 · none · seen: in a builder worktree the shell hook refuses plain check scripts listed in CHECKS as a whole suite (run `node scripts/override-check.mjs` or `node scripts/breadcrumbs-check.mjs`); they run only with test-file arguments added
+- D62 · 943 · none · seen: C:/coding projects/Cursor/foodVibe1.0/scripts/scope-check.mjs:73 — the kit copy takes its own folder as the repo root, so run from a builder worktree it diffs the main folder and reports SCOPE: out for files that are not on the branch
+- D63 · 943 · none · seen: the builder shell hook (BUILDER_SHELL) refuses CHECKS entries such as node scripts/override-check.mjs and node scripts/breadcrumbs-check.mjs as whole suites, and tells the builder to append test file paths these scripts do not take
+- D64 · 945 · none · behaviour: an average accuracy that rounds to zero reads '0.0 נק׳ בממוצע', with no sign. Reverse: return '0' in signedDecimal1
+- D65 · 945 · none · behaviour: the comparison line under the accuracy tile stays in whole points with the old minus sign, since the plan names only the tile value. Reverse: use signedDecimal1 in changePoints
+- D66 · 949 · none · behaviour: changing a pre-selected dish moves its units to the new dish at once, without a tap on 'אישור' (the third Done-when item asks for this; sub-task A4 says setDish clears preselected, which would leave them unlinked). The alias is still stored only on 'אישור' — reverse: put `preselected: false` back in setDish
+- D67 · 949 · none · behaviour: undoing a skip on a name that equals a dish counts it as linked again — reverse: drop `preselected` from the patch in undoSkip
+- D68 · 949 · none · seen: src/app/pages/restaurant-menu/dish-sales/import/sales-import.component.ts:537 — confirm() does not reload the stored days, so a month first reached by a hand-made link can show its preview days as 'new' although they are already saved
+- D69 · 948 · none · seen: server/routes/generic.js:670 — a new event's first history stamp takes req.user.name instead of actorOf, so it still shows the login name (file is outside this plan's scope)
+- D70 · 948 · none · seen: src/app/core/components/header/header.component.ts:141 — the avatar initial still comes from the login name while the header text shows the real name (file is outside this plan's scope)
+- D71 · 948 · none · seen: server/routes/auth.js, GET /invite/:token — the join page names the inviting owner by login name, not the real name
+- D72 · 948 · none · seen: scripts/scope-check.mjs:73 — run from the main checkout's copy inside a plan worktree, it checks the main checkout instead of the worktree
+- D73 · 948 · none · seen: C:/coding projects/Cursor/foodVibe1.0/scripts/scope-check.mjs:73 — the kit copy takes its repo root from its own folder, so run from a plan worktree it checks the main checkout and reports `SCOPE: out` for files this branch does not touch (all files in `git diff --name-only origin/orch/readiness-fixes-4...HEAD` are in scope or allowed by the plan)
+- D74 · 948 · none · seen: the builder shell hook (BUILDER_SHELL) refuses required check commands such as `node scripts/override-check.mjs` and `node scripts/breadcrumbs-check.mjs` as whole suites, and suggests running them with e2e spec paths
+- D75 · 948 · none · behaviour: the display name is optional on both forms and limited to 60 characters (the server refuses longer, the box stops at 60) — reverse: make it required or change the limit in cleanDisplayName and both maxlength attributes
+- D76 · 948 · none · behaviour: the team list shows the display name first with the login name small beneath it — reverse: show only the login name in team-tab.component.html
+- D77 · 948 · none · behaviour: the loaded-by line shows only when a name was stored; the time is Israel time, with the date when the tick was not today — reverse: change loadedByText in loading-list.component.ts
+- D78 · 948 · none · behaviour: when the focused server test list is over 4000 characters, the whole server suite runs — reverse: remove the tooLong check in scripts/test-server.mjs
+- D79 · 948 · none · behaviour: the team list shows the small login-name line only when a display name is set (otherwise the one name already is the login name) — reverse: drop the @if around team-login in team-tab.component.html
+- D80 · 948 · none · behaviour: the login line in the team list uses a plain <small> (no new style; team-tab scss is out of scope), so it is smaller but not greyed — reverse: add a .team-login muted colour in team-tab.component.scss
+- D81 · 953 · none · behaviour: the server ignores a client-sent `_id` on POST /data/:type in every case — reverse: honour the sent id again in server/routes/generic.js
+- D82 · 953 · none · behaviour: no module or role gate was added to the four token-only routes of F-051 — reverse: add the gate to each route
+- D83 · 948 · none · behaviour: INVALID_DISPLAY_NAME shows a new message 'שם מלא עד 60 תווים' (dictionary key display_name_too_long) rather than the general auth error — reverse: map it to 'auth_msg_general' in KEY_OF_CODE and drop the key
 
 ## Run notes
 
@@ -297,6 +340,78 @@ triage: shadow · agreement (last 50): 56% · collapsed: 0 · ask: 0 · follow-u
 - 936: merge check: skipped — clean merge
 - FINAL: same tree as plan 936's gate — node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm, pnpm run build, pnpm run lint, node scripts/override-check.mjs, pnpm run lint:icons, pnpm run lint:no-native-select, node scripts/plan-ledger-check.mjs, node scripts/breadcrumbs-check.mjs, node scripts/ci-scope-check.mjs --checkout-branch skipped
 - builders at once: at most 1
+- 943: the folder foodVibe1.0-orch-readiness-fixes-4-943 was installed (root, scripts, server)
+- 943: GATE: whole suites — left to the final gate (6 plans in this run)
+- 943: the changed templates map to no page of the page map — the visual check was skipped
+- 943: merge check: skipped — clean merge
+- 945: the folder foodVibe1.0-orch-readiness-fixes-4-945 was installed (root, scripts, server)
+- 945: builder left undone (round 0): server/test/ai-business-allowance.test.js: 2 old expectations not updated (outside scope); product-import.component.spec.ts:1677-1678: old expectations not updated (outside scope); docs/brain/component-families.md: family entry for formatWeight not added (outside scope)
+- 945: parked: nothing to save (nothing uncommitted)
+- 945: ask 945-1 (scope, the Human or the advisor answers): May plan 945 also edit server/test/ai-business-allowance.test.js and product-import.component.spec.ts (old expectations) and docs/brain/component-families.md (a family entry for formatWeight)?
+- 945: decided without the Human: advisor · scope: ask 945-1 ("May plan 945 also edit server/test/ai-business-allowance.test.js and product-import.component.spec.ts (old expectations) and docs/brain/component-families.md (a") answered: approved: server/test/ai-business-allowance.test.js, src/app/pages/inventory/components/product-import/product-import.component.spec.ts, docs/brain/com
+- 950: the folder foodVibe1.0-orch-readiness-fixes-4-950 was installed (root, scripts, server)
+- 945: ask 945-1 answered by the advisor: approved: server/test/ai-business-allowance.test.js, src/app/pages/inventory/components/product-import/product-import.component.spec.ts, docs/brain/component-families.md
+- 945: scope of plan 945 extended on orch/readiness-fixes-4 by the answer to 945-1: server/test/ai-business-allowance.test.js, src/app/pages/inventory/components/product-import/product-import.component.spec.ts, docs/brain/component-families.md
+- 945: scope of plan 945 extended on main too: server/test/ai-business-allowance.test.js, src/app/pages/inventory/components/product-import/product-import.component.spec.ts, docs/brain/component-families.md
+- 945: resumed from park/readiness-fixes-4-945: round 0, tier build, after: asking 945-1: replan needed: ESCALATE: scope. server/test/ai-business-allowance.test.js (2 cases fail), src/app/pages/inventory/components/product-import/produc
+- 945: the folder foodVibe1.0-orch-readiness-fixes-4-945 was installed (root, scripts, server)
+- 945: GATE: whole suites — left to the final gate (6 plans in this run)
+- 950: GATE: whole suites — left to the final gate (6 plans in this run)
+- 945: the sweep could not run (STYLEQA: status: failed — the app origin http://localhost:4200 does not answer (ECONNREFUSED)) — the visual check was skipped
+- 945: merge check: skipped — clean merge
+- 945: decided without the Human: design: [design:format-weight] new family format-weight (nearest family: legacy-password-hash-count) — picture: (no picture: no catalog page set)
+- 945: new design pieces of plan 945 not shown: no ui.catalogRoute is set and the plan has no page of its own to render them on
+- 948: plan 948 freed, but 943, 953 has not ended: it runs in wave 2
+- 949: the folder foodVibe1.0-orch-readiness-fixes-4-949 was installed (root, scripts, server)
+- 950: merge check: skipped — clean merge
+- 949: GATE: whole suites — left to the final gate (6 plans in this run)
+- 949: merge check: skipped — clean merge
+- 953: plan 953 freed, but 948 has not ended: it runs in wave 2
+- 948: the folder foodVibe1.0-orch-readiness-fixes-4-948 was installed (root, scripts, server)
+- 948: GATE: whole suites — left to the final gate (6 plans in this run)
+- 948: builder left undone (round 1): gate-1: not fixed, needs scripts/test-server.mjs; override-check, lint:icons, lint:no-native-select, plan-ledger-check, breadcrumbs-check, ci-scope-check: not run, the shell hook refused or would refuse them as whole suites; [human] sign-up, team tab and loading-list cards: for the Human
+- 948: parked: nothing to save (nothing uncommitted)
+- 948: ask 948-1 (scope, the Human or the advisor answers): May plan 948 also change scripts/test-server.mjs so it runs the whole server suite without a file list when the focused list is too long for Windows?
+- 948: decided without the Human: advisor · scope: ask 948-1 ("May plan 948 also change scripts/test-server.mjs so it runs the whole server suite without a file list when the focused list is too long for Windows?") answered: approved: scripts/test-server.mjs
+- 953: the folder foodVibe1.0-orch-readiness-fixes-4-953 was installed (root, scripts, server)
+- 948: ask 948-1 answered by the advisor: approved: scripts/test-server.mjs
+- 948: scope of plan 948 extended on orch/readiness-fixes-4 by the answer to 948-1: scripts/test-server.mjs
+- 948: scope of plan 948 extended on main too: scripts/test-server.mjs
+- 948: resumed from park/readiness-fixes-4-948: round 1, tier build, after: asking 948-1: replan needed: `pnpm run test:server` exits 1 with 'The command line is too long.' and the fix is in scripts/test-server.mjs, which is outside the
+- 948: the folder foodVibe1.0-orch-readiness-fixes-4-948 was installed (root, scripts, server)
+- 948: GATE: whole suites — left to the final gate (6 plans in this run)
+- 948: escalated to a fresh judgment-tier builder (round 2): gate: pnpm run test:server
+- 953: builder left undone (round 0): server/test/gemini-client.test.js: two tests fail, the file is outside the scope; [human] Settings card check: left for the Human
+- 953: parked: nothing to save (nothing uncommitted)
+- 953: ask 953-1 (scope, the Human or the advisor answers): May server/test/gemini-client.test.js be added to plan 953's scope, so its two anonymous GET /ai/usage reads send the admin token?
+- 953: decided without the Human: advisor · scope: ask 953-1 ("May server/test/gemini-client.test.js be added to plan 953's scope, so its two anonymous GET /ai/usage reads send the admin token?") answered: approved: server/test/gemini-client.test.js
+- 948: builder left undone (round 2): the gate's test:server will fail on server/test/auth-messages.test.js until INVALID_DISPLAY_NAME is in shared/auth-error-codes.json (out of scope); [human] cards (sign-up, team row, loading list) are for the Human
+- 948: parked: nothing to save (nothing uncommitted)
+- 948: ask 948-2 (scope, the Human or the advisor answers): May plan 948 add INVALID_DISPLAY_NAME to shared/auth-error-codes.json and map it to an existing message key (or a new 'display_name_too_long' dictionary key) in src/app/core/utils/auth-messages.util.ts, so the auth code-list tests pass?
+- 948: ask 948-2: advisor declined: a sensitive path
+- 953: ask 953-1 answered by the advisor: approved: server/test/gemini-client.test.js
+- 953: scope of plan 953 extended on orch/readiness-fixes-4 by the answer to 953-1: server/test/gemini-client.test.js
+- 953: scope of plan 953 extended on main too: server/test/gemini-client.test.js
+- 953: resumed from park/readiness-fixes-4-953: round 0, tier build, after: asking 953-1: ESCALATE scope: ESCALATE: scope server/test/gemini-client.test.js — `pnpm exec vitest run` on 53 route test files gave 991 passed and 2 failed, bo
+- 953: the folder foodVibe1.0-orch-readiness-fixes-4-953 was installed (root, scripts, server)
+- 953: GATE: skip pnpm run test:ci — no change under src/**, public/**, shared/**, angular.json, tsconfig*.json, karma.conf.*
+- 953: merge check: skipped — clean merge
+- 948: ask 948-2 answered by the human: approved: shared/auth-error-codes.json, src/app/core/utils/auth-messages.util.ts
+- 948: scope of plan 948 extended on orch/readiness-fixes-4 by the answer to 948-2: shared/auth-error-codes.json, src/app/core/utils/auth-messages.util.ts
+- 948: scope of plan 948 extended on main too: shared/auth-error-codes.json, src/app/core/utils/auth-messages.util.ts
+- 948: resumed from park/readiness-fixes-4-948: round 2, tier judgment, after: asking 948-2: replan needed: ESCALATE: scope — pnpm exec vitest run test/auth-messages.test.js exits 1 ('INVALID_DISPLAY_NAME' is not in shared/auth-error-codes
+- 948: starts on the judgment tier: resumed on the tier the stopped attempt ran on
+- 948: the folder foodVibe1.0-orch-readiness-fixes-4-948 was installed (root, scripts, server)
+- 948: builder left undone (round 2): the light checks override-check, lint:icons, lint:no-native-select, plan-ledger-check, breadcrumbs-check and ci-scope-check: the BUILDER_SHELL hook refused each one as a whole suite, so they were not run by hand; the commit hook ran plan-ledger-check and it passed
+- 948: GATE: whole suites — left to the final gate (6 plans in this run)
+- 948: parked: nothing to save (nothing uncommitted)
+- 948: ask 948-3 (technical, the Human or the advisor answers): Plan 948 used its fix rounds (2 of 2) and still fails: review STOP: major plans/948-real-names-for-people-and-stamps.plan.md:194 A3: a new event's first history stamp still uses the login name. Leave it parked, or retry it?
+- 948: decided without the Human: advisor · technical: ask 948-3 ("Plan 948 used its fix rounds (2 of 2) and still fails: review STOP: major plans/948-real-names-for-people-and-stamps.plan.md:194 A3: a new event's first history") answered: park: leave the plan parked for the Human to replan
+- 948: ask 948-3 answered by the advisor: park: leave the plan parked for the Human to replan
+- 948: ask 948-3 answered: park (by the advisor) — plan 948 parked; the question was: Plan 948 used its fix rounds (2 of 2) and still fails: review STOP: major plans/948-real-names-for-people-and-stamps.plan.md:194 A3: a new event's first history stamp still uses the login name. Leave it parked, or retry it?
+- builders at once: at most 2
+- make this a default? the team list shows the display name first with the login name small beneath it — reverse: show only the login name in team-tab.component.html (trigger: list) — reply: default yes run-list
+- make this a default? the server ignores a client-sent `_id` on POST /data/:type in every case — reverse: honour the sent id again in server/routes/generic.js (trigger: screen) — reply: default yes run-screen
 
 ## Models per agent
 
@@ -324,8 +439,20 @@ triage: shadow · agreement (last 50): 56% · collapsed: 0 · ask: 0 · follow-u
 - 942 builder: sonnet
 - 942 reviewer: sonnet
 - 942 builder fix: sonnet
+- 943 builder: sonnet
+- 943 reviewer: sonnet
 - 944 builder: sonnet
 - 944 reviewer: sonnet
+- 945 builder: sonnet
+- 945 reviewer: sonnet
+- 948 builder: opus
+- 948 reviewer: sonnet
+- 949 builder: sonnet
+- 949 reviewer: sonnet
+- 950 builder: sonnet
+- 950 reviewer: sonnet
+- 953 builder: sonnet
+- 953 reviewer: sonnet
 - 957 builder: sonnet
 - 957 reviewer: sonnet
 
@@ -369,10 +496,19 @@ triage: shadow · agreement (last 50): 56% · collapsed: 0 · ask: 0 · follow-u
 31. 937 Price-change and credit panels tell the truth: no false overcharge, the dish numbers match the recipe, the credit asks nothing it knows, the events list names the product: `/menu-library` · look at the amber triangle of an event after a price rise · its tip names the product, the percent and the new price.
 32. 942 The prep sheet lists the products of every dish and every preparation, and the cook view shows the scale factor and exact amounts: Event page of the wedding (250 guests) · "פעולות מהירות" > "צ׳קליסט והדפסות" > "דפי הכנה" > "לפי מנה" > "תצוגה" · the salad lists its four products with their amounts and the chicken dish lists the sauce and, below it, the sauce's products with the column "בתוך" saying which preparation each belongs to.
 33. 942 The prep sheet lists the products of every dish and every preparation, and the cook view shows the scale factor and exact amounts: Cook view of the salad · type 12 in the number box next to "מנה" · the badge "×3.00" shows next to the box and the amounts are whole grams with no ½ or ⅓.
-34. 944 Price-list and invoice import rows: pick a unit, say why a row is held back, keep the chosen supplier, match short names, store real categories: Page "ייבוא מקובץ" (`/inventory/import-file`) · choose a price file with no unit column · each row shows a unit picker, picking a unit makes the row saveable, and no English `unit` or `kg` is shown.
-35. 944 Price-list and invoice import rows: pick a unit, say why a row is held back, keep the chosen supplier, match short names, store real categories: Page "ייבוא מקובץ" · choose `docs/demo-files/price-list-other-columns.xlsx` · the box "המחיר בקובץ הוא למארז" is already ticked and the rice row reads 10.5; the oil row says which unit the product is kept in.
-36. 944 Price-list and invoice import rows: pick a unit, say why a row is held back, keep the chosen supplier, match short names, store real categories: Page "ייבוא" (`/inventory/import`) · pick a supplier first, then scan a receipt whose header names a shorter supplier · the supplier you picked is still selected after the scan and the line `תפו״א` is linked to the potatoes.
+34. 943 A consultant who picks a client's business on the dashboard really switches to it: Top bar "החלפת עסק" of the consultant, while on the dashboard · pick "קייטרינג אלמוג - יעל ברק" · the page reloads and reads revenue ₪129,477.97 with 5 closed events, and the banner "אתם עובדים עכשיו בעסק ... כיועצים" shows.
+35. 944 Price-list and invoice import rows: pick a unit, say why a row is held back, keep the chosen supplier, match short names, store real categories: Page "ייבוא מקובץ" (`/inventory/import-file`) · choose a price file with no unit column · each row shows a unit picker, picking a unit makes the row saveable, and no English `unit` or `kg` is shown.
+36. 944 Price-list and invoice import rows: pick a unit, say why a row is held back, keep the chosen supplier, match short names, store real categories: Page "ייבוא מקובץ" · choose `docs/demo-files/price-list-other-columns.xlsx` · the box "המחיר בקובץ הוא למארז" is already ticked and the rice row reads 10.5; the oil row says which unit the product is kept in.
+37. 944 Price-list and invoice import rows: pick a unit, say why a row is held back, keep the chosen supplier, match short names, store real categories: Page "ייבוא" (`/inventory/import`) · pick a supplier first, then scan a receipt whose header names a shorter supplier · the supplier you picked is still selected after the scan and the line `תפו״א` is linked to the potatoes.
+38. 945 The dashboard and month-end numbers follow the decided rules: calendar month, -₪51.60, kg from 1,000 g, real inquiries, one AI counter, nothing hidden behind a banner: Dashboard of an owner with closed events and no opening details · look at the top of the page · the "ביצועים" area (פניות, אירועים שנסגרו, אחוז סגירה, הכנסות, דיוק תמחור) is visible with the opening-details banner next to it, and the first chip reads "החודש".
+39. 945 The dashboard and month-end numbers follow the decided rules: calendar month, -₪51.60, kg from 1,000 g, real inquiries, one AI counter, nothing hidden behind a banner: Event page, "סגירת אירוע" of an event that lost money · read "הפרש" · it reads like "-₪51.60".
+40. 945 The dashboard and month-end numbers follow the decided rules: calendar month, -₪51.60, kg from 1,000 g, real inquiries, one AI counter, nothing hidden behind a banner: Settings, "הגדרות עסק" card of AI use and the tab "שימוש" · read the number of AI calls in both · they are the same number.
+41. 949 Hebrew words, not raw keys and English: the recipe volume tile and the POS sales import read right: Recipe builder, a saved recipe with a liquid row · click the weight number in the green tile · the tile label reads "נפח" and the number "40 ml"; hover the small warning icon and open it · the box title and its tooltip are Hebrew sentences, no word with an underscore.
+42. 949 Hebrew words, not raw keys and English: the recipe volume tile and the POS sales import read right: `/restaurant-menu/sales/import`, choose the sample file with the header `תאריך,שם הפריט,כמות,סכום נטו` · the four column boxes show תאריך, שם הפריט, כמות, סכום נטו with no raw key; open any box · its first option reads "ללא".
+43. 950 The price saved from a receipt or invoice is worked out by the server, so any caller gets the same stored price: `/inventory/import`, photograph or choose the sample receipt that says prices include VAT (tomatoes ₪14.16, rice ₪17.70 for 2) · open the preview · the tomatoes row shows ₪12.00 and the rice row ₪15.00 (rice marked "לבדיקה"); save · open the product "עגבניות" · its new supplier line reads ₪12.00.
+44. 953 A stranger or another business cannot probe record ids, plant a prep sheet, read the platform's AI use, or reach the dev guest sign-in: Settings, the card "שימוש החודש" (signed in as an owner) · open Settings · the card still shows "נוצלו N מתוך M קריאות AI" and the AI recipe window's usage line still shows its number.
 
+- Decide on 948: review STOP: major plans/948-real-names-for-people-and-stamps.plan.md:194 A3: a new event's first history stamp still uses the login name (fix rounds used: 2 of 2) — needs the Human — ask 948-3 answered: park (by the advisor)
 - Review and merge the run branch (PowerShell, one line each):
 
 ```powershell
@@ -382,4 +518,4 @@ gh pr create --base main --head orch/readiness-fixes-4 --title "Orchestrator run
 
 Context added by learning: 1.1k chars across 5 roles
 
-Trend (last 3 runs): ✗ per plan 0 → 0 → - · fix rounds per plan 1.75 → 0.44 → 0.55 · parked 1 → 0 → 0
+Trend (last 3 runs): ✗ per plan 0 → 0 → - · fix rounds per plan 1.75 → 0.44 → 0.47 · parked 1 → 0 → 1
