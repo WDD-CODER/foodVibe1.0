@@ -95,6 +95,7 @@ offer `approved: <path>`; then append the path to the scope block above and retr
 
 - `stageAfterDeposit` in `src/app/core/utils/event-stage-ui.util.ts` — family: helpers — rung: 1 — why: the stage rule next to `needsDateFor` and `canPickNotClosed` that the stage bar already uses, so it is one pure function a spec can reach.
 - `pruneUnnamedEmptySections` in `src/app/pages/menu-intelligence/menu-form.util.ts` — family: helpers — rung: 1 — why: sits beside `pruneBlankMenuItems`, which already drops blank dish rows before the check.
+- `.is-missing` in `src/app/pages/menu-intelligence/_paper-ui.scss` — family: entity-form — rung: 2 — why: a page-local state on the existing `.section-title-plain` heading (the plan's UI/UX Notes name it); it only takes the danger colour, no new engine class.
 
 ## Adopt Check
 - none — why: no rung-4 row and no package.json change.

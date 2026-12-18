@@ -405,7 +405,7 @@
 }
 
 // The line under the heading sits in the middle, like the heading itself.
-.menu-section .section-header .section-needs-name {
+.menu-section .section-header [role='alert'] {
   inset-inline: 0;
   margin-inline: auto;
 }

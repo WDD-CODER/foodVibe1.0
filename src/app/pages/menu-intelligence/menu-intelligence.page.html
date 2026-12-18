@@ -252,10 +252,7 @@
                   <lucide-icon name="trash-2" [size]="14"></lucide-icon>
                 </button>
                 @if (isCourseNameMissing(section)) {
-                <span
-                  class="c-field-error section-needs-name no-print"
-                  role="alert"
-                  [id]="'section-needs-name-' + sectionIndex"
+                <span class="c-field-error no-print" role="alert" [id]="'section-needs-name-' + sectionIndex"
                   >{{ 'menu_section_needs_name' | translatePipe }}</span
                 >
                 }
