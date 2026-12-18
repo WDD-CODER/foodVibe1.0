@@ -237,6 +237,8 @@ export class UserService {
       `${this.authBase}${API.auth('signup')}`,
       {
         name: newUser.name,
+        // Plan 948: the real name is sent only when typed.
+        ...(newUser.displayName?.trim() ? { displayName: newUser.displayName.trim() } : {}),
         email: newUser.email,
         imgUrl: newUser.imgUrl,
         password: hashedPassword,

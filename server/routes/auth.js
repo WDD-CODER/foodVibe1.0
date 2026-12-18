@@ -7,7 +7,7 @@ const { cloneMasterDataToBusiness } = require('../services/clone-master');
 const { syncMasterToBusiness } = require('../services/sync-master');
 const { getMasterVersion } = require('../services/master-version');
 const { newId } = require('../utils/id');
-const { isValidUsername, isValidPasswordHash, isValidPlainPassword } = require('../utils/username');
+const { isValidUsername, isValidPasswordHash, isValidPlainPassword, cleanDisplayName, DISPLAY_NAME_MAX_LENGTH } = require('../utils/username');
 const { NAME_MAX_LENGTH } = require('../generated/schemas/base.schema');
 const { currentTermsVersion } = require('../utils/terms-version');
 const { verifyToken } = require('../middleware/auth');
@@ -118,6 +118,7 @@ async function signAccess(user) {
   const payload = {
     userId: String(user._id),
     name: user.name,
+    ...(user.displayName && { displayName: user.displayName }),
     businessId: session.businessId,
     businessRole: session.businessRole,
     isPlatformAdmin: user.isPlatformAdmin === true,
@@ -136,6 +137,7 @@ async function toPublicUser(user, session) {
   const out = {
     _id: user._id,
     name: user.name,
+    ...(user.displayName && { displayName: user.displayName }),
     email: user.email,
     imgUrl: user.imgUrl || '',
     businessId: session.businessId ?? null,
@@ -173,7 +175,7 @@ async function syncBusinessOf(user, masterVersion) {
 
 router.post('/signup', signupLimiter, async (req, res) => {
   try {
-    const { name, email, imgUrl, password, businessName, businessKind, termsVersion } = req.body;
+    const { name, email, imgUrl, password, businessName, businessKind, termsVersion, displayName } = req.body;
 
     // Plan 584: no account without accepting the current terms; checked before any write.
     if (termsVersion !== currentTermsVersion()) return res.status(400).json({ error: 'TERMS_NOT_ACCEPTED' });
@@ -192,6 +194,10 @@ router.post('/signup', signupLimiter, async (req, res) => {
     if (!EMAIL_REGEX.test(email.trim())) {
       return res.status(400).json({ error: 'INVALID_EMAIL' });
     }
+
+    // Plan 948: the real name is optional (1-60 chars after trim); a longer one is refused before any write.
+    const cleanName = cleanDisplayName(displayName);
+    if (cleanName && cleanName.length > DISPLAY_NAME_MAX_LENGTH) return res.status(400).json({ error: 'INVALID_DISPLAY_NAME' });
 
     // Plan 426/472: the business name is optional (max 200 chars after trim); empty falls back to the default name.
     const trimmedBusinessName = typeof businessName === 'string' ? businessName.trim() : '';
@@ -223,6 +229,7 @@ router.post('/signup', signupLimiter, async (req, res) => {
     const masterVersion = await getMasterVersion();
     const created = await User.create({
       _id, name, email, imgUrl: imgUrl || '', passwordHash,
+      ...(cleanName && { displayName: cleanName }),
       termsAcceptedVersion: termsVersion, termsAcceptedAt: Date.now(), termsAcceptedIp: req.ip || null,
     });
     const user = created.toObject();

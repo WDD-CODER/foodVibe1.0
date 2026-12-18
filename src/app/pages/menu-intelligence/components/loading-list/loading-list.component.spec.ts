@@ -126,6 +126,54 @@ describe('LoadingListComponent', () => {
     expect(el.querySelector('.loading-progress')?.textContent).toBe('loading_list_progress')
   })
 
+  describe('plan 948 - who loaded each row and when', () => {
+    // 2026-01-05 12:30 UTC is 14:30 in Israel (winter, UTC+2), on a day that is not today.
+    const AT = Date.UTC(2026, 0, 5, 12, 30)
+    const lines = () =>
+      Array.from(el.querySelectorAll('[data-testid="loading-loaded-by"]')).map((n) => n.textContent?.trim())
+    beforeEach(() => {
+      const tr = TestBed.inject(TranslationService) as unknown as { translate: (k: string) => string }
+      tr.translate = (k: string) => (k === 'loading_loaded_by' ? 'נטען על ידי {name} · {time}' : k)
+    })
+
+    it('a loaded row shows the stored name and its Israel time under the item', async () => {
+      store.set([
+        event({ siteLogistics: { answers: [], loaded: [{ key: 'eq:a', at: AT, by: 'st1', byName: 'מיכל סגל' }] } })
+      ])
+      await create()
+      expect(lines()).toEqual(['נטען על ידי מיכל סגל · 05/01 14:30'])
+      const row = el.querySelector('[data-testid="loading-loaded-by"]')!.closest('td')!
+      expect(row.textContent).toContain('ציוד a')
+    })
+
+    it('a tick made today shows the time only', async () => {
+      const now = Date.now()
+      const time = new Date(now).toLocaleTimeString('he-IL', {
+        timeZone: 'Asia/Jerusalem',
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: false
+      })
+      store.set([
+        event({ siteLogistics: { answers: [], loaded: [{ key: 'eq:a', at: now, by: 'st1', byName: 'מיכל סגל' }] } })
+      ])
+      await create()
+      expect(lines()).toEqual([`נטען על ידי מיכל סגל · ${time}`])
+    })
+
+    it('a row not loaded shows no such line', async () => {
+      await create()
+      expect(lines()).toEqual([])
+    })
+
+    it('a stamp with an empty byName shows no line', async () => {
+      store.set([event({ siteLogistics: { answers: [], loaded: [{ key: 'eq:a', at: AT, by: 'st1', byName: '' }] } })])
+      await create()
+      expect(boxes()[0].checked).toBeTrue()
+      expect(lines()).toEqual([])
+    })
+  })
+
   it('a finished event disables every box', async () => {
     store.set([event({ stage: 'finished' })])
     await create()

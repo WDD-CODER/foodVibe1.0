@@ -116,6 +116,20 @@
           </div>
 
           @if (isSignUp) {
+            <!-- Plan 948: real name (sign-up only, optional) -->
+            <div class="c-input-stack">
+              <label for="auth-display-name">{{ 'display_name' | translatePipe }}</label>
+              <input
+                id="auth-display-name"
+                type="text"
+                [(ngModel)]="displayName"
+                name="displayName"
+                autocomplete="name"
+                maxlength="60"
+                data-testid="auth-display-name"
+              />
+            </div>
+
             <!-- Business name (sign-up only) -->
             <div class="c-input-stack">
               <label for="auth-business-name">{{ 'business_name' | translatePipe }}</label>

@@ -23,7 +23,13 @@
         @for (member of team_(); track member._id) {
           <li class="c-list-row" data-testid="team-row">
             <span class="c-list-body-cell team-name">
-              <span class="c-ellipsis" data-testid="team-name">{{ member.name }}</span>
+              <span class="c-ellipsis" data-testid="team-name">{{ member.displayName || member.name }}</span>
+              <!-- Plan 948: with a real name the login name stays visible, small, so two people of one name differ. -->
+              @if (member.displayName) {
+                <small class="c-ellipsis team-login" data-testid="team-login"
+                  ><bdi dir="ltr">{{ member.name }}</bdi></small
+                >
+              }
               <!-- Plan 901: on a phone the last login moves under the name, so the name keeps its room. -->
               <span class="team-last-inline c-ellipsis" [attr.aria-label]="'team_col_last_login' | translatePipe">
                 @if (member.lastActiveAt) {

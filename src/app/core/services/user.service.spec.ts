@@ -394,6 +394,21 @@ describe('UserService (business model)', () => {
     })
   })
 
+  it('plan 948: signup posts displayName only when typed', async () => {
+    service
+      .signup({ name: 'neo', email: 'n@x.com', displayName: 'נועם ברלב' }, 'Password1', 'x', 'v-test')
+      .subscribe({ error: () => undefined })
+    await new Promise((r) => setTimeout(r, 500))
+    const withName = http.expectOne(SIGNUP_URL)
+    expect(withName.request.body.displayName).toBe('נועם ברלב')
+    withName.flush({ error: 'x' }, { status: 400, statusText: 'Bad Request' })
+    service.signup({ name: 'neo', email: 'n@x.com' }, 'Password1', 'x', 'v-test').subscribe({ error: () => undefined })
+    await new Promise((r) => setTimeout(r, 500))
+    const without = http.expectOne(SIGNUP_URL)
+    expect('displayName' in without.request.body).toBeFalse()
+    without.flush({ error: 'x' }, { status: 400, statusText: 'Bad Request' })
+  })
+
   it('plan 799: signup posts businessKind only when chosen', async () => {
     service
       .signup({ name: 'neo', email: 'n@x.com' }, 'Password1', 'x', 'v-test', 'restaurant')

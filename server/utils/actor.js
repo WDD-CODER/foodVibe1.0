@@ -6,9 +6,12 @@
  * A guest (non-member) write stamps `guestActor(channel)` instead (C-GUEST, ADR 0030).
  */
 
-/** The signed-in member who made the change: `{ userId, name }`. */
+/**
+ * The signed-in member who made the change: `{ userId, name }`. Plan 948: `name` is the person's real name from the
+ * token when it is set, else the login name.
+ */
 function actorOf(req) {
-  return { userId: req.user.userId, name: req.user.name ?? '' }
+  return { userId: req.user.userId, name: req.user.displayName || req.user.name || '' }
 }
 
 const GUEST_CHANNELS = { form: 'public:form', whatsapp: 'public:whatsapp' }
