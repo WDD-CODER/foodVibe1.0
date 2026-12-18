@@ -8,6 +8,7 @@ import type {
   EngineError,
   EventPlan,
   EventPlanInput,
+  IngredientLine,
   MissingItem,
   PrepLine,
   RawLine,
@@ -79,6 +80,7 @@ export function computeEventPlan(input: EventPlanInput): EventPlan {
   const lines = new Map<string, LineAcc>()
   const prepLines: PrepLine[] = []
   const dishCosts: DishCost[] = []
+  const ingredientLines: IngredientLine[] = []
   const errors: EngineError[] = []
   const missing: MissingItem[] = []
   const priceCache = new Map<string, Price>()
@@ -332,6 +334,14 @@ export function computeEventPlan(input: EventPlanInput): EventPlan {
       let cost = 0
       let partial = ctx.errored
       for (const c of ctx.contributions) {
+        ingredientLines.push({
+          productId: c.productId,
+          name: c.name,
+          qty: c.net,
+          unit: c.unit,
+          dishId: recipe._id,
+          ownerId: c.recipeId
+        })
         const acc = lines.get(c.key)
         if (acc) acc.net += c.net
         else {
@@ -418,7 +428,7 @@ export function computeEventPlan(input: EventPlanInput): EventPlan {
   const eventFoodCost = dishCosts.reduce((sum, d) => sum + d.cost, 0)
   const partial = dishCosts.some((d) => d.partial) || errors.length > 0 || missing.length > 0
 
-  return { rawLines, prepLines, dishCosts, eventFoodCost, partial, missing, errors }
+  return { rawLines, prepLines, ingredientLines, dishCosts, eventFoodCost, partial, missing, errors }
 }
 
 interface MiseRow {

@@ -41,6 +41,19 @@ export function formatQty(qty: number, unit: string): { qty: number; unit: strin
   return { qty: Math.ceil(roundTo(q, 6)), unit: trimmed }
 }
 
+/**
+ * Plan 942 — the cook view's exact amount: kg becomes whole grams, liter whole ml; any other unit is unchanged.
+ * An amount that would round to 0 stays in its own unit.
+ */
+export function cookAmount(qty: number, unit: string): { qty: number; unit: string } {
+  const trimmed = (unit ?? '').trim()
+  const key = UNIT_ALIASES[trimmed] ?? trimmed
+  const small = key === 'kg' ? 'gram' : key === 'liter' ? 'ml' : null
+  const whole = Math.round(roundTo(qty * 1000, 6))
+  if (!small || (whole === 0 && qty > 0)) return { qty, unit }
+  return { qty: whole, unit: small }
+}
+
 export function formatMoney(n: number): string {
   return '₪' + roundMoney(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 }

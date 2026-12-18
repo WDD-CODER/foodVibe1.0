@@ -27,6 +27,7 @@ const HE: Record<string, string> = {
   prep_sheets_nothing: 'אין מה להדפיס',
   prep_sheets_guests: '{n} סועדים',
   prep_sheets_col_note: 'הערה',
+  prep_sheets_in_prep: 'בתוך',
   prep_sheets_col_prep: 'הכנה',
   prep_sheets_col_product: 'מוצר',
   prep_sheets_col_purchase: 'יחידות רכש',

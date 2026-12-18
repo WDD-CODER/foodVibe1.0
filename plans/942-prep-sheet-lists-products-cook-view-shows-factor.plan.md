@@ -160,13 +160,13 @@ line per commit: `ok` or `conflict: <what>`. STOP for a go only on a `conflict`.
 
 These are the plan's milestones: a Worker does them in order and ticks each one after it is checked.
 
-- [ ] A1: Keep the products of every dish and every preparation in the event plan — add an optional list of per-dish product lines (dish, owner dish or preparation, name, amount, unit) to the plan type and fill it from the walk, one line per product per owner, for items with portions — src/app/core/engine/event-plan.types.ts, src/app/core/engine/event-plan.engine.ts
-- [ ] A2: Prove the engine numbers of the wedding — salad at factor 82.5 and sauce at ×8.25 with the amounts of the first Done-when item, and that costs, raw lines and prep lines are unchanged — src/app/core/engine/event-plan.engine.spec.ts
-- [ ] A3: Put the products on the prep sheet under each dish — after the preparation rows add one row per product with its amount (kilos from 1,000 g, house rounding) and the preparation it belongs to; a table column "בתוך" on this view only; a dish with nothing keeps its empty line — src/app/core/utils/prep-sheet-groups.util.ts
-- [ ] A4: Prove the sheet rows with the salad, the sauce and the repeat business — src/app/core/utils/prep-sheet-groups.util.spec.ts
-- [ ] A5: Add the cook amount helper — turns an amount in kg into grams and in liter into ml (whole numbers), leaves every other unit as it is — src/app/core/engine/rounding.ts, src/app/core/engine/rounding.spec.ts
-- [ ] A6: Show the factor and exact amounts in the cook view — the badge shows whenever the factor is not 1, the preset chip lights when the factor equals it, rows in kg or liter start in grams or ml with no fraction — src/app/pages/cook-view/cook-view.page.ts, src/app/pages/cook-view/cook-view.page.html
-- [ ] A7: Prove the cook view with 12 and 17 portions — specs for the badge, the chip and the amounts of the Done-when item — src/app/pages/cook-view/cook-view.page.spec.ts
+- [x] A1: Keep the products of every dish and every preparation in the event plan — add an optional list of per-dish product lines (dish, owner dish or preparation, name, amount, unit) to the plan type and fill it from the walk, one line per product per owner, for items with portions — src/app/core/engine/event-plan.types.ts, src/app/core/engine/event-plan.engine.ts
+- [x] A2: Prove the engine numbers of the wedding — salad at factor 82.5 and sauce at ×8.25 with the amounts of the first Done-when item, and that costs, raw lines and prep lines are unchanged — src/app/core/engine/event-plan.engine.spec.ts
+- [x] A3: Put the products on the prep sheet under each dish — after the preparation rows add one row per product with its amount (kilos from 1,000 g, house rounding) and the preparation it belongs to; a table column "בתוך" on this view only; a dish with nothing keeps its empty line — src/app/core/utils/prep-sheet-groups.util.ts
+- [x] A4: Prove the sheet rows with the salad, the sauce and the repeat business — src/app/core/utils/prep-sheet-groups.util.spec.ts
+- [x] A5: Add the cook amount helper — turns an amount in kg into grams and in liter into ml (whole numbers), leaves every other unit as it is — src/app/core/engine/rounding.ts, src/app/core/engine/rounding.spec.ts
+- [x] A6: Show the factor and exact amounts in the cook view — the badge shows whenever the factor is not 1, the preset chip lights when the factor equals it, rows in kg or liter start in grams or ml with no fraction — src/app/pages/cook-view/cook-view.page.ts, src/app/pages/cook-view/cook-view.page.html
+- [x] A7: Prove the cook view with 12 and 17 portions — specs for the badge, the chip and the amounts of the Done-when item — src/app/pages/cook-view/cook-view.page.spec.ts
 
 ## Technical Considerations
 - Client only. The engine adds one optional array (`ingredientLines?`) so every existing consumer and every literal `EventPlan` in a spec keeps compiling. `walkIngredient` already pushes each product contribution with the recipe it came from (`recipeId`); the final per-dish loop in `computeEventPlan` appends the line with `dishId: recipe._id`, `ownerId: c.recipeId`, `qty: c.net`.
@@ -192,3 +192,7 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - behaviour: the factor badge shows for any factor other than 1 (within 1e-9), with two decimals as before.
 - size: 10 files (0 new, 10 changed) plus the dictionary hotspot; one cause with two screens, kept as one plan (no spare number).
 - Overlap: 928 and 930 also edit `event-plan.types.ts` / `event-plan.engine.ts`; this plan adds one optional field and one append, so a merge is mechanical.
+- Step 0: drift checked by symbol (computeEventPlan, buildPrepSheetGroups, cook-view badge and amounts): no conflict.
+- evidence: ng test (engine, sheet, rounding, cook view specs) -> 86 of 86; menu-export spec -> 13 of 13; server vitest (11 focused files) -> 328 passed; pnpm run build -> complete.
+- open: src/app/pages/menu-intelligence/components/prep-sheets/prep-sheets.component.spec.ts "by dish: the dish without preps shows its empty text" fails: its pasta dish has a product, so it now lists it (A3). The file is outside the scope block.
+- behaviour: an amount that would round to 0 g or 0 ml stays in kg or liter; a kg or liter unit picked by hand is written as a decimal.

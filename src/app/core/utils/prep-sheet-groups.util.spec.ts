@@ -1,4 +1,12 @@
 import { computeEventPlan } from '../engine/event-plan.engine'
+import {
+  makeEvent,
+  makeInput,
+  makeProduct,
+  makeRecipe,
+  productIng,
+  recipeIng
+} from '../engine/testing/event-plan.fixture'
 import type { EventPlan, EventPlanInput, PrepLine } from '../engine/event-plan.types'
 import { FIXTURE_IDS as ID, FIXTURE_SUPPLIERS, buildFixtureInput } from '../engine/testing/event-plan.fixture'
 import type { Recipe } from '@models/recipe.model'
@@ -21,6 +29,9 @@ const TEXTS: Record<string, string> = {
   prep_sheets_col_note: 'הערה',
   prep_sheets_col_purchase: 'יחידות רכש',
   prep_sheets_for_dish: 'למנה',
+  prep_sheets_in_prep: 'בתוך',
+  gram: 'גרם',
+  liter: 'ליטר',
   no_supplier: 'ללא ספק',
   unit_short_unit: 'יח׳',
   kg: 'ק"ג'
@@ -107,10 +118,10 @@ describe('buildPrepSheetGroups (04.1 fixture)', () => {
     const { input, plan } = withStations('קר')
     const groups = buildPrepSheetGroups(plan, input.event, recipesById(input), 'by_dish', t)
     expect(groups.map((g) => g.title)).toEqual(['סלט', 'פסטה'])
-    expect(groups[0].rows.map((r) => r.name)).toEqual(['רוטב'])
+    expect(groups[0].rows.map((r) => r.name)).toEqual(['רוטב', 'עגבנייה', 'שמן זית', 'לימון'])
     expect(groups[0].emptyText).toBeUndefined()
-    expect(groups[1].rows).toEqual([])
-    expect(groups[1].emptyText).toBe('אין הכנות במנה זו')
+    expect(groups[1].rows.map((r) => r.name)).toEqual(['עגבנייה'])
+    expect(groups[1].emptyText).toBeUndefined()
   })
 
   it('by category: a mise row groups under its translated category, no category under "כללי"', () => {
@@ -191,10 +202,10 @@ describe('prepSheetTableRows', () => {
     ])
   })
 
-  it('by-dish groups have no "למנה" column', () => {
+  it('by-dish groups have a "בתוך" column and no "למנה" column', () => {
     const { input, plan } = withStations('קר')
     const [group] = buildPrepSheetGroups(plan, input.event, recipesById(input), 'by_dish', t)
-    expect(prepSheetTableRows(group, t)[0]).toEqual(['הכנה', 'כמות', 'יחידה', 'הערה'])
+    expect(prepSheetTableRows(group, t)[0]).toEqual(['הכנה', 'כמות', 'יחידה', 'בתוך', 'הערה'])
   })
 
   it('meta line: name, dd.mm.yyyy date, guests, serving type', () => {
@@ -204,5 +215,98 @@ describe('prepSheetTableRows', () => {
     expect(prepSheetMetaLine(event as typeof input.event, (k) => texts[k] ?? k)).toBe(
       'חתונה · 21.10.2026 · 80 סועדים · בופה'
     )
+  })
+})
+
+describe('by dish: the products of every dish and preparation (plan 942)', () => {
+  const product = (id: string, nameHebrew: string, baseUnit = 'gram') => makeProduct({ _id: id, nameHebrew, baseUnit })
+  const products = [
+    product('tomato', 'עגבניות'),
+    product('onion', 'בצל'),
+    product('oil', 'שמן זית', 'ml'),
+    product('salt', 'מלח')
+  ]
+  const dish = (id: string, nameHebrew: string, yieldAmount: number, ingredients: Recipe['ingredients']): Recipe =>
+    makeRecipe({ _id: id, nameHebrew, recipeType: 'dish', yieldAmount, yieldUnit: 'unit', ingredients })
+  const sauce = (ingredients: Recipe['ingredients']): Recipe =>
+    makeRecipe({ _id: 'sauce', nameHebrew: 'רוטב עגבניות ובצל', yieldAmount: 5, yieldUnit: 'kg', ingredients })
+
+  function tables(recipes: Recipe[], portions: number): { title: string; emptyText?: string; rows: unknown[] }[] {
+    const event = makeEvent(
+      recipes.filter((r) => r.recipeType === 'dish').map((r) => ({ recipeId: r._id, derivedPortions: portions }))
+    )
+    const plan = computeEventPlan(makeInput(event, products, recipes))
+    return buildPrepSheetGroups(plan, event, new Map(recipes.map((r) => [r._id, r])), 'by_dish', t).map((g) => ({
+      title: g.title,
+      emptyText: g.emptyText,
+      rows: prepSheetTableRows(g, t)
+        .slice(1)
+        .map((cells) => cells.slice(0, 4))
+    }))
+  }
+
+  const salad = dish('salad', 'סלט', 4, [
+    productIng('tomato', 800, 'gram'),
+    productIng('onion', 160, 'gram'),
+    productIng('oil', 60, 'ml'),
+    productIng('salt', 10, 'gram')
+  ])
+
+  it('lists the salad products and the sauce followed by its products', () => {
+    const recipes = [
+      salad,
+      dish('chicken', 'עוף', 4, [recipeIng('sauce', 0.5, 'kg')]),
+      sauce([
+        productIng('tomato', 6400, 'gram'),
+        productIng('onion', 800, 'gram'),
+        productIng('oil', 400, 'ml'),
+        productIng('salt', 100, 'gram')
+      ])
+    ]
+    const [first, second] = tables(recipes, 330)
+    expect(first.emptyText).toBeUndefined()
+    expect(first.rows).toEqual([
+      ['עגבניות', 66, 'ק"ג', ''],
+      ['בצל', 13.2, 'ק"ג', ''],
+      ['שמן זית', 4.95, 'ליטר', ''],
+      ['מלח', 825, 'גרם', '']
+    ])
+    expect(second.rows).toEqual([
+      ['רוטב עגבניות ובצל', 41.25, 'ק"ג', ''],
+      ['עגבניות', 52.8, 'ק"ג', 'רוטב עגבניות ובצל'],
+      ['בצל', 6.6, 'ק"ג', 'רוטב עגבניות ובצל'],
+      ['שמן זית', 3.3, 'ליטר', 'רוטב עגבניות ובצל'],
+      ['מלח', 825, 'גרם', 'רוטב עגבניות ובצל']
+    ])
+  })
+
+  it('lists each of the three onion rows separately (the repeat of F-086)', () => {
+    const recipes = [
+      dish('chicken', 'עוף', 1, [recipeIng('sauce', 0.5, 'kg'), productIng('onion', 100, 'gram')]),
+      dish('salad', 'סלט', 1, [productIng('onion', 100, 'gram')]),
+      sauce([productIng('onion', 1000, 'gram')])
+    ]
+    const [chicken, plain] = tables(recipes, 250)
+    expect(chicken.rows).toEqual([
+      ['רוטב עגבניות ובצל', 125, 'ק"ג', ''],
+      ['בצל', 25, 'ק"ג', 'רוטב עגבניות ובצל'],
+      ['בצל', 25, 'ק"ג', '']
+    ])
+    expect(plain.rows).toEqual([['בצל', 25, 'ק"ג', '']])
+  })
+
+  it('sums a dish listed twice and keeps the empty line of a dish with nothing', () => {
+    const recipes = [salad, dish('empty', 'ריקה', 1, [])]
+    const event = makeEvent([
+      { recipeId: 'salad', derivedPortions: 4 },
+      { recipeId: 'salad', derivedPortions: 4 },
+      { recipeId: 'empty', derivedPortions: 4 }
+    ])
+    const plan = computeEventPlan(makeInput(event, products, recipes))
+    const groups = buildPrepSheetGroups(plan, event, new Map(recipes.map((r) => [r._id, r])), 'by_dish', t)
+    expect(groups[0].rows.length).toBe(4)
+    expect(groups[0].rows[0].qty).toBe(1.6)
+    expect(groups[1].rows).toEqual([])
+    expect(groups[1].emptyText).toBe('אין הכנות במנה זו')
   })
 })

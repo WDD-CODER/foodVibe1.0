@@ -370,7 +370,7 @@
                 (addNewChosen)="pendingAddName_.set($event)"
               >
               </app-custom-select>
-              @if (recipe.yieldUnit !== selectedUnit_()) {
+              @if (isScaled_()) {
               <span class="conversion-badge cv-num"> ×{{ scaleFactor_() | number: '1.2-2' }} </span>
               }
             </div>
@@ -484,7 +484,10 @@
                     </span>
                     }
                   </span>
-                  <span class="cv-ing-amt cv-num">{{ getDisplayAmount(i, row) | formatQuantity }}</span>
+                  <span class="cv-ing-amt cv-num"
+                    >{{ isDecimalUnit(getDisplayUnit(i, row)) ? (getDisplayAmount(i, row) | number: '1.0-3') :
+                    (getDisplayAmount(i, row) | formatQuantity) }}</span
+                  >
                   <span class="cv-ing-unit">
                     {{ getDisplayUnit(i, row) | translatePipe }} @if (row.availableUnits.length > 1) {
                     <lucide-icon name="arrow-left-right" [size]="14"></lucide-icon>

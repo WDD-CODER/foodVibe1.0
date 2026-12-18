@@ -281,6 +281,84 @@ describe('CookViewPage', () => {
     })
   })
 
+  // Plan 942 - the cook view shows the factor and exact amounts.
+  describe('factor and exact amounts (plan 942)', () => {
+    const rows = (amounts: [number, string][]) =>
+      amounts.map(([amount, unit], i) => ({ referenceId: `p${i}`, type: 'product', amount, unit }))
+    const dish = (amounts: [number, string][]): Recipe =>
+      ({
+        _id: 'r1',
+        nameHebrew: 'x',
+        recipeType: 'dish',
+        steps: [],
+        yieldAmount: 4,
+        yieldUnit: 'dish',
+        ingredients: rows(amounts)
+      }) as unknown as Recipe
+    const salad = dish([
+      [0.8, 'kg'],
+      [0.16, 'kg'],
+      [0.04, 'liter']
+    ])
+    const chicken = dish([
+      [0.8, 'kg'],
+      [0.4, 'kg'],
+      [0.32, 'kg'],
+      [0.04, 'liter']
+    ])
+
+    async function open(recipe: Recipe) {
+      await TestBed.configureTestingModule({
+        imports: [CookViewPage, LucideAngularModule.pick({ ...icons, MoreVertical: icons.EllipsisVertical })],
+        providers: [
+          provideRouter([]),
+          provideHttpClient(),
+          provideHttpClientTesting(),
+          { provide: TranslationService, useValue: { translate: (k: string) => k, resolveUnit: (k: string) => k } },
+          { provide: ActivatedRoute, useValue: { data: of({ recipe }), snapshot: { params: {} } } }
+        ]
+      }).compileComponents()
+      const fixture = TestBed.createComponent(CookViewPage)
+      fixture.detectChanges()
+      const el = fixture.nativeElement as HTMLElement
+      const texts = (selector: string) => Array.from(el.querySelectorAll(selector), (e) => e.textContent!.trim())
+      return {
+        type(qty: number) {
+          ;(fixture.componentInstance as unknown as { setQuantity: (v: number) => void }).setQuantity(qty)
+          fixture.detectChanges()
+        },
+        badge: () => texts('.conversion-badge')[0] ?? null,
+        lit: () => texts('.cv-mult-chip.is-on'),
+        amounts: () => texts('.cv-ing-amt'),
+        units: () => texts('.cv-ing-unit')
+      }
+    }
+
+    it('shows no badge at 1x', async () => {
+      const t = await open(salad)
+      expect(t.badge()).toBeNull()
+      expect(t.lit()).toEqual(['multiplier_1x'])
+    })
+
+    it('shows ×3.00, lights 3x and writes grams and ml for 12 portions of the salad', async () => {
+      const t = await open(salad)
+      t.type(12)
+      expect(t.badge()).toBe('×3.00')
+      expect(t.lit()).toEqual(['multiplier_3x'])
+      expect(t.amounts()).toEqual(['2,400', '480', '120'])
+      expect(t.units()).toEqual(['gram', 'gram', 'ml'])
+    })
+
+    it('shows ×4.25 with no chip lit for 17 portions of the chicken dish', async () => {
+      const t = await open(chicken)
+      t.type(17)
+      expect(t.badge()).toBe('×4.25')
+      expect(t.lit()).toEqual([])
+      expect(t.amounts()).toEqual(['3,400', '1,700', '1,360', '170'])
+      expect(t.units()).toEqual(['gram', 'gram', 'gram', 'ml'])
+    })
+  })
+
   // Plan 893 - a link can open the recipe at an amount to make.
   describe('amount from the link (plan 893)', () => {
     const recipe = (id: string, yieldAmount: number): Recipe =>

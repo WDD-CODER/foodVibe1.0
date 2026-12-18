@@ -1,5 +1,6 @@
 import {
   cleanFloat,
+  cookAmount,
   formatDecimal1,
   formatMoney,
   formatPct1,
@@ -55,5 +56,22 @@ describe('rounding', () => {
     expect(cleanFloat(5.2)).toBe(5.2)
     expect(cleanFloat(110.00000000000001, 2)).toBe(110)
     expect(cleanFloat(5.25, 2)).toBe(5.25)
+  })
+})
+
+describe('cookAmount (plan 942)', () => {
+  it('writes kg as whole grams and liter as whole ml', () => {
+    expect(cookAmount(2.4, 'kg')).toEqual({ qty: 2400, unit: 'gram' })
+    expect(cookAmount(0.48, 'kg')).toEqual({ qty: 480, unit: 'gram' })
+    expect(cookAmount(1.7, 'kg')).toEqual({ qty: 1700, unit: 'gram' })
+    expect(cookAmount(1.36, 'kg')).toEqual({ qty: 1360, unit: 'gram' })
+    expect(cookAmount(0.12, 'liter')).toEqual({ qty: 120, unit: 'ml' })
+    expect(cookAmount(0.17, 'liter')).toEqual({ qty: 170, unit: 'ml' })
+  })
+
+  it('leaves other units, and an amount that would round to 0, as they are', () => {
+    expect(cookAmount(2.5, 'unit')).toEqual({ qty: 2.5, unit: 'unit' })
+    expect(cookAmount(1.5, 'tablespoon')).toEqual({ qty: 1.5, unit: 'tablespoon' })
+    expect(cookAmount(0.0002, 'kg')).toEqual({ qty: 0.0002, unit: 'kg' })
   })
 })
