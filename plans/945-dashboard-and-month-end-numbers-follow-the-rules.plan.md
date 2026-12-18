@@ -69,6 +69,9 @@ src/app/pages/recipe-builder/components/recipe-header/recipe-header.component.ts
 src/app/pages/recipe-builder/components/recipe-header/recipe-header.component.spec.ts
 src/app/pages/settings/components/usage-report-tab/usage-report-tab.component.ts
 src/app/pages/settings/components/usage-report-tab/usage-report-tab.component.spec.ts
+server/test/ai-business-allowance.test.js
+src/app/pages/inventory/components/product-import/product-import.component.spec.ts
+docs/brain/component-families.md
 ```
 
 ## Read Scope
