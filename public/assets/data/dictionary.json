@@ -5008,6 +5008,9 @@
     "stat_inquiries_what": "אירועים שנוצרו וגם בקשות שלא הפכו לאירוע",
     "kpi_low_stock_what": "מוצרים שהוגדרה להם כמות מינימום",
     "weight_kg_text": "{n} ק\"ג",
-    "weight_g_text": "{n} גרם"
+    "weight_g_text": "{n} גרם",
+    "volume": "נפח",
+    "not_convertible": "לא נכללו בסכום",
+    "items_not_convertible": "יש רכיבים שאי אפשר להמיר ליחידה אחת, הם לא נכללו בסכום"
   }
 }

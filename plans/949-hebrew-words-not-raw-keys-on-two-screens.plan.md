@@ -143,11 +143,11 @@ line per commit: `ok` or `conflict: <what>`. STOP for a go only on a `conflict`.
 
 These are the plan's milestones: a Worker does them in order and ticks each one after it is checked.
 
-- [ ] A1: Give the recipe tile its missing Hebrew words — add `volume`, `not_convertible` and `items_not_convertible` to the dictionary (values in UI/UX Notes) and a spec case that reads them from the dictionary file — public/assets/data/dictionary.json, src/app/pages/recipe-builder/components/recipe-header/recipe-header.component.spec.ts
-- [ ] A2: Let the sales import find the "שם הפריט" column — extend the item word list with `^שם ה?פריט$`, `^ה?פריט$`, `^שם ה?מוצר$`, `^שם ה?מנה$` and keep the existing rows; spec cases of the second Done-when item — src/app/core/utils/sales-import.util.ts, src/app/core/utils/sales-import.util.spec.ts
-- [ ] A3: Show the "none" choice of the column boxes in Hebrew — `columnOptions_` takes the first label from `translation_.translate('sales_import_field_none')`; the header names stay raw because the boxes keep `translateLabels` off — src/app/pages/restaurant-menu/dish-sales/import/sales-import.component.ts
-- [ ] A4: Count a name that equals a dish as linked from the start — in `links_()` an unconfirmed draft that is `preselected` with a `dishId` counts as a `dish` link (factor from its box); `confirm` still stores the alias, `setDish` clears `preselected` as today; replace the old comment that says such a name is never linked until the owner taps confirm — src/app/pages/restaurant-menu/dish-sales/import/sales-import.component.ts
-- [ ] A5: Cover the sales import with the finding's own numbers — cases of the third Done-when item (Hebrew "none" option; 112 lines, 14 days, 8 names, 5 same-name: 704 units and 3 unlinked at once, 1122 units and 0 after the three are linked; change of a pre-selected dish; confirm stores the alias) — src/app/pages/restaurant-menu/dish-sales/import/sales-import.component.spec.ts
+- [x] A1: Give the recipe tile its missing Hebrew words — add `volume`, `not_convertible` and `items_not_convertible` to the dictionary (values in UI/UX Notes) and a spec case that reads them from the dictionary file — public/assets/data/dictionary.json, src/app/pages/recipe-builder/components/recipe-header/recipe-header.component.spec.ts
+- [x] A2: Let the sales import find the "שם הפריט" column — extend the item word list with `^שם ה?פריט$`, `^ה?פריט$`, `^שם ה?מוצר$`, `^שם ה?מנה$` and keep the existing rows; spec cases of the second Done-when item — src/app/core/utils/sales-import.util.ts, src/app/core/utils/sales-import.util.spec.ts
+- [x] A3: Show the "none" choice of the column boxes in Hebrew — `columnOptions_` takes the first label from `translation_.translate('sales_import_field_none')`; the header names stay raw because the boxes keep `translateLabels` off — src/app/pages/restaurant-menu/dish-sales/import/sales-import.component.ts
+- [x] A4: Count a name that equals a dish as linked from the start — in `links_()` an unconfirmed draft that is `preselected` with a `dishId` counts as a `dish` link (factor from its box); `confirm` still stores the alias, `setDish` clears `preselected` as today; replace the old comment that says such a name is never linked until the owner taps confirm — src/app/pages/restaurant-menu/dish-sales/import/sales-import.component.ts
+- [x] A5: Cover the sales import with the finding's own numbers — cases of the third Done-when item (Hebrew "none" option; 112 lines, 14 days, 8 names, 5 same-name: 704 units and 3 unlinked at once, 1122 units and 0 after the three are linked; change of a pre-selected dish; confirm stores the alias) — src/app/pages/restaurant-menu/dish-sales/import/sales-import.component.spec.ts
 
 ## Technical Considerations
 - Backend / API: none; the save still sends the same day rows, now including the pre-selected names the owner left as they were.
@@ -172,3 +172,10 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - behaviour: the definite-article forms of the item column word ("שם הפריט", "שם המוצר", "שם המנה", "הפריט") are recognised; a bare "שם" is not.
 - behaviour: one neutral Hebrew sentence for the `not_convertible` warning in both weight and volume mode.
 - size: 5 files plus the dictionary (0 new, 5 changed).
+
+### Builder evidence
+- ng test --include sales-import.component.spec.ts -> exit 0, TOTAL: 10 SUCCESS
+- ng test --include sales-import.util.spec.ts -> exit 0, TOTAL: 18 SUCCESS
+- ng test --include recipe-header.component.spec.ts -> exit 0, TOTAL: 25 SUCCESS
+- pnpm run build -> exit 0
+- A4: `setDish` no longer clears `preselected`, so a changed pre-selected dish moves its units at once (third Done-when item), against the sub-task's "clears preselected as today"; `undoSkip` sets it again for a same-name dish.

@@ -89,7 +89,11 @@ const WORDS: Record<keyof SalesMapping, RegExp[]> = {
     /^product/i,
     /^name$/i,
     /^description$/i,
-    /^תיאור$/
+    /^תיאור$/,
+    /^שם ה?פריט$/,
+    /^ה?פריט$/,
+    /^שם ה?מוצר$/,
+    /^שם ה?מנה$/
   ],
   qty: [/^כמות/, /^qty$/i, /^quantity$/i, /^units?$/i, /^יחידות$/],
   amount: [/^סה["״]?כ/, /^סכום/, /^מכירות נטו/, /^total/i, /^amount/i, /^net/i, /^sales$/i]

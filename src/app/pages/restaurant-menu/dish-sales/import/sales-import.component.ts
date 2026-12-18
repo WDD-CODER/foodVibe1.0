@@ -117,7 +117,7 @@ export class SalesImportComponent {
   protected readonly allowed_ = computed(() => this.permission_.can('editMoney', { type: 'dishSalesMonths' }))
 
   protected readonly columnOptions_ = computed(() => [
-    { value: '-1', label: 'sales_import_field_none' },
+    { value: '-1', label: this.translation_.translate('sales_import_field_none') },
     ...(this.table_()?.header ?? []).map((h, i) => ({ value: String(i), label: h || `#${i + 1}` }))
   ])
 
@@ -174,7 +174,7 @@ export class SalesImportComponent {
       .sort((a, b) => b.lines - a.lines || a.name.localeCompare(b.name, 'he'))
   })
 
-  /** Stored aliases, overridden by what the owner confirmed in this session. */
+  /** Stored aliases, overridden by what the owner confirmed in this session and by the names that equal a dish. */
   private readonly links_ = computed<StoredAlias[]>(() => {
     const byKey = new Map<string, StoredAlias>()
     for (const a of this.aliases_()) {
@@ -186,7 +186,7 @@ export class SalesImportComponent {
       })
     }
     for (const [key, d] of Object.entries(this.drafts_())) {
-      if (!d.confirmed) continue
+      if (!d.confirmed && !(d.preselected && d.dishId)) continue
       const factor = cleanFactor(d.factor) ?? 1
       byKey.set(
         key,
@@ -431,7 +431,10 @@ export class SalesImportComponent {
     }
   }
 
-  /** A name equal to a dish name is offered pre-selected; it is never linked until the owner taps confirm. */
+  /**
+   * A name equal to a dish name is pre-selected and counts as linked at once; the owner can change the dish. Confirm
+   * stores it as an alias.
+   */
   private seedDrafts_(): void {
     const drafts: Record<string, LinkDraft> = {}
     for (const row of this.linkRows_()) {
@@ -498,12 +501,13 @@ export class SalesImportComponent {
   }
 
   protected setDish(key: string, dishId: string): void {
-    this.patchDraft_(key, { dishId, skip: false, preselected: false })
+    this.patchDraft_(key, { dishId, skip: false })
     if (this.draftOf_(key)?.confirmed) void this.persist_(key)
   }
 
   protected undoSkip(key: string): void {
-    this.patchDraft_(key, { skip: false, confirmed: false, dishId: this.dishByKey_().get(key) ?? '' })
+    const dishId = this.dishByKey_().get(key) ?? ''
+    this.patchDraft_(key, { skip: false, confirmed: false, dishId, preselected: dishId !== '' })
   }
 
   protected setFactor(key: string, factor: string): void {
