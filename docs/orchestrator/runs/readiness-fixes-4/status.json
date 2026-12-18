@@ -1373,6 +1373,91 @@
         }
       ],
       "checkedHead": "a97fb261689441536b561ed1eda390da2b5b2c51"
+    },
+    "957": {
+      "nnn": "957",
+      "title": "Run branch tests green again: staff dish names and the supplier list staff test",
+      "branch": "feat/957-run-branch-tests-green",
+      "state": "merged",
+      "round": 0,
+      "tier": "build",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-18T02:38:41.454Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-18T03:02:39.113Z"
+        }
+      },
+      "humanItems": [],
+      "history": [
+        {
+          "at": "2026-12-18T02:38:40.848Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-18T02:38:41.456Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-18T02:52:54.910Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-18T03:02:29.109Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-18T03:02:39.115Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-18T03:03:07.965Z",
+          "state": "merging",
+          "round": 0
+        },
+        {
+          "at": "2026-12-18T03:03:17.445Z",
+          "state": "merged",
+          "round": 0
+        }
+      ],
+      "tiers": [
+        "build"
+      ],
+      "freeDiskGb": 16.1,
+      "sha": "93a372d00dce4d24dd1f2b2f76bb317fffae8f34",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 849.4,
+          "tokens": {
+            "input": 1483580,
+            "output": 16136
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 25,
+          "tokens": {
+            "input": 181937,
+            "output": 2619
+          },
+          "exit": 0
+        }
+      ],
+      "checkedHead": "3b1f14de0f846fb4580f16cc589fb729d28ef9ac"
     }
   },
   "notes": [
@@ -1847,12 +1932,35 @@
     {
       "at": "2026-12-18T02:23:17.550Z",
       "text": "make this a default? an amount that would round to 0 g or 0 ml stays in kg or liter in the cook view — reverse: drop the zero guard in cookAmount (trigger: screen) — reply: default yes run-screen"
+    },
+    {
+      "at": "2026-12-18T02:36:31.626Z",
+      "plan": "957",
+      "text": "decided without the Human: plan file copied: plans/957-run-branch-tests-green-again.plan.md was on main but not on orch/readiness-fixes-4: the run copied it there (one commit) instead of asking"
+    },
+    {
+      "at": "2026-12-18T02:38:40.586Z",
+      "plan": "957",
+      "text": "the folder foodVibe1.0-orch-readiness-fixes-4-957 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-18T03:03:17.265Z",
+      "plan": "957",
+      "text": "merge check: skipped — clean merge"
+    },
+    {
+      "at": "2026-12-18T03:04:11.293Z",
+      "text": "FINAL: same tree as plan 957's gate — node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm, pnpm run build, pnpm run lint, pnpm run test:ci, node scripts/override-check.mjs, pnpm run lint:icons, pnpm run lint:no-native-select, node scripts/plan-ledger-check.mjs, node scripts/breadcrumbs-check.mjs, node scripts/ci-scope-check.mjs --checkout-branch"
+    },
+    {
+      "at": "2026-12-18T03:04:11.867Z",
+      "text": "builders at once: at most 1"
     }
   ],
-  "attempts": 2,
-  "phase": "stopped",
-  "freeDiskGb": 17.8,
-  "updatedAt": "2026-12-18T02:23:19.586Z",
+  "attempts": 3,
+  "phase": "finished",
+  "freeDiskGb": 16.1,
+  "updatedAt": "2026-12-18T03:04:13.543Z",
   "stops": [
     {
       "at": "2026-12-17T22:20:43.265Z",
@@ -2541,9 +2649,22 @@
       "confidence": null,
       "rec": "",
       "why": ""
+    },
+    {
+      "id": "D53",
+      "plan": "957",
+      "type": "seen",
+      "text": "seen: scripts/scope-check.mjs:73 — the main folder's copy, run from a worktree, checks the main folder's files instead of the worktree's, and reports SCOPE: out for files the plan branch never touched",
+      "alsoFrom": [],
+      "attempt": 3,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
     }
   ],
-  "finishedAt": "2026-12-18T02:23:19.582Z",
+  "finishedAt": "2026-12-18T03:04:13.541Z",
   "selfDecided": [
     {
       "plan": "921",
@@ -2598,18 +2719,22 @@
       "undo": "",
       "at": "2026-12-18T01:53:42.827Z",
       "id": "S6"
+    },
+    {
+      "plan": "957",
+      "kind": "plan file copied",
+      "what": "plans/957-run-branch-tests-green-again.plan.md was on main but not on orch/readiness-fixes-4: the run copied it there (one commit) instead of asking",
+      "why": "the plan was saved after the run branch was cut",
+      "undo": "nothing to undo: the same file as on main",
+      "at": "2026-12-18T02:36:31.403Z",
+      "id": "S7"
     }
   ],
-  "stopReason": "final gate failed: pnpm run test:ci — TOTAL: 1 FAILED, 5640 SUCCESS — no plan in this run changed the failing files — may be this machine (try the same command on the run's base commit)",
   "finalGate": {
-    "ok": false,
-    "command": "pnpm run test:ci",
-    "at": "2026-12-18T02:23:19.586Z",
+    "ok": true,
+    "command": null,
+    "at": "2026-12-18T03:04:13.543Z",
     "attempt": 1,
-    "blamed": [],
-    "failing": [
-      "TOTAL: 1 FAILED, 5640 SUCCESS"
-    ],
-    "noPlanFile": true
+    "blamed": []
   }
 }

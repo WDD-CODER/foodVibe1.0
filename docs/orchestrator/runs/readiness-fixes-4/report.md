@@ -1,22 +1,19 @@
 # Orchestrator run readiness-fixes-4
 
-Run branch: `orch/readiness-fixes-4` (from `origin/main` at a7a0b76) · started 2026-12-17T20:11:23.160Z · finished 2026-12-18T02:23:19.582Z
-Result: 7 merged, 3 parked, skipped or left out, 10 in the run (counted from git and status.json).
-`main` untouched: yes (2 plan/todo file(s) changed on main) — origin/main is 88691af.
-Stopped: final gate failed: pnpm run test:ci — TOTAL: 1 FAILED, 5640 SUCCESS — no plan in this run changed the failing files — may be this machine (try the same command on the run's base commit)
+Run branch: `orch/readiness-fixes-4` (from `origin/main` at a7a0b76) · started 2026-12-17T20:11:23.160Z · finished 2026-12-18T03:04:13.541Z
+Result: 8 merged, 3 parked, skipped or left out, 11 in the run (counted from git and status.json).
+`main` untouched: yes (4 plan/todo file(s) changed on main) — origin/main is 86f59b6.
 
 ## Stops
 
 - attempt 1 · 2026-12-17T22:20:43.265Z · final gate failed: pnpm run test:ci — TOTAL: 1 FAILED, 5607 SUCCESS — no plan in this run changed the failing files — may be this machine (try the same command on the run's base commit)
 - attempt 2 · 2026-12-18T02:23:13.020Z · final gate failed: pnpm run test:ci — TOTAL: 1 FAILED, 5640 SUCCESS — no plan in this run changed the failing files — may be this machine (try the same command on the run's base commit)
 
-Final gate: failed: pnpm run test:ci (attempt 1)
-Failing: TOTAL: 1 FAILED, 5640 SUCCESS
-Final gate note: no plan in this run changed the failing files — may be this machine (try the same command on the run's base commit)
+Final gate: ok (attempt 1)
 
 ## Decided without you
 
-6 decision(s) the run made itself. Read them before `merge it`; each says how to undo it.
+7 decision(s) the run made itself. Read them before `merge it`; each says how to undo it.
 
 ### Scope (2)
 
@@ -35,6 +32,12 @@ Final gate note: no plan in this run changed the failing files — may be this m
 - plan 921 · advisor · technical: ask 921-3 ("Plan 921 used its fix rounds (1 of 2) and still fails: review STOP: major src/app/core/engine/event-pricing.ts:164 done-when: saving a finished event replaces i") answered: park: leave the plan parked for the Human to replan
   - why: technical: the judgment-tier builder already failed — INV-1: no third builder, parked for the Human
   - undo: replan it, or answer with a new approach and relaunch the run — the work is kept on park/readiness-fixes-4-921
+
+### Written a different way (1)
+
+- plan 957 · plan file copied: plans/957-run-branch-tests-green-again.plan.md was on main but not on orch/readiness-fixes-4: the run copied it there (one commit) instead of asking
+  - why: the plan was saved after the run branch was cut
+  - undo: nothing to undo: the same file as on main
 
 ### Other (2)
 
@@ -57,15 +60,16 @@ Final gate note: no plan in this run changed the failing files — may be this m
 | 937 Price-change and credit panels tell the truth: no false overcharge, the dish numbers match the recipe, the credit asks nothing it knows, the events list names the product | merged | 2 | build → judgment | 3f18148 |  |
 | 942 The prep sheet lists the products of every dish and every preparation, and the cook view shows the scale factor and exact amounts | merged | 1 | build | 4e5e59e |  |
 | 944 Price-list and invoice import rows: pick a unit, say why a row is held back, keep the chosen supplier, match short names, store real categories | merged | 0 | build | 7250713 |  |
+| 957 Run branch tests green again: staff dish names and the supplier list staff test | merged | 0 | build | 93a372d |  |
 
 ## Scorecard
 
-- Wall: 342.3 min · gate passes: 14 · asks raised mid-run: 4
-- Minutes per state (summed over plans): building 157.1 · parked 93.6 · gate 74.2 · fixing 65.2 · queued 62.8 · checking 12.1 · asking 7.8 · merging 1.1
-- Checks left out (cached, skipped, not run, same tree): 24, about 7.6 min saved
+- Wall: 411.9 min · gate passes: 15 · asks raised mid-run: 4
+- Minutes per state (summed over plans): building 171.3 · parked 163.2 · gate 83.8 · fixing 65.2 · queued 62.8 · checking 12.8 · asking 7.8 · merging 1.2
+- Checks left out (cached, skipped, not run, same tree): 24, about 6.5 min saved
   - final: node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm — 0.2 s
-  - final: pnpm run build — 47.8 s
-  - final: pnpm run lint — 38.1 s
+  - final: pnpm run build — 47.7 s
+  - final: pnpm run lint — 38.2 s
   - final: node scripts/override-check.mjs — 0.1 s
   - final: pnpm run lint:icons — 1.6 s
   - final: pnpm run lint:no-native-select — 1.3 s
@@ -73,14 +77,14 @@ Final gate note: no plan in this run changed the failing files — may be this m
   - final: node scripts/breadcrumbs-check.mjs — 0.2 s
   - final: node scripts/ci-scope-check.mjs --checkout-branch — 0.1 s
   - 921: node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm — 0.2 s
-  - 921: pnpm run build — 47.8 s
-  - 921: pnpm run lint — 38.1 s
+  - 921: pnpm run build — 47.7 s
+  - 921: pnpm run lint — 38.2 s
   - 921: pnpm run lint:icons — 1.6 s
   - 921: pnpm run lint:no-native-select — 1.3 s
-  - 921: pnpm run test:server — 184.8 s
+  - 921: pnpm run test:server — 124.3 s
   - final: node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm — 0.2 s
-  - final: pnpm run build — 47.8 s
-  - final: pnpm run lint — 38.1 s
+  - final: pnpm run build — 47.7 s
+  - final: pnpm run lint — 38.2 s
   - final: node scripts/override-check.mjs — 0.1 s
   - final: pnpm run lint:icons — 1.6 s
   - final: pnpm run lint:no-native-select — 1.3 s
@@ -155,6 +159,7 @@ triage: shadow · agreement (last 50): 56% · collapsed: 0 · ask: 0 · follow-u
 - D50 · 942 · none · behaviour: the 'scale to this ingredient' box still opens with the whole number on screen, so applying 43 unchanged to a 42.5 g row now scales to 43 g — reverse: skip applying when the typed number equals the shown one
 - D51 · 942 · none · seen: C:/coding projects/Cursor/foodVibe1.0/scripts/scope-check.mjs:72 — the main-checkout copy takes the repo root from its own location, so running it from a worktree checks the main checkout and reports SCOPE: out wrongly
 - D52 · 942 · none · seen: the builder shell hook (BUILDER_SHELL) refuses quick checks such as node scripts/override-check.mjs and pnpm run lint:icons as whole suites, although the run lists them in CHECKS
+- D53 · 957 · none · seen: scripts/scope-check.mjs:73 — the main folder's copy, run from a worktree, checks the main folder's files instead of the worktree's, and reports SCOPE: out for files the plan branch never touched
 
 ## Run notes
 
@@ -254,6 +259,11 @@ triage: shadow · agreement (last 50): 56% · collapsed: 0 · ask: 0 · follow-u
 - 937: final gate: pnpm run test:ci passes before the merge of plan 937 and fails after it
 - builders at once: at most 2
 - make this a default? an amount that would round to 0 g or 0 ml stays in kg or liter in the cook view — reverse: drop the zero guard in cookAmount (trigger: screen) — reply: default yes run-screen
+- 957: decided without the Human: plan file copied: plans/957-run-branch-tests-green-again.plan.md was on main but not on orch/readiness-fixes-4: the run copied it there (one commit) instead of asking
+- 957: the folder foodVibe1.0-orch-readiness-fixes-4-957 was installed (root, scripts, server)
+- 957: merge check: skipped — clean merge
+- FINAL: same tree as plan 957's gate — node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm, pnpm run build, pnpm run lint, pnpm run test:ci, node scripts/override-check.mjs, pnpm run lint:icons, pnpm run lint:no-native-select, node scripts/plan-ledger-check.mjs, node scripts/breadcrumbs-check.mjs, node scripts/ci-scope-check.mjs --checkout-branch
+- builders at once: at most 1
 
 ## Models per agent
 
@@ -278,6 +288,8 @@ triage: shadow · agreement (last 50): 56% · collapsed: 0 · ask: 0 · follow-u
 - 942 builder fix: sonnet
 - 944 builder: sonnet
 - 944 reviewer: sonnet
+- 957 builder: sonnet
+- 957 reviewer: sonnet
 
 ## What only the Human can do
 
@@ -324,4 +336,4 @@ gh pr create --base main --head orch/readiness-fixes-4 --title "Orchestrator run
 
 Context added by learning: 1.1k chars across 5 roles
 
-Trend (last 3 runs): ✗ per plan 0 → 0 → - · fix rounds per plan 1.75 → 0.44 → 0.6 · parked 1 → 0 → 1
+Trend (last 3 runs): ✗ per plan 0 → 0 → - · fix rounds per plan 1.75 → 0.44 → 0.55 · parked 1 → 0 → 1
