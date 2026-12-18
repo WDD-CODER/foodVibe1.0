@@ -90,7 +90,9 @@ describe('MenuIntelligencePage — menu design (plan 769)', () => {
   let ensureLoaded: jasmine.Spy
   let planFor: jasmine.Spy
 
-  const businessDoc = signal({ menuDesign: { defaultDesignId: 'd2' } })
+  const businessDoc = signal<{ menuDesign: { defaultDesignId: string }; settings?: { vatRatePct: number } }>({
+    menuDesign: { defaultDesignId: 'd2' }
+  })
   /** A third design with a picture; the address answers nothing, so the sheet keeps the A4 picture shape. */
   const pictured = {
     ...design('d3', 'Picture', 3),
@@ -112,6 +114,8 @@ describe('MenuIntelligencePage — menu design (plan 769)', () => {
       defaultDesignId?: string
       /** The address is the new-menu one: no `:id`, as before a first save. */
       noRouteId?: boolean
+      /** The event is also in the loaded list (the page's stored copy). */
+      listed?: boolean
     } = {}
   ): Promise<void> {
     businessDoc.set({ menuDesign: { defaultDesignId: options.defaultDesignId ?? 'd2' } })
@@ -143,7 +147,7 @@ describe('MenuIntelligencePage — menu design (plan 769)', () => {
         {
           provide: MenuEventDataService,
           useValue: {
-            allMenuEvents_: signal([]),
+            allMenuEvents_: signal(options.listed ? [event] : []),
             getMenuEventById: async () => {
               if (options.eventFails) throw new Error('500')
               return event
@@ -248,6 +252,30 @@ describe('MenuIntelligencePage — menu design (plan 769)', () => {
 
     expect(page.liveEvent_()._id).toBe('ev1')
     expect(planFor.calls.mostRecent().args[0]._id).toBe('ev1')
+  })
+
+  it('plan 921: saving a finished event again keeps the VAT rate of its stored cache', async () => {
+    const pricing = {
+      foodCost: 0,
+      revenue: 4237.29,
+      grossRevenue: 5000,
+      profit: 4237.29,
+      profitPct: 100,
+      partial: false,
+      computedAt: 1
+    }
+    await render({
+      listed: true,
+      event: storedEvent({ stage: 'finished', guestCount: 50, pricePerGuest: 118, pricing })
+    })
+
+    businessDoc.set({ ...businessDoc(), settings: { vatRatePct: 17 } })
+    query<HTMLButtonElement>('.pill--save')!.click()
+    await settle()
+
+    const saved = updateMenuEvent.calls.mostRecent().args[0] as MenuEvent
+    expect(saved.pricing?.vatRatePct).toBe(18)
+    expect(saved.pricing?.revenue).toBeCloseTo(5000, 2)
   })
 
   it('plan 925: a new menu has an empty id', async () => {

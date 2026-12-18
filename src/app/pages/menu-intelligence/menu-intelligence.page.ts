@@ -89,7 +89,13 @@ import { MenuPortionsService } from './services/menu-portions.service'
 import { MenuEventSaveService } from './services/menu-event-save.service'
 import { PricingMeterComponent } from './components/pricing-meter/pricing-meter.component'
 import { EventQuotePanelComponent } from './components/event-quote-panel/event-quote-panel.component'
-import { computeEventPricing, DEFAULT_PRICING_SETTINGS, toPricingEvent } from '../../core/engine/event-pricing'
+import {
+  computeEventPricing,
+  DEFAULT_PRICING_SETTINGS,
+  storedVatRateOf,
+  toPricingCache,
+  toPricingEvent
+} from '../../core/engine/event-pricing'
 import { createMoneyGroup, moneyFieldsFromForm, moneyFormFromEvent } from './menu-money-form.util'
 import { MenuPickerSearchService } from './services/menu-picker-search.service'
 import type { AiMenuDraft, MatchedMenu } from '@models/ai-menu-draft.model'
@@ -216,6 +222,11 @@ export class MenuIntelligencePage implements AfterViewInit, OnInit, OnDestroy {
   protected readonly storedEvent_ = computed(() => {
     const id = this.editingId_()
     return id ? (this.menuEventData.allMenuEvents_().find((e) => e._id === id) ?? null) : null
+  })
+  /** Plan 921: a finished event is priced at the VAT rate it was made with; any other at the business rate. */
+  protected readonly finishedVatRate_ = computed(() => {
+    const event = this.storedEvent_()
+    return event?.stage === 'finished' ? storedVatRateOf(event.pricing) : undefined
   })
   /** Plan 838: who may change the guests' dietary needs: the edit right on the event, never a consultant. */
   protected readonly dietaryCanEdit_ = computed(() => {
@@ -976,7 +987,8 @@ export class MenuIntelligencePage implements AfterViewInit, OnInit, OnDestroy {
     const name = typed ? uniqueMenuName(typed, others) : dateMenuName(others)
     if (name !== this.form_.value.name) this.form_.patchValue({ name })
     // Adds the pricing cache and keeps the stored logistics (the form has no logistics control).
-    const event = await this.menuEventSave_.prepareForSave(this.buildEventFromForm(), this.menuPlan_(), id)
+    const prepared = await this.menuEventSave_.prepareForSave(this.buildEventFromForm(), this.menuPlan_(), id)
+    const event = this.keepFinishedVatRate_(prepared)
     const now = Date.now()
     if (id) {
       const cleared = Object.fromEntries(this.storedTexts_.map((field) => [field, '']))
@@ -989,6 +1001,18 @@ export class MenuIntelligencePage implements AfterViewInit, OnInit, OnDestroy {
     // The menu keeps the design it was saved with, also while this page stays open.
     if (event.designId) this.form_.controls.designId.setValue(event.designId)
     this.unsaved_.markSaved()
+  }
+
+  /** Plan 921: saving a finished event again must not re-price its cache at today's VAT rate. */
+  private keepFinishedVatRate_(event: Omit<MenuEvent, '_id'>): Omit<MenuEvent, '_id'> {
+    const fixedVatRatePct = this.finishedVatRate_()
+    if (fixedVatRatePct === undefined) return event
+    const settings = this.business_.business_()?.settings ?? DEFAULT_PRICING_SETTINGS
+    const pricing = computeEventPricing(this.menuPlan_(), toPricingEvent(event, this.menuPortions_.byItem()), {
+      ...settings,
+      fixedVatRatePct
+    })
+    return { ...event, pricing: toPricingCache(pricing, Date.now()) }
   }
 
   private async measurePicture_(url: string): Promise<void> {

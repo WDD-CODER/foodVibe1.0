@@ -87,7 +87,6 @@ export function buildJournalRows(
     .map((invoice) => ({ invoice, day: invoice.invoiceDate ?? israelDay(invoice.createdAt) }))
     .filter((x) => x.day >= options.fromDate && x.day <= options.toDate)
     .sort((a, b) => a.day.localeCompare(b.day) || a.invoice.createdAt - b.invoice.createdAt)
-  const rate = options.vatRatePct
   const isPatur = options.dealerType === 'patur'
   const rows: JournalRow[] = []
   for (const { invoice, day } of dated) {
@@ -96,6 +95,8 @@ export function buildJournalRows(
       counts.left++
       continue
     }
+    // Plan 921: an invoice keeps the rate it was made with; one without a stored rate uses the business rate.
+    const rate = invoice.vatRatePct ?? options.vatRatePct
     const isCredit = invoice.isCreditNote === true
     // A credit note is booked by the absolute value of its lines, on the opposite sides.
     const sum = isCredit ? Math.abs(rawSum) : rawSum

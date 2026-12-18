@@ -91,6 +91,32 @@ describe('buildJournalRows', () => {
     expect(counts.check).toBe(1)
   })
 
+  describe('the rate stored on the invoice (plan 921), business rate 17', () => {
+    const lines = (lineTotal: number) => [{ printedName: 'a', lineTotal }] as Invoice['lines']
+
+    it('1102: 200 without VAT stored at 18 stays 200 + 36 = 236', () => {
+      const invoice = inv('1102', { vatIncluded: false, vatRatePct: 18, lines: lines(200) })
+      expect(amounts(invoice, { vatRatePct: 17 })).toEqual([
+        ['purchases', 20000, 0],
+        ['input_vat', 3600, 0],
+        ['supplier', 0, 23600]
+      ])
+    })
+
+    it('1106: 118 VAT included stored at 18 stays 100 + 18 = 118', () => {
+      expect(amounts(inv('1106', { vatRatePct: 18 }), { vatRatePct: 17 })).toEqual([
+        ['purchases', 10000, 0],
+        ['input_vat', 1800, 0],
+        ['supplier', 0, 11800]
+      ])
+    })
+
+    it('an invoice with no stored rate uses the business rate', () => {
+      const invoice = inv('old', { vatIncluded: false, lines: lines(200) })
+      expect(amounts(invoice, { vatRatePct: 17 })[2]).toEqual(['supplier', 0, 23400])
+    })
+  })
+
   it('uses quantity times unit price when a line has no total', () => {
     const invoice = inv('a', { lines: [{ printedName: 'a', quantity: 4, unitPrice: 29.5 }] as Invoice['lines'] })
     expect(amounts(invoice)[2]).toEqual(['supplier', 0, 11800])

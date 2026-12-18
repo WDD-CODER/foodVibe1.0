@@ -326,6 +326,8 @@ router.post('/apply', verifyToken, (req, res, next) => {
       })
       if (historyOk) {
         try {
+          // Plan 921: the invoice keeps the VAT rate of the day it was saved.
+          const vatRatePct = (await getBusiness(req.user.businessId))?.settings?.vatRatePct ?? BUSINESS_SETTINGS_DEFAULTS.vatRatePct
           const doc = stampNew(req, {
             _id: invoiceId,
             userId,
@@ -339,6 +341,7 @@ router.post('/apply', verifyToken, (req, res, next) => {
             ...(invoice.isCreditNote !== undefined ? { isCreditNote: invoice.isCreditNote } : {}),
             ...(invoice.total !== undefined ? { total: invoice.total } : {}),
             ...(invoice.vatAmount !== undefined ? { vatAmount: invoice.vatAmount } : {}),
+            vatRatePct,
             source: invoice.source,
             ...(invoice.fileId !== undefined ? { fileId: invoice.fileId } : {}),
             ...(invoice.draftId !== undefined ? { draftId: invoice.draftId } : {}),

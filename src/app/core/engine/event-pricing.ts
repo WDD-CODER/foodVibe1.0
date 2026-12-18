@@ -1,4 +1,4 @@
-import type { LabourLine, MenuEvent } from '@models/menu-event.model'
+import type { LabourLine, MenuEvent, MenuPricingCache } from '@models/menu-event.model'
 import type { EventPlan } from './event-plan.types'
 import { BUSINESS_SETTINGS_DEFAULTS } from '@schemas/entities'
 
@@ -20,10 +20,13 @@ export interface PricingSettings {
   vatRatePct?: number
   /** Plan 828: `patur` = no VAT. */
   dealerType?: string
+  /** Plan 921: the rate a finished event was made with; already effective, so it wins over the two above. */
+  fixedVatRatePct?: number
 }
 
 /** Plan 828: the VAT rate the engine applies: 0 for an exempt dealer, else the business rate (default when none stored). */
-export function vatRateOf(settings: Pick<PricingSettings, 'vatRatePct' | 'dealerType'>): number {
+export function vatRateOf(settings: Pick<PricingSettings, 'vatRatePct' | 'dealerType' | 'fixedVatRatePct'>): number {
+  if (settings.fixedVatRatePct !== undefined) return settings.fixedVatRatePct
   if (settings.dealerType === 'patur') return 0
   return settings.vatRatePct ?? BUSINESS_SETTINGS_DEFAULTS.vatRatePct
 }
@@ -58,10 +61,21 @@ export interface PricingCache {
   foodCost: number
   revenue: number
   grossRevenue: number
+  vatRatePct: number
   profit: number
   profitPct: number | null
   partial: boolean
   computedAt: number
+}
+
+/** Plan 921: the VAT rate a stored cache was made with: its own field, else derived from gross and net; else none. */
+export function storedVatRateOf(
+  pricing: Pick<MenuPricingCache, 'vatRatePct' | 'grossRevenue' | 'revenue'> | undefined
+): number | undefined {
+  if (!pricing) return undefined
+  if (pricing.vatRatePct !== undefined) return pricing.vatRatePct
+  if (pricing.grossRevenue === undefined || !(pricing.revenue > 0)) return undefined
+  return Math.round((pricing.grossRevenue / pricing.revenue - 1) * 10000) / 100
 }
 
 /** Business defaults used when the business has no settings yet. */
@@ -150,6 +164,7 @@ export function toPricingCache(result: EventPricing, now: number): PricingCache 
     foodCost: result.foodCost,
     revenue: result.revenue,
     grossRevenue: result.grossRevenue,
+    vatRatePct: result.vatRatePct,
     profit: result.profit,
     profitPct: result.profitPct,
     partial: result.partial,
