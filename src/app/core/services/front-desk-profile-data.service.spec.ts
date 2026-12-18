@@ -141,4 +141,46 @@ describe('FrontDeskProfileDataService', () => {
       expect(res).toEqual({ ok: false, code: 'error' })
     }))
   })
+
+  describe('setStatus (plan 932)', () => {
+    let http: HttpTestingController
+    const URL = '/api/v1/business/front-desk/status'
+    beforeEach(fakeAsync(() => {
+      http = TestBed.inject(HttpTestingController)
+      storageSpy.query.and.returnValue(Promise.resolve([{ ...stored, status: 'draft' } as unknown as FrontDeskProfile]))
+      void service.ensureLoaded()
+      tick()
+    }))
+
+    it('setStatus(true) puts active and the stored profile reads active', fakeAsync(() => {
+      let res: { ok: boolean } | undefined
+      void service.setStatus(true).then((r) => (res = r))
+      const req = http.expectOne((r) => r.url.endsWith(URL))
+      expect(req.request.method).toBe('PUT')
+      expect(req.request.body).toEqual({ status: 'active' })
+      req.flush({ status: 'active' })
+      tick()
+      expect(res).toEqual({ ok: true })
+      expect(service.profile_()?.status).toBe('active')
+      http.verify()
+    }))
+
+    it('setStatus(false) puts draft', fakeAsync(() => {
+      void service.setStatus(false)
+      const req = http.expectOne((r) => r.url.endsWith(URL))
+      expect(req.request.body).toEqual({ status: 'draft' })
+      req.flush({ status: 'draft' })
+      tick()
+      expect(service.profile_()?.status).toBe('draft')
+    }))
+
+    it('a suspended page answers STATUS_SUSPENDED and the profile is unchanged', fakeAsync(() => {
+      let res: { ok: boolean; code?: string } | undefined
+      void service.setStatus(true).then((r) => (res = r))
+      http.expectOne((r) => r.url.endsWith(URL)).flush({ error: 'STATUS_SUSPENDED' }, { status: 409, statusText: 'x' })
+      tick()
+      expect(res).toEqual({ ok: false, code: 'STATUS_SUSPENDED' })
+      expect(service.profile_()?.status).toBe('draft')
+    }))
+  })
 })

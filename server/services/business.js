@@ -6,6 +6,7 @@ const { newId } = require('../utils/id')
 const User = require('../models/user.model')
 const { businessSchema, EVENT_STAGES } = require('../generated/schemas/entities')
 const { getMasterVersion } = require('./master-version')
+const { modulesForKind } = require('../generated/schemas/modules-pure')
 const { MASTER_BUSINESS_ID } = require('../utils/business-scope')
 const { deleteStoredFile } = require('./file-store')
 const { LIVE } = require('../jobs/purge-deleted')
@@ -23,7 +24,7 @@ async function createBusinessFor(user, { name, businessKind, now = Date.now(), m
     ownerId: String(user._id),
     createdAt: now,
     internal: false,
-    ...(businessKind ? { businessKind } : {}),
+    ...(businessKind ? { businessKind, modules: modulesForKind(businessKind) } : {}),
     lastSyncedMasterVersion: masterVersion ?? await getMasterVersion()
   })
   await col().insertOne(doc)
