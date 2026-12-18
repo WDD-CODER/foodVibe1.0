@@ -19,6 +19,7 @@ import {
   EVENT_STAGE_ORDER,
   canPickNotClosed,
   needsDateFor,
+  stageAfterDeposit,
   stageLabelKey
 } from 'src/app/core/utils/event-stage-ui.util'
 import { snapshotOnStageChange } from 'src/app/core/engine/plan-snapshot'
@@ -266,7 +267,7 @@ export class EventStageBarComponent {
     const amount = value.trim() === '' ? undefined : Number(value)
     if (amount !== undefined && (!Number.isFinite(amount) || amount < 0)) return
     if (amount === event.deposit?.amount) return
-    void this.saveFields(event, { deposit: this.depositWith(event, { amount }) })
+    void this.saveDepositAmount(event, amount)
   }
 
   protected onDepositDateChange(value: string): void {
@@ -291,6 +292,17 @@ export class EventStageBarComponent {
 
   protected toggleHistory(): void {
     this.isHistoryOpen_.update((open) => !open)
+  }
+
+  /** Plan 938: the deposit is saved first; then a deposit above 0 takes a still-open event to "מקדמה שולמה". */
+  private async saveDepositAmount(event: MenuEvent, amount: number | undefined): Promise<void> {
+    if (!(await this.saveFields(event, { deposit: this.depositWith(event, { amount }) }))) return
+    if (!this.canChangeStage_()) return
+    const latest = this.event_()
+    if (!latest || latest._id !== event._id) return
+    const next = stageAfterDeposit(latest.stage ?? 'inquiry', amount, latest.eventDate)
+    if (next === 'needs_date') return this.showError('stage_needs_date')
+    if (next) await this.move(latest, { stage: next })
   }
 
   /** True when the user may do `action` on this event (the server decides again). */
@@ -323,12 +335,15 @@ export class EventStageBarComponent {
     return Object.fromEntries(Object.entries(next).filter(([, v]) => v !== undefined))
   }
 
-  private async saveFields(event: MenuEvent, fields: Partial<MenuEvent>): Promise<void> {
+  /** False when the save failed (the user was told). */
+  private async saveFields(event: MenuEvent, fields: Partial<MenuEvent>): Promise<boolean> {
     try {
       await this.eventData.updateMenuEvent({ ...event, ...fields })
+      return true
     } catch (err) {
       // A 403 already got the "no permission" toast from the interceptor.
       if ((err as { status?: number }).status !== 403) this.showError('server_error')
+      return false
     }
   }
 

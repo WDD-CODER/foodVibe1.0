@@ -5012,6 +5012,10 @@
     "weight_g_text": "{n} גרם",
     "volume": "נפח",
     "not_convertible": "לא נכללו בסכום",
-    "items_not_convertible": "יש רכיבים שאי אפשר להמיר ליחידה אחת, הם לא נכללו בסכום"
+    "items_not_convertible": "יש רכיבים שאי אפשר להמיר ליחידה אחת, הם לא נכללו בסכום",
+    "menu_field_course_name": "שם הקורס",
+    "menu_section_needs_name": "צריך לבחור קטגוריה לקורס",
+    "loading_return_finished_owner": "האירוע הסתיים, ולכן ההחזרות נעולות. כדי להקליד מה חזר: סגירת אירוע ← פתח מחדש.",
+    "loading_return_finished_staff": "האירוע הסתיים, ולכן ההחזרות נעולות. הבעלים יכול לפתוח אותו מחדש מתוך סגירת אירוע."
   }
 }

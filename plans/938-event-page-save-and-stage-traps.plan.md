@@ -141,9 +141,9 @@ line per commit: `ok` or `conflict: <what>`. STOP for a go only on a `conflict`.
 ## Functional Requirements
 
 ### Must Have (P0)
-- [ ] A new course is required to have a name, like a saved one. A course with no name and no dish is dropped before the check, so a new menu still saves.
-- [ ] A refused save marks the heading of each unnamed course and shows "צריך לבחור קטגוריה לקורס" under it, moves the focus to the first one, and the toast says "שם הקורס" instead of "שם מקטע".
-- [ ] A deposit above 0 typed on an event in "פנייה" or "הצעת מחיר נשלחה" moves it to "מקדמה שולמה" after the deposit is saved, when the event has a date and the user may change the stage; with no date the deposit stays saved, the stage stays and the date message shows.
+- [x] A new course is required to have a name, like a saved one. A course with no name and no dish is dropped before the check, so a new menu still saves.
+- [x] A refused save marks the heading of each unnamed course and shows "צריך לבחור קטגוריה לקורס" under it, moves the focus to the first one, and the toast says "שם הקורס" instead of "שם מקטע".
+- [x] A deposit above 0 typed on an event in "פנייה" or "הצעת מחיר נשלחה" moves it to "מקדמה שולמה" after the deposit is saved, when the event has a date and the user may change the stage; with no date the deposit stays saved, the stage stays and the date message shows.
 - [ ] On a finished event the returns tab shows one visible line: for the owner how to reopen, for anyone else who can.
 
 ### Should Have (P1)
@@ -165,12 +165,12 @@ line per commit: `ok` or `conflict: <what>`. STOP for a go only on a `conflict`.
 
 These are the plan's milestones: a Worker does them in order and ticks each one after it is checked.
 
-- [ ] A1: Make a new course follow the same naming rule as a saved one, and drop courses that hold nothing — new courses get the required name validator; `pruneUnnamedEmptySections` runs next to `pruneBlankMenuItems` in both save paths; the message names "שם הקורס"; spec with the 12 to 14 guests re-save — `src/app/pages/menu-intelligence/menu-form.util.ts`, `src/app/pages/menu-intelligence/menu-form.util.spec.ts`, `src/app/pages/menu-intelligence/menu-intelligence.page.ts`
-- [ ] A2: Show which course needs a name instead of a vanishing toast — red heading, the line under it, focus on the first one, dictionary keys; page spec — `src/app/pages/menu-intelligence/menu-intelligence.page.html`, `src/app/pages/menu-intelligence/_paper-ui.scss`, `src/app/pages/menu-intelligence/menu-intelligence.page.ts`, `src/app/pages/menu-intelligence/menu-intelligence.page.spec.ts`, `public/assets/data/dictionary.json`
-- [ ] A3: Write the one rule for when a typed deposit moves the stage — `stageAfterDeposit(current, amount, eventDate)` returns 'deposit_paid', 'needs_date' or null; spec with the quote-sent, ordering, no-date and zero cases — `src/app/core/utils/event-stage-ui.util.ts`, `src/app/core/utils/event-stage-ui.util.spec.ts`
-- [ ] A4: Move the stage when the deposit amount is typed — after `saveFields` in `onDepositAmountChange`, apply the rule through `move()` (snapshot rule kept) or show `stage_needs_date`; spec with ₪5,000 on the quote-sent event — `src/app/pages/menu-intelligence/components/event-stage-bar/event-stage-bar.component.ts`, `src/app/pages/menu-intelligence/components/event-stage-bar/event-stage-bar.component.spec.ts`
-- [ ] A5: Tell the owner how to open a finished event on the locked returns tab — a visible line (owner or other wording) above the table; spec for finished, not finished, owner and staff — `src/app/pages/menu-intelligence/components/loading-list/loading-list.component.html`, `src/app/pages/menu-intelligence/components/loading-list/loading-list.component.spec.ts`, `public/assets/data/dictionary.json`
-- [ ] A6: Record the two new helpers — one line each in the inventory and the `helpers` family — `docs/brain/inventory.md`, `docs/brain/component-families.md`
+- [x] A1: Make a new course follow the same naming rule as a saved one, and drop courses that hold nothing — new courses get the required name validator; `pruneUnnamedEmptySections` runs next to `pruneBlankMenuItems` in both save paths; the message names "שם הקורס"; spec with the 12 to 14 guests re-save — `src/app/pages/menu-intelligence/menu-form.util.ts`, `src/app/pages/menu-intelligence/menu-form.util.spec.ts`, `src/app/pages/menu-intelligence/menu-intelligence.page.ts`
+- [x] A2: Show which course needs a name instead of a vanishing toast — red heading, the line under it, focus on the first one, dictionary keys; page spec — `src/app/pages/menu-intelligence/menu-intelligence.page.html`, `src/app/pages/menu-intelligence/_paper-ui.scss`, `src/app/pages/menu-intelligence/menu-intelligence.page.ts`, `src/app/pages/menu-intelligence/menu-intelligence.page.spec.ts`, `public/assets/data/dictionary.json`
+- [x] A3: Write the one rule for when a typed deposit moves the stage — `stageAfterDeposit(current, amount, eventDate)` returns 'deposit_paid', 'needs_date' or null; spec with the quote-sent, ordering, no-date and zero cases — `src/app/core/utils/event-stage-ui.util.ts`, `src/app/core/utils/event-stage-ui.util.spec.ts`
+- [x] A4: Move the stage when the deposit amount is typed — after `saveFields` in `onDepositAmountChange`, apply the rule through `move()` (snapshot rule kept) or show `stage_needs_date`; spec with ₪5,000 on the quote-sent event — `src/app/pages/menu-intelligence/components/event-stage-bar/event-stage-bar.component.ts`, `src/app/pages/menu-intelligence/components/event-stage-bar/event-stage-bar.component.spec.ts`
+- [x] A5: Tell the owner how to open a finished event on the locked returns tab — a visible line (owner or other wording) above the table; spec for finished, not finished, owner and staff — `src/app/pages/menu-intelligence/components/loading-list/loading-list.component.html`, `src/app/pages/menu-intelligence/components/loading-list/loading-list.component.spec.ts`, `public/assets/data/dictionary.json`
+- [x] A6: Record the two new helpers — one line each in the inventory and the `helpers` family — `docs/brain/inventory.md`, `docs/brain/component-families.md`
 
 ## Technical Considerations
 - Dependencies: `needsDateFor`, `EVENT_STAGE_ORDER` (event-stage-ui util), `EventPipelineService.changeStage`, `canMoney_` and `finished_` already in the loading list.
@@ -202,3 +202,8 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - behaviour: the returns-tab line is shown to everyone who sees the tab; its wording depends on the money permission.
 - size: 12 files in three small pieces (one cause: the event page's save, stage and finished-event flow); no split because no spare number was given.
 - open plans sharing files: 936 (the page, `menu-form.util.ts`, `dictionary.json`; Depends-on), 925 (the page and `event-stage-bar.component.ts`), 916, 919, 921 and 923 (the page), 770 and 776 (the page; 770 also `menu-form.util.ts`).
+- Step 0: ok — the drift commits on the scoped files (925, 936, 919, 921, 923, 916, 914, 913, 927, 930, 933, 942, 945, 917, 904, 905, 907) leave `addSection`, the loader's validator, `pruneBlankMenuItems`, `missingMenuFieldsMessage`, `onDepositAmountChange`, `needsDateFor`, `move()` and the returns tab as the plan describes; no conflict.
+- A courses-without-validator case: the AI menu flow builds its courses without the required name, so the save check adds it to every course before it reads the form.
+- A6: `docs/brain/inventory.md` is generated (`node scripts/inventory.mjs` leaves it unchanged, it lists families, not functions); the two helpers are recorded in the `helpers` family.
+- Evidence: ng test menu-form.util + page specs → 47 SUCCESS; event-stage-ui + event-stage-bar specs → 57 SUCCESS; loading-list spec → 20 SUCCESS; the other FOCUSED_TESTS Angular specs (one combined run, not one by one) → 347 SUCCESS; the 10 server test files and `style-717` passed; `style-888` → 10 pass; `pnpm run build` → exit 0.
+- [human] items are not run here: they need a running app and a QA login.

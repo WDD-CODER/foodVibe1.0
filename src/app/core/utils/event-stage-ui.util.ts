@@ -53,6 +53,19 @@ export function isListedByDefault(stage: EventStage | undefined): boolean {
   return stage !== 'not_closed'
 }
 
+/**
+ * Plan 938: what a typed deposit does to the stage. Only an event still in "פנייה" or "הצעת מחיר נשלחה" moves
+ * without an event date it cannot, and the screen says so. Null = leave the stage alone.
+ */
+export function stageAfterDeposit(
+  current: EventStage,
+  amount: number | undefined,
+  eventDate: string | undefined
+): 'deposit_paid' | 'needs_date' | null {
+  if (!amount || amount <= 0 || (current !== 'inquiry' && current !== 'quote_sent')) return null
+  return needsDateFor('deposit_paid', eventDate) ? 'needs_date' : 'deposit_paid'
+}
+
 export function stageLabelKey(stage: EventStage): string {
   return `event_stage_${stage}`
 }

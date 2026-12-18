@@ -233,6 +233,8 @@
                   type="button"
                   class="section-title-plain"
                   data-hit="box"
+                  [class.is-missing]="isCourseNameMissing(section)"
+                  [attr.aria-describedby]="isCourseNameMissing(section) ? 'section-needs-name-' + sectionIndex : null"
                   [id]="'section-title-' + sectionIndex"
                   (click)="openSectionSearch(sectionIndex)"
                   (keydown.space)="$event.preventDefault(); openSectionSearch(sectionIndex)"
@@ -249,6 +251,14 @@
                 >
                   <lucide-icon name="trash-2" [size]="14"></lucide-icon>
                 </button>
+                @if (isCourseNameMissing(section)) {
+                <span
+                  class="c-field-error section-needs-name no-print"
+                  role="alert"
+                  [id]="'section-needs-name-' + sectionIndex"
+                  >{{ 'menu_section_needs_name' | translatePipe }}</span
+                >
+                }
               </div>
 
               <div class="dish-list" formArrayName="items" [style]="sheet_()?.dishList">

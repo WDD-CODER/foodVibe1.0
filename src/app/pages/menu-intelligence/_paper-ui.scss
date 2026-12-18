@@ -399,6 +399,17 @@
   }
 }
 
+/* Plan 938: a course a save refused for having no name. Stronger than a design's section colour. */
+.section-header .section-title-plain.is-missing {
+  color: var(--color-danger);
+}
+
+// The line under the heading sits in the middle, like the heading itself.
+.menu-section .section-header .section-needs-name {
+  inset-inline: 0;
+  margin-inline: auto;
+}
+
 /* Section search dropdown */
 
 .section-search-wrap {

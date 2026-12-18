@@ -127,6 +127,60 @@ describe('EventStageBarComponent', () => {
     expect(pipeline.changeStage).toHaveBeenCalledWith('e1', { stage: 'quote_sent' })
   })
 
+  describe('a typed deposit (plan 938)', () => {
+    const quoted: MenuEvent = { ...base, stage: 'quote_sent' }
+    const typeAmount = async (value: string) => {
+      fixture.componentInstance['onDepositAmountChange'](value)
+      await fixture.whenStable()
+    }
+
+    it('saves 5000 and moves the event to "deposit paid"', async () => {
+      await setup(quoted)
+      await typeAmount('5000')
+      expect(eventData.updateMenuEvent).toHaveBeenCalledWith(jasmine.objectContaining({ deposit: { amount: 5000 } }))
+      expect(pipeline.changeStage).toHaveBeenCalledWith('e1', { stage: 'deposit_paid' })
+      expect(eventData.updateMenuEvent).toHaveBeenCalledBefore(pipeline.changeStage)
+    })
+
+    it('with no event date saves the deposit, keeps the stage and says why', async () => {
+      await setup({ ...quoted, eventDate: undefined })
+      await typeAmount('5000')
+      expect(eventData.updateMenuEvent).toHaveBeenCalled()
+      expect(pipeline.changeStage).not.toHaveBeenCalled()
+      expect(userMsg.onSetErrorMsg).toHaveBeenCalledWith('T:stage_needs_date')
+    })
+
+    const still: [string, MenuEvent, string][] = [
+      ['a deposit of 0', quoted, '0'],
+      ['an emptied box', { ...quoted, deposit: { amount: 100 } }, ''],
+      ['an event already in "ordering"', { ...base, stage: 'ordering' }, '5000']
+    ]
+    for (const [title, event, value] of still) {
+      it(title + ' moves nothing', async () => {
+        await setup(event)
+        await typeAmount(value)
+        expect(eventData.updateMenuEvent).toHaveBeenCalled()
+        expect(pipeline.changeStage).not.toHaveBeenCalled()
+        expect(userMsg.onSetErrorMsg).not.toHaveBeenCalled()
+      })
+    }
+
+    it('a user who may not change the stage moves nothing', async () => {
+      allowed['changeStage'] = false
+      await setup(quoted)
+      await typeAmount('5000')
+      expect(eventData.updateMenuEvent).toHaveBeenCalled()
+      expect(pipeline.changeStage).not.toHaveBeenCalled()
+    })
+
+    it('a failed save moves nothing', async () => {
+      eventData.updateMenuEvent.and.rejectWith({ status: 500 })
+      await setup(quoted)
+      await typeAmount('5000')
+      expect(pipeline.changeStage).not.toHaveBeenCalled()
+    })
+  })
+
   describe('finish from the bar (plan 493)', () => {
     const click = async () => {
       pill('finished').click()
