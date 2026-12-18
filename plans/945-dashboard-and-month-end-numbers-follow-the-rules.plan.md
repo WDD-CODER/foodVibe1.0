@@ -215,3 +215,6 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - evidence: server test files of FOCUSED_TESTS, one at a time with vitest -> all pass (business-stats 17/17, ai-usage-month-count 3/3); ai-allowance 30/30, ai-scan-allowance 21/21.
 - evidence: `ng test` with the focused specs -> 673 passed, 1 failed; the scripts/test files of the focused list -> all pass.
 - open: two tests outside the scope still expect the old behaviour. `server/test/ai-business-allowance.test.js` (2 cases: `mine.used` read from the counter, with no usage-log rows) and `src/app/pages/inventory/components/product-import/product-import.component.spec.ts:1677-1678` (a negative total written without the shekel sign between the minus and the digits). Each needs `approved: <path>`.
+- resolved (ask 945-1, approved by the advisor): both old expectations updated; `formatWeight` has its family entry in `docs/brain/component-families.md`.
+- evidence: vitest on the 30 server files of FOCUSED_TESTS plus `ai-business-allowance.test.js` -> 627 passed, 0 failed.
+- evidence: `ng test` with the 40 focused specs -> exit 0, TOTAL: 674 SUCCESS; `node --test` on the 5 scripts/test files -> 42 pass, 0 fail, 1 skipped.

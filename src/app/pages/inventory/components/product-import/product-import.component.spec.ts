@@ -1674,8 +1674,8 @@ describe('ProductImportComponent', () => {
         printed: [{ name: 'עגבנייה', quantity: -5, unit: 'kg', unitPrice: 6.2, lineTotal: -31 }]
       })
       expect(byId('invoice-credit-note')).not.toBeNull()
-      expect(text('invoice-total')).toContain('-193.75')
-      expect(text('invoice-vat-amount')).toContain('-29.55')
+      expect(text('invoice-total')).toContain('-₪193.75')
+      expect(text('invoice-vat-amount')).toContain('-₪29.55')
       expect(text('import-quantity')).toContain('-5')
       expect(byId('import-change')).toBeNull()
       expect(text('import-status')).toBe('import_status_same')

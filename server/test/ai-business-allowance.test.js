@@ -13,6 +13,7 @@ const {
   reserveAiCall, businessAllowanceOf, renewsOn, monthOf, INVOICE_SCAN_FEATURES, _waitForRefundsForTests,
 } = require('../services/ai-allowance');
 const { AI_BUSINESS_DEFAULT_MONTHLY_CALLS } = require('../generated/schemas/ai-allowance.schema');
+const { jerusalemDate } = require('../middleware/usage');
 
 let app;
 let fetchMock;
@@ -54,7 +55,10 @@ async function addUser(fields = {}) {
   await testDb().collection('users').insertOne({ _id, name: _id, email: `${_id}@t.test`, ...fields });
   return _id;
 }
-const userDoc = id => testDb().collection('users').findOne({ _id: id });
+/** Plan 945: `mine.used` is this month's regular calls in the usage log, not the counter. */
+const logCalls = n => testDb().collection('aiUsage').insertMany(Array.from({ length: n }, () => (
+  { businessId: 'bAllow', feature: 'parse_text', day: jerusalemDate(Date.now()), ok: true, outcome: 'accepted', at: Date.now() })));
+const userDoc = id =>testDb().collection('users').findOne({ _id: id });
 const as = (userId, extra = {}) => ({
   Authorization: `Bearer ${signTestToken({ userId, name: userId, businessId: 'bAllow', businessRole: 'staff', ...extra })}`,
 });
@@ -167,6 +171,7 @@ describe('the business allowance', () => {
 
   it('GET /ai/usage mine carries scope business, used, allowance and renewsOn', async () => {
     await biz({ aiMonthlyCalls: 50, aiMonthPeriod: monthOf(Date.now()), aiMonthUsed: 7 });
+    await logCalls(7);
     const id = await addUser();
     const res = await request(app).get('/api/v1/ai/usage').set(as(id));
     expect(res.status).toBe(200);
@@ -219,6 +224,7 @@ describe('invoice scans stay out of the regular count', () => {
 
   it('a scan does not lower the regular count', async () => {
     await biz({ aiMonthlyCalls: 5, aiMonthPeriod: monthOf(Date.now()), aiMonthUsed: 1 });
+    await logCalls(1);
     const id = await addUser();
     fetchMock.mockResolvedValue(answer(JSON.stringify({ header: {}, rows: [] })));
     expect((await invoice(id)).status).toBe(200);
