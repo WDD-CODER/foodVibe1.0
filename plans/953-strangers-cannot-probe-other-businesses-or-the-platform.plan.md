@@ -70,6 +70,7 @@ server/test/stranger-probes.test.js
 server/test/generic.test.js
 server/test/prep-sheets.test.js
 server/test/ai-allowance.test.js
+server/test/gemini-client.test.js
 ```
 
 ## Read Scope
