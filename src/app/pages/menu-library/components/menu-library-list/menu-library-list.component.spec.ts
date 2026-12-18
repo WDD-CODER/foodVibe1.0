@@ -14,6 +14,7 @@ import { UserService } from '@services/user.service'
 import type { EventStage, MenuEvent } from '@models/menu-event.model'
 import { PermissionService } from '@services/permission.service'
 import { KitchenStateService } from '@services/kitchen-state.service'
+import { TranslationService } from '@services/translation.service'
 import { ProductImportService, type PriceRise } from '@services/product-import.service'
 
 describe('MenuLibraryListComponent stage filter', () => {
@@ -80,8 +81,15 @@ describe('MenuLibraryListComponent stage filter', () => {
           useValue: {
             recipes_: () => [
               { _id: 'r1', ingredients: [{ type: 'product', referenceId: 'p1' }] },
-              { _id: 'r2', ingredients: [{ type: 'product', referenceId: 'p2' }] }
-            ]
+              { _id: 'r2', ingredients: [{ type: 'product', referenceId: 'p2' }] },
+              { _id: 'prep1', ingredients: [{ type: 'product', referenceId: 'p2' }] },
+              { _id: 'r3', ingredients: [{ type: 'recipe', referenceId: 'prep1' }] }
+            ],
+            productsById_: () =>
+              new Map([
+                ['p1', { _id: 'p1', nameHebrew: 'עגבניות', baseUnit: 'kg' }],
+                ['p2', { _id: 'p2', nameHebrew: 'סלמון', baseUnit: 'kg' }]
+              ])
           }
         },
         { provide: ProductImportService, useValue: { getPriceRises: () => Promise.resolve(rises) } }
@@ -355,6 +363,47 @@ describe('MenuLibraryListComponent stage filter', () => {
       rises = [rise('p1', 2000)]
       await reload([make('x', 'inquiry', { pricing: cache, ...withItem('r1') })])
       expect(marker()).not.toBeNull()
+    })
+
+    it('names the product, the percent and the new price in the tip (plan 937)', async () => {
+      const dict: Record<string, string> = {
+        kg: 'ק"ג',
+        event_price_stale_rise_detail: '{product} עלה ב־{pct}% ל־{price}. פתחו ושמרו כדי לעדכן.',
+        event_price_stale_more: ' ועוד {n}'
+      }
+      spyOn(TestBed.inject(TranslationService), 'translate').and.callFake((k: string) => dict[k] ?? k)
+      const tip = (e: MenuEvent): string => (component as unknown as { staleTip(e: MenuEvent): string }).staleTip(e)
+      rises = [{ ...rise('p1', 2000), from: 8, to: 10, changePct: 25 }]
+      const one = make('x', 'inquiry', { pricing: cache, ...withItem('r1') })
+      await reload([one])
+      expect(tip(one)).toBe('עגבניות עלה ב־25.0% ל־₪10.00 לק"ג. פתחו ושמרו כדי לעדכן.')
+
+      rises = [
+        { ...rise('p1', 2000), from: 8, to: 10, changePct: 25 },
+        { ...rise('p2', 2000), from: 90, to: 99, changePct: 10 }
+      ]
+      const both = make('y', 'inquiry', {
+        pricing: cache,
+        sections: [
+          {
+            _id: 's1',
+            name: '',
+            sortOrder: 1,
+            items: [
+              { recipeId: 'r1', recipeType: 'dish', derivedPortions: 0 },
+              { recipeId: 'r2', recipeType: 'dish', derivedPortions: 0 }
+            ]
+          }
+        ]
+      })
+      await reload([both])
+      expect(tip(both)).toBe('עגבניות ועוד 1 עלה ב־25.0% ל־₪10.00 לק"ג. פתחו ושמרו כדי לעדכן.')
+
+      // A product that rose inside a preparation of the event's dish is named too.
+      rises = [{ ...rise('p2', 2000), from: 90, to: 99, changePct: 10 }]
+      const prep = make('z', 'inquiry', { pricing: cache, ...withItem('r3') })
+      await reload([prep])
+      expect(tip(prep)).toBe('סלמון עלה ב־10.0% ל־₪99.00 לק"ג. פתחו ושמרו כדי לעדכן.')
     })
 
     it('does not show for a rise before computedAt or on an unused product', async () => {

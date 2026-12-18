@@ -68,13 +68,22 @@ import { NumberBoxDirective } from '@directives/number-box.directive'
 import { InvoiceHeaderStripComponent } from './invoice-header-strip/invoice-header-strip.component'
 import { PriceImpactPanelComponent, PriceImpactRow } from './price-impact-panel/price-impact-panel.component'
 import { CreditRequestDialogComponent } from 'src/app/shared/credit-request-dialog/credit-request-dialog.component'
+import { buildInvoiceLines } from '@utils/invoice-lines.util'
 import {
+  invoiceQtyInBase,
   priceGap,
   type CreditLine,
   type CreditReference
 } from 'src/app/shared/credit-request-dialog/credit-request.util'
 import { toWhatsAppPhone } from 'src/app/core/utils/supplier-orders.util'
 import { InvoiceBatchComponent } from './invoice-batch/invoice-batch.component'
+
+/** The product with the pack size this save adds to it (the row's own unit), so the invoice quantity reads by it. */
+function withNewUnit_(product: Product, unit: string, amount: number | null | undefined): Product {
+  if (!amount) return product
+  const others = (product.purchaseOptions ?? []).filter((o) => o.unitSymbol !== unit)
+  return { ...product, purchaseOptions: [...others, { unitSymbol: unit, conversionRate: amount }] }
+}
 
 /** Plan 857: what the credit-request strip needs, captured when the save ran. */
 interface CreditGapState {
@@ -541,13 +550,32 @@ export class ProductImportComponent {
   /** Plan 857: rows saved above the same supplier's agreed price (not another supplier's, not held). None without money rights. */
   private gapLines_(): CreditLine[] {
     if (!this.allowed_()) return []
+    // Plan 937: a pasted price list is an agreement, not a bill; only a read invoice can be overcharged.
+    const state = this.invoice_()
+    if (!state) return []
+    const invoiceLines = buildInvoiceLines(
+      this.view_().map(({ row }) => row),
+      state.printed
+    )
     const lines: CreditLine[] = []
-    for (const item of this.view_()) {
+    for (const [index, item] of this.view_().entries()) {
       const { status, match, oldPrice, unitHeld, savePrice, comparedName, row } = item
       if (status !== 'update' || !match || unitHeld || oldPrice === null || savePrice === null) continue
       // The average is nobody's agreed price.
       if (comparedName === null) continue
       if (!priceGap(oldPrice, savePrice)) continue
+      const printed = invoiceLines[index]
+      // With no printed unit the quantity is in the unit the row was read in.
+      const qty =
+        printed?.quantity === undefined
+          ? null
+          : invoiceQtyInBase(
+              printed.quantity,
+              printed.unit ?? row.baseUnit,
+              withNewUnit_(match, row.baseUnit, item.newUnit?.amount),
+              this.unitRegistry_,
+              this.supplierId_()
+            )
       lines.push({
         id: String(row.id),
         kind: 'price',
@@ -555,7 +583,7 @@ export class ProductImportComponent {
         unit: match.baseUnit,
         agreedPrice: oldPrice,
         chargedPrice: savePrice,
-        qty: null
+        qty
       })
     }
     return lines
@@ -786,7 +814,9 @@ export class ProductImportComponent {
   ): PriceImpactRow[] {
     const rows: PriceImpactRow[] = []
     const menu = this.allowed_() && this.menuDishes_.loadState_() === 'ready' ? this.menuDishes_.allDishes_() : []
-    for (const recipe of affected) {
+    for (const captured of affected) {
+      // Plan 937: the recipe is read again after the save, as the recipe screen reads it.
+      const recipe = this.kitchenState_.recipesById_().get(captured._id) ?? captured
       const was = before.get(recipe._id) ?? 0
       const now = this.recipeCost_.computeRecipeCost(recipe)
       if (roundMoney(now) === roundMoney(was)) continue

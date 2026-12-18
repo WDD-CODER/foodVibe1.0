@@ -31,6 +31,7 @@ import { UserMsgService } from '@services/user-msg.service'
 import { TranslationService } from '@services/translation.service'
 import { ModuleService } from '@services/module.service'
 import { formatMoney, formatPct1 } from 'src/app/core/engine/rounding'
+import { priceForReading } from '@schemas/units/price-unit'
 import { openBalanceEvents, type EventBalance } from 'src/app/core/engine/event-payments'
 import { todayIso } from 'src/app/core/utils/date-input.util'
 import { RequireAuthService } from 'src/app/core/utils/require-auth.util'
@@ -204,9 +205,10 @@ export class MenuLibraryListComponent {
   }
 
   /** Plan 828: the tooltip key of an active event whose stored figures are out of date; missing = no marker. */
-  private readonly staleKeys_ = computed(() => {
+  private readonly stale_ = computed(() => {
     const keys = new Map<string, string>()
-    if (!this.canEditMoney_()) return keys
+    const rise_ = new Map<string, { top: PriceRise; more: number }>()
+    if (!this.canEditMoney_()) return { keys, rises: rise_ }
     const rises = this.priceRises_()
     const recipes = this.kitchenState_.recipes_()
     for (const event of this.events_()) {
@@ -216,23 +218,61 @@ export class MenuLibraryListComponent {
         keys.set(event._id, 'event_price_stale_vat')
         continue
       }
-      const since = new Set(rises.filter((rise) => rise.at > pricing.computedAt).map((rise) => rise.productId))
+      const newer = rises.filter((rise) => rise.at > pricing.computedAt)
+      const since = new Set(newer.map((rise) => rise.productId))
       if (since.size === 0) continue
-      const used = new Set(recipesUsingProducts(recipes, since).map((recipe) => recipe._id))
+      const usedRecipes = recipesUsingProducts(recipes, since)
+      const used = new Set(usedRecipes.map((recipe) => recipe._id))
       const hit = (event.sections ?? []).some((section) =>
         (section.items ?? []).some((item) => used.has(item.recipeId))
       )
-      if (hit) keys.set(event._id, 'event_price_stale_rise')
+      if (!hit) continue
+      keys.set(event._id, 'event_price_stale_rise')
+      // Plan 937: the products of the event's own recipes that rose; the biggest rise is named.
+      const eventRecipeIds = new Set(
+        (event.sections ?? []).flatMap((section) => (section.items ?? []).map((item) => item.recipeId))
+      )
+      // All recipes are passed so a product inside a preparation of the event's dish counts too.
+      const eventProducts = new Set<string>()
+      for (const productId of since) {
+        const users = recipesUsingProducts(recipes, new Set([productId]))
+        if (users.some((recipe) => eventRecipeIds.has(recipe._id))) eventProducts.add(productId)
+      }
+      const best = new Map<string, PriceRise>()
+      for (const rise of newer) {
+        if (!eventProducts.has(rise.productId)) continue
+        const known = best.get(rise.productId)
+        if (!known || rise.changePct > known.changePct) best.set(rise.productId, rise)
+      }
+      const ranked = [...best.values()].sort((a, b) => b.changePct - a.changePct)
+      if (ranked.length) rise_.set(event._id, { top: ranked[0], more: ranked.length - 1 })
     }
-    return keys
+    // Plan 937: `rises` = event id → the biggest price rise inside the event's recipes and how many others rose.
+    return { keys, rises: rise_ }
   })
+
+  private readonly staleKeys_ = computed(() => this.stale_().keys)
+
+  /** Plan 937: «tomatoes rose 25.0% to ₪10.00 per kg» for the amber marker; the generic line when no rise is known. */
+  protected staleTip(event: MenuEvent): string {
+    const key = this.staleKeys_().get(event._id)
+    if (!key) return ''
+    const entry = key === 'event_price_stale_rise' ? this.stale_().rises.get(event._id) : undefined
+    const product = entry ? this.kitchenState_.productsById_().get(entry.top.productId) : undefined
+    if (!entry || !product) return this.translation.translate(key)
+    const read = priceForReading(entry.top.to, product.baseUnit)
+    const unitWord = 'ל' + this.translation.translate(read.unit)
+    const more =
+      entry.more > 0 ? this.translation.translate('event_price_stale_more').replace('{n}', String(entry.more)) : ''
+    return this.translation
+      .translate('event_price_stale_rise_detail')
+      .replace('{product}', product.nameHebrew + more)
+      .replace('{pct}', formatPct1(entry.top.changePct).replace('%', ''))
+      .replace('{price}', `${formatMoney(read.price)} ${unitWord}`)
+  }
 
   protected isPriceStale(event: MenuEvent): boolean {
     return this.staleKeys_().has(event._id)
-  }
-
-  protected staleTipKey(event: MenuEvent): string {
-    return this.staleKeys_().get(event._id) ?? ''
   }
 
   protected readonly events_ = this.menuEventData.allMenuEvents_

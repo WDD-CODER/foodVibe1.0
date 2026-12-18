@@ -1,4 +1,8 @@
-import { formatMoney, formatPct1, formatQty, roundMoney } from 'src/app/core/engine/rounding'
+import { cleanFloat, formatMoney, formatPct1, formatQty, roundMoney } from 'src/app/core/engine/rounding'
+import { purchaseOptionFor } from 'src/app/core/utils/supplier-unit.util'
+import type { Product } from '@models/product.model'
+import { convertWithinFamily, normalizeUnit, optionRateInBase } from '@schemas/units/to-base'
+import type { UnitProduct, UnitRates } from '@schemas/units/to-base'
 import { formatDate, unitLabel } from 'src/app/core/utils/supplier-orders.util'
 import type { GoodsReceipt } from '@schemas/entities/goods-receipt.schema'
 
@@ -41,6 +45,47 @@ export function priceGap(agreed: number | null | undefined, charged: number | nu
   const diff = charged - agreed
   if (diff < MIN_GAP - 1e-9) return null
   return { diff, pct: (diff / agreed) * 100 }
+}
+
+/**
+ * Plan 937: an invoice's printed quantity in the product's base unit. The unit is read by the product's own purchase
+ * option (the supplier's one), else inside its family (weight, volume); `null` when neither reads it — a count unit is
+ * never a weight — or the quantity is not above 0.
+ */
+export function invoiceQtyInBase(
+  quantity: number,
+  unit: string,
+  product: UnitProduct & Pick<Product, 'purchaseOptions'>,
+  units: UnitRates,
+  supplierId?: string | null
+): number | null {
+  if (!(quantity > 0)) return null
+  const raw = unit.trim()
+  const read = normalizeUnit(READ_UNITS[raw] ?? raw)
+  const base = normalizeUnit(product.baseUnit || 'gram')
+  if (read === base) return quantity
+  const option = purchaseOptionFor(product, raw, supplierId) ?? purchaseOptionFor(product, read, supplierId)
+  if (option) {
+    const rate = optionRateInBase(product, option, units)
+    return rate > 0 ? cleanFloat(quantity * rate) : null
+  }
+  const amount = convertWithinFamily(quantity, read, base, units)
+  return amount === null ? null : cleanFloat(amount)
+}
+
+/** Hebrew and short spellings an invoice prints, as the unit keys of the registry. */
+const READ_UNITS: Readonly<Record<string, string>> = {
+  'ק"ג': 'kg',
+  'ק״ג': 'kg',
+  קג: 'kg',
+  גרם: 'gram',
+  'גר׳': 'gram',
+  ליטר: 'liter',
+  'ל׳': 'liter',
+  'מ"ל': 'ml',
+  'מ״ל': 'ml',
+  'יח׳': 'unit',
+  יחידה: 'unit'
 }
 
 /** The money of one line, or `null` when it cannot be worked out yet. */
