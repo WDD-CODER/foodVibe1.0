@@ -136,9 +136,9 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - [x] A1: Keep test traces out of the repository — add `test-results/` to the ignore file (no leading slash, so it covers every depth) — .gitignore
 - [x] A2: Correct the write limit in the go-live note — the table row reads 1000 / 15 min per user with `DATA_WRITE_LIMIT_MAX` named and 0 = off — docs/security-go-live.md
 - [x] A3: Make the demo-files README match the import page — the supplier line (a file with a supplier column has no file-wide box), the rows with no unit (they need review and are left out until a unit is given, in the file or on the row once plan 944 is in), the above-agreed file (it feeds the dashboard card "מחירים שעלו", not a strip on the import page), and a line that counts differ on a fresh business — docs/demo-files/README.md
-- [ ] A4: Bring the cook view's style file under its warning line — find the rules no template uses (compare each selector with `cook-view.page.html`), remove them, keep every look the page has — src/app/pages/cook-view/cook-view.page.scss
+- [x] A4: Bring the cook view's style file under its warning line — find the rules no template uses (compare each selector with `cook-view.page.html`), remove them, keep every look the page has — src/app/pages/cook-view/cook-view.page.scss
 - [x] A5: Find what fills the initial bundle and get under the 570 kB line, or move the line on purpose — build once with a stats file written outside the repository, read the largest pieces of the initial chunks, and either shrink them inside this plan's files or, if the cause is a file outside the scope, STOP with `approved: <path>`; only when nothing in reach moves it set `maximumWarning` of `initial` (both configurations) to the measured size rounded up to the next 10 kB and write the number in Execution Notes — angular.json
-- [ ] A6: Prove the build output and record the numbers — run the production build, keep the "Initial total" line and the style file size in Execution Notes — angular.json
+- [x] A6: Prove the build output and record the numbers — run the production build, keep the "Initial total" line and the style file size in Execution Notes — angular.json
 
 ## Technical Considerations
 - The ignore rule `test-results/` matches a folder of that name at any depth, so the root folder and the Playwright results folder inside the end-to-end folder are both covered by one line. Nothing from that folder is tracked today (`git ls-files` shows none).
@@ -175,3 +175,8 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - A6: `pnpm run build` -> exit 0, "Initial total 814.02 kB", no initial-budget warning; the `cook-view.page.scss` warning remains (26.36 kB), so A6 stays open.
 - cook-view spec: 25 of 25 pass.
 - behaviour: the initial warning line was changed in all three budget blocks, not two, so they do not drift.
+
+### Build (builder, second attempt, ask 946-1 approved)
+- A4: `cook-view.page.scss` split at the "Two-column body" section into itself and `cook-view-body.page.scss` (`styleUrls`, same order, so the cascade is unchanged). No rule removed or edited; `@keyframes cv-chip-pulse` is copied into the second file because Angular renames keyframes per stylesheet. Compiled sizes (sass, compressed): 11467 and 14925.
+- A6: `pnpm run build` -> exit 0, "Initial total 814.02 kB", no line for `cook-view.page.scss` or the initial budget.
+- `ng test --include=src/app/pages/cook-view/cook-view.page.spec.ts` -> 25 of 25 pass; `node --test scripts/test/style-716.test.mjs` -> 3 pass; `styleFindings` on both style files -> none.
