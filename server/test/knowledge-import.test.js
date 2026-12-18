@@ -129,6 +129,21 @@ describe('knowledge import', () => {
     expect(fetchMock).not.toHaveBeenCalled()
   })
 
+  it('the prompt keeps opening hours, address and phone (plan 954)', () => {
+    expect(KNOWLEDGE_IMPORT_PROMPT).not.toContain('Do not restate')
+    expect(KNOWLEDGE_IMPORT_PROMPT).toMatch(/opening hours, keep them as items with topic hours/)
+    expect(KNOWLEDGE_IMPORT_PROMPT).toMatch(/address or a phone number, keep them as items with topic location/)
+  })
+
+  it('items with topics hours and location are stored as drafts (plan 954)', async () => {
+    fetchMock.mockResolvedValueOnce(reply([{ ...good(1), topic: 'hours' }, { ...good(2), topic: 'location' }]))
+    const res = await post({ text: 'שישי 12:00–16:00' })
+    expect(res.status).toBe(201)
+    const stored = await testDb().collection('knowledgeItems').find({}).toArray()
+    expect(stored.map(s => s.topic).sort()).toEqual(['hours', 'location'])
+    expect(stored.every(s => s.status === 'draft')).toBe(true)
+  })
+
   it('the import prompt has no Hebrew letter', () => {
     expect(/[֐-׿]/.test(KNOWLEDGE_IMPORT_PROMPT)).toBe(false)
   })

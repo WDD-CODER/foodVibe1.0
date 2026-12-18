@@ -88,6 +88,12 @@ export class ClientPickerComponent {
   )
 
   // 6. METHODS
+  constructor() {
+    // Plan 954: the clients are loaded on demand, so a regular is listed without opening the clients page first.
+    // Optional call: the specs of the picker's hosts stand in a data service that only has the client signal.
+    void this.clientData.ensureLoaded?.()
+  }
+
   protected readonly labelOf = (c: Client): string =>
     clientLabel(
       c,

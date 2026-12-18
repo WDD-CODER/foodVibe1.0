@@ -1,0 +1,44 @@
+<app-modal-shell
+  #shell
+  size="md"
+  titleKey="bk_edit_title"
+  [dismissible]="!isSaving_()"
+  [hasChanges]="dirty_()"
+  (dismissed)="closed.emit()"
+>
+  <div class="c-modal-body c-input-stack" data-testid="edit-booking-dialog">
+    <app-form-field label="date" forId="eb-date">
+      <app-date-field inputId="eb-date" [value]="date_()" (valueChange)="setDate($event)" />
+    </app-form-field>
+    <app-form-field label="nb_time" forId="eb-time">
+      <app-time-field inputId="eb-time" [value]="time_()" (valueChange)="setTime($event)" />
+    </app-form-field>
+    <app-form-field label="fd_q_party_size" forId="eb-party">
+      <app-counter [value]="party_()" [min]="1" [max]="maxParty" (valueChange)="setParty($event)" />
+    </app-form-field>
+
+    @if (errorKey_(); as key) {
+      <span class="c-field-error" role="alert" data-testid="eb-error">{{ key | translatePipe }}</span>
+    }
+  </div>
+  <div class="c-modal-actions">
+    <button
+      type="button"
+      class="c-btn-ghost"
+      data-testid="eb-cancel"
+      [appDisabledWhy]="isSaving_() ? ('why_busy' | translatePipe) : null"
+      (click)="shell.requestClose()"
+    >
+      {{ 'cancel' | translatePipe }}
+    </button>
+    <button
+      type="button"
+      class="c-btn-primary"
+      data-testid="eb-save"
+      [appDisabledWhy]="blockedKey_() ? (blockedKey_()! | translatePipe) : null"
+      (click)="onSave()"
+    >
+      {{ (isSaving_() ? 'saving' : 'save') | translatePipe }}
+    </button>
+  </div>
+</app-modal-shell>

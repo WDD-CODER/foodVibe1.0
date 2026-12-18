@@ -8,6 +8,8 @@ import { LoaderComponent } from 'src/app/shared/loader/loader.component'
 import { EmptyStateComponent } from 'src/app/shared/empty-state/empty-state.component'
 import { FloorViewComponent } from './components/floor-view/floor-view.component'
 import { DisabledWhyDirective } from 'src/app/shared/tooltip/disabled-why.directive'
+import { TooltipDirective } from 'src/app/shared/tooltip/tooltip.directive'
+import { EditBookingDialogComponent } from './components/edit-booking-dialog/edit-booking-dialog.component'
 import { BookingDataService } from '@services/booking-data.service'
 import { ConfirmModalService } from '@services/confirm-modal.service'
 import { ModuleService } from '@services/module.service'
@@ -55,7 +57,9 @@ export function weekStartIso(iso: string): string {
     EmptyStateComponent,
     LoaderComponent,
     FloorViewComponent,
-    DisabledWhyDirective
+    DisabledWhyDirective,
+    TooltipDirective,
+    EditBookingDialogComponent
   ],
   templateUrl: './bookings.page.html',
   styleUrl: './bookings.page.scss',
@@ -89,6 +93,8 @@ export class BookingsPage {
   })
   protected readonly isLoading_ = signal(true)
   protected readonly busyId_ = signal<string | null>(null)
+  /** Plan 954: the booking in the edit dialog (null = closed). */
+  protected readonly editing_ = signal<Booking | null>(null)
   protected readonly isToday_ = computed(() => this.date_() === todayIso())
 
   protected readonly sections_ = computed<DaySection[]>(() => {

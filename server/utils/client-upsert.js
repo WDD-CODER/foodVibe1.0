@@ -44,16 +44,28 @@ function badClient(issues) {
   return Object.assign(new Error('BAD_CLIENT'), { code: 'BAD_CLIENT', issues });
 }
 
+/** Plan 954: a real contact with a simulator guest's phone makes that client real; only the tag changes. */
+async function promoteTestClient(db, client) {
+  if (!client.tags?.includes('test')) return client;
+  const now = Date.now();
+  await db.collection('clients').updateOne(
+    { _id: client._id, businessId: client.businessId },
+    { $pull: { tags: 'test' }, $set: { updatedAt: now } }
+  );
+  return { ...client, tags: client.tags.filter((t) => t !== 'test'), updatedAt: now };
+}
+
 /**
  * Finds the live client of `businessId` with this phone, or creates one. A found client is returned unchanged
- * (its name is never overwritten). `actor` is `actorOf(req)` (`{ userId, name }`) or a `guestActor(...)` string.
+ * (its name is never overwritten), except that a `test` tag is removed unless `forTest` is true.
+ * `actor` is `actorOf(req)` (`{ userId, name }`) or a `guestActor(...)` string.
  */
-async function upsertClientByPhone(db, businessId, { name, phone, source, actor }) {
+async function upsertClientByPhone(db, businessId, { name, phone, source, actor, forTest = false }) {
   if (!CLIENT_SOURCES.includes(source)) throw badClient([{ path: 'source', code: 'invalid_enum_value', message: 'unknown source' }]);
   const normalized = normalizePhone(phone);
   const key = phoneKey(normalized);
   const existing = await findLiveClientByPhoneKey(db, businessId, key);
-  if (existing) return { client: existing, created: false };
+  if (existing) return { client: forTest ? existing : await promoteTestClient(db, existing), created: false };
 
   const now = Date.now();
   const member = actor && typeof actor === 'object';
@@ -76,7 +88,9 @@ async function upsertClientByPhone(db, businessId, { name, phone, source, actor 
   };
   const check = parseV2('clients', doc);
   if (!check.success || !key) throw badClient(check.issues);
-  return insertClientOrJoin(db, doc);
+  const result = await insertClientOrJoin(db, doc);
+  if (result.created || forTest) return result;
+  return { client: await promoteTestClient(db, result.client), created: false };
 }
 
 /** Sets each client's `counters.events` to its live events and keeps `kinds` `event_client` exactly while > 0. */
