@@ -77,6 +77,9 @@ src/app/core/engine/event-plan.engine.spec.ts
 src/app/core/engine/event-pricing.spec.ts
 src/app/pages/settings/settings.page.spec.ts
 docs/workflow-kit/manifest.json
+server/test/ai-business-allowance.test.js
+src/app/pages/inventory/components/product-import/product-import.component.spec.ts
+docs/brain/component-families.md
 ```
 
 ## Read Scope
