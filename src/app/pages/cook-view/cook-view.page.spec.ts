@@ -327,6 +327,17 @@ describe('CookViewPage', () => {
           ;(fixture.componentInstance as unknown as { setQuantity: (v: number) => void }).setQuantity(qty)
           fixture.detectChanges()
         },
+        scaleTo(index: number, typed: number) {
+          const page = fixture.componentInstance as unknown as {
+            startSetByIngredient: (i: number) => void
+            onSettingAmountChange: (v: number) => void
+            applyScaleFromForm: (i: number) => void
+          }
+          page.startSetByIngredient(index)
+          page.onSettingAmountChange(typed)
+          page.applyScaleFromForm(index)
+          fixture.detectChanges()
+        },
         badge: () => texts('.conversion-badge')[0] ?? null,
         lit: () => texts('.cv-mult-chip.is-on'),
         amounts: () => texts('.cv-ing-amt'),
@@ -356,6 +367,13 @@ describe('CookViewPage', () => {
       expect(t.lit()).toEqual([])
       expect(t.amounts()).toEqual(['3,400', '1,700', '1,360', '170'])
       expect(t.units()).toEqual(['gram', 'gram', 'gram', 'ml'])
+    })
+
+    it('scales to exactly the grams typed when the shown number was rounded', async () => {
+      const t = await open(dish([[0.01, 'kg']]))
+      t.type(17) // 42.5 g, shown as 43
+      t.scaleTo(0, 100)
+      expect(t.amounts()).toEqual(['100'])
     })
   })
 

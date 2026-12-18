@@ -1055,7 +1055,8 @@ export class CookViewPage implements OnInit, OnDestroy {
 
   /** Convert an amount typed in the row's display unit back to the recipe's unit for that row. */
   private toRowUnitAmount(rowIndex: number, row: ScaledIngredientRow, displayAmount: number): number {
-    const shown = this.getDisplayAmount(rowIndex, row)
+    // The unrounded amount: the number on screen is whole grams/ml and would skew the ratio.
+    const shown = this.amountInUnit(row, this.getDisplayUnit(rowIndex, row))
     if (!row.amount || !shown) return displayAmount
     return displayAmount * (row.amount / shown)
   }
