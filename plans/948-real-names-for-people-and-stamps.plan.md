@@ -100,6 +100,7 @@ src/app/core/services/unit-registry.service.spec.ts
 src/app/pages/settings/components/team-invite-modal/team-invite-modal.component.spec.ts
 src/app/pages/settings/components/team-tab/team-tab.component.spec.ts
 docs/workflow-kit/manifest.json
+scripts/test-server.mjs
 ```
 
 ## Read Scope
