@@ -282,6 +282,426 @@
       "resetFrom": "6386755e69a51486f751e4481fbe0badbf9110f6",
       "checkedHead": "92e42e0f24a6ed7fc46e8304151b91016d80434f"
     },
+    "919": {
+      "nnn": "919",
+      "title": "Staff can open the restaurant menu, settings and front-desk numbers read-only, and see the event team block without rates",
+      "branch": "feat/919-staff-open-no-money",
+      "state": "merged",
+      "round": 0,
+      "tier": "build",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-17T22:30:43.702Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-17T23:05:32.870Z"
+        }
+      },
+      "humanItems": [
+        "Sign in as a staff manager of a restaurant · header \"תפריט המסעדה\" · the dishes with their course, no price or cost, no add or edit button.",
+        "Sign in as a staff manager · header \"הגדרות\" · the page opens on the business tab with the business name (locked) and the AI usage line; there are no tabs for team, access, baseline or usage, and no number of money anywhere.",
+        "Sign in as a staff manager · dashboard · the card \"השבוע בקבלה\" shows this week's requests and after-hours count, no ₪ amount.",
+        "Sign in as a staff kitchen assistant · an event with a crew (6 planned, none booked) · the block \"צוות באירוע\" shows the planned, booked and missing numbers per role and the people booked; \"הוספת איש צוות\" is greyed with a hover reason; there is no pay rate and no ₪.",
+        "any page with a disabled button · hover it, or tap it on a phone · a tooltip says why it cannot be used (the locked name box of the settings, the greyed crew buttons).",
+        "the list's page with no items · open the page · a message says the list is empty (the restaurant menu of a staff user in a business with no dish).",
+        "any list page on a phone and on a desktop · look at the rows · the page header matches the other list pages and every row stays on one line (the restaurant menu as a staff user)."
+      ],
+      "history": [
+        {
+          "at": "2026-12-17T22:30:43.048Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-17T22:30:43.704Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-17T23:02:18.487Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-17T23:05:03.478Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-17T23:05:13.098Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-17T23:05:32.872Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-17T23:06:18.357Z",
+          "state": "merging",
+          "round": 0
+        },
+        {
+          "at": "2026-12-17T23:06:27.439Z",
+          "state": "merged",
+          "round": 0
+        }
+      ],
+      "tiers": [
+        "build"
+      ],
+      "freeDiskGb": 8,
+      "sha": "53c48e1f3e4db4ff7adda25332132d4009aa1f93",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 1891.8,
+          "tokens": {
+            "input": 8556817,
+            "output": 47276
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 19.5,
+          "tokens": {
+            "input": 192905,
+            "output": 2199
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 37.2,
+          "tokens": {
+            "input": 418935,
+            "output": 4049
+          },
+          "exit": 0
+        }
+      ],
+      "checkedHead": "437a3e04d5af6c46d29efdbfe92540d8aba88cf5"
+    },
+    "921": {
+      "nnn": "921",
+      "title": "A VAT-rate change keeps issued invoices and finished events at the rate they were made with",
+      "branch": "feat/921-vat-change-keeps-old",
+      "state": "parked",
+      "round": 1,
+      "tier": "judgment",
+      "models": {
+        "builder": {
+          "model": "opus",
+          "tier": "judgment",
+          "at": "2026-12-18T00:01:33.828Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-18T00:21:17.492Z"
+        }
+      },
+      "humanItems": [
+        "Settings > business · set VAT to 17 and save, then open a finished event made at 18% (50 guests, ₪100 per guest incl. VAT) · the price meter still reads \"הכנסה ללא מע״מ ₪4,237.29\", \"מע״מ (18%) ₪762.71\" and 81.8%, the same as the closing box.",
+        "Invoices page · \"ייצוא לרואה החשבון\" for the period of an invoice made at 18%, after the VAT was changed to 17 · the file's rows for that invoice are the rows of the file made before the change."
+      ],
+      "history": [
+        {
+          "at": "2026-12-17T23:08:39.477Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-17T23:08:40.218Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-17T23:15:54.660Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-17T23:32:21.335Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-17T23:32:21.514Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-17T23:32:21.934Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-17T23:33:53.767Z",
+          "state": "gate",
+          "round": 1
+        },
+        {
+          "at": "2026-12-17T23:34:06.614Z",
+          "state": "gate",
+          "round": 1
+        },
+        {
+          "at": "2026-12-17T23:34:07.021Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-17T23:34:07.538Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-17T23:34:45.272Z",
+          "state": "gate",
+          "round": 1
+        },
+        {
+          "at": "2026-12-17T23:51:13.371Z",
+          "state": "gate",
+          "round": 1
+        },
+        {
+          "at": "2026-12-17T23:51:13.645Z",
+          "state": "parked",
+          "round": 1
+        },
+        {
+          "at": "2026-12-17T23:52:11.794Z",
+          "state": "asking",
+          "round": 1
+        },
+        {
+          "at": "2026-12-17T23:55:59.323Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-17T23:55:59.922Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-17T23:58:47.208Z",
+          "state": "parked",
+          "round": 1
+        },
+        {
+          "at": "2026-12-17T23:59:32.266Z",
+          "state": "asking",
+          "round": 1
+        },
+        {
+          "at": "2026-12-18T00:01:33.353Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-18T00:01:33.830Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-18T00:05:25.985Z",
+          "state": "gate",
+          "round": 1
+        },
+        {
+          "at": "2026-12-18T00:21:05.916Z",
+          "state": "checking",
+          "round": 1
+        },
+        {
+          "at": "2026-12-18T00:21:17.494Z",
+          "state": "checking",
+          "round": 1
+        },
+        {
+          "at": "2026-12-18T00:22:40.346Z",
+          "state": "checking",
+          "round": 1
+        },
+        {
+          "at": "2026-12-18T00:22:40.940Z",
+          "state": "parked",
+          "round": 1
+        },
+        {
+          "at": "2026-12-18T00:23:34.525Z",
+          "state": "asking",
+          "round": 1
+        },
+        {
+          "at": "2026-12-18T00:23:35.934Z",
+          "state": "parked",
+          "round": 1
+        }
+      ],
+      "earlier": [
+        {
+          "nnn": "921",
+          "title": "A VAT-rate change keeps issued invoices and finished events at the rate they were made with",
+          "branch": "feat/921-vat-change-keeps-old",
+          "state": "asking",
+          "round": 1,
+          "tier": "build",
+          "models": {
+            "builder": {
+              "model": "sonnet",
+              "tier": "build",
+              "at": "2026-12-17T23:08:40.217Z"
+            },
+            "builder fix": {
+              "model": "sonnet",
+              "tier": "build",
+              "at": "2026-12-17T23:34:07.537Z"
+            }
+          },
+          "tiers": [
+            "build"
+          ],
+          "freeDiskGb": 19,
+          "sha": "9b3cb75071da7a40382d13b83e87fb326b82f11a",
+          "calls": [
+            {
+              "stage": "builder",
+              "model": "sonnet",
+              "seconds": 431.6,
+              "tokens": {
+                "input": 2533897,
+                "output": 25220
+              },
+              "exit": 0
+            },
+            {
+              "stage": "builder fix",
+              "model": "sonnet",
+              "seconds": 89,
+              "tokens": {
+                "input": 208330,
+                "output": 2682
+              },
+              "exit": 0
+            },
+            {
+              "stage": "builder fix",
+              "model": "sonnet",
+              "seconds": 34.7,
+              "tokens": {
+                "input": 85617,
+                "output": 1319
+              },
+              "exit": 0
+            }
+          ],
+          "roundCauses": [
+            "round 1: gate: pnpm run test:server",
+            "round 2: gate: scope-check (kit copy) --diff=origin/orch/readiness-fixes-4 --plan=plans/921-vat-change-keeps-old-documents.plan.md",
+            "round 2: gate: pnpm run test:server"
+          ],
+          "reason": "asking 921-1: same reason twice: gate: pnpm run test:server",
+          "park": {
+            "at": "2026-12-17T23:52:01.532Z",
+            "reason": "same reason twice: gate: pnpm run test:server"
+          },
+          "parkBranch": "park/readiness-fixes-4-921"
+        },
+        {
+          "nnn": "921",
+          "title": "A VAT-rate change keeps issued invoices and finished events at the rate they were made with",
+          "branch": "feat/921-vat-change-keeps-old",
+          "state": "asking",
+          "round": 1,
+          "tier": "judgment",
+          "models": {
+            "builder": {
+              "model": "opus",
+              "tier": "judgment",
+              "at": "2026-12-17T23:55:59.920Z"
+            }
+          },
+          "escalations": [
+            {
+              "step": "resumed after: asking 921-1: same reason twice: gate: pnpm run test:server",
+              "check": "(not given)"
+            }
+          ],
+          "replan": "no — (not given)",
+          "tiers": [
+            "build",
+            "judgment"
+          ],
+          "freeDiskGb": 20.5,
+          "reason": "asking 921-2: ESCALATE scope: ESCALATE: scope server/test/dish-analysis-store.test.js — `npx vitest run test/dish-analysis-store.test.js` -> exit 1 ('staff > gets 403 on every write of menuDishes and reads base fields only': expected no property \"name\", received \"שניצל\"). It fails the same way with the run branch's versions of a",
+          "calls": [
+            {
+              "stage": "builder",
+              "model": "opus",
+              "seconds": 166.8,
+              "tokens": {
+                "input": 632755,
+                "output": 6649
+              },
+              "exit": 0
+            }
+          ],
+          "park": {
+            "at": "2026-12-17T23:59:30.055Z",
+            "reason": "ESCALATE scope: ESCALATE: scope server/test/dish-analysis-store.test.js — `npx vitest run test/dish-analysis-store.test.js` -> exit 1 ('staff > gets 403 on every write of menuDishes and reads base fields only': expected no property \"name\", received \"שניצל\"). It fails the same way with the run branch's versions of a"
+          },
+          "parkBranch": "park/readiness-fixes-4-921"
+        }
+      ],
+      "tiers": [
+        "build",
+        "judgment"
+      ],
+      "freeDiskGb": 20.1,
+      "sha": "7db0c3d1d5e6f4085d66ac739f0759be958243aa",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "opus",
+          "seconds": 228.6,
+          "tokens": {
+            "input": 360688,
+            "output": 5238
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 79.9,
+          "tokens": {
+            "input": 973097,
+            "output": 10214
+          },
+          "exit": 0
+        }
+      ],
+      "roundCauses": [
+        "round 2: review STOP: major src/app/core/engine/event-pricing.ts:164 done-when: saving a finished event replaces its stored VAT rate with the new business rate; major server/test/dish-analysis-store.test.js:88 weakened test: the staff read no longer asserts that a menuDishes name is hidde"
+      ],
+      "reason": "review STOP: major src/app/core/engine/event-pricing.ts:164 done-when: saving a finished event replaces its stored VAT rate with the new business rate; major server/test/dish-analysis-store.test.js:88 weakened test: the staff read no longer asserts that a menuDishes name is hidden (fix rounds used: 1 of 2) — needs the Human — ask 921-3 answered: park (by the advisor)",
+      "park": {
+        "at": "2026-12-18T00:23:25.076Z",
+        "reason": "review STOP: major src/app/core/engine/event-pricing.ts:164 done-when: saving a finished event replaces its stored VAT rate with the new business rate; major server/test/dish-analysis-store.test.js:88 weakened test: the staff read no longer asserts that a menuDishes name is hidden (fix rounds used: 1 of 2) — needs the Human"
+      },
+      "parkBranch": "park/readiness-fixes-4-921"
+    },
     "931": {
       "nnn": "931",
       "title": "A guest's web-form request opens a conversation, the form has a box for the guest's words, and the guest sees the reply",
@@ -384,6 +804,471 @@
         }
       ],
       "checkedHead": "b2ea028f802c8641d1c7add49c58ce28e408c37c"
+    },
+    "932": {
+      "nnn": "932",
+      "round": 0,
+      "models": {},
+      "state": "skipped",
+      "reason": "shares files with parked 921",
+      "freeDiskGb": 20.1,
+      "history": [
+        {
+          "at": "2026-12-17T23:52:13.083Z",
+          "state": "queued",
+          "round": 0
+        },
+        {
+          "at": "2026-12-18T00:23:36.374Z",
+          "state": "skipped",
+          "round": 0
+        }
+      ]
+    },
+    "936": {
+      "nnn": "936",
+      "round": 0,
+      "models": {},
+      "state": "skipped",
+      "reason": "shares files with parked 921",
+      "freeDiskGb": 20.1,
+      "history": [
+        {
+          "at": "2026-12-17T23:52:13.297Z",
+          "state": "queued",
+          "round": 0
+        },
+        {
+          "at": "2026-12-18T00:23:36.714Z",
+          "state": "skipped",
+          "round": 0
+        }
+      ]
+    },
+    "937": {
+      "nnn": "937",
+      "title": "Price-change and credit panels tell the truth: no false overcharge, the dish numbers match the recipe, the credit asks nothing it knows, the events list names the product",
+      "branch": "feat/937-price-change-and-credit",
+      "state": "merged",
+      "round": 2,
+      "tier": "judgment",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-17T23:54:02.263Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-18T01:00:20.375Z"
+        },
+        "builder fix": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-18T00:37:10.333Z"
+        },
+        "judgment builder": {
+          "model": "opus",
+          "tier": "judgment",
+          "at": "2026-12-18T00:51:19.902Z"
+        }
+      },
+      "humanItems": [
+        "`/inventory/import` · paste a price list whose price is above the one saved for that supplier, pick the supplier, press \"שמור הכל\" · no line about being charged above the agreed price and no \"בקשת זיכוי\" button appear.",
+        "`/inventory/import` · scan or open an invoice file that prices a line above the agreed price, save it, press \"בקשת זיכוי\" · the boxes \"כמות שחויבה\" already hold the invoice quantities and the message ends with a total to be credited.",
+        "`/menu-library` · look at the amber triangle of an event after a price rise · its tip names the product, the percent and the new price."
+      ],
+      "history": [
+        {
+          "at": "2026-12-17T23:54:01.838Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-17T23:54:02.264Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-18T00:34:12.881Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-18T00:35:50.130Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-18T00:35:59.455Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-18T00:37:09.459Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-18T00:37:09.771Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-18T00:37:10.335Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-18T00:48:29.241Z",
+          "state": "gate",
+          "round": 1
+        },
+        {
+          "at": "2026-12-18T00:50:05.481Z",
+          "state": "checking",
+          "round": 1
+        },
+        {
+          "at": "2026-12-18T00:50:15.049Z",
+          "state": "checking",
+          "round": 1
+        },
+        {
+          "at": "2026-12-18T00:51:11.883Z",
+          "state": "checking",
+          "round": 1
+        },
+        {
+          "at": "2026-12-18T00:51:19.049Z",
+          "state": "fixing",
+          "round": 2
+        },
+        {
+          "at": "2026-12-18T00:51:19.904Z",
+          "state": "fixing",
+          "round": 2
+        },
+        {
+          "at": "2026-12-18T00:58:33.746Z",
+          "state": "gate",
+          "round": 2
+        },
+        {
+          "at": "2026-12-18T01:00:10.232Z",
+          "state": "checking",
+          "round": 2
+        },
+        {
+          "at": "2026-12-18T01:00:20.376Z",
+          "state": "checking",
+          "round": 2
+        },
+        {
+          "at": "2026-12-18T01:01:20.595Z",
+          "state": "merging",
+          "round": 2
+        },
+        {
+          "at": "2026-12-18T01:01:30.176Z",
+          "state": "merged",
+          "round": 2
+        }
+      ],
+      "tiers": [
+        "build",
+        "judgment"
+      ],
+      "freeDiskGb": 18.2,
+      "sha": "3f18148c44705ef9b3b0951c326ace2f1877c8d2",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 2407.9,
+          "tokens": {
+            "input": 5098187,
+            "output": 36293
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 67.7,
+          "tokens": {
+            "input": 505024,
+            "output": 9065
+          },
+          "exit": 0
+        },
+        {
+          "stage": "builder fix",
+          "model": "sonnet",
+          "seconds": 676.2,
+          "tokens": {
+            "input": 3219909,
+            "output": 43236
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 54.6,
+          "tokens": {
+            "input": 432626,
+            "output": 7505
+          },
+          "exit": 0
+        },
+        {
+          "stage": "judgment builder",
+          "model": "opus",
+          "seconds": 430.8,
+          "tokens": {
+            "input": 1720488,
+            "output": 18394
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 50,
+          "tokens": {
+            "input": 573831,
+            "output": 6644
+          },
+          "exit": 0
+        }
+      ],
+      "roundCauses": [
+        "round 1: review STOP: major src/app/pages/inventory/components/product-import/product-import.component.ts:809 done-when: the price-change card's after cost is unchanged by the fix; major src/app/shared/credit-request-dialog/credit-request.util.ts:62 wrong result: a count unit is converted",
+        "round 2: review STOP: major src/app/pages/menu-library/components/menu-library-list/menu-library-list.component.ts:239 P0: the event tooltip does not name a product that rose inside a preparation"
+      ],
+      "escalations": [
+        {
+          "step": "round 2",
+          "check": "review"
+        }
+      ],
+      "replan": "no — the builder gave no planChange",
+      "resetToBase": "53c48e1f3e4db4ff7adda25332132d4009aa1f93",
+      "resetFrom": "85d354998fe942fc764c029b52ad68634fd85173",
+      "checkedHead": "1e15f51fab03fc2da03dafcf602ea4271f82619e"
+    },
+    "942": {
+      "nnn": "942",
+      "title": "The prep sheet lists the products of every dish and every preparation, and the cook view shows the scale factor and exact amounts",
+      "branch": "feat/942-prep-sheet-lists-products",
+      "state": "merged",
+      "round": 1,
+      "tier": "build",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-18T01:27:46.123Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-18T01:52:35.518Z"
+        },
+        "builder fix": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-18T01:39:48.530Z"
+        }
+      },
+      "humanItems": [
+        "Event page of the wedding (250 guests) · \"פעולות מהירות\" > \"צ׳קליסט והדפסות\" > \"דפי הכנה\" > \"לפי מנה\" > \"תצוגה\" · the salad lists its four products with their amounts and the chicken dish lists the sauce and, below it, the sauce's products with the column \"בתוך\" saying which preparation each belongs to.",
+        "Cook view of the salad · type 12 in the number box next to \"מנה\" · the badge \"×3.00\" shows next to the box and the amounts are whole grams with no ½ or ⅓."
+      ],
+      "history": [
+        {
+          "at": "2026-12-18T01:04:05.080Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-18T01:04:05.640Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-18T01:24:53.237Z",
+          "state": "parked",
+          "round": 0
+        },
+        {
+          "at": "2026-12-18T01:25:46.046Z",
+          "state": "asking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-18T01:27:45.537Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-18T01:27:46.125Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-18T01:36:55.944Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-18T01:38:36.661Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-18T01:38:46.017Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-18T01:39:46.980Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-18T01:39:47.234Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-18T01:39:48.532Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-18T01:50:46.253Z",
+          "state": "gate",
+          "round": 1
+        },
+        {
+          "at": "2026-12-18T01:52:26.164Z",
+          "state": "checking",
+          "round": 1
+        },
+        {
+          "at": "2026-12-18T01:52:35.521Z",
+          "state": "checking",
+          "round": 1
+        },
+        {
+          "at": "2026-12-18T01:53:32.177Z",
+          "state": "merging",
+          "round": 1
+        },
+        {
+          "at": "2026-12-18T01:53:41.140Z",
+          "state": "merged",
+          "round": 1
+        }
+      ],
+      "earlier": [
+        {
+          "nnn": "942",
+          "title": "The prep sheet lists the products of every dish and every preparation, and the cook view shows the scale factor and exact amounts",
+          "branch": "feat/942-prep-sheet-lists-products",
+          "state": "asking",
+          "round": 0,
+          "tier": "build",
+          "models": {
+            "builder": {
+              "model": "sonnet",
+              "tier": "build",
+              "at": "2026-12-18T01:04:05.638Z"
+            }
+          },
+          "tiers": [
+            "build"
+          ],
+          "freeDiskGb": 20.6,
+          "reason": "asking 942-1: ESCALATE scope: ESCALATE: scope — src/app/pages/menu-intelligence/components/prep-sheets/prep-sheets.component.spec.ts has 1 failing test (ng test: 1 FAILED, 17 SUCCESS) and kit-checks.mjs exits 1 (reuse-registry-missing-piece for `ingredientLines` and `cookAmount` in docs/brain/component-families.md); neither file",
+          "calls": [
+            {
+              "stage": "builder",
+              "model": "sonnet",
+              "seconds": 1247.2,
+              "tokens": {
+                "input": 3486418,
+                "output": 37002
+              },
+              "exit": 0
+            }
+          ],
+          "park": {
+            "at": "2026-12-18T01:25:36.908Z",
+            "reason": "ESCALATE scope: ESCALATE: scope — src/app/pages/menu-intelligence/components/prep-sheets/prep-sheets.component.spec.ts has 1 failing test (ng test: 1 FAILED, 17 SUCCESS) and kit-checks.mjs exits 1 (reuse-registry-missing-piece for `ingredientLines` and `cookAmount` in docs/brain/component-families.md); neither file"
+          },
+          "parkBranch": "park/readiness-fixes-4-942"
+        }
+      ],
+      "escalations": [
+        {
+          "step": "resumed after: asking 942-1: ESCALATE scope: ESCALATE: scope — src/app/pages/menu-intelligence/components/prep-sheets/prep-sheets.component.spec.ts has 1 failing tes",
+          "check": "(not given)"
+        }
+      ],
+      "replan": "no — (not given)",
+      "tiers": [
+        "build"
+      ],
+      "freeDiskGb": 17.8,
+      "sha": "4e5e59eab660572231887bd667b4c120050ae768",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 546.7,
+          "tokens": {
+            "input": 2075725,
+            "output": 21558
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 59,
+          "tokens": {
+            "input": 444849,
+            "output": 7528
+          },
+          "exit": 0
+        },
+        {
+          "stage": "builder fix",
+          "model": "sonnet",
+          "seconds": 654.7,
+          "tokens": {
+            "input": 987676,
+            "output": 18907
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 49.5,
+          "tokens": {
+            "input": 540473,
+            "output": 6606
+          },
+          "exit": 0
+        }
+      ],
+      "roundCauses": [
+        "round 1: review STOP: major src/app/pages/cook-view/cook-view.page.ts:1039 wrong result: an amount typed back into a gram or ml row is converted using the rounded display number"
+      ],
+      "checkedHead": "0d642953f1058f7bfccbd28f33f4615283520ebd"
     },
     "944": {
       "nnn": "944",
@@ -620,18 +1505,364 @@
     {
       "at": "2026-12-17T22:20:46.062Z",
       "text": "make this a default? the migration changes only terms stored as exactly 1 and lists stale saved events by id without rewriting them — reverse: do not run it (trigger: list) — reply: default yes run-list"
+    },
+    {
+      "at": "2026-12-17T22:30:42.857Z",
+      "plan": "919",
+      "text": "the folder foodVibe1.0-orch-readiness-fixes-4-919 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-17T23:02:15.700Z",
+      "plan": "919",
+      "text": "builder left undone (round 0): [human] items: not ticked (need a staff login); [ui] items: no e2e specs written; they are the run's and the Human's checks"
+    },
+    {
+      "at": "2026-12-17T23:02:20.976Z",
+      "plan": "919",
+      "text": "GATE: whole suites — left to the final gate (6 plans in this run)"
+    },
+    {
+      "at": "2026-12-17T23:06:17.431Z",
+      "plan": "919",
+      "text": "the sweep could not run ( | Node.js v24.18.0) — the visual check was skipped"
+    },
+    {
+      "at": "2026-12-17T23:06:27.222Z",
+      "plan": "919",
+      "text": "merge check: skipped — clean merge"
+    },
+    {
+      "at": "2026-12-17T23:08:39.265Z",
+      "plan": "921",
+      "text": "the folder foodVibe1.0-orch-readiness-fixes-4-921 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-17T23:15:51.979Z",
+      "plan": "921",
+      "text": "builder left undone (round 0): menu-intelligence.page.spec.ts: no case added; the page change is only a computed signal passed to the meter. The meter spec covers the finished and open cases.; log-query, override-check, lint:icons, lint:no-native-select, breadcrumbs-check, ci-scope-check, scope-check: not run. The BUILDER_SHELL h"
+    },
+    {
+      "at": "2026-12-17T23:15:56.983Z",
+      "plan": "921",
+      "text": "GATE: whole suites — left to the final gate (6 plans in this run)"
+    },
+    {
+      "at": "2026-12-17T23:33:56.410Z",
+      "plan": "921",
+      "text": "GATE: whole suites — left to the final gate (6 plans in this run)"
+    },
+    {
+      "at": "2026-12-17T23:34:05.544Z",
+      "plan": "921",
+      "text": "GATE: not run — scope-check (kit copy) --diff=origin/orch/readiness-fixes-4 --plan=plans/921-vat-change-keeps-old-documents.plan.md failed first; runs after the fix: node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm"
+    },
+    {
+      "at": "2026-12-17T23:34:05.731Z",
+      "plan": "921",
+      "text": "GATE: not run — scope-check (kit copy) --diff=origin/orch/readiness-fixes-4 --plan=plans/921-vat-change-keeps-old-documents.plan.md failed first; runs after the fix: pnpm run build"
+    },
+    {
+      "at": "2026-12-17T23:34:05.911Z",
+      "plan": "921",
+      "text": "GATE: not run — scope-check (kit copy) --diff=origin/orch/readiness-fixes-4 --plan=plans/921-vat-change-keeps-old-documents.plan.md failed first; runs after the fix: pnpm run lint"
+    },
+    {
+      "at": "2026-12-17T23:34:06.094Z",
+      "plan": "921",
+      "text": "GATE: not run — scope-check (kit copy) --diff=origin/orch/readiness-fixes-4 --plan=plans/921-vat-change-keeps-old-documents.plan.md failed first; runs after the fix: pnpm run lint:icons"
+    },
+    {
+      "at": "2026-12-17T23:34:06.269Z",
+      "plan": "921",
+      "text": "GATE: not run — scope-check (kit copy) --diff=origin/orch/readiness-fixes-4 --plan=plans/921-vat-change-keeps-old-documents.plan.md failed first; runs after the fix: pnpm run lint:no-native-select"
+    },
+    {
+      "at": "2026-12-17T23:34:06.437Z",
+      "plan": "921",
+      "text": "GATE: not run — scope-check (kit copy) --diff=origin/orch/readiness-fixes-4 --plan=plans/921-vat-change-keeps-old-documents.plan.md failed first; runs after the fix: pnpm run test:server"
+    },
+    {
+      "at": "2026-12-17T23:34:06.788Z",
+      "plan": "921",
+      "text": "scope-check (kit copy) --diff=origin/orch/readiness-fixes-4 --plan=plans/921-vat-change-keeps-old-documents.plan.md failed before the slow checks: back to the builder (a bounce, not counted in maxFixRounds); the next gate runs every check"
+    },
+    {
+      "at": "2026-12-17T23:34:49.093Z",
+      "plan": "921",
+      "text": "GATE: whole suites — left to the final gate (6 plans in this run)"
+    },
+    {
+      "at": "2026-12-17T23:52:11.427Z",
+      "plan": "921",
+      "text": "parked: nothing to save (nothing uncommitted)"
+    },
+    {
+      "at": "2026-12-17T23:52:12.105Z",
+      "plan": "921",
+      "text": "ask 921-1 (technical, the Human or the advisor answers): Plan 921 failed twice for the same reason (gate: pnpm run test:server). Leave it parked, or retry it?"
+    },
+    {
+      "at": "2026-12-17T23:52:12.547Z",
+      "plan": "921",
+      "text": "decided without the Human: advisor · technical: ask 921-1 (\"Plan 921 failed twice for the same reason (gate: pnpm run test:server). Leave it parked, or retry it?\") answered: retry: a fresh judgment-tier builder with the hand-off and this answer"
+    },
+    {
+      "at": "2026-12-17T23:54:01.653Z",
+      "plan": "937",
+      "text": "the folder foodVibe1.0-orch-readiness-fixes-4-937 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-17T23:54:03.132Z",
+      "plan": "921",
+      "text": "ask 921-1 answered by the advisor: retry: a fresh judgment-tier builder with the hand-off and this answer"
+    },
+    {
+      "at": "2026-12-17T23:55:52.199Z",
+      "plan": "921",
+      "text": "resumed from park/readiness-fixes-4-921: round 1, tier judgment, after: asking 921-1: same reason twice: gate: pnpm run test:server"
+    },
+    {
+      "at": "2026-12-17T23:55:52.428Z",
+      "plan": "921",
+      "text": "starts on the judgment tier: the answer to 921-1: retry on the judgment tier"
+    },
+    {
+      "at": "2026-12-17T23:55:59.138Z",
+      "plan": "921",
+      "text": "the folder foodVibe1.0-orch-readiness-fixes-4-921 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-17T23:58:46.934Z",
+      "plan": "921",
+      "text": "builder left undone (round 1): gate test:server: server/test/dish-analysis-store.test.js:88 fails on the run branch itself (plan 917's change); the fix is outside the scope (drop 'name' from the staff hidden list, as commit 80d45a4b did)"
+    },
+    {
+      "at": "2026-12-17T23:59:32.056Z",
+      "plan": "921",
+      "text": "parked: nothing to save (nothing uncommitted)"
+    },
+    {
+      "at": "2026-12-17T23:59:32.581Z",
+      "plan": "921",
+      "text": "ask 921-2 (scope, the Human or the advisor answers): test:server fails on the run branch itself at server/test/dish-analysis-store.test.js:88 (plan 917 made the dish name a staff field). May plan 921 fix that test by taking 'name' out of the staff hidden list?"
+    },
+    {
+      "at": "2026-12-17T23:59:33.098Z",
+      "plan": "921",
+      "text": "decided without the Human: advisor · scope: ask 921-2 (\"test:server fails on the run branch itself at server/test/dish-analysis-store.test.js:88 (plan 917 made the dish name a staff field). May plan 921 fix that test\") answered: approved: server/test/dish-analysis-store.test.js"
+    },
+    {
+      "at": "2026-12-17T23:59:33.571Z",
+      "plan": "921",
+      "text": "ask 921-2 answered by the advisor: approved: server/test/dish-analysis-store.test.js"
+    },
+    {
+      "at": "2026-12-17T23:59:44.688Z",
+      "plan": "921",
+      "text": "scope of plan 921 extended on orch/readiness-fixes-4 by the answer to 921-2: server/test/dish-analysis-store.test.js"
+    },
+    {
+      "at": "2026-12-17T23:59:50.411Z",
+      "plan": "921",
+      "text": "scope of plan 921 extended on main too: server/test/dish-analysis-store.test.js"
+    },
+    {
+      "at": "2026-12-18T00:01:25.824Z",
+      "plan": "921",
+      "text": "resumed from park/readiness-fixes-4-921: round 1, tier judgment, after: asking 921-2: ESCALATE scope: ESCALATE: scope server/test/dish-analysis-store.test.js — `npx vitest run test/dish-analysis-store.test.js` -> exit 1 ('staff > ge"
+    },
+    {
+      "at": "2026-12-18T00:01:26.026Z",
+      "plan": "921",
+      "text": "starts on the judgment tier: resumed on the tier the stopped attempt ran on"
+    },
+    {
+      "at": "2026-12-18T00:01:33.150Z",
+      "plan": "921",
+      "text": "the folder foodVibe1.0-orch-readiness-fixes-4-921 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-18T00:05:30.441Z",
+      "plan": "921",
+      "text": "GATE: whole suites — left to the final gate (6 plans in this run)"
+    },
+    {
+      "at": "2026-12-18T00:23:34.251Z",
+      "plan": "921",
+      "text": "parked: nothing to save (nothing uncommitted)"
+    },
+    {
+      "at": "2026-12-18T00:23:34.853Z",
+      "plan": "921",
+      "text": "ask 921-3 (technical, the Human or the advisor answers): Plan 921 used its fix rounds (1 of 2) and still fails: review STOP: major src/app/core/engine/event-pricing.ts:164 done-when: saving a finished event replaces its stored VAT rate with the new business rate; major server/test/dish-analysis-store.test.js:88. Leave it parked, or retry it?"
+    },
+    {
+      "at": "2026-12-18T00:23:35.282Z",
+      "plan": "921",
+      "text": "decided without the Human: advisor · technical: ask 921-3 (\"Plan 921 used its fix rounds (1 of 2) and still fails: review STOP: major src/app/core/engine/event-pricing.ts:164 done-when: saving a finished event replaces i\") answered: park: leave the plan parked for the Human to replan"
+    },
+    {
+      "at": "2026-12-18T00:23:35.749Z",
+      "plan": "921",
+      "text": "ask 921-3 answered by the advisor: park: leave the plan parked for the Human to replan"
+    },
+    {
+      "at": "2026-12-18T00:23:36.133Z",
+      "plan": "921",
+      "text": "ask 921-3 answered: park (by the advisor) — plan 921 parked; the question was: Plan 921 used its fix rounds (1 of 2) and still fails: review STOP: major src/app/core/engine/event-pricing.ts:164 done-when: saving a finished event replaces its stored VAT rate with the new business rate; major server/test/dish-analysis-store.test.js:88. Leave it parked, or retry it?"
+    },
+    {
+      "at": "2026-12-18T00:34:10.280Z",
+      "plan": "937",
+      "text": "builder left undone (round 0): node scripts/override-check.mjs: refused by the builder shell hook, left to the gate; pnpm run lint:icons, pnpm run lint:no-native-select, node scripts/ci-scope-check.mjs --checkout-branch: refused by the builder shell hook, left to the gate; node scripts/breadcrumbs-check.mjs: not run, left to the"
+    },
+    {
+      "at": "2026-12-18T00:34:14.235Z",
+      "plan": "937",
+      "text": "GATE: whole suites — left to the final gate (6 plans in this run)"
+    },
+    {
+      "at": "2026-12-18T00:48:30.167Z",
+      "plan": "937",
+      "text": "GATE: whole suites — left to the final gate (6 plans in this run)"
+    },
+    {
+      "at": "2026-12-18T00:51:18.797Z",
+      "plan": "937",
+      "text": "escalated to a fresh judgment-tier builder (round 2): review STOP: major src/app/pages/menu-library/components/menu-library-list/menu-library-list.component.ts:239 P0: the event tooltip does not name a product that rose inside a preparation"
+    },
+    {
+      "at": "2026-12-18T00:58:30.872Z",
+      "plan": "937",
+      "text": "builder left undone (round 2): override-check, lint:icons, lint:no-native-select, breadcrumbs-check and ci-scope-check: the builder shell hook refused each one as 'runs a whole suite'; the gate runs them"
+    },
+    {
+      "at": "2026-12-18T00:58:34.915Z",
+      "plan": "937",
+      "text": "GATE: whole suites — left to the final gate (6 plans in this run)"
+    },
+    {
+      "at": "2026-12-18T01:01:29.965Z",
+      "plan": "937",
+      "text": "merge check: skipped — clean merge"
+    },
+    {
+      "at": "2026-12-18T01:04:04.895Z",
+      "plan": "942",
+      "text": "the folder foodVibe1.0-orch-readiness-fixes-4-942 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-18T01:24:52.994Z",
+      "plan": "942",
+      "text": "builder left undone (round 0): prep-sheets.component.spec.ts: the old empty-dish test is not updated (outside scope); docs/brain/component-families.md: entries for ingredientLines and cookAmount not added (outside scope)"
+    },
+    {
+      "at": "2026-12-18T01:25:45.864Z",
+      "plan": "942",
+      "text": "parked: nothing to save (nothing uncommitted)"
+    },
+    {
+      "at": "2026-12-18T01:25:46.371Z",
+      "plan": "942",
+      "text": "ask 942-1 (scope, the Human or the advisor answers): May plan 942 also edit the prep-sheets component spec and add the two pieces its Reuse Check names to docs/brain/component-families.md?"
+    },
+    {
+      "at": "2026-12-18T01:25:46.835Z",
+      "plan": "942",
+      "text": "decided without the Human: advisor · scope: ask 942-1 (\"May plan 942 also edit the prep-sheets component spec and add the two pieces its Reuse Check names to docs/brain/component-families.md?\") answered: approved: src/app/pages/menu-intelligence/components/prep-sheets/prep-sheets.component.spec.ts, docs/brain/component-families.md"
+    },
+    {
+      "at": "2026-12-18T01:25:47.294Z",
+      "plan": "942",
+      "text": "ask 942-1 answered by the advisor: approved: src/app/pages/menu-intelligence/components/prep-sheets/prep-sheets.component.spec.ts, docs/brain/component-families.md"
+    },
+    {
+      "at": "2026-12-18T01:25:58.180Z",
+      "plan": "942",
+      "text": "scope of plan 942 extended on orch/readiness-fixes-4 by the answer to 942-1: src/app/pages/menu-intelligence/components/prep-sheets/prep-sheets.component.spec.ts, docs/brain/component-families.md"
+    },
+    {
+      "at": "2026-12-18T01:26:03.954Z",
+      "plan": "942",
+      "text": "scope of plan 942 extended on main too: src/app/pages/menu-intelligence/components/prep-sheets/prep-sheets.component.spec.ts, docs/brain/component-families.md"
+    },
+    {
+      "at": "2026-12-18T01:27:37.374Z",
+      "plan": "942",
+      "text": "resumed from park/readiness-fixes-4-942: round 0, tier build, after: asking 942-1: ESCALATE scope: ESCALATE: scope — src/app/pages/menu-intelligence/components/prep-sheets/prep-sheets.component.spec.ts has 1 failing test (ng test"
+    },
+    {
+      "at": "2026-12-18T01:27:45.258Z",
+      "plan": "942",
+      "text": "the folder foodVibe1.0-orch-readiness-fixes-4-942 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-18T01:36:53.000Z",
+      "plan": "942",
+      "text": "builder left undone (round 0): node scripts/override-check.mjs, pnpm run lint:icons, pnpm run lint:no-native-select, breadcrumbs-check and ci-scope-check: not run, the shell hook refused them as whole-suite commands; the gate runs them; pnpm run lint and pnpm run test:ci: not run, gate suites; [human] prep sheet and cook view che"
+    },
+    {
+      "at": "2026-12-18T01:36:57.715Z",
+      "plan": "942",
+      "text": "GATE: whole suites — left to the final gate (6 plans in this run)"
+    },
+    {
+      "at": "2026-12-18T01:50:48.246Z",
+      "plan": "942",
+      "text": "GATE: whole suites — left to the final gate (6 plans in this run)"
+    },
+    {
+      "at": "2026-12-18T01:53:40.962Z",
+      "plan": "942",
+      "text": "merge check: skipped — clean merge"
+    },
+    {
+      "at": "2026-12-18T01:53:42.643Z",
+      "plan": "942",
+      "text": "decided without the Human: design: [design:cook-amount] new family cook-amount (nearest family: none) — picture: (no picture: no catalog page set)"
+    },
+    {
+      "at": "2026-12-18T01:53:43.018Z",
+      "plan": "942",
+      "text": "decided without the Human: design: [design:event-ingredient-lines] new family event-ingredient-lines (nearest family: event-timeline) — picture: (no picture: no catalog page set)"
+    },
+    {
+      "at": "2026-12-18T01:53:43.253Z",
+      "plan": "942",
+      "text": "new design pieces of plan 942 not shown: no ui.catalogRoute is set and the plan has no page of its own to render them on"
+    },
+    {
+      "at": "2026-12-18T01:54:35.746Z",
+      "text": "FINAL: same tree as plan 942's gate — node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm, pnpm run build, pnpm run lint, node scripts/override-check.mjs, pnpm run lint:icons, pnpm run lint:no-native-select, node scripts/plan-ledger-check.mjs, node scripts/breadcrumbs-check.mjs, node scripts/ci-scope-check.mjs --checkout-branch skipped"
+    },
+    {
+      "at": "2026-12-18T02:23:12.532Z",
+      "plan": "937",
+      "text": "final gate: pnpm run test:ci passes before the merge of plan 937 and fails after it"
+    },
+    {
+      "at": "2026-12-18T02:23:17.153Z",
+      "text": "builders at once: at most 2"
+    },
+    {
+      "at": "2026-12-18T02:23:17.550Z",
+      "text": "make this a default? an amount that would round to 0 g or 0 ml stays in kg or liter in the cook view — reverse: drop the zero guard in cookAmount (trigger: screen) — reply: default yes run-screen"
     }
   ],
-  "attempts": 1,
+  "attempts": 2,
   "phase": "stopped",
-  "freeDiskGb": 11.1,
-  "updatedAt": "2026-12-17T22:20:47.984Z",
-  "stopReason": "final gate failed: pnpm run test:ci — TOTAL: 1 FAILED, 5607 SUCCESS — no plan in this run changed the failing files — may be this machine (try the same command on the run's base commit)",
+  "freeDiskGb": 17.8,
+  "updatedAt": "2026-12-18T02:23:19.586Z",
   "stops": [
     {
       "at": "2026-12-17T22:20:43.265Z",
       "reason": "final gate failed: pnpm run test:ci — TOTAL: 1 FAILED, 5607 SUCCESS — no plan in this run changed the failing files — may be this machine (try the same command on the run's base commit)",
       "attempt": 1
+    },
+    {
+      "at": "2026-12-18T02:23:13.020Z",
+      "reason": "final gate failed: pnpm run test:ci — TOTAL: 1 FAILED, 5640 SUCCESS — no plan in this run changed the failing files — may be this machine (try the same command on the run's base commit)",
+      "attempt": 2
     }
   ],
   "decisions": [
@@ -894,17 +2125,490 @@
       "confidence": null,
       "rec": "",
       "why": ""
+    },
+    {
+      "id": "D21",
+      "plan": "919",
+      "type": "behaviour",
+      "text": "behaviour: the staff event page keeps labour lines that have no rate, because the form does not ask staff for one — reverse: drop the staff branch in buildEventFromForm (menu-intelligence.page.ts)",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D22",
+      "plan": "919",
+      "type": "behaviour",
+      "text": "behaviour: the staff restaurant menu list shows active dishes only, with no search and no filters — reverse: add them to the staff list shell",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D23",
+      "plan": "919",
+      "type": "behaviour",
+      "text": "behaviour: the week card now shows for any signed-in member, so a consultant acting in a business sees it too — reverse: re-add the owner check in frontdesk-week-card.component.ts",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D24",
+      "plan": "919",
+      "type": "behaviour",
+      "text": "behaviour: settings and restaurant-menu links show for any signed-in member, and the server stays the real gate — reverse: restore the isOwner_ checks in header.component.ts and .html",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D25",
+      "plan": "919",
+      "type": "seen",
+      "text": "seen: server/test/frontdesk-stats.test.js:154 — the test 'access: staff 403' now checks staff with ?businessId= instead, because plan 919 opens the route to staff",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D26",
+      "plan": "919",
+      "type": "seen",
+      "text": "seen: scope-check (kit copy) --diff against the moved origin/orch/readiness-fixes-4 lists plans 918, 931, 932, 937, .vscode/settings.json and server/assets/menu-fonts/Untitled as out of scope — none are in my commits (git diff from the merge-base has no such file)",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D27",
+      "plan": "921",
+      "type": "behaviour",
+      "text": "behaviour: if the business read fails during product-import apply, the invoice gets the default rate 18 and a trail_failed log (stage vat_rate) is written — reverse: make the invoice insert fail instead",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D28",
+      "plan": "921",
+      "type": "seen",
+      "text": "seen: src/app/pages/menu-intelligence/services/menu-event-save.service.ts — a save of an event still writes the pricing cache at the business rate; a finished event saved after a rate change would restamp its cache (outside this plan's scope)",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D29",
+      "plan": "921",
+      "type": "seen",
+      "text": "seen: server/test/dish-analysis-store.test.js:87 — this test was stale since plan 917 made the menuDishes `name` a staff field. It is not caused by plan 921, so it probably fails on the run branch too.",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D30",
+      "plan": "921",
+      "type": "seen",
+      "text": "seen: server/test/dish-analysis-store.test.js:87 — the staff test expects 'name' to be hidden on menuDishes, but shared/schemas/staff-fields.ts lists a dish name as a staff field. The test probably needs updating, which is outside plan 921. I reverted my edit to it.",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D31",
+      "plan": "921",
+      "type": "seen",
+      "text": "seen: server/test/dish-analysis-store.test.js:87 — the staff read test still treats 'name' as hidden, but plan 917 (cdbf2119) made the dish name a staff field; the run branch fails test:server without plan 921",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D32",
+      "plan": "921",
+      "type": "behaviour",
+      "text": "behaviour: if reading the business fails during a product-import apply, the invoice is stored at the default rate 18 and a trail_failed vat_rate entry is logged — reverse: make the invoice insert fail instead",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D33",
+      "plan": "921",
+      "type": "seen",
+      "text": "seen: menu-event-save.service still writes a finished event's cache at the business rate when the event is saved (src/app/pages/menu-intelligence/services/menu-event-save.service.ts, outside this plan's scope)",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D34",
+      "plan": "937",
+      "type": "behaviour",
+      "text": "behaviour: an invoice unit that cannot be read leaves the credit quantity box empty; the Hebrew spellings ק\"ג, גרם, ליטר and מ\"ל are read. Reverse: edit READ_UNITS in credit-request.util.ts",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D35",
+      "plan": "937",
+      "type": "behaviour",
+      "text": "behaviour: when the risen product cannot be found, the events marker keeps the old general line. Reverse: change the fallback in staleTip",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D36",
+      "plan": "937",
+      "type": "seen",
+      "text": "seen: docs/demo-files/README.md:10 still says price-list-above-agreed.csv shows the 'price above the agreed price' strip once a supplier is chosen; after this plan a price list shows no strip, only a read photo or PDF invoice does",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D37",
+      "plan": "937",
+      "type": "behaviour",
+      "text": "behaviour: kept the price card showing the recipe's cost at the moment of the save (₪16.79 after invoice C alone), although the plan's Done-when reads ₪16.80; that figure is reached only when the tomato price is saved too — reverse: none in code, correct the F-085 expectation or re-plan it",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D38",
+      "plan": "937",
+      "type": "behaviour",
+      "text": "behaviour: a pack size typed on the row in this save also converts that row's invoice quantity in the credit dialog — reverse: pass `match` instead of `withNewUnit_(…)` in gapLines_",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D39",
+      "plan": "937",
+      "type": "seen",
+      "text": "seen: C:/Users/danwe/Documents/foodvibe-readiness/truth/restaurant.md:653 — RS-D12-28 expects ₪61.95 on the panel after invoice C, but that value needs the tomato list saved later, so the Phase 3 run will read ₪61.91 again (finding F-085 looks false)",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D40",
+      "plan": "937",
+      "type": "seen",
+      "text": "seen: src/app/shared/credit-request-dialog/credit-request.util.ts:9 — MIN_GAP is ₪0.01 per base unit, so for a gram or ml product an overcharge under ₪10 per kg or litre shows no credit strip",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D41",
+      "plan": "937",
+      "type": "seen",
+      "text": "seen: the main folder's copy of scope-check.mjs, run with --diff from this worktree, reports SCOPE: out for plans/918, 931, 932, .vscode/settings.json and server/assets/menu-fonts/Untitled. None of them are in this branch's diff, and the worktree's own scripts/scope-check.mjs says SCOPE: ok (C:/coding projects/Cursor/foodVibe1.0/scripts/scope-check.mjs)",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D42",
+      "plan": "937",
+      "type": "seen",
+      "text": "seen: the builder shell hook refuses node scripts/override-check.mjs, breadcrumbs-check.mjs, ci-scope-check.mjs --checkout-branch, plan-ledger-check.mjs, pnpm run lint:icons and pnpm run lint:no-native-select as 'runs a whole suite', but they are listed in CHECKS (the builder hook in .claude/hooks)",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D43",
+      "plan": "937",
+      "type": "behaviour",
+      "text": "behaviour: a pack size typed on the row in this save is used to read that row's invoice quantity (from round 1) — reverse: pass `match` instead of `withNewUnit_(…)` in product-import.component.ts gapLines_",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D44",
+      "plan": "942",
+      "type": "behaviour",
+      "text": "behaviour: an amount that would round to 0 g or 0 ml stays in kg or liter in the cook view — reverse: drop the zero guard in cookAmount",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D45",
+      "plan": "942",
+      "type": "behaviour",
+      "text": "behaviour: a kg or liter unit picked by hand in the cook view is written as a decimal, not a fraction — reverse: use formatQuantity for every unit in cook-view.page.html",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D46",
+      "plan": "942",
+      "type": "behaviour",
+      "text": "behaviour: the 1x chip (and any other preset) lights whenever the factor equals it, also after the amount was typed or stepped — reverse: go back to setting activeMultiplier_ only on a chip tap",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D47",
+      "plan": "942",
+      "type": "behaviour",
+      "text": "behaviour: product rows sit under their dish after its preparation rows, in recipe order; the same product reached through different preparations is listed separately, not summed — reverse: merge the rows by product in productRows",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D48",
+      "plan": "942",
+      "type": "behaviour",
+      "text": "behaviour: an amount that would round to 0 g or 0 ml stays in kg or liter, and a kg or liter unit picked by hand is written as a decimal — reverse: drop that guard in cookAmount and restore the fraction pipe for those units",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D49",
+      "plan": "942",
+      "type": "seen",
+      "text": "seen: docs/brain/component-families.md:553 and other lines — `node scripts/reuse-lint.mjs --check-registry` exits 1 with 11 missing-path findings (short paths such as routes/generic.js) on lines this plan did not add",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D50",
+      "plan": "942",
+      "type": "behaviour",
+      "text": "behaviour: the 'scale to this ingredient' box still opens with the whole number on screen, so applying 43 unchanged to a 42.5 g row now scales to 43 g — reverse: skip applying when the typed number equals the shown one",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D51",
+      "plan": "942",
+      "type": "seen",
+      "text": "seen: C:/coding projects/Cursor/foodVibe1.0/scripts/scope-check.mjs:72 — the main-checkout copy takes the repo root from its own location, so running it from a worktree checks the main checkout and reports SCOPE: out wrongly",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D52",
+      "plan": "942",
+      "type": "seen",
+      "text": "seen: the builder shell hook (BUILDER_SHELL) refuses quick checks such as node scripts/override-check.mjs and pnpm run lint:icons as whole suites, although the run lists them in CHECKS",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
     }
   ],
-  "finishedAt": "2026-12-17T22:20:47.979Z",
+  "finishedAt": "2026-12-18T02:23:19.582Z",
+  "selfDecided": [
+    {
+      "plan": "921",
+      "kind": "advisor · technical",
+      "what": "ask 921-1 (\"Plan 921 failed twice for the same reason (gate: pnpm run test:server). Leave it parked, or retry it?\") answered: retry: a fresh judgment-tier builder with the hand-off and this answer",
+      "why": "technical: one retry on the judgment tier with the hand-off",
+      "undo": "nothing to undo: the retry is checked by the same gate and review; a second failure parks; the first attempt is kept on park/readiness-fixes-4-921",
+      "at": "2026-12-17T23:52:12.325Z",
+      "id": "S1"
+    },
+    {
+      "plan": "921",
+      "kind": "advisor · scope",
+      "what": "ask 921-2 (\"test:server fails on the run branch itself at server/test/dish-analysis-store.test.js:88 (plan 917 made the dish name a staff field). May plan 921 fix that test\") answered: approved: server/test/dish-analysis-store.test.js",
+      "why": "scope: 1 path(s) inside the repo, none sensitive (1 of 5 for this plan)",
+      "undo": "before merge it: on the run branch, git checkout origin/main -- server/test/dish-analysis-store.test.js (drops the plan's change to that file), commit, push",
+      "at": "2026-12-17T23:59:32.856Z",
+      "id": "S2"
+    },
+    {
+      "plan": "921",
+      "kind": "advisor · technical",
+      "what": "ask 921-3 (\"Plan 921 used its fix rounds (1 of 2) and still fails: review STOP: major src/app/core/engine/event-pricing.ts:164 done-when: saving a finished event replaces i\") answered: park: leave the plan parked for the Human to replan",
+      "why": "technical: the judgment-tier builder already failed — INV-1: no third builder, parked for the Human",
+      "undo": "replan it, or answer with a new approach and relaunch the run — the work is kept on park/readiness-fixes-4-921",
+      "at": "2026-12-18T00:23:35.076Z",
+      "id": "S3"
+    },
+    {
+      "plan": "942",
+      "kind": "advisor · scope",
+      "what": "ask 942-1 (\"May plan 942 also edit the prep-sheets component spec and add the two pieces its Reuse Check names to docs/brain/component-families.md?\") answered: approved: src/app/pages/menu-intelligence/components/prep-sheets/prep-sheets.component.spec.ts, docs/brain/component-families.md",
+      "why": "scope: 2 path(s) inside the repo, none sensitive (2 of 5 for this plan)",
+      "undo": "before merge it: on the run branch, git checkout origin/main -- src/app/pages/menu-intelligence/components/prep-sheets/prep-sheets.component.spec.ts docs/brain/component-families.md (drops the plan's change to those files), commit, push",
+      "at": "2026-12-18T01:25:46.621Z",
+      "id": "S4"
+    },
+    {
+      "plan": "942",
+      "kind": "design",
+      "what": "[design:cook-amount] new family cook-amount (nearest family: none) — picture: (no picture: no catalog page set)",
+      "why": "the plan added a design piece; no ui.catalogRoute is set, so no picture was taken",
+      "undo": "",
+      "at": "2026-12-18T01:53:42.328Z",
+      "id": "S5"
+    },
+    {
+      "plan": "942",
+      "kind": "design",
+      "what": "[design:event-ingredient-lines] new family event-ingredient-lines (nearest family: event-timeline) — picture: (no picture: no catalog page set)",
+      "why": "the plan added a design piece; no ui.catalogRoute is set, so no picture was taken",
+      "undo": "",
+      "at": "2026-12-18T01:53:42.827Z",
+      "id": "S6"
+    }
+  ],
+  "stopReason": "final gate failed: pnpm run test:ci — TOTAL: 1 FAILED, 5640 SUCCESS — no plan in this run changed the failing files — may be this machine (try the same command on the run's base commit)",
   "finalGate": {
     "ok": false,
     "command": "pnpm run test:ci",
-    "at": "2026-12-17T22:20:47.984Z",
+    "at": "2026-12-18T02:23:19.586Z",
     "attempt": 1,
     "blamed": [],
     "failing": [
-      "TOTAL: 1 FAILED, 5607 SUCCESS"
+      "TOTAL: 1 FAILED, 5640 SUCCESS"
     ],
     "noPlanFile": true
   }
