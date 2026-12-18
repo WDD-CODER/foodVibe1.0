@@ -82,7 +82,7 @@ describe('EditBookingDialogComponent (plan 954)', () => {
     setParty(5)
     save().click()
     settle()
-    expect(byId('eb-error')?.textContent).toContain('nb_no_table')
+    expect(el().querySelector('[role="alert"]')?.textContent).toContain('nb_no_table')
     expect(closed).not.toHaveBeenCalled()
     flush()
   }))

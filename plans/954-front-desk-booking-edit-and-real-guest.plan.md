@@ -156,12 +156,12 @@ line per commit: `ok` or `conflict: <what>`. STOP for a go only on a `conflict`.
 ## Functional Requirements
 
 ### Must Have (P0)
-- [ ] `PUT /bookings/:id/when` also serves a business without the `tables` module: a confirmed booking with no table changes date, time and diners directly; any other case is as before (engine path, INV-7).
-- [ ] A pencil icon button (tooltip "עריכה") on a confirmed booking row opens a small dialog (date, time, diners) that calls it.
-- [ ] A real guest who matches a test client's phone promotes that client to real (the `test` tag is removed); the simulator keeps refusing a real client's phone (`REAL_CLIENT`).
-- [ ] Cancelling a booking made from an approved request cancels the request, so the guest page and the owner's tabs agree.
-- [ ] The import prompt keeps opening hours, address and phone as items.
-- [ ] The client picker loads the client list when it opens.
+- [x] `PUT /bookings/:id/when` also serves a business without the `tables` module: a confirmed booking with no table changes date, time and diners directly; any other case is as before (engine path, INV-7).
+- [x] A pencil icon button (tooltip "עריכה") on a confirmed booking row opens a small dialog (date, time, diners) that calls it.
+- [x] A real guest who matches a test client's phone promotes that client to real (the `test` tag is removed); the simulator keeps refusing a real client's phone (`REAL_CLIENT`).
+- [x] Cancelling a booking made from an approved request cancels the request, so the guest page and the owner's tabs agree.
+- [x] The import prompt keeps opening hours, address and phone as items.
+- [x] The client picker loads the client list when it opens.
 
 ### Should Have (P1)
 - none
@@ -178,14 +178,14 @@ line per commit: `ok` or `conflict: <what>`. STOP for a go only on a `conflict`.
 
 These are the plan's milestones: a Worker does them in order and ticks each one after it is checked.
 
-- [ ] A1: Let the owner change a booking's time or diners on a business without tables — in `PUT /:id/when` drop the `tables` module gate, and when the business has no `tables` module and the booking holds no table run a plain checked update (`changeWhenPlain`: recompute `startAt` and `endAt` from the wall clock, keep `durationMinutes`, conditional on status `confirmed`, `tableKeys` in the body answers 400); every other case calls `changeWhen` as today and a business without `tables` whose booking holds tables answers 403 `MODULE_OFF` — server/routes/bookings.js, server/services/table-bookings.js
-- [ ] A2: Make a cancelled booking cancel its request too — in `moveBookingStatus`, when the new status is `cancelled` and the booking has a `requestId`, move that request from `approved` to `cancelled` with a history row, conditional on `approved` — server/services/table-bookings.js
-- [ ] A3: Never merge a real guest into a test client — `upsertClientByPhone` takes `forTest` (default false); a found client tagged `test` loses the tag unless `forTest` is true; `handleInbound` passes `forTest: test` — server/utils/client-upsert.js, server/services/inbound.js
-- [ ] A4: Keep the hours, address and phone in the AI import — rewrite the prompt line so the model returns them as items (topics `hours` and `location`) when the text states them — server/services/knowledge-import-prompt.js
-- [ ] A5: Prove the server side — the cases of the first Done-when item — server/test/bookings-router.test.js, server/test/client-upsert.test.js, server/test/sim-router.test.js, server/test/knowledge-import.test.js
-- [ ] A6: Add the booking edit dialog and its button — new `app-edit-booking-dialog` (inputs `booking`, outputs `closed` and `saved`; date, time, diners; sends only changed fields; shows `nb_no_table` and `nb_save_failed`); the row button `bk-edit` on confirmed bookings; the three new keys; the family and inventory lines and the folder map — src/app/pages/bookings/components/edit-booking-dialog/edit-booking-dialog.component.ts, src/app/pages/bookings/components/edit-booking-dialog/edit-booking-dialog.component.html, src/app/pages/bookings/bookings.page.ts, src/app/pages/bookings/bookings.page.html, public/assets/data/dictionary.json, docs/brain/inventory.md, docs/brain/component-families.md, src/app/pages/breadcrumbs.md
-- [ ] A7: Load the client list when the client picker opens — the picker constructor calls `ensureLoaded()` on the client data service — src/app/shared/client-picker/client-picker.component.ts
-- [ ] A8: Cover the screens with specs — the dialog, the row button and the picker cases of the Done-when items — src/app/pages/bookings/components/edit-booking-dialog/edit-booking-dialog.component.spec.ts, src/app/pages/bookings/bookings.page.spec.ts, src/app/shared/client-picker/client-picker.component.spec.ts
+- [x] A1: Let the owner change a booking's time or diners on a business without tables — in `PUT /:id/when` drop the `tables` module gate, and when the business has no `tables` module and the booking holds no table run a plain checked update (`changeWhenPlain`: recompute `startAt` and `endAt` from the wall clock, keep `durationMinutes`, conditional on status `confirmed`, `tableKeys` in the body answers 400); every other case calls `changeWhen` as today and a business without `tables` whose booking holds tables answers 403 `MODULE_OFF` — server/routes/bookings.js, server/services/table-bookings.js
+- [x] A2: Make a cancelled booking cancel its request too — in `moveBookingStatus`, when the new status is `cancelled` and the booking has a `requestId`, move that request from `approved` to `cancelled` with a history row, conditional on `approved` — server/services/table-bookings.js
+- [x] A3: Never merge a real guest into a test client — `upsertClientByPhone` takes `forTest` (default false); a found client tagged `test` loses the tag unless `forTest` is true; `handleInbound` passes `forTest: test` — server/utils/client-upsert.js, server/services/inbound.js
+- [x] A4: Keep the hours, address and phone in the AI import — rewrite the prompt line so the model returns them as items (topics `hours` and `location`) when the text states them — server/services/knowledge-import-prompt.js
+- [x] A5: Prove the server side — the cases of the first Done-when item — server/test/bookings-router.test.js, server/test/client-upsert.test.js, server/test/sim-router.test.js, server/test/knowledge-import.test.js
+- [x] A6: Add the booking edit dialog and its button — new `app-edit-booking-dialog` (inputs `booking`, outputs `closed` and `saved`; date, time, diners; sends only changed fields; shows `nb_no_table` and `nb_save_failed`); the row button `bk-edit` on confirmed bookings; the three new keys; the family and inventory lines and the folder map — src/app/pages/bookings/components/edit-booking-dialog/edit-booking-dialog.component.ts, src/app/pages/bookings/components/edit-booking-dialog/edit-booking-dialog.component.html, src/app/pages/bookings/bookings.page.ts, src/app/pages/bookings/bookings.page.html, public/assets/data/dictionary.json, docs/brain/inventory.md, docs/brain/component-families.md, src/app/pages/breadcrumbs.md
+- [x] A7: Load the client list when the client picker opens — the picker constructor calls `ensureLoaded()` on the client data service — src/app/shared/client-picker/client-picker.component.ts
+- [x] A8: Cover the screens with specs — the dialog, the row button and the picker cases of the Done-when items — src/app/pages/bookings/components/edit-booking-dialog/edit-booking-dialog.component.spec.ts, src/app/pages/bookings/bookings.page.spec.ts, src/app/shared/client-picker/client-picker.component.spec.ts
 
 ## Technical Considerations
 - Backend / API: no new route; `PUT /bookings/:id/when` loses its `requireModule('tables')` and gains one branch; `moveBookingStatus` gains one conditional request update; no schema change.
@@ -218,3 +218,11 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - behaviour: the import keeps hours, address and phone as normal draft items; the owner approves them like the rest.
 - behaviour: no message to the guest on an edit.
 - size: 20 scope lines, 3 new files (dialog ts, html, spec), the rest changed; five findings of one cause; larger than 8 files because the five fixes are independent small ones and only one spare number exists. `server/services/inbound.js` is also changed by plan 931, hence `Depends-on: 931`.
+
+Build (orch-builder):
+- Step 0: drift lists commits since the snapshot; on this plan's files only 931 (`inbound.js`), its `clientId` path is kept: ok.
+- behaviour: the pencil shows on a confirmed row of kind `table` only (the server refuses any other kind).
+- behaviour: a stored request that fails the schema check stays `approved` when its booking is cancelled (a warn line); this also covers a guest's cancel from the chat.
+- The client picker calls `ensureLoaded?.()`: the specs of its hosts stand in a data service without that method.
+- The dialog's error uses `app-form-field` `[error]`, so `scripts/test/style-888.test.mjs` needs no new entry.
+- Evidence: each server test file of the focused list, run alone with `pnpm exec vitest run` -> all pass; the focused `ng test` run -> TOTAL: 666 SUCCESS; edit dialog spec after the last change -> TOTAL: 3 SUCCESS; `node --test scripts/test/style-888.test.mjs` -> pass 10, fail 0.

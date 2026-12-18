@@ -13,13 +13,9 @@
     <app-form-field label="nb_time" forId="eb-time">
       <app-time-field inputId="eb-time" [value]="time_()" (valueChange)="setTime($event)" />
     </app-form-field>
-    <app-form-field label="fd_q_party_size" forId="eb-party">
+    <app-form-field label="fd_q_party_size" forId="eb-party" [error]="errorKey_()">
       <app-counter [value]="party_()" [min]="1" [max]="maxParty" (valueChange)="setParty($event)" />
     </app-form-field>
-
-    @if (errorKey_(); as key) {
-      <span class="c-field-error" role="alert" data-testid="eb-error">{{ key | translatePipe }}</span>
-    }
   </div>
   <div class="c-modal-actions">
     <button
