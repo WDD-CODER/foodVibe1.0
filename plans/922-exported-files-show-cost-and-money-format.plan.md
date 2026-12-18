@@ -75,6 +75,7 @@ src/app/pages/inventory/components/invoices-list/invoices-list.component.scss
 src/app/pages/inventory/components/invoices-list/invoices-list.component.spec.ts
 src/app/pages/frontdesk/frontdesk-settings/components/data-export-card/data-export-card.component.ts
 src/app/pages/frontdesk/frontdesk-settings/components/data-export-card/data-export-card.component.spec.ts
+docs/brain/component-families.md
 ```
 
 ## Read Scope
