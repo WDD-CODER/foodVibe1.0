@@ -541,6 +541,70 @@ describe('HeaderComponent business switcher (plan 632)', () => {
     expect(cmp.selectedBusinessId_()).toBe('b1')
   })
 
+  describe('picking in the top bar (plan 943)', () => {
+    let answer: (ok: boolean) => void
+    const host = () => fixture.nativeElement as HTMLElement
+    const trigger = () => host().querySelector('[data-testid="business-switcher"] button') as HTMLButtonElement
+    const shown = () => trigger().textContent?.trim()
+
+    const settle = async () => {
+      await new Promise((r) => setTimeout(r))
+      fixture.detectChanges()
+    }
+
+    /** Picks a row in the top bar's select, as a click does. */
+    const pick = async (label: string) => {
+      trigger().click()
+      fixture.detectChanges()
+      const rows = Array.from(host().querySelectorAll<HTMLElement>('[data-testid="business-switcher"] [role="option"]'))
+      rows.find((row) => row.textContent?.trim().startsWith(label))!.click()
+      await settle()
+    }
+
+    const start = async (activeId: string) => {
+      canSwitch.set(true)
+      businesses.set([
+        { businessId: 'b1', name: 'Mine', role: 'owner' },
+        { businessId: 'b2', name: 'Client', role: 'consultant' }
+      ])
+      user.set({ _id: 'u1', name: 'dana', businessId: activeId })
+      switchBusiness.and.callFake(() => new Promise<boolean>((resolve) => (answer = resolve)))
+      await setup()
+      await settle()
+    }
+
+    afterEach(() => user.set({ _id: 'u1', name: 'dana', businessId: 'b1' }))
+
+    it('keeps the old name while the call is pending, then calls once with the picked id', async () => {
+      await start('b1')
+      await pick('Client')
+      expect(shown()).toBe('Mine · my_business')
+      answer(true)
+      await settle()
+      expect(switchBusiness).toHaveBeenCalledOnceWith('b2')
+      expect(shown()).toBe('Client')
+    })
+
+    it('sends null for the home business', async () => {
+      await start('b2')
+      await pick('Mine')
+      expect(shown()).toBe('Client')
+      answer(true)
+      await settle()
+      expect(switchBusiness).toHaveBeenCalledOnceWith(null)
+    })
+
+    it('keeps the old name and shows switch_failed after a failed answer', async () => {
+      await start('b1')
+      const toast = spyOn(TestBed.inject(UserMsgService), 'onSetErrorMsg')
+      await pick('Client')
+      answer(false)
+      await settle()
+      expect(toast).toHaveBeenCalledOnceWith('switch_failed')
+      expect(shown()).toBe('Mine · my_business')
+    })
+  })
+
   it('the phone profile menu lists the other businesses', async () => {
     canSwitch.set(true)
     businesses.set([

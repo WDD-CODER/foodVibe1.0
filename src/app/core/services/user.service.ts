@@ -367,13 +367,14 @@ export class UserService {
 
   /**
    * Switches the session into another business (`null` = back to the user's own). The open page is left
-   * first so an unsaved-changes question can stop it. On success the server's token replaces the stored
-   * one and the whole application reloads: no signal of the previous business can survive.
+   * first so an unsaved-changes question can stop it (on the dashboard there is nothing to leave, and a
+   * same-URL navigation resolves false, so it is skipped). On success the server's token replaces the
+   * stored one and the whole application reloads: no signal of the previous business can survive.
    * Returns false when the switch did not happen.
    */
   async switchBusiness(businessId: string | null): Promise<boolean> {
-    const left = await this.injector.get(Router).navigate(['/dashboard'])
-    if (!left) return false
+    const router = this.injector.get(Router)
+    if (router.url.split(/[?#]/)[0] !== '/dashboard' && !(await router.navigate(['/dashboard']))) return false
     try {
       const { token, user } = await firstValueFrom(
         this.http.post<{ token: string; user: User }>(
