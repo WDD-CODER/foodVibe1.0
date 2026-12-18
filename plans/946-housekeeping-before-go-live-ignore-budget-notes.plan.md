@@ -48,6 +48,8 @@ src/app/pages/cook-view/cook-view.page.scss
 src/app/pages/cook-view/cook-view.page.spec.ts
 docs/security-go-live.md
 docs/demo-files/README.md
+src/app/pages/cook-view/cook-view.page.ts
+src/app/pages/cook-view/cook-view-body.page.scss
 ```
 
 ## Read Scope
