@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, inject, input, output, signal } from '@angular/core'
+import { ChangeDetectionStrategy, Component, DestroyRef, Injector, inject, input, output, signal } from '@angular/core'
+import { Router } from '@angular/router'
 import { LucideAngularModule } from 'lucide-angular'
 import { firstValueFrom } from 'rxjs'
 import { MENU_DESIGN_WORDS_MAX, type MenuDesignFromImageResponse } from '@schemas/ai-menu-design.schema'
@@ -6,6 +7,7 @@ import type { MenuDesignDraft } from '@schemas/entities/menu-design.schema'
 import { CloudinaryService } from '@services/cloudinary.service'
 import { LoggingService } from '@services/logging.service'
 import { MenuDesignAiService } from '@services/menu-design-ai.service'
+import { SupportService } from '@services/support.service'
 import { TranslationService } from '@services/translation.service'
 import { UserMsgService } from '@services/user-msg.service'
 import { downscaleImage } from '@utils/downscale-image.util'
@@ -16,6 +18,7 @@ import { LoaderComponent } from '../../loader/loader.component'
 import { BACKGROUND_MAX_EDGE, pictureFile } from '../menu-design-picture'
 import { menuDesignAiErrorKey } from './menu-design-ai-error'
 import { TooltipDirective } from 'src/app/shared/tooltip/tooltip.directive'
+import { DisabledWhyDirective } from 'src/app/shared/tooltip/disabled-why.directive'
 
 /** `menu`: the chef's own menu picture, whose look is kept (plan 773). `words`: a described look (plan 775). */
 type ChoiceKind = 'menu' | 'words'
@@ -40,7 +43,14 @@ let nextPanelId = 0
 @Component({
   selector: 'app-menu-design-ai-panel',
   standalone: true,
-  imports: [TooltipDirective, LucideAngularModule, TranslatePipe, TextareaAutoGrowDirective, LoaderComponent],
+  imports: [
+    TooltipDirective,
+    DisabledWhyDirective,
+    LucideAngularModule,
+    TranslatePipe,
+    TextareaAutoGrowDirective,
+    LoaderComponent
+  ],
   templateUrl: './menu-design-ai-panel.component.html',
   styleUrl: './menu-design-ai-panel.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -52,6 +62,8 @@ export class MenuDesignAiPanelComponent {
   private readonly translation = inject(TranslationService)
   private readonly logging = inject(LoggingService)
   private readonly cloudinary = inject(CloudinaryService)
+  /** The support service and the router are read only when the chef asks for AI pictures. */
+  private readonly injector = inject(Injector)
 
   // 2. INPUTS
   /** The designer's draft: a picked design keeps its logo and its texts. */
@@ -76,6 +88,10 @@ export class MenuDesignAiPanelComponent {
   /** The pictures are being drawn from the words. */
   protected readonly isDrawing_ = signal(false)
   protected readonly errorKey_ = signal<string | null>(null)
+  /** The request to turn AI pictures on, sent once per opening of the panel. */
+  protected readonly ask_ = signal<'idle' | 'sending' | 'sent'>('idle')
+  /** What became of the last request. */
+  protected readonly askNoteKey_ = signal<string | null>(null)
   /** The drawn pictures still waiting for a pick. */
   protected readonly choices_ = signal<readonly PictureChoice[]>([])
   /** The picture being uploaded after its pick. */
@@ -104,6 +120,23 @@ export class MenuDesignAiPanelComponent {
 
   protected onRetry(): void {
     void this.retry_()
+  }
+
+  /** Plan 936: AI pictures are off for this business — tell the platform admin through the support reports. */
+  protected async onAsk(): Promise<void> {
+    if (this.ask_() !== 'idle') return
+    this.ask_.set('sending')
+    this.askNoteKey_.set(null)
+    const result = await this.injector.get(SupportService).send({
+      kind: 'idea',
+      message: this.translation.translate('menu_design_ai_ask_message'),
+      page: this.injector.get(Router).url
+    })
+    this.ask_.set(result.ok ? 'sent' : 'idle')
+    if (result.ok) this.askNoteKey_.set('menu_design_ai_ask_sent')
+    else {
+      this.askNoteKey_.set(result.reason === 'rate_limited' ? 'menu_design_ai_ask_limit' : 'menu_design_ai_ask_failed')
+    }
   }
 
   protected onWordsInput(event: Event): void {

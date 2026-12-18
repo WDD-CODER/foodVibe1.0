@@ -1,6 +1,8 @@
 import { HttpErrorResponse } from '@angular/common/http'
 import { signal } from '@angular/core'
 import { ComponentFixture, TestBed } from '@angular/core/testing'
+import { Router } from '@angular/router'
+import { SupportService } from '@services/support.service'
 import { ImageUp, LucideAngularModule } from 'lucide-angular'
 import { of, throwError } from 'rxjs'
 import type { MenuDesignFromImageResponse, MenuDesignFromWordsResponse } from '@schemas/ai-menu-design.schema'
@@ -68,6 +70,7 @@ describe('MenuDesignAiPanelComponent in the designer', () => {
   let ai: jasmine.SpyObj<MenuDesignAiService>
   let userMsg: jasmine.SpyObj<UserMsgService>
   let cloudinary: jasmine.SpyObj<CloudinaryService>
+  let support: jasmine.SpyObj<SupportService>
   const modules = signal<readonly ModuleKey[]>([])
 
   const el = <T extends HTMLElement = HTMLElement>(selector: string): T => fixture.nativeElement.querySelector(selector)
@@ -128,9 +131,11 @@ describe('MenuDesignAiPanelComponent in the designer', () => {
     cloudinary = jasmine.createSpyObj<CloudinaryService>('Cloudinary', ['upload'])
     cloudinary.upload.and.returnValue(of(CLEANED))
     userMsg = jasmine.createSpyObj<UserMsgService>('UserMsgService', ['onSetErrorMsg'])
+    support = jasmine.createSpyObj<SupportService>('SupportService', ['send'])
     await TestBed.configureTestingModule({
       imports: [MenuDesignerComponent, LucideAngularModule.pick({ ...TEST_LUCIDE_ICONS, ImageUp })],
       providers: [
+        { provide: SupportService, useValue: support },
         { provide: MenuDesignAiService, useValue: ai },
         { provide: ModuleService, useValue: { modules_: modules } },
         { provide: UserMsgService, useValue: userMsg },
@@ -358,6 +363,60 @@ describe('MenuDesignAiPanelComponent in the designer', () => {
       await describeIt()
       await click(suggest())
       expect(userMsg.onSetErrorMsg).toHaveBeenCalledOnceWith(key)
+    })
+  })
+
+  describe('asking for AI pictures (plan 936)', () => {
+    const off = () => new HttpErrorResponse({ status: 403, error: { error: 'IMAGE_AI_OFF' } })
+    const ask = (): HTMLButtonElement => el<HTMLButtonElement>('[data-testid="menu-design-ai-ask"]')
+    const note = (): string => el('[data-testid="menu-design-ai-ask-note"]').textContent!.trim()
+    const refused = async (): Promise<void> => {
+      ai.fromWords.and.rejectWith(off())
+      create()
+      await describeIt()
+      await click(suggest())
+    }
+
+    it('sends one report, says it was sent and does not send twice', async () => {
+      support.send.and.resolveTo({ ok: true })
+      await refused()
+      expect(ask().textContent!.trim()).toBe('menu_design_ai_ask')
+      await click(ask())
+      expect(support.send).toHaveBeenCalledOnceWith({
+        kind: 'idea',
+        message: 'menu_design_ai_ask_message',
+        page: TestBed.inject(Router).url
+      })
+      expect(note()).toBe('menu_design_ai_ask_sent')
+      expect(ask().getAttribute('aria-disabled')).toBe('true')
+      await click(ask())
+      expect(support.send).toHaveBeenCalledTimes(1)
+    })
+
+    it('shows the limit text on a 429', async () => {
+      support.send.and.resolveTo({ ok: false, reason: 'rate_limited' })
+      await refused()
+      await click(ask())
+      expect(note()).toBe('menu_design_ai_ask_limit')
+    })
+
+    it('shows the failed text and can send again', async () => {
+      support.send.and.resolveTo({ ok: false, reason: 'failed' })
+      await refused()
+      await click(ask())
+      expect(note()).toBe('menu_design_ai_ask_failed')
+      expect(ask().getAttribute('aria-disabled')).not.toBe('true')
+      await click(ask())
+      expect(support.send).toHaveBeenCalledTimes(2)
+    })
+
+    it('offers no request for any other failure', async () => {
+      ai.fromWords.and.rejectWith(new HttpErrorResponse({ status: 500 }))
+      create()
+      await describeIt()
+      await click(suggest())
+      expect(alert()).not.toBeNull()
+      expect(ask()).toBeNull()
     })
   })
 

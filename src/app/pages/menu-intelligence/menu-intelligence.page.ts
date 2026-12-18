@@ -33,7 +33,8 @@ import {
   dateMenuName,
   pruneBlankMenuItems,
   uniqueMenuName,
-  recipeIdValidators
+  recipeIdValidators,
+  menuAiModeFor
 } from './menu-form.util'
 import { KitchenStateService } from '@services/kitchen-state.service'
 import { MenuEventDataService } from '@services/menu-event-data.service'
@@ -1148,8 +1149,7 @@ export class MenuIntelligencePage implements AfterViewInit, OnInit, OnDestroy {
   }
 
   protected openAiMenuModal(): void {
-    const hasContent = this.sectionsArray.length > 0
-    if (hasContent) {
+    if (menuAiModeFor(this.sectionsArray) === 'edit') {
       this.aiMenuModal_.open('edit', this.buildAiMenuSnapshot_(), undefined, (patch) =>
         this.menuAiFlow_.applyPatch(patch)
       )

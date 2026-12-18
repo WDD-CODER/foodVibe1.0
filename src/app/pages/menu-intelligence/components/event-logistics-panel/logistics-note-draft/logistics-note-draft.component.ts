@@ -185,7 +185,8 @@ export class LogisticsNoteDraftComponent {
         label: a.label,
         phase: this.draftPhase,
         section: a.section,
-        answerType: 'text',
+        // Plan 936: a counted thing gets the quantity box, so the loading list reads its number.
+        answerType: a.quantity === undefined ? 'text' : 'quantity',
         keep: !!a.label.trim(),
         needed: a.status !== 'not_needed',
         provider: a.status === 'client_provides' ? 'client' : 'ours',

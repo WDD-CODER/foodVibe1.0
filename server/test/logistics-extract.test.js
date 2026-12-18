@@ -102,10 +102,25 @@ describe('cleanLogisticsDraft', () => {
     expect(out.adhoc.map(a => a.label)).toEqual(['Tent'])
   })
 
-  it('never gives an extra a quantity and cuts a long label to 120', () => {
-    const out = clean({ answers: [], extra: [{ label: 'y'.repeat(300), status: 'needed', quantity: 3 }] })
+  it('cuts a long label of an extra to 120', () => {
+    const out = clean({ answers: [], extra: [{ label: 'y'.repeat(300), status: 'needed' }] })
     expect(out.adhoc[0].label).toHaveLength(120)
-    expect(out.adhoc[0].quantity).toBeUndefined()
+  })
+
+  const plates = over => clean({ answers: [], extra: [{ label: 'צלחות חד פעמיות', section: 'mine', status: 'needed', ...over }] }).adhoc
+  const plain = { label: 'צלחות חד פעמיות', section: 'mine', status: 'needed' }
+
+  it('keeps the quantity of an extra and drops a text that is only the number', () => {
+    expect(plates({ quantity: 20, text: '20' })).toEqual([{ ...plain, quantity: 20 }])
+  })
+
+  it('keeps 40 for the serving trays, with its remark', () => {
+    const out = clean({ answers: [], extra: [{ label: 'מגשי הגשה נוספים', status: 'needed', quantity: 40, text: 'כסופים' }] })
+    expect(out.adhoc[0]).toEqual({ label: 'מגשי הגשה נוספים', section: 'other', status: 'needed', quantity: 40, text: 'כסופים' })
+  })
+
+  it('drops a quantity that is not a real number above 0 and keeps the line', () => {
+    for (const quantity of [999999, -3, 0, 'twenty']) expect(plates({ quantity })).toEqual([plain])
   })
 
   it('unanswered (a): 5 questions, none answered, 2 drafted -> the other 3 in list order', () => {

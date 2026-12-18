@@ -4,8 +4,33 @@ import {
   dateMenuName,
   pruneBlankMenuItems,
   uniqueMenuName,
-  recipeIdValidators
+  recipeIdValidators,
+  menuAiModeFor
 } from './menu-form.util'
+
+describe('menuAiModeFor (plan 936)', () => {
+  const fb = new FormBuilder()
+  const course = (name: string, ...ids: string[]) =>
+    fb.group({ name: [name], items: fb.array(ids.map((recipeId) => fb.group({ recipeId: [recipeId] }))) })
+  const menu = (...courses: ReturnType<typeof course>[]) => fb.array(courses)
+
+  it('creates when there is no course', () => {
+    expect(menuAiModeFor(menu())).toBe('create')
+  })
+
+  it('creates when the only course has no name and no dish', () => {
+    expect(menuAiModeFor(menu(course('')))).toBe('create')
+    expect(menuAiModeFor(menu(course('  ', '')))).toBe('create')
+  })
+
+  it('edits a named course, even with no dish', () => {
+    expect(menuAiModeFor(menu(course('ראשונות')))).toBe('edit')
+  })
+
+  it('edits a course with a dish', () => {
+    expect(menuAiModeFor(menu(course('', 'r1')))).toBe('edit')
+  })
+})
 
 describe('menu-form.util blank rows (plan 496)', () => {
   const fb = new FormBuilder()

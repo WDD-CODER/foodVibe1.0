@@ -51,6 +51,18 @@ export function dateMenuName(existingNames: string[], today: Date = new Date()):
   return uniqueMenuName(`${today.getDate()}/${today.getMonth() + 1}/${today.getFullYear()}`, existingNames)
 }
 
+/**
+ * Plan 936: which AI menu window fits. A menu with no course that has a name or a dish is still empty (a new menu opens
+ * with one blank course): the AI creates it from the request. Anything the chef put there is edited.
+ */
+export function menuAiModeFor(sections: FormArray): 'create' | 'edit' {
+  const hasContent = sections.controls.some((section) => {
+    const items = section.get('items') as FormArray
+    return !!section.get('name')?.value?.trim() || items.controls.some((item) => !isBlankItem(item))
+  })
+  return hasContent ? 'edit' : 'create'
+}
+
 /** Hebrew message naming exactly which required fields are missing. */
 export function missingMenuFieldsMessage(form: FormGroup, translation: TranslationService): string {
   const t = (key: string) => translation.translate(key)
