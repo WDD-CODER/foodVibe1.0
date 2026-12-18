@@ -91,6 +91,9 @@ mine-progress.ps1
 .playwright-mcp/
 .ui-inspector/
 
+# Test run traces and screenshots, at any depth (never commit)
+test-results/
+
 # Stray screenshots from browser automation (never commit)
 *.png
 *.jpg
