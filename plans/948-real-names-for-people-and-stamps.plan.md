@@ -101,6 +101,8 @@ src/app/pages/settings/components/team-invite-modal/team-invite-modal.component.
 src/app/pages/settings/components/team-tab/team-tab.component.spec.ts
 docs/workflow-kit/manifest.json
 scripts/test-server.mjs
+shared/auth-error-codes.json
+src/app/core/utils/auth-messages.util.ts
 ```
 
 ## Read Scope

@@ -718,10 +718,11 @@ router.post('/logout', (req, res) => {
 // POST /guest
 // Localhost-only endpoint — issues a JWT for the built-in guest account so the
 // frontend can make authenticated backend requests without signing up.
-// Blocked for any non-localhost origin regardless of NODE_ENV.
+// Answers 404 in production whatever the address (plan 953), and for any non-localhost origin.
 // ---------------------------------------------------------------------------
 
 router.post('/guest', async (req, res) => {
+  if (process.env.NODE_ENV === 'production') return res.status(404).json({ error: 'Not found' })
   const ip = req.ip || req.socket?.remoteAddress || '';
   const isLocalhost = ip === '127.0.0.1' || ip === '::1' || ip === '::ffff:127.0.0.1';
   if (!isLocalhost) {

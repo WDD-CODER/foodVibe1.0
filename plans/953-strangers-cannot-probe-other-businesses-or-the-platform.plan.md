@@ -74,6 +74,7 @@ server/test/ai-known-metadata.test.js
 server/test/modules-registry.test.js
 server/test/price-list-prompt.test.js
 docs/workflow-kit/manifest.json
+server/test/gemini-client.test.js
 ```
 
 ## Read Scope
@@ -161,13 +162,13 @@ line per commit: `ok` or `conflict: <what>`. STOP for a go only on a `conflict`.
 
 These are the plan's milestones: a Worker does them in order and ticks each one after it is checked.
 
-- [ ] A1: Make the server the only maker of new record ids — in `POST /:type` drop `_id` from the body together with the other client-owned fields and always use `makeId()`; remove the comment that says a client id is honored; keep the 409 for the other unique indexes — server/routes/generic.js
-- [ ] A2: Save a prep sheet only for the caller's own events — before the create path of `PUT /event/:eventId` read `menuEvents` with `{ _id: eventId, ...scopeFilter(req), ...LIVE }` (projection `_id`) and answer 404 `{ error: 'Event not found' }` when there is none; an existing sheet is updated as before — server/routes/prep-sheets.js
-- [ ] A3: Put the platform AI-use read behind sign-in — mount `GET /usage` with `verifyToken` instead of `optionalToken` and update the header comment — server/routes/ai.js
-- [ ] A4: Take the dev guest sign-in out of production — first line of the handler: `if (process.env.NODE_ENV === 'production') return res.status(404).json({ error: 'Not found' })`, then the loopback check as today; update the comment — server/routes/auth.js
-- [ ] A5: Prove the four probes with the findings' own cases — cases of the first Done-when item in a new test file — server/test/stranger-probes.test.js
-- [ ] A6: Bring the old tests to the new rules — in `server/test/generic.test.js` the client-id cases now expect a server-made `_id` (the `_masterId` equals the returned `_id`, "restored-1" and "dup" are not kept, a repeated id gives a second record, 201); in `server/test/prep-sheets.test.js` seed a `menuEvents` row for every event id the tests save a sheet for (`e1`, `e-today`, `e-later`, `e-tomorrow-a`, `e-tomorrow-b`, `e-other` for business 2) and add the foreign-event case; in `server/test/ai-allowance.test.js` the "no token" case expects 401 — server/test/generic.test.js, server/test/prep-sheets.test.js, server/test/ai-allowance.test.js
-- [ ] A7: Check the four token-only routes and write down why each stays as it is — read each handler and confirm it filters by the caller's own business: `POST /ai/match-product-names` (any signed-in member, staff paste ingredients too; spends the business's AI allowance), `POST /ai/voice/transcribe` (spends the business's allowance, recording kept in the caller's own business), `GET /receiving/orders/:orderId` (reads only the caller's own business, money stripped for staff), `GET /stats/business` (own business; staff get the funnel only); write one line per route under Execution Notes, no code change — this plan file only
+- [x] A1: Make the server the only maker of new record ids — in `POST /:type` drop `_id` from the body together with the other client-owned fields and always use `makeId()`; remove the comment that says a client id is honored; keep the 409 for the other unique indexes — server/routes/generic.js
+- [x] A2: Save a prep sheet only for the caller's own events — before the create path of `PUT /event/:eventId` read `menuEvents` with `{ _id: eventId, ...scopeFilter(req), ...LIVE }` (projection `_id`) and answer 404 `{ error: 'Event not found' }` when there is none; an existing sheet is updated as before — server/routes/prep-sheets.js
+- [x] A3: Put the platform AI-use read behind sign-in — mount `GET /usage` with `verifyToken` instead of `optionalToken` and update the header comment — server/routes/ai.js
+- [x] A4: Take the dev guest sign-in out of production — first line of the handler: `if (process.env.NODE_ENV === 'production') return res.status(404).json({ error: 'Not found' })`, then the loopback check as today; update the comment — server/routes/auth.js
+- [x] A5: Prove the four probes with the findings' own cases — cases of the first Done-when item in a new test file — server/test/stranger-probes.test.js
+- [x] A6: Bring the old tests to the new rules — in `server/test/generic.test.js` the client-id cases now expect a server-made `_id` (the `_masterId` equals the returned `_id`, "restored-1" and "dup" are not kept, a repeated id gives a second record, 201); in `server/test/prep-sheets.test.js` seed a `menuEvents` row for every event id the tests save a sheet for (`e1`, `e-today`, `e-later`, `e-tomorrow-a`, `e-tomorrow-b`, `e-other` for business 2) and add the foreign-event case; in `server/test/ai-allowance.test.js` the "no token" case expects 401 — server/test/generic.test.js, server/test/prep-sheets.test.js, server/test/ai-allowance.test.js
+- [x] A7: Check the four token-only routes and write down why each stays as it is — read each handler and confirm it filters by the caller's own business: `POST /ai/match-product-names` (any signed-in member, staff paste ingredients too; spends the business's AI allowance), `POST /ai/voice/transcribe` (spends the business's allowance, recording kept in the caller's own business), `GET /receiving/orders/:orderId` (reads only the caller's own business, money stripped for staff), `GET /stats/business` (own business; staff get the funnel only); write one line per route under Execution Notes, no code change — this plan file only
 
 ## Technical Considerations
 - Security surface (one line): closes an id-existence oracle across businesses, a junk-write path, an anonymous read of platform AI use and the dev admin sign-in in production; widens nothing.
@@ -198,3 +199,10 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - behaviour: no module or role gate is added to the four token-only routes of F-051 item 4 (reasons in the Critical Questions).
 - behaviour: no hold: no stored data is changed.
 - size: 8 files (1 new, 7 changed).
+- A7 `POST /ai/match-product-names`: stays token-only; it reads no database (only the lists the caller sends) and the call is metered on the token's user and business (`usageOf(req)`).
+- A7 `POST /ai/voice/transcribe`: stays token-only; metered the same way, and `putPrivateFile(req)` stores the recording under `req.user.businessId`.
+- A7 `GET /receiving/orders/:orderId`: stays token-only; order and receipts are read with `scopeFilter(req)` and money is stripped without `editMoney`.
+- A7 `GET /stats/business`: stays token-only; business from `req.user.businessId`, data under `scopeFilter(req)`, usage and open requests only for the owner level.
+- evidence: `vitest run --no-file-parallelism` on 53 route test files → 991 passed, 2 failed, both in `server/test/gemini-client.test.js`; on 39 more files → 595 passed, 1 failed (`prep-sheets.test.js`, fixed, then 15/15); `pnpm run build` → ok.
+- resolved (ask 953-1, `approved: server/test/gemini-client.test.js`): the two `GET /ai/usage` reads in that file now send the admin token.
+- evidence (resume, after the run branch merge): `vitest run --no-file-parallelism` on the server test files that call the changed routes, two batches → `Test Files 124 passed (124), Tests 2015 passed` and `Test Files 45 passed (45), Tests 682 passed`, both exit 0; `pnpm run build` → exit 0; `scope-check --diff=origin/orch/readiness-fixes-4` → `SCOPE: ok`; `kit-checks` → `ok (8 checks)`; `kit-manifest-check` → ok; `log-query --since=plan-start --level=error` → exit 0 (no database configured).

@@ -426,7 +426,7 @@ describe('GET / PUT / DELETE /api/v1/ai/models (admin)', () => {
     expect(saved.body.models.filter(m => m.enabled).map(m => m.name)).toEqual(['gemini-3.6-flash']);
 
     resetForTests(); // a restart: the saved chain comes back from Mongo
-    const usage = await request(app).get('/api/v1/ai/usage');
+    const usage = await request(app).get('/api/v1/ai/usage').set('Authorization', admin());
     expect(usage.body.models.map(m => m.name)).toEqual(['gemini-3.6-flash']);
     expect(usage.body.budget).toBe(MODEL_DAILY_BUDGETS['gemini-3.6-flash']);
 
@@ -446,7 +446,7 @@ describe('GET / PUT / DELETE /api/v1/ai/models (admin)', () => {
 
     const list = await request(app).get('/api/v1/ai/models').set('Authorization', admin());
     expect(list.body.models.find(m => m.name === 'gemini-3.7-flash')).toMatchObject({ removed: true, enabled: false });
-    const usage = await request(app).get('/api/v1/ai/usage');
+    const usage = await request(app).get('/api/v1/ai/usage').set('Authorization', admin());
     expect(usage.body.models.map(m => m.name)).toEqual(['gemini-3.8-flash']);
 
     // The admin screen sends the whole list back, removed entry included (off): saved without it.

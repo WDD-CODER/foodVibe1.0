@@ -1,6 +1,6 @@
 const { Router } = require('express');
 const mongoose = require('mongoose');
-const { verifyToken, optionalToken, requirePlatformAdmin } = require('../middleware/auth');
+const { verifyToken, requirePlatformAdmin } = require('../middleware/auth');
 const { requireModule } = require('../middleware/require-module')
 const { createRateLimiter, userOrIpKey } = require('../middleware/rate-limit');
 const { badRequest, requireFields } = require('../middleware/validate');
@@ -147,11 +147,11 @@ const RAW_LOG_CHARS = 2000;
 
 // ---------------------------------------------------------------------------
 // GET /api/v1/ai/usage
-// Public endpoint — today's dispatched-call count, the chain's daily budget
+// Signed-in only (plan 953) — today's dispatched-call count, the chain's daily budget
 // (budget / used / remaining) and each model's quota state (plan 395). Used by the Angular frontend to show a live usage indicator.
-// Plan 736: with a token it adds `mine: { allowance, used, remaining, unlimited }`, the user's lifetime AI allowance.
+// Plan 736: it also carries `mine: { allowance, used, remaining, unlimited }`, the user's lifetime AI allowance.
 // ---------------------------------------------------------------------------
-router.get('/usage', optionalToken, async (req, res) => {
+router.get('/usage', verifyToken, async (req, res) => {
   const [count, models, mineRaw] = await Promise.all([getUsageCount(), getModelStatus(), myAllowance(req)]);
   const { _scans: scans, ...mine } = mineRaw ?? {};
   res.json({
