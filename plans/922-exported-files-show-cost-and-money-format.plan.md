@@ -80,6 +80,7 @@ src/app/pages/cook-view/services/cook-view-export.service.spec.ts
 src/app/pages/frontdesk/frontdesk-settings/frontdesk-settings.page.spec.ts
 src/app/pages/recipe-builder/services/recipe-builder-export.service.spec.ts
 docs/workflow-kit/manifest.json
+docs/brain/component-families.md
 ```
 
 ## Read Scope
