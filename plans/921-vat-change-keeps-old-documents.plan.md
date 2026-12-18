@@ -205,3 +205,4 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - Evidence: `vitest run` vat-freeze + product-import-invoice + business-settings → 49 passed; `ng test` accounting-export + event-pricing + pricing-meter specs → 80 SUCCESS; scope-drift (906 commit) touches no symbol of this plan.
 - behaviour: a product-import apply whose business read fails stores the default rate 18 and logs `trail_failed` stage `vat_rate` — reverse: make the invoice insert fail instead.
 - seen: `menu-event-save.service` still stamps the cache at the business rate when a finished event is saved (not in this plan's scope).
+- Resume (answer 921-2, approved by advisor): `server/test/dish-analysis-store.test.js` staff read test no longer expects `name` hidden on `menuDishes` (a staff field since plan 917). `vitest run` dish-analysis-store + vat-freeze + product-import-invoice + business-settings → exit 0, 74 passed.
