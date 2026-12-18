@@ -22,6 +22,7 @@ import { UserMsgService } from '@services/user-msg.service'
 import { UnitRegistryService } from '@services/unit-registry.service'
 import { MetadataRegistryService } from '@services/metadata-registry.service'
 import { TranslationService } from '@services/translation.service'
+import { formatWeight } from 'src/app/core/engine/rounding'
 import { ConfirmModalService } from '@services/confirm-modal.service'
 import { StationRegistryService } from '@services/station-registry.service'
 import { AddItemModalService } from '@services/add-item-modal.service'
@@ -119,6 +120,13 @@ export class RecipeHeaderComponent {
   savedPortions = input<number | null>(null)
   /** True when editing a saved recipe/dish — its type change is confirmed at save time instead. */
   isExistingRecord = input<boolean>(false)
+
+  /** Plan 945: a weight from 1,000 g as kg text; null below, where the chip keeps its grams. */
+  protected readonly heavyWeightText_ = computed(() => {
+    const grams = this.totalBrutoWeightG()
+    if (Math.round(grams) < 1000) return null
+    return formatWeight(grams, (key) => this.translationService.translate(key))
+  })
 
   // OUTPUTS
   openUnitCreator = output<string>()

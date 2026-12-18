@@ -329,6 +329,22 @@ describe('RecipeHeaderComponent', () => {
     expect(conversions.length).toBe(1)
     expect(component.yield.availableSecondaryUnits_()).toContain('liter')
   })
+  it('plan 945: writes a weight from 1,000 g in kg and a lighter one in grams', () => {
+    spyOn(TestBed.inject(TranslationService), 'translate').and.callFake((key: string | undefined) =>
+      key === 'weight_kg_text' ? '{n} ק"ג' : (key ?? '')
+    )
+    const values = () =>
+      Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('.value'), (e) => e.textContent?.trim())
+
+    fixture.componentRef.setInput('totalBrutoWeightG', 1270)
+    fixture.detectChanges()
+    expect(values()).toContain('1.27 ק"ג')
+
+    fixture.componentRef.setInput('totalBrutoWeightG', 620)
+    fixture.detectChanges()
+    expect(values()).toContain('620g')
+  })
+
   it('plan 540: a refused nameHebrew shows the server message under the name', () => {
     component.markServerErrors(
       new HttpErrorResponse({

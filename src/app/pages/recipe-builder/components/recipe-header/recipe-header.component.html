@@ -210,7 +210,11 @@
       }}</span>
       <span class="value">
         @if (metricsDisplayMode_() === 'weight') {
-          {{ totalBrutoWeightG() | number: '1.0-0' }}g
+          @if (heavyWeightText_(); as heavy) {
+            {{ heavy }}
+          } @else {
+            {{ totalBrutoWeightG() | number: '1.0-0' }}g
+          }
         } @else {
           @if (totalVolumeL() >= 1) {
             {{ totalVolumeL() | number: '1.2-2' }} L
