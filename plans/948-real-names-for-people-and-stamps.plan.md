@@ -228,3 +228,5 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - evidence: `ng test` loading-list, team-add-modal, user.service, team-tab → exit 0, TOTAL: 85 SUCCESS; auth-modal + header → exit 0, TOTAL: 64 SUCCESS.
 - evidence: `pnpm run build` → exit 0.
 - gate-1 failure reproduced: `vitest run test/auth-messages.test.js` → 1 failed, "lists every error code written in server/routes/auth.js … to include 'INVALID_DISPLAY_NAME'". The Done-when needs sign-up to answer `INVALID_DISPLAY_NAME`, so the code must be added to `shared/auth-error-codes.json` and, for the app spec that pairs every shared code with a message, to `KEY_OF_CODE` in `src/app/core/utils/auth-messages.util.ts`. Both are outside this plan's scope: asked as `approved:` (ESCALATE).
+- round 2 resume (answer 948-2, approved by the Human): `INVALID_DISPLAY_NAME` added to `shared/auth-error-codes.json`, mapped in `KEY_OF_CODE` to a new dictionary key `display_name_too_long` "שם מלא עד 60 תווים".
+- evidence: `vitest run test/auth-messages.test.js test/display-name.test.js` → exit 0, 2 files, 20 tests passed; `ng test --include=auth-messages.util.spec.ts` → exit 0, TOTAL: 11 SUCCESS.

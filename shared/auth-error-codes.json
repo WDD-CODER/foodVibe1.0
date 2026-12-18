@@ -11,6 +11,7 @@
   "INVALID_PASSWORD_FORMAT": "sign-up / reset / invite: the password value is not in the expected format",
   "TERMS_NOT_ACCEPTED": "the current terms were not accepted",
   "BUSINESS_NAME_TOO_LONG": "sign-up: the business name is too long",
+  "INVALID_DISPLAY_NAME": "sign-up / add team member: the display name is longer than 60 characters",
   "INVALID_BUSINESS_KIND": "sign-up: unknown business kind",
   "RESET_LINK_INVALID": "reset: the link is used, expired or wrong",
   "INVITE_INVALID": "invite: the link is used, expired or wrong",

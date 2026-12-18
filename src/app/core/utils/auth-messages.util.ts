@@ -99,6 +99,7 @@ const KEY_OF_CODE: Record<string, string> = {
   TERMS_NOT_ACCEPTED: 'terms_required',
   BUSINESS_NAME_TOO_LONG: 'business_name_too_long',
   BUSINESS_NAME_REQUIRED: 'business_name_required',
+  INVALID_DISPLAY_NAME: 'display_name_too_long',
   INVALID_BUSINESS_KIND: 'auth_msg_general',
   RESET_LINK_INVALID: 'auth_msg_reset_link_invalid',
   PASSWORD_SAME_AS_OLD: 'auth_msg_password_same_as_old',
