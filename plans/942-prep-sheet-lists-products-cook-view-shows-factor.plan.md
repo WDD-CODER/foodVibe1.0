@@ -200,3 +200,5 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - resume: the "בתוך" column now appears only on a by-dish group that has product rows (UI/UX Notes); its key is `prep_sheets_col_from`, as the plan names it.
 - evidence (resume): ng test, 16 spec files -> 271 of 271; ng test, 11 more spec files -> 214 of 214; server vitest 3 files -> 20 passed, 8 files -> 308 passed; node --test style-716 -> 3 pass, design-handoff-ingest -> 12 pass.
 - behaviour: an amount that would round to 0 g or 0 ml stays in kg or liter; a kg or liter unit picked by hand is written as a decimal.
+- fix (review rev-1): a typed cook-view amount is converted with the unrounded ratio, not the number on screen (new case: 42.5 g shown as 43, 100 typed reads 100).
+- evidence (rev-1): ng test on the cook view and rounding specs -> 34 of 34; 16 plan spec files -> 262 of 262; 30 other focused spec files -> 233 and 391 pass; server vitest 11 files -> 328 passed; node --test 2 files -> 15 pass; pnpm run build -> complete.
