@@ -59,6 +59,19 @@ triggers gets one row: `- <id> — applies — how: <piece>` or `- <id> — exce
 the log entry): structure over reminders. `node scripts/scope-check.mjs --defaults --plan=<path>` fails a plan without the
 row. The inventory's `## Defaults (on)` block lists each `on` default with its rule and piece.
 
+## Plans — the page recipe and the look (`reuse.pageRecipesDoc`, `reuse.designDoc`)
+
+Families say which piece to reuse; they do not say what a whole page or panel is made of. A project that keeps page
+recipes (`### <id>` sections with `- built from:` and `- states:`) names that file in `reuse.pageRecipesDoc`, and the file
+of its look (surfaces, engine classes, dialog rules) in `reuse.designDoc`. Then:
+
+- A plan names, under `## UI/UX Notes`, the recipe of each page it adds or changes, a new panel or popup included:
+  `Page recipe: <id> — <page>`; `new — <why>` when none fits (the Human decides); `none — no screen: <why>` only for a
+  piece no one looks at. `node scripts/scope-check.mjs --recipe --plan=<path>` checks the lines (`RECIPE: ok | bad`).
+- The orchestrator hands the builder `DESIGN` (the look) and `PAGE_RECIPE` (each named recipe's rule, pieces and states).
+- The gate check `page-recipe` fails a branch that adds a component while its plan names no recipe, or names one the
+  doc does not have. A line `Enforced from plan: NNN` in the recipes doc leaves older plans unchecked.
+
 ## What enforces it
 
 | Check | What it stops |
