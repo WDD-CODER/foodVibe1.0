@@ -13,7 +13,7 @@ const { frontDeskSetup } = require('../services/front-desk-setup')
 const { BASE_DESIGN_ID } = require('../generated/schemas/menu-design')
 const { frontDeskIntakeSchema } = require('../generated/schemas/front-desk-intake.schema')
 const { templateFor } = require('../generated/schemas/front-desk-templates')
-const { isValidUsername, isValidPasswordHash, releasedUsername } = require('../utils/username')
+const { isValidUsername, isValidPasswordHash, releasedUsername, cleanDisplayName, DISPLAY_NAME_MAX } = require('../utils/username')
 const { newId } = require('../utils/id')
 const User = require('../models/user.model')
 const { STAFF_EMAIL_DOMAIN } = require('../utils/user-email')
@@ -435,6 +435,7 @@ function ownerOnly(req, res, next) {
 const toTeamRow = (user, lastActive = null) => ({
   _id: user._id,
   name: user.name,
+  ...(user.displayName && { displayName: user.displayName }),
   businessRole: user.businessRole,
   createdAt: user.createdAt ?? null,
   lastActiveAt: lastActive,
@@ -444,7 +445,7 @@ const toTeamRow = (user, lastActive = null) => ({
 router.get('/team', verifyToken, ownerOnly, async (req, res) => {
   try {
     const users = await User.find({ businessId: req.user.businessId, removedAt: null })
-      .select('_id name businessRole createdAt').lean()
+      .select('_id name displayName businessRole createdAt').lean()
     const rank = user => (user.businessRole === 'owner' ? 0 : 1)
     users.sort((a, b) => rank(a) - rank(b) || String(a.name).localeCompare(String(b.name)))
     const lastActive = await lastActiveByUser(mongoose.connection.db, req.user.businessId)
@@ -463,6 +464,8 @@ router.post('/team', verifyToken, ownerOnly, teamLimiter, async (req, res) => {
     if (!isValidPasswordHash(password)) {
       return res.status(400).json({ error: 'INVALID_PASSWORD_FORMAT' })
     }
+    const displayName = cleanDisplayName(req.body.displayName)
+    if (displayName && displayName.length > DISPLAY_NAME_MAX) return res.status(400).json({ error: 'INVALID_DISPLAY_NAME' })
     const trimmed = name.trim()
     if (await User.findOne({ name: trimmed }).lean()) return res.status(409).json({ error: 'USERNAME_TAKEN' })
 
@@ -475,6 +478,7 @@ router.post('/team', verifyToken, ownerOnly, teamLimiter, async (req, res) => {
     const created = await User.create({
       _id,
       name: trimmed,
+      ...(displayName && { displayName }),
       email: `${_id}${STAFF_EMAIL_DOMAIN}`,
       imgUrl: '',
       role: 'user',

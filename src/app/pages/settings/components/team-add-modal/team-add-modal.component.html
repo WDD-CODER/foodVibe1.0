@@ -19,6 +19,18 @@
         [attr.aria-invalid]="errorKey_() !== null"
       />
     </app-form-field>
+    <app-form-field label="team_display_name" forId="team-display-name">
+      <input
+        id="team-display-name"
+        class="c-input"
+        name="displayName"
+        type="text"
+        autocomplete="off"
+        maxlength="60"
+        [ngModel]="displayName_()"
+        (ngModelChange)="displayName_.set($event); errorKey_.set(null)"
+      />
+    </app-form-field>
     <app-form-field label="team_initial_password" forId="team-password">
       <input
         id="team-password"

@@ -12,6 +12,8 @@ import { hashPassword } from '../../../core/utils/auth-crypto'
 export interface TeamMember {
   _id: string
   name: string
+  /** Plan 948: the real name, when one was typed. */
+  displayName?: string
   businessRole: 'owner' | 'staff'
   createdAt: number | null
   /** Latest active day from the usage record (plan 430); null until then. */
@@ -169,10 +171,12 @@ export class TeamService {
   }
 
   /** Adds a staff member; the password is hashed here and never sent in plain text. */
-  async addStaff(name: string, plainPassword: string): Promise<AddStaffResult> {
+  async addStaff(name: string, plainPassword: string, displayName?: string): Promise<AddStaffResult> {
     try {
       const password = await hashPassword(plainPassword)
-      const member = await firstValueFrom(this.http.post<TeamMember>(TEAM_URL, { name: name.trim(), password }))
+      const realName = displayName?.trim()
+      const body = { name: name.trim(), password, ...(realName ? { displayName: realName } : {}) }
+      const member = await firstValueFrom(this.http.post<TeamMember>(TEAM_URL, body))
       this.team_.update((team) => [...team, member])
       this.userMsg.onSetSuccessMsg(this.translation.translate('team_member_added'))
       return { ok: true }

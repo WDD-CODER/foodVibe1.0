@@ -93,7 +93,10 @@ describe('LoadingListComponent', () => {
           provide: LogisticsItemRegistryService,
           useValue: { sections_: () => ['space'], sectionLabel: (k: string) => `logistics_section_${k}` }
         },
-        { provide: TranslationService, useValue: { translate: (k: string) => k } }
+        {
+          provide: TranslationService,
+          useValue: { translate: (k: string) => (k === 'loading_loaded_by' ? `${k} {name} · {time}` : k) }
+        }
       ]
     }).compileComponents()
   })
@@ -287,6 +290,36 @@ describe('LoadingListComponent', () => {
       expect(buttons('loading_return_save')[0].getAttribute('aria-disabled')).toBe('true')
       expect(buttons('loading_return_all_back')[0].getAttribute('aria-disabled')).toBe('true')
       expect(num('loading_return_col_missing ציוד a').getAttribute('aria-disabled')).toBe('true')
+    })
+  })
+
+  describe('plan 948 - who loaded each row', () => {
+    const stamp = (at: number, byName: string) =>
+      event({ siteLogistics: { answers: [], loaded: [{ key: 'eq:a', at, by: 'u', byName }] } })
+    const line = () => el.querySelector('.loading-by')?.textContent?.trim()
+
+    it('shows the name with the Israel date and time under a row loaded on another day', async () => {
+      store.set([stamp(Date.UTC(2026, 0, 5, 12, 30), 'מיכל סגל')])
+      await create()
+      expect(line()).toBe('loading_loaded_by מיכל סגל · 05/01 14:30')
+      expect(boxes()[0].closest('tr')!.querySelector('.loading-by')).not.toBeNull()
+    })
+
+    it('shows the time alone for a tick made today', async () => {
+      store.set([stamp(Date.now(), 'מיכל סגל')])
+      await create()
+      expect(line()).toMatch(/^loading_loaded_by מיכל סגל · \d{2}:\d{2}$/)
+    })
+
+    it('a row that is not loaded shows no line', async () => {
+      await create()
+      expect(el.querySelector('.loading-by')).toBeNull()
+    })
+
+    it('a stamp with an empty name shows no line', async () => {
+      store.set([stamp(Date.now(), '')])
+      await create()
+      expect(el.querySelector('.loading-by')).toBeNull()
     })
   })
 

@@ -72,6 +72,23 @@ describe('UserService (business model)', () => {
     expect(service.isAdmin_()).toBeTrue()
   })
 
+  it('sign-up posts the real name, and no displayName key without one (plan 948)', async () => {
+    const bodyOf = async (user: User) => {
+      service.signup(user, 'abcdefg1', '', 'v1').subscribe()
+      // The password is hashed before the request leaves.
+      let requests = http.match(SIGNUP_URL)
+      for (let i = 0; i < 200 && !requests.length; i++) {
+        await new Promise((resolve) => setTimeout(resolve, 10))
+        requests = http.match(SIGNUP_URL)
+      }
+      requests[0].flush({ token: 'tok', user })
+      return requests[0].request.body as Record<string, unknown>
+    }
+    const named = await bodyOf({ name: 'noam', email: 'n@x.com', displayName: 'נועם ברלב' })
+    expect(named['displayName']).toBe('נועם ברלב')
+    expect('displayName' in (await bodyOf({ name: 'noam', email: 'n@x.com' }))).toBeFalse()
+  })
+
   it('an owner login sets isOwner_ and businessRole_ and is not a platform admin', () => {
     loginAs({ _id: 'o', name: 'o', email: 'o@x', businessId: 'b1', businessRole: 'owner', isPlatformAdmin: false })
     expect(service.isOwner_()).toBeTrue()

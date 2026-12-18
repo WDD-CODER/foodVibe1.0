@@ -7,7 +7,7 @@ const { cloneMasterDataToBusiness } = require('../services/clone-master');
 const { syncMasterToBusiness } = require('../services/sync-master');
 const { getMasterVersion } = require('../services/master-version');
 const { newId } = require('../utils/id');
-const { isValidUsername, isValidPasswordHash, isValidPlainPassword } = require('../utils/username');
+const { isValidUsername, isValidPasswordHash, isValidPlainPassword, cleanDisplayName, DISPLAY_NAME_MAX } = require('../utils/username');
 const { NAME_MAX_LENGTH } = require('../generated/schemas/base.schema');
 const { currentTermsVersion } = require('../utils/terms-version');
 const { verifyToken } = require('../middleware/auth');
@@ -118,6 +118,7 @@ async function signAccess(user) {
   const payload = {
     userId: String(user._id),
     name: user.name,
+    ...(user.displayName && { displayName: user.displayName }),
     businessId: session.businessId,
     businessRole: session.businessRole,
     isPlatformAdmin: user.isPlatformAdmin === true,
@@ -136,6 +137,7 @@ async function toPublicUser(user, session) {
   const out = {
     _id: user._id,
     name: user.name,
+    ...(user.displayName && { displayName: user.displayName }),
     email: user.email,
     imgUrl: user.imgUrl || '',
     businessId: session.businessId ?? null,
@@ -200,6 +202,10 @@ router.post('/signup', signupLimiter, async (req, res) => {
     // Plan 798: the business kind is optional and stored only; a value outside the four is refused before any write.
     if (businessKind !== undefined && businessKind !== null && !BUSINESS_KINDS.includes(businessKind)) return res.status(400).json({ error: 'INVALID_BUSINESS_KIND' });
 
+    // Plan 948: the real name is optional; a longer one is refused before any write.
+    const displayName = cleanDisplayName(req.body.displayName);
+    if (displayName && displayName.length > DISPLAY_NAME_MAX) return res.status(400).json({ error: 'INVALID_DISPLAY_NAME' });
+
     // Note: password strength (min length, letter+digit, username/email check) is enforced
     // client-side only. The password arrives pre-hashed (saltHex:hashHex) from the Angular
     // client — plaintext strength cannot be validated here. The PBKDF2_FORMAT check below
@@ -223,6 +229,7 @@ router.post('/signup', signupLimiter, async (req, res) => {
     const masterVersion = await getMasterVersion();
     const created = await User.create({
       _id, name, email, imgUrl: imgUrl || '', passwordHash,
+      ...(displayName && { displayName }),
       termsAcceptedVersion: termsVersion, termsAcceptedAt: Date.now(), termsAcceptedIp: req.ip || null,
     });
     const user = created.toObject();

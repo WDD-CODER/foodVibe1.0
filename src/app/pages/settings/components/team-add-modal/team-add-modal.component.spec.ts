@@ -30,6 +30,8 @@ describe('TeamAddModalComponent (plan 873)', () => {
     fixture.componentInstance as unknown as {
       name_: { set: (v: string) => void }
       password_: { set: (v: string) => void }
+      displayName_: { set: (v: string) => void }
+      hasChanges_: () => boolean
       errorKey_: () => string | null
       add: () => Promise<void>
     }
@@ -54,6 +56,34 @@ describe('TeamAddModalComponent (plan 873)', () => {
     await cmp().add()
     expect(team.addStaff).toHaveBeenCalledWith('cook2', 'abcdefg1')
     expect(closed).toHaveBeenCalled()
+  })
+
+  it('has a real-name box limited to 60 characters (plan 948)', () => {
+    const host = fixture.nativeElement as HTMLElement
+    expect(host.querySelector<HTMLInputElement>('#team-display-name')!.maxLength).toBe(60)
+    expect(host.textContent).toContain('team_display_name')
+  })
+
+  it('sends the typed real name, trimmed, as the display name', async () => {
+    cmp().name_.set('cook2')
+    cmp().displayName_.set(' מיכל סגל ')
+    cmp().password_.set('abcdefg1')
+    await cmp().add()
+    expect(team.addStaff).toHaveBeenCalledWith('cook2', 'abcdefg1', 'מיכל סגל')
+  })
+
+  it('a blank real name sends none', async () => {
+    cmp().name_.set('cook2')
+    cmp().displayName_.set('   ')
+    cmp().password_.set('abcdefg1')
+    await cmp().add()
+    expect(team.addStaff).toHaveBeenCalledWith('cook2', 'abcdefg1')
+  })
+
+  it('counts the real name as an unsaved change', () => {
+    expect(cmp().hasChanges_()).toBeFalse()
+    cmp().displayName_.set('מיכל')
+    expect(cmp().hasChanges_()).toBeTrue()
   })
 
   it('a taken username keeps the popup open with the error', async () => {

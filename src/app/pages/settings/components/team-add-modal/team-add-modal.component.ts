@@ -27,11 +27,14 @@ export class TeamAddModalComponent {
   readonly closed = output<void>()
 
   protected readonly name_ = signal('')
+  protected readonly displayName_ = signal('')
   protected readonly password_ = signal('')
   protected readonly isSaving_ = signal(false)
   /** Dictionary key of the last failed check, or null. */
   protected readonly errorKey_ = signal<string | null>(null)
-  protected readonly hasChanges_ = computed(() => this.name_().trim() !== '' || this.password_() !== '')
+  protected readonly hasChanges_ = computed(
+    () => this.name_().trim() !== '' || this.displayName_().trim() !== '' || this.password_() !== ''
+  )
   protected readonly saveWhy_ = computed(() => (this.isSaving_() ? this.translation.translate('why_busy') : null))
 
   async add(): Promise<void> {
@@ -44,7 +47,8 @@ export class TeamAddModalComponent {
     }
     this.isSaving_.set(true)
     this.errorKey_.set(null)
-    const result = await this.teamService.addStaff(name, this.password_())
+    const displayName = this.displayName_().trim()
+    const result = await this.teamService.addStaff(name, this.password_(), ...(displayName ? [displayName] : []))
     this.isSaving_.set(false)
     if (!result.ok) {
       this.errorKey_.set(result.errorKey)

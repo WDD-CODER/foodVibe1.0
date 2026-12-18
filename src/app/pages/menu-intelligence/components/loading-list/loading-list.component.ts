@@ -16,6 +16,7 @@ import {
   type LoadingReturn,
   type LoadingRow
 } from '@schemas/logistics/loading-list'
+import { israelDayOf } from '@schemas/entities'
 import { EquipmentDataService } from '@services/equipment-data.service'
 import { EventPipelineService } from '@services/event-pipeline.service'
 import { KitchenStateService } from '@services/kitchen-state.service'
@@ -221,6 +222,23 @@ export class LoadingListComponent {
       // A failed call leaves the box as the stored state says.
       box.checked = this.isLoaded(row.key)
     }
+  }
+
+  /** Plan 948: «נטען על ידי דנה · 14:05», with the day when the tick was not today; '' when there is no name. */
+  protected loadedByText(key: string): string {
+    const stamp = this.event_()?.siteLogistics?.loaded?.find((r) => r.key === key)
+    if (!stamp?.byName) return ''
+    const time = new Date(stamp.at).toLocaleTimeString('he-IL', {
+      timeZone: 'Asia/Jerusalem',
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false
+    })
+    const day = israelDayOf(stamp.at)
+    const when = day === israelDayOf(Date.now()) ? time : `${day.slice(8, 10)}/${day.slice(5, 7)} ${time}`
+    return this.t_('loading_loaded_by')
+      .replace('{name}', () => stamp.byName)
+      .replace('{time}', when)
   }
 
   protected draftOf(row: LoadingRow): ReturnDraft {

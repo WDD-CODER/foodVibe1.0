@@ -5011,6 +5011,9 @@
     "weight_g_text": "{n} גרם",
     "volume": "נפח",
     "not_convertible": "לא נכללו בסכום",
-    "items_not_convertible": "יש רכיבים שאי אפשר להמיר ליחידה אחת, הם לא נכללו בסכום"
+    "items_not_convertible": "יש רכיבים שאי אפשר להמיר ליחידה אחת, הם לא נכללו בסכום",
+    "display_name": "שם מלא (לא חובה)",
+    "team_display_name": "שם מלא",
+    "loading_loaded_by": "נטען על ידי {name} · {time}"
   }
 }

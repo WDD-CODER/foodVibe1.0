@@ -125,6 +125,7 @@ export class AuthModalComponent {
   }
 
   protected name = ''
+  protected displayName = ''
   protected businessName = ''
   protected email = ''
   protected password = ''
@@ -336,6 +337,7 @@ export class AuthModalComponent {
         .signup(
           {
             name: this.name.trim(),
+            ...(this.displayName.trim() ? { displayName: this.displayName.trim() } : {}),
             email: this.email.trim(),
             imgUrl: this.imgCloudinaryUrl ?? undefined
           },
@@ -399,6 +401,7 @@ export class AuthModalComponent {
       this.isTermsOpen_.set(false)
     }
     this.name = ''
+    this.displayName = ''
     this.businessName = ''
     this.email = ''
     this.password = ''

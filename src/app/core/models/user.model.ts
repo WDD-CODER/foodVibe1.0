@@ -1,6 +1,9 @@
 export interface User {
   _id?: string
+  /** The login name. */
   name: string
+  /** Plan 948: the real name, shown instead of the login name when set. */
+  displayName?: string
   email: string
   imgUrl?: string
   businessId?: string

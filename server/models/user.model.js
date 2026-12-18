@@ -5,6 +5,8 @@ const userSchema = new Schema(
     _id: { type: String },
     name: { type: String, required: true, unique: true, trim: true },
     email: { type: String, required: true, unique: true, lowercase: true, trim: true },
+    // Plan 948: the person's real name, a label only (never used to look up or permit). No default: missing = login name.
+    displayName: { type: String, trim: true },
     imgUrl: { type: String, default: '' },
     role: { type: String, enum: ['admin', 'user'], default: 'user' },
     passwordHash: { type: String, default: null },
