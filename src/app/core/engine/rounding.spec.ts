@@ -6,6 +6,7 @@ import {
   formatPct1,
   formatPctInt,
   formatQty,
+  formatWeight,
   roundMoney,
   roundPortions
 } from './rounding'
@@ -41,6 +42,19 @@ describe('rounding', () => {
     expect(formatPct1(16.666)).toBe('16.7%')
     expect(formatPctInt(57.14)).toBe('57%')
     expect(roundMoney(93.745)).toBe(93.75)
+  })
+
+  it('writes a loss with the minus before the shekel sign (plan 945)', () => {
+    expect(formatMoney(-51.6)).toBe('-₪51.60')
+    expect(formatMoney(-86.42)).toBe('-₪86.42')
+    expect(formatMoney(-0.004)).toBe('₪0.00')
+  })
+
+  it('formatWeight writes kg from 1,000 g and whole grams below (plan 945)', () => {
+    const translate = (key: string) => (key === 'weight_kg_text' ? '{n} ק"ג' : '{n} גרם')
+    expect(formatWeight(1270, translate)).toBe('1.27 ק"ג')
+    expect(formatWeight(1000, translate)).toBe('1 ק"ג')
+    expect(formatWeight(820, translate)).toBe('820 גרם')
   })
 
   it('formatDecimal1 keeps one decimal and drops a trailing .0', () => {

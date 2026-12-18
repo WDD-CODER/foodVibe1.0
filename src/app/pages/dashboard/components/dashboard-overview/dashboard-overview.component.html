@@ -5,7 +5,8 @@
     <app-front-desk-status-banner />
     @if (needsOpeningDetails_()) {
       <app-opening-details-banner />
-    } @else if (modules.has('events')) {
+    }
+    @if (modules.has('events')) {
       <app-business-performance />
     }
     @if (modules.has('frontdesk')) {
@@ -80,6 +81,7 @@
           <h2 class="c-stat-tile__label">{{ 'low_stock' | translatePipe }}</h2>
         </div>
         <p class="c-stat-tile__value">{{ lowStockCount_() }}</p>
+        <p class="c-stat-tile__note">{{ 'kpi_low_stock_what' | translatePipe }}</p>
         <div class="kpi-foot">
           <button
             type="button"

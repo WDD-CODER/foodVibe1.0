@@ -547,6 +547,13 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - When: the cook view draws a scaled amount.
 - Known copies: none.
 
+### format-weight — a weight written as text
+
+- Status: stable (plan 945)
+- Use: formatWeight in rounding.ts (`src/app/core/engine/rounding.ts`): whole grams below 1,000 g, kg with up to two decimals from there; the caller passes the translate function for the Hebrew text.
+- When: a screen shows a total weight as words (the recipe header's weight chip).
+- Known copies: none.
+
 ### helpers — pure functions
 
 - Plan 936: `server/utils/ai-product-draft.js` (`cleanProductDraft`) — the code check on a product the model drafted from a text request (counted pack → `unit`; minimum stock and shelf life only when asked for); `menuAiModeFor` in `src/app/pages/menu-intelligence/menu-form.util.ts` picks the create or edit AI menu window.

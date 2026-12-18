@@ -10,7 +10,7 @@ import { TranslationService } from '@services/translation.service'
 import { UserMsgService } from '@services/user-msg.service'
 import { UserService } from '@services/user.service'
 import type { BusinessStats, FunnelStage, StatsPeriod } from '@models/business-stats.model'
-import { formatDecimal1, formatMoney, formatPct1, formatPctInt } from 'src/app/core/engine/rounding'
+import { cleanFloat, formatDecimal1, formatMoney, formatPct1, formatPctInt } from 'src/app/core/engine/rounding'
 import { stageLabelKey } from 'src/app/core/utils/event-stage-ui.util'
 import { EmptyStateComponent } from 'src/app/shared/empty-state/empty-state.component'
 
@@ -27,7 +27,7 @@ interface StatCard {
 }
 
 const PERIODS: readonly { value: StatsPeriod; labelKey: string }[] = [
-  { value: '30', labelKey: 'period_30' },
+  { value: 'month', labelKey: 'period_month' },
   { value: '90', labelKey: 'period_90' },
   { value: 'all', labelKey: 'period_all' }
 ]
@@ -53,7 +53,7 @@ export class BusinessPerformanceComponent {
 
   // 4. SIGNALS & CONSTANTS
   protected readonly periods = PERIODS
-  private readonly period_ = signal<StatsPeriod>('30')
+  private readonly period_ = signal<StatsPeriod>('month')
   readonly period = this.period_.asReadonly()
   private readonly stats_ = signal<BusinessStats | null>(null)
   private readonly isLoading_ = signal(true)
@@ -73,7 +73,7 @@ export class BusinessPerformanceComponent {
         icon: 'users',
         labelKey: 'stat_inquiries',
         value: String(cards.inquiries.value),
-        note: null,
+        note: this.t('stat_inquiries_what'),
         change: this.change(cards.inquiries.changePct)
       },
       {
@@ -99,7 +99,7 @@ export class BusinessPerformanceComponent {
         value:
           accuracy.avgAccuracyPts === null
             ? EMPTY
-            : this.fill('stat_accuracy_value', { pts: this.signedInt(accuracy.avgAccuracyPts) }),
+            : this.fill('stat_accuracy_value_pts', { pts: this.signedDecimal1(accuracy.avgAccuracyPts) }),
         note:
           accuracy.avgAccuracyPts === null || accuracy.avgActualProfitPct === null
             ? this.t('stat_accuracy_empty')
@@ -193,6 +193,13 @@ export class BusinessPerformanceComponent {
     const rounded = Math.round(n)
     if (rounded === 0) return '0'
     return `${rounded > 0 ? '+' : '−'}${Math.abs(rounded)}`
+  }
+
+  /** "+1.5" / "-4.7" / "0.0": one decimal and a plain minus; halves round away from zero. */
+  private signedDecimal1(n: number): string {
+    const size = cleanFloat(Math.abs(n), 1)
+    if (size === 0) return size.toFixed(1)
+    return `${n > 0 ? '+' : '-'}${size.toFixed(1)}`
   }
 
   private change(pct: number | null): StatCard['change'] {

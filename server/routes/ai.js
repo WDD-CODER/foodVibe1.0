@@ -103,8 +103,9 @@ const {
   summarizeBudget,
   todayKey,
 } = require('../services/gemini-client');
-const { trackAiOutcome } = require('../services/ai-usage');
+const { trackAiOutcome, aggregateAiUsage } = require('../services/ai-usage');
 const { trackAiAllowance, allowanceOf, businessAllowanceOf, scanAllowanceOf, isRealBusiness } = require('../services/ai-allowance');
+const { jerusalemDate } = require('../middleware/usage');
 
 const router = Router();
 router.use(trackAiOutcome);
@@ -160,6 +161,17 @@ router.get('/usage', optionalToken, async (req, res) => {
   });
 });
 
+/**
+ * Plan 945: the real regular model calls of one business this Israel month, from the usage log — the number the usage
+ * report shows. Display only: the counter that refuses calls (`aiMonthUsed`) is not read or changed here.
+ */
+async function monthCallsOf(db, businessId) {
+  const today = jerusalemDate(Date.now());
+  const range = { from: `${today.slice(0, 8)}01`, to: today };
+  const { totals } = await aggregateAiUsage(db, { ...range, groupBy: 'month', businessId, kind: 'regular' });
+  return totals.calls - totals.failedCalls;
+}
+
 /** Plan 736: the signed-in user's allowance for GET /usage, or null (no token, or the read failed). */
 async function myAllowance(req) {
   if (!req.user?.userId) return null;
@@ -170,7 +182,14 @@ async function myAllowance(req) {
       const business = await mongoose.connection.db.collection('businesses').findOne(
         { _id: req.user.businessId }, { projection: { aiMonthlyCalls: 1, aiMonthPeriod: 1, aiMonthUsed: 1, aiMonthlyScans: 1, aiScanPeriod: 1, aiScanUsed: 1 } });
       // Plan 803: the scans block is kept out of `mine`; the route adds it beside it.
-      if (business) return { ...businessAllowanceOf(business), unlimited, scope: 'business', _scans: scanAllowanceOf(business) };
+      if (business) {
+        const allowance = businessAllowanceOf(business);
+        const used = await monthCallsOf(mongoose.connection.db, req.user.businessId);
+        return {
+          ...allowance, used, remaining: Math.max(0, allowance.allowance - used),
+          unlimited, scope: 'business', _scans: scanAllowanceOf(business),
+        };
+      }
     }
     const user = mongoose.connection.readyState === 1
       ? await mongoose.connection.db.collection('users').findOne(

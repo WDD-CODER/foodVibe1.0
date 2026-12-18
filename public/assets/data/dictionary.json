@@ -5002,6 +5002,12 @@
     "labour_price_event": "מחיר לאירוע",
     "pb_message": "ההודעה שלכם",
     "pb_message_hint": "אפשר לכתוב כאן מה חשוב לכם — נחזור אליכם",
-    "pb_replies_title": "תשובת {name}"
+    "pb_replies_title": "תשובת {name}",
+    "period_month": "החודש",
+    "stat_accuracy_value_pts": "{{pts}} נק׳ בממוצע",
+    "stat_inquiries_what": "אירועים שנוצרו וגם בקשות שלא הפכו לאירוע",
+    "kpi_low_stock_what": "מוצרים שהוגדרה להם כמות מינימום",
+    "weight_kg_text": "{n} ק\"ג",
+    "weight_g_text": "{n} גרם"
   }
 }

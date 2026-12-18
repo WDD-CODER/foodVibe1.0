@@ -39,7 +39,7 @@ const get = (user, query = '?period=30') => request(app).get('/api/v1/stats/busi
 
 beforeEach(async () => {
   const db = testDb()
-  for (const c of ['users', 'businesses', 'usageDays', 'menuEvents']) await db.collection(c).deleteMany({})
+  for (const c of ['users', 'businesses', 'usageDays', 'menuEvents', 'requests']) await db.collection(c).deleteMany({})
   await db.collection('users').insertMany([
     { _id: 'ownerA', email: 'ownera@test.invalid', name: 'Owner A', businessId: 'bA', businessRole: 'owner' },
     { _id: 'staffA', email: 'staffa@test.invalid', name: 'Staff A', businessId: 'bA', businessRole: 'staff' },
@@ -199,6 +199,59 @@ describe('GET /api/v1/stats/business', () => {
     expect((await get(OWNER, '?period=7')).status).toBe(400)
     expect((await get(OWNER, '?period=abc')).status).toBe(400)
     expect((await request(app).get('/api/v1/stats/business?period=30')).status).toBe(401)
+  })
+})
+
+describe('period=month (plan 945): the Israel calendar month', () => {
+  // 2026-12-16 12:00 in Israel (UTC+2).
+  const NOW = Date.parse('2026-12-16T10:00:00Z')
+  const il = text => Date.parse(`${text}+02:00`)
+  const inMonth = il('2026-12-05T09:00:00')
+  const request_ = (id, status, extra = {}) => ({ _id: id, businessId: 'bA', status, createdAt: inMonth, ...extra })
+
+  beforeEach(async () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(NOW)
+    const db = testDb()
+    await db.collection('menuEvents').deleteMany({})
+    await db.collection('menuEvents').insertMany([
+      event('first', { createdAt: il('2026-12-01T00:30:00') }),
+      event('lastMonth', { createdAt: il('2026-11-30T23:30:00') }),
+      event('m2', { createdAt: inMonth }),
+      event('m3', { createdAt: inMonth }),
+      event('m4', { createdAt: inMonth }),
+    ])
+  })
+  afterEach(() => vi.useRealTimers())
+
+  it('counts from the 1st at midnight, over the days so far, without scaling the month', async () => {
+    const res = await get(OWNER, '?period=month')
+    expect(res.status).toBe(200)
+    expect(res.body).toMatchObject({ period: 'month', periodDays: 16 })
+    expect(res.body.cards.inquiries).toMatchObject({ value: 4, monthly: 4 })
+  })
+
+  it('is the default period', async () => {
+    expect((await get(OWNER, '')).body.period).toBe('month')
+  })
+
+  it('inquiries = events created plus requests that did not become events', async () => {
+    await testDb().collection('requests').insertMany([
+      request_('r1', 'new'),
+      request_('r2', 'declined'),
+      request_('r3', 'expired'),
+      request_('r4', 'approved', { outcome: { type: 'menuEvent', id: 'm2' } }),
+      request_('r5', 'new', { test: true }),
+      request_('r6', 'new', { createdAt: il('2026-11-30T23:30:00') }),
+      request_('r7', 'new', { businessId: 'bB' }),
+    ])
+    const { cards } = (await get(OWNER, '?period=month')).body
+    expect(cards.inquiries).toMatchObject({ value: 7, monthly: 7 })
+  })
+
+  it('takes the summer offset for a month that starts in summer time', () => {
+    const { periodBounds } = require('../services/business-stats')
+    expect(periodBounds('month', Date.parse('2026-07-10T10:00:00Z')).startMs).toBe(Date.parse('2026-07-01T00:00:00+03:00'))
   })
 })
 

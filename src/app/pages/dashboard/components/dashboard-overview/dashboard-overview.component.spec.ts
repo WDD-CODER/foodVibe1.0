@@ -204,6 +204,12 @@ describe('DashboardOverviewComponent', () => {
     expect(kpiVal.nativeElement.textContent.trim()).toBe('2')
   })
 
+  it('says what the low stock tile counts (plan 945)', () => {
+    fixture.detectChanges()
+    const line = fixture.debugElement.query(By.css('[data-testid="kpi-low-stock"] .c-stat-tile__note'))
+    expect(line.nativeElement.textContent.trim()).toBe('kpi_low_stock_what')
+  })
+
   // --- Activity ---
 
   it('should show empty state when no activity', () => {
@@ -419,12 +425,12 @@ describe('DashboardOverviewComponent', () => {
     const banner = () => fixture.debugElement.query(By.css('app-opening-details-banner'))
     const performance = () => fixture.debugElement.query(By.css('app-business-performance'))
 
-    it('owner without opening details sees the banner instead of the performance area, and is not redirected', () => {
+    it('owner without opening details sees the banner and the performance area together, and is not redirected', () => {
       mockIsOwner.set(true)
       mockBusiness.set({ ...BUSINESS, baseline: undefined })
       fixture.detectChanges()
       expect(banner()).not.toBeNull()
-      expect(performance()).toBeNull()
+      expect(performance()).not.toBeNull()
       expect(mockRouter.navigate).not.toHaveBeenCalled()
     })
 
