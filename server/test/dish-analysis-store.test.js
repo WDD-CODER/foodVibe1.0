@@ -5,6 +5,7 @@ const request = require('supertest')
 const { buildTestApp, teardownTestApp, signTestToken, testDb } = require('./helpers/app')
 const { menuDishBody, dishMonthBody, dishAliasBody } = require('./helpers/v2-docs')
 const { clearModuleCache } = require('../middleware/require-module')
+const { MONEY_FIELDS } = require('../generated/schemas/money-fields')
 
 let app
 
@@ -72,7 +73,7 @@ describe.each([['owner', OWNER], ['acting consultant', CONSULTANT]])('%s', (_lab
 })
 
 describe('staff', () => {
-  it.each(TYPES)('gets 403 on every write of %s and reads base fields only', async type => {
+  it.each(TYPES)('gets 403 on every write of %s and reads no money', async type => {
     const made = await request(app).post(url(type)).set(as(OWNER)).send(BODY[type]())
     expect(made.status).toBe(201)
     const id = made.body._id
@@ -84,7 +85,11 @@ describe('staff', () => {
     const read = await request(app).get(url(type)).set(as(STAFF))
     expect(read.status).toBe(200)
     expect(read.body).toHaveLength(1)
-    for (const hidden of ['name', 'priceWithVat', 'typedCost', 'rows', 'month', 'nameKey', 'portionFactor']) {
+    // Staff see the restaurant menu's dish names (plans 917, 919); a month and an alias stay hidden from them.
+    if (type === 'menuDishes') expect(read.body[0]).toHaveProperty('name', 'שניצל')
+    else expect(read.body[0]).not.toHaveProperty('name')
+    const money = (MONEY_FIELDS[type] ?? []).map(path => path.split(/[.[]/)[0])
+    for (const hidden of ['priceWithVat', 'typedCost', 'rows', 'month', 'nameKey', 'portionFactor', ...money]) {
       expect(read.body[0]).not.toHaveProperty(hidden)
     }
     expect(read.body[0]).toMatchObject({ _id: id, businessId: A })

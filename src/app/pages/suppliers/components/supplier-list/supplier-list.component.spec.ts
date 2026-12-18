@@ -169,6 +169,10 @@ describe('SupplierListComponent on screen', () => {
   let heroFab: jasmine.SpyObj<HeroFabService>
   let confirmOpen: jasmine.Spy
   const NO_PERMISSION = 'אין לך הרשאה לפעולה הזו'
+  // The list restores its search and filters from the session: a search left by an earlier test would hide the rows.
+  const forgetListState = (): void => sessionStorage.removeItem('list-state:suppliers')
+  beforeEach(forgetListState)
+  afterEach(forgetListState)
 
   function create(businessRole: 'owner' | 'staff') {
     user_.set({ businessRole })
