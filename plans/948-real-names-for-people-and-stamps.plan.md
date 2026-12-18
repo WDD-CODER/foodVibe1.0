@@ -75,6 +75,7 @@ src/app/pages/settings/components/team-tab/team-tab.component.html
 src/app/pages/menu-intelligence/components/loading-list/loading-list.component.ts
 src/app/pages/menu-intelligence/components/loading-list/loading-list.component.html
 src/app/pages/menu-intelligence/components/loading-list/loading-list.component.spec.ts
+scripts/test-server.mjs
 ```
 
 ## Read Scope
