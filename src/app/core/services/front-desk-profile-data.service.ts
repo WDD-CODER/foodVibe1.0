@@ -106,6 +106,35 @@ export class FrontDeskProfileDataService extends BaseEntityDataService<FrontDesk
     }
   }
 
+  /**
+   * Plan 932: the owner switches her front-desk page on (`active`) or off (`draft`) with one call. On success the
+   * stored profile shows the new status; on a failure nothing changes and it answers the server's error code.
+   */
+  async setStatus(on: boolean): Promise<{ ok: true } | { ok: false; code: string }> {
+    const status = on ? 'active' : 'draft'
+    try {
+      const res = await firstValueFrom(
+        this.http.put<{ status: FrontDeskProfile['status'] }>(
+          `${environment.apiUrl}${API.business('front-desk/status')}`,
+          { status }
+        )
+      )
+      this.updateItems((items) => items.map((p, i) => (i === 0 ? { ...p, status: res?.status ?? status } : p)))
+      return { ok: true }
+    } catch (err) {
+      const httpStatus = (err as { status?: number }).status
+      if (httpStatus !== 401) {
+        this.logging.error({
+          event: 'crud.frontDeskProfile.status_error',
+          message: 'Failed to switch the front-desk page',
+          context: { status: String(httpStatus ?? '') }
+        })
+      }
+      const code = err instanceof HttpErrorResponse ? (err.error as { error?: unknown } | null)?.error : undefined
+      return { ok: false, code: typeof code === 'string' ? code : 'error' }
+    }
+  }
+
   async save(profile: FrontDeskProfile): Promise<FrontDeskProfile> {
     try {
       const updated = await this.storage.put<FrontDeskProfile>(ENTITY, profile)

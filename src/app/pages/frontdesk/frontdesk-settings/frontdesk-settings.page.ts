@@ -19,6 +19,7 @@ import { PermissionService } from '@services/permission.service'
 import { StorageService } from '@services/async-storage.service'
 import { TranslationService } from '@services/translation.service'
 import { UserMsgService } from '@services/user-msg.service'
+import { TooltipDirective } from 'src/app/shared/tooltip/tooltip.directive'
 import { useUnsavedChanges } from '@utils/unsaved-changes'
 import { refusalShownToUser, serverFieldErrors } from '@utils/server-refusal.util'
 import {
@@ -105,7 +106,8 @@ const clone = <T>(value: T): T => JSON.parse(JSON.stringify(value)) as T
     QrCodeComponent,
     DataExportCardComponent,
     FrontDeskStatusBannerComponent,
-    DisabledWhyDirective
+    DisabledWhyDirective,
+    TooltipDirective
   ],
   templateUrl: './frontdesk-settings.page.html',
   styleUrl: './frontdesk-settings.page.scss',
@@ -299,6 +301,43 @@ export class FrontdeskSettingsPage {
       }
     } finally {
       this.switching_.set(false)
+    }
+  }
+
+  // --- page on/off switch (plan 932; saved by its own call, not part of the draft) ---
+  /** On for `pilot` and `active`: the public page takes requests. */
+  protected readonly statusOn_ = computed(() => {
+    const status = this.profile_()?.status ?? 'draft'
+    return status === 'pilot' || status === 'active'
+  })
+  /** The reason the switch is disabled, or null when the owner can use it. */
+  protected readonly statusWhy_ = computed(() => {
+    if (this.switching_()) return this.translation.translate('why_busy')
+    if (!this.canEdit_()) return this.translation.translate('why_not_allowed')
+    if (this.profile_()?.status === 'suspended') return this.translation.translate('fd_status_suspended_why')
+    return null
+  })
+
+  protected async toggleStatus(event: Event): Promise<void> {
+    const input = event.target as HTMLInputElement
+    try {
+      if (this.switching_() || !this.canEdit_() || this.profile_()?.status === 'suspended') return
+      this.switching_.set(true)
+      try {
+        const res = await this.profiles.setStatus(!this.statusOn_())
+        if (res.ok) {
+          this.userMsg.onSetSuccessMsg(
+            this.translation.translate(this.statusOn_() ? 'fd_status_saved_on' : 'fd_status_saved_off')
+          )
+        } else {
+          const key = res.code === 'STATUS_SUSPENDED' ? 'fd_status_suspended_why' : 'save_failed'
+          this.userMsg.onSetErrorMsg(this.translation.translate(key))
+        }
+      } finally {
+        this.switching_.set(false)
+      }
+    } finally {
+      input.checked = this.statusOn_()
     }
   }
 

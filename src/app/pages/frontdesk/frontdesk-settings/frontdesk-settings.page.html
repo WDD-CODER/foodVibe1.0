@@ -388,7 +388,19 @@
         <h2 class="c-card-head__title">{{ 'fd_card_status' | translatePipe }}</h2>
       </div>
       <p class="fs-level">{{ statusKey_() | translatePipe }}</p>
-      <p class="fs-note">{{ 'fd_status_admin' | translatePipe }}</p>
+      <label
+        class="c-chip c-chip--toggle"
+        data-testid="status-switch"
+        [appTooltip]="'fd_status_switch_hint' | translatePipe"
+      >
+        <input
+          type="checkbox"
+          [checked]="statusOn_()"
+          [appDisabledWhy]="statusWhy_()"
+          (change)="toggleStatus($event)"
+        />
+        <span>{{ 'fd_status_switch_label' | translatePipe }}</span>
+      </label>
     </section>
   </fieldset>
 
