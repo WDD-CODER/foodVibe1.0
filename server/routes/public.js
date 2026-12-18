@@ -35,7 +35,8 @@ const { newPublicToken } = require('../utils/public-token')
 const tb = require('../services/table-bookings')
 const holds = require('../services/table-holds')
 const { tableServiceOf } = require('../generated/schemas/front-desk/table-service')
-const { jerusalemEpoch } = require('../generated/schemas/front-desk/local-time')
+const { jerusalemEpoch, jerusalemDateTime } = require('../generated/schemas/front-desk/local-time')
+const { choiceOptionsOf } = require('../generated/schemas/front-desk-templates')
 const { turnFor, assign, alternatives, dayAvailability } = require('../generated/schemas/front-desk/table-engine')
 const { handleInbound } = require('../services/inbound')
 const { expireDue } = require('../utils/request-expiry')
@@ -80,7 +81,7 @@ function checkAnswers(config, sent) {
       issues.push({ path: `answers.${i}.questionKey`, code: 'UNKNOWN_QUESTION', message: 'unknown question' })
       return
     }
-    const ok = q.type === 'choice' ? (q.options ?? []).includes(a.value) : (ANSWER_CHECKS[q.type]?.(a.value) ?? true)
+    const ok = q.type === 'choice' ? choiceOptionsOf(q).includes(a.value) : (ANSWER_CHECKS[q.type]?.(a.value) ?? true)
     if (!ok) {
       issues.push({ path: `answers.${i}.value`, code: 'invalid_value', message: `not a valid ${q.type}` })
       return
@@ -90,6 +91,13 @@ function checkAnswers(config, sent) {
   if (issues.some(x => x.code === 'UNKNOWN_QUESTION')) return { error: 'UNKNOWN_QUESTION', issues }
   if (issues.length) return { error: 'BAD_REQUEST_INPUT', issues }
   return { answers }
+}
+
+/** Plan 934: a day before today in Israel, or today at a time that has passed. */
+function isPast({ date, time }, at) {
+  if (!date) return false
+  const now = jerusalemDateTime(at)
+  return date < now.date || (date === now.date && !!time && time < now.time)
 }
 
 /** Plan 931: delivered text replies of the conversation tagged with this request, oldest first; no author, id or phone. */
@@ -233,6 +241,7 @@ router.post('/:slug/requests', publicLimiter, honeypot, async (req, res) => {
     if (!config?.enabled) return res.status(400).json({ error: 'KIND_DISABLED' })
     const checked = checkAnswers(config, sent)
     if (checked.error) return res.status(400).json({ error: checked.error, issues: checked.issues })
+    if (isPast(wanted, Date.now())) return res.status(400).json({ error: 'PAST_DATE' })
 
     const { areaKey } = parsed.data
     const tableAsk = kind === 'table' && wanted.date && wanted.time && wanted.partySize && (await tablesOn(profile))

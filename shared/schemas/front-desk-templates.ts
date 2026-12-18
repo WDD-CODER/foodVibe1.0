@@ -10,6 +10,15 @@ export const WANTED_QUESTION_KEYS = {
   location: 'location'
 } as const
 
+/** Plan 934: what a guest may pick while the owner has typed no event types of her own. Read, never stored. */
+export const DEFAULT_EVENT_TYPES: readonly string[] = ['חתונה', 'בר/בת מצווה', 'ברית', 'מסיבה', 'עסקי', 'כנסים', 'פרטי']
+
+/** The options of a choice question: the stored ones, or the default event types for an empty `event_type` list. */
+export function choiceOptionsOf(question: { key: string; options?: readonly string[] }): string[] {
+  const stored = question.options ?? []
+  return [...(question.key === 'event_type' && !stored.length ? DEFAULT_EVENT_TYPES : stored)]
+}
+
 type Kinds = Record<string, RequestKindConfig>
 
 /** The starting body of a profile (no `slug`, `displayName` or base fields). */
@@ -87,7 +96,11 @@ function kindsFor(type: BusinessType): Kinds {
             q('party_size', 'fd_q_guests', 'number', true),
             q('event_type', 'fd_q_event_type', 'choice', true, []),
             q('location', 'fd_q_venue', 'text', true),
-            q('serving_style', 'fd_q_serving_style', 'choice', false, ['fd_opt_buffet', 'fd_opt_plated', 'fd_opt_cocktail']),
+            q('serving_style', 'fd_q_serving_style', 'choice', false, [
+              'fd_opt_buffet',
+              'fd_opt_plated',
+              'fd_opt_cocktail'
+            ]),
             q('dietary', 'fd_q_dietary', 'text'),
             q('kashrut', 'fd_q_kashrut', 'text'),
             q('budget_per_guest', 'fd_q_budget_per_guest', 'number')

@@ -5039,6 +5039,11 @@
     "fd_booking_source_walk_in": "הגיעו בלי הזמנה",
     "fd_booking_source_whatsapp": "וואטסאפ",
     "fd_booking_source_google": "גוגל",
-    "fd_booking_source_ai": "העוזר"
+    "fd_booking_source_ai": "העוזר",
+    "pb_date_past": "התאריך הזה כבר עבר — בחרו תאריך עתידי",
+    "pb_hours": "שעות פעילות",
+    "pb_call": "התקשרו אלינו",
+    "bk_cancel_yes": "כן, לבטל את ההזמנה",
+    "fd_q_options_default": "אם לא תוסיפו אפשרויות, האורחים יראו: {list}"
   }
 }

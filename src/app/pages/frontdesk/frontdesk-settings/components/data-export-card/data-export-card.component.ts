@@ -125,7 +125,10 @@ export class DataExportCardComponent {
       { header: this.h('budget'), value: (r) => r.wanted.budgetPerGuest?.toFixed(2) },
       { header: this.h('location'), value: (r) => r.wanted.location },
       { header: this.h('verdict'), value: (r) => this.label('rq_verdict_', r.qualification?.verdict) },
-      { header: this.h('answers'), value: (r) => r.answers.map((a) => `${a.label}: ${a.value}`).join(' | ') },
+      {
+        header: this.h('answers'),
+        value: (r) => r.answers.map((a) => `${this.t(a.label)}: ${this.t(a.value)}`).join(' | ')
+      },
       {
         header: this.h('outcome'),
         value: (r) => (r.outcome ? this.h(r.outcome.type === 'menuEvent' ? 'outcome_event' : 'outcome_booking') : '')

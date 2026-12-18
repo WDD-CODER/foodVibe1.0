@@ -304,3 +304,55 @@ describe('plan 931: the guest message opens a conversation', () => {
     expect((await get(b.token)).body.replies).toEqual([{ at: 15, text: 'other' }])
   })
 })
+
+describe('plan 934: default event types', () => {
+  const question = { key: 'event_type', label: 'fd_q_event_type', type: 'choice', required: true, options: [] }
+  const answer = value => ({ ...BODY, kind: 'event', answers: [{ questionKey: 'event_type', value }] })
+
+  beforeEach(() => seedProfile('bE', 'cater-e', 'pilot', { event: { ...TABLE, questions: [question] } }))
+
+  it('stores a request that answers a default type on a list nobody typed', async () => {
+    const res = await send('cater-e', { ...answer('חתונה'), wanted: { partySize: 4, eventTypeKey: 'חתונה' } })
+    expect(res.status).toBe(201)
+    expect(await col('requests').findOne({})).toMatchObject({
+      wanted: { eventTypeKey: 'חתונה' }, answers: [{ questionKey: 'event_type', label: 'fd_q_event_type', value: 'חתונה' }],
+    })
+  })
+
+  it('still refuses a word that is not on the list', async () => {
+    expect((await send('cater-e', answer('משהו אחר'))).status).toBe(400)
+  })
+})
+
+describe('plan 934: a day that has passed', () => {
+  const { jerusalemEpoch } = require('../generated/schemas/front-desk/local-time')
+  const at = (date, time) => ({ ...BODY, wanted: { partySize: 4, date, ...(time && { time }) } })
+
+  // Its own slug: the public write limiter counts 20 sends per slug.
+  beforeEach(() => seedProfile('bP', 'past-day'))
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(jerusalemEpoch('2026-12-15', '14:00'))
+  })
+  afterEach(() => vi.useRealTimers())
+
+  it('yesterday: 400 PAST_DATE and nothing is written', async () => {
+    const res = await send('past-day', at('2026-12-14'))
+    expect([res.status, res.body]).toEqual([400, { error: 'PAST_DATE' }])
+    expect(await col('requests').countDocuments({})).toBe(0)
+    expect(await col('clients').countDocuments({})).toBe(0)
+  })
+
+  it('today at a time already passed: 400 PAST_DATE and nothing is written', async () => {
+    const res = await send('past-day', at('2026-12-15', '12:00'))
+    expect([res.status, res.body]).toEqual([400, { error: 'PAST_DATE' }])
+    expect(await col('requests').countDocuments({})).toBe(0)
+  })
+
+  it('today later, today with no time, and tomorrow are stored', async () => {
+    expect((await send('past-day', at('2026-12-15', '19:00'))).status).toBe(201)
+    expect((await send('past-day', at('2026-12-15'))).status).toBe(201)
+    expect((await send('past-day', at('2026-12-16', '12:00'))).status).toBe(201)
+    expect(await col('requests').countDocuments({})).toBe(3)
+  })
+})

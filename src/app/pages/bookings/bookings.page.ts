@@ -171,7 +171,10 @@ export class BookingsPage {
   protected async setStatus(b: Booking, status: BookingStatus): Promise<void> {
     if (this.busyId_()) return
     if (status === 'cancelled') {
-      const ok = await this.confirmModal.open('bk_cancel_confirm')
+      const ok = await this.confirmModal.open('bk_cancel_confirm', {
+        saveLabel: 'bk_cancel_yes',
+        variant: 'danger'
+      })
       if (!ok) return
     }
     this.busyId_.set(b._id)
