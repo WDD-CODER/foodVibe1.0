@@ -63,7 +63,7 @@ orchestrator hands the builder the named recipe's `rule`, `built from` and `stat
 - kind: recipe
 - rule: A settings page has the page header, a row of tabs when it has more than one group, and each group in its own titled panel that saves in place.
 - applies to: pages where the user changes options of the business or of a module (settings, front desk settings, the metadata manager).
-- built from: `app-page-header`; tabs `app-tab-chips` (`src/app/core/components/tab-chips/`) inside `app-scroll-rail` (`src/app/shared/scroll-rail/`); each group a `<section>` with `.c-glass-panel` and an `h2`; fields through family `form-field`; a group with a save button ends with `.c-form-actions`; family `edit-gate` for who may save.
+- built from: `app-page-header`; tabs `app-tab-chips` (`src/app/core/components/tab-chips/`) inside `app-scroll-rail` (`src/app/shared/scroll-rail/`); each group a `<section>` with `.c-glass-panel` and an `h2` inside it (`.c-glass-panel` has no padding of its own: the group's local class gives `padding: var(--space-4)`, as `team-tab` `.team-frame` does); numbers as `.c-stat-tile`, rows as `.c-list`; fields through family `form-field`; a group with a save button ends with `.c-form-actions`; family `edit-gate` for who may save.
 - states: loading — the app's full-page loader; saving — the group's save button disabled with a small inline `app-loader`; saved — a success toast; no permission — `app-empty-state` with a lock icon in place of the page; phone — panels in one column, the tab row scrolls sideways inside `app-scroll-rail`.
 - reference: `src/app/pages/settings/`
 - existing default: `loading-and-error-states`

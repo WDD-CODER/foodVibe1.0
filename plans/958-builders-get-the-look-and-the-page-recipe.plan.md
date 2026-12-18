@@ -25,7 +25,20 @@ New pages and panels drift from the design because the agents that build them ne
 4. **The visual check skips new pages.** `scripts/lib/visual-check.mjs:83` skips a change whose templates map to no
    page of `docs/qa/styleqa-pages.json`, and nothing adds a new page to that map.
 
-Example (from the code, not yet seen in the browser): plan 904's price-history popup
+Example the Human named (2026-12-18): `/settings?tab=usage`, built by plan 842
+(`src/app/pages/settings/components/usage-report-tab/`). Plan 842 wrote `Page recipe: none — a tab inside the existing
+Settings page` instead of `recipe-settings`, so its builder never saw that recipe's pieces. Against the recipe and the
+design, the result:
+- three `<div class="c-glass-panel">` with no padding of their own: `.c-glass-panel` carries none (`src/styles.scss:491`),
+  and every sibling tab adds it in a local class (`team-tab` `.team-frame`, `business-settings-tab` `.business-form`),
+  so the numbers and the month rows sit against the white box's edges;
+- the `h2` title outside every panel, and no title row (`.c-card-head`) on the numbers panel;
+- the six numbers as a hand-made `dl` grid instead of `.c-stat-tile`; the months as a hand-made list instead of `.c-list`;
+- the empty state drawn above a grid of zeros (both show);
+- the download button outside every panel; its `justify-self: center` does nothing in a flex column.
+The new `scope-check --recipe` refuses that `none` line, and `PAGE_RECIPE` would have handed the builder `recipe-settings`.
+
+A second likely example (from the code, not yet seen in the browser): plan 904's price-history popup
 (`src/app/pages/inventory/components/product-form/supplier-prices/`) puts `app-price-history`, whose sections are
 `.c-glass-panel` (white since plan 577), inside `.c-modal-body` (white, dashed border) inside the white dialog: white
 boxes in a white box, with a hand-made grid instead of `.c-list` / `.c-table`.
@@ -41,6 +54,7 @@ Done when:
 - [auto] `node scripts/scope-check.mjs --recipe --plan=plans/954-front-desk-booking-edit-and-real-guest.plan.md` → `RECIPE: bad` (its `none — no frame change` for a popup).
 - [auto] `node --check scripts/run-plans.mjs scripts/scope-check.mjs scripts/lib/checks/page-recipe.mjs` passes.
 - [human] The next orchestrator run's builder prompt for a UI plan shows `DESIGN: .interface-design/system.md` and a `PAGE_RECIPE` line (`.claude/orchestrator-runs/<run>/` prompt log).
+- [auto] `node scripts/scope-check.mjs --recipe --plan=plans/800-900/842-owner-usage-report.plan.md` → `RECIPE: bad` (the usage tab's `none`).
 - [human] The Human grades the two `behaviour:` decisions in Execution Notes.
 
 ## Execution Mode
@@ -136,7 +150,7 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - `Enforced from plan: 958` in `house-style.md`: open plans below 958 are not stopped by the new gate.
 
 ## Out of Scope
-- Restyling the price-history popup or any existing page: that is a `/design-port` or fix plan once the Human confirms the example in the browser.
+- Restyling the usage tab, the price-history popup or any existing page: that is a `/design-port` or fix plan once the Human confirms the example in the browser.
 - The visual check screenshotting popups and other states (it shoots each page's default state only).
 
 ## Critical Questions
