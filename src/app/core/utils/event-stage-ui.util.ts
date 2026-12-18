@@ -54,8 +54,8 @@ export function isListedByDefault(stage: EventStage | undefined): boolean {
 }
 
 /**
- * Plan 938: what a typed deposit does to the stage. Only an event still in "פנייה" or "הצעת מחיר נשלחה" moves
- * without an event date it cannot, and the screen says so. Null = leave the stage alone.
+ * Plan 938: what a typed deposit does to the stage. Only an event still in "פנייה" or "הצעת מחיר נשלחה" moves.
+ * Without an event date it cannot, and the screen says so. Null = leave the stage alone.
  */
 export function stageAfterDeposit(
   current: EventStage,
