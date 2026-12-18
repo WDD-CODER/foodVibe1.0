@@ -43,13 +43,14 @@ When the notes mention something the caterer must bring, arrange or check, and i
 - "label": a short name of the thing (at most 120 characters).
 - "section": the best fitting name from SECTIONS, written exactly as listed; "other" when none fits.
 - "status": as above.
+- "quantity": only when the notes give a number for this thing. Copy it, never calculate it; keep the number out of "text".
 - "text": an optional short remark taken from the notes.
 Return at most 20 extra items. Do not repeat in "extra" something that already answers a question.
 
 Write "text" and "label" in the language of the notes. Never decide who pays, and never add a price.
 
 Return ONLY a JSON object, no commentary:
-{ "answers": [ { "i": number, "status": "needed" | "not_needed" | "client_provides", "quantity": number, "text": string } ], "extra": [ { "label": string, "section": string, "status": "needed" | "not_needed" | "client_provides", "text": string } ] }
+{ "answers": [ { "i": number, "status": "needed" | "not_needed" | "client_provides", "quantity": number, "text": string } ], "extra": [ { "label": string, "section": string, "status": "needed" | "not_needed" | "client_provides", "quantity": number, "text": string } ] }
 "quantity" and "text" are optional. Return { "answers": [], "extra": [] } when the notes answer nothing.`;
 
 const limit = (req, res, next) => require('../ai').aiLimiter(req, res, next);

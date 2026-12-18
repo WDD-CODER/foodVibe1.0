@@ -10,6 +10,7 @@ const { scopeFilter, readScope, MASTER_BUSINESS_ID } = require('../utils/busines
 const { LIVE } = require('../jobs/purge-deleted');
 const { MAX_IMPORT_TEXT, normalizePriceListRows, normalizeReceiptRows } = require('../utils/price-list-import');
 const { todayBlock } = require('../services/frontdesk-prompt');
+const { cleanProductDraft } = require('../utils/ai-product-draft');
 
 // Plan 321 Phase 1 — strict per-user limit on the Gemini-backed AI routes (they cost
 // real money per call). Keyed by `user:<id>` (with an IPv6-safe IP fallback), not by IP,
@@ -1316,6 +1317,7 @@ const PRODUCT_GENERATE_SYSTEM_PROMPT = `You are an intelligent product catalog a
 - baseUnit MUST be one of the 10 canonical English keys listed above — NEVER use Hebrew for baseUnit.
 - categories should be inferred from the product type (e.g. "חלב" → ["מוצרי חלב"], "עוף שלם" → ["עופות"]).
 - allergens must list ONLY allergens the product actually contains, inferred from the name and category.
+- When no existing category fits the product, give a new category that does (e.g. a drink → ["משקאות"]); never pick an unrelated one.
 - yieldFactor is between 0 and 1. Use 1.0 for packaged goods and liquids (no waste). Use 0.75–0.90 for fresh vegetables and fruits.
 - Return ONLY valid JSON. No markdown. No code blocks. No explanation.`;
 
@@ -1409,7 +1411,7 @@ router.post('/generate-product', verifyToken, requireModule('ai_create'), aiLimi
       return res.status(502).json({ error: 'Gemini returned invalid product structure', details: validationErrors });
     }
 
-    return res.json({ product: parsed.value });
+    return res.json({ product: cleanProductDraft(parsed.value, rawText) });
   } catch (err) {
     req.log.error({ err, event: 'ai.generate_product.failed' });
     return res.status(500).json({ error: 'Server error' });
@@ -1972,6 +1974,7 @@ router.post('/save-menu-shot', verifyToken, requireModule('ai_create'), aiLimite
 
 module.exports = router;
 module.exports.appendKnownMetadata = appendKnownMetadata;
+module.exports.PRODUCT_GENERATE_SYSTEM_PROMPT = PRODUCT_GENERATE_SYSTEM_PROMPT;
 module.exports.PRICE_LIST_SYSTEM_PROMPT = PRICE_LIST_SYSTEM_PROMPT;
 // Plan 615: shared with the sub-routers under ./ai/ (read lazily, see the comment above the mounts).
 module.exports.respondFromGeminiFailure = respondFromGeminiFailure;

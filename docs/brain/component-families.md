@@ -549,6 +549,7 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 
 ### helpers — pure functions
 
+- Plan 936: `server/utils/ai-product-draft.js` (`cleanProductDraft`) — the code check on a product the model drafted from a text request (counted pack → `unit`; minimum stock and shelf life only when asked for); `menuAiModeFor` in `src/app/pages/menu-intelligence/menu-form.util.ts` picks the create or edit AI menu window.
 - Plan 914: `server/utils/recipe-convert.js` (`convertRecipeKind`) — a preparation becomes a dish (or back) with the same `_id`, and the business's saved events follow in the same request; used only by `PUT /data/:type/:id/convert` and, from the screen, `KitchenStateService.writeRecipe`.
 - Plan 913: `server/utils/delete-links.js` (`stripProductFromRecipes`, `restoreProductLines`, `unlinkSupplierRemembering`, `relinkSupplier`) — what a product or supplier delete takes away (recipe and dish lines, supplier prices) is written on the deleted document (`removedFromRecipes`, `unlinkedFromProducts`) and the restore from the bin puts it back; used only by the delete and restore routes of `routes/generic.js`.
 - Plan 897: `recipe-supplier-split.util.ts` (`supplierIdOfProduct`, `groupRowsBySupplier`) in `src/app/core/utils/` — a recipe's shopping rows grouped by supplier (the menu's order rule: the supplier chosen on the ingredient, else the cheapest), «no supplier» last, pure.

@@ -186,6 +186,26 @@ describe('LogisticsNoteDraftComponent', () => {
     expect(el.querySelector('.note-draft-group')).not.toBeNull()
   })
 
+  it('shows a quantity box for a counted extra line and saves its number (plan 936)', async () => {
+    await open(
+      baseDraft({
+        answers: [],
+        conflicts: [],
+        adhoc: [
+          { label: 'מגשי הגשה נוספים', section: 'other', status: 'needed', quantity: 40 },
+          { label: 'שולחן', section: 'other', status: 'needed' }
+        ]
+      })
+    )
+    const rows = el.querySelectorAll('.note-draft-row')
+    expect(rows[0].querySelector<HTMLInputElement>('app-counter input')!.value).toBe('40')
+    expect(rows[1].querySelector('app-counter')).toBeNull()
+    await comp().save()
+    expect(savedAnswers()[0]).toEqual(jasmine.objectContaining({ label: 'מגשי הגשה נוספים', quantity: 40 }))
+    expect(savedAnswers()[1].quantity).toBeUndefined()
+    expect(gemini.confirmLogisticsDraft.calls.mostRecent().args[1][0].quantity).toBe(40)
+  })
+
   it('shows the empty state and still lists the open questions for an empty draft', async () => {
     await open(baseDraft({ answers: [], conflicts: [], adhoc: [] }))
     expect(el.querySelector('app-empty-state')).not.toBeNull()

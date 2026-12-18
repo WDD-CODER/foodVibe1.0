@@ -119,6 +119,21 @@
       <button type="button" class="c-btn-ghost c-btn-ghost--sm" [disabled]="isBusy_()" (click)="onRetry()">
         {{ 'menu_design_retry' | translatePipe }}
       </button>
+      @if (key === 'menu_design_ai_image_off') {
+        <button
+          type="button"
+          class="c-btn-ghost c-btn-ghost--sm"
+          data-testid="menu-design-ai-ask"
+          [disabled]="ask_() === 'sending'"
+          [appDisabledWhy]="ask_() === 'sent' ? ('menu_design_ai_ask_again' | translatePipe) : null"
+          (click)="onAsk()"
+        >
+          {{ 'menu_design_ai_ask' | translatePipe }}
+        </button>
+        @if (askNoteKey_(); as note) {
+          <span data-testid="menu-design-ai-ask-note">{{ note | translatePipe }}</span>
+        }
+      }
     </div>
   }
 
