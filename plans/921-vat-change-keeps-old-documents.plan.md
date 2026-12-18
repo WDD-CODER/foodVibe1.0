@@ -86,6 +86,7 @@ server/test/restaurant-registry.test.js
 src/app/pages/menu-intelligence/components/event-quote-panel/event-quote-panel.component.spec.ts
 src/app/pages/menu-intelligence/services/menu-event-save.service.spec.ts
 docs/workflow-kit/manifest.json
+server/test/dish-analysis-store.test.js
 ```
 
 ## Read Scope
