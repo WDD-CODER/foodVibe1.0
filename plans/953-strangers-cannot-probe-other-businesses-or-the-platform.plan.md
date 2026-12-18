@@ -74,6 +74,7 @@ server/test/ai-known-metadata.test.js
 server/test/modules-registry.test.js
 server/test/price-list-prompt.test.js
 docs/workflow-kit/manifest.json
+server/test/gemini-client.test.js
 ```
 
 ## Read Scope
