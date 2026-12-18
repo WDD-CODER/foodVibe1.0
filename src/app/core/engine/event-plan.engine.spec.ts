@@ -477,3 +477,80 @@ describe('computeEventPlan purchase unit choice (plan 930)', () => {
     expect(plan.rawLines[0].purchase?.count).toBeCloseTo(2, 9)
   })
 })
+
+describe('computeEventPlan ingredientLines (plan 942, the wedding of F-086)', () => {
+  const gram = (id: string) => makeProduct({ _id: id, nameHebrew: id, baseUnit: 'gram' })
+  const products = [
+    gram('tomato'),
+    gram('onion'),
+    makeProduct({ _id: 'oil', nameHebrew: 'oil', baseUnit: 'ml' }),
+    gram('salt')
+  ]
+  const salad = makeRecipe({
+    _id: 'salad',
+    nameHebrew: 'salad',
+    recipeType: 'dish',
+    yieldAmount: 4,
+    yieldUnit: 'unit',
+    ingredients: [
+      productIng('tomato', 800, 'gram'),
+      productIng('onion', 160, 'gram'),
+      productIng('oil', 60, 'ml'),
+      productIng('salt', 10, 'gram')
+    ]
+  })
+  const sauce = makeRecipe({
+    _id: 'sauce',
+    nameHebrew: 'sauce',
+    yieldAmount: 5,
+    yieldUnit: 'kg',
+    ingredients: [
+      productIng('tomato', 6400, 'gram'),
+      productIng('onion', 800, 'gram'),
+      productIng('oil', 400, 'ml'),
+      productIng('salt', 100, 'gram')
+    ]
+  })
+  const chicken = makeRecipe({
+    _id: 'chicken',
+    nameHebrew: 'chicken',
+    recipeType: 'dish',
+    yieldAmount: 4,
+    yieldUnit: 'unit',
+    ingredients: [recipeIng('sauce', 0.5, 'kg')]
+  })
+  const event = makeEvent([
+    { recipeId: 'salad', derivedPortions: 330 },
+    { recipeId: 'chicken', derivedPortions: 330 }
+  ])
+  const plan = computeEventPlan(makeInput(event, products, [salad, sauce, chicken]))
+  const of = (dishId: string) =>
+    (plan.ingredientLines ?? [])
+      .filter((l) => l.dishId === dishId)
+      .map((l) => [l.productId, Math.round(l.qty * 1000) / 1000, l.unit, l.ownerId])
+
+  it('keeps the salad products at factor 82.5', () => {
+    expect(of('salad')).toEqual([
+      ['tomato', 66000, 'gram', 'salad'],
+      ['onion', 13200, 'gram', 'salad'],
+      ['oil', 4950, 'ml', 'salad'],
+      ['salt', 825, 'gram', 'salad']
+    ])
+  })
+
+  it('keeps the sauce products at ×8.25, under the chicken dish and owned by the sauce', () => {
+    expect(plan.prepLines.find((l) => l.prepId === 'sauce')?.qty).toBeCloseTo(41.25, 9)
+    expect(of('chicken')).toEqual([
+      ['tomato', 52800, 'gram', 'sauce'],
+      ['onion', 6600, 'gram', 'sauce'],
+      ['oil', 3300, 'ml', 'sauce'],
+      ['salt', 825, 'gram', 'sauce']
+    ])
+  })
+
+  it('leaves the order lines summed per product and the prep lines without products', () => {
+    expect(line(plan.rawLines, 'tomato')[0].netQty).toBeCloseTo(118800, 6)
+    expect(plan.rawLines.length).toBe(4)
+    expect(plan.prepLines.length).toBe(1)
+  })
+})

@@ -540,6 +540,13 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - When: any screen that reads or saves the room — never a second copy of the checks.
 - Known copies: none.
 
+### cook-amount — the exact amount a cook weighs
+
+- Status: stable (plan 942)
+- Use: cookAmount in rounding.ts (`src/app/core/engine/rounding.ts`): kg as whole grams, liter as whole ml, any other unit unchanged; `formatQty` goes the other way (grams to kilos).
+- When: the cook view draws a scaled amount.
+- Known copies: none.
+
 ### helpers — pure functions
 
 - Plan 914: `server/utils/recipe-convert.js` (`convertRecipeKind`) — a preparation becomes a dish (or back) with the same `_id`, and the business's saved events follow in the same request; used only by `PUT /data/:type/:id/convert` and, from the screen, `KitchenStateService.writeRecipe`.
@@ -700,6 +707,13 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - Plan 850: Several events' plans added up (`mergePurchases`, `mergePrep`, `changedSinceSent`) lives in `src/app/core/engine/merged-plan.ts`; it sums what `buildSupplierOrders` and the plan's prep lines already hold per event and never recomputes a quantity. Its saved group is `ProductionUnitDataService` (`production-unit-data.service.ts`, on `BaseEntityDataService`) and the page `src/app/pages/production-units/`; the schema is `shared/schemas/entities/production-unit.schema.ts` (`productionUnits`).
 - Plan 925: the planning snapshot of an event is built through `EventSnapshotService.build` (`src/app/pages/menu-intelligence/services/event-snapshot.service.ts`): it reads the counted stock, then `PlanSnapshotService.buildFor(event, plan, onHand)` takes it off the supplier rows like the order card. The stage bar, the closing dialog's refresh and the save use it; never call `buildFor` without counts from a screen.
 - When: anything that computes quantities, costs or prices for an event; an event's planning snapshot is built through `EventSnapshotService.build`, never `PlanSnapshotService.buildFor` without counts.
+- Known copies: none.
+
+### event-ingredient-lines — the products of each dish and preparation
+
+- Status: stable (plan 942)
+- Use: ingredientLines on EventPlan (`src/app/core/engine/event-plan.types.ts`), filled by `computeEventPlan`: one line per product per dish and owner (the dish or a preparation), scaled exactly.
+- When: a screen or a sheet lists what goes into each dish; never recompute a dish's product amounts.
 - Known copies: none.
 
 ### production-units-page — merged work lists over several events
