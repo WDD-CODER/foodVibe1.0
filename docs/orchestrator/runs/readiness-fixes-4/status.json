@@ -784,6 +784,93 @@
       ],
       "checkedHead": "d30eae4cfc7d33710ea800151bb82bc35aab43ce"
     },
+    "923": {
+      "nnn": "923",
+      "title": "Dates use the Israel calendar day, price history shows the invoice date, and impossible dates are refused",
+      "branch": "feat/923-israel-day-and-real",
+      "state": "merged",
+      "round": 0,
+      "tier": "build",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-18T09:01:17.606Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-18T09:19:57.441Z"
+        }
+      },
+      "humanItems": [
+        "Product price history `/inventory/price-history/<product id>` of a product whose price changed through an invoice dated in the past · open the page · the row's date is the invoice's date and a small line \"נשמר <day>\" gives the day it was saved."
+      ],
+      "history": [
+        {
+          "at": "2026-12-18T09:01:17.016Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-18T09:01:17.608Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-18T09:16:55.809Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-18T09:19:45.660Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-18T09:19:57.443Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-18T09:20:59.568Z",
+          "state": "merging",
+          "round": 0
+        },
+        {
+          "at": "2026-12-18T09:21:12.499Z",
+          "state": "merged",
+          "round": 0
+        }
+      ],
+      "tiers": [
+        "build"
+      ],
+      "freeDiskGb": 16.7,
+      "sha": "8e985f3356f4acee651063ef02d713b7c0cce510",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 935.4,
+          "tokens": {
+            "input": 2552277,
+            "output": 30736
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 53.9,
+          "tokens": {
+            "input": 333804,
+            "output": 5227
+          },
+          "exit": 0
+        }
+      ],
+      "checkedHead": "640493766feb820d4968836fff8d95ed93fc4eff"
+    },
     "931": {
       "nnn": "931",
       "title": "A guest's web-form request opens a conversation, the form has a box for the guest's words, and the guest sees the reply",
@@ -1379,6 +1466,95 @@
       "resetFrom": "85d354998fe942fc764c029b52ad68634fd85173",
       "checkedHead": "1e15f51fab03fc2da03dafcf602ea4271f82619e"
     },
+    "938": {
+      "nnn": "938",
+      "title": "The event page stops tripping the chef: a course that blocks later saves, a deposit that leaves the stage behind, a locked returns tab with no hint",
+      "branch": "feat/938-event-page-save-and",
+      "state": "merged",
+      "round": 0,
+      "tier": "build",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-18T09:24:22.306Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-18T09:50:21.421Z"
+        }
+      },
+      "humanItems": [
+        "`/menu-intelligence` (a new event) · add a dish, leave the course heading \"לחץ לבחור קטגוריה\" untouched, press \"שמור תפריט\" · the page stays, the heading is marked red with the line \"צריך לבחור קטגוריה לקורס\", and the red message says \"שם הקורס\"; pick \"מנות עיקריות\" and save: the menu is saved.",
+        "an event at \"הצעת מחיר נשלחה\" with an event date · press \"מקדמה\", type 5000 and a date, press Tab · the stage chip becomes \"מקדמה שולמה\" and \"תשלומים\" reads ₪5,000.00.",
+        "a finished event · open the logistics panel, \"רשימת העמסה\", tab \"החזרה\" · a line above the table says the returns are locked and how the owner opens the event again."
+      ],
+      "history": [
+        {
+          "at": "2026-12-18T09:24:21.801Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-18T09:24:22.308Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-18T09:48:19.475Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-18T09:50:09.310Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-18T09:50:21.423Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-18T09:51:13.253Z",
+          "state": "merging",
+          "round": 0
+        },
+        {
+          "at": "2026-12-18T09:51:23.262Z",
+          "state": "merged",
+          "round": 0
+        }
+      ],
+      "tiers": [
+        "build"
+      ],
+      "freeDiskGb": 16.4,
+      "sha": "3bece539ff7639d3469cc1a35eeda43d714b4f17",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 1433.7,
+          "tokens": {
+            "input": 4576271,
+            "output": 56364
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 44.1,
+          "tokens": {
+            "input": 354259,
+            "output": 6336
+          },
+          "exit": 0
+        }
+      ],
+      "checkedHead": "fb924afa08ae4553ddf2fa5b03c6d32e55a32aed"
+    },
     "942": {
       "nnn": "942",
       "title": "The prep sheet lists the products of every dish and every preparation, and the cook view shows the scale factor and exact amounts",
@@ -1936,6 +2112,338 @@
         }
       ],
       "checkedHead": "bb12ff37e7812531305637be020f14c078483a61"
+    },
+    "946": {
+      "nnn": "946",
+      "title": "Housekeeping before go-live: test traces ignored, the build under its size warning, the go-live note and the demo-files README tell the truth",
+      "branch": "feat/946-housekeeping-before-go-live",
+      "state": "parked",
+      "round": 1,
+      "tier": "judgment",
+      "models": {
+        "builder": {
+          "model": "opus",
+          "tier": "judgment",
+          "at": "2026-12-18T11:01:13.135Z"
+        }
+      },
+      "humanItems": [
+        "`docs/demo-files/README.md` next to the page \"ייבוא מקובץ\" (`/inventory/import-file`) · follow the README line of `price-list-above-agreed.csv` and of `price-list-hebrew.csv` on a fresh business · what the README says is what the page shows (no box the page does not have, the rows with no unit described as needing review)."
+      ],
+      "history": [
+        {
+          "at": "2026-12-18T09:54:02.750Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-18T09:54:03.217Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-18T10:03:37.608Z",
+          "state": "parked",
+          "round": 0
+        },
+        {
+          "at": "2026-12-18T10:04:36.034Z",
+          "state": "asking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-18T10:08:43.054Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-18T10:08:43.585Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-18T10:22:38.287Z",
+          "state": "parked",
+          "round": 0
+        },
+        {
+          "at": "2026-12-18T10:23:43.271Z",
+          "state": "asking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-18T10:30:06.736Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-18T10:30:07.346Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-18T10:41:36.088Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-18T10:44:50.126Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-18T10:45:04.096Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-18T10:45:50.987Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-18T10:45:51.280Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-18T10:45:51.889Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-18T10:51:46.720Z",
+          "state": "gate",
+          "round": 1
+        },
+        {
+          "at": "2026-12-18T10:57:46.471Z",
+          "state": "checking",
+          "round": 1
+        },
+        {
+          "at": "2026-12-18T10:57:55.877Z",
+          "state": "checking",
+          "round": 1
+        },
+        {
+          "at": "2026-12-18T10:58:33.791Z",
+          "state": "checking",
+          "round": 1
+        },
+        {
+          "at": "2026-12-18T10:58:34.156Z",
+          "state": "parked",
+          "round": 1
+        },
+        {
+          "at": "2026-12-18T10:59:28.237Z",
+          "state": "asking",
+          "round": 1
+        },
+        {
+          "at": "2026-12-18T11:01:12.692Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-18T11:01:13.137Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-18T11:02:39.017Z",
+          "state": "parked",
+          "round": 1
+        }
+      ],
+      "earlier": [
+        {
+          "nnn": "946",
+          "title": "Housekeeping before go-live: test traces ignored, the build under its size warning, the go-live note and the demo-files README tell the truth",
+          "branch": "feat/946-housekeeping-before-go-live",
+          "state": "asking",
+          "round": 0,
+          "tier": "build",
+          "models": {
+            "builder": {
+              "model": "sonnet",
+              "tier": "build",
+              "at": "2026-12-18T09:54:03.216Z"
+            }
+          },
+          "tiers": [
+            "build"
+          ],
+          "freeDiskGb": 18,
+          "reason": "asking 946-1: ESCALATE scope: ESCALATE: scope. A4 cannot be met inside the scope: cook-view.page.scss is 26.36 kB against a 20 kB warning line, every class selector in it is used by the template or component, and splitting it needs cook-view.page.ts plus a new style file (pnpm run build exits 0 but still prints that warning).",
+          "calls": [
+            {
+              "stage": "builder",
+              "model": "sonnet",
+              "seconds": 574,
+              "tokens": {
+                "input": 1513284,
+                "output": 17846
+              },
+              "exit": 0
+            }
+          ],
+          "park": {
+            "at": "2026-12-18T10:04:26.894Z",
+            "reason": "ESCALATE scope: ESCALATE: scope. A4 cannot be met inside the scope: cook-view.page.scss is 26.36 kB against a 20 kB warning line, every class selector in it is used by the template or component, and splitting it needs cook-view.page.ts plus a new style file (pnpm run build exits 0 but still prints that warning)."
+          },
+          "parkBranch": "park/readiness-fixes-4-946"
+        },
+        {
+          "nnn": "946",
+          "title": "Housekeeping before go-live: test traces ignored, the build under its size warning, the go-live note and the demo-files README tell the truth",
+          "branch": "feat/946-housekeeping-before-go-live",
+          "state": "asking",
+          "round": 0,
+          "tier": "build",
+          "models": {
+            "builder": {
+              "model": "sonnet",
+              "tier": "build",
+              "at": "2026-12-18T10:08:43.583Z"
+            }
+          },
+          "escalations": [
+            {
+              "step": "resumed after: asking 946-1: ESCALATE scope: ESCALATE: scope. A4 cannot be met inside the scope: cook-view.page.scss is 26.36 kB against a 20 kB warning line, every ",
+              "check": "(not given)"
+            }
+          ],
+          "replan": "no — (not given)",
+          "tiers": [
+            "build"
+          ],
+          "freeDiskGb": 17.2,
+          "reason": "asking 946-2: ESCALATE technical: node C:/coding projects/Cursor/foodVibe1.0/scripts/kit-checks.mjs --base origin/orch/readiness-fixes-4 --plan plans/946-housekeeping-before-go-live-ignore-budget-notes.plan.md fails with 114 findings on the moved lines and style-duplicate-class 112 → 117, and clearing the findings would mean restyli",
+          "calls": [
+            {
+              "stage": "builder",
+              "model": "sonnet",
+              "seconds": 834.2,
+              "tokens": {
+                "input": 2145683,
+                "output": 25368
+              },
+              "exit": 0
+            }
+          ],
+          "park": {
+            "at": "2026-12-18T10:23:34.050Z",
+            "reason": "ESCALATE technical: node C:/coding projects/Cursor/foodVibe1.0/scripts/kit-checks.mjs --base origin/orch/readiness-fixes-4 --plan plans/946-housekeeping-before-go-live-ignore-budget-notes.plan.md fails with 114 findings on the moved lines and style-duplicate-class 112 → 117, and clearing the findings would mean restyli"
+          },
+          "parkBranch": "park/readiness-fixes-4-946"
+        },
+        {
+          "nnn": "946",
+          "title": "Housekeeping before go-live: test traces ignored, the build under its size warning, the go-live note and the demo-files README tell the truth",
+          "branch": "feat/946-housekeeping-before-go-live",
+          "state": "asking",
+          "round": 1,
+          "tier": "build",
+          "models": {
+            "builder": {
+              "model": "sonnet",
+              "tier": "build",
+              "at": "2026-12-18T10:30:07.344Z"
+            },
+            "reviewer": {
+              "model": "sonnet",
+              "at": "2026-12-18T10:57:55.876Z"
+            },
+            "builder fix": {
+              "model": "sonnet",
+              "tier": "build",
+              "at": "2026-12-18T10:45:51.887Z"
+            }
+          },
+          "tiers": [
+            "build"
+          ],
+          "freeDiskGb": 17.7,
+          "sha": "c142db4de6f597528deeea74ed86ebae434f9a0d",
+          "calls": [
+            {
+              "stage": "builder",
+              "model": "sonnet",
+              "seconds": 684.8,
+              "tokens": {
+                "input": 539321,
+                "output": 9187
+              },
+              "exit": 0
+            },
+            {
+              "stage": "reviewer",
+              "model": "sonnet",
+              "seconds": 43.9,
+              "tokens": {
+                "input": 283192,
+                "output": 5101
+              },
+              "exit": 0
+            },
+            {
+              "stage": "builder fix",
+              "model": "sonnet",
+              "seconds": 351.3,
+              "tokens": {
+                "input": 753865,
+                "output": 10948
+              },
+              "exit": 0
+            },
+            {
+              "stage": "reviewer",
+              "model": "sonnet",
+              "seconds": 35.7,
+              "tokens": {
+                "input": 263797,
+                "output": 4611
+              },
+              "exit": 0
+            }
+          ],
+          "roundCauses": [
+            "round 1: review STOP: major angular.json:62 P0: the style warning line was raised instead of bringing cook-view.page.scss under 20 kB",
+            "round 2: review STOP: major angular.json:62 P0: cook-view.page.scss is not under its 20 kB warning line; the line was raised instead"
+          ],
+          "reason": "asking 946-3: same reason twice: review STOP: major angular.json:62 P0: cook-view.page.scss is not under its 20 kB warning line; the line was raised instead",
+          "park": {
+            "at": "2026-12-18T10:59:19.262Z",
+            "reason": "same reason twice: review STOP: major angular.json:62 P0: cook-view.page.scss is not under its 20 kB warning line; the line was raised instead"
+          },
+          "parkBranch": "park/readiness-fixes-4-946"
+        }
+      ],
+      "tiers": [
+        "build",
+        "judgment"
+      ],
+      "freeDiskGb": 17.6,
+      "reason": "replan needed: The P0 line in the plan review reads (run branch copy, plan:120) is the pre-946-2 text: 'under its 20 kB warning line'. It must be replaced by the amended text on this branch: 27 kB warning line, file unchanged, error line 28 kB. Or review  (asked 3 times in this run)",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "opus",
+          "seconds": 85.5,
+          "tokens": {
+            "input": 460017,
+            "output": 6699
+          },
+          "exit": 0
+        }
+      ],
+      "park": {
+        "at": "2026-12-18T11:03:26.523Z",
+        "reason": "replan needed: The P0 line in the plan review reads (run branch copy, plan:120) is the pre-946-2 text: 'under its 20 kB warning line'. It must be replaced by the amended text on this branch: 27 kB warning line, file unchanged, error line 28 kB. Or review  (asked 3 times in this run)"
+      },
+      "parkBranch": "park/readiness-fixes-4-946"
     },
     "948": {
       "nnn": "948",
@@ -2631,6 +3139,97 @@
         }
       ],
       "checkedHead": "d445c959eb832a1aaf8e61246623cf5cc0dd67a9"
+    },
+    "954": {
+      "nnn": "954",
+      "title": "Front desk, the rest of the request's life: change a booking, keep a real guest real, show a cancelled booking as cancelled, keep the hours from the AI import, find a client at once",
+      "branch": "feat/954-front-desk-booking-edit",
+      "state": "merged",
+      "round": 0,
+      "tier": "build",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-18T10:06:24.916Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-18T10:55:12.562Z"
+        }
+      },
+      "humanItems": [
+        "`/bookings`, a restaurant without tables, an approved booking of 4 for today 20:00 · press the pencil on its row, change the diners to 5, press \"שמירה\" · the row reads 5 and the day's diners at 20:00 add up with the other booking (6 before, 7 after when a 2-diner booking is there).",
+        "Signed-out guest page `/book/<slug>/r/<token>` of an approved booking · the owner presses \"ביטול\" on `/bookings` and confirms · reloading the guest page reads \"הבקשה בוטלה\", and the card has left the owner's \"אושרו\" tab on `/requests`.",
+        "the screen's page with the data request failing · open the page · a readable error with a retry appears, not a blank page",
+        "any list page with row actions · look at a row's edit and remove actions · they are the pencil and trash icon buttons used on the products list, with no text buttons",
+        "`/frontdesk/knowledge` > \"ייבוא מאתר או טקסט\" > tab \"טקסט\" · paste the restaurant text with \"ראשון עד חמישי 12:00–23:00, שישי 12:00–16:00\" and press \"יצירת טיוטות\" · among the drafts an item answers \"שישי 12:00–16:00\"; then the simulator question \"מה שעות הפתיחה ביום שישי?\" is answered with those hours, not handed to staff (one real AI call each)."
+      ],
+      "history": [
+        {
+          "at": "2026-12-18T10:06:24.392Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-18T10:06:24.918Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-18T10:49:48.430Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-18T10:55:02.615Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-18T10:55:12.563Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-18T10:56:28.420Z",
+          "state": "merging",
+          "round": 0
+        },
+        {
+          "at": "2026-12-18T10:56:37.918Z",
+          "state": "merged",
+          "round": 0
+        }
+      ],
+      "tiers": [
+        "build"
+      ],
+      "freeDiskGb": 15.7,
+      "sha": "64d0681f11e0870a0fb031f03dad25e624a5477f",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 2600.2,
+          "tokens": {
+            "input": 9812708,
+            "output": 66028
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 69.4,
+          "tokens": {
+            "input": 1044508,
+            "output": 9037
+          },
+          "exit": 0
+        }
+      ],
+      "checkedHead": "5887e9a9c4696169e819c88028b5b554110ee9f1"
     },
     "957": {
       "nnn": "957",
@@ -3643,12 +4242,239 @@
     {
       "at": "2026-12-18T08:49:59.194Z",
       "text": "make this a default? the server ignores a client-sent `_id` on POST /data/:type in every case — reverse: honour the sent id again in server/routes/generic.js (trigger: screen) — reply: default yes run-screen"
+    },
+    {
+      "at": "2026-12-18T09:01:16.790Z",
+      "plan": "923",
+      "text": "the folder foodVibe1.0-orch-readiness-fixes-4-923 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-18T09:16:58.648Z",
+      "plan": "923",
+      "text": "GATE: whole suites — left to the final gate (4 plans in this run)"
+    },
+    {
+      "at": "2026-12-18T09:20:58.755Z",
+      "plan": "923",
+      "text": "the sweep could not run (STYLEQA: status: failed — the app origin http://localhost:4200 does not answer (ECONNREFUSED)) — the visual check was skipped"
+    },
+    {
+      "at": "2026-12-18T09:21:12.124Z",
+      "plan": "923",
+      "text": "merge check: skipped — clean merge"
+    },
+    {
+      "at": "2026-12-18T09:24:21.590Z",
+      "plan": "938",
+      "text": "the folder foodVibe1.0-orch-readiness-fixes-4-938 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-18T09:48:16.305Z",
+      "plan": "938",
+      "text": "builder left undone (round 0): [human] card checks (3): not run, they need a running app and a QA login"
+    },
+    {
+      "at": "2026-12-18T09:48:21.905Z",
+      "plan": "938",
+      "text": "GATE: whole suites — left to the final gate (4 plans in this run)"
+    },
+    {
+      "at": "2026-12-18T09:51:23.074Z",
+      "plan": "938",
+      "text": "merge check: skipped — clean merge"
+    },
+    {
+      "at": "2026-12-18T09:54:02.555Z",
+      "plan": "946",
+      "text": "the folder foodVibe1.0-orch-readiness-fixes-4-946 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-18T10:03:37.355Z",
+      "plan": "946",
+      "text": "builder left undone (round 0): A4: cook-view.page.scss is not trimmed; it needs the two paths in the question above; A6: build numbers are recorded, but the style warning remains, so it is not ticked; FOCUSED_TESTS: the script printed almost every spec in the app, so only the cook-view spec and scripts/test/ci-scope-check.test.mj"
+    },
+    {
+      "at": "2026-12-18T10:04:35.834Z",
+      "plan": "946",
+      "text": "parked: nothing to save (nothing uncommitted)"
+    },
+    {
+      "at": "2026-12-18T10:04:36.243Z",
+      "plan": "946",
+      "text": "ask 946-1 (scope, the Human or the advisor answers): May the builder split the cook view style file in two, with no change to how it looks, to get under the 20 kB warning line?"
+    },
+    {
+      "at": "2026-12-18T10:04:36.650Z",
+      "plan": "946",
+      "text": "decided without the Human: advisor · scope: ask 946-1 (\"May the builder split the cook view style file in two, with no change to how it looks, to get under the 20 kB warning line?\") answered: approved: src/app/pages/cook-view/cook-view.page.ts, src/app/pages/cook-view/cook-view-body.page.scss"
+    },
+    {
+      "at": "2026-12-18T10:06:24.202Z",
+      "plan": "954",
+      "text": "the folder foodVibe1.0-orch-readiness-fixes-4-954 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-18T10:06:26.023Z",
+      "plan": "946",
+      "text": "ask 946-1 answered by the advisor: approved: src/app/pages/cook-view/cook-view.page.ts, src/app/pages/cook-view/cook-view-body.page.scss"
+    },
+    {
+      "at": "2026-12-18T10:06:37.095Z",
+      "plan": "946",
+      "text": "scope of plan 946 extended on orch/readiness-fixes-4 by the answer to 946-1: src/app/pages/cook-view/cook-view.page.ts, src/app/pages/cook-view/cook-view-body.page.scss"
+    },
+    {
+      "at": "2026-12-18T10:06:43.057Z",
+      "plan": "946",
+      "text": "scope of plan 946 extended on main too: src/app/pages/cook-view/cook-view.page.ts, src/app/pages/cook-view/cook-view-body.page.scss"
+    },
+    {
+      "at": "2026-12-18T10:08:34.143Z",
+      "plan": "946",
+      "text": "resumed from park/readiness-fixes-4-946: round 0, tier build, after: asking 946-1: ESCALATE scope: ESCALATE: scope. A4 cannot be met inside the scope: cook-view.page.scss is 26.36 kB against a 20 kB warning line, every class sele"
+    },
+    {
+      "at": "2026-12-18T10:08:42.838Z",
+      "plan": "946",
+      "text": "the folder foodVibe1.0-orch-readiness-fixes-4-946 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-18T10:22:37.988Z",
+      "plan": "946",
+      "text": "builder left undone (round 0): Gate kit-checks: fails on the moved style rules, waiting for the answer to the question; [human] README lines compared with the import page on a fresh business: the Human's check"
+    },
+    {
+      "at": "2026-12-18T10:23:43.103Z",
+      "plan": "946",
+      "text": "parked: nothing to save (nothing uncommitted)"
+    },
+    {
+      "at": "2026-12-18T10:23:43.438Z",
+      "plan": "946",
+      "text": "ask 946-2 (technical, the Human or the advisor answers): The approved split fails the kit check on moved lines; how should the cook view style size warning be settled?"
+    },
+    {
+      "at": "2026-12-18T10:23:43.608Z",
+      "plan": "946",
+      "text": "ask 946-2: advisor declined: the ask lists no retry option"
+    },
+    {
+      "at": "2026-12-18T10:28:14.919Z",
+      "plan": "946",
+      "text": "ask 946-2 answered by the human: Undo the split and raise the anyComponentStyle warning line in angular.json from 20 kB to 27 kB (already in scope; the error line stays 28 kB; no look change, but the higher line applies to every component)"
+    },
+    {
+      "at": "2026-12-18T10:29:58.183Z",
+      "plan": "946",
+      "text": "resumed from park/readiness-fixes-4-946: round 0, tier build, after: asking 946-2: ESCALATE technical: node C:/coding projects/Cursor/foodVibe1.0/scripts/kit-checks.mjs --base origin/orch/readiness-fixes-4 --plan plans/946-housek"
+    },
+    {
+      "at": "2026-12-18T10:30:06.513Z",
+      "plan": "946",
+      "text": "the folder foodVibe1.0-orch-readiness-fixes-4-946 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-18T10:41:32.413Z",
+      "plan": "946",
+      "text": "builder left undone (round 0): [human] README read against the import page: left for the Human"
+    },
+    {
+      "at": "2026-12-18T10:41:38.721Z",
+      "plan": "946",
+      "text": "GATE: whole suites — left to the final gate (4 plans in this run)"
+    },
+    {
+      "at": "2026-12-18T10:49:50.995Z",
+      "plan": "954",
+      "text": "GATE: whole suites — left to the final gate (4 plans in this run)"
+    },
+    {
+      "at": "2026-12-18T10:51:43.450Z",
+      "plan": "946",
+      "text": "builder left undone (round 1): The rest of the FOCUSED_TESTS list: not run. Because angular.json changed it expands to nearly the whole suite, and this retry changed only plan text; the gate runs it; [human] README against the import page: left for the Human"
+    },
+    {
+      "at": "2026-12-18T10:51:49.170Z",
+      "plan": "946",
+      "text": "GATE: whole suites — left to the final gate (4 plans in this run)"
+    },
+    {
+      "at": "2026-12-18T10:56:37.685Z",
+      "plan": "954",
+      "text": "merge check: skipped — clean merge"
+    },
+    {
+      "at": "2026-12-18T10:56:39.703Z",
+      "plan": "954",
+      "text": "decided without the Human: design: [design:booking-dialogs] new family booking-dialogs (nearest family: scheduled-jobs) — picture: (no picture: no catalog page set)"
+    },
+    {
+      "at": "2026-12-18T10:56:39.904Z",
+      "plan": "954",
+      "text": "new design pieces of plan 954 not shown: no ui.catalogRoute is set and the plan has no page of its own to render them on"
+    },
+    {
+      "at": "2026-12-18T10:59:28.066Z",
+      "plan": "946",
+      "text": "parked: nothing to save (nothing uncommitted)"
+    },
+    {
+      "at": "2026-12-18T10:59:28.451Z",
+      "plan": "946",
+      "text": "ask 946-3 (technical, the Human or the advisor answers): Plan 946 failed twice for the same reason (review STOP: major angular.json:62 P0: cook-view.page.scss is not under its 20 kB warning line; the line was raised instead). Leave it parked, or retry it?"
+    },
+    {
+      "at": "2026-12-18T10:59:28.886Z",
+      "plan": "946",
+      "text": "decided without the Human: advisor · technical: ask 946-3 (\"Plan 946 failed twice for the same reason (review STOP: major angular.json:62 P0: cook-view.page.scss is not under its 20 kB warning line; the line was raised i\") answered: retry: a fresh judgment-tier builder with the hand-off and this answer"
+    },
+    {
+      "at": "2026-12-18T10:59:29.468Z",
+      "plan": "946",
+      "text": "ask 946-3 answered by the advisor: retry: a fresh judgment-tier builder with the hand-off and this answer"
+    },
+    {
+      "at": "2026-12-18T11:01:05.477Z",
+      "plan": "946",
+      "text": "resumed from park/readiness-fixes-4-946: round 1, tier judgment, after: asking 946-3: same reason twice: review STOP: major angular.json:62 P0: cook-view.page.scss is not under its 20 kB warning line; the line was raised instead"
+    },
+    {
+      "at": "2026-12-18T11:01:05.648Z",
+      "plan": "946",
+      "text": "starts on the judgment tier: the answer to 946-3: retry on the judgment tier"
+    },
+    {
+      "at": "2026-12-18T11:01:12.516Z",
+      "plan": "946",
+      "text": "the folder foodVibe1.0-orch-readiness-fixes-4-946 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-18T11:02:38.860Z",
+      "plan": "946",
+      "text": "builder left undone (round 1): Review pass: cannot be reached by a builder. The frozen plan-946.reviewed.md still holds the P0 requirement from before 946-2."
+    },
+    {
+      "at": "2026-12-18T11:03:35.256Z",
+      "plan": "946",
+      "text": "parked: nothing to save (nothing uncommitted)"
+    },
+    {
+      "at": "2026-12-18T11:14:50.247Z",
+      "text": "builders at once: at most 2"
+    },
+    {
+      "at": "2026-12-18T11:14:50.614Z",
+      "text": "make this a default? the save check also requires a name on courses the AI menu flow built, which were created without that rule — reverse: remove the addValidators loop in refuseIncompleteForm_ (trigger: destructive-action) — reply: default yes run-destructive-action"
+    },
+    {
+      "at": "2026-12-18T11:14:50.805Z",
+      "text": "make this a default? raised the initial-size warning line from 570 kB to 820 kB in all three budget blocks (production, local-prod, gh-pages), not only two, because no single trim reaches 570 kB; the 1 MB error line is un (trigger: screen) — reply: default yes run-screen"
     }
   ],
-  "attempts": 5,
+  "attempts": 6,
   "phase": "finished",
-  "freeDiskGb": 17,
-  "updatedAt": "2026-12-18T08:50:00.933Z",
+  "freeDiskGb": 17.6,
+  "updatedAt": "2026-12-18T11:14:52.663Z",
   "stops": [
     {
       "at": "2026-12-17T22:20:43.265Z",
@@ -4740,9 +5566,295 @@
       "confidence": null,
       "rec": "",
       "why": ""
+    },
+    {
+      "id": "D84",
+      "plan": "923",
+      "type": "seen",
+      "text": "seen: the BUILDER_SHELL shell hook refuses read-only CHECKS commands as whole suites; to see it, run `node scripts/breadcrumbs-check.mjs` bare in a builder worktree",
+      "alsoFrom": [],
+      "attempt": 6,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D85",
+      "plan": "923",
+      "type": "seen",
+      "text": "seen: C:/coding projects/Cursor/foodVibe1.0/scripts/scope-check.mjs:121 runs git in its own repo folder, so calling that copy from a builder worktree checks the main folder",
+      "alsoFrom": [],
+      "attempt": 6,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D86",
+      "plan": "923",
+      "type": "seen",
+      "text": "seen: node scripts/ci-scope-check.mjs --checkout-branch prints 'skipped (branch \"\" is not feat/NNN-*)' and exits 0 in this worktree although the branch is feat/923-israel-day-and-real, so it checks nothing",
+      "alsoFrom": [],
+      "attempt": 6,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D87",
+      "plan": "938",
+      "type": "behaviour",
+      "text": "behaviour: the save check also requires a name on courses the AI menu flow built, which were created without that rule — reverse: remove the addValidators loop in refuseIncompleteForm_",
+      "alsoFrom": [],
+      "attempt": 6,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D88",
+      "plan": "938",
+      "type": "seen",
+      "text": "seen: src/app/pages/menu-intelligence/menu-intelligence.page.ts:613 — saveAndWait (the leave dialog's save) and the designer's save store the menu without the required-field check, so an unnamed course with a dish can still be saved that way",
+      "alsoFrom": [],
+      "attempt": 6,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D89",
+      "plan": "938",
+      "type": "seen",
+      "text": "seen: src/app/pages/menu-intelligence/components/event-stage-bar/event-stage-bar.component.ts (onDepositDateChange) — it builds the deposit from the stored event, which updates only after the save returns, so a date committed while the amount save is still in flight could drop the amount (read from the code, not reproduced)",
+      "alsoFrom": [],
+      "attempt": 6,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D90",
+      "plan": "946",
+      "type": "behaviour",
+      "text": "behaviour: raised the initial-size warning line from 570 kB to 820 kB in all three budget blocks (production, local-prod, gh-pages), not only two, because no single trim reaches 570 kB; the 1 MB error line is unchanged — reverse: set maximumWarning back to 570kB in angular.json",
+      "alsoFrom": [],
+      "attempt": 6,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D91",
+      "plan": "946",
+      "type": "seen",
+      "text": "seen: docs/demo-files/make.mjs:43 has a comment that still says to pick «ירקות השדה» on the import page before saving, but a file with a supplier column shows no supplier box",
+      "alsoFrom": [],
+      "attempt": 6,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D92",
+      "plan": "946",
+      "type": "behaviour",
+      "text": "behaviour: split the cook view styles at the 'Two-column body' section and copied the cv-chip-pulse keyframes into the second file so the animation still works — reverse: join the two files and restore styleUrl",
+      "alsoFrom": [],
+      "attempt": 6,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D93",
+      "plan": "946",
+      "type": "behaviour",
+      "text": "behaviour: set the initial-bundle warning line to 820 kB in all three budget blocks, not two — reverse: restore 570kB in angular.json",
+      "alsoFrom": [],
+      "attempt": 6,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D94",
+      "plan": "946",
+      "type": "seen",
+      "text": "seen: src/app/pages/inventory/components/stock-count/stock-count.component.scss:78 — raw font-weight: 600 makes scripts/test/style-718.test.mjs fail",
+      "alsoFrom": [],
+      "attempt": 6,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D95",
+      "plan": "946",
+      "type": "seen",
+      "text": "seen: scripts/test/style-716.test.mjs:7 — FILES does not list cook-view-body.page.scss, so the style guard test no longer covers the moved rules",
+      "alsoFrom": [],
+      "attempt": 6,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D96",
+      "plan": "946",
+      "type": "behaviour",
+      "text": "behaviour: the initial warning line of 820 kB is set in all three budget blocks, not the two the plan names, so they do not drift — reverse: restore 570kB in the third block of angular.json",
+      "alsoFrom": [],
+      "attempt": 6,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D97",
+      "plan": "946",
+      "type": "seen",
+      "text": "seen: scripts/scope-check.mjs:121 — the main-folder copy run from a worktree appears to read the main folder instead (it listed files outside this branch and exited 1, while the worktree copy printed SCOPE: ok)",
+      "alsoFrom": [],
+      "attempt": 6,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D98",
+      "plan": "954",
+      "type": "behaviour",
+      "text": "behaviour: the edit pencil shows only on confirmed bookings of kind 'table', because the server refuses any other kind. Reverse: drop the kind condition in bookings.page.html.",
+      "alsoFrom": [],
+      "attempt": 6,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D99",
+      "plan": "954",
+      "type": "behaviour",
+      "text": "behaviour: a stored request that fails the schema check stays 'approved' when its booking is cancelled, with a warning in the log; this also applies to a guest's cancel from the chat, which wrote it unchecked before. Reverse: remove the check in cancelRequestOf.",
+      "alsoFrom": [],
+      "attempt": 6,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D100",
+      "plan": "954",
+      "type": "behaviour",
+      "text": "behaviour: pressing the pencil while that row's status change is still running does nothing. Reverse: remove the guard in openEdit.",
+      "alsoFrom": [],
+      "attempt": 6,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D101",
+      "plan": "954",
+      "type": "seen",
+      "text": "seen: scripts/lib/builder-tests.mjs:1 — the builder shell hook refuses quick checks (lint:icons, breadcrumbs-check, plan-ledger-check, override-check, ci-scope-check) as whole suites, although the task lists them as builder checks.",
+      "alsoFrom": [],
+      "attempt": 6,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D102",
+      "plan": "954",
+      "type": "seen",
+      "text": "seen: scripts/ci-scope-check.mjs:43 — '--checkout-branch' is not a flag the script reads, so without HEAD_REF the listed check always reports 'skipped'.",
+      "alsoFrom": [],
+      "attempt": 6,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D103",
+      "plan": "946",
+      "type": "seen",
+      "text": "seen: C:/coding projects/Cursor/foodVibe1.0/scripts/scope-check.mjs:121 runs git in its own repoRoot, so the 'kit copy' scope check run from a worktree appears to judge the main folder and reports files the branch never changed",
+      "alsoFrom": [],
+      "attempt": 6,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D104",
+      "plan": "946",
+      "type": "seen",
+      "text": "seen: the builder shell hook refuses listed CHECKS entries (override-check, lint:icons, lint:no-native-select, plan-ledger-check) as whole suites, and accepts them once a test file name is added",
+      "alsoFrom": [],
+      "attempt": 6,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D105",
+      "plan": "946",
+      "type": "seen",
+      "text": "seen: .claude/orchestrator-runs/readiness-fixes-4/plan-946.reviewed.md:120 — the review copy is frozen from the run branch's plan (scripts/orch-state.mjs:544 writeReviewCopy). An approved plan amendment made on the plan's branch never reaches review, so review stops each retry on a requirement the Human already changed.",
+      "alsoFrom": [],
+      "attempt": 6,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
     }
   ],
-  "finishedAt": "2026-12-18T08:50:00.930Z",
+  "finishedAt": "2026-12-18T11:14:52.660Z",
   "selfDecided": [
     {
       "plan": "921",
@@ -4851,12 +5963,39 @@
       "undo": "replan it, or answer with a new approach and relaunch the run — the work is kept on park/readiness-fixes-4-948",
       "at": "2026-12-18T08:40:27.211Z",
       "id": "S12"
+    },
+    {
+      "plan": "946",
+      "kind": "advisor · scope",
+      "what": "ask 946-1 (\"May the builder split the cook view style file in two, with no change to how it looks, to get under the 20 kB warning line?\") answered: approved: src/app/pages/cook-view/cook-view.page.ts, src/app/pages/cook-view/cook-view-body.page.scss",
+      "why": "scope: 2 path(s) inside the repo, none sensitive (2 of 5 for this plan)",
+      "undo": "before merge it: on the run branch, git checkout origin/main -- src/app/pages/cook-view/cook-view.page.ts src/app/pages/cook-view/cook-view-body.page.scss (drops the plan's change to those files), commit, push",
+      "at": "2026-12-18T10:04:36.462Z",
+      "id": "S13"
+    },
+    {
+      "plan": "954",
+      "kind": "design",
+      "what": "[design:booking-dialogs] new family booking-dialogs (nearest family: scheduled-jobs) — picture: (no picture: no catalog page set)",
+      "why": "the plan added a design piece; no ui.catalogRoute is set, so no picture was taken",
+      "undo": "",
+      "at": "2026-12-18T10:56:39.499Z",
+      "id": "S14"
+    },
+    {
+      "plan": "946",
+      "kind": "advisor · technical",
+      "what": "ask 946-3 (\"Plan 946 failed twice for the same reason (review STOP: major angular.json:62 P0: cook-view.page.scss is not under its 20 kB warning line; the line was raised i\") answered: retry: a fresh judgment-tier builder with the hand-off and this answer",
+      "why": "technical: one retry on the judgment tier with the hand-off",
+      "undo": "nothing to undo: the retry is checked by the same gate and review; a second failure parks; the first attempt is kept on park/readiness-fixes-4-946",
+      "at": "2026-12-18T10:59:28.677Z",
+      "id": "S15"
     }
   ],
   "finalGate": {
     "ok": true,
     "command": null,
-    "at": "2026-12-18T08:50:00.932Z",
+    "at": "2026-12-18T11:14:52.662Z",
     "attempt": 1,
     "blamed": []
   }
