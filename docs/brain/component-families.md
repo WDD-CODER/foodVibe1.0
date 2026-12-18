@@ -540,6 +540,13 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - When: any screen that reads or saves the room — never a second copy of the checks.
 - Known copies: none.
 
+### cook-amount — the exact amount a cook weighs
+
+- Status: stable (plan 942)
+- Use: cookAmount in rounding.ts (`src/app/core/engine/rounding.ts`): kg as whole grams, liter as whole ml, any other unit unchanged; `formatQty` goes the other way (grams to kilos).
+- When: the cook view draws a scaled amount.
+- Known copies: none.
+
 ### helpers — pure functions
 
 - Plan 914: `server/utils/recipe-convert.js` (`convertRecipeKind`) — a preparation becomes a dish (or back) with the same `_id`, and the business's saved events follow in the same request; used only by `PUT /data/:type/:id/convert` and, from the screen, `KitchenStateService.writeRecipe`.
@@ -565,7 +572,6 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - Use: `src/app/core/utils/` (one file per topic, each with a spec); money / quantity / percent rounding and
   formatting only from `src/app/core/engine/rounding.ts`; Hebrew-insensitive matching: `normalizeHebrew` in
   `src/app/core/utils/recipe-match.util.ts`. Import through `@utils/*` (and pipes through `@pipes/*`).
-- Plan 942: `cookAmount` (`src/app/core/engine/rounding.ts`) — the cook view's exact amount: kg as whole grams, liter as whole ml; `formatQty` goes the other way (grams to kilos).
 - the frozen dish costs (plan 868): `buildFrozenDishes` in `src/app/pages/monthly-plan/month-close.util.ts`, pure, reads cost only through `MenuDishCostService.costOf`; the month's invoice sum: `server/services/month-purchases.js` (`monthPurchases`), the one place that adds invoices up for a month.
 - the event copy rule (plan 832): `event-copy.util.ts` in `src/app/core/utils/` (`buildEventCopy`, `buildTemplateFromEvent`, `buildEventFromTemplate`, `OCCURRENCE_FIELDS`), pure and spec-covered; the one place that decides what a duplicate or a template keeps and what it resets — a later per-occasion field (payments, event time) is added to `OCCURRENCE_FIELDS`, and its spec fails until it is.
 - the menu import helpers (plan 841): `menu-import.util.ts` (pure: dish cleaning on the client, name match against existing recipes, draft-to-recipe mapping, gap counts) in `src/app/pages/recipe-book/components/menu-import/`, wrapping `findIngredientMatch` and `isUnitRecognised`.
@@ -697,11 +703,17 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - monthInputOf fixed, labour and purchases mapping (plan 729): `fixedInputOf`, lines vs rough, gross × factor as an estimate, purchases as actual food cost; it lives in `month-plan.ts`.
 - Plan 830: Labour-line cost maths (labourLineCost, labourTotal) — the role-rate staff cost of an event — lives in `src/app/core/engine/event-pricing.ts` beside `computeEventPricing`; reuse them, never recompute labour elsewhere.
 - Plan 835: What was received on an event and what is still owed (`isBooked`, `paymentStatus`, `eventBalance`, `receivedNet`) lives in `src/app/core/engine/event-payments.ts`; the payments panel (`app-event-payments-panel`), the events-list balance chip and the closing dialog's received-money hint only display what it returns. Payments are a money field (`payments` in `MONEY_FIELDS.menuEvents`); never sum payments elsewhere.
-- Plan 942: `EventPlan.ingredientLines` (`src/app/core/engine/event-plan.types.ts`) — the products of every dish and each of its preparations, scaled exactly; the by-dish prep sheet reads it, never recompute a dish's product amounts elsewhere.
 - Plan 880: openBalanceEvents in src/app/core/engine/event-payments.ts says which events still owe money; the events list and the header read it.
 - Plan 850: Several events' plans added up (`mergePurchases`, `mergePrep`, `changedSinceSent`) lives in `src/app/core/engine/merged-plan.ts`; it sums what `buildSupplierOrders` and the plan's prep lines already hold per event and never recomputes a quantity. Its saved group is `ProductionUnitDataService` (`production-unit-data.service.ts`, on `BaseEntityDataService`) and the page `src/app/pages/production-units/`; the schema is `shared/schemas/entities/production-unit.schema.ts` (`productionUnits`).
 - Plan 925: the planning snapshot of an event is built through `EventSnapshotService.build` (`src/app/pages/menu-intelligence/services/event-snapshot.service.ts`): it reads the counted stock, then `PlanSnapshotService.buildFor(event, plan, onHand)` takes it off the supplier rows like the order card. The stage bar, the closing dialog's refresh and the save use it; never call `buildFor` without counts from a screen.
 - When: anything that computes quantities, costs or prices for an event; an event's planning snapshot is built through `EventSnapshotService.build`, never `PlanSnapshotService.buildFor` without counts.
+- Known copies: none.
+
+### event-ingredient-lines — the products of each dish and preparation
+
+- Status: stable (plan 942)
+- Use: ingredientLines on EventPlan (`src/app/core/engine/event-plan.types.ts`), filled by `computeEventPlan`: one line per product per dish and owner (the dish or a preparation), scaled exactly.
+- When: a screen or a sheet lists what goes into each dish; never recompute a dish's product amounts.
 - Known copies: none.
 
 ### production-units-page — merged work lists over several events
