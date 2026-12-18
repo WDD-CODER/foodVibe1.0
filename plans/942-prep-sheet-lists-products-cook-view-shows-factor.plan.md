@@ -74,6 +74,8 @@ src/app/core/utils/shopping-list-table.util.spec.ts
 src/app/core/utils/stock-offset.util.spec.ts
 src/app/core/utils/supplier-orders.util.spec.ts
 src/app/pages/menu-intelligence/components/pricing-meter/pricing-meter.component.spec.ts
+src/app/pages/menu-intelligence/components/prep-sheets/prep-sheets.component.spec.ts
+docs/brain/component-families.md
 ```
 
 ## Read Scope
