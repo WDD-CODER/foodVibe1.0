@@ -27,7 +27,7 @@ export class TeamAddModalComponent {
   readonly closed = output<void>()
 
   protected readonly name_ = signal('')
-  /** Plan 948: the person's real name (optional). */
+  /** Plan 948: the optional real name (up to 60 characters). */
   protected readonly displayName_ = signal('')
   protected readonly password_ = signal('')
   protected readonly isSaving_ = signal(false)
@@ -49,7 +49,9 @@ export class TeamAddModalComponent {
     this.isSaving_.set(true)
     this.errorKey_.set(null)
     const displayName = this.displayName_().trim()
-    const result = await this.teamService.addStaff(name, this.password_(), ...(displayName ? [displayName] : []))
+    const result = displayName
+      ? await this.teamService.addStaff(name, this.password_(), displayName)
+      : await this.teamService.addStaff(name, this.password_())
     this.isSaving_.set(false)
     if (!result.ok) {
       this.errorKey_.set(result.errorKey)

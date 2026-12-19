@@ -233,12 +233,13 @@ export class UserService {
     termsVersion: string,
     businessKind?: BusinessKind
   ): Observable<{ token: string; user: User }> {
+    // Plan 948: the real name is sent only when it is not blank.
+    const displayName = newUser.displayName?.trim()
     return this.http.post<{ token: string; user: User }>(
       `${this.authBase}${API.auth('signup')}`,
       {
         name: newUser.name,
-        // Plan 948: the real name is sent only when typed.
-        ...(newUser.displayName?.trim() ? { displayName: newUser.displayName.trim() } : {}),
+        ...(displayName ? { displayName } : {}),
         email: newUser.email,
         imgUrl: newUser.imgUrl,
         password: hashedPassword,

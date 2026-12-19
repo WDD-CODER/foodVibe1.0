@@ -96,7 +96,7 @@ const MULTIPLIER_CHIPS = [
   ],
   providers: [CookTimerService, CookViewExportService],
   templateUrl: './cook-view.page.html',
-  styleUrl: './cook-view.page.scss'
+  styleUrls: ['./cook-view.page.scss', './cook-view-body.page.scss']
 })
 export class CookViewPage implements OnInit, OnDestroy {
   // ---- INJECTED SERVICES ----

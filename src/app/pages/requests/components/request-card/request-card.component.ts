@@ -85,6 +85,15 @@ export class RequestCardComponent {
     return parts
   })
 
+  /** The stored answers in the dictionary's words; a word it does not have shows as stored. */
+  protected readonly answers_ = computed(() =>
+    this.request().answers.map((a) => ({
+      questionKey: a.questionKey,
+      label: this.translation.translate(a.label),
+      value: this.translation.translate(a.value)
+    }))
+  )
+
   protected readonly verdict_ = computed(() => {
     const q = this.request().qualification
     if (!q) return null

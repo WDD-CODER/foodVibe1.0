@@ -1,78 +1,96 @@
 'use strict'
 /**
- * Plan 948 (F-006, F-061): an optional real name on sign-up and "add team member", carried in the access token and
- * used as the name of every new stamp; with no real name the stamp keeps the login name.
+ * Plan 948 (C-40, findings F-006 / F-061): a person's real name. Sign-up and "add team member" take an optional
+ * `displayName` (1-60 chars), the token carries it, and every new stamp (`actorOf`) uses it, else the login name.
  */
+
 const crypto = require('crypto')
 const request = require('supertest')
 const jwt = require('jsonwebtoken')
-const { buildTestApp, teardownTestApp, signTestToken, testDb } = require('./helpers/app')
-const { menuEventBody, stored } = require('./helpers/v2-docs')
-const { clearModuleCache } = require('../middleware/require-module')
 const { currentTermsVersion } = require('../utils/terms-version')
+const { buildTestApp, teardownTestApp, signTestToken, testDb } = require('./helpers/app')
+const { stored, menuEventBody } = require('./helpers/v2-docs')
+const { clearModuleCache } = require('../middleware/require-module')
 const { israelDayOf } = require('../generated/schemas/entities')
+const { actorOf } = require('../utils/actor')
 const { cleanDisplayName } = require('../utils/username')
 
 let app
-beforeAll(async () => { app = await buildTestApp() }, 60000)
-afterAll(async () => { await teardownTestApp() })
 
-const SALT = 'c'.repeat(32)
-const HASH = SALT + ':' + crypto.pbkdf2Sync('pw', Buffer.from(SALT, 'hex'), 100000, 32, 'sha256').toString('hex')
+beforeAll(async () => {
+  app = await buildTestApp()
+}, 60000)
+
+afterAll(async () => {
+  await teardownTestApp()
+})
+
 const db = c => testDb().collection(c)
-const as = user => ({ Authorization: `Bearer ${signTestToken(user)}` })
-const OWNER = { userId: 'own1', name: 'rdct_owner', businessId: 'b1', businessRole: 'owner' }
-const MICHAL = { userId: 'st1', name: 'rdct_michal', displayName: 'מיכל סגל', businessId: 'b1', businessRole: 'staff' }
-const PLAIN = { userId: 'st1', name: 'rdct_michal', businessId: 'b1', businessRole: 'staff' }
-const LONG = 'א'.repeat(61)
-
-const signup = (extra = {}) => request(app).post('/api/v1/auth/signup')
-  .send({ name: 'rdpc_noam', email: 'noam@x.com', password: HASH, termsVersion: currentTermsVersion(), ...extra })
 
 beforeEach(async () => {
   for (const c of await testDb().listCollections().toArray()) if (c.type === 'collection') await db(c.name).deleteMany({})
-  await db('businesses').insertOne({ _id: 'b1', name: 'one', ownerId: 'own1', createdAt: 1, lastSyncedMasterVersion: 0 })
-  await db('users').insertOne({ _id: 'own1', name: 'rdct_owner', email: 'o@x.com', businessId: 'b1', businessRole: 'owner', isPlatformAdmin: false, createdAt: 1, passwordHash: HASH })
   clearModuleCache()
 })
 
-describe('cleanDisplayName', () => {
-  it('trims, and gives null for blank or non-string', () => {
+const SALT = 'b'.repeat(32)
+const HASH = SALT + ':' + crypto.pbkdf2Sync('pw', Buffer.from(SALT, 'hex'), 100000, 32, 'sha256').toString('hex')
+const as = user => ({ Authorization: `Bearer ${signTestToken(user)}` })
+const signup = body => request(app).post('/api/v1/auth/signup')
+  .send({ name: 'rdpc_chef', email: 'chef@x.com', password: HASH, termsVersion: currentTermsVersion(), ...body })
+
+const OWNER = { userId: 'own1', name: 'rdct_owner', businessId: 'b1', businessRole: 'owner' }
+const MICHAL = { userId: 'st1', name: 'rdct_michal', displayName: 'מיכל סגל', businessId: 'b1', businessRole: 'staff' }
+const MICHAL_NO_NAME = { userId: 'st1', name: 'rdct_michal', businessId: 'b1', businessRole: 'staff' }
+
+describe('cleanDisplayName and actorOf', () => {
+  it('trims; blank or non-string is null', () => {
     expect(cleanDisplayName('  נועם ברלב ')).toBe('נועם ברלב')
     for (const v of ['', '   ', null, undefined, 5, {}]) expect(cleanDisplayName(v)).toBeNull()
   })
+
+  it('actorOf takes the real name, else the login name', () => {
+    expect(actorOf({ user: { userId: 'u', name: 'login', displayName: 'Real' } })).toEqual({ userId: 'u', name: 'Real' })
+    expect(actorOf({ user: { userId: 'u', name: 'login' } })).toEqual({ userId: 'u', name: 'login' })
+    expect(actorOf({ user: { userId: 'u' } })).toEqual({ userId: 'u', name: '' })
+  })
 })
 
-describe('sign-up with a real name', () => {
-  it('stores and answers displayName, and the token carries it', async () => {
-    const res = await signup({ displayName: 'נועם ברלב' })
+describe('POST /auth/signup displayName', () => {
+  it('stores and answers the real name, and the token carries it', async () => {
+    const res = await signup({ displayName: '  נועם ברלב ' })
     expect(res.status).toBe(201)
     expect(res.body.user.displayName).toBe('נועם ברלב')
-    expect(res.body.user.name).toBe('rdpc_noam')
-    expect(jwt.decode(res.body.token).displayName).toBe('נועם ברלב')
-    expect((await db('users').findOne({ name: 'rdpc_noam' })).displayName).toBe('נועם ברלב')
+    expect(res.body.user.name).toBe('rdpc_chef')
+    expect(jwt.decode(res.body.token)).toMatchObject({ name: 'rdpc_chef', displayName: 'נועם ברלב' })
+    expect(await db('users').findOne({ name: 'rdpc_chef' })).toMatchObject({ displayName: 'נועם ברלב' })
   })
 
-  it('no displayName: 201 and no displayName key in the answer or the token', async () => {
-    const res = await signup()
+  it('no displayName: 201 and no displayName key anywhere', async () => {
+    const res = await signup({})
     expect(res.status).toBe(201)
     expect(res.body.user).not.toHaveProperty('displayName')
     expect(jwt.decode(res.body.token)).not.toHaveProperty('displayName')
+    expect(await db('users').findOne({ name: 'rdpc_chef' })).not.toHaveProperty('displayName')
   })
 
   it('61 characters: 400 INVALID_DISPLAY_NAME and no user written', async () => {
-    const res = await signup({ displayName: LONG })
+    const res = await signup({ displayName: 'א'.repeat(61) })
     expect(res.status).toBe(400)
-    expect(res.body.error).toBe('INVALID_DISPLAY_NAME')
-    expect(await db('users').findOne({ name: 'rdpc_noam' })).toBeNull()
+    expect(res.body).toEqual({ error: 'INVALID_DISPLAY_NAME' })
+    expect(await db('users').countDocuments()).toBe(0)
+    expect(await db('businesses').countDocuments()).toBe(0)
   })
 })
 
-describe('add team member with a real name', () => {
-  const add = body => request(app).post('/api/v1/business/team').set(as(OWNER)).send({ password: HASH, ...body })
+describe('POST /business/team displayName', () => {
+  beforeEach(async () => {
+    await db('businesses').insertOne({ _id: 'b1', name: 'business 1', ownerId: 'own1', createdAt: 1, internal: false, lastSyncedMasterVersion: 0 })
+    await db('users').insertOne({ _id: 'own1', name: 'rdct_owner', email: 'o1@x.com', businessId: 'b1', businessRole: 'owner', isPlatformAdmin: false, createdAt: 10, passwordHash: HASH })
+  })
+  const add = body => request(app).post('/api/v1/business/team').set(as(OWNER)).send({ name: 'rdct_michal', password: HASH, ...body })
 
-  it('the team row and the team list carry displayName', async () => {
-    const res = await add({ name: 'rdct_michal', displayName: 'מיכל סגל' })
+  it('stores the real name, answers it and lists it', async () => {
+    const res = await add({ displayName: 'מיכל סגל' })
     expect(res.status).toBe(201)
     expect(res.body).toMatchObject({ name: 'rdct_michal', displayName: 'מיכל סגל', businessRole: 'staff' })
     const list = await request(app).get('/api/v1/business/team').set(as(OWNER))
@@ -81,15 +99,27 @@ describe('add team member with a real name', () => {
     expect(list.body.find(r => r.name === 'rdct_owner')).not.toHaveProperty('displayName')
   })
 
-  it('61 characters: 400 INVALID_DISPLAY_NAME and no user written', async () => {
-    const res = await add({ name: 'rdct_michal', displayName: LONG })
-    expect(res.status).toBe(400)
-    expect(res.body.error).toBe('INVALID_DISPLAY_NAME')
-    expect(await db('users').findOne({ name: 'rdct_michal' })).toBeNull()
+  it('the new member signs in with a token that carries the real name', async () => {
+    await add({ displayName: 'מיכל סגל' })
+    const login = await request(app).post('/api/v1/auth/login').send({ name: 'rdct_michal', password: 'pw' })
+    expect(login.status).toBe(200)
+    expect(jwt.decode(login.body.token)).toMatchObject({ name: 'rdct_michal', displayName: 'מיכל סגל' })
+    expect(login.body.user.displayName).toBe('מיכל סגל')
+  })
+
+  it('no real name: no displayName key; 61 characters: 400 and no user', async () => {
+    const plain = await add({})
+    expect(plain.status).toBe(201)
+    expect(plain.body).not.toHaveProperty('displayName')
+    const long = await request(app).post('/api/v1/business/team').set(as(OWNER))
+      .send({ name: 'rdct_long', password: HASH, displayName: 'x'.repeat(61) })
+    expect(long.status).toBe(400)
+    expect(long.body).toEqual({ error: 'INVALID_DISPLAY_NAME' })
+    expect(await db('users').findOne({ name: 'rdct_long' })).toBeNull()
   })
 })
 
-describe('stamps take the real name from the token', () => {
+describe('stamps take the real name', () => {
   async function seedEvent(id) {
     const doc = stored(menuEventBody({ eventDate: '2026-12-01' }), {
       _id: id, userId: 'own1', businessId: 'b1', createdBy: 'own1', _masterId: id, _userModified: false,
@@ -97,29 +127,33 @@ describe('stamps take the real name from the token', () => {
     })
     await db('menuEvents').insertOne(doc)
   }
-  const load = (id, user) => request(app).put(`/api/v1/events/${id}/loading`).set(as(user)).send({ key: 'chafing', loaded: true })
+  const load = (who) => request(app).put('/api/v1/events/e1/loading').set(as(who)).send({ key: 'chafing', loaded: true })
 
-  it('a loading tick with a real name stores it as byName', async () => {
+  it('a loading tick with a real name in the token stamps it', async () => {
     await seedEvent('e1')
-    expect((await load('e1', MICHAL)).status).toBe(200)
-    const ev = await db('menuEvents').findOne({ _id: 'e1' })
-    expect(ev.siteLogistics.loaded[0]).toMatchObject({ key: 'chafing', by: 'st1', byName: 'מיכל סגל' })
+    const res = await load(MICHAL)
+    expect(res.status).toBe(200)
+    const row = (await db('menuEvents').findOne({ _id: 'e1' })).siteLogistics.loaded[0]
+    expect(row).toMatchObject({ key: 'chafing', by: 'st1', byName: 'מיכל סגל' })
   })
 
-  it('a loading tick with no real name stores the login name', async () => {
+  it('a loading tick with no real name stamps the login name', async () => {
     await seedEvent('e1')
-    expect((await load('e1', PLAIN)).status).toBe(200)
+    expect((await load(MICHAL_NO_NAME)).status).toBe(200)
     expect((await db('menuEvents').findOne({ _id: 'e1' })).siteLogistics.loaded[0].byName).toBe('rdct_michal')
   })
 
   it('a daily-prep done tick with no real name still stamps the login name', async () => {
-    await db('businesses').updateOne({ _id: 'b1' }, { $set: { modules: ['dish_analysis'] } })
+    await db('businesses').insertOne({ _id: 'b1', name: 'one', ownerId: 'own1', createdAt: 1, modules: ['dish_analysis'] })
     clearModuleCache()
-    const line = { recipeId: 'a', name: 'prep a', station: 'hot', unit: 'kg', par: 2 }
-    const sheet = await request(app).put(`/api/v1/daily-prep/${israelDayOf(Date.now())}`).set(as(OWNER)).send({ lines: [line] })
+    const today = israelDayOf(Date.now())
+    const key = 'a|kg|hot'
+    const sheet = await request(app).put(`/api/v1/daily-prep/${today}`).set(as(OWNER))
+      .send({ lines: [{ recipeId: 'a', name: 'prep a', station: 'hot', unit: 'kg', par: 2 }] })
     expect(sheet.status).toBe(201)
-    const res = await request(app).put(`/api/v1/daily-prep/${sheet.body._id}/lines/done`).set(as(PLAIN)).send({ key: 'a|kg|hot', done: true })
+    const res = await request(app).put(`/api/v1/daily-prep/${sheet.body._id}/lines/done`).set(as(MICHAL_NO_NAME)).send({ key, done: true })
     expect(res.status).toBe(200)
-    expect(res.body.done).toMatchObject({ by: 'st1', byName: 'rdct_michal' })
+    const line = (await db('dailyPrepSheets').findOne({ _id: sheet.body._id })).lines.find(l => l.key === key)
+    expect(line.done).toMatchObject({ by: 'st1', byName: 'rdct_michal' })
   })
 })

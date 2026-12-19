@@ -10,7 +10,8 @@ Rules:
 - Write the question and the answer in the language of the source text.
 - Add up to 5 other phrasings of the question in "variations".
 - Answer only from the source text. Never invent prices, dates or promises. If the source does not say it, leave it out.
-- Do not restate the weekly opening hours, the address or the phone number: they come from the business profile.
+- When the text states opening hours, keep them as items with topic hours, with every day and time as written.
+- When the text states an address or a phone number, keep them as items with topic location.
 - Return at most 60 items.
 - Output only this JSON, nothing else: { "items": [{ "topic": "...", "question": "...", "answer": "...", "variations": ["..."] }] }`
 

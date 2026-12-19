@@ -61,3 +61,30 @@ describe('anything else under /api/v1/public', () => {
     expect(res.headers['cache-control']).toBe('no-store');
   });
 });
+
+describe('GET /api/v1/public/:slug of a catering page (plan 934)', () => {
+  const { templateFor } = require('../generated/schemas/front-desk-templates');
+  const SEVEN = ['חתונה', 'בר/בת מצווה', 'ברית', 'מסיבה', 'עסקי', 'כנסים', 'פרטי'];
+
+  async function eventTypeOptions(slug, options) {
+    const body = templateFor('catering');
+    body.requestKinds.event.questions.find((q) => q.key === 'event_type').options = options;
+    await testDb().collection('frontDeskProfiles').insertOne({
+      _id: 'p_' + slug, schemaVersion: 2, businessId: 'b_' + slug, createdBy: 'own', createdAt: 1, updatedAt: 1,
+      ...body, slug, displayName: 'קייטרינג', status: 'pilot',
+    });
+    const res = await request(app).get('/api/v1/public/' + slug);
+    expect(res.status).toBe(200);
+    return res.body.kinds.find((k) => k.kind === 'event').questions.find((q) => q.key === 'event_type').options;
+  }
+
+  it('lists the seven default event types while the stored list is empty', async () => {
+    expect(await eventTypeOptions('cater-empty', [])).toEqual(SEVEN);
+    const stored = await testDb().collection('frontDeskProfiles').findOne({ slug: 'cater-empty' });
+    expect(stored.requestKinds.event.questions.find((q) => q.key === 'event_type').options).toEqual([]);
+  });
+
+  it("lists only the owner's own two types", async () => {
+    expect(await eventTypeOptions('cater-own', ['חינה', 'גיבוש'])).toEqual(['חינה', 'גיבוש']);
+  });
+});

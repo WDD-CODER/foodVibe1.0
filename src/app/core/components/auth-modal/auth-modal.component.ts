@@ -125,7 +125,7 @@ export class AuthModalComponent {
   }
 
   protected name = ''
-  /** Plan 948: the person's real name (optional, sign-up only). */
+  /** Plan 948: the optional real name typed at sign-up (up to 60 characters). */
   protected displayName = ''
   protected businessName = ''
   protected email = ''

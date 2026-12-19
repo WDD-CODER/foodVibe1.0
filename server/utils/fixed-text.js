@@ -13,10 +13,16 @@ function fixedText(key, params = {}) {
   return raw.replace(/\{(\w+)\}/g, (_m, name) => String(params[name] ?? ''));
 }
 
+/** Plan 934: the dictionary text of a stored word, or the word itself when the dictionary has none. */
+function textOrKey(key) {
+  const raw = general && Object.prototype.hasOwnProperty.call(general, key) ? general[key] : undefined;
+  return typeof raw === 'string' ? raw : key;
+}
+
 /** The sentence of one qualification reason (`key|a=1;b=2`). */
 function reasonText(reason) {
   const { key, params } = parseReason(reason);
   return fixedText(key, params);
 }
 
-module.exports = { fixedText, reasonText };
+module.exports = { fixedText, reasonText, textOrKey };

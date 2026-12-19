@@ -208,3 +208,23 @@ describe('decision log', () => {
     expect((await db('decisionLog').findOne({})).suggestion).toBe('decline')
   })
 })
+
+describe('plan 934: Hebrew answers and the approved time on the event', () => {
+  const kitchen = { answers: [{ questionKey: 'kitchen_on_site', label: 'fd_q_kitchen_on_site', value: 'fd_opt_yes' }] }
+
+  it('writes the note in Hebrew and puts the edited date and time on the event', async () => {
+    await seed('r1', 'event', { date: '2027-01-07', partySize: 8 }, kitchen)
+    const res = await approve(OWNER, 'r1', { wanted: { date: '2027-01-14', time: '19:00' } })
+    expect(res.status).toBe(200)
+    const ev = await db('menuEvents').findOne({})
+    expect(ev).toMatchObject({ eventDate: '2027-01-14', startTime: '19:00' })
+    expect(ev.notes[0].text).toBe('יש מטבח במקום?: כן')
+    expect((await db('requests').findOne({ _id: 'r1' })).answers).toEqual(kitchen.answers)
+  })
+
+  it('a request with no time makes an event with no start time', async () => {
+    await seed('r1', 'event', { date: '2027-01-07', partySize: 8 })
+    await approve(OWNER, 'r1')
+    expect((await db('menuEvents').findOne({})).startTime || '').toBe('')
+  })
+})

@@ -29,3 +29,17 @@ describe('fixedText', () => {
     expect(reasonText('fd_reason_closed_day|days=א;x=1')).toBe(fixedText('fd_reason_closed_day', { days: 'א' }));
   });
 });
+
+describe('textOrKey (plan 934)', () => {
+  const { textOrKey } = require('../utils/fixed-text');
+
+  it('returns the Hebrew text of a key the dictionary has', () => {
+    expect(textOrKey('fd_opt_yes')).toBe(dictionary.general.fd_opt_yes);
+  });
+
+  it('returns the word itself when the dictionary has none', () => {
+    expect(textOrKey('no_such_key_934')).toBe('no_such_key_934');
+    expect(textOrKey('toString')).toBe('toString');
+    expect(textOrKey('אגוזים')).toBe('אגוזים');
+  });
+});

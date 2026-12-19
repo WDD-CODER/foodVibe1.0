@@ -44,9 +44,9 @@ describe('RequestCardComponent (plan 552)', () => {
   const el = (): HTMLElement => fixture.nativeElement
   type Internals = { editing_: { (): boolean }; startEdit: () => void; editParty_: { set: (n: number) => void } }
 
-  function setup(r: FrontDeskRequest, dayLoad: unknown = null): void {
+  function setup(r: FrontDeskRequest, dayLoad: unknown = null, words: Record<string, string> = {}): void {
     const translation = jasmine.createSpyObj<TranslationService>('TranslationService', ['translate'])
-    translation.translate.and.callFake((k: string | undefined) => k ?? '')
+    translation.translate.and.callFake((k: string | undefined) => words[k ?? ''] ?? k ?? '')
     TestBed.configureTestingModule({
       imports: [
         RequestCardComponent,
@@ -82,6 +82,13 @@ describe('RequestCardComponent (plan 552)', () => {
     expect(el().querySelector('[data-testid="request-verdict"]')?.textContent).toContain('rq_verdict_borderline')
     expect(el().querySelector('.rq-reasons')?.textContent).toContain('fd_reason_party_too_large')
     expect(el().textContent).toContain('יום הולדת')
+  })
+
+  it('reads each stored answer in Hebrew (plan 934)', () => {
+    const answers = [{ questionKey: 'kitchen_on_site', label: 'fd_q_kitchen_on_site', value: 'fd_opt_yes' }]
+    setup(request({ answers }), null, { fd_q_kitchen_on_site: 'יש מטבח במקום?', fd_opt_yes: 'כן' })
+    expect(el().querySelector('.rq-answer dt')?.textContent?.trim()).toBe('יש מטבח במקום?')
+    expect(el().querySelector('.rq-answer dd')?.textContent?.trim()).toBe('כן')
   })
 
   it("shows the assistant's suggestion with its line under the verdict (plan 681)", () => {

@@ -13,7 +13,7 @@ const { frontDeskSetup } = require('../services/front-desk-setup')
 const { BASE_DESIGN_ID } = require('../generated/schemas/menu-design')
 const { frontDeskIntakeSchema } = require('../generated/schemas/front-desk-intake.schema')
 const { templateFor } = require('../generated/schemas/front-desk-templates')
-const { isValidUsername, isValidPasswordHash, releasedUsername, cleanDisplayName, DISPLAY_NAME_MAX_LENGTH } = require('../utils/username')
+const { isValidUsername, isValidPasswordHash, releasedUsername, cleanDisplayName, DISPLAY_NAME_MAX } = require('../utils/username')
 const { newId } = require('../utils/id')
 const User = require('../models/user.model')
 const { STAFF_EMAIL_DOMAIN } = require('../utils/user-email')
@@ -435,6 +435,7 @@ function ownerOnly(req, res, next) {
 const toTeamRow = (user, lastActive = null) => ({
   _id: user._id,
   name: user.name,
+  // Plan 948: the real name, only when the person has one.
   ...(user.displayName && { displayName: user.displayName }),
   businessRole: user.businessRole,
   createdAt: user.createdAt ?? null,
@@ -459,14 +460,14 @@ router.get('/team', verifyToken, ownerOnly, async (req, res) => {
 // POST /api/v1/business/team — add a staff member with a username and an initial (client-hashed) password.
 router.post('/team', verifyToken, ownerOnly, teamLimiter, async (req, res) => {
   try {
-    const { name, password, displayName } = req.body || {}
+    const { name, password } = req.body || {}
     if (!isValidUsername(name)) return res.status(400).json({ error: 'INVALID_USERNAME' })
-    // Plan 948: the optional real name (1-60 chars after trim).
-    const cleanName = cleanDisplayName(displayName)
-    if (cleanName && cleanName.length > DISPLAY_NAME_MAX_LENGTH) return res.status(400).json({ error: 'INVALID_DISPLAY_NAME' })
     if (!isValidPasswordHash(password)) {
       return res.status(400).json({ error: 'INVALID_PASSWORD_FORMAT' })
     }
+    // Plan 948: the real name is optional; one longer than DISPLAY_NAME_MAX is refused before any write.
+    const displayName = cleanDisplayName(req.body.displayName)
+    if (displayName && displayName.length > DISPLAY_NAME_MAX) return res.status(400).json({ error: 'INVALID_DISPLAY_NAME' })
     const trimmed = name.trim()
     if (await User.findOne({ name: trimmed }).lean()) return res.status(409).json({ error: 'USERNAME_TAKEN' })
 
@@ -479,7 +480,7 @@ router.post('/team', verifyToken, ownerOnly, teamLimiter, async (req, res) => {
     const created = await User.create({
       _id,
       name: trimmed,
-      ...(cleanName && { displayName: cleanName }),
+      ...(displayName && { displayName }),
       email: `${_id}${STAFF_EMAIL_DOMAIN}`,
       imgUrl: '',
       role: 'user',

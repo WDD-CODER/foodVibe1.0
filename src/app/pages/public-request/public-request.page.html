@@ -57,6 +57,25 @@
   <app-public-brand [name]="profile_()!.displayName" [logoUrl]="profile_()!.logoUrl" />
   @if (profile_()!.address || profile_()!.serviceArea) {
   <p class="pb-sub">{{ profile_()!.address || profile_()!.serviceArea }}</p>
+  } @if (profile_()!.hours.length) {
+  <div class="pb-sub" data-testid="pb-hours">
+    <strong>{{ 'pb_hours' | translatePipe }}</strong>
+    @for (row of profile_()!.hours; track $index) {
+    <div>{{ row.days + ' ' + row.time }}</div>
+    }
+  </div>
+  } @if (telLink_(); as tel) {
+  <p class="pb-sub">
+    <a
+      class="c-btn-ghost"
+      data-testid="pb-phone-link"
+      [href]="tel"
+      [attr.aria-label]="('pb_call' | translatePipe) + ' ' + profile_()!.phone"
+    >
+      <lucide-icon name="phone" [size]="16"></lucide-icon>
+      <span dir="ltr">{{ profile_()!.phone }}</span>
+    </a>
+  </p>
   } @if (last_(); as last) {
   <p class="pb-last" data-testid="pb-last">
     {{ 'pb_last_request' | translatePipe }}:
@@ -90,7 +109,11 @@
     </button>
     } @if (step_() === 2) {
     <div class="pb-fields" data-testid="pb-step-details">
-      <app-form-field label="fd_q_date" forId="pb-date" [error]="missing('date', date_()) ? 'rq_field_required' : null">
+      <app-form-field
+        label="fd_q_date"
+        forId="pb-date"
+        [error]="isPast() ? 'pb_date_past' : missing('date', date_()) ? 'rq_field_required' : null"
+      >
         <app-date-field inputId="pb-date" [value]="date_()" (valueChange)="date_.set($event)" />
       </app-form-field>
       @if (timeBound_() && !tableMode_()) {

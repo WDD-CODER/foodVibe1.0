@@ -1,6 +1,11 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing'
 import { LucideAngularModule } from 'lucide-angular'
-import { RequestKindCardComponent, emptyKindConfig, nextCustomKey } from './request-kind-card.component'
+import {
+  RequestKindCardComponent,
+  choiceNeedsOptions,
+  emptyKindConfig,
+  nextCustomKey
+} from './request-kind-card.component'
 import { ConfirmModalService } from '@services/confirm-modal.service'
 import { TranslationService } from '@services/translation.service'
 import type { RequestKindConfig } from '@models/front-desk-profile.model'
@@ -20,7 +25,9 @@ describe('RequestKindCardComponent (plan 553)', () => {
         { provide: ConfirmModalService, useValue: { open: () => Promise.resolve(confirmAnswer) } },
         {
           provide: TranslationService,
-          useValue: { translate: (k: string | undefined) => k ?? '' }
+          useValue: {
+            translate: (k: string | undefined) => (k === 'fd_q_options_default' ? 'האורחים יראו: {list}' : (k ?? ''))
+          }
         }
       ]
     })
@@ -62,6 +69,18 @@ describe('RequestKindCardComponent (plan 553)', () => {
     ;(el().querySelector('[data-testid="remove-question"]') as HTMLButtonElement).click()
     await fixture.whenStable()
     expect(cfg().questions.map((x) => x.key)).toEqual(['b'])
+  })
+
+  it('an empty event-type list hints at the default words and does not block saving (plan 934)', () => {
+    const eventType = { key: 'event_type', label: 'fd_q_event_type', type: 'choice' as const, required: true }
+    setup({ ...emptyKindConfig(), enabled: true, questions: [{ ...eventType, options: [] }] })
+    const hint = el().querySelector('[data-testid="default-options"]')
+    expect(hint?.textContent).toContain('האורחים יראו: חתונה, בר/בת מצווה, ברית, מסיבה, עסקי, כנסים, פרטי')
+    expect(el().querySelectorAll('.rk-options .c-chip').length).toBe(0)
+    expect(choiceNeedsOptions({ ...eventType, options: [] })).toBeFalse()
+    TestBed.resetTestingModule()
+    setup({ ...emptyKindConfig(), enabled: true, questions: [{ ...eventType, options: ['חינה'] }] })
+    expect(el().querySelector('[data-testid="default-options"]')).toBeNull()
   })
 
   it('collapses when off and keeps the questions', () => {

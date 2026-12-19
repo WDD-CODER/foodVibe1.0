@@ -15,6 +15,8 @@ export const priceHistorySchema = z.strictObject({
   at: z.number(),
   by: z.string().min(1),
   source: z.enum(PRICE_HISTORY_SOURCES),
-  invoiceId: z.string().optional()
+  invoiceId: z.string().optional(),
+  /** Plan 923: the date printed on the invoice (`yyyy-mm-dd`); `at` stays the time it was saved. */
+  invoiceDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional()
 })
 export type PriceHistory = z.infer<typeof priceHistorySchema>

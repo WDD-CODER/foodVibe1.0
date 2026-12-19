@@ -72,6 +72,18 @@ describe('upsertClientByPhone', () => {
     expect(b.client._id).not.toBe(a.client._id);
   });
 
+  it('a real contact with a test client\'s phone removes the test tag; forTest keeps it (plan 954)', async () => {
+    const made = await upsert('b_A', '0521234567');
+    await testDb().collection('clients').updateOne({ _id: made.client._id }, { $set: { tags: ['test', 'vip'] } });
+    const sim = await upsert('b_A', '0521234567', { forTest: true });
+    expect(sim.client.tags).toEqual(['test', 'vip']);
+    const real = await upsert('b_A', '052-123 4567');
+    expect(real.created).toBe(false);
+    expect(real.client._id).toBe(made.client._id);
+    expect(real.client.tags).toEqual(['vip']);
+    expect((await testDb().collection('clients').findOne({ _id: made.client._id })).tags).toEqual(['vip']);
+  });
+
   it('a guest actor string stamps createdBy and no userId', async () => {
     const r = await upsert('b_A', '0521234567', { source: 'public_form', actor: 'public:form' });
     expect(r.client.createdBy).toBe('public:form');

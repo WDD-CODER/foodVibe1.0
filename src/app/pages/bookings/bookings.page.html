@@ -79,7 +79,18 @@
             >
           </span>
           <span class="c-list-body-cell c-col-actions bk-actions">
-            @if (b.status === 'confirmed') {
+            @if (b.status === 'confirmed' && b.kind === 'table') {
+            <button
+              type="button"
+              class="c-icon-btn"
+              data-testid="bk-edit"
+              [attr.aria-label]="'bk_edit' | translatePipe"
+              [appTooltip]="'bk_edit' | translatePipe"
+              (click)="openEdit(b)"
+            >
+              <lucide-icon name="pencil" [size]="16"></lucide-icon>
+            </button>
+            } @if (b.status === 'confirmed') {
             <button
               type="button"
               class="c-chip c-chip--tap"
@@ -132,5 +143,7 @@
     </div>
     }
   </section>
-  } } }
+  } } } @if (editing_(); as booking) {
+  <app-edit-booking-dialog [booking]="booking" (closed)="editing_.set(null)" />
+  }
 </section>

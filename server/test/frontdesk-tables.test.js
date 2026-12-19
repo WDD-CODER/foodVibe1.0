@@ -479,7 +479,9 @@ describe('cancel', () => {
     const { conversation, clientId } = await setup();
     const b = await seedBooking(clientId, 'bk1', 5, { requestId: 'rq1' });
     await col('requests').insertOne({
-      _id: 'rq1', businessId: 'b1', status: 'approved', statusHistory: [{ status: 'approved', at: NOW, by: 's', byName: '', via: 'server' }],
+      _id: 'rq1', schemaVersion: 2, businessId: 'b1', createdBy: 's', createdAt: NOW, updatedAt: NOW, kind: 'table', status: 'approved',
+      channel: 'sim', clientId, guestName: 'Dana', guestPhone: '0521234567', wanted: {}, answers: [], publicToken: 'R'.repeat(32),
+      statusHistory: [{ status: 'approved', at: NOW, by: 's', byName: '', via: 'server' }],
     });
     await say(conversation, { reply: 'x', intent: 'cancel', collected: {} });
     const after = await col('bookings').findOne({ _id: b._id });

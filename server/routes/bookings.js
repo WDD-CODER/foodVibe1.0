@@ -190,7 +190,8 @@ router.put('/:id/tables', verifyToken, requireModule('frontdesk'), requireModule
 })
 
 // PUT /api/v1/bookings/:id/when  { date?, time?, partySize?, tableKeys? }
-router.put('/:id/when', verifyToken, requireModule('frontdesk'), requireModule('tables'), async (req, res) => {
+// Plan 954: without the `tables` module a booking that holds no table changes directly; any other case is the engine's.
+router.put('/:id/when', verifyToken, requireModule('frontdesk'), async (req, res) => {
   try {
     const { date, time, partySize, tableKeys } = req.body ?? {}
     if ([date, time, partySize, tableKeys].every(v => v === undefined)) return bad(res)
@@ -201,6 +202,14 @@ router.put('/:id/when', verifyToken, requireModule('frontdesk'), requireModule('
     if (!assertCan(req, res, 'manageRequests', { type: TYPE, doc: current })) return
     if (tableKeys && !assertCan(req, res, 'editFrontDesk', { type: TYPE })) return
     if (current.kind !== 'table' || current.status !== 'confirmed') return res.status(409).json({ error: 'BAD_STATUS' })
+    if (!(await businessModules(scopeFilter(req).businessId)).includes('tables')) {
+      // INV-7: a booking that holds tables only ever moves through the engine.
+      if (current.tableKeys?.length) return res.status(403).json({ error: 'MODULE_OFF', module: 'tables' })
+      if (tableKeys) return bad(res)
+      const set = await tb.changeWhenPlain(db(), current, { date, time, partySize }, { now: Date.now() })
+      req.log.info({ event: 'bookings.changed', partySize: set.partySize, tables: 0, override: false })
+      return res.json(await db().collection(TYPE).findOne(scopeOf(req)))
+    }
     const ctx = await tablesCtx(req)
     if (tableKeys && !tb.checkTables(ctx.plan, tableKeys)) return res.status(400).json({ error: 'BAD_TABLES' })
     const r = await tb.changeWhen(db(), ctx, current, { date, time, partySize, tableKeys }, { now: Date.now(), via: 'member' })

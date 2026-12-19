@@ -30,17 +30,17 @@ function releasedUsername(name, id) {
   return `${name}~removed~${id}`
 }
 
-/** Plan 948: the longest real name a person may type (sign-up and "add team member"). */
-const DISPLAY_NAME_MAX_LENGTH = 60
+/** Plan 948: the longest display name (real name) a person may have. */
+const DISPLAY_NAME_MAX = 60
 
 /**
- * Plan 948: the one display-name rule. Returns the trimmed string, or `null` for a non-string or a blank value.
- * Throws nothing; the caller refuses a result longer than DISPLAY_NAME_MAX_LENGTH.
+ * Plan 948: the one display-name rule. Returns the trimmed string, or `null` for a non-string or blank value.
+ * Throws nothing; a caller refuses a result longer than DISPLAY_NAME_MAX.
  */
 function cleanDisplayName(value) {
   if (typeof value !== 'string') return null
   const trimmed = value.trim()
-  return trimmed.length ? trimmed : null
+  return trimmed ? trimmed : null
 }
 
-module.exports = { isValidUsername, isValidPasswordHash, isValidPlainPassword, releasedUsername, cleanDisplayName, DISPLAY_NAME_MAX_LENGTH }
+module.exports = { isValidUsername, isValidPasswordHash, isValidPlainPassword, releasedUsername, cleanDisplayName, DISPLAY_NAME_MAX }

@@ -15,6 +15,7 @@ import { KitchenStateService } from './kitchen-state.service'
 import { ScalingService } from './scaling.service'
 import { RecipeCostService } from './recipe-cost.service'
 import { TranslationService } from './translation.service'
+import { PermissionService } from './permission.service'
 import { UnitRegistryService } from './unit-registry.service'
 import { MAX_PREP_BATCHES_PER_BATCH, readYield } from '../engine/units'
 import type { UnitConversion } from '../engine/event-plan.types'
@@ -33,7 +34,8 @@ import {
   addStyledTableSheet,
   buildRecipeSheetBlock,
   downloadWorkbook,
-  heCategoryLabel
+  heCategoryLabel,
+  type RecipeSheetMoney
 } from './excel-workbook.util'
 import {
   groupRowsBySupplier,
@@ -41,6 +43,7 @@ import {
   supplierIdOfProduct,
   type SupplierSection
 } from '../utils/recipe-supplier-split.util'
+import { formatDate } from '../utils/supplier-orders.util'
 
 /** One row of a recipe's shopping list: category already in Hebrew. */
 interface RecipeShoppingRow {
@@ -86,6 +89,7 @@ export class RecipeExportService {
   private readonly scaling_ = inject(ScalingService)
   private readonly recipeCost_ = inject(RecipeCostService)
   private readonly translation_ = inject(TranslationService)
+  private readonly permission_ = inject(PermissionService)
   private readonly injector_ = inject(Injector)
 
   // ── Workbook builders (plan 471: testable, no download) ──────────────────────
@@ -194,7 +198,8 @@ export class RecipeExportService {
           '',
           { formula: `SUM(F${HOUSE_FIRST_DATA_ROW}:F${lastDataRow})` }
         ],
-        widths: [18, 28, 12, 10, 12, 12]
+        widths: [18, 28, 12, 10, 12, 12],
+        moneyColumns: [5, 6]
       })
     }
     return wb
@@ -260,11 +265,13 @@ export class RecipeExportService {
     const factor = this.scaling_.getScaleFactor(recipe, quantity)
     const scaledIngredients = this.scaling_.getScaledIngredients(recipe, factor)
     const scaledRecipe = this.scaledRecipe_(recipe, factor)
+    const money = this.sheetMoney_(recipe, quantity)
     const ingredientRows: (string | number)[][] = scaledIngredients.map((row, i) => {
       const ing = scaledRecipe.ingredients[i]
       const cost = ing ? this.recipeCost_.getCostForIngredient(ing) : 0
       const unitPrice = row.amount > 0 ? cost / row.amount : 0
-      return [row.name, roundExportNumber(row.amount), heUnit(row.unit), roundExportNumber(unitPrice)]
+      const lineTotal = money ? [roundExportNumber(cost)] : []
+      return [row.name, roundExportNumber(row.amount), heUnit(row.unit), roundExportNumber(unitPrice), ...lineTotal]
     })
 
     return {
@@ -276,10 +283,22 @@ export class RecipeExportService {
       sections: [
         {
           title: heHeader('ingredients_header'),
-          headerRow: [heHeader('ingredients_header'), heHeader('amount'), heHeader('unit'), heHeader('unit_price')],
+          headerRow: [
+            heHeader('ingredients_header'),
+            heHeader('amount'),
+            heHeader('unit'),
+            heHeader('unit_price'),
+            ...(money ? [heHeader('line_total')] : [])
+          ],
           rows: ingredientRows
         }
-      ]
+      ],
+      summary: money
+        ? [
+            { label: money.totalLabel, value: `₪${money.total.toFixed(2)}` },
+            { label: money.perPortionLabel, value: `₪${money.perPortion.toFixed(2)}` }
+          ]
+        : undefined
     }
   }
 
@@ -417,7 +436,10 @@ export class RecipeExportService {
 
   /** Meta line of every recipe sheet: yield and date. */
   private recipeMeta_(recipe: Recipe, quantity: number): string {
-    return [`${heHeader('yield')}: ${quantity} ${heUnit(recipe.yieldUnit ?? 'unit')}`, exportDateStr()].join(' · ')
+    return [
+      `${heHeader('yield')}: ${quantity} ${heUnit(recipe.yieldUnit ?? 'unit')}`,
+      formatDate(exportDateStr())
+    ].join(' · ')
   }
 
   private sortedSteps_(recipe: Recipe): RecipeStep[] {
@@ -443,13 +465,27 @@ export class RecipeExportService {
     }
   }
 
+  /** The total cost of `quantity` of the recipe and the cost of one; undefined when the caller cannot see money. */
+  private sheetMoney_(recipe: Recipe, quantity: number): RecipeSheetMoney | undefined {
+    if (!this.permission_.can('editMoney', { type: 'products' })) return undefined
+    const scaled = this.scaledRecipe_(recipe, this.scaling_.getScaleFactor(recipe, quantity))
+    const total = this.recipeCost_.computeRecipeCost(scaled)
+    return {
+      totalLabel: this.t_('export_total_cost'),
+      perPortionLabel: this.t_('export_cost_per_portion'),
+      total,
+      perPortion: quantity > 0 ? total / quantity : total
+    }
+  }
+
   private addInfoSheet_(wb: Workbook, recipe: Recipe, quantity: number): void {
     addRecipeInfoSheet(
       wb,
       recipe,
       quantity,
       { name: heHeader('info'), title: this.recipeName_(recipe), meta: this.recipeMeta_(recipe, quantity) },
-      { scaling: this.scaling_, recipeCost: this.recipeCost_ }
+      { scaling: this.scaling_, recipeCost: this.recipeCost_ },
+      this.sheetMoney_(recipe, quantity)
     )
   }
 
@@ -483,7 +519,8 @@ export class RecipeExportService {
       totalRow: items.length
         ? ['', this.t_('shopping_total'), '', '', '', { formula: `SUM(F${HOUSE_FIRST_DATA_ROW}:F${lastDataRow})` }]
         : undefined,
-      widths: [18, 28, 12, 10, 12, 12]
+      widths: [18, 28, 12, 10, 12, 12],
+      moneyColumns: [5, 6]
     })
   }
 

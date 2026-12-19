@@ -61,9 +61,9 @@
     </div>
   }
 
-  @if (request().answers.length) {
+  @if (answers_().length) {
     <dl class="rq-answers">
-      @for (answer of request().answers; track answer.questionKey) {
+      @for (answer of answers_(); track answer.questionKey) {
         <div class="rq-answer">
           <dt>{{ answer.label }}</dt>
           <dd>{{ answer.value }}</dd>

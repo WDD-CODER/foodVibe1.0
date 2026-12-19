@@ -20,6 +20,7 @@ describe('ClientPickerComponent', () => {
   let el: HTMLElement
   let clientData: jasmine.SpyObj<ClientDataService>
   let isOwner_: ReturnType<typeof signal<boolean>>
+  let clients_: ReturnType<typeof signal<Client[]>>
   let picks: Client[]
   let clears: number
   let adding: boolean[]
@@ -44,9 +45,11 @@ describe('ClientPickerComponent', () => {
   }
 
   beforeEach(async () => {
-    clientData = jasmine.createSpyObj<ClientDataService>('ClientDataService', ['addClient'], {
-      allClients_: signal<Client[]>([dana, simGuest])
+    clients_ = signal<Client[]>([dana, simGuest])
+    clientData = jasmine.createSpyObj<ClientDataService>('ClientDataService', ['addClient', 'ensureLoaded'], {
+      allClients_: clients_
     })
+    clientData.ensureLoaded.and.resolveTo()
     clientData.addClient.and.resolveTo(added)
     isOwner_ = signal(true)
     await TestBed.configureTestingModule({
@@ -70,6 +73,16 @@ describe('ClientPickerComponent', () => {
     fixture.componentInstance.addingChange.subscribe((v) => adding.push(v))
     fixture.detectChanges()
     el = fixture.nativeElement
+  })
+
+  it('asks for the client list when it opens and lists a client that arrives (plan 954)', () => {
+    expect(clientData.ensureLoaded).toHaveBeenCalled()
+    clients_.set([{ _id: 'c5', name: 'משפחת גולן', phone: '050-6660001' } as Client, dana])
+    combobox().query.set('גולן')
+    fixture.detectChanges()
+    const first = el.querySelector('[role="option"]')!
+    expect(first.textContent).toContain('משפחת גולן')
+    expect(first.textContent).toContain('050-6660001')
   })
 
   it('offers matching clients after two letters and emits the pick', () => {

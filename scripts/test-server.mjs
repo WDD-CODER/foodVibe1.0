@@ -5,8 +5,7 @@
  * shared file (lib/local-ci.mjs focusedTests). Everywhere else — CI, main, a run branch's final gate, a slot, or
  * FULL_SERVER_TESTS=1 — it runs the whole server suite (`pnpm run test:server:all`), as before.
  * A change to a shared test helper or the app's wiring (server/app.js, server/db.js, server/test/helpers/**,
- * vitest config, package files) runs the whole suite too, and so does a focused list too long for the Windows command
- * line. The whole suite still runs at the program merge (CI).
+ * vitest config, package files) runs the whole suite too. The whole suite still runs at the program merge (CI).
  *
  *   node scripts/test-server.mjs            → TEST_SERVER: focused 7 of 219 files (base origin/orch/pilot-w3) …
  */
@@ -71,14 +70,17 @@ const picked = focusedTests({ changed: relevant, files, read: (f) => readFileSyn
 console.log(`TEST_SERVER: focused ${picked.length} of ${files.length} files (base ${base}; ${relevant.length} server/shared file(s) changed)`)
 if (!picked.length) { console.log('TEST_SERVER: no server test file matches the diff — nothing to run'); process.exit(0) }
 for (const f of picked) console.log(`  ${f}`)
-// Plan 948: cmd.exe stops at 8191 characters and the pnpm and vitest shims add their own paths, so a long list runs
-// the whole suite instead (no file list at all).
-const tooLong = picked.join(' ').length > 4000
-if (process.env.TEST_SERVER_DRY === '1') {
-  if (tooLong) console.log('TEST_SERVER: the list is too long for one command line — a real run takes the whole suite')
-  process.exit(0)
-}
-if (tooLong) full(`the focused list (${picked.length} files) is too long for one command line`)
+if (process.env.TEST_SERVER_DRY === '1') process.exit(0)
 let status = run('pnpm', ['run', 'build:schemas'])
-if (status === 0) status = run('pnpm', ['exec', 'vitest', 'run', ...picked.map((f) => f.replace(/^server\//, ''))], join(root, 'server'))
+if (status !== 0) process.exit(status)
+// Plan 948: cmd.exe refuses a command line over 8191 characters, so a long focused list runs in batches.
+const batches = [[]]
+let length = 0
+for (const f of picked.map((p) => p.replace(/^server\//, ''))) {
+  if (length + f.length > 6000 && batches.at(-1).length) { batches.push([]); length = 0 }
+  batches.at(-1).push(f)
+  length += f.length + 1
+}
+// Every batch runs, so one report names every failure; any failing batch makes the exit code non-zero.
+for (const batch of batches) status = run('pnpm', ['exec', 'vitest', 'run', ...batch], join(root, 'server')) || status
 process.exit(status)

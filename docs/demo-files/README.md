@@ -4,10 +4,12 @@ Made by `node docs/demo-files/make.mjs` (the output is committed). Try them on t
 (`pnpm run seed:pilot-demo` first, so the names below exist). Re-run the seed on a new day to keep the events dated today,
 and re-run `make.mjs` in a new month to keep the sales file in last month.
 
-- `price-list-hebrew.csv` — the template headers, 12 rows: 4 match demo products (בצל יבש and קמח לבן at the same price, עגבנייה up, חזה עוף down), 2 rows have no unit (a warning, not an error).
+The counts below are for that seeded demo business. On a fresh business they differ: it has none of these products or suppliers, so every usable price row is new and no price changes or rises.
+
+- `price-list-hebrew.csv` — the template headers, 12 rows: 4 match demo products (בצל יבש and קמח לבן at the same price, עגבנייה up, חזה עוף down), 2 rows have no unit: they show «דורש בדיקה» and are left out of the save until they get a unit, picked on the row or written in the file.
 - `price-list-other-columns.xlsx` — English-ish headers in another order (Vendor, Item, Pack, Pack Qty, Price, Unit); the price is per pack, so tick "price per pack" and the unit price is divided by the pack quantity.
 - `price-list-windows1255.csv` — `;` separator, windows-1255 encoding, comma decimals: the Hebrew must read right with no mapping by hand.
-- `price-list-above-agreed.csv` — «ירקות השדה» above its own prices (מלפפון +10%, פלפל אדום +25%) and קישוא at its price. Choose «ירקות השדה» in the supplier box before saving: a file does not choose the supplier, and without one the «price above the agreed price» strip has no agreed price to compare.
+- `price-list-above-agreed.csv` — «ירקות השדה» above its own prices (מלפפון +10%, פלפל אדום +25%) and קישוא at its price. The file has a supplier column, so each row takes its supplier from the file and the page shows no «ספק לכל הקובץ» box. After saving, the rises feed the dashboard card «מחירים שעלו ב-60 הימים האחרונים»; a file import shows no «price above the agreed price» strip (that strip is for invoice prices).
 - `sales-pos-demo.csv` — a till export of last month, days 3 to 10: the seven menu dishes plus קולה זירו and תוספת צ׳יפס (no dish has those names, so they wait for a link).
 - `suppliers-a.csv` — 3 new suppliers, all created.
 - `suppliers-b.csv` — 2 new suppliers and «ירקות השדה», which the demo data already has: shown as skipped.

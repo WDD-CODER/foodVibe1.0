@@ -10,7 +10,7 @@ import { ConfirmModalService } from '@services/confirm-modal.service'
 import { TranslationService } from '@services/translation.service'
 import { QUESTION_TYPES, type RequestKindConfig } from '@models/front-desk-profile.model'
 import type { FrontDeskQuestion, FrontDeskRequestKind } from '@schemas/entities/front-desk-profile.schema'
-import { WANTED_QUESTION_KEYS } from '@schemas/front-desk-templates'
+import { choiceOptionsOf, WANTED_QUESTION_KEYS } from '@schemas/front-desk-templates'
 
 export const MAX_QUESTIONS = 12
 const DURATION_KINDS: readonly FrontDeskRequestKind[] = ['table', 'tasting', 'consultation']
@@ -92,6 +92,12 @@ export class RequestKindCardComponent {
 
   protected optionText_(option: string): string {
     return this.translation.translate(option)
+  }
+
+  /** Plan 934: what the guest sees while a question's own list is empty; '' when there are no default words. */
+  protected defaultsHint_(q: FrontDeskQuestion): string {
+    const shown = q.options?.length ? [] : choiceOptionsOf(q)
+    return shown.length ? this.translation.translate('fd_q_options_default').replace('{list}', shown.join(', ')) : ''
   }
 
   protected isBadChoice_(q: FrontDeskQuestion): boolean {

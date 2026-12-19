@@ -56,6 +56,10 @@ describe('PublicRequestPage (plan 555)', () => {
     fixture.detectChanges()
   }
 
+  /** Dictionary words a test needs; every other key reads as itself. */
+  let words: Record<string, string> = {}
+  beforeEach(() => (words = {}))
+
   async function setup(result: PublicProfileResult | Promise<never>): Promise<void> {
     api = {
       availability: jasmine.createSpy('availability').and.resolveTo({ ok: true, slots: [] }),
@@ -76,7 +80,7 @@ describe('PublicRequestPage (plan 555)', () => {
           provide: ActivatedRoute,
           useValue: { snapshot: { paramMap: convertToParamMap({ slug: 'my-place' }) }, queryParamMap: query }
         },
-        { provide: TranslationService, useValue: { translate: (k: string | undefined) => k ?? '' } },
+        { provide: TranslationService, useValue: { translate: (k: string | undefined) => words[k ?? ''] ?? k ?? '' } },
         {
           provide: UserMsgService,
           useValue: jasmine.createSpyObj('UserMsgService', ['onSetSuccessMsg', 'onSetErrorMsg'])
@@ -251,6 +255,87 @@ describe('PublicRequestPage (plan 555)', () => {
     expect('areaKey' in input).toBeFalse()
     expect(input.wanted).toEqual({ date: '2030-01-01', partySize: 2 })
     expect(el().textContent).toContain('pb_done_title')
+  })
+
+  describe('plan 934: Hebrew choices, past dates, hours and phone', () => {
+    const chef = (): PublicProfileResult => {
+      if (PROFILE.state !== 'ready') throw new Error('fixture')
+      return {
+        state: 'ready',
+        profile: {
+          ...PROFILE.profile,
+          phone: '04-8123456',
+          hours: [
+            { days: 'א-ה', time: '12:00–23:00' },
+            { days: 'ו', time: '12:00–16:00' }
+          ],
+          kinds: [
+            {
+              kind: 'event',
+              questions: [
+                {
+                  key: 'kitchen_on_site',
+                  label: 'fd_q_kitchen_on_site',
+                  type: 'choice',
+                  required: false,
+                  options: ['fd_opt_yes', 'fd_opt_no']
+                }
+              ],
+              rules: {}
+            }
+          ]
+        }
+      }
+    }
+
+    it('the choice list reads in Hebrew and sends the key', async () => {
+      words = { fd_q_kitchen_on_site: 'יש מטבח במקום?', fd_opt_yes: 'כן', fd_opt_no: 'לא' }
+      await setup(chef())
+      const questions = (
+        cmp() as unknown as { extraQuestions_: () => { choices: { value: string; label: string }[] }[] }
+      ).extraQuestions_()
+      expect(questions[0].choices).toEqual([
+        { value: 'fd_opt_yes', label: 'כן' },
+        { value: 'fd_opt_no', label: 'לא' }
+      ])
+      cmp().date_.set('2030-01-01')
+      cmp().answers_.set({ kitchen_on_site: 'fd_opt_yes' })
+      cmp().goNext()
+      query.next(convertToParamMap({ step: '3' }))
+      await settle()
+      cmp().name_.set('דנה כהן')
+      cmp().phone_.set('0521234567')
+      cmp().consent_.set(true)
+      await cmp().submit()
+      expect(api.send.calls.mostRecent().args[1].answers).toEqual([
+        { questionKey: 'kitchen_on_site', value: 'fd_opt_yes' }
+      ])
+    })
+
+    it('a date before today shows the reason and the next step stays closed', async () => {
+      words = { pb_date_past: 'התאריך הזה כבר עבר — בחרו תאריך עתידי' }
+      await setup(chef())
+      cmp().date_.set('2020-01-01')
+      await settle()
+      expect(el().textContent).toContain('התאריך הזה כבר עבר — בחרו תאריך עתידי')
+      cmp().goNext()
+      query.next(convertToParamMap({ step: '3' }))
+      await settle()
+      expect(cmp().step_()).toBe(2)
+      cmp().date_.set('2030-01-01')
+      await settle()
+      expect(el().textContent).not.toContain('התאריך הזה כבר עבר')
+    })
+
+    it('shows the opening hours and a call link with the phone', async () => {
+      await setup(chef())
+      const hours = el().querySelector('[data-testid="pb-hours"]')?.textContent
+      expect(hours).toContain('א-ה 12:00–23:00')
+      expect(hours).toContain('ו 12:00–16:00')
+      const link = el().querySelector('[data-testid="pb-phone-link"]')
+      expect(link?.getAttribute('href')).toBe('tel:048123456')
+      expect(link?.textContent).toContain('04-8123456')
+    })
   })
 
   describe('table mode (plan 670)', () => {

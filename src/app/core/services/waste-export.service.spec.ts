@@ -118,4 +118,15 @@ describe('WasteExportService', () => {
     await service.exportReport([entry('a')], 'month')
     expect(name).toBe('waste-report_month.xlsx')
   })
+
+  it('writes the cost cells as shekels (plan 922)', async () => {
+    const costs: Record<string, number> = { a: 2.5, b: 27.5 }
+    spyOn(service, 'costOf').and.callFake((e: WasteEntry) => costs[e._id] ?? 36.25)
+    const wb = await service.buildReportWorkbook([entry('a'), entry('b'), entry('c')], 'week')
+    const ws = wb.worksheets[3]
+    expect([4, 5, 6].map((r) => ws.getCell(r, 9).value)).toEqual([2.5, 27.5, 36.25])
+    for (const row of [4, 5, 6, 7]) expect(ws.getCell(row, 9).numFmt).toBe('"₪"#,##0.00')
+    expect(wb.worksheets[0].getCell(4, 3).numFmt).toBe('"₪"#,##0.00')
+    expect(wb.worksheets[0].getCell(4, 2).numFmt).toBeFalsy()
+  })
 })

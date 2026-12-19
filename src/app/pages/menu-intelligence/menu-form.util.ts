@@ -22,6 +22,15 @@ export function pruneBlankMenuItems(sections: FormArray): void {
   }
 }
 
+/** Plan 938: a course with no name and no dish holds nothing: drop it before validating/saving. */
+export function pruneUnnamedEmptySections(sections: FormArray): void {
+  for (let i = sections.length - 1; i >= 0; i--) {
+    const section = sections.at(i)
+    const items = section.get('items') as FormArray
+    if (!section.get('name')?.value?.trim() && items.controls.every(isBlankItem)) sections.removeAt(i)
+  }
+}
+
 /**
  * Plan 496: index of the first empty dish row (no recipeId) in a course, ignoring skipIndex (a row being renamed), else -1.
  * Reads "blank" exactly like pruneBlankMenuItems.
@@ -71,7 +80,7 @@ export function missingMenuFieldsMessage(form: FormGroup, translation: Translati
   if (form.get('guestCount')?.invalid) missing.push(t('menu_field_guest_count'))
   if (form.get('servingType')?.invalid) missing.push(t('menu_field_serving_type'))
   const sections = (form.get('sections') as FormArray).controls as AbstractControl[]
-  if (sections.some((s) => s.get('name')?.invalid)) missing.push(t('menu_field_section_name'))
+  if (sections.some((s) => s.get('name')?.invalid)) missing.push(t('menu_field_course_name'))
   const base = t('menu_missing_fields')
   return missing.length ? `${base}: ${missing.join(', ')}` : base
 }

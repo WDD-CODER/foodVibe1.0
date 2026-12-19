@@ -13,6 +13,7 @@ const { tableServiceOf } = require('../generated/schemas/front-desk/table-servic
 const { jerusalemEpoch } = require('../generated/schemas/front-desk/local-time')
 const { turnFor, candidates, assign, alternatives } = require('../generated/schemas/front-desk/table-engine')
 const holds = require('./table-holds')
+const { logger } = require('../logger')
 
 const WALK_IN_CLIENT_ID = '__walk_in__'
 const TEST_CLIENT_ID = '__test__'
@@ -222,6 +223,24 @@ const MOVES = {
   seated: ['finished', 'cancelled'],
 }
 
+/** Plan 954: the request a cancelled booking came from is cancelled too, when it is still `approved`. */
+async function cancelRequestOf(db, booking, { by, byName, via, now }) {
+  const requests = db.collection('requests')
+  const scope = { _id: booking.requestId, businessId: booking.businessId, status: 'approved' }
+  const request = await requests.findOne(scope)
+  if (!request) return
+  const entry = { status: 'cancelled', at: now, by, byName, via }
+  const check = checkStoredDoc('requests', {
+    ...request, status: 'cancelled', updatedAt: now, statusHistory: [...(request.statusHistory ?? []), entry],
+  })
+  if (!check.ok) {
+    // The booking is already cancelled: an old request that fails the schema is left as it is and reported.
+    logger.warn({ event: 'bookings.request_cancel.invalid', requestId: request._id })
+    return
+  }
+  await requests.updateOne(scope, { $set: { status: 'cancelled', updatedAt: now }, $push: { statusHistory: entry } })
+}
+
 /**
  * Plan 676: the one function that moves a booking's status (the route, the jobs and a guest's tap call it).
  * `{ ok: true, booking }` or `{ ok: false, code: 'NOT_FOUND' | 'BAD_STATUS' | 'STATUS_CHANGED' | 'INVALID', issues? }`.
@@ -251,6 +270,7 @@ async function moveBookingStatus(db, { businessId, id, status, by, byName, via, 
     const still = await col.findOne(scope, { projection: { _id: 1 } })
     return { ok: false, code: still ? 'STATUS_CHANGED' : 'NOT_FOUND' }
   }
+  if (status === 'cancelled' && current.requestId) await cancelRequestOf(db, current, { by, byName, via, now })
   if (current.tableKeys?.length && ['finished', 'cancelled', 'no_show'].includes(status)) {
     await holds.release(db, current.businessId, current._id, now)
   }
@@ -282,27 +302,36 @@ async function changeWhen(db, ctx, booking, { date, time, partySize, tableKeys }
 }
 
 /**
+ * Plan 954: the change of a `confirmed` booking that holds no table, for a business without the `tables` module: no
+ * engine and no holds. The wall date and time are Jerusalem's; the duration stays. Returns what was written; an invalid
+ * document throws `INVALID_DOC`, a booking that left `confirmed` meanwhile throws `STATUS_CHANGED`.
+ */
+async function changeWhenPlain(db, booking, { date, time, partySize }, { now }) {
+  const next = { date: date ?? booking.date, time: time ?? booking.time, partySize: partySize ?? booking.partySize }
+  const startAt = jerusalemEpoch(next.date, next.time)
+  const set = { ...next, startAt, endAt: startAt + booking.durationMinutes * MIN_MS, updatedAt: now }
+  const check = checkStoredDoc('bookings', { ...booking, ...set })
+  if (!check.ok) throw Object.assign(new Error('INVALID_DOC'), { code: 'INVALID_DOC', issues: check.issues })
+  const w = await db.collection('bookings').updateOne(
+    { _id: booking._id, businessId: booking.businessId, ...LIVE, status: 'confirmed' }, { $set: set },
+  )
+  if (!w.matchedCount) throw Object.assign(new Error('STATUS_CHANGED'), { code: 'STATUS_CHANGED' })
+  return set
+}
+
+/**
  * Plan 680: a guest's cancel of a confirmed booking (the same move as plan 676's CANCEL tap): the booking becomes
  * `cancelled` with a history entry `via: 'guest'`, its holds are released from `now`, and the request it came from
- * is `cancelled` when it is `approved`. The cutoff is the caller's check. `{ ok: true, booking }` or the move's refusal.
+ * is `cancelled` when it is `approved` (by the move itself). The cutoff is the caller's check.
+ * `{ ok: true, booking }` or the move's refusal.
  */
 async function cancelByGuest(db, booking, { now }) {
-  const moved = await moveBookingStatus(db, {
+  return moveBookingStatus(db, {
     businessId: booking.businessId, id: booking._id, status: 'cancelled', by: 'guest', byName: '', via: 'guest', now,
   })
-  if (moved.ok && booking.requestId) {
-    await db.collection('requests').updateOne(
-      { _id: booking.requestId, businessId: booking.businessId, status: 'approved' },
-      {
-        $set: { status: 'cancelled', updatedAt: now },
-        $push: { statusHistory: { status: 'cancelled', at: now, by: 'guest', byName: '', via: 'guest' } },
-      },
-    )
-  }
-  return moved
 }
 
 module.exports = {
   MOVES, moveBookingStatus, WALK_IN_CLIENT_ID, wallOf, loadTableContext, checkTables, overrideOf, reserveTable, bookTable, rebookTable,
-  changeWhen, cancelByGuest, holdsByDate, countBooking, createWalkIn,
+  changeWhen, changeWhenPlain, cancelByGuest, holdsByDate, countBooking, createWalkIn,
 }

@@ -313,6 +313,7 @@ router.post('/apply', verifyToken, (req, res, next) => {
           source: invoice ? 'invoice' : 'import',
         }
         if (invoiceId) historyRow.invoiceId = invoiceId
+        if (invoice?.invoiceDate) historyRow.invoiceDate = invoice.invoiceDate
         if (checkStoredDoc('priceHistory', historyRow).ok) historyRows.push(historyRow)
         else historySkipped += 1
       }

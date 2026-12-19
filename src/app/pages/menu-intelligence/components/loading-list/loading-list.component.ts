@@ -168,6 +168,10 @@ export class LoadingListComponent {
   )
 
   private readonly loadedKeys_ = computed(() => new Set((this.event_()?.siteLogistics?.loaded ?? []).map((r) => r.key)))
+  /** Plan 948: the stored stamp of each loaded row, by key. */
+  private readonly loadedStamps_ = computed(
+    () => new Map((this.event_()?.siteLogistics?.loaded ?? []).map((r) => [r.key, r] as const))
+  )
 
   protected readonly groups_ = computed<LoadingGroup[]>(() => {
     const rows = this.rows_()
@@ -204,11 +208,11 @@ export class LoadingListComponent {
   }
 
   /**
-   * Plan 948 (F-061): «נטען על ידי מיכל · 14:05» from the stored stamp, with the day when the tick was not today
-   * (the rule of `daily_prep_done_by`); '' when the row is not loaded or the stamp has no name.
+   * Plan 948: «נטען על ידי מיכל · 14:05» under a loaded row, with the day when the tick was not today
+   * (the same rule as the daily prep sheet's «סומן על ידי»). Empty when the row is not loaded or has no name.
    */
   protected loadedByText(key: string): string {
-    const stamp = (this.event_()?.siteLogistics?.loaded ?? []).find((r) => r.key === key)
+    const stamp = this.loadedStamps_().get(key)
     if (!stamp?.byName) return ''
     const time = new Date(stamp.at).toLocaleTimeString('he-IL', {
       timeZone: 'Asia/Jerusalem',

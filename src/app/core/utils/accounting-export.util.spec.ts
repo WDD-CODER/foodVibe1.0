@@ -206,4 +206,52 @@ describe('buildJournalRows', () => {
     expect(text).toContain(',purchases,5000,100.00,0.00,')
     expect(text.endsWith('\r\n')).toBeTrue()
   })
+
+  describe('the preview the dialog shows (plan 922)', () => {
+    const four = [90, 315, 990, 460].map((total, i) =>
+      inv(`i${i}`, {
+        vatIncluded: false,
+        invoiceDate: `2026-11-0${i + 1}`,
+        lines: [{ printedName: 'a', lineTotal: total }] as Invoice['lines']
+      })
+    )
+
+    it('gives each invoice its purchases, VAT and supplier credit, and the totals', () => {
+      const { invoices, totals } = buildJournalRows(four, OPTS)
+      expect(invoices.map((i) => [i.purchasesAgorot, i.vatAgorot, i.creditAgorot])).toEqual([
+        [9000, 1620, 10620],
+        [31500, 5670, 37170],
+        [99000, 17820, 116820],
+        [46000, 8280, 54280]
+      ])
+      expect(totals).toEqual({ purchasesAgorot: 185500, vatAgorot: 33390, creditAgorot: 218890 })
+      expect(invoices.every((i) => i.reasons.length === 0)).toBeTrue()
+    })
+
+    it('names why an invoice needs a look: VAT mode, date, or both', () => {
+      const { invoices, counts } = buildJournalRows(
+        [
+          inv('v', { vatIncluded: undefined, createdAt: Date.UTC(2026, 10, 1) }),
+          inv('d', { invoiceDate: undefined }),
+          inv('both', { vatIncluded: undefined, invoiceDate: undefined, createdAt: Date.UTC(2026, 10, 13) })
+        ],
+        OPTS
+      )
+      expect(invoices.map((i) => [i.id, i.reasons])).toEqual([
+        ['v', ['vat']],
+        ['d', ['date']],
+        ['both', ['vat', 'date']]
+      ])
+      expect(counts.check).toBe(3)
+    })
+
+    it('shows a credit note as negative amounts and leaves the journal rows as they were', () => {
+      const note = inv('c', { isCreditNote: true })
+      const { invoices, totals, rows } = buildJournalRows([note, inv('a')], OPTS)
+      expect(invoices.find((i) => i.id === 'c')?.purchasesAgorot).toBe(-10000)
+      expect(totals.creditAgorot).toBe(0)
+      expect(rows.length).toBe(6)
+      expect(rows.every((r) => r.debitAgorot >= 0 && r.creditAgorot >= 0)).toBeTrue()
+    })
+  })
 })

@@ -191,7 +191,7 @@ async function handleInbound(db, input, { log = logger } = {}) {
   let ownerId = clientId;
   if (!ownerId) {
     const { client, created: clientCreated } = await upsertClientByPhone(db, businessId, {
-      name: guestName || waId, phone: waId, source: transport.clientSource, actor: actor ?? defaultActor(),
+      name: guestName || waId, phone: waId, source: transport.clientSource, actor: actor ?? defaultActor(), forTest: test,
     });
     if (test && clientCreated) {
       await db.collection('clients').updateOne({ _id: client._id, businessId }, { $set: { tags: ['test'], kinds: ['lead'] } });

@@ -172,7 +172,7 @@ export class TeamService {
 
   /**
    * Adds a staff member; the password is hashed here and never sent in plain text.
-   * Plan 948: `displayName` (the real name) is sent only when not blank.
+   * Plan 948: `displayName` (the real name) is sent only when it is not blank.
    */
   async addStaff(name: string, plainPassword: string, displayName?: string): Promise<AddStaffResult> {
     try {
@@ -185,7 +185,15 @@ export class TeamService {
       return { ok: true }
     } catch (err) {
       const status = (err as { status?: number }).status
-      const errorKey = status === 409 ? 'username_taken' : status === 400 ? 'username_invalid_chars' : 'server_error'
+      const code = (err as { error?: { error?: string } }).error?.error
+      const errorKey =
+        status === 409
+          ? 'username_taken'
+          : status === 400
+            ? code === 'INVALID_DISPLAY_NAME'
+              ? 'display_name_too_long'
+              : 'username_invalid_chars'
+            : 'server_error'
       this.logRefusal('Team member could not be added', 'team.add_refused', status, err)
       return { ok: false, errorKey }
     }

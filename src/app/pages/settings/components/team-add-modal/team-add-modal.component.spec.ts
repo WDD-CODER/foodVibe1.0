@@ -59,39 +59,49 @@ describe('TeamAddModalComponent (plan 873)', () => {
   describe('plan 948: the real name box', () => {
     const box = () =>
       (fixture.nativeElement as HTMLElement).querySelector<HTMLInputElement>('[data-testid="team-display-name"]')
-    const changes = () => (fixture.componentInstance as unknown as { hasChanges_: () => boolean }).hasChanges_()
-    const setName = (v: string) =>
-      (fixture.componentInstance as unknown as { displayName_: { set: (v: string) => void } }).displayName_.set(v)
+    const type = async (value: string) => {
+      // ngModel inside a <form> registers its control one tick after the first render.
+      await fixture.whenStable()
+      const input = box()!
+      input.value = value
+      input.dispatchEvent(new Event('input'))
+      fixture.detectChanges()
+      await fixture.whenStable()
+    }
 
-    it('has a "שם מלא" box with its label', () => {
+    it('has a "שם מלא" box labelled team_display_name, after the login name', () => {
+      const host = fixture.nativeElement as HTMLElement
       expect(box()).not.toBeNull()
-      expect((fixture.nativeElement as HTMLElement).textContent).toContain('team_display_name')
+      expect(host.querySelector('label[for="team-display-name"]')?.textContent).toContain('team_display_name')
+      const ids = Array.from(host.querySelectorAll('input')).map((i) => i.id)
+      expect(ids.indexOf('team-display-name')).toBe(ids.indexOf('team-name') + 1)
     })
 
     it('its text is sent as displayName', async () => {
+      await type('  יובל ממן ')
       cmp().name_.set('rdpc_cook')
       cmp().password_.set('abcdefg1')
-      setName('  יובל ממן ')
       await cmp().add()
       expect(team.addStaff).toHaveBeenCalledWith('rdpc_cook', 'abcdefg1', 'יובל ממן')
     })
 
-    it('an empty box sends no displayName', async () => {
+    it('an empty or blank box sends no displayName', async () => {
+      await type('   ')
       cmp().name_.set('rdpc_cook')
       cmp().password_.set('abcdefg1')
-      setName('   ')
       await cmp().add()
       expect(team.addStaff.calls.mostRecent().args.length).toBe(2)
     })
 
-    it('a 61-character text is cut by maxlength 60', () => {
+    it('stops at 60 characters (maxlength)', () => {
       expect(box()!.maxLength).toBe(60)
       expect(box()!.getAttribute('maxlength')).toBe('60')
     })
 
-    it('typing only in the box counts as unsaved changes', () => {
+    it('typed text counts as an unsaved change', async () => {
+      const changes = () => (fixture.componentInstance as unknown as { hasChanges_: () => boolean }).hasChanges_()
       expect(changes()).toBeFalse()
-      setName('יובל')
+      await type('יובל')
       expect(changes()).toBeTrue()
     })
   })

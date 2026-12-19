@@ -13,7 +13,7 @@ import { FrontDeskProfileDataService } from '@services/front-desk-profile-data.s
 import { PermissionService } from '@services/permission.service'
 import { RequestDataService } from '@services/request-data.service'
 import { TranslationService } from '@services/translation.service'
-import { WANTED_QUESTION_KEYS } from '@schemas/front-desk-templates'
+import { choiceOptionsOf, WANTED_QUESTION_KEYS } from '@schemas/front-desk-templates'
 import { REQUEST_KINDS, type FrontDeskRequest, type ManualRequestInput, type RequestKind } from '@models/request.model'
 import type { Client } from '@models/client.model'
 
@@ -89,7 +89,7 @@ export class NewRequestDialogComponent {
         label: this.translation.translate(q.label),
         type: q.type,
         required: q.required,
-        options: (q.options ?? []).map((o) => ({ value: this.translation.translate(o), label: o }))
+        options: choiceOptionsOf(q).map((o) => ({ value: this.translation.translate(o), label: o }))
       }))
   )
   protected readonly timeBound_ = computed(() => TIME_BOUND.includes(this.kind_()))
