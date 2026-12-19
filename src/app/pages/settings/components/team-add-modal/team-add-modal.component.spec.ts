@@ -60,6 +60,8 @@ describe('TeamAddModalComponent (plan 873)', () => {
     const box = () =>
       (fixture.nativeElement as HTMLElement).querySelector<HTMLInputElement>('[data-testid="team-display-name"]')
     const type = async (value: string) => {
+      // ngModel inside a <form> registers its control one tick after the first render.
+      await fixture.whenStable()
       const input = box()!
       input.value = value
       input.dispatchEvent(new Event('input'))
