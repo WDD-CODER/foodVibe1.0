@@ -55,6 +55,7 @@ the append-only hotspots (`src/styles.scss, public/assets/data/dictionary.json, 
 never rewrite or remove an existing entry without escalating).
 
 ```scope
+server/routes/generic.js
 server/models/user.model.js
 server/utils/username.js
 server/utils/actor.js
