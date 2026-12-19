@@ -95,6 +95,8 @@ src/app/core/services/base-entity-data.service.ts
 src/app/core/services/base-entity-data.service.spec.ts
 src/app/core/services/unit-registry.service.ts
 src/app/core/services/unit-registry.service.spec.ts
+src/app/pages/public-request/public-request.page.ts
+src/app/pages/public-request/public-request.page.spec.ts
 ```
 
 ## Read Scope
