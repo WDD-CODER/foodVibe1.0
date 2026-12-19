@@ -327,7 +327,9 @@
           type="button"
           class="c-btn-ghost"
           data-testid="stk-move-counted"
-          [appDisabledWhy]="countedCount_() === 0 ? ('why_nothing_counted' | translatePipe) : null"
+          [appDisabledWhy]="
+            countedCount_() === 0 && aiRows_().size === 0 ? ('why_nothing_counted' | translatePipe) : null
+          "
           (click)="moveCountedToTop()"
         >
           <lucide-icon name="chevron-up" [size]="18"></lucide-icon>
@@ -339,6 +341,7 @@
           class="c-list-row"
           data-testid="stk-row"
           [class.stock-count__row--error]="errorProductId_() === row.product._id"
+          [class.stock-count__row--needs-action]="aiRows_().has(row.product._id) && needsAction_(row.state)"
         >
           <!-- Plan 762: the name in one container, the row's controls in another. On a phone each is a line of its
                own (name on top); above it both are layout-less and the row is one line. -->
@@ -349,9 +352,17 @@
               }
               <span appNameFit [appTooltip]="row.product.nameHebrew">{{ row.product.nameHebrew }}</span>
               @if (aiRows_().has(row.product._id)) {
-                <span class="c-chip c-chip--tag c-chip--amber stock-count__ai-tag" data-testid="stk-ai-tag">{{
-                  'stk_ai_tag' | translatePipe
-                }}</span>
+                @if (needsAction_(row.state)) {
+                  <span
+                    class="c-chip c-chip--tag c-chip--amber stock-count__ai-tag"
+                    data-testid="stk-ai-needs-action"
+                    >{{ 'stk_ai_needs_action' | translatePipe }}</span
+                  >
+                } @else {
+                  <span class="c-chip c-chip--tag c-chip--amber stock-count__ai-tag" data-testid="stk-ai-tag">{{
+                    'stk_ai_tag' | translatePipe
+                  }}</span>
+                }
               }
             </div>
           </div>

@@ -139,6 +139,19 @@
     color: var(--color-danger);
   }
 
+  // Plan 962: an AI row that waits for the person — a warning tint and an accent on the start edge. The error
+  // tint below wins over this one.
+  .stock-count__row--needs-action > *,
+  .stock-count__row--needs-action > * > * {
+    background: color-mix(in srgb, var(--color-warning) 12%, transparent);
+  }
+
+  .stock-count__row--needs-action .stock-count__name {
+    flex-wrap: wrap;
+
+    border-inline-start: var(--space-1) solid var(--color-warning);
+  }
+
   .stock-count__row--error > *,
   .stock-count__row--error > * > * {
     background: color-mix(in srgb, var(--color-danger) 12%, transparent);

@@ -728,18 +728,33 @@ export class StockCountComponent implements OnInit {
     this.setUnit(product, key)
   }
 
-  /** Plan 651: the counted rows go to the top of the list. */
-  protected moveCountedToTop(): void {
-    const rows = this.rows_()
-    this.topIds_.set(
-      this.products_()
-        .filter((p) => rows[p._id]?.counted)
-        .map((p) => p._id)
-    )
+  /** Plan 962: an AI row still waiting for the person: no unit was picked yet, so it is not counted. */
+  protected needsAction_(state: RowState | undefined): boolean {
+    return !!state && !state.counted && (state.fix !== undefined || !!state.choose)
   }
 
+  /**
+   * Plan 651: the counted rows go to the top of the list. Plan 962: the AI's rows stay there with them — the waiting
+   * ones first, then the other AI rows, then the counted ones, each group in sheet order.
+   */
+  protected moveCountedToTop(): void {
+    const rows = this.rows_()
+    const ai = this.aiRows_()
+    const rank = (id: string): number => {
+      if (ai.has(id)) return this.needsAction_(rows[id]) ? 0 : 1
+      return rows[id]?.counted ? 2 : 3
+    }
+    // The sheet's order first; a chosen area does not hold every product.
+    const ids = new Set([...this.sheetProducts_(), ...this.products_()].map((p) => p._id))
+    this.topIds_.set([...ids].filter((id) => rank(id) < 3).sort((a, b) => rank(a) - rank(b)))
+  }
+
+  /** Moves `ids` up; a row that waits for the person stays above the rest (plan 962). */
   private moveToTop_(ids: string[]): void {
-    this.topIds_.update((old) => [...ids, ...old.filter((id) => !ids.includes(id))])
+    const rows = this.rows_()
+    const ai = this.aiRows_()
+    const waits = (id: string): number => Number(ai.has(id) && this.needsAction_(rows[id]))
+    this.topIds_.update((old) => [...ids, ...old.filter((id) => !ids.includes(id))].sort((a, b) => waits(b) - waits(a)))
   }
 
   /** Plan 651: the autosave line — «נשמר אוטומטית · HH:mm». */

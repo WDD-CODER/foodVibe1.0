@@ -3023,6 +3023,7 @@
     "stk_ai_open": "ספירה בקול או בטקסט",
     "stk_ai_reading": "קוראים את הספירה...",
     "stk_ai_tag": "הצעת AI",
+    "stk_ai_needs_action": "AI הוסיף — צריך להשלים",
     "stk_ai_applied": "{n} שורות מולאו כהצעה. בדקו ותקנו לפני סיום הספירה",
     "stk_ai_nothing_found": "לא זוהו מוצרים בטקסט",
     "stk_ai_unmatched_title": "לא זוהו",
