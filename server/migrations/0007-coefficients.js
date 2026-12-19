@@ -33,7 +33,8 @@ const MIGRATION_ID = '0007-coefficients';
 const MASTER = '__master__';
 
 const SERVING_COEFFICIENTS = {
-  plated_course: 1, plated: 1, table: 1, buffet_family: 1.1, cocktail_passed: 3, chef_plated_front: 2,
+  // `buffet_familycc` is the stored buffet key; `buffet_family` is the legacy alias (older databases and events).
+  plated_course: 1, plated: 1, table: 1, buffet_familycc: 1.1, buffet_family: 1.1, cocktail_passed: 3, chef_plated_front: 2,
 };
 const EVENT_TYPE_SEED = [['עסקי', 1.1], ['פרטי', 1.15], ['חתונה', 1.2], ['מסיבה', 1.1], ['כנסים', 0.9]];
 const NEW_SERVING_SEED = [{ key: 'chef_plated_front', coefficient: 2, fields: ['sell_price', 'food_cost_money', 'serving_portions'] }];
