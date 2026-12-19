@@ -71,7 +71,8 @@ async function createRequest(db, businessId, profile, input, { channel, actor, v
     status: approvedBooking ? 'approved' : status,
     channel,
     clientId: client._id,
-    guestName: client.name,
+    // Plan 952: a typed name is kept as typed; the customer found by phone keeps its own and is never shown to a guest.
+    guestName: input.clientId ? client.name : input.guestName,
     guestPhone: client.phone,
     wanted: input.wanted,
     answers: input.answers,

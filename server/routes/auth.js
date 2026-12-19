@@ -1,6 +1,7 @@
 const { Router } = require('express');
 const crypto = require('crypto');
 const jwt = require('jsonwebtoken');
+const { ipKeyGenerator } = require('express-rate-limit');
 const { createRateLimiter, userOrIpKey } = require('../middleware/rate-limit');
 const User = require('../models/user.model');
 const { cloneMasterDataToBusiness } = require('../services/clone-master');
@@ -15,7 +16,7 @@ const { BUSINESS_KINDS } = require('../generated/schemas/modules');
 const { createBusinessFor, ensureBusinessForUser, getBusiness, setBusinessSyncedVersion } = require('../services/business');
 const { resolveSession, canEnter } = require('../services/access');
 const { modulesOf } = require('../generated/schemas/modules');
-const { isSessionEnded, revokeAllSessions } = require('../services/sessions');
+const { isSessionEnded, revokeAllSessions, newSessionId, endSession } = require('../services/sessions');
 const teamInvites = require('../services/team-invites');
 const { isPublicTokenShape } = require('../utils/public-token');
 const { issueResetToken, consumeResetToken, sendResetMail, isTooSoon, verifyPbkdf2, derivePasswordHash } = require('../services/password-reset');
@@ -40,12 +41,8 @@ const REFRESH_COOKIE = process.env.NODE_ENV === 'development'
 
 // Development only: the live site runs NODE_ENV=production and keeps these per-IP limits. Local
 // servers share one IP (the Human, Playwright, QA), so they skip them. The account lockout
-// (5 wrong passwords -> 15 minutes) still applies in development.
+// (5 wrong passwords per name and address -> 15 minutes, services/login-throttle.js) still applies in development.
 const skipInDevelopment = () => process.env.NODE_ENV === 'development';
-
-// Plan 870: the account lock. Same numbers for a live and a removed record.
-const MAX_FAILED_LOGINS = 5;
-const LOCK_MS = 15 * 60 * 1000;
 
 // Plan 873: a fixed hash checked for a name that does not exist, so that path takes as long as a wrong password.
 const DUMMY_SALT = crypto.randomBytes(16);
@@ -155,6 +152,11 @@ async function toPublicUser(user, session) {
   return out;
 }
 
+/** Plan 952: every refresh token names its session (`sid`), made at sign-in and kept when renewed, so sign-out can end it. */
+function signRefresh(userId, sid = newSessionId()) {
+  return jwt.sign({ userId, sid }, REFRESH_SECRET, { expiresIn: REFRESH_TOKEN_EXPIRY });
+}
+
 /** Why this user may not hold a session, or null: no business yet, or removed from it. */
 function blockedReason(user) {
   if (!user.businessId) return 'NO_BUSINESS';
@@ -240,7 +242,7 @@ router.post('/signup', signupLimiter, async (req, res) => {
     await cloneMasterDataToBusiness(business._id, { createdBy: String(_id) });
 
     const { token, session } = await signAccess(user);
-    const refreshToken = jwt.sign({ userId: _id }, REFRESH_SECRET, { expiresIn: REFRESH_TOKEN_EXPIRY });
+    const refreshToken = signRefresh(_id);
 
     res.cookie(REFRESH_COOKIE, refreshToken, {
       httpOnly: true,
@@ -277,23 +279,27 @@ router.post('/login', loginLimiter, async (req, res) => {
 
     // Plan 873: a wrong name, a wrong password and an account with no password all answer the same
     // 401 INVALID_CREDENTIALS, count tries the same way and take about the same time.
-    const isLocked = (record) => record.lockedUntil && record.lockedUntil > Date.now();
-    const invalid = () => res.status(401).json({ error: 'INVALID_CREDENTIALS' });
-    const failTry = async (record) => {
-      const failedAttempts = (record.failedAttempts || 0) + 1;
-      const lockedUntil = failedAttempts >= MAX_FAILED_LOGINS ? Date.now() + LOCK_MS : null;
-      await User.updateOne({ _id: record._id }, { failedAttempts, lockedUntil });
-      if (lockedUntil) return res.status(423).json({ error: 'ACCOUNT_LOCKED', retryAt: lockedUntil });
-      return invalid();
+    // Plan 952: tries are counted per name and address, never on the account.
+    const address = ipKeyGenerator(req.ip);
+    const locked = (retryAt) => res.status(423).json({ error: 'ACCOUNT_LOCKED', retryAt });
+    const lockedAt = loginThrottle.lockedUntil(name, address);
+    if (lockedAt) return locked(lockedAt);
+    const failTry = () => {
+      const { lockedUntil } = loginThrottle.recordFailure(name, address);
+      if (lockedUntil) return locked(lockedUntil);
+      return res.status(401).json({ error: 'INVALID_CREDENTIALS' });
     };
-    // A name with no usable record: one dummy hash check (same time as a wrong password), counted in memory.
-    const failUnknown = async () => {
-      const lockedAt = loginThrottle.lockedUntil(name);
-      if (lockedAt) return res.status(423).json({ error: 'ACCOUNT_LOCKED', retryAt: lockedAt });
+    // A name with no usable password: one dummy hash check (same time as a wrong password).
+    const failDummy = async () => {
       await verifyPbkdf2(password, DUMMY_HASH);
-      const { lockedUntil } = loginThrottle.recordFailure(name);
-      if (lockedUntil) return res.status(423).json({ error: 'ACCOUNT_LOCKED', retryAt: lockedUntil });
-      return invalid();
+      return failTry();
+    };
+    // A good password forgets this pair's count and any lock values stored on the account before plan 952.
+    const passed = async (record) => {
+      loginThrottle.clear(name, address);
+      if (record.failedAttempts || record.lockedUntil) {
+        await User.updateOne({ _id: record._id }, { failedAttempts: 0, lockedUntil: null });
+      }
     };
 
     let user = typeof name === 'string' ? await User.findOne({ name }).lean() : null;
@@ -301,28 +307,19 @@ router.post('/login', loginLimiter, async (req, res) => {
       // Plan 492: a removed cook's name is released; keep telling him he was removed (only once the password proves him).
       // Same lockout as a live user, so the removed record can't be used to guess passwords.
       const removed = await User.findOne({ removedName: name, removedAt: { $ne: null } }).sort({ removedAt: -1 }).lean();
-      if (!removed || !removed.passwordHash) return failUnknown();
-      if (isLocked(removed)) return res.status(423).json({ error: 'ACCOUNT_LOCKED', retryAt: removed.lockedUntil });
+      if (!removed || !removed.passwordHash) return failDummy();
       if (await verifyPbkdf2(password, removed.passwordHash)) {
-        if (removed.failedAttempts) {
-          await User.updateOne({ _id: removed._id }, { failedAttempts: 0, lockedUntil: null });
-        }
+        await passed(removed);
         return res.status(403).json({ error: 'USER_REMOVED' });
       }
-      return failTry(removed);
+      return failTry();
     }
-    if (!user) return failUnknown();
-    if (isLocked(user)) return res.status(423).json({ error: 'ACCOUNT_LOCKED', retryAt: user.lockedUntil });
-
-    if (!user.passwordHash) {
-      await verifyPbkdf2(password, DUMMY_HASH);
-      return failTry(user);
-    }
+    if (!user || !user.passwordHash) return failDummy();
 
     // Re-derive using the salt embedded in the stored PBKDF2 hash, then constant-time compare.
     const ok = await verifyPbkdf2(password, user.passwordHash);
 
-    if (!ok) return failTry(user);
+    if (!ok) return failTry();
 
     // Plan 788: a legacy unsalted value is re-stored in the salted format after a verified login.
     if (!user.passwordHash.includes(':')) {
@@ -334,17 +331,14 @@ router.post('/login', loginLimiter, async (req, res) => {
       }
     }
 
-    // Reset failed attempts on success
-    if (user.failedAttempts) {
-      await User.updateOne({ _id: user._id }, { failedAttempts: 0, lockedUntil: null });
-    }
+    await passed(user);
 
     // Plan 425: no session for a user without a business or removed from it (no token, no cookie).
     const blocked = blockedReason(user);
     if (blocked) return res.status(403).json({ error: blocked });
 
     const { token, session } = await signAccess(user);
-    const refreshToken = jwt.sign({ userId: user._id }, REFRESH_SECRET, { expiresIn: REFRESH_TOKEN_EXPIRY });
+    const refreshToken = signRefresh(user._id);
 
     res.cookie(REFRESH_COOKIE, refreshToken, {
       httpOnly: true,
@@ -402,7 +396,7 @@ router.post('/refresh', refreshLimiter, async (req, res) => {
     // Plan 631: re-resolved on every refresh, so a removed grant lands the session at home.
     const { token, session } = await signAccess(user);
 
-    const newRefreshToken = jwt.sign({ userId: user._id }, REFRESH_SECRET, { expiresIn: REFRESH_TOKEN_EXPIRY });
+    const newRefreshToken = signRefresh(user._id, payload.sid);
     res.cookie(REFRESH_COOKIE, newRefreshToken, {
       httpOnly: true,
       secure: process.env.NODE_ENV === 'production',
@@ -546,7 +540,7 @@ router.post('/change-own-password', refreshLimiter, verifyToken, async (req, res
 // POST /switch-business
 // Plan 631 (C-ACCESS): body { businessId: string | null } → { token, user }. null or the home id → home;
 // anything else needs a live grant or the platform admin flag, else 403 NO_ACCESS and nothing is written.
-// The refresh cookie is not touched: it carries only the userId, and /refresh re-resolves the active business.
+// The refresh cookie is not touched: it carries only the userId and session id, and /refresh re-resolves the active business.
 // ---------------------------------------------------------------------------
 
 router.post('/switch-business', refreshLimiter, verifyToken, async (req, res) => {
@@ -657,7 +651,7 @@ router.post('/accept-invite', refreshLimiter, async (req, res) => {
     claimed = null; // the user exists: the claim stays used
     const user = created.toObject();
     const { token: accessToken, session } = await signAccess(user);
-    const refreshToken = jwt.sign({ userId: user._id }, REFRESH_SECRET, { expiresIn: REFRESH_TOKEN_EXPIRY });
+    const refreshToken = signRefresh(user._id);
     res.cookie(REFRESH_COOKIE, refreshToken, {
       httpOnly: true,
       secure: process.env.NODE_ENV === 'production',
@@ -703,15 +697,28 @@ router.post('/logout-all', refreshLimiter, verifyToken, async (req, res) => {
 
 // ---------------------------------------------------------------------------
 // POST /logout
-// Clears the httpOnly refresh cookie so the session cannot be silently renewed.
+// Ends the session of the cookie that signs out (its `sid`, so a copy stops renewing) and clears the cookie.
+// The user's other sessions stay. No cookie, a bad one or one with no `sid` only clears.
 // ---------------------------------------------------------------------------
 
-router.post('/logout', (req, res) => {
+router.post('/logout', async (req, res) => {
   res.clearCookie(REFRESH_COOKIE, {
     httpOnly: true,
     secure: process.env.NODE_ENV === 'production',
     sameSite: 'strict',
   });
+  let payload;
+  try {
+    payload = jwt.verify(req.cookies?.[REFRESH_COOKIE] ?? '', REFRESH_SECRET);
+  } catch {
+    return res.json({ ok: true });
+  }
+  try {
+    if (payload.sid) await endSession(payload.userId, payload.sid);
+  } catch (err) {
+    req.log.error({ err, event: 'auth.logout.failed' });
+    return res.status(500).json({ error: 'Server error' });
+  }
   return res.json({ ok: true });
 });
 
@@ -740,7 +747,7 @@ router.post('/guest', async (req, res) => {
     await ensureBusinessForUser(guest);
 
     const { token, session } = await signAccess(guest);
-    const refreshToken = jwt.sign({ userId: 'dev-guest' }, REFRESH_SECRET, { expiresIn: REFRESH_TOKEN_EXPIRY });
+    const refreshToken = signRefresh('dev-guest');
 
     res.cookie(REFRESH_COOKIE, refreshToken, {
       httpOnly: true,

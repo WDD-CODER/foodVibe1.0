@@ -2,9 +2,27 @@
 /** Plan 789 (server-auth): ends a user's sessions. Refresh cookies are stateless, so a cut-off time on the user is the revocation.
  *  Plan 871: the same cut-off ends access tokens, read from a small in-process cache (no database read per request). */
 
+const crypto = require('crypto')
 const User = require('../models/user.model')
 const { logger } = require('../logger')
 const { endUser } = require('./live-bus')
+
+/** Plan 952: signed-out session ids kept per user, and for how long (the life of a refresh token). */
+const MAX_REVOKED = 20
+const REVOKED_MS = 30 * 24 * 60 * 60 * 1000
+
+/** A new 24-character hex session id. */
+const newSessionId = () => crypto.randomBytes(12).toString('hex')
+
+/** Plan 952: ends one signed-in session; the user's other sessions stay. */
+async function endSession(userId, sid) {
+  const now = Date.now()
+  await User.updateOne({ _id: userId }, { $pull: { revokedSessions: { until: { $lte: now } } } })
+  await User.updateOne(
+    { _id: userId, 'revokedSessions.sid': { $ne: sid } },
+    { $push: { revokedSessions: { $each: [{ sid, until: now + REVOKED_MS }], $slice: -MAX_REVOKED } } },
+  )
+}
 
 /** The cache refreshes from the database at most this often (a cut-off written by another process is honoured within it). */
 const REFRESH_MS = 20 * 1000
@@ -65,9 +83,11 @@ async function revokeAllSessions(userId, reason = 'signed-out-everywhere') {
   endUser(userId, reason)
 }
 
-/** True when the refresh token (payload.iat, seconds) was signed before the user's cut-off. */
+/** True when the refresh token's session signed out, or it was signed (payload.iat, seconds) before the user's cut-off. */
 function isSessionEnded(user, payload) {
-  if (!user || user.sessionsValidFrom == null) return false
+  if (!user) return false
+  if (payload?.sid && user.revokedSessions?.some((s) => s.sid === payload.sid)) return true
+  if (user.sessionsValidFrom == null) return false
   return Number(payload && payload.iat) < Math.floor(user.sessionsValidFrom / 1000)
 }
 
@@ -86,4 +106,4 @@ function resetCutoffCache() {
   warned = false
 }
 
-module.exports = { sessionsCutoff, revokeAllSessions, isSessionEnded, isAccessEnded, ensureCutoffs, resetCutoffCache, REFRESH_MS }
+module.exports = { newSessionId, endSession, sessionsCutoff, revokeAllSessions, isSessionEnded, isAccessEnded, ensureCutoffs, resetCutoffCache, REFRESH_MS }

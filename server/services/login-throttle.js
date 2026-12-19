@@ -1,19 +1,20 @@
-'use strict'
-
-// Plan 873: failed-sign-in counter for names that have no user document, so an unknown name
-// locks after the same 5 tries / 15 minutes as a known one and a stranger cannot tell them apart.
-// In memory, one server process; a restart forgets it (known names keep their counts in the database).
+// Plan 873 / 952: failed-sign-in counter per (name, address): 5 wrong tries lock that name for that address for
+// 15 minutes, for a known and an unknown name alike. A stranger's guesses never lock the owner's own address.
+// No account-wide ceiling. In memory, one server process; a restart forgets it.
 
 const MAX_FAILED_LOGINS = 5
 const LOCK_MS = 15 * 60 * 1000
 const MAX_NAMES = 10_000
 
-/** @type {Map<string, { failedAttempts: number, lockedUntil: number | null, expiresAt: number }>} */
+/** @type {Map<string, { name: string, failedAttempts: number, lockedUntil: number | null, expiresAt: number }>} */
 const entries = new Map()
 
-function keyOf(name) {
+function nameOf(name) {
   return String(name ?? '').trim().toLowerCase()
 }
+
+/** A JSON pair, so no typed name can collide with another name's address. */
+const keyOf = (name, ip) => JSON.stringify([nameOf(name), String(ip ?? '')])
 
 function live(key, now) {
   const e = entries.get(key)
@@ -25,18 +26,18 @@ function live(key, now) {
   return e
 }
 
-/** The lock end (ms) when the name is locked, else null. */
-function lockedUntil(name, now = Date.now()) {
-  const e = live(keyOf(name), now)
+/** The lock end (ms) when the name is locked for this address, else null. */
+function lockedUntil(name, ip, now = Date.now()) {
+  const e = live(keyOf(name, ip), now)
   return e && e.lockedUntil && e.lockedUntil > now ? e.lockedUntil : null
 }
 
 /** Counts one failed try; returns { failedAttempts, lockedUntil } (lockedUntil null until the 5th). */
-function recordFailure(name, now = Date.now()) {
-  const key = keyOf(name)
+function recordFailure(name, ip, now = Date.now()) {
+  const key = keyOf(name, ip)
   let e = live(key, now)
   if (!e || (e.lockedUntil && e.lockedUntil <= now)) {
-    e = { failedAttempts: 0, lockedUntil: null, expiresAt: now + LOCK_MS }
+    e = { name: nameOf(name), failedAttempts: 0, lockedUntil: null, expiresAt: now + LOCK_MS }
   }
   e.failedAttempts += 1
   if (e.failedAttempts >= MAX_FAILED_LOGINS) {
@@ -49,12 +50,18 @@ function recordFailure(name, now = Date.now()) {
   return { failedAttempts: e.failedAttempts, lockedUntil: e.lockedUntil }
 }
 
-function clear(name) {
-  entries.delete(keyOf(name))
+function clear(name, ip) {
+  entries.delete(keyOf(name, ip))
+}
+
+/** Forgets the name for every address (a password reset). */
+function clearName(name) {
+  const wanted = nameOf(name)
+  for (const [key, e] of entries) if (e.name === wanted) entries.delete(key)
 }
 
 function reset() {
   entries.clear()
 }
 
-module.exports = { MAX_FAILED_LOGINS, LOCK_MS, MAX_NAMES, lockedUntil, recordFailure, clear, reset }
+module.exports = { MAX_FAILED_LOGINS, LOCK_MS, MAX_NAMES, lockedUntil, recordFailure, clear, clearName, reset }

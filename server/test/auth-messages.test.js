@@ -107,12 +107,25 @@ describe('login answers', () => {
     expect(right.body).not.toHaveProperty('token')
   })
 
-  it('after retryAt the right password signs in and failedAttempts is back to 0', async () => {
+  it('after retryAt the right password signs in', async () => {
     await signup('later')
-    await users().updateOne({ name: 'later' }, { $set: { failedAttempts: 5, lockedUntil: Date.now() - 1000 } })
-    const res = await loginFrom(nextIp())('later')
-    expect(res.status).toBe(200)
-    expect(await users().findOne({ name: 'later' })).toMatchObject({ failedAttempts: 0, lockedUntil: null })
+    const login = loginFrom(nextIp())
+    for (let i = 0; i < 5; i++) await login('later', 'nope')
+    expect((await login('later')).status).toBe(423)
+    vi.useFakeTimers({ toFake: ['Date'] })
+    try {
+      vi.setSystemTime(Date.now() + 16 * 60 * 1000)
+      expect((await login('later')).status).toBe(200)
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('a lock stored on the account before plan 952 is ignored and cleared at the next good sign-in', async () => {
+    await signup('oldlock')
+    await users().updateOne({ name: 'oldlock' }, { $set: { failedAttempts: 5, lockedUntil: Date.now() + 60000 } })
+    expect((await loginFrom(nextIp())('oldlock')).status).toBe(200)
+    expect(await users().findOne({ name: 'oldlock' })).toMatchObject({ failedAttempts: 0, lockedUntil: null })
   })
 
   it('a removed name: right password -> 403 USER_REMOVED, locked -> 423 ACCOUNT_LOCKED', async () => {
@@ -121,7 +134,7 @@ describe('login answers', () => {
     const ok = await login('cook')
     expect(ok.status).toBe(403)
     expect(ok.body).toEqual({ error: 'USER_REMOVED' })
-    await users().updateOne({ _id: 'rm1' }, { $set: { failedAttempts: 5, lockedUntil: Date.now() + 60000 } })
+    for (let i = 0; i < 5; i++) await login('cook', 'nope')
     const locked = await login('cook')
     expect(locked.status).toBe(423)
     expect(locked.body.error).toBe('ACCOUNT_LOCKED')
