@@ -7013,6 +7013,38 @@
       "params": [],
       "refs": [],
       "notes": "FoodVibe ADR 0033 (the table engine decides: availability and table assignment are code, one unique index on tableHolds guards a table; INV-7; plan 662)."
+    },
+    {
+      "path": "docs/agent/ui-guard-rules.json",
+      "tier": "project",
+      "action": "stay",
+      "params": [],
+      "refs": [],
+      "notes": "FoodVibe UI guard rules (plan 958)."
+    },
+    {
+      "path": "scripts/lib/ui-guard.mjs",
+      "tier": "project",
+      "action": "stay",
+      "params": [],
+      "refs": [],
+      "notes": "UI guard hook logic (plan 958)."
+    },
+    {
+      "path": "scripts/lib/page-recipe.mjs",
+      "tier": "project",
+      "action": "stay",
+      "params": [],
+      "refs": [],
+      "notes": "Page recipe lookup (plan 958)."
+    },
+    {
+      "path": "scripts/lib/checks/page-recipe.mjs",
+      "tier": "project",
+      "action": "stay",
+      "params": [],
+      "refs": [],
+      "notes": "Page recipe check (plan 958)."
     }
   ]
 }
