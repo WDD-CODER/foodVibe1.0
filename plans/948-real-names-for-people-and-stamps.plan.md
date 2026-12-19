@@ -95,6 +95,8 @@ offer `approved: <path>`; then append the path to the scope block above and retr
 
 - INV-1: preserves — `displayName` is only a label: no permission, no scoping and no business lookup reads it; the token is still signed by the server and `actorOf` still takes the user id from the token.
 - INV-4: preserves — the stored user is a mongoose model (not a `shared/schemas` entity); the stamps that carry the name (`byName`) keep their existing Zod limits, and `displayName` is cut to 60 characters before it is used, below the 80 and 120 limits of those stamps.
+- INV-3: preserves — `server/routes/generic.js` only changes how the new-event actor stamp is built (`actorOf(req)` in place of `{ userId, name: req.user.name }`); no cross-document write moves to the client and the server keeps every consistency write it does today.
+- INV-2: preserves — the change in `server/routes/generic.js` touches only the actor stamp; the business scoping of the route (`businessId` from the server-side session) is untouched and no query loses its tenant filter.
 
 ## Reuse Check
 
