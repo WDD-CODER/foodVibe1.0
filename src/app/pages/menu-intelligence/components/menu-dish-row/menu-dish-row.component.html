@@ -93,7 +93,16 @@
           (escaped)="clearSearch.emit()"
           (unhandledKeydown)="onSearchKeyUnhandled($event)"
           (tab)="dishSearchTab.emit($event)"
-        />
+        >
+          <ng-template #optionTemplate let-item>
+            <span>{{ item.nameHebrew }}</span>
+            @if (isOwn_(item)) {
+              <span class="c-chip c-chip--tag c-chip--sm c-chip--teal" data-testid="dish-own-mark">{{
+                'own_item_mark' | translatePipe
+              }}</span>
+            }
+          </ng-template>
+        </app-search-combobox>
       </div>
     }
   </div>

@@ -477,3 +477,71 @@ describe('MenuDishRowComponent preparation share (plan 916)', () => {
     expect(text()).not.toContain('dish_food_cost_per_guest')
   })
 })
+
+describe('MenuDishRowComponent own-dish mark in the search (plan 964)', () => {
+  let fixture: ComponentFixture<MenuDishRowComponent>
+  const root = (): HTMLElement => fixture.nativeElement as HTMLElement
+  const rows = (): HTMLElement[] => Array.from(root().querySelectorAll<HTMLElement>('[role="option"]'))
+  const marks = (row: HTMLElement): NodeListOf<HTMLElement> => row.querySelectorAll('[data-testid="dish-own-mark"]')
+  const dish = (_id: string, _masterId?: string): Recipe =>
+    ({ _id, _masterId, nameHebrew: 'מוס שוקולד אלינאה', ingredients: [] }) as unknown as Recipe
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [MenuDishRowComponent, LucideAngularModule.pick(TEST_LUCIDE_ICONS)],
+      providers: [
+        { provide: EventPlanService, useValue: { costFor: () => ({ cost: 0, partial: false }) } },
+        { provide: RecipeCostService, useValue: { computeRecipeCostStatus: () => ({ missing: [] }) } },
+        {
+          provide: KitchenStateService,
+          useValue: { productsById_: computed(() => new Map()), recipesById_: computed(() => new Map()) }
+        },
+        { provide: ProductDataService, useValue: { updateProduct: () => Promise.resolve() } },
+        { provide: PermissionService, useValue: { isStaff_: signal(false), can: () => true } },
+        { provide: TranslationService, useValue: { translate: (k: string) => (k === 'own_item_mark' ? 'שלי' : k) } }
+      ]
+    }).compileComponents()
+  })
+
+  function search(recipes: Recipe[]): void {
+    const group = TestBed.inject(FormBuilder).group({ recipeId: [''], recipeType: ['dish'] })
+    fixture = TestBed.createComponent(MenuDishRowComponent)
+    fixture.componentRef.setInput('itemGroup', group)
+    fixture.componentRef.setInput('sectionIndex', 0)
+    fixture.componentRef.setInput('itemIndex', 0)
+    fixture.componentRef.setInput('recipes', recipes)
+    fixture.detectChanges()
+    const field = root().querySelector<HTMLInputElement>('input[role="combobox"]')!
+    field.value = 'מוס שוקולד'
+    field.dispatchEvent(new Event('input'))
+    fixture.detectChanges()
+  }
+
+  it('marks only the own dish of two with the same name, which is listed first', () => {
+    search([dish('starter', 'm1'), dish('own')])
+    expect(rows().length).toBe(2)
+    expect(marks(rows()[0]).length).toBe(1)
+    expect(marks(rows()[0])[0].textContent?.trim()).toBe('שלי')
+    expect(marks(rows()[1]).length).toBe(0)
+  })
+
+  it('shows no mark when every dish is a starter one', () => {
+    search([dish('s1', 'm1'), dish('s2', 'm2')])
+    expect(rows().length).toBe(2)
+    expect(root().querySelector('[data-testid="dish-own-mark"]')).toBeNull()
+  })
+
+  it('shows no mark on a starter copy the chef edited', () => {
+    search([{ ...dish('edited', 'm1'), nameHebrew: 'מוס שוקולד של השף' }])
+    expect(rows().length).toBe(1)
+    expect(marks(rows()[0]).length).toBe(0)
+  })
+
+  it('a click on a row still picks that row dish', () => {
+    search([dish('starter', 'm1'), dish('own')])
+    const picked: string[] = []
+    fixture.componentInstance.selectRecipe.subscribe((e) => picked.push(e.recipe._id))
+    rows()[1].click()
+    expect(picked).toEqual(['starter'])
+  })
+})
