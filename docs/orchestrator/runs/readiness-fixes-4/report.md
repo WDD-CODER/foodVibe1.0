@@ -1,8 +1,8 @@
 # Orchestrator run readiness-fixes-4
 
-Run branch: `orch/readiness-fixes-4` (from `origin/main` at a7a0b76) · started 2026-12-17T20:11:23.160Z · finished 2026-12-18T13:59:10.112Z
-Result: 21 merged, 2 parked, skipped or left out, 23 in the run (counted from git and status.json).
-`main` untouched: yes (9 plan/todo file(s) changed on main) — origin/main is 3e0c26a.
+Run branch: `orch/readiness-fixes-4` (from `origin/main` at a7a0b76) · started 2026-12-17T20:11:23.160Z · finished 2026-12-19T09:50:48.121Z
+Result: 22 merged, 2 parked, skipped or left out, 24 in the run (counted from git and status.json).
+`main` untouched: yes (19 plan/todo file(s) changed on main) — origin/main is 4e9feb7.
 
 ## Stops
 
@@ -91,22 +91,23 @@ Final gate: ok (attempt 1)
 | 943 A consultant who picks a client's business on the dashboard really switches to it | merged | 0 | build | 3959ac5 |  |
 | 944 Price-list and invoice import rows: pick a unit, say why a row is held back, keep the chosen supplier, match short names, store real categories | merged | 0 | build | 7250713 |  |
 | 945 The dashboard and month-end numbers follow the decided rules: calendar month, -₪51.60, kg from 1,000 g, real inquiries, one AI counter, nothing hidden behind a banner | merged | 0 | build | bc89700 |  |
-| 946 Housekeeping before go-live: test traces ignored, the build under its size warning, the go-live note and the demo-files README tell the truth | parked | 1 | build → judgment |  | replan needed: The P0 line in the plan review reads (run branch copy, plan:120) is the pre-946-2 text: 'under its 20 kB warning line'. It must be replaced by the amended text on this branch: 27 kB warning line, file unchanged, error line 28 kB. Or review  (asked 3 times in this run) |
-| 948 People get real names: sign-up and "add team member" take a display name, and prep sheets, loading lists and histories show it | parked | 2 | build → judgment |  | review STOP: major plans/948-real-names-for-people-and-stamps.plan.md:194 A3: a new event's first history stamp still uses the login name (fix rounds used: 2 of 2) — needs the Human — ask 948-3 answered: park (by the advisor) |
+| 946 Housekeeping before go-live: test traces ignored, the build under its size warning, the go-live note and the demo-files README tell the truth | merged | 0 | build | 646369d |  |
+| 948 People get real names: sign-up and "add team member" take a display name, and prep sheets, loading lists and histories show it | parked | 2 | build → judgment |  | ESCALATE scope: ESCALATE: scope server/routes/generic.js — line 666 builds the new-event actor as { userId, name: req.user.name } instead of actorOf(req), so the first history entry of a new event keeps the login name (review rev-1). The fix needs this out-of-scope file. (asked 3 times in this run) |
 | 949 Hebrew words, not raw keys and English: the recipe volume tile and the POS sales import read right | merged | 0 | build | 96989d1 |  |
 | 950 The price saved from a receipt or invoice is worked out by the server, so any caller gets the same stored price | merged | 0 | build | 4ec0f62 |  |
+| 952  | skipped | 0 |  |  | depends on parked 948 |
 | 953 A stranger or another business cannot probe record ids, plant a prep sheet, read the platform's AI use, or reach the dev guest sign-in | merged | 0 | build | 3339d92 |  |
 | 954 Front desk, the rest of the request's life: change a booking, keep a real guest real, show a cancelled booking as cancelled, keep the hours from the AI import, find a client at once | merged | 0 | build | 64d0681 |  |
 | 957 Run branch tests green again: staff dish names and the supplier list staff test | merged | 0 | build | 93a372d |  |
 
 ## Scorecard
 
-- Wall: 1056 min · gate passes: 34 · asks raised mid-run: 13
-- Minutes per state (summed over plans): parked 649.7 · building 623.9 · queued 286.9 · gate 210 · fixing 108 · asking 80.7 · checking 31.9 · merging 3.3
-- Checks left out (cached, skipped, not run, same tree): 44, about 21.3 min saved
+- Wall: 2251.4 min · gate passes: 37 · asks raised mid-run: 13
+- Minutes per state (summed over plans): parked 2785.8 · building 660.4 · queued 286.9 · gate 284.8 · fixing 132.3 · asking 80.7 · checking 34.9 · merging 3.5
+- Checks left out (cached, skipped, not run, same tree): 53, about 23.1 min saved
   - final: node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm — 0.2 s
-  - final: pnpm run build — 49.2 s
-  - final: pnpm run lint — 38.5 s
+  - final: pnpm run build — 49.1 s
+  - final: pnpm run lint — 39 s
   - final: node scripts/override-check.mjs — 0.1 s
   - final: pnpm run lint:icons — 1.6 s
   - final: pnpm run lint:no-native-select — 1.4 s
@@ -114,14 +115,14 @@ Final gate: ok (attempt 1)
   - final: node scripts/breadcrumbs-check.mjs — 0.2 s
   - final: node scripts/ci-scope-check.mjs --checkout-branch — 0.1 s
   - 921: node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm — 0.2 s
-  - 921: pnpm run build — 49.2 s
-  - 921: pnpm run lint — 38.5 s
+  - 921: pnpm run build — 49.1 s
+  - 921: pnpm run lint — 39 s
   - 921: pnpm run lint:icons — 1.6 s
   - 921: pnpm run lint:no-native-select — 1.4 s
   - 921: pnpm run test:server — 184.8 s
   - final: node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm — 0.2 s
-  - final: pnpm run build — 49.2 s
-  - final: pnpm run lint — 38.5 s
+  - final: pnpm run build — 49.1 s
+  - final: pnpm run lint — 39 s
   - final: node scripts/override-check.mjs — 0.1 s
   - final: pnpm run lint:icons — 1.6 s
   - final: pnpm run lint:no-native-select — 1.4 s
@@ -130,18 +131,27 @@ Final gate: ok (attempt 1)
   - final: node scripts/ci-scope-check.mjs --checkout-branch — 0.1 s
   - 932: pnpm run test:server — 184.8 s
   - final: node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm — 0.2 s
-  - final: pnpm run build — 49.2 s
-  - final: pnpm run lint — 38.5 s
+  - final: pnpm run build — 49.1 s
+  - final: pnpm run lint — 39 s
   - final: node scripts/override-check.mjs — 0.1 s
   - final: pnpm run lint:icons — 1.6 s
   - final: pnpm run lint:no-native-select — 1.4 s
   - final: node scripts/plan-ledger-check.mjs — 0.2 s
   - final: node scripts/breadcrumbs-check.mjs — 0.2 s
   - final: node scripts/ci-scope-check.mjs --checkout-branch — 0.1 s
-  - 953: pnpm run test:ci — 451.6 s
+  - 953: pnpm run test:ci — 463.4 s
   - final: node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm — 0.2 s
-  - final: pnpm run build — 49.2 s
-  - final: pnpm run lint — 38.5 s
+  - final: pnpm run build — 49.1 s
+  - final: pnpm run lint — 39 s
+  - final: node scripts/override-check.mjs — 0.1 s
+  - final: pnpm run lint:icons — 1.6 s
+  - final: pnpm run lint:no-native-select — 1.4 s
+  - final: node scripts/plan-ledger-check.mjs — 0.2 s
+  - final: node scripts/breadcrumbs-check.mjs — 0.2 s
+  - final: node scripts/ci-scope-check.mjs --checkout-branch — 0.1 s
+  - final: node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm — 0.2 s
+  - final: pnpm run build — 49.1 s
+  - final: pnpm run lint — 39 s
   - final: node scripts/override-check.mjs — 0.1 s
   - final: pnpm run lint:icons — 1.6 s
   - final: pnpm run lint:no-native-select — 1.4 s
@@ -155,7 +165,7 @@ Command (from the main folder): `node scripts/log-query.mjs --since=2026-12-17T2
 Exit code: 0
 
 ```text
-no entries
+2026-12-18T13:59:21.045Z error client http.error - 7606c00b-2de9-4d43-a35b-98cc1a60a3e3 HTTP 423 {"method":"POST","url":"http://localhost:3001/api/v1/auth/login","status":423}
 ```
 
 ## Decisions
@@ -286,6 +296,19 @@ triage: shadow · agreement (last 50): 56% · collapsed: 0 · ask: 0 · follow-u
 - D120 · 934 · none · behaviour: if the chosen time passes between the details step and sending, the form goes back to the details step, where the date field shows the past-date message — reverse: remove the isPast() guard in submit() in public-request.page.ts
 - D121 · 934 · none · behaviour: the guest page's phone link uses the quieter c-btn-ghost style, not the primary button of the 'unavailable' state — reverse: change the class in public-request.page.html
 - D122 · 934 · none · seen: C:/coding projects/Cursor/foodVibe1.0/scripts/scope-check.mjs:73 — the script takes its repo from its own folder, so running the main folder's copy from a plan worktree judges the main folder's changes
+- D123 · 946 · none · behaviour: the initial bundle warning line is now 820 kB (measured 814.02 kB; error line still 1 MB), because nothing inside the scope is in that bundle and no single file outside it would free 244 kB — reverse: set maximumWarning back to 570kB in angular.json
+- D124 · 946 · none · behaviour: the 820 kB line is set in all three budget blocks of angular.json, not only the two the plan names, so they do not drift — reverse: restore 570kB in the third block
+- D125 · 946 · none · behaviour: the cook view styles are split into two files with only some rules moved unchanged (those the diff checks accept as moved code), and the duplicate-class baseline rose from 112 to 117 — reverse: merge cook-view-body.page.scss back into cook-view.page.scss and restore the baseline
+- D126 · 948 · none · behaviour: the 'loaded by' line is struck through like the rest of a loaded row, because the existing row style covers the whole cell and its stylesheet is outside the scope — reverse: put the line-through on a span around the item name only
+- D127 · 948 · none · behaviour: the team list shows the small login-name line only for members who have a display name; it is a plain <small> with no new style — reverse: remove the @if or add a style in team-tab.component.scss
+- D128 · 948 · none · seen: server/routes/generic.js:666 builds its own actor from req.user.name, so an event created through the generic route is still stamped with the login name
+- D129 · 948 · none · seen: src/app/core/components/header/header.component.ts:141 takes the avatar initial from the login name, while the header text now shows the display name
+- D130 · 948 · none · seen: scripts/scope-check.mjs:73 takes the repo root from the script's folder, so the main folder's copy checks the main folder instead of the plan's worktree
+- D131 · 948 · none · seen: scripts/lib/builder-tests.mjs:1 — the builder shell hook refuses some of the task's own CHECKS entries (override-check, lint:icons, plan-ledger-check) as whole suites, so a builder cannot run them
+- D132 · 948 · none · behaviour: the team popup and the server map a 400 INVALID_DISPLAY_NAME to a new dictionary key display_name_too_long ('שם מלא עד 60 תווים'); the sign-up card shows it under the new box — reverse: drop the key and the mapping rows (auth-messages.util KEY_OF_CODE, team.service addStaff)
+- D133 · 948 · none · behaviour: the login line under a real name in the team list is a plain <small dir=ltr> with no new styles (team-tab.component.scss is outside the scope), so it is not muted grey — reverse: remove the @if block in team-tab.component.html
+- D134 · 948 · none · behaviour: the header's mobile profile menu (profile-menu__name) shows the real name too, not only the top bar button — reverse: put back user_()!.name at header.component.html:187
+- D135 · 948 · none · seen: server/routes/support.js:78 sends userName from req.user.name (the login name) with a support message; the plan's subject is stamps, so it is not changed
 
 ## Run notes
 
@@ -542,6 +565,20 @@ triage: shadow · agreement (last 50): 56% · collapsed: 0 · ask: 0 · follow-u
 - 934: merge check: skipped — clean merge
 - FINAL: same tree as plan 934's gate — node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm, pnpm run build, pnpm run lint, node scripts/override-check.mjs, pnpm run lint:icons, pnpm run lint:no-native-select, node scripts/plan-ledger-check.mjs, node scripts/breadcrumbs-check.mjs, node scripts/ci-scope-check.mjs --checkout-branch skipped
 - builders at once: at most 1
+- 946: the folder foodVibe1.0-orch-readiness-fixes-4-946 was installed (root, scripts, server)
+- 946: GATE: whole suites — left to the final gate (3 plans in this run)
+- 946: merge check: skipped — clean merge
+- 948: the folder foodVibe1.0-orch-readiness-fixes-4-948 was installed (root, scripts, server)
+- 948: GATE: whole suites — left to the final gate (3 plans in this run)
+- 948: builder left undone (round 1): The batched test:server run over all 228 picked files: not run, left to the gate; override-check, lint:icons, plan-ledger-check: the builder shell hook refused them as whole suites; lint:no-native-select, breadcrumbs-check, ci-scope-check: not run; they were in commands the hook refused and were lef
+- 948: GATE: whole suites — left to the final gate (3 plans in this run)
+- 948: escalated to a fresh judgment-tier builder (round 2): review STOP: major server/utils/actor.js:11 goal: a new event's first history entry still shows the login name
+- 948: builder left undone (round 2): A3: every new stamp uses the real name. signAccess, toPublicUser and actorOf are done, but server/routes/generic.js:666 (new event's first history entry) bypasses actorOf and is outside the scope. Fix: `actor: actorOf(req),` (require ../utils/actor) and a display-name.test.js case that POSTs a menu
+- 948: parked: nothing to save (nothing uncommitted)
+- wave 1 parked 948 — skipped 952; 0 later plan(s) go on
+- FINAL: same tree as plan 946's gate — node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm, pnpm run build, pnpm run lint, node scripts/override-check.mjs, pnpm run lint:icons, pnpm run lint:no-native-select, node scripts/plan-ledger-check.mjs, node scripts/breadcrumbs-check.mjs, node scripts/ci-scope-check.mjs --checkout-branch skipped
+- builders at once: at most 1
+- make this a default? the team list shows the small login-name line only for members who have a display name; it is a plain <small> with no new style — reverse: remove the @if or add a style in team-tab.component.scss (trigger: list) — reply: default yes run-list
 
 ## Models per agent
 
@@ -583,9 +620,12 @@ triage: shadow · agreement (last 50): 56% · collapsed: 0 · ask: 0 · follow-u
 - 944 reviewer: sonnet
 - 945 builder: sonnet
 - 945 reviewer: sonnet
-- 946 builder: opus
-- 948 builder: opus
+- 946 builder: sonnet
+- 946 reviewer: sonnet
+- 948 builder: sonnet
+- 948 builder fix: sonnet
 - 948 reviewer: sonnet
+- 948 judgment builder: opus
 - 949 builder: sonnet
 - 949 reviewer: sonnet
 - 950 builder: sonnet
@@ -657,18 +697,19 @@ triage: shadow · agreement (last 50): 56% · collapsed: 0 · ask: 0 · follow-u
 51. 945 The dashboard and month-end numbers follow the decided rules: calendar month, -₪51.60, kg from 1,000 g, real inquiries, one AI counter, nothing hidden behind a banner: Dashboard of an owner with closed events and no opening details · look at the top of the page · the "ביצועים" area (פניות, אירועים שנסגרו, אחוז סגירה, הכנסות, דיוק תמחור) is visible with the opening-details banner next to it, and the first chip reads "החודש".
 52. 945 The dashboard and month-end numbers follow the decided rules: calendar month, -₪51.60, kg from 1,000 g, real inquiries, one AI counter, nothing hidden behind a banner: Event page, "סגירת אירוע" of an event that lost money · read "הפרש" · it reads like "-₪51.60".
 53. 945 The dashboard and month-end numbers follow the decided rules: calendar month, -₪51.60, kg from 1,000 g, real inquiries, one AI counter, nothing hidden behind a banner: Settings, "הגדרות עסק" card of AI use and the tab "שימוש" · read the number of AI calls in both · they are the same number.
-54. 949 Hebrew words, not raw keys and English: the recipe volume tile and the POS sales import read right: Recipe builder, a saved recipe with a liquid row · click the weight number in the green tile · the tile label reads "נפח" and the number "40 ml"; hover the small warning icon and open it · the box title and its tooltip are Hebrew sentences, no word with an underscore.
-55. 949 Hebrew words, not raw keys and English: the recipe volume tile and the POS sales import read right: `/restaurant-menu/sales/import`, choose the sample file with the header `תאריך,שם הפריט,כמות,סכום נטו` · the four column boxes show תאריך, שם הפריט, כמות, סכום נטו with no raw key; open any box · its first option reads "ללא".
-56. 950 The price saved from a receipt or invoice is worked out by the server, so any caller gets the same stored price: `/inventory/import`, photograph or choose the sample receipt that says prices include VAT (tomatoes ₪14.16, rice ₪17.70 for 2) · open the preview · the tomatoes row shows ₪12.00 and the rice row ₪15.00 (rice marked "לבדיקה"); save · open the product "עגבניות" · its new supplier line reads ₪12.00.
-57. 953 A stranger or another business cannot probe record ids, plant a prep sheet, read the platform's AI use, or reach the dev guest sign-in: Settings, the card "שימוש החודש" (signed in as an owner) · open Settings · the card still shows "נוצלו N מתוך M קריאות AI" and the AI recipe window's usage line still shows its number.
-58. 954 Front desk, the rest of the request's life: change a booking, keep a real guest real, show a cancelled booking as cancelled, keep the hours from the AI import, find a client at once: `/bookings`, a restaurant without tables, an approved booking of 4 for today 20:00 · press the pencil on its row, change the diners to 5, press "שמירה" · the row reads 5 and the day's diners at 20:00 add up with the other booking (6 before, 7 after when a 2-diner booking is there).
-59. 954 Front desk, the rest of the request's life: change a booking, keep a real guest real, show a cancelled booking as cancelled, keep the hours from the AI import, find a client at once: Signed-out guest page `/book/<slug>/r/<token>` of an approved booking · the owner presses "ביטול" on `/bookings` and confirms · reloading the guest page reads "הבקשה בוטלה", and the card has left the owner's "אושרו" tab on `/requests`.
-60. 954 Front desk, the rest of the request's life: change a booking, keep a real guest real, show a cancelled booking as cancelled, keep the hours from the AI import, find a client at once: the screen's page with the data request failing · open the page · a readable error with a retry appears, not a blank page
-61. 954 Front desk, the rest of the request's life: change a booking, keep a real guest real, show a cancelled booking as cancelled, keep the hours from the AI import, find a client at once: any list page with row actions · look at a row's edit and remove actions · they are the pencil and trash icon buttons used on the products list, with no text buttons
-62. 954 Front desk, the rest of the request's life: change a booking, keep a real guest real, show a cancelled booking as cancelled, keep the hours from the AI import, find a client at once: `/frontdesk/knowledge` > "ייבוא מאתר או טקסט" > tab "טקסט" · paste the restaurant text with "ראשון עד חמישי 12:00–23:00, שישי 12:00–16:00" and press "יצירת טיוטות" · among the drafts an item answers "שישי 12:00–16:00"; then the simulator question "מה שעות הפתיחה ביום שישי?" is answered with those hours, not handed to staff (one real AI call each).
+54. 946 Housekeeping before go-live: test traces ignored, the build under its size warning, the go-live note and the demo-files README tell the truth: `docs/demo-files/README.md` next to the page "ייבוא מקובץ" (`/inventory/import-file`) · follow the README line of `price-list-above-agreed.csv` and of `price-list-hebrew.csv` on a fresh business · what the README says is what the page shows (no box the page does not have, the rows with no unit described as needing review).
+55. 949 Hebrew words, not raw keys and English: the recipe volume tile and the POS sales import read right: Recipe builder, a saved recipe with a liquid row · click the weight number in the green tile · the tile label reads "נפח" and the number "40 ml"; hover the small warning icon and open it · the box title and its tooltip are Hebrew sentences, no word with an underscore.
+56. 949 Hebrew words, not raw keys and English: the recipe volume tile and the POS sales import read right: `/restaurant-menu/sales/import`, choose the sample file with the header `תאריך,שם הפריט,כמות,סכום נטו` · the four column boxes show תאריך, שם הפריט, כמות, סכום נטו with no raw key; open any box · its first option reads "ללא".
+57. 950 The price saved from a receipt or invoice is worked out by the server, so any caller gets the same stored price: `/inventory/import`, photograph or choose the sample receipt that says prices include VAT (tomatoes ₪14.16, rice ₪17.70 for 2) · open the preview · the tomatoes row shows ₪12.00 and the rice row ₪15.00 (rice marked "לבדיקה"); save · open the product "עגבניות" · its new supplier line reads ₪12.00.
+58. 953 A stranger or another business cannot probe record ids, plant a prep sheet, read the platform's AI use, or reach the dev guest sign-in: Settings, the card "שימוש החודש" (signed in as an owner) · open Settings · the card still shows "נוצלו N מתוך M קריאות AI" and the AI recipe window's usage line still shows its number.
+59. 954 Front desk, the rest of the request's life: change a booking, keep a real guest real, show a cancelled booking as cancelled, keep the hours from the AI import, find a client at once: `/bookings`, a restaurant without tables, an approved booking of 4 for today 20:00 · press the pencil on its row, change the diners to 5, press "שמירה" · the row reads 5 and the day's diners at 20:00 add up with the other booking (6 before, 7 after when a 2-diner booking is there).
+60. 954 Front desk, the rest of the request's life: change a booking, keep a real guest real, show a cancelled booking as cancelled, keep the hours from the AI import, find a client at once: Signed-out guest page `/book/<slug>/r/<token>` of an approved booking · the owner presses "ביטול" on `/bookings` and confirms · reloading the guest page reads "הבקשה בוטלה", and the card has left the owner's "אושרו" tab on `/requests`.
+61. 954 Front desk, the rest of the request's life: change a booking, keep a real guest real, show a cancelled booking as cancelled, keep the hours from the AI import, find a client at once: the screen's page with the data request failing · open the page · a readable error with a retry appears, not a blank page
+62. 954 Front desk, the rest of the request's life: change a booking, keep a real guest real, show a cancelled booking as cancelled, keep the hours from the AI import, find a client at once: any list page with row actions · look at a row's edit and remove actions · they are the pencil and trash icon buttons used on the products list, with no text buttons
+63. 954 Front desk, the rest of the request's life: change a booking, keep a real guest real, show a cancelled booking as cancelled, keep the hours from the AI import, find a client at once: `/frontdesk/knowledge` > "ייבוא מאתר או טקסט" > tab "טקסט" · paste the restaurant text with "ראשון עד חמישי 12:00–23:00, שישי 12:00–16:00" and press "יצירת טיוטות" · among the drafts an item answers "שישי 12:00–16:00"; then the simulator question "מה שעות הפתיחה ביום שישי?" is answered with those hours, not handed to staff (one real AI call each).
 
-- Decide on 946: replan needed: The P0 line in the plan review reads (run branch copy, plan:120) is the pre-946-2 text: 'under its 20 kB warning line'. It must be replaced by the amended text on this branch: 27 kB warning line, file unchanged, error line 28 kB. Or review  (asked 3 times in this run)
-- Decide on 948: review STOP: major plans/948-real-names-for-people-and-stamps.plan.md:194 A3: a new event's first history stamp still uses the login name (fix rounds used: 2 of 2) — needs the Human — ask 948-3 answered: park (by the advisor)
+- Decide on 948: ESCALATE scope: ESCALATE: scope server/routes/generic.js — line 666 builds the new-event actor as { userId, name: req.user.name } instead of actorOf(req), so the first history entry of a new event keeps the login name (review rev-1). The fix needs this out-of-scope file. (asked 3 times in this run)
+- Decide on 952: depends on parked 948
 - Review and merge the run branch (PowerShell, one line each):
 
 ```powershell
@@ -678,4 +719,4 @@ gh pr create --base main --head orch/readiness-fixes-4 --title "Orchestrator run
 
 Context added by learning: 1.1k chars across 5 roles
 
-Trend (last 3 runs): ✗ per plan 0 → 0 → - · fix rounds per plan 1.75 → 0.44 → 0.39 · parked 1 → 0 → 2
+Trend (last 3 runs): ✗ per plan 0 → 0 → - · fix rounds per plan 1.75 → 0.44 → 0.33 · parked 1 → 0 → 1

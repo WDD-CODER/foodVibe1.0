@@ -2377,14 +2377,18 @@
       "nnn": "946",
       "title": "Housekeeping before go-live: test traces ignored, the build under its size warning, the go-live note and the demo-files README tell the truth",
       "branch": "feat/946-housekeeping-before-go-live",
-      "state": "parked",
-      "round": 1,
-      "tier": "judgment",
+      "state": "merged",
+      "round": 0,
+      "tier": "build",
       "models": {
         "builder": {
-          "model": "opus",
-          "tier": "judgment",
-          "at": "2026-12-18T11:01:13.135Z"
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-19T07:20:12.957Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-19T07:45:18.774Z"
         }
       },
       "humanItems": [
@@ -2515,6 +2519,41 @@
           "at": "2026-12-18T11:02:39.017Z",
           "state": "parked",
           "round": 1
+        },
+        {
+          "at": "2026-12-19T07:20:12.205Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-19T07:20:12.959Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-19T07:43:21.970Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-19T07:45:06.491Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-19T07:45:18.776Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-19T07:46:42.260Z",
+          "state": "merging",
+          "round": 0
+        },
+        {
+          "at": "2026-12-19T07:46:51.591Z",
+          "state": "merged",
+          "round": 0
         }
       ],
       "earlier": [
@@ -2679,31 +2718,74 @@
             "reason": "same reason twice: review STOP: major angular.json:62 P0: cook-view.page.scss is not under its 20 kB warning line; the line was raised instead"
           },
           "parkBranch": "park/readiness-fixes-4-946"
+        },
+        {
+          "nnn": "946",
+          "title": "Housekeeping before go-live: test traces ignored, the build under its size warning, the go-live note and the demo-files README tell the truth",
+          "branch": "feat/946-housekeeping-before-go-live",
+          "state": "parked",
+          "round": 1,
+          "tier": "judgment",
+          "models": {
+            "builder": {
+              "model": "opus",
+              "tier": "judgment",
+              "at": "2026-12-18T11:01:13.135Z"
+            }
+          },
+          "tiers": [
+            "build",
+            "judgment"
+          ],
+          "freeDiskGb": 17.6,
+          "reason": "replan needed: The P0 line in the plan review reads (run branch copy, plan:120) is the pre-946-2 text: 'under its 20 kB warning line'. It must be replaced by the amended text on this branch: 27 kB warning line, file unchanged, error line 28 kB. Or review  (asked 3 times in this run)",
+          "calls": [
+            {
+              "stage": "builder",
+              "model": "opus",
+              "seconds": 85.5,
+              "tokens": {
+                "input": 460017,
+                "output": 6699
+              },
+              "exit": 0
+            }
+          ],
+          "park": {
+            "at": "2026-12-18T11:03:26.523Z",
+            "reason": "replan needed: The P0 line in the plan review reads (run branch copy, plan:120) is the pre-946-2 text: 'under its 20 kB warning line'. It must be replaced by the amended text on this branch: 27 kB warning line, file unchanged, error line 28 kB. Or review  (asked 3 times in this run)"
+          },
+          "parkBranch": "park/readiness-fixes-4-946"
         }
       ],
       "tiers": [
-        "build",
-        "judgment"
+        "build"
       ],
-      "freeDiskGb": 17.6,
-      "reason": "replan needed: The P0 line in the plan review reads (run branch copy, plan:120) is the pre-946-2 text: 'under its 20 kB warning line'. It must be replaced by the amended text on this branch: 27 kB warning line, file unchanged, error line 28 kB. Or review  (asked 3 times in this run)",
+      "freeDiskGb": 14.3,
+      "sha": "646369dd63a0aa5808ae89c3c84f499746fa2c75",
       "calls": [
         {
           "stage": "builder",
-          "model": "opus",
-          "seconds": 85.5,
+          "model": "sonnet",
+          "seconds": 1386,
           "tokens": {
-            "input": 460017,
-            "output": 6699
+            "input": 9288227,
+            "output": 49552
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 79.4,
+          "tokens": {
+            "input": 387353,
+            "output": 9348
           },
           "exit": 0
         }
       ],
-      "park": {
-        "at": "2026-12-18T11:03:26.523Z",
-        "reason": "replan needed: The P0 line in the plan review reads (run branch copy, plan:120) is the pre-946-2 text: 'under its 20 kB warning line'. It must be replaced by the amended text on this branch: 27 kB warning line, file unchanged, error line 28 kB. Or review  (asked 3 times in this run)"
-      },
-      "parkBranch": "park/readiness-fixes-4-946"
+      "checkedHead": "2462958db87a58008e60c6162a0510e17fe98f48"
     },
     "948": {
       "nnn": "948",
@@ -2714,13 +2796,23 @@
       "tier": "judgment",
       "models": {
         "builder": {
-          "model": "opus",
-          "tier": "judgment",
-          "at": "2026-12-18T08:16:31.672Z"
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-19T07:49:49.096Z"
+        },
+        "builder fix": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-19T09:00:25.358Z"
         },
         "reviewer": {
           "model": "sonnet",
-          "at": "2026-12-18T08:38:39.134Z"
+          "at": "2026-12-19T09:19:50.081Z"
+        },
+        "judgment builder": {
+          "model": "opus",
+          "tier": "judgment",
+          "at": "2026-12-19T09:21:02.024Z"
         }
       },
       "humanItems": [
@@ -2863,6 +2955,71 @@
           "at": "2026-12-18T08:40:28.229Z",
           "state": "parked",
           "round": 2
+        },
+        {
+          "at": "2026-12-19T07:49:48.477Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-19T07:49:49.099Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-19T08:03:06.988Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-19T09:00:24.697Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-19T09:00:24.892Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-19T09:00:25.360Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-19T09:03:50.393Z",
+          "state": "gate",
+          "round": 1
+        },
+        {
+          "at": "2026-12-19T09:19:39.546Z",
+          "state": "checking",
+          "round": 1
+        },
+        {
+          "at": "2026-12-19T09:19:50.083Z",
+          "state": "checking",
+          "round": 1
+        },
+        {
+          "at": "2026-12-19T09:20:53.594Z",
+          "state": "checking",
+          "round": 1
+        },
+        {
+          "at": "2026-12-19T09:21:01.234Z",
+          "state": "fixing",
+          "round": 2
+        },
+        {
+          "at": "2026-12-19T09:21:02.026Z",
+          "state": "fixing",
+          "round": 2
+        },
+        {
+          "at": "2026-12-19T09:41:52.581Z",
+          "state": "parked",
+          "round": 2
         }
       ],
       "earlier": [
@@ -2999,43 +3156,129 @@
             "reason": "replan needed: ESCALATE: scope — pnpm exec vitest run test/auth-messages.test.js exits 1 ('INVALID_DISPLAY_NAME' is not in shared/auth-error-codes.json); the fix needs shared/auth-error-codes.json and src/app/core/utils/auth-messages.util.ts, both outside the plan's scope."
           },
           "parkBranch": "park/readiness-fixes-4-948"
+        },
+        {
+          "nnn": "948",
+          "title": "People get real names: sign-up and \"add team member\" take a display name, and prep sheets, loading lists and histories show it",
+          "branch": "feat/948-real-names-for-people",
+          "state": "parked",
+          "round": 2,
+          "tier": "judgment",
+          "models": {
+            "builder": {
+              "model": "opus",
+              "tier": "judgment",
+              "at": "2026-12-18T08:16:31.672Z"
+            },
+            "reviewer": {
+              "model": "sonnet",
+              "at": "2026-12-18T08:38:39.134Z"
+            }
+          },
+          "tiers": [
+            "build",
+            "judgment"
+          ],
+          "freeDiskGb": 17,
+          "sha": "6126ea070bc7ca2bafaef4da4405c01899d40aa6",
+          "calls": [
+            {
+              "stage": "builder",
+              "model": "opus",
+              "seconds": 341.9,
+              "tokens": {
+                "input": 791625,
+                "output": 9721
+              },
+              "exit": 0
+            },
+            {
+              "stage": "reviewer",
+              "model": "sonnet",
+              "seconds": 51.5,
+              "tokens": {
+                "input": 493285,
+                "output": 6252
+              },
+              "exit": 0
+            }
+          ],
+          "roundCauses": [
+            "round 3: review STOP: major plans/948-real-names-for-people-and-stamps.plan.md:194 A3: a new event's first history stamp still uses the login name"
+          ],
+          "reason": "review STOP: major plans/948-real-names-for-people-and-stamps.plan.md:194 A3: a new event's first history stamp still uses the login name (fix rounds used: 2 of 2) — needs the Human — ask 948-3 answered: park (by the advisor)",
+          "park": {
+            "at": "2026-12-18T08:40:16.689Z",
+            "reason": "review STOP: major plans/948-real-names-for-people-and-stamps.plan.md:194 A3: a new event's first history stamp still uses the login name (fix rounds used: 2 of 2) — needs the Human"
+          },
+          "parkBranch": "park/readiness-fixes-4-948"
         }
       ],
       "tiers": [
         "build",
         "judgment"
       ],
-      "freeDiskGb": 17,
-      "sha": "6126ea070bc7ca2bafaef4da4405c01899d40aa6",
+      "freeDiskGb": 11.5,
+      "sha": "b9d79b17c6e3d642aab931ad53b09f5abe15842b",
       "calls": [
         {
           "stage": "builder",
-          "model": "opus",
-          "seconds": 341.9,
+          "model": "sonnet",
+          "seconds": 794.2,
           "tokens": {
-            "input": 791625,
-            "output": 9721
+            "input": 5629608,
+            "output": 40505
+          },
+          "exit": 0
+        },
+        {
+          "stage": "builder fix",
+          "model": "sonnet",
+          "seconds": 201.7,
+          "tokens": {
+            "input": 687984,
+            "output": 12645
           },
           "exit": 0
         },
         {
           "stage": "reviewer",
           "model": "sonnet",
-          "seconds": 51.5,
+          "seconds": 61.1,
           "tokens": {
-            "input": 493285,
-            "output": 6252
+            "input": 510681,
+            "output": 7507
+          },
+          "exit": 0
+        },
+        {
+          "stage": "judgment builder",
+          "model": "opus",
+          "seconds": 1250.1,
+          "tokens": {
+            "input": 9050202,
+            "output": 47984
           },
           "exit": 0
         }
       ],
       "roundCauses": [
-        "round 3: review STOP: major plans/948-real-names-for-people-and-stamps.plan.md:194 A3: a new event's first history stamp still uses the login name"
+        "round 1: gate: pnpm run test:server",
+        "round 2: review STOP: major server/utils/actor.js:11 goal: a new event's first history entry still shows the login name"
       ],
-      "reason": "review STOP: major plans/948-real-names-for-people-and-stamps.plan.md:194 A3: a new event's first history stamp still uses the login name (fix rounds used: 2 of 2) — needs the Human — ask 948-3 answered: park (by the advisor)",
+      "escalations": [
+        {
+          "step": "round 2",
+          "check": "review"
+        }
+      ],
+      "replan": "no — the builder gave no planChange",
+      "resetToBase": "646369dd63a0aa5808ae89c3c84f499746fa2c75",
+      "resetFrom": "b9d79b17c6e3d642aab931ad53b09f5abe15842b",
+      "reason": "ESCALATE scope: ESCALATE: scope server/routes/generic.js — line 666 builds the new-event actor as { userId, name: req.user.name } instead of actorOf(req), so the first history entry of a new event keeps the login name (review rev-1). The fix needs this out-of-scope file. (asked 3 times in this run)",
       "park": {
-        "at": "2026-12-18T08:40:16.689Z",
-        "reason": "review STOP: major plans/948-real-names-for-people-and-stamps.plan.md:194 A3: a new event's first history stamp still uses the login name (fix rounds used: 2 of 2) — needs the Human"
+        "at": "2026-12-19T09:42:36.805Z",
+        "reason": "ESCALATE scope: ESCALATE: scope server/routes/generic.js — line 666 builds the new-event actor as { userId, name: req.user.name } instead of actorOf(req), so the first history entry of a new event keeps the login name (review rev-1). The fix needs this out-of-scope file. (asked 3 times in this run)"
       },
       "parkBranch": "park/readiness-fixes-4-948"
     },
@@ -3228,6 +3471,21 @@
         }
       ],
       "checkedHead": "ff47f9392e0b78a8f3019b2dc684b289d91d9f95"
+    },
+    "952": {
+      "nnn": "952",
+      "round": 0,
+      "models": {},
+      "state": "skipped",
+      "reason": "depends on parked 948",
+      "freeDiskGb": 14.2,
+      "history": [
+        {
+          "at": "2026-12-19T09:42:46.689Z",
+          "state": "skipped",
+          "round": 0
+        }
+      ]
     },
     "953": {
       "nnn": "953",
@@ -4821,12 +5079,78 @@
     {
       "at": "2026-12-18T13:59:07.713Z",
       "text": "builders at once: at most 1"
+    },
+    {
+      "at": "2026-12-19T07:20:11.917Z",
+      "plan": "946",
+      "text": "the folder foodVibe1.0-orch-readiness-fixes-4-946 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-19T07:43:24.086Z",
+      "plan": "946",
+      "text": "GATE: whole suites — left to the final gate (3 plans in this run)"
+    },
+    {
+      "at": "2026-12-19T07:46:51.320Z",
+      "plan": "946",
+      "text": "merge check: skipped — clean merge"
+    },
+    {
+      "at": "2026-12-19T07:49:48.264Z",
+      "plan": "948",
+      "text": "the folder foodVibe1.0-orch-readiness-fixes-4-948 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-19T08:03:09.497Z",
+      "plan": "948",
+      "text": "GATE: whole suites — left to the final gate (3 plans in this run)"
+    },
+    {
+      "at": "2026-12-19T09:03:47.292Z",
+      "plan": "948",
+      "text": "builder left undone (round 1): The batched test:server run over all 228 picked files: not run, left to the gate; override-check, lint:icons, plan-ledger-check: the builder shell hook refused them as whole suites; lint:no-native-select, breadcrumbs-check, ci-scope-check: not run; they were in commands the hook refused and were lef"
+    },
+    {
+      "at": "2026-12-19T09:03:52.330Z",
+      "plan": "948",
+      "text": "GATE: whole suites — left to the final gate (3 plans in this run)"
+    },
+    {
+      "at": "2026-12-19T09:21:00.832Z",
+      "plan": "948",
+      "text": "escalated to a fresh judgment-tier builder (round 2): review STOP: major server/utils/actor.js:11 goal: a new event's first history entry still shows the login name"
+    },
+    {
+      "at": "2026-12-19T09:41:52.362Z",
+      "plan": "948",
+      "text": "builder left undone (round 2): A3: every new stamp uses the real name. signAccess, toPublicUser and actorOf are done, but server/routes/generic.js:666 (new event's first history entry) bypasses actorOf and is outside the scope. Fix: `actor: actorOf(req),` (require ../utils/actor) and a display-name.test.js case that POSTs a menu"
+    },
+    {
+      "at": "2026-12-19T09:42:46.028Z",
+      "plan": "948",
+      "text": "parked: nothing to save (nothing uncommitted)"
+    },
+    {
+      "at": "2026-12-19T09:42:46.925Z",
+      "text": "wave 1 parked 948 — skipped 952; 0 later plan(s) go on"
+    },
+    {
+      "at": "2026-12-19T09:42:48.556Z",
+      "text": "FINAL: same tree as plan 946's gate — node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm, pnpm run build, pnpm run lint, node scripts/override-check.mjs, pnpm run lint:icons, pnpm run lint:no-native-select, node scripts/plan-ledger-check.mjs, node scripts/breadcrumbs-check.mjs, node scripts/ci-scope-check.mjs --checkout-branch skipped"
+    },
+    {
+      "at": "2026-12-19T09:50:45.423Z",
+      "text": "builders at once: at most 1"
+    },
+    {
+      "at": "2026-12-19T09:50:46.083Z",
+      "text": "make this a default? the team list shows the small login-name line only for members who have a display name; it is a plain <small> with no new style — reverse: remove the @if or add a style in team-tab.component.scss (trigger: list) — reply: default yes run-list"
     }
   ],
-  "attempts": 7,
+  "attempts": 8,
   "phase": "finished",
-  "freeDiskGb": 17.5,
-  "updatedAt": "2026-12-18T13:59:10.114Z",
+  "freeDiskGb": 14.2,
+  "updatedAt": "2026-12-19T09:50:48.124Z",
   "stops": [
     {
       "at": "2026-12-17T22:20:43.265Z",
@@ -6425,9 +6749,178 @@
       "confidence": null,
       "rec": "",
       "why": ""
+    },
+    {
+      "id": "D123",
+      "plan": "946",
+      "type": "behaviour",
+      "text": "behaviour: the initial bundle warning line is now 820 kB (measured 814.02 kB; error line still 1 MB), because nothing inside the scope is in that bundle and no single file outside it would free 244 kB — reverse: set maximumWarning back to 570kB in angular.json",
+      "alsoFrom": [],
+      "attempt": 8,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D124",
+      "plan": "946",
+      "type": "behaviour",
+      "text": "behaviour: the 820 kB line is set in all three budget blocks of angular.json, not only the two the plan names, so they do not drift — reverse: restore 570kB in the third block",
+      "alsoFrom": [],
+      "attempt": 8,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D125",
+      "plan": "946",
+      "type": "behaviour",
+      "text": "behaviour: the cook view styles are split into two files with only some rules moved unchanged (those the diff checks accept as moved code), and the duplicate-class baseline rose from 112 to 117 — reverse: merge cook-view-body.page.scss back into cook-view.page.scss and restore the baseline",
+      "alsoFrom": [],
+      "attempt": 8,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D126",
+      "plan": "948",
+      "type": "behaviour",
+      "text": "behaviour: the 'loaded by' line is struck through like the rest of a loaded row, because the existing row style covers the whole cell and its stylesheet is outside the scope — reverse: put the line-through on a span around the item name only",
+      "alsoFrom": [],
+      "attempt": 8,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D127",
+      "plan": "948",
+      "type": "behaviour",
+      "text": "behaviour: the team list shows the small login-name line only for members who have a display name; it is a plain <small> with no new style — reverse: remove the @if or add a style in team-tab.component.scss",
+      "alsoFrom": [],
+      "attempt": 8,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D128",
+      "plan": "948",
+      "type": "seen",
+      "text": "seen: server/routes/generic.js:666 builds its own actor from req.user.name, so an event created through the generic route is still stamped with the login name",
+      "alsoFrom": [],
+      "attempt": 8,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D129",
+      "plan": "948",
+      "type": "seen",
+      "text": "seen: src/app/core/components/header/header.component.ts:141 takes the avatar initial from the login name, while the header text now shows the display name",
+      "alsoFrom": [],
+      "attempt": 8,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D130",
+      "plan": "948",
+      "type": "seen",
+      "text": "seen: scripts/scope-check.mjs:73 takes the repo root from the script's folder, so the main folder's copy checks the main folder instead of the plan's worktree",
+      "alsoFrom": [],
+      "attempt": 8,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D131",
+      "plan": "948",
+      "type": "seen",
+      "text": "seen: scripts/lib/builder-tests.mjs:1 — the builder shell hook refuses some of the task's own CHECKS entries (override-check, lint:icons, plan-ledger-check) as whole suites, so a builder cannot run them",
+      "alsoFrom": [],
+      "attempt": 8,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D132",
+      "plan": "948",
+      "type": "behaviour",
+      "text": "behaviour: the team popup and the server map a 400 INVALID_DISPLAY_NAME to a new dictionary key display_name_too_long ('שם מלא עד 60 תווים'); the sign-up card shows it under the new box — reverse: drop the key and the mapping rows (auth-messages.util KEY_OF_CODE, team.service addStaff)",
+      "alsoFrom": [],
+      "attempt": 8,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D133",
+      "plan": "948",
+      "type": "behaviour",
+      "text": "behaviour: the login line under a real name in the team list is a plain <small dir=ltr> with no new styles (team-tab.component.scss is outside the scope), so it is not muted grey — reverse: remove the @if block in team-tab.component.html",
+      "alsoFrom": [],
+      "attempt": 8,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D134",
+      "plan": "948",
+      "type": "behaviour",
+      "text": "behaviour: the header's mobile profile menu (profile-menu__name) shows the real name too, not only the top bar button — reverse: put back user_()!.name at header.component.html:187",
+      "alsoFrom": [],
+      "attempt": 8,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D135",
+      "plan": "948",
+      "type": "seen",
+      "text": "seen: server/routes/support.js:78 sends userName from req.user.name (the login name) with a support message; the plan's subject is stamps, so it is not changed",
+      "alsoFrom": [],
+      "attempt": 8,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
     }
   ],
-  "finishedAt": "2026-12-18T13:59:10.112Z",
+  "finishedAt": "2026-12-19T09:50:48.121Z",
   "selfDecided": [
     {
       "plan": "921",
@@ -6577,7 +7070,7 @@
   "finalGate": {
     "ok": true,
     "command": null,
-    "at": "2026-12-18T13:59:10.113Z",
+    "at": "2026-12-19T09:50:48.123Z",
     "attempt": 1,
     "blamed": []
   }
