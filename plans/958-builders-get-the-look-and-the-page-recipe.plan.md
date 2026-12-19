@@ -55,7 +55,9 @@ Done when:
 - [auto] `node --check scripts/run-plans.mjs scripts/scope-check.mjs scripts/lib/checks/page-recipe.mjs` passes.
 - [human] The next orchestrator run's builder prompt for a UI plan shows `DESIGN: .interface-design/system.md` and a `PAGE_RECIPE` line (`.claude/orchestrator-runs/<run>/` prompt log).
 - [auto] `node scripts/scope-check.mjs --recipe --plan=plans/800-900/842-owner-usage-report.plan.md` → `RECIPE: bad` (the usage tab's `none`).
-- [human] The Human grades the two `behaviour:` decisions in Execution Notes.
+- [auto] The kit test `tools/test/ui-guard.test.mjs`, pointed at this repo's `scripts/`, passes (5 tests).
+- [human] In a Claude Code session, an edit that writes `class="c-chip" [class.active]` into a template is refused with the chip fix; the first template edit shows the recipe reminder.
+- [human] The Human grades the `behaviour:` decisions in Execution Notes.
 
 ## Execution Mode
 - Parallel: no.
@@ -83,6 +85,9 @@ scripts/run-plans.mjs
 scripts/scope-check.mjs
 scripts/lib/page-recipe.mjs
 scripts/lib/checks/page-recipe.mjs
+scripts/lib/ui-guard.mjs
+docs/agent/ui-guard-rules.json
+.claude/settings.json
 ```
 
 ## Read Scope
@@ -143,6 +148,7 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - [x] A1: Add the page-recipe reader so the builder, the save check and the gate read recipes one way — `scripts/lib/page-recipe.mjs`
 - [x] A2: Give the builder the look and the recipe, so it builds the page from its pieces — `scripts/run-plans.mjs` (`designTask`, `DESIGN`, `PAGE_RECIPE`), `.claude/agents/orch-builder.md`, `.claude/commands/feat.md`, `kit.config.json` (`reuse.designDoc`, `reuse.pageRecipesDoc`)
 - [x] A3: Check the recipe lines at save time and at the gate, so `none` for a popup is stopped — `scripts/scope-check.mjs --recipe`, `scripts/lib/checks/page-recipe.mjs`, `.claude/references/prd-template.md`, `docs/agent/standards-reuse.md`
+- [x] A5: Stop the mechanical style mistakes at the edit, so the Human stops finding them on screen — `scripts/lib/ui-guard.mjs` (PreToolUse hook, also loaded by orchestrator builders), `docs/agent/ui-guard-rules.json` (a chip that can be active needs its variant; a bare `.c-glass-panel` needs a padded local class), `.claude/settings.json`, `kit.config.json` (`reuse.uiGuardRules`)
 - [x] A4: Make the design doc say which section wins and close the plan-rule gaps — `.interface-design/system.md`, `docs/agent/plan-checks.md`, `docs/agent/house-style.md`, `docs/qa/styleqa-theme.md`, `AGENTS.md`
 
 ## Technical Considerations
@@ -158,4 +164,5 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 
 ## Execution Notes
 - behaviour: in `system.md`'s new opening note, content inside a dialog sits directly in `.c-modal-body`, with no white panel inside the white dialog — read from R1 ("never a box inside a box") and the "Depth" section; the Human did not state it for dialogs.
+- behaviour: the UI guard runs before the write (PreToolUse), not after: orchestrator builders load only the project's PreToolUse hooks, and a refused write never lands. It judges only what the write adds, so old debt never blocks.
 - behaviour: a new component counts as needing a recipe; the gate does not try to tell a new page from a new panel (both name the recipe of the page they sit on).

@@ -71,6 +71,11 @@ of its look (surfaces, engine classes, dialog rules) in `reuse.designDoc`. Then:
 - The orchestrator hands the builder `DESIGN` (the look) and `PAGE_RECIPE` (each named recipe's rule, pieces and states).
 - The gate check `page-recipe` fails a branch that adds a component while its plan names no recipe, or names one the
   doc does not have. A line `Enforced from plan: NNN` in the recipes doc leaves older plans unchecked.
+- The UI guard (`scripts/lib/ui-guard.mjs`, a PreToolUse hook on Edit / Write / MultiEdit, builders included) refuses
+  what a write adds to a template or component stylesheet when it uses an engine class the global stylesheet does not
+  define, defines an engine class locally, adds a raw colour, or breaks a project rule of `reuse.uiGuardRules` (JSON:
+  `{ rules: [{ id, file, match, unless, fix }] }`); the first UI edit of a session gets a reminder to read the recipe and
+  the look. Lines already in the file never block.
 
 ## What enforces it
 

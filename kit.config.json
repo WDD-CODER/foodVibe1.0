@@ -127,7 +127,8 @@
   },
   "reuse": {
     "designDoc": ".interface-design/system.md",
-    "pageRecipesDoc": "docs/agent/house-style.md"
+    "pageRecipesDoc": "docs/agent/house-style.md",
+    "uiGuardRules": "docs/agent/ui-guard-rules.json"
   },
   "plans": {
     "openDirs": [
