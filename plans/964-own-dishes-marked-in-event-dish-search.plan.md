@@ -144,3 +144,4 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - cause note: Caused-by 933 because the plan that ordered the list put own dishes first but left the two kinds looking the same.
 - evidence: `pnpm exec ng test ... --include=.../menu-dish-row.component.spec.ts` -> exit 0, TOTAL: 23 SUCCESS.
 - evidence: the other FOCUSED_TESTS (22 Angular specs, one call with --include each) -> exit 0, TOTAL: 333 SUCCESS; 10 server tests -> 319 passed; 2 script tests -> 13 pass. The 3 e2e files need a running app: not run.
+- behaviour: the chip sits at the far (logical end) side of the dropdown row, using the list row's own layout, as the ingredient search draws its type chip; no new class, so menu-dish-row.component.scss is unchanged. Reverse: wrap name and chip in one element.

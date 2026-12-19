@@ -237,14 +237,6 @@
   }
 }
 
-.dish-option {
-  display: inline-flex;
-  align-items: center;
-
-  gap: var(--space-2);
-  min-inline-size: 0;
-}
-
 .dish-search-wrap {
   position: relative;
   flex: 1;
