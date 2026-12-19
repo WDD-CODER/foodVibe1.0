@@ -454,6 +454,14 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - Pieces: crew-schedule.util.ts, event-crew-panel.
 - Known copies: none.
 
+### reorder-quantity-box — the suggested look and the "set by you" mark of the reorder quantity box (plan 968)
+
+- Status: stable — plan 968
+- Use: page-local `.reorder__qty`, `.reorder__box--suggested`, `.reorder__box--typed` and `.reorder__qty-mark` in `src/app/pages/inventory/components/reorder/reorder.component.scss`.
+- Pieces: src/app/pages/inventory/components/reorder/reorder.component.html.
+- When: the reorder quantity box only — a suggestion until the chef types, then a mark that returns it to the suggestion.
+- Known copies: none.
+
 ## Logic families
 
 ### entity-data-service — load and save one entity type
