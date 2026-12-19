@@ -64,6 +64,22 @@ src/app/core/services/base-entity-data.service.ts
 src/app/core/services/base-entity-data.service.spec.ts
 server/utils/recipe-convert.js
 server/test/recipe-convert.test.js
+src/app/core/pipes/activity-value.pipe.spec.ts
+src/app/core/resolvers/product.resolver.spec.ts
+src/app/core/services/add-supplier-flow.service.spec.ts
+src/app/core/services/daily-prep.service.spec.ts
+src/app/core/services/export.service.spec.ts
+src/app/core/services/live.service.spec.ts
+src/app/core/services/menu-dish-cost.service.spec.ts
+src/app/core/services/menu-export.service.spec.ts
+src/app/core/services/plan-snapshot.service.spec.ts
+src/app/core/services/product-name-matcher.service.spec.ts
+src/app/core/services/recipe-cost.service.spec.ts
+src/app/core/services/recipe-export.service.spec.ts
+src/app/core/services/scaling.service.spec.ts
+src/app/core/services/unlinked-ingredient-link.service.spec.ts
+src/app/core/services/waste-export.service.spec.ts
+docs/workflow-kit/manifest.json
 ```
 
 ## Read Scope
