@@ -5,6 +5,7 @@ const crypto = require('crypto')
 const User = require('../models/user.model')
 const mail = require('./mail')
 const { sessionsCutoff } = require('./sessions')
+const loginThrottle = require('./login-throttle')
 const { logger } = require('../logger')
 
 const TOKEN_LIFETIME_MS = 60 * 60 * 1000
@@ -87,7 +88,9 @@ async function consumeResetToken(token, plain) {
       },
     },
   )
-  return res.modifiedCount === 1 ? { userId: user._id } : null
+  if (res.modifiedCount !== 1) return null
+  loginThrottle.clearName(user.name)
+  return { userId: user._id }
 }
 
 function baseUrl() {

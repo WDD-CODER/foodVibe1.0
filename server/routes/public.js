@@ -93,7 +93,16 @@ function checkAnswers(config, sent) {
   return { answers }
 }
 
-/** Plan 934: a day before today in Israel, or today at a time that has passed. */
+/** Plan 952: what the form may never send: a day before today in Israel, or a party above the kind's rule. */
+function brokenRules(config, { date, partySize }, at) {
+  const issues = []
+  const max = config.rules?.maxPartySize
+  if (date && date < tb.wallOf(at).date) issues.push({ path: 'wanted.date', code: 'past_date', message: 'the date has passed' })
+  if (max !== undefined && partySize > max) issues.push({ path: 'wanted.partySize', code: 'too_big', message: `at most ${max}` })
+  return issues
+}
+
+/** Plan 934: today at a time that has passed (an earlier day is refused by `brokenRules`). */
 function isPast({ date, time }, at) {
   if (!date) return false
   const now = jerusalemDateTime(at)
@@ -174,7 +183,8 @@ const fail = (req, res, name, err) => {
 router.get('/:slug', async (req, res) => {
   try {
     const profile = await loadPublicProfile(db(), req.params.slug)
-    if (!profile) return res.status(404).json({ error: 'NOT_FOUND' })
+    // Plan 952: a draft link answers like an unknown one, so its business name cannot be read by guessing.
+    if (!profile || profile.status === 'draft') return res.status(404).json({ error: 'NOT_FOUND' })
     if (!isPublic(profile)) return res.json({ available: false, displayName: profile.displayName })
     const view = publicView(profile)
     if (await tablesOn(profile)) {
@@ -234,13 +244,15 @@ router.post('/:slug/requests', publicLimiter, honeypot, async (req, res) => {
     const parsed = publicRequestSchema.safeParse(req.body ?? {})
     if (!parsed.success) return res.status(400).json({ error: 'BAD_REQUEST_INPUT', issues: issuesOf(parsed.error) })
     const profile = await loadPublicProfile(db(), req.params.slug)
-    if (!profile) return res.status(404).json({ error: 'NOT_FOUND' })
+    if (!profile || profile.status === 'draft') return res.status(404).json({ error: 'NOT_FOUND' })
     if (!isPublic(profile)) return res.status(403).json({ error: 'NOT_AVAILABLE' })
     const { kind, guestName, guestPhone, wanted, answers: sent, message } = parsed.data
     const config = profile.requestKinds?.[kind]
     if (!config?.enabled) return res.status(400).json({ error: 'KIND_DISABLED' })
     const checked = checkAnswers(config, sent)
     if (checked.error) return res.status(400).json({ error: checked.error, issues: checked.issues })
+    const broken = brokenRules(config, wanted, Date.now())
+    if (broken.length) return res.status(400).json({ error: 'BAD_REQUEST_INPUT', issues: broken })
     if (isPast(wanted, Date.now())) return res.status(400).json({ error: 'PAST_DATE' })
 
     const { areaKey } = parsed.data

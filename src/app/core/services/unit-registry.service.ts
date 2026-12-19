@@ -1,5 +1,7 @@
 import { Injectable, signal, computed, inject } from '@angular/core'
 import { HttpErrorResponse } from '@angular/common/http'
+import { Location } from '@angular/common'
+import { isGuestPage } from './base-entity-data.service'
 import { UserMsgService } from './user-msg.service'
 import { LoggingService } from './logging.service'
 import { TranslationService } from './translation.service'
@@ -75,7 +77,7 @@ export class UnitRegistryService {
   allUnitKeys_ = computed(() => Object.keys(this.globalUnits_()))
 
   constructor() {
-    void this.taxonomy.loadSafely(UNIT_LOAD_LOG)
+    if (!isGuestPage(inject(Location).path())) void this.taxonomy.loadSafely(UNIT_LOAD_LOG)
   }
 
   // UI CONTROL
