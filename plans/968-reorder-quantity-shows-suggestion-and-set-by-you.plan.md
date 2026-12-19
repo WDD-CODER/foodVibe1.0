@@ -118,11 +118,11 @@ line per commit: `ok` or `conflict: <what>`. STOP for a go only on a `conflict`.
 
 These are the plan's milestones: a Worker does them in order and ticks each one after it is checked.
 
-- [ ] A1: Tell a suggested quantity from a typed one in the line item — add `typed: boolean` to `ReorderItem`, set `typed: qty !== null` in `itemFor`, spec for both cases with the existing fixtures — `src/app/core/utils/reorder-suggestions.util.ts`, `src/app/core/utils/reorder-suggestions.util.spec.ts`
-- [ ] A2: Let the chef go back to the suggestion — `resetQty(line)` deletes the product's entry from `edits_`; `pickSupplier` already does the same for a new supplier — `src/app/pages/inventory/components/reorder/reorder.component.ts`
-- [ ] A3: Draw the suggestion in its own colour and the "קבעתם" mark inside the typed box — wrap the input in `reorder__qty`, bind `[class.reorder__box--suggested]="!item.typed"`, show the mark button `reorder-qty-mark` when `item.typed` and call `resetQty` on click with the tooltip key — `src/app/pages/inventory/components/reorder/reorder.component.html`, `src/app/pages/inventory/components/reorder/reorder.component.scss`
-- [ ] A4: Add the two dictionary keys named under UI/UX Notes — `public/assets/data/dictionary.json`
-- [ ] A5: Cover the line behaviour with component specs — suggested class and no mark before typing; typed value, mark and normal colour after; same-as-suggestion typed still marked; mark click restores; supplier change drops the mark; existing value assertions (`6`, `1`, `10.5`) keep passing — `src/app/pages/inventory/components/reorder/reorder.component.spec.ts`
+- [x] A1: Tell a suggested quantity from a typed one in the line item — add `typed: boolean` to `ReorderItem`, set `typed: qty !== null` in `itemFor`, spec for both cases with the existing fixtures — `src/app/core/utils/reorder-suggestions.util.ts`, `src/app/core/utils/reorder-suggestions.util.spec.ts`
+- [x] A2: Let the chef go back to the suggestion — `resetQty(line)` deletes the product's entry from `edits_`; `pickSupplier` already does the same for a new supplier — `src/app/pages/inventory/components/reorder/reorder.component.ts`
+- [x] A3: Draw the suggestion in its own colour and the "קבעתם" mark inside the typed box — wrap the input in `reorder__qty`, bind `[class.reorder__box--suggested]="!item.typed"`, show the mark button `reorder-qty-mark` when `item.typed` and call `resetQty` on click with the tooltip key — `src/app/pages/inventory/components/reorder/reorder.component.html`, `src/app/pages/inventory/components/reorder/reorder.component.scss`
+- [x] A4: Add the two dictionary keys named under UI/UX Notes — `public/assets/data/dictionary.json`
+- [x] A5: Cover the line behaviour with component specs — suggested class and no mark before typing; typed value, mark and normal colour after; same-as-suggestion typed still marked; mark click restores; supplier change drops the mark; existing value assertions (`6`, `1`, `10.5`) keep passing — `src/app/pages/inventory/components/reorder/reorder.component.spec.ts`
 
 ## Technical Considerations
 - Dependencies: `itemFor`, `ReorderItem` (only `reorder.component.ts` and the util use it), `TooltipDirective` (already imported by the component).
@@ -149,3 +149,8 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - behaviour: the mark button resets only that line; a supplier change resets the line as it does today.
 - behaviour: an emptied box counts as typed 0 (the line is dropped from the order, as today) and shows the mark.
 - size: 6 files plus the dictionary hotspot.
+- The box is `dir="ltr"` inside the RTL page, so the room for the mark is the box's `padding-inline-start` (the same physical side as the wrapper's `inset-inline-end`), not `padding-inline-end`.
+- evidence: `pnpm run build` -> exit 0.
+- evidence: `ng test --include=src/app/core/utils/reorder-suggestions.util.spec.ts` -> TOTAL: 17 SUCCESS.
+- evidence: `ng test --include=src/app/pages/inventory/components/reorder/reorder.component.spec.ts` -> TOTAL: 20 SUCCESS.
+- evidence: the other focused spec files, one at a time -> all SUCCESS (angular), all passed (server, `vitest run`).

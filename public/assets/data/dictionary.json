@@ -4762,6 +4762,8 @@
     "reorder_set_par_link": "הגדרת רמות מלאי",
     "reorder_message_title": "הזמנה ל-{supplier}",
     "reorder_next_delivery_for": "אספקה הבאה: {when}",
+    "reorder_qty_set_by_you": "קבעתם",
+    "reorder_qty_back_to_suggestion": "חזרה לכמות המומלצת",
     "stage_filter_default": "פעילים ובוצעו",
     "event_done_chip": "בוצע",
     "event_done_hint": "האירוע בוצע ונסגר",

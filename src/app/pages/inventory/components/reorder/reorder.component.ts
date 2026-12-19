@@ -272,11 +272,19 @@ export class ReorderComponent implements OnInit {
       return next
     })
     // A new supplier has its own packs: the suggestion is worked out again for it.
+    this.resetQty(line)
+  }
+
+  /** Drops the chef's own number, so the line shows the suggestion again. */
+  protected resetQty(line: ReorderLine, box?: HTMLInputElement): void {
     this.edits_.update((e) => {
       const next = { ...e }
       delete next[line.productId]
       return next
     })
+    // An emptied box keeps its text when the suggestion is also 0: the binding sees no change.
+    const item = this.items_().find((i) => i.line.productId === line.productId)
+    if (box && item) box.value = String(item.qty)
   }
 
   protected productOf(line: ReorderLine) {
