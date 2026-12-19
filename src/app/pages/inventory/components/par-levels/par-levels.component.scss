@@ -18,11 +18,11 @@
     font-weight: 600;
   }
 
-  .par__list-title {
+  // The line under the day chips that says which days the list is for.
+  .par h2 {
     margin: 0;
 
     font-size: var(--fs-lg);
-    font-weight: 600;
   }
 
   .par__chips {
