@@ -143,6 +143,27 @@ describe('PublicRequestPage (plan 555)', () => {
     expect(el().querySelector('[data-testid="pb-step-contact"]')).toBeTruthy()
   })
 
+  it('switching the kind lowers the party size to the new maximum (plan 952)', async () => {
+    await setup(PROFILE)
+    const form = fixture.componentInstance as unknown as {
+      setKind(kind: string): void
+      party_: { (): number; set(v: number): void }
+    }
+    form.setKind('tasting')
+    form.party_.set(30)
+    form.setKind('table')
+    expect(form.party_()).toBe(10)
+  })
+
+  it('a single kind with a maximum of one starts at one guest (plan 952)', async () => {
+    if (PROFILE.state !== 'ready') throw new Error('fixture')
+    await setup({
+      state: 'ready',
+      profile: { ...PROFILE.profile, kinds: [{ kind: 'tasting', questions: [], rules: { maxPartySize: 1 } }] }
+    })
+    expect((fixture.componentInstance as unknown as { party_: () => number }).party_()).toBe(1)
+  })
+
   it('a deep link to step 3 starts at step 1', async () => {
     await setup(PROFILE)
     query.next(convertToParamMap({ step: '3' }))

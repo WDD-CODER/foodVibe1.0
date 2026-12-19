@@ -249,3 +249,5 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - behaviour: a date before today now answers BAD_REQUEST_INPUT (issue wanted.date) instead of plan 934's PAST_DATE; a time already passed today still answers PAST_DATE.
 - behaviour: a session cookie signed before this plan gets a session id when it is next renewed.
 - note: the F-169 catering case uses the event request kind (there is no catering kind).
+- scope extended: src/app/pages/public-request/public-request.page.ts, src/app/pages/public-request/public-request.page.spec.ts — ask 952-1, approved by the advisor.
+- behaviour: on the booking page a party size above the chosen kind's maximum is lowered to that maximum (on a kind switch and on first load) — reverse: drop the upper clamp in `withinRules`.
