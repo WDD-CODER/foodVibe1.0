@@ -82,6 +82,8 @@ src/app/pages/recipe-builder/components/recipe-ingredients-table/recipe-ingredie
 src/app/pages/dashboard/dashboard.page.spec.ts
 src/app/pages/recipe-builder/services/recipe-ai-flow.service.spec.ts
 docs/workflow-kit/manifest.json
+docs/brain/component-families.md
+docs/brain/inventory.md
 ```
 
 ## Read Scope
