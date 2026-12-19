@@ -31,12 +31,20 @@ manages.
 - Every plan that adds a page or a route, or changes the frame of one (header, list, sections, scroll area), has under
   `## UI/UX Notes` one line per page: `Page recipe: <recipe id> — <page>`, where the id is a `### recipe-…` heading of
   `docs/agent/house-style.md`. The plan's steps build the page from that recipe's `built from` pieces and its `states`.
-- `Page recipe: none — <why>` is allowed only for a page with no screen of its own (a print sheet, a redirect).
+- A new panel, popup, card or section is part of the page it sits on: the line names that page's recipe, and the steps
+  build the piece from the recipe's pieces (`.c-card-head` title row, content, actions, empty state), never as a bare
+  container. "No frame change" is not a reason for `none`.
+- `Page recipe: none — no screen: <why>` is allowed only for a piece with no screen of its own (a print sheet, a
+  redirect); `node scripts/scope-check.mjs --recipe --plan=<path>` refuses any other `none` (`RECIPE: bad`).
+- A plan that adds a route lists `docs/qa/styleqa-pages.json` in its Read-Write Scope and a step that adds the page to
+  it: the run's visual check skips any page the map does not hold.
 - A page no recipe fits is `Page recipe: new — <why>`: the review raises an `open:` line, the Human decides, and a yes
   adds the recipe to `docs/agent/house-style.md` in the same plan.
 - A plan that builds a drag, an inner scroll area or an animation names the behaviour rule it follows
   (`Behaviour: <id>`, an id from the behaviour rules of `docs/agent/house-style.md`).
-- Gate today: the Planner's review reads this section. A script gate is a kit need (`docs/agent/house-style.md`, "Kit needs").
+- Gate (plan 958): `scope-check --recipe` at save time, and the `page-recipe` kit-check in every gate fails a branch
+  that adds a component while its plan names no recipe (plans 958 and later). The builder gets the recipe's pieces and
+  states as `PAGE_RECIPE` and `.interface-design/system.md` as `DESIGN`.
 
 ## User stories
 - Write stories from the chef's side: "As a chef, I want [goal] so that [benefit]".

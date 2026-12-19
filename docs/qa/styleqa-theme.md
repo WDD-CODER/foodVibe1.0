@@ -11,6 +11,8 @@ The UI is Hebrew and right-to-left: the start side is the right. Mirrored layout
 - Page background: `--bg-body`, a pale teal-grey.
 - Card / panel background: `--bg-glass` (white) with `--shadow-card` or `--shadow-glass`; `.c-glass-card`, `.c-glass-panel`.
 - Raised surface (dialog, menu): white `.c-modal-card` on `.c-modal-overlay`, `--shadow-modal`.
+- A white panel, card or framed box inside a white dialog or panel is a defect (a box inside a box reads as an empty
+  container); so is a panel with no title row, no content and no actions (plan 958).
 - Borders and dividers: `--border-default`; list rows `--border-row`; focus ring `--border-focus` / `--shadow-focus`.
 - Cook View alone switches the app to a kitchen dark mode; every other page is light.
 
