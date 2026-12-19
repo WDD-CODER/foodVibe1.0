@@ -212,6 +212,18 @@ describe('reorder-suggestions.util', () => {
     expect(lines[0].supplierId).toBeNull()
   })
 
+  it('marks a quantity as typed only when the chef gave one (plan 968)', () => {
+    const packed = product({ sources: [{ supplierId: 's1', price: 5, packSize: 25, packUnit: 'שק' }] })
+    const { lines } = build([packed], [{ productId: 'p1', baseQuantity: 4, countedAt: NOW }])
+    const suggested = itemFor(lines[0], 's1', null)
+    expect(suggested.typed).toBeFalse()
+    expect(suggested.qty).toBe(25)
+    const typed = itemFor(lines[0], 's1', 7)
+    expect(typed.typed).toBeTrue()
+    expect(typed.qty).toBe(7)
+    expect(itemFor(lines[0], 's1', 25).typed).toBeTrue()
+  })
+
   it('drops a line whose manual quantity is 0', () => {
     const { lines } = build([product()], [{ productId: 'p1', baseQuantity: 4, countedAt: NOW }])
     const zero = itemFor(lines[0], 's1', 0)

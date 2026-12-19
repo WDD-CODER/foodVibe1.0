@@ -97,17 +97,34 @@
                     <label class="c-note" [for]="'reorder-qty-' + item.line.productId">{{
                       'reorder_to_order' | translatePipe
                     }}</label>
-                    <input
-                      #qtyBox
-                      type="text"
-                      inputmode="decimal"
-                      class="reorder__box"
-                      dir="ltr"
-                      data-testid="reorder-qty"
-                      [id]="'reorder-qty-' + item.line.productId"
-                      [value]="item.qty"
-                      (input)="editQty(item.line, qtyBox.value)"
-                    />
+                    <!-- Plan 968: the suggestion shows in its own colour; a typed number carries «קבעתם», which resets it. -->
+                    <span class="reorder__qty">
+                      <input
+                        #qtyBox
+                        type="text"
+                        inputmode="decimal"
+                        class="reorder__box"
+                        [class.reorder__box--suggested]="!item.typed"
+                        [class.reorder__box--typed]="item.typed"
+                        dir="ltr"
+                        data-testid="reorder-qty"
+                        [id]="'reorder-qty-' + item.line.productId"
+                        [value]="item.qty"
+                        (input)="editQty(item.line, qtyBox.value)"
+                      />
+                      @if (item.typed) {
+                        <button
+                          type="button"
+                          class="reorder__qty-mark c-note"
+                          data-testid="reorder-qty-mark"
+                          [appTooltip]="'reorder_qty_back_to_suggestion' | translatePipe"
+                          [attr.aria-label]="'reorder_qty_back_to_suggestion' | translatePipe"
+                          (click)="resetQty(item.line)"
+                        >
+                          {{ 'reorder_qty_set_by_you' | translatePipe }}
+                        </button>
+                      }
+                    </span>
                     <span class="c-note">{{ unitText(item.line.unit) }}</span>
                     @if (item.pack) {
                       <span class="c-note" data-testid="reorder-pack">{{ packText(item) }}</span>

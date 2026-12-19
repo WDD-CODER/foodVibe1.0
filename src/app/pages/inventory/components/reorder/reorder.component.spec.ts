@@ -1,5 +1,6 @@
 import { signal } from '@angular/core'
 import { ComponentFixture, TestBed } from '@angular/core/testing'
+import { By } from '@angular/platform-browser'
 import { provideRouter, Router } from '@angular/router'
 import { ListChecks, LucideAngularModule } from 'lucide-angular'
 import { TEST_LUCIDE_ICONS } from 'src/testing/test-lucide-icons'
@@ -336,6 +337,79 @@ describe('ReorderComponent', () => {
       money.set(false)
       await settle()
       expect(all('reorder-line-price')).toHaveSize(0)
+    })
+  })
+
+  describe('suggested and typed quantities (plan 968)', () => {
+    const line = () => all('reorder-line')[0]
+    const box = () => line().querySelector<HTMLInputElement>('[data-testid="reorder-qty"]') as HTMLInputElement
+    const marks = () => Array.from(line().querySelectorAll<HTMLElement>('[data-testid="reorder-qty-mark"]'))
+    async function type(value: string): Promise<void> {
+      box().value = value
+      box().dispatchEvent(new Event('input'))
+      await settle()
+    }
+
+    it('shows the suggestion in its own colour with no mark before the chef types', async () => {
+      products.set([product('p1', 'קמח', 's1')])
+      suppliers.set([supplier('s1', 'ירקות כהן')])
+      await setup([counted('p1', 4)])
+      expect(box().value).toBe('6')
+      expect(box().classList).toContain('reorder__box--suggested')
+      expect(marks()).toHaveSize(0)
+    })
+
+    it('a typed number loses the suggested colour, gets one mark, and is what the order and price use', async () => {
+      products.set([product('p1', 'קמח', 's1')])
+      suppliers.set([supplier('s1', 'ירקות כהן')])
+      await setup([counted('p1', 4)])
+      await type('7')
+      expect(box().value).toBe('7')
+      expect(box().classList).not.toContain('reorder__box--suggested')
+      expect(marks()).toHaveSize(1)
+      expect(marks()[0].textContent?.trim()).toBe('reorder_qty_set_by_you')
+      expect(q('reorder-line-price')?.textContent?.trim()).toBe('₪35.00')
+      await click('reorder-save')
+      expect(createOrder.calls.mostRecent().args[0].lines[0].buyQty).toBe(7)
+    })
+
+    it('typing the suggested number itself still counts as typed', async () => {
+      products.set([product('p1', 'קמח', 's1')])
+      suppliers.set([supplier('s1', 'ירקות כהן')])
+      await setup([counted('p1', 4)])
+      await type('6')
+      expect(box().value).toBe('6')
+      expect(box().classList).not.toContain('reorder__box--suggested')
+      expect(marks()).toHaveSize(1)
+    })
+
+    it('tapping the mark goes back to the suggestion', async () => {
+      products.set([product('p1', 'קמח', 's1')])
+      suppliers.set([supplier('s1', 'ירקות כהן')])
+      await setup([counted('p1', 4)])
+      await type('7')
+      marks()[0].click()
+      await settle()
+      expect(marks()).toHaveSize(0)
+      expect(box().value).toBe('6')
+      expect(box().classList).toContain('reorder__box--suggested')
+    })
+
+    it('picking another supplier drops the mark and works the suggestion out again', async () => {
+      const two = [
+        { supplierId: 's1', price: 5 },
+        { supplierId: 's2', price: 6 }
+      ]
+      products.set([product('p1', 'קמח', 's1', { sources: two })])
+      suppliers.set([supplier('s1', 'ירקות כהן'), supplier('s2', 'שמנים לוי')])
+      await setup([counted('p1', 4)])
+      await type('7')
+      expect(marks()).toHaveSize(1)
+      fixture.debugElement.query(By.css('app-supplier-picker')).triggerEventHandler('picked', 's2')
+      await settle()
+      expect(marks()).toHaveSize(0)
+      expect(box().value).toBe('6')
+      expect(box().classList).toContain('reorder__box--suggested')
     })
   })
 

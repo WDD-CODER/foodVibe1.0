@@ -85,6 +85,41 @@
     text-align: end;
   }
 
+  // Plan 968: the suggested quantity in its own colour; a typed one in the box's normal colour with «קבעתם» inside.
+  // The mark sits at the page's end edge (the box itself is dir="ltr", so that is its start side).
+  .reorder__qty {
+    --reorder-mark-size: 3.25rem;
+
+    position: relative;
+    display: inline-flex;
+  }
+
+  .reorder__box--suggested {
+    color: var(--color-primary);
+    font-style: italic;
+  }
+
+  .reorder__box--typed {
+    inline-size: calc(5.5rem + var(--reorder-mark-size));
+    padding-inline-start: calc(var(--space-2) + var(--reorder-mark-size));
+  }
+
+  .reorder__qty-mark {
+    position: absolute;
+    inset-block: var(--space-1);
+    inset-inline-end: var(--space-1);
+    display: inline-flex;
+    align-items: center;
+    padding-inline: var(--space-1);
+    margin: 0;
+
+    color: var(--color-primary);
+    background: transparent;
+    border: 0;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
   .reorder__actions {
     --cluster-gap: var(--space-2) var(--space-3);
 
