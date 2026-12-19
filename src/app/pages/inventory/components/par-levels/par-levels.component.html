@@ -6,8 +6,8 @@
       type="button"
       class="c-chip c-chip--tab"
       data-testid="par-day-all"
-      [class.active]="day_() === 'all'"
-      (click)="pickDay('all')"
+      [class.active]="days_() === 'all'"
+      (click)="pickAll()"
     >
       {{ 'par_day_all' | translatePipe }}
     </button>
@@ -16,13 +16,15 @@
         type="button"
         class="c-chip c-chip--tab"
         [attr.data-testid]="'par-day-' + d"
-        [class.active]="day_() === d"
-        (click)="pickDay(d)"
+        [class.active]="isMarked(d)"
+        (click)="toggleDay(d)"
       >
         {{ dayKeys[d] | translatePipe }}
       </button>
     }
   </app-scroll-rail>
+
+  <h2 class="par__list-title" data-testid="par-list-title">{{ listTitle_() }}</h2>
 
   @if (oneDayNote_(); as note) {
     <p data-testid="par-one-day-note">{{ note }}</p>
@@ -117,7 +119,7 @@
                 dir="ltr"
                 [attr.aria-label]="'par_col_target' | translatePipe"
                 [value]="boxValue(row.target)"
-                [placeholder]="day_() === 'all' ? '0' : '' + row.base"
+                [placeholder]="row.mixed ? ('par_mixed' | translatePipe) : days_() === 'all' ? '0' : '' + row.base"
                 [appDisabledWhy]="staffWhy_()"
                 (keydown.enter)="commit(row, 'par', parBox)"
                 (blur)="commit(row, 'par', parBox)"

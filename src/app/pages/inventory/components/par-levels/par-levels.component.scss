@@ -18,6 +18,13 @@
     font-weight: 600;
   }
 
+  .par__list-title {
+    margin: 0;
+
+    font-size: var(--fs-lg);
+    font-weight: 600;
+  }
+
   .par__chips {
     display: flex;
     flex-wrap: nowrap;
