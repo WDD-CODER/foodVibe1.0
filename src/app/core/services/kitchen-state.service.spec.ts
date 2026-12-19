@@ -320,6 +320,87 @@ describe('KitchenStateService', () => {
     })
   })
 
+  describe('plan 963: the chosen type wins and the lists are read again', () => {
+    const prepRows = [{ preparationName: 'x', categoryName: 'c', quantity: 1, unit: 'unit' }]
+    const record = (_id: string, extra: object): Recipe =>
+      ({
+        _id,
+        nameHebrew: _id,
+        ingredients: [],
+        steps: [],
+        yieldAmount: 4,
+        yieldUnit: 'dish',
+        ...extra
+      }) as unknown as Recipe
+    let dishData: jasmine.SpyObj<DishDataService>
+    let storage: jasmine.SpyObj<StorageService>
+
+    beforeEach(() => {
+      mockDishesSignal.set([])
+      dishData = TestBed.inject(DishDataService) as jasmine.SpyObj<DishDataService>
+      storage = TestBed.inject(StorageService) as jasmine.SpyObj<StorageService>
+      for (const spy of [dishData.updateDish, dishData.addDish, recipeDataSpy.updateRecipe]) {
+        spy.and.callFake((r) => Promise.resolve(r as Recipe))
+      }
+    })
+
+    afterEach(() => mockDishesSignal.set([]))
+
+    it('a preparation saved as a dish with no prep rows is moved and updated as a dish', async () => {
+      mockRecipesSignal.set([record('sauce', { recipeType: 'preparation' })])
+
+      await service.saveRecipe(record('sauce', { recipeType: 'dish' }))
+
+      expect(storage.convertKind).toHaveBeenCalledWith('recipes', 'sauce')
+      expect(dishData.updateDish).toHaveBeenCalled()
+      expect(recipeDataSpy.updateRecipe).not.toHaveBeenCalled()
+      expect(dishData.addDish).not.toHaveBeenCalled()
+    })
+
+    it('a dish saved as a preparation while it still holds prep rows is moved back', async () => {
+      mockDishesSignal.set([record('d1', { recipeType: 'dish', prepItems: prepRows })])
+
+      await service.saveRecipe(record('d1', { recipeType: 'preparation', prepItems: prepRows }))
+
+      expect(storage.convertKind).toHaveBeenCalledWith('dishes', 'd1')
+      expect(recipeDataSpy.updateRecipe).toHaveBeenCalled()
+      expect(dishData.updateDish).not.toHaveBeenCalled()
+      expect(userMsgSpy.onSetSuccessMsg).toHaveBeenCalledWith('recipe_type_changed_saved')
+    })
+
+    it('a record with no recipeType is a dish when it has prep rows', async () => {
+      mockDishesSignal.set([record('d1', { prepItems: prepRows })])
+
+      await service.saveRecipe(record('d1', { prepItems: prepRows }))
+
+      expect(storage.convertKind).not.toHaveBeenCalled()
+      expect(dishData.updateDish).toHaveBeenCalled()
+    })
+
+    for (const move of [
+      { from: 'preparation', to: 'dish' },
+      { from: 'dish', to: 'preparation' }
+    ] as const) {
+      it(`after a move from ${move.from} both lists are read again and hold the record once`, async () => {
+        const source = move.from === 'dish' ? mockDishesSignal : mockRecipesSignal
+        const target = move.to === 'dish' ? mockDishesSignal : mockRecipesSignal
+        source.set([record('sauce', { recipeType: move.from })])
+        const recipeReload = recipeDataSpy.reloadFromStorage as jasmine.Spy
+        const dishReload = dishData.reloadFromStorage as jasmine.Spy
+        const sourceReload = move.from === 'dish' ? dishReload : recipeReload
+        const targetReload = move.to === 'dish' ? dishReload : recipeReload
+        sourceReload.and.callFake(async () => source.set([]))
+        targetReload.and.callFake(async () => target.set([record('sauce', { recipeType: move.to })]))
+
+        await service.saveRecipe(record('sauce', { recipeType: move.to }))
+
+        expect(recipeReload).toHaveBeenCalledWith({ force: true })
+        expect(dishReload).toHaveBeenCalledWith({ force: true })
+        expect(service.recipes_().map((r) => [r._id, r.recipeType])).toEqual([['sauce', move.to]])
+      })
+    }
+  })
+
   describe('Recipe CRUD', () => {
     it('should call addRecipe for preparation and show success message', (done) => {
       const recipe = {
