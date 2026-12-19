@@ -16,6 +16,10 @@ Each rule is one `### <id>` section with the same fields: `kind`, `rule`, `appli
 (recipes only), `reference`, `existing default` (an id in `_shared/product-defaults.md`), `check` (how it is
 enforced: `plan`, `default`, `lint` or `card`), `later check` (optional: a lint rule that waits for a missing piece), `exception` (optional: where the rule does not apply), `gaps today` (pages that break it, from the audit).
 
+Enforced from plan: 958 — the `page-recipe` gate check (`scripts/lib/checks/page-recipe.mjs`) and
+`node scripts/scope-check.mjs --recipe --plan=<path>` read this file (kit setting `reuse.pageRecipesDoc`); the
+orchestrator hands the builder the named recipe's `rule`, `built from` and `states` as `PAGE_RECIPE`.
+
 ## Page recipes
 
 ### recipe-list
@@ -59,7 +63,7 @@ enforced: `plan`, `default`, `lint` or `card`), `later check` (optional: a lint 
 - kind: recipe
 - rule: A settings page has the page header, a row of tabs when it has more than one group, and each group in its own titled panel that saves in place.
 - applies to: pages where the user changes options of the business or of a module (settings, front desk settings, the metadata manager).
-- built from: `app-page-header`; tabs `app-tab-chips` (`src/app/core/components/tab-chips/`) inside `app-scroll-rail` (`src/app/shared/scroll-rail/`); each group a `<section>` with `.c-glass-panel` and an `h2`; fields through family `form-field`; a group with a save button ends with `.c-form-actions`; family `edit-gate` for who may save.
+- built from: `app-page-header`; tabs `app-tab-chips` (`src/app/core/components/tab-chips/`) inside `app-scroll-rail` (`src/app/shared/scroll-rail/`); each group a `<section>` with `.c-glass-panel` and an `h2` inside it (`.c-glass-panel` has no padding of its own: the group's local class gives `padding: var(--space-4)`, as `team-tab` `.team-frame` does); numbers as `.c-stat-tile`, rows as `.c-list`; fields through family `form-field`; a group with a save button ends with `.c-form-actions`; family `edit-gate` for who may save.
 - states: loading — the app's full-page loader; saving — the group's save button disabled with a small inline `app-loader`; saved — a success toast; no permission — `app-empty-state` with a lock icon in place of the page; phone — panels in one column, the tab row scrolls sideways inside `app-scroll-rail`.
 - reference: `src/app/pages/settings/`
 - existing default: `loading-and-error-states`
@@ -214,9 +218,9 @@ the style fix that followed. Plan 741 reads it.
 
 What the workflow kit must own once the rules are proven (read by plan 741). Plans append one line each.
 
-- A gate that fails a plan that adds a page with no `Page recipe:` line (plan 740 can only describe the check in `docs/agent/plan-checks.md`): `scope-check --recipe`.
-- The `Page recipe:` line in the PRD template (`.claude/references/prd-template.md`), under `## UI/UX Notes`.
+- Done in plan 958 (kit PR pending): a gate that fails a plan that adds a component with no `Page recipe:` line (`page-recipe` kit-check), and `scope-check --recipe` for the lines at save time.
+- Done in plan 958 (kit PR pending): the `Page recipe:` line in the PRD template (`.claude/references/prd-template.md`), under `## UI/UX Notes`.
 - The review bullet in `/plan`'s Architect + PM review: a page-adding plan names its recipe, or `open:` for `Page recipe: new`.
-- A trigger row in `AGENTS.md`: "adding a page or a route" → `docs/agent/house-style.md` and `docs/agent/plan-checks.md`.
+- Done in plan 958: a trigger row in `AGENTS.md`: "adding a page or a route" → `docs/agent/house-style.md` and `docs/agent/plan-checks.md`.
 - Style QA's sweep installs its read-only guard after the sign-in step, so the guard aborts the app's session refresh and signed-in pages are measured signed out (plan 739; worked around in `scripts/qa/lib/styleqa-sign-in.mjs`). The sweep should install the guard first, or let a route another handler answers through.
 - Style QA has one sign-in for all pages; a page behind a role the QA user lacks (`/platform`, `/diagnosis`) is measured as the page it redirects to, with no warning. The sweep should compare the final URL with the route and report a redirect.

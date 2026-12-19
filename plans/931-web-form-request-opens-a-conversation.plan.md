@@ -69,19 +69,6 @@ src/app/pages/public-request/public-request-status/public-request-status.page.ts
 src/app/pages/public-request/public-request-status/public-request-status.page.html
 src/app/pages/public-request/public-request-status/public-request-status.page.spec.ts
 src/app/pages/public-request/services/public-request.service.ts
-server/test/assistant-engine-settings.test.js
-server/test/assistant-runs-router.test.js
-server/test/booking-buttons.test.js
-server/test/conversations-router.test.js
-server/test/frontdesk-guardrails.test.js
-server/test/frontdesk-one-run.test.js
-server/test/frontdesk-suggested.test.js
-server/test/frontdesk-tables.test.js
-server/test/frontdesk-turn.test.js
-server/test/helpers/conversation-fixtures.js
-server/test/outbound.test.js
-server/test/scheduler.test.js
-server/test/sim-router.test.js
 server/test/restaurant-schema.test.js
 ```
 
@@ -170,13 +157,13 @@ line per commit: `ok` or `conflict: <what>`. STOP for a go only on a `conflict`.
 
 These are the plan's milestones: a Worker does them in order and ticks each one after it is checked.
 
-- [x] A1: Let the request carry the guest's own words — add an optional `message` (1 to 1,000 characters) to the public request schema and the value `web_form` to the conversation channels — shared/schemas/public/public-request.schema.ts, shared/schemas/entities/conversation.schema.ts
-- [x] A2: Give a web-form conversation a transport that replies can leave through — inline transport `web_form` in the channel table: `real: true`, `clientSource: 'public_form'`, `send` answers `{ providerMessageId: 'form:' + newId(), status: 'delivered' }` — server/services/channels/index.js
-- [x] A3: Let a message belong to a known client and request instead of a phone — `handleInbound` takes optional `clientId` and `requestId` (when `clientId` is given, no client is looked up or created) and `findOrCreateConversation` stores `requestId` on the conversation it creates — server/services/inbound.js, server/services/conversations.js
-- [x] A4: Open the conversation when a request arrives with words — in `POST /:slug/requests`, after the request is created (both the auto-confirm path and the plain path), call `handleInbound` with channel `web_form`, `waId` = `'f' + request id without dashes`, `clientId`, `requestId`, `text` = `message`, `providerMessageId` = `'form:' + request id`; never log the text; a failure here is logged and does not fail the request — server/routes/public.js
-- [x] A5: Let the guest read the replies of her own request — `guestView` adds `replies: [{ at, text }]` (outbound, delivered, text messages of the conversation whose `requestId` is this request, oldest first, at most 20); no author, no id, no phone — server/routes/public.js
-- [x] A6: Add the message box to the form and show the replies on the status page — textarea `pb-message` on step 3 (maxlength 1000, optional), sent as `message` only when not blank; the status page lists `replies` under `pb_replies_title`; the new keys in the dictionary — src/app/pages/public-request/public-request.page.ts, src/app/pages/public-request/public-request.page.html, src/app/pages/public-request/public-request-status/public-request-status.page.ts, src/app/pages/public-request/public-request-status/public-request-status.page.html, src/app/pages/public-request/services/public-request.service.ts, public/assets/data/dictionary.json
-- [x] A7: Cover the finding with specs — the server and client cases of the first three Done-when items — server/test/public-requests.test.js, server/test/inbound.test.js, src/app/pages/public-request/public-request.page.spec.ts, src/app/pages/public-request/public-request-status/public-request-status.page.spec.ts
+- [ ] A1: Let the request carry the guest's own words — add an optional `message` (1 to 1,000 characters) to the public request schema and the value `web_form` to the conversation channels — shared/schemas/public/public-request.schema.ts, shared/schemas/entities/conversation.schema.ts
+- [ ] A2: Give a web-form conversation a transport that replies can leave through — inline transport `web_form` in the channel table: `real: true`, `clientSource: 'public_form'`, `send` answers `{ providerMessageId: 'form:' + newId(), status: 'delivered' }` — server/services/channels/index.js
+- [ ] A3: Let a message belong to a known client and request instead of a phone — `handleInbound` takes optional `clientId` and `requestId` (when `clientId` is given, no client is looked up or created) and `findOrCreateConversation` stores `requestId` on the conversation it creates — server/services/inbound.js, server/services/conversations.js
+- [ ] A4: Open the conversation when a request arrives with words — in `POST /:slug/requests`, after the request is created (both the auto-confirm path and the plain path), call `handleInbound` with channel `web_form`, `waId` = `'f' + request id without dashes`, `clientId`, `requestId`, `text` = `message`, `providerMessageId` = `'form:' + request id`; never log the text; a failure here is logged and does not fail the request — server/routes/public.js
+- [ ] A5: Let the guest read the replies of her own request — `guestView` adds `replies: [{ at, text }]` (outbound, delivered, text messages of the conversation whose `requestId` is this request, oldest first, at most 20); no author, no id, no phone — server/routes/public.js
+- [ ] A6: Add the message box to the form and show the replies on the status page — textarea `pb-message` on step 3 (maxlength 1000, optional), sent as `message` only when not blank; the status page lists `replies` under `pb_replies_title`; the new keys in the dictionary — src/app/pages/public-request/public-request.page.ts, src/app/pages/public-request/public-request.page.html, src/app/pages/public-request/public-request-status/public-request-status.page.ts, src/app/pages/public-request/public-request-status/public-request-status.page.html, src/app/pages/public-request/services/public-request.service.ts, public/assets/data/dictionary.json
+- [ ] A7: Cover the finding with specs — the server and client cases of the first three Done-when items — server/test/public-requests.test.js, server/test/inbound.test.js, src/app/pages/public-request/public-request.page.spec.ts, src/app/pages/public-request/public-request-status/public-request-status.page.spec.ts
 
 ## Technical Considerations
 - Backend / API: one optional body field on an existing public route; one extra field `replies` on an existing public read; no new route, no new collection (conversations and messages exist).
@@ -205,7 +192,3 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - behaviour: the guest sees only delivered text replies, oldest first, at most 20, with no sender name.
 - behaviour: a failure to open the conversation never fails the request; it is logged as `public.request.conversation_failed`.
 - size: 15 files (0 new, 15 changed) — larger than the usual 8 because a channel needs its schema, transport, inbound door, public route and both guest pages; one finding, one cause; the other C-05 findings are in plan 954.
-- evidence: `vitest run test/public-requests.test.js` -> 24 pass; `test/inbound.test.js` -> 29 pass; restaurant-schema, conversations-router, outbound pass.
-- evidence: `ng test --include public-request.page.spec.ts --include public-request-status.page.spec.ts` -> 32 SUCCESS.
-- evidence: `pnpm run build` -> exit 0; kit-manifest-check, kit-checks, override/ledger/breadcrumbs checks ok.
-- scope extended: none (server/test/restaurant-schema.test.js was already in scope; its channel list now includes web_form).

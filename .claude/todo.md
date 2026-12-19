@@ -700,3 +700,7 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 - [ ] A5: Let the quality test compare the old layout with the new one on all four text features — server/scripts/ai-eval-recipes.js
 - [ ] A6: Run the comparison on the real model and stop if the new layout is worse — plans/956-shared-recipe-prompt-builder.plan.md
 - [ ] A7: Record the new piece in the folder map and the registry — server/breadcrumbs.md, docs/brain/inventory.md, docs/brain/component-families.md
+
+### Plan 957 — Run branch tests green again: staff dish names and the supplier list staff test (`plans/957-run-branch-tests-green-again.plan.md`)
+- [ ] A1: Bring the staff dish test in line with the money-only rule, so staff see dish names but no money — server/test/dish-analysis-store.test.js
+- [ ] A2: Find why the supplier-list staff test sometimes finds no button, and fix the cause — src/app/pages/suppliers/components/supplier-list/supplier-list.component.spec.ts

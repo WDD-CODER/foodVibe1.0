@@ -75,17 +75,6 @@ src/app/pages/menu-intelligence/menu-intelligence.page.ts
 src/app/pages/menu-intelligence/menu-intelligence.page.html
 src/app/pages/menu-intelligence/menu-intelligence.page.spec.ts
 docs/finance/accounting-export-format.md
-server/test/admin-business-delete.test.js
-server/test/admin-platform.test.js
-server/test/daily-prep.test.js
-server/test/event-quotes.test.js
-server/test/frontdesk-runs.test.js
-server/test/invoice-memory.test.js
-server/test/prep-sheets.test.js
-server/test/restaurant-registry.test.js
-src/app/pages/menu-intelligence/components/event-quote-panel/event-quote-panel.component.spec.ts
-src/app/pages/menu-intelligence/services/menu-event-save.service.spec.ts
-docs/workflow-kit/manifest.json
 server/test/dish-analysis-store.test.js
 ```
 
@@ -173,12 +162,12 @@ line per commit: `ok` or `conflict: <what>`. STOP for a go only on a `conflict`.
 
 These are the plan's milestones: a Worker does them in order and ticks each one after it is checked.
 
-- [x] A1: Let an invoice and an event's price cache carry the VAT rate they were made with — optional `vatRatePct` (0 to 100) on the invoice schema and inside `pricing` of the event schema, and on `MenuPricingCache` — shared/schemas/entities/invoice.schema.ts, shared/schemas/entities/menu-event.schema.ts, src/app/core/models/menu-event.model.ts
-- [x] A2: Store the rate on every new invoice — in the product-import apply route read the business settings once and write `vatRatePct` on the invoice document (default from `BUSINESS_SETTINGS_DEFAULTS`); add the 17% case — server/routes/product-import.js, server/test/product-import-invoice.test.js
-- [x] A3: Freeze the old rate on older invoices when the owner saves a different VAT rate — add one function to the business service that `updateMany`s `invoices` of the business (live, `vatRatePct` absent) with the old rate; the settings route calls it after validation and before `setBusinessSettings`, only when the new rate differs from the stored (or default) one; cover it with the new test file — server/services/business.js, server/routes/business.js, server/test/vat-freeze.test.js, server/test/business-settings.test.js
-- [x] A4: Make the accountant file use each invoice's own rate — `invoice.vatRatePct ?? options.vatRatePct` in `buildJournalRows`; add the 1102 / 1106 cases at business rate 17 — src/app/core/utils/accounting-export.util.ts, src/app/core/utils/accounting-export.util.spec.ts, docs/finance/accounting-export-format.md
-- [x] A5: Let the pricing engine take a fixed rate and write the rate into the cache — `PricingSettings.fixedVatRatePct` (the stored rate is already the effective rate, so `vatRateOf` returns it before looking at the business rate or the dealer type), `toPricingCache` adds `vatRatePct`, new `storedVatRateOf(pricing)` reads the field or derives it from gross and net — src/app/core/engine/event-pricing.ts, src/app/core/engine/event-pricing.spec.ts
-- [x] A6: Show a finished event at its own rate — the price meter takes `fixedVatRatePct` (new input) into its result; the event page passes it when the stored event's stage is finished — src/app/pages/menu-intelligence/components/pricing-meter/pricing-meter.component.ts, src/app/pages/menu-intelligence/components/pricing-meter/pricing-meter.component.spec.ts, src/app/pages/menu-intelligence/menu-intelligence.page.ts, src/app/pages/menu-intelligence/menu-intelligence.page.html, src/app/pages/menu-intelligence/menu-intelligence.page.spec.ts
+- [ ] A1: Let an invoice and an event's price cache carry the VAT rate they were made with — optional `vatRatePct` (0 to 100) on the invoice schema and inside `pricing` of the event schema, and on `MenuPricingCache` — shared/schemas/entities/invoice.schema.ts, shared/schemas/entities/menu-event.schema.ts, src/app/core/models/menu-event.model.ts
+- [ ] A2: Store the rate on every new invoice — in the product-import apply route read the business settings once and write `vatRatePct` on the invoice document (default from `BUSINESS_SETTINGS_DEFAULTS`); add the 17% case — server/routes/product-import.js, server/test/product-import-invoice.test.js
+- [ ] A3: Freeze the old rate on older invoices when the owner saves a different VAT rate — add one function to the business service that `updateMany`s `invoices` of the business (live, `vatRatePct` absent) with the old rate; the settings route calls it after validation and before `setBusinessSettings`, only when the new rate differs from the stored (or default) one; cover it with the new test file — server/services/business.js, server/routes/business.js, server/test/vat-freeze.test.js, server/test/business-settings.test.js
+- [ ] A4: Make the accountant file use each invoice's own rate — `invoice.vatRatePct ?? options.vatRatePct` in `buildJournalRows`; add the 1102 / 1106 cases at business rate 17 — src/app/core/utils/accounting-export.util.ts, src/app/core/utils/accounting-export.util.spec.ts, docs/finance/accounting-export-format.md
+- [ ] A5: Let the pricing engine take a fixed rate and write the rate into the cache — `PricingSettings.fixedVatRatePct` (the stored rate is already the effective rate, so `vatRateOf` returns it before looking at the business rate or the dealer type), `toPricingCache` adds `vatRatePct`, new `storedVatRateOf(pricing)` reads the field or derives it from gross and net — src/app/core/engine/event-pricing.ts, src/app/core/engine/event-pricing.spec.ts
+- [ ] A6: Show a finished event at its own rate — the price meter takes `fixedVatRatePct` (new input) into its result; the event page passes it when the stored event's stage is finished — src/app/pages/menu-intelligence/components/pricing-meter/pricing-meter.component.ts, src/app/pages/menu-intelligence/components/pricing-meter/pricing-meter.component.spec.ts, src/app/pages/menu-intelligence/menu-intelligence.page.ts, src/app/pages/menu-intelligence/menu-intelligence.page.html, src/app/pages/menu-intelligence/menu-intelligence.page.spec.ts
 
 ## Technical Considerations
 - Server: the stamp is one `updateMany` per rate change; it uses `scopeFilter`-style business scoping (`businessId` from the token), `LIVE` filter, and `$exists: false` on `vatRatePct`, so running it twice is harmless.
@@ -200,9 +189,5 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 ## Execution Notes
 - behaviour: an invoice without a stored rate is stamped with the previous rate when the owner saves a different VAT rate; no job runs on deploy.
 - behaviour: a finished event reads its VAT rate from its stored price cache; an open event keeps using the business rate.
-- behaviour: saving a finished event again from the menu page re-computes its cache at the stored rate, not today's (done in `menu-intelligence.page.ts`, after `prepareForSave`) — reverse: remove `keepFinishedVatRate_`.
-- Drift (Step 0): 49444221 (plan 906, price meter staff section) ok.
-- Evidence: `pnpm run build` → exit 0. `ng test` on 9 spec files (accounting export, event pricing, price meter, menu page, event save, quote panel, invoices list, plan snapshot, event payments) → TOTAL: 155 SUCCESS.
-- Evidence: `vitest run` in `server/` on vat-freeze, product-import-invoice, business-settings and the other server test files in scope (15 files) → 229 passed.
 - Size: 19 files in scope (7 code, 7 specs and tests, 3 server files, 1 doc, schemas) because the one cause crosses invoice, settings and event pricing; the order A1 to A6 keeps each step testable alone.
 - Overlap: plan 920 changes `buildJournalRows` and `accounting-export.util.spec.ts` (listed in Depends-on); plan 925 changes `menu-intelligence.page.*`, `menu-event-save.service.ts` and `plan-snapshot.service.ts` (Depends-on); plan 917 changes the `GET /business` answer in `server/routes/business.js` (different handler; merge order is free).

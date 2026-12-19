@@ -1,5 +1,12 @@
 # foodVibe — Interface Design System
 
+> **Read this first (plan 958).** Later sections override earlier ones. Since plan 577 ("Depth", near the end) content
+> surfaces are **solid white** on a flat `--bg-body`, with depth from shadows; glass is only on the navigation chrome.
+> Where the sections below still say frosted glass, the `#f0f4f8` canvas or the colour washes, "Depth" wins.
+> A panel is not finished as an empty box: build it from its page recipe (`docs/agent/house-style.md`), with its title row
+> (`.c-card-head`), its content and its actions. Inside a dialog the content sits directly in `.c-modal-body`: no
+> white panel inside the white dialog (a box inside a box reads as an empty container).
+
 ## Domain
 
 Professional kitchen management. The vocabulary that shapes every decision:
@@ -257,7 +264,7 @@ Semantic colors are desaturated slightly — they communicate state without domi
 
 ## Dialog patterns
 
-Rules from the validation of plan 515 (run test-514-515). No orchestrator agent reads this file yet (only `/design-port` does).
+Rules from the validation of plan 515 (run test-514-515). Builders get this file as `DESIGN` (kit setting `reuse.designDoc`, plan 958); `/feat` and `/design-port` read it too.
 
 - R1: A field is one bordered box: the search input and its container are the same element, never a box inside a box.
 - R2: A choice that needs more than one field opens its own view inside the dialog and never expands the form that triggered it.

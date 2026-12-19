@@ -69,15 +69,6 @@ src/app/core/services/front-desk-profile-data.service.spec.ts
 src/app/pages/frontdesk/frontdesk-settings/frontdesk-settings.page.ts
 src/app/pages/frontdesk/frontdesk-settings/frontdesk-settings.page.html
 src/app/pages/frontdesk/frontdesk-settings/frontdesk-settings.page.spec.ts
-server/test/admin-business-delete.test.js
-server/test/admin-platform.test.js
-server/test/daily-prep.test.js
-server/test/event-quotes.test.js
-server/test/frontdesk-runs.test.js
-server/test/invoice-memory.test.js
-server/test/prep-sheets.test.js
-server/test/restaurant-registry.test.js
-docs/workflow-kit/manifest.json
 src/app/pages/diagnosis/diagnosis.guard.spec.ts
 src/app/pages/monthly-plan/monthly-plan.guard.spec.ts
 ```
@@ -175,11 +166,11 @@ line per commit: `ok` or `conflict: <what>`. STOP for a go only on a `conflict`.
 
 These are the plan's milestones: a Worker does them in order and ticks each one after it is checked.
 
-- [x] A1: Give a new business the tools of the kind it chose at sign-up — `createBusinessFor` adds `modules: modulesForKind(businessKind)` to the new document when a kind is given (none otherwise); update the two sign-up tests that said "stores no modules" and add the four kinds with their lists; keep the kind-change tests as they are; mention the change in the breadcrumbs row of the kind route — server/services/business.js, server/test/business-kind.test.js, server/breadcrumbs.md
-- [x] A2: Let the owner switch her front-desk page on and off with one call — new `PUT /business/front-desk/status` next to the assistant-level route: body exactly `{ status: 'active' | 'draft' }`, `requireModule('frontdesk')`, `editFrontDesk`, 409 `STATUS_SUSPENDED` for a suspended page, 404 `NO_PROFILE`, 400 `BAD_REQUEST_INPUT`; keeps one `statusHistory` row (`at`, `by`, `byName`, `from`, `to`) with the same cap of 50; optional `statusHistory` in the profile schema and in the server-only fields; new server test file for every case of the Done-when — server/routes/business.js, shared/schemas/entities/front-desk-profile.schema.ts, server/test/front-desk-owner-status.test.js
-- [x] A3: Add the owner's status call to the profile data service — `setStatus(on: boolean)` beside `setAssistantLevel`, same result shape (`{ ok: true }` or `{ ok: false, code }`), updates the stored profile's `status` on success; spec — src/app/core/services/front-desk-profile-data.service.ts, src/app/core/services/front-desk-profile-data.service.spec.ts
-- [x] A4: Put the switch in the status card — shared toggle chip bound to `status !== 'draft'`, hint in `appTooltip`, disabled for staff (`why_not_allowed`), while saving (`why_busy`) and for `suspended` (`fd_status_suspended_why`); success toast `fd_status_saved_on` / `fd_status_saved_off`, failure `save_failed`; drop the line `fd_status_admin`; dictionary keys; spec — src/app/pages/frontdesk/frontdesk-settings/frontdesk-settings.page.ts, src/app/pages/frontdesk/frontdesk-settings/frontdesk-settings.page.html, src/app/pages/frontdesk/frontdesk-settings/frontdesk-settings.page.spec.ts, public/assets/data/dictionary.json
-- [x] A5: Say so when a page is closed to the business instead of going back to the dashboard in silence — `moduleGuard` shows `module_closed_page` through `UserMsgService` (as an info or error toast, once per redirect) and still returns the dashboard URL tree; spec; dictionary key — src/app/core/guards/module.guard.ts, src/app/core/guards/module.guard.spec.ts, public/assets/data/dictionary.json
+- [ ] A1: Give a new business the tools of the kind it chose at sign-up — `createBusinessFor` adds `modules: modulesForKind(businessKind)` to the new document when a kind is given (none otherwise); update the two sign-up tests that said "stores no modules" and add the four kinds with their lists; keep the kind-change tests as they are; mention the change in the breadcrumbs row of the kind route — server/services/business.js, server/test/business-kind.test.js, server/breadcrumbs.md
+- [ ] A2: Let the owner switch her front-desk page on and off with one call — new `PUT /business/front-desk/status` next to the assistant-level route: body exactly `{ status: 'active' | 'draft' }`, `requireModule('frontdesk')`, `editFrontDesk`, 409 `STATUS_SUSPENDED` for a suspended page, 404 `NO_PROFILE`, 400 `BAD_REQUEST_INPUT`; keeps one `statusHistory` row (`at`, `by`, `byName`, `from`, `to`) with the same cap of 50; optional `statusHistory` in the profile schema and in the server-only fields; new server test file for every case of the Done-when — server/routes/business.js, shared/schemas/entities/front-desk-profile.schema.ts, server/test/front-desk-owner-status.test.js
+- [ ] A3: Add the owner's status call to the profile data service — `setStatus(on: boolean)` beside `setAssistantLevel`, same result shape (`{ ok: true }` or `{ ok: false, code }`), updates the stored profile's `status` on success; spec — src/app/core/services/front-desk-profile-data.service.ts, src/app/core/services/front-desk-profile-data.service.spec.ts
+- [ ] A4: Put the switch in the status card — shared toggle chip bound to `status !== 'draft'`, hint in `appTooltip`, disabled for staff (`why_not_allowed`), while saving (`why_busy`) and for `suspended` (`fd_status_suspended_why`); success toast `fd_status_saved_on` / `fd_status_saved_off`, failure `save_failed`; drop the line `fd_status_admin`; dictionary keys; spec — src/app/pages/frontdesk/frontdesk-settings/frontdesk-settings.page.ts, src/app/pages/frontdesk/frontdesk-settings/frontdesk-settings.page.html, src/app/pages/frontdesk/frontdesk-settings/frontdesk-settings.page.spec.ts, public/assets/data/dictionary.json
+- [ ] A5: Say so when a page is closed to the business instead of going back to the dashboard in silence — `moduleGuard` shows `module_closed_page` through `UserMsgService` (as an info or error toast, once per redirect) and still returns the dashboard URL tree; spec; dictionary key — src/app/core/guards/module.guard.ts, src/app/core/guards/module.guard.spec.ts, public/assets/data/dictionary.json
 
 ## Technical Considerations
 - Server side: `createBusinessFor` is called from `server/routes/auth.js` (sign-up, after `INVALID_BUSINESS_KIND` is checked) and from `ensureBusinessForUser` (no kind): only the first passes a kind. `businessSchema.parse` already accepts `modules` (`modulesFieldSchema`); its validation lists only known keys.
@@ -208,9 +199,3 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - behaviour: the closed-page message is the same text for every page and every role ("ask the FoodVibe team"), because only the platform admin changes modules.
 - behaviour: switching the page on or off asks for no confirmation (nothing is deleted).
 - Open plans sharing files (different parts, no Depends-on needed): 921 (VAT rate: `server/services/business.js` and `server/routes/business.js`, the settings routes), 752 (`server/services/business.js` and `server/breadcrumbs.md`), 678 (`frontdesk-settings.page.spec.ts`, the simulator card) and every plan that appends to `server/breadcrumbs.md`. 931 and 954 (front desk requests and bookings) write other files; 747, 758, 759 and 762 match only through their `src/app/**` globs.
-- Build of run readiness-fixes-4: the earlier build on `origin/park/readiness-fixes-2-932` (c05432fe, bb1fe056, 8fde57ef) was applied on the current run branch without conflicts.
-- Evidence: `node scripts/test-server.mjs` → exit 0, Test Files 212 passed, Tests 3339 passed.
-- Evidence: `pnpm exec ng test` on the module.guard, front-desk-profile-data.service, frontdesk-settings.page, diagnosis.guard and monthly-plan.guard specs → exit 0, TOTAL: 55 SUCCESS.
-- Evidence: `pnpm run build` → output written to dist/food-vibe1.0; kit-manifest-check → ok, 0 unclassified; `scripts/scope-check.mjs --diff=origin/orch/readiness-fixes-4` → SCOPE: ok; log-query → SKIP: no database configured.
-- Not run by the builder (the shell hook refuses them as whole suites): override-check, lint:icons, lint:no-native-select, plan-ledger-check, breadcrumbs-check, ci-scope-check. The gate runs them.
-- Review fix rev-1: the switch has one tooltip, on the focusable checkbox (`disabledWhyTip`, or the reason while disabled), anchored to the chip, so hover, Tab and tap show it. `pnpm exec ng test` on the same five specs → exit 0, TOTAL: 58 SUCCESS (3 new: focus, hover, tap).

@@ -94,8 +94,8 @@ line per commit: `ok` or `conflict: <what>`. STOP for a go only on a `conflict`.
 ## Functional Requirements
 
 ### Must Have (P0)
-- [x] The dish-analysis server test expects staff to read `name` and no money field.
-- [x] The supplier-list staff test finds its three buttons in every run, whatever ran before it.
+- [ ] The dish-analysis server test expects staff to read `name` and no money field.
+- [ ] The supplier-list staff test finds its three buttons in every run, whatever ran before it.
 
 ## UI/UX Notes
 - Page recipe: none — no screen change.
@@ -104,8 +104,8 @@ line per commit: `ok` or `conflict: <what>`. STOP for a go only on a `conflict`.
 
 These are the plan's milestones: a Worker does them in order and ticks each one after it is checked.
 
-- [x] A1: Bring the staff dish test in line with the money-only rule, so staff see dish names but no money — expect name present, money fields absent — server/test/dish-analysis-store.test.js
-- [x] A2: Find why the supplier-list staff test sometimes finds no button, and fix the cause — run it alone and in the full suite; look at state the spec's module-level user signal or another spec leaves behind, and at the list rendering its rows before the query; prefer fixing the spec (reset state, wait for the rows) and change the component only when it really renders late — src/app/pages/suppliers/components/supplier-list/supplier-list.component.spec.ts
+- [ ] A1: Bring the staff dish test in line with the money-only rule, so staff see dish names but no money — expect name present, money fields absent — server/test/dish-analysis-store.test.js
+- [ ] A2: Find why the supplier-list staff test sometimes finds no button, and fix the cause — run it alone and in the full suite; look at state the spec's module-level user signal or another spec leaves behind, and at the list rendering its rows before the query; prefer fixing the spec (reset state, wait for the rows) and change the component only when it really renders late — src/app/pages/suppliers/components/supplier-list/supplier-list.component.spec.ts
 
 ## Technical Considerations
 - Backend / API: none. Auth and validation: none. Security surface: none. Data / migration: none.
@@ -119,6 +119,3 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 
 ## Execution Notes
 - behaviour: written by the Planner during run readiness-fixes-4 at 04:45 on 2026-12-18, so the remaining plans stop failing on these two tests.
-- A1: staff read `name` only for menuDishes (STAFF_READ_FIELDS); months and aliases stay hidden, so the test still expects no `name` there. `pnpm --dir server exec vitest run test/dish-analysis-store.test.js` -> exit 0, 25 passed (the one server file of this change; the builder shell hook refuses a bare `pnpm run test:server`).
-- A2: cause: the search test leaves `q=zzzz` in sessionStorage `list-state:suppliers`; a later list restores it and renders no rows. Reproduced by seeding that key: 1 FAILED, 8 SUCCESS, `TypeError: Cannot read properties of null (reading 'injector')`. Fix: the spec removes the key before and after each on-screen test; component unchanged.
-- The spec run 5 times -> exit 0 each, TOTAL: 9 SUCCESS each. The full client suite was not run (the gate's).
