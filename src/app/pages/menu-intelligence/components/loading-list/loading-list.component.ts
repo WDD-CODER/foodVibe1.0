@@ -16,6 +16,7 @@ import {
   type LoadingReturn,
   type LoadingRow
 } from '@schemas/logistics/loading-list'
+import { israelDayOf } from '@schemas/entities'
 import { EquipmentDataService } from '@services/equipment-data.service'
 import { EventPipelineService } from '@services/event-pipeline.service'
 import { KitchenStateService } from '@services/kitchen-state.service'
@@ -167,6 +168,10 @@ export class LoadingListComponent {
   )
 
   private readonly loadedKeys_ = computed(() => new Set((this.event_()?.siteLogistics?.loaded ?? []).map((r) => r.key)))
+  /** Plan 948: the stored stamp of each loaded row, by key. */
+  private readonly loadedStamps_ = computed(
+    () => new Map((this.event_()?.siteLogistics?.loaded ?? []).map((r) => [r.key, r] as const))
+  )
 
   protected readonly groups_ = computed<LoadingGroup[]>(() => {
     const rows = this.rows_()
@@ -200,6 +205,24 @@ export class LoadingListComponent {
   // 6. METHODS
   protected isLoaded(key: string): boolean {
     return this.loadedKeys_().has(key)
+  }
+
+  /**
+   * Plan 948: «נטען על ידי מיכל · 14:05» under a loaded row, with the day when the tick was not today
+   * (the same rule as the daily prep sheet's «סומן על ידי»). Empty when the row is not loaded or has no name.
+   */
+  protected loadedByText(key: string): string {
+    const stamp = this.loadedStamps_().get(key)
+    if (!stamp?.byName) return ''
+    const time = new Date(stamp.at).toLocaleTimeString('he-IL', {
+      timeZone: 'Asia/Jerusalem',
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false
+    })
+    const day = israelDayOf(stamp.at)
+    const when = day === israelDayOf(Date.now()) ? time : `${day.slice(8, 10)}/${day.slice(5, 7)} ${time}`
+    return this.t_('loading_loaded_by').replace('{name}', stamp.byName).replace('{time}', when)
   }
 
   protected isPending(key: string): boolean {

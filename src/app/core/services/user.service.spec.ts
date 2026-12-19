@@ -382,6 +382,30 @@ describe('UserService (business model)', () => {
     expect(service.consumeSignOutReason()).toBeNull()
   })
 
+  it('plan 948: signup posts displayName only when it is given', async () => {
+    service
+      .signup({ name: 'neo', email: 'n@x.com', displayName: 'נועם ברלב' }, 'Password1', 'x', 'v-test')
+      .subscribe({ error: () => undefined })
+    await new Promise((r) => setTimeout(r, 500))
+    const withName = http.expectOne(SIGNUP_URL)
+    expect(withName.request.body.displayName).toBe('נועם ברלב')
+    withName.flush({ error: 'X' }, { status: 400, statusText: 'Bad Request' })
+
+    service.signup({ name: 'neo', email: 'n@x.com' }, 'Password1', 'x', 'v-test').subscribe({ error: () => undefined })
+    await new Promise((r) => setTimeout(r, 500))
+    const without = http.expectOne(SIGNUP_URL)
+    expect('displayName' in without.request.body).toBeFalse()
+    without.flush({ error: 'X' }, { status: 400, statusText: 'Bad Request' })
+
+    service
+      .signup({ name: 'neo', email: 'n@x.com', displayName: '   ' }, 'Password1', 'x', 'v-test')
+      .subscribe({ error: () => undefined })
+    await new Promise((r) => setTimeout(r, 500))
+    const blank = http.expectOne(SIGNUP_URL)
+    expect('displayName' in blank.request.body).toBeFalse()
+    blank.flush({ error: 'X' }, { status: 400, statusText: 'Bad Request' })
+  })
+
   it('signup posts businessName', async () => {
     service.signup({ name: 'neo', email: 'n@x.com' }, 'Password1', 'מטבח בדיקה', 'v-test').subscribe()
     await new Promise((r) => setTimeout(r, 500))

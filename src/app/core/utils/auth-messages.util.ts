@@ -94,6 +94,7 @@ const KEY_OF_CODE: Record<string, string> = {
   USERNAME_TAKEN: 'username_taken',
   EMAIL_TAKEN: 'email_taken',
   INVALID_USERNAME: 'username_invalid_chars',
+  INVALID_DISPLAY_NAME: 'display_name_too_long',
   INVALID_EMAIL: 'email_invalid',
   INVALID_PASSWORD_FORMAT: 'auth_msg_general',
   TERMS_NOT_ACCEPTED: 'terms_required',
