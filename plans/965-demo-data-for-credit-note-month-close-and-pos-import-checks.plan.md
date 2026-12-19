@@ -67,6 +67,7 @@ server/test/demo-files.test.js
 server/breadcrumbs.md
 docs/demo-files/sales-pos-rdrs.csv
 docs/demo-files/README.md
+docs/workflow-kit/manifest.json
 ```
 
 ## Read Scope
