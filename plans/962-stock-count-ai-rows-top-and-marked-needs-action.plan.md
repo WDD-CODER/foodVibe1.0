@@ -73,7 +73,7 @@ offer `approved: <path>`; then append the path to the scope block above and retr
 
 ## Reuse Check
 
-- none — no new component, util, pipe, service or `.c-*` class: the mark is the existing `c-chip c-chip--tag` (as the "הצעת AI" chip is) with a page-local modifier class for the row's accent in the component's own stylesheet. uses: .c-chip, .c-chip--tag, .c-chip--amber, --color-warning, --space-2
+- `.stock-count__row--needs-action` — family: list-page — rung: 2 — why: a page-local accent on the list's own row, beside `.stock-count__row--error`; no new component, util, pipe, service or `.c-*` class, and the mark is the existing `c-chip c-chip--tag` (as the "הצעת AI" chip is) — uses: .c-list-row, .c-chip, .c-chip--tag, .c-chip--amber, --color-warning, --space-1
 
 ## Adopt Check
 - none — why: no rung-4 row and no package.json change.
