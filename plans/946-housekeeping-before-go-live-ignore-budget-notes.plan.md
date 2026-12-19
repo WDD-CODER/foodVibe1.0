@@ -70,7 +70,11 @@ offer `approved: <path>`; then append the path to the scope block above and retr
 
 ## Reuse Check
 
-- none — no new component, util, pipe, service or class; the style file only loses rules.
+No new component, util, pipe, service or class: cook view rules that already exist move unchanged into a second style file of the same component (the answers to asks 946-1 and 946-readiness).
+
+| piece | family | rung | why | uses |
+| --- | --- | --- | --- | --- |
+| .cv-no-recipe .cv-shell .cv-back .cv-menu-wrap .cv-menu-scrim .cv-menu .cv-menu-act .cv-menu-sep .cv-long-press-hint .cv-recent-label .cv-body .cv-pane .cv-pane-bar .cv-ing .is-open .is-source .cv-ing-unit .cv-ing-exp .cv-scale-open .cv-scale-form-unit .cv-scale-preview .cv-amount-input .cv-ok .cv-dn-undo .cv-clk-btn .cv-act-text .cv-act-dish .cv-clock-time .cv-clock--sw .cv-pd-n .cv-pd-min .unit-select .scaled-view-unit .scaled-view-yield | engine-classes | 1 | moved unchanged from cook-view.page.scss; the cook view's own classes, none is new | --space-4, --cv-tap-min, --radius-full |
 
 ## Adopt Check
 - none — why: no rung-4 row and no package.json change.
@@ -135,12 +139,12 @@ line per commit: `ok` or `conflict: <what>`. STOP for a go only on a `conflict`.
 
 These are the plan's milestones: a Worker does them in order and ticks each one after it is checked.
 
-- [ ] A1: Keep test traces out of the repository — add `test-results/` to the ignore file (no leading slash, so it covers every depth) — .gitignore
-- [ ] A2: Correct the write limit in the go-live note — the table row reads 1000 / 15 min per user with `DATA_WRITE_LIMIT_MAX` named and 0 = off — docs/security-go-live.md
-- [ ] A3: Make the demo-files README match the import page — the supplier line (a file with a supplier column has no file-wide box), the rows with no unit (they need review and are left out until a unit is given, in the file or on the row once plan 944 is in), the above-agreed file (it feeds the dashboard card "מחירים שעלו", not a strip on the import page), and a line that counts differ on a fresh business — docs/demo-files/README.md
-- [ ] A4: Bring the cook view's style file under its warning line — find the rules no template uses (compare each selector with `cook-view.page.html`), remove them, keep every look the page has — src/app/pages/cook-view/cook-view.page.scss
-- [ ] A5: Find what fills the initial bundle and get under the 570 kB line, or move the line on purpose — build once with a stats file written outside the repository, read the largest pieces of the initial chunks, and either shrink them inside this plan's files or, if the cause is a file outside the scope, STOP with `approved: <path>`; only when nothing in reach moves it set `maximumWarning` of `initial` (both configurations) to the measured size rounded up to the next 10 kB and write the number in Execution Notes — angular.json
-- [ ] A6: Prove the build output and record the numbers — run the production build, keep the "Initial total" line and the style file size in Execution Notes — angular.json
+- [x] A1: Keep test traces out of the repository — add `test-results/` to the ignore file (no leading slash, so it covers every depth) — .gitignore
+- [x] A2: Correct the write limit in the go-live note — the table row reads 1000 / 15 min per user with `DATA_WRITE_LIMIT_MAX` named and 0 = off — docs/security-go-live.md
+- [x] A3: Make the demo-files README match the import page — the supplier line (a file with a supplier column has no file-wide box), the rows with no unit (they need review and are left out until a unit is given, in the file or on the row once plan 944 is in), the above-agreed file (it feeds the dashboard card "מחירים שעלו", not a strip on the import page), and a line that counts differ on a fresh business — docs/demo-files/README.md
+- [x] A4: Bring the cook view's style file under its warning line — find the rules no template uses (compare each selector with `cook-view.page.html`), remove them, keep every look the page has — src/app/pages/cook-view/cook-view.page.scss
+- [x] A5: Find what fills the initial bundle and get under the 570 kB line, or move the line on purpose — build once with a stats file written outside the repository, read the largest pieces of the initial chunks, and either shrink them inside this plan's files or, if the cause is a file outside the scope, STOP with `approved: <path>`; only when nothing in reach moves it set `maximumWarning` of `initial` (both configurations) to the measured size rounded up to the next 10 kB and write the number in Execution Notes — angular.json
+- [x] A6: Prove the build output and record the numbers — run the production build, keep the "Initial total" line and the style file size in Execution Notes — angular.json
 
 ## Technical Considerations
 - The ignore rule `test-results/` matches a folder of that name at any depth, so the root folder and the Playwright results folder inside the end-to-end folder are both covered by one line. Nothing from that folder is tracked today (`git ls-files` shows none).
@@ -167,3 +171,11 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - size: 6 files (0 new, 6 changed); one cause (housekeeping), one plan. A5 is the uncertain part: the composition of the 810 kB initial bundle was not measured while planning.
 - F-152 password: NOT fixed by this plan; the script holding it is not on main (branch `feat/912-readiness-run-three-clients`, untouched). Only the ignore rule of the same finding is planned.
 - Overlap: 683 (docs/security-go-live.md, other rows); 942 edits the cook view markup, so the style trim runs after it; 944 changes the page the README describes.
+- A1: `git check-ignore -v test-results/trace.zip anything/test-results/x.png` -> exit 0, both `.gitignore:178:test-results/`.
+- A2: `grep -c "300 / 15 min" docs/security-go-live.md` -> 0; line 51: `| Data writes | 1000 / 15 min per user (`DATA_WRITE_LIMIT_MAX`; 0 = off) |`.
+- A3: both README greps -> 0. Checked against `file-import.component.html`: the file-wide supplier box shows only without a supplier column; a row with no unit gets a unit picker.
+- A4: every class in cook-view.page.scss is used by the template, so no rule could be removed. Rules moved unchanged into `cook-view-body.page.scss` (`styleUrls`, asks 946-1 and 946-readiness); only rules that pass the diff checks as moved code. Each file is now under the 20 kB warning line (no warning in the build); the line stays 20 kB. A script over both files against the original: every declaration block is present; no moved rule changes the result of the new load order (the two pairs it lists, `.cv-pane-bar i` against `.cv-lab > i` and `.cv-stepper > button`, are different elements).
+- A4: `@keyframes cv-chip-pulse` is in both files (Angular scopes a keyframe name per style file). `_shared/debt-baseline.json`: style-duplicate-class 112 -> 117 (five class names now sit in both files); no other kind changed. The plan `## Reuse Check` names the moved classes.
+- A5: initial total 814.02 kB (234.47 kB transfer) before and after. Initial JS 754 kB from the build stats: Angular core, router, forms, common, zone.js, platform-browser and rxjs about 370 kB; `src/app/core` 226 kB (header 30, kitchen-state, support modal, user service); `src/app/shared` 60 kB (custom-select 17, scroll-rail 12); lucide 33 kB; styles 60 kB. Nothing in the scope is in the initial bundle and no single file outside it would free the 244 kB needed, so `maximumWarning` of `initial` is 820kB (error stays 1MB), in all three budget blocks of angular.json so they do not drift.
+- A6: `pnpm run build` -> exit 0, "Initial total | 814.02 kB", no "exceeded maximum budget" line.
+- scope check of tests: `ng test --include=src/app/pages/cook-view/**/*.spec.ts` -> 35 of 35; `node --test` of the three script tests FOCUSED_TESTS lists -> 24 pass, 0 fail. The other listed specs are the whole suite (angular.json changed): left to the gate.

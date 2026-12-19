@@ -442,7 +442,7 @@
       }
     },
     "style-duplicate-class": {
-      "total": 112,
+      "total": 117,
       "files": {
         "src/app/core/components/header/header.component.scss": 1,
         "src/app/core/components/hero-fab/hero-fab.component.scss": 1,
@@ -496,7 +496,8 @@
         "src/app/shared/search-combobox/search-combobox.component.scss": 1,
         "src/app/shared/selection-bar/selection-bar.component.scss": 1,
         "src/app/shared/supplier-picker/supplier-picker.component.scss": 2,
-        "src/app/shared/unit-creator/unit-creator.component.scss": 5
+        "src/app/shared/unit-creator/unit-creator.component.scss": 5,
+        "src/app/pages/cook-view/cook-view.page.scss": 5
       }
     },
     "style-local-control": {

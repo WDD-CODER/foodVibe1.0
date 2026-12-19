@@ -1,0 +1,461 @@
+@use '../../core/styles/breakpoints' as *;
+/* Cook View, second style file (plan 946): rules moved unchanged out of cook-view.page.scss so each file stays
+   under the component style budget. It loads after that file. Each class has all its rules in one of the two
+   files; a @keyframes used by both is defined in both, because Angular scopes its name per style file. */
+
+// No recipe open: the shared empty state, with the recent recipes under it.
+.cv-no-recipe {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+// Edit / scaled states are shown by their banners, not by a bordered shell.
+.cv-shell {
+  display: block;
+}
+
+.cv-back {
+  display: none;
+  place-content: center;
+  flex-shrink: 0;
+
+  inline-size: var(--cv-tap-min);
+  block-size: var(--cv-tap-min);
+
+  background: var(--bg-chrome);
+  color: var(--color-primary-ink);
+
+  border: 1px solid var(--border-chrome);
+  border-radius: var(--radius-full);
+
+  cursor: pointer;
+  transition: border-color var(--dur-fast) var(--ease-smooth);
+
+  &:hover {
+    border-color: var(--color-primary);
+  }
+
+  @media (min-width: $break-tablet-min) {
+    display: grid;
+  }
+}
+
+// Export / more-actions menu: a top-layer popover beside its trigger, placed in viewport px by `followAnchor`.
+.cv-menu-wrap {
+  position: relative;
+}
+
+.cv-menu-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 39;
+}
+
+.cv-menu {
+  position: fixed;
+  inset: auto; // with `margin: 0` below, undoes the user-agent popover box
+  z-index: 40;
+  margin: 0;
+
+  inline-size: 300px;
+  max-inline-size: calc(100vw - 2 * var(--space-4));
+
+  background: var(--bg-card-solid);
+  color: var(--color-text-main);
+
+  border: 1px solid var(--border-chrome);
+  border-radius: var(--radius-xl);
+  padding: var(--space-2);
+
+  box-shadow: var(--shadow-modal);
+}
+
+.cv-menu-act {
+  display: grid;
+  place-content: center;
+
+  inline-size: 40px;
+  block-size: 40px;
+
+  background: none;
+  color: var(--color-primary-ink);
+
+  border: 0;
+  border-radius: var(--radius-full);
+
+  cursor: pointer;
+
+  &:hover {
+    background: var(--color-primary-soft);
+  }
+}
+
+.cv-menu-sep {
+  block-size: 1px;
+
+  background: var(--border-default);
+
+  margin: var(--space-1) var(--space-2);
+}
+
+.cv-long-press-hint {
+  display: none;
+
+  color: var(--color-text-muted);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-medium);
+
+  margin: 0;
+
+  @media (max-width: $break-phone-max) {
+    display: block;
+  }
+}
+
+.cv-recent-label {
+  color: var(--color-text-muted);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+}
+
+/* ─────────────────────────────────────────────────────────────────────────
+   Two-column body — glass ingredient panel + step list
+   ───────────────────────────────────────────────────────────────────────── */
+// Stacked on phones; two panes side by side from tablet up (5fr / 6fr on desktop). Plan 874: in the tablet range the
+// two panes are equal and stack when the column cannot hold two of 18rem.
+.cv-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+
+  margin-block-start: var(--space-4);
+
+  @media (min-width: $break-tablet-min) {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr));
+    align-items: start;
+  }
+
+  @media (min-width: $break-desktop-min) {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    gap: var(--space-6);
+  }
+}
+
+/* Panes (plan 404 step 5): card with a header + 4px progress bar; content grows with the page.
+   Stacked (phone): ingredients first, then steps; scroll-margin keeps a scrolled-to pane under the sticky bars. */
+.cv-pane,
+[data-step-index] {
+  scroll-margin-top: 140px; // phone: top bar 60 + switch bar ~80
+
+  @media (min-width: $break-tablet-min) {
+    scroll-margin-top: 80px; // tablet up: app header only
+  }
+}
+
+.cv-pane {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+
+  background: var(--bg-glass);
+
+  border: 1px solid var(--border-chrome);
+  border-radius: var(--radius-xl);
+
+  box-shadow: var(--shadow-card);
+  backdrop-filter: var(--blur-glass);
+  -webkit-backdrop-filter: var(--blur-glass);
+}
+
+.cv-pane-bar {
+  display: block;
+
+  block-size: 4px;
+
+  background: var(--border-default);
+
+  i {
+    display: block;
+
+    block-size: 100%;
+
+    background: linear-gradient(90deg, var(--color-primary-strong), var(--color-primary));
+
+    transition: width 0.5s var(--ease-spring);
+  }
+}
+
+.cv-ing {
+  display: block;
+
+  background: var(--bg-glass);
+  color: var(--color-text-main);
+
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  transition:
+    background var(--dur-fast) var(--ease-smooth),
+    border-color var(--dur-fast) var(--ease-smooth);
+
+  &:hover,
+  &.is-open {
+    background: var(--bg-card-solid);
+  }
+
+  &.is-open,
+  &.is-source {
+    border-color: var(--color-primary);
+  }
+
+  // Above the rows below it, so the unit dropdown's list is not painted over.
+  &.is-open {
+    position: relative;
+    z-index: 2;
+  }
+}
+
+// Phone layout: plain unit, faint ⇄ when other units exist. Tablet up: the unit chip.
+.cv-ing-unit {
+  color: var(--color-text-muted);
+  font-size: var(--fs-base);
+  font-weight: var(--fw-regular);
+
+  lucide-icon {
+    opacity: 0.55;
+    margin-inline-start: var(--space-1);
+    vertical-align: -2px;
+  }
+}
+
+// Expander: grows the row with grid-template-rows 0fr → 1fr.
+.cv-ing-exp {
+  display: grid;
+  grid-template-rows: 0fr;
+
+  transition: grid-template-rows 0.32s var(--ease-spring);
+
+  .cv-ing.is-open & {
+    grid-template-rows: 1fr;
+  }
+}
+
+.cv-scale-open {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: var(--space-2);
+
+  block-size: var(--cv-tap-min);
+
+  background: none;
+  color: var(--color-primary-ink);
+  font-family: inherit;
+  font-size: var(--fs-base);
+  font-weight: var(--fw-bold);
+
+  border: 1px dashed var(--border-chrome);
+  border-radius: var(--radius-full);
+  padding-inline: var(--space-4);
+
+  cursor: pointer;
+
+  &:hover {
+    background: var(--color-primary-soft);
+    border-color: var(--color-primary);
+  }
+}
+
+.cv-scale-form-unit {
+  color: var(--color-text-muted);
+  font-size: var(--fs-base);
+  font-weight: var(--fw-semibold);
+
+  min-inline-size: 32px;
+}
+
+.cv-scale-preview {
+  inline-size: 100%;
+
+  color: var(--color-text-muted);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+
+  margin: 0;
+}
+
+.cv-amount-input {
+  inline-size: 92px;
+  block-size: var(--cv-tap-min);
+
+  background: var(--bg-card-solid);
+  color: var(--color-text-main);
+  font-family: inherit;
+  font-size: var(--fs-md);
+  font-weight: var(--fw-bold);
+  text-align: center;
+
+  border: 1.5px solid var(--border-chrome);
+  border-radius: var(--radius-md);
+
+  &:focus {
+    outline: none;
+    border-color: var(--color-primary);
+    box-shadow: var(--shadow-focus);
+  }
+}
+
+.cv-ok {
+  display: grid;
+  place-content: center;
+  flex-shrink: 0;
+
+  inline-size: 26px;
+  block-size: 26px;
+
+  background: var(--color-primary-strong);
+  color: var(--color-on-primary-strong);
+
+  border-radius: var(--radius-full);
+}
+
+.cv-dn-undo {
+  flex-shrink: 0;
+  opacity: 0.7;
+}
+
+// Opt-in clock buttons (timer / stopwatch) in the label row.
+.cv-clk-btn {
+  display: grid;
+  place-content: center;
+
+  inline-size: 36px;
+  block-size: 36px;
+
+  background: var(--color-primary-soft);
+  color: var(--color-primary-ink);
+
+  border: 1px solid transparent;
+  border-radius: var(--radius-full);
+
+  cursor: pointer;
+  transition: border-color var(--dur-fast) var(--ease-smooth);
+
+  &:hover {
+    border-color: var(--color-primary);
+  }
+
+  @media (max-width: $break-phone-max) {
+    inline-size: 28px;
+    block-size: 28px;
+  }
+}
+
+// The active step's text must not inherit the global p colour (it vanished in dark mode).
+.cv-act-text {
+  color: var(--color-text-main);
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-medium);
+  line-height: 1.5;
+  text-wrap: pretty;
+
+  margin: 0;
+}
+
+.cv-act-dish {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+
+  color: var(--color-text-main);
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-medium);
+
+  margin: 0;
+
+  > b {
+    font-size: var(--fs-3xl);
+    font-weight: var(--fw-extrabold);
+  }
+}
+
+.cv-clock-time {
+  flex: 1;
+
+  background: none;
+  color: var(--color-primary-ink);
+  font-family: inherit;
+  font-size: var(--fs-3xl);
+  font-weight: var(--fw-extrabold);
+  line-height: 1;
+  letter-spacing: -0.02em;
+  text-align: start;
+
+  border: 0;
+  padding: 0;
+
+  &:is(button) {
+    cursor: text;
+  }
+
+  .cv-clock--sw & {
+    color: var(--color-text-main);
+  }
+
+  @media (max-width: $break-phone-max) {
+    font-size: var(--fs-2xl);
+  }
+}
+
+.cv-pd-n {
+  display: grid;
+  place-content: center;
+  flex-shrink: 0;
+
+  inline-size: 30px;
+  block-size: 30px;
+
+  background: var(--color-primary-soft);
+  color: var(--color-primary-ink);
+  font-weight: var(--fw-bold);
+
+  border-radius: var(--radius-full);
+}
+
+.cv-pd-min {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  flex-shrink: 0;
+
+  color: var(--color-text-muted);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+}
+
+.unit-select {
+  min-inline-size: 4rem;
+  inline-size: 100px;
+
+  font-size: var(--fs-base);
+
+  margin-inline-end: var(--space-2);
+}
+
+.scaled-view-unit {
+  color: var(--color-text-muted);
+  font-weight: var(--fw-semibold);
+}
+
+.scaled-view-yield {
+  color: var(--color-text-main);
+  font-weight: var(--fw-extrabold);
+}
