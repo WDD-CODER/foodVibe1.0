@@ -79,6 +79,8 @@ src/app/pages/recipe-builder/components/recipe-ingredients-table/recipe-ingredie
 src/app/pages/recipe-builder/components/recipe-ingredients-table/recipe-ingredients-table.component.html
 src/app/pages/recipe-builder/components/recipe-ingredients-table/recipe-ingredients-table.component.scss
 src/app/pages/recipe-builder/components/recipe-ingredients-table/recipe-ingredients-table.component.spec.ts
+docs/brain/component-families.md
+docs/brain/inventory.md
 ```
 
 ## Read Scope
