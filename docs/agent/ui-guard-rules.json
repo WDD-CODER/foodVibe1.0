@@ -1,0 +1,18 @@
+{
+  "$comment": "FoodVibe rules of the UI guard (scripts/lib/ui-guard.mjs, kit setting reuse.uiGuardRules). Each rule: every `match` regex hits one new template tag (file: template) or one new stylesheet line (file: style), and no `unless` regex does. A rule that is wrong is changed here, with the Human's yes (plan 958).",
+  "rules": [
+    {
+      "id": "chip-active-needs-variant",
+      "file": "template",
+      "match": ["\\bc-chip\\b", "\\[class\\.active\\]|class=\"[^\"]*\\bactive\\b"],
+      "unless": ["c-chip--"],
+      "fix": "a chip that can be active needs its variant: c-chip c-chip--tab (a period or tab choice) or c-chip--toggle / --tap / --filter (docs/brain/component-families.md, family chip); a plain .c-chip has no active look"
+    },
+    {
+      "id": "glass-panel-needs-own-class",
+      "file": "template",
+      "match": ["class=\"c-glass-panel\""],
+      "fix": ".c-glass-panel has no padding: add a component-local class beside it with padding: var(--space-4), and put the group's title row (.c-card-head with its h2) inside the panel (recipe in docs/agent/house-style.md)"
+    }
+  ]
+}

@@ -47,6 +47,7 @@ Preserve across `/compact`: current plan number + branch, open todos, and any fa
 | Before any `.scss` / `.css` edit in `src/` | `.claude/skills/cssLayer/SKILL.md` |
 | Before creating any new component, util, pipe, service or `.c-*` class → find its family, climb the decision ladder | `docs/agent/standards-reuse.md` + `docs/brain/component-families.md` (`scripts/reuse-lint.mjs`) |
 | Building or changing UI or a shared util | `docs/brain/inventory.md`, then `docs/agent/standards-reuse.md` |
+| Adding a page, a route, or a panel / popup / section on a page | `docs/agent/house-style.md` (its page recipe) + `.interface-design/system.md` (the look; "Depth" wins) + `docs/agent/plan-checks.md` → Page recipe |
 | New dropdown / search picker, or changing one → follow the add-option rule (incl. keyboard) | `docs/agent/standards-domain.md` → Add-option rule |
 | Session start or after time away (once/day) | `.claude/skills/github-sync/SKILL.md` (gate: `scripts/github-sync-gate.mjs`) |
 | Before dev server / browser / database workflows | `.claude/skills/preflight/SKILL.md` (`node scripts/preflight.mjs`) |

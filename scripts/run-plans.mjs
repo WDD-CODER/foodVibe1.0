@@ -51,6 +51,7 @@ import { notifyHuman } from './lib/notify.mjs'
 import { visualStep, realVisualDriver, familiesOnPlan, uiFileMatcher, loadRoutes, STAGE as VISUAL_STAGE } from './lib/visual-check.mjs'
 import { newDesignItems, showNewDesigns, showMissingLayouts, realShoot } from './lib/new-design-notice.mjs'
 import { readRegistryFile, layoutLinesFor, REGISTRY_PATH } from './lib/registry.mjs'
+import { recipeTaskLines } from './lib/page-recipe.mjs'
 import { addedItems } from './lib/diff-items.mjs'
 import { loadSettings as loadStyleSettings, PAGE_MAP } from './styleqa/config.mjs'
 import { readPageMap, baseRoute } from './styleqa/pages.mjs'
@@ -98,6 +99,8 @@ const UI_SEED = String("" ?? '').trim()
 // The visual check and the new-design pictures: the project's catalog page, and what counts as a new design piece / a page template.
 const UI_CATALOG = String("" ?? '').trim()
 const DESIGN_SETTINGS = { enginePrefix: "c-" || '', globalStylesheet: "src/styles.scss" || '', componentFiles: [].concat(["src/app/**/*.component.ts"]).filter(Boolean), tokenPrefixes: ["--color-", "--fs-", "--radius-"].filter(Boolean) }
+// The look and the page recipes a builder reads before UI work (reuse.designDoc, reuse.pageRecipesDoc; '' = none).
+const DESIGN_DOCS = { look: ".interface-design/system.md" || '', recipes: "docs/agent/house-style.md" || '' }
 const SERVER_ROOT = 'server/'
 const MERGE_CHECKS_MODE = "build"
 const GATE_TIMEOUT_MIN = Number(45) || 15
@@ -1378,7 +1381,8 @@ async function main() {
         const ui = { planText: readFileSync(join(ROOT, l.path), 'utf8'), files: git(wt, 'diff', '--name-only', `origin/${RUN_BRANCH}...HEAD`).out.split('\n').filter(Boolean) }
         const registry = readRegistryFile(ROOT)
         const layout = layoutLinesFor(registry, familiesOnPlan({ planText: ui.planText, registry, files: [] }))
-        const prompt = builderPrompt({ RUN, RUN_BRANCH, ctx, l, LESSONS, gateRows: gateRows(), ui, layout })
+        const design = designTask({ root: ROOT, planText: ui.planText, files: ui.files, scope: l.scope ?? [] })
+        const prompt = builderPrompt({ RUN, RUN_BRANCH, ctx, l, LESSONS, gateRows: gateRows(), ui, layout, design })
         say(`RUN_PLANS: plan ${nnn} ${stage} (${call.model}, tier ${call.tier}: ${call.reason}, round ${ctx.round})`)
         // No wall clock for a builder: only the idle limit (BUILDER_IDLE_MIN) on its folder's file changes; a check it runs keeps it busy.
         b = await modelCall(nnn, stage, () => runAgent({ ...call.opts, cwd: wt, prompt, timeoutMs: 0, idleMs: BUILDER_IDLE_MS, watchDir: wt, pollMs: BUILDER_POLL_MS, bin: o.claude, env: hook.env, stream: builderStream(nnn) }), { model: call.model, tier: call.tier })
@@ -2591,7 +2595,22 @@ export function gateRows(root = ROOT) {
  * apply to this plan (lib/lesson-rules.mjs lessonsFor): the always-read ones and the scoped ones whose globs meet the plan's
  * Read-Write Scope; a legacy single-event line never.
  */
-export function builderPrompt({ RUN, RUN_BRANCH, ctx, l, LESSONS, builderTests = BUILDER_TESTS, releaseOnly = RELEASE_ONLY, gateRows = [], ui = null, layout = [] }) {
+/**
+ * The look and the page recipe of a plan that builds UI: { DESIGN, PAGE_RECIPE } for the builder's task, or {} when the
+ * project names no design docs or the plan builds no UI (no `Page recipe:` line and no component path in its scope).
+ * PAGE_RECIPE carries each named recipe's rule, pieces and states (lib/page-recipe.mjs) so a new panel or page is built
+ * from them, not as a bare container.
+ */
+export function designTask({ root = ROOT, planText = '', scope = [], docs = DESIGN_DOCS, isUi = uiFileMatcher(DESIGN_SETTINGS.componentFiles) } = {}) {
+  const read = (p) => { try { return p ? readFileSync(join(root, p), 'utf8') : null } catch { return null } }
+  const docText = read(docs.recipes)
+  const recipe = docText === null ? [] : recipeTaskLines({ planText, docText, docPath: docs.recipes })
+  const uiScope = scope.some((g) => isUi(String(g).replace(/\*+/g, 'x')) || /\.(html|scss|css|vue|svelte|tsx|jsx)$/i.test(String(g)))
+  if (!recipe.length && !uiScope) return {}
+  return { DESIGN: docs.look && read(docs.look) !== null ? docs.look : undefined, PAGE_RECIPE: recipe.length ? recipe : undefined }
+}
+
+export function builderPrompt({ RUN, RUN_BRANCH, ctx, l, LESSONS, builderTests = BUILDER_TESTS, releaseOnly = RELEASE_ONLY, gateRows = [], ui = null, layout = [], design = {} }) {
   const lessons = lessonsFor(LESSONS ?? [], l.scope ?? [], { stage: 'build' })
   const task = (o) => Object.entries(o).filter(([, v]) => v !== undefined).map(([k, v]) => `${k}: ${typeof v === 'string' ? v : JSON.stringify(v)}`).join('\n')
   // focused: the whole suites go to GATE_SUITES (the gate runs them after the builder); the gate's own list is unchanged.
@@ -2610,11 +2629,15 @@ export function builderPrompt({ RUN, RUN_BRANCH, ctx, l, LESSONS, builderTests =
       ANSWER: ctx.answer ?? undefined,
       // The `layout:` lines (one per breakpoint) of the families the plan's Reuse Check names: how each must look at each width.
       LAYOUT: layout.length ? layout : undefined,
+      // The project's look (reuse.designDoc) and the plan's page recipes with their pieces and states (reuse.pageRecipesDoc).
+      DESIGN: design.DESIGN, PAGE_RECIPE: design.PAGE_RECIPE,
     }),
     ctx.answer ? `Your plan's question ${ctx.answer.id} was answered by the ${ctx.answer.by}: follow ANSWER.answer. It settles the stop that raised the question; the plan, its scope and the hard limits still hold.` : '',
     split.suites.length ? 'Never run a GATE_SUITES command (a whole test suite, lint): the shell hook refuses it and the gate runs it whole after you. Run only the tests of your own change (FOCUSED_TESTS lists them); list each GATE_SUITES entry in checksRun as not-run. A command that failed the same way three times is not run a fourth: return status "blocked" with its output.' : '',
     slow.length ? `Run every CHECKS entry. Do not run the LEFT_TO_GATE checks (slow: release-only, or over ${SLOW_CHECK_SEC} s in a gate): the gate runs them after you; list each in checksRun as not-run.` : '',
     layout.length ? 'Follow every LAYOUT line: it says how that family must look at that breakpoint (phone, tablet, desktop …); a UI that breaks one is a failed check, not a style choice.' : '',
+    design.DESIGN ? `Before you style anything, read DESIGN (${design.DESIGN}): its surfaces, engine classes and dialog rules are the look; where a later section of it overrides an earlier one, the later one holds.` : '',
+    design.PAGE_RECIPE ? 'Build each page or panel the plan adds from its PAGE_RECIPE line: use the pieces it lists under "built from" (header, panels with their title row and actions, empty state) and give it every state it lists. A container with no title, content or actions is not a finished piece.' : '',
     ui ? uiSpecTask({ nnn: ctx.nnn, branch: ctx.info.branch, specCommand: UI_SPEC, seedCommand: UI_SEED, ...ui }) : '',
     `HARD LIMITS (the Human's; an open choice that would break one is a blocker, not a default): ${HARD_LIMITS.join(' ')}`,
     `Push with git push -u origin ${ctx.info.branch} — never a bare git push (the branch tracks its own remote branch, never the run branch).`,
