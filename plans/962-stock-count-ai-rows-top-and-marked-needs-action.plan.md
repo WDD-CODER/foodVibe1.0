@@ -73,7 +73,7 @@ offer `approved: <path>`; then append the path to the scope block above and retr
 
 ## Reuse Check
 
-- none — no new component, util, pipe, service or `.c-*` class: the mark is the existing `c-chip c-chip--tag` (as the "הצעת AI" chip is) with a page-local modifier class for the row's accent in the component's own stylesheet. uses: .c-chip, .c-chip--tag, .c-chip--amber, --color-warning, --space-2
+- `.stock-count__row--needs-action` — family: list-page — rung: 2 — why: a page-local accent on the list's own row, beside `.stock-count__row--error`; no new component, util, pipe, service or `.c-*` class, and the mark is the existing `c-chip c-chip--tag` (as the "הצעת AI" chip is) — uses: .c-list-row, .c-chip, .c-chip--tag, .c-chip--amber, --color-warning, --space-1
 
 ## Adopt Check
 - none — why: no rung-4 row and no package.json change.
@@ -131,10 +131,10 @@ line per commit: `ok` or `conflict: <what>`. STOP for a go only on a `conflict`.
 
 These are the plan's milestones: a Worker does them in order and ticks each one after it is checked.
 
-- [ ] A1: Keep the rows the AI added on top when the person presses "move counted" — build the top list from the AI rows and the counted rows, needs-action rows first, then AI counted, then counted, each group in sheet order; enable the button when a counted or an AI row exists — `src/app/pages/inventory/components/stock-count/stock-count.component.ts`, `src/app/pages/inventory/components/stock-count/stock-count.component.html`
-- [ ] A2: Tell the user which AI rows still wait for them — a helper `needsAction_(state)` (uncounted with `fix` or `choose`) and an `@if` that shows the new chip instead of "הצעת AI", plus the row class; append the dictionary key — `src/app/pages/inventory/components/stock-count/stock-count.component.ts`, `src/app/pages/inventory/components/stock-count/stock-count.component.html`, `public/assets/data/dictionary.json`
-- [ ] A3: Style the waiting row so it cannot pass for a counted one — accent on the row's start edge and a light warning tint, in the component's own stylesheet — `src/app/pages/inventory/components/stock-count/stock-count.component.scss`
-- [ ] A4: Cover the order, the mark and the button with specs — the six cases of the Done-when, using the existing `child().extracted.emit(...)` pattern of the "AI suggestion" and "(a)–(e)" describes — `src/app/pages/inventory/components/stock-count/stock-count.component.spec.ts`
+- [x] A1: Keep the rows the AI added on top when the person presses "move counted" — build the top list from the AI rows and the counted rows, needs-action rows first, then AI counted, then counted, each group in sheet order; enable the button when a counted or an AI row exists — `src/app/pages/inventory/components/stock-count/stock-count.component.ts`, `src/app/pages/inventory/components/stock-count/stock-count.component.html`
+- [x] A2: Tell the user which AI rows still wait for them — a helper `needsAction_(state)` (uncounted with `fix` or `choose`) and an `@if` that shows the new chip instead of "הצעת AI", plus the row class; append the dictionary key — `src/app/pages/inventory/components/stock-count/stock-count.component.ts`, `src/app/pages/inventory/components/stock-count/stock-count.component.html`, `public/assets/data/dictionary.json`
+- [x] A3: Style the waiting row so it cannot pass for a counted one — accent on the row's start edge and a light warning tint, in the component's own stylesheet — `src/app/pages/inventory/components/stock-count/stock-count.component.scss`
+- [x] A4: Cover the order, the mark and the button with specs — the six cases of the Done-when, using the existing `child().extracted.emit(...)` pattern of the "AI suggestion" and "(a)–(e)" describes — `src/app/pages/inventory/components/stock-count/stock-count.component.spec.ts`
 
 ## Technical Considerations
 - Dependencies: `topIds_` (the pinned order read by `visibleRows_`), `aiRows_` (the AI-marked product ids), `rows_` (per-row state with `counted`, `fix`, `choose`). `onExtracted` already pins `filled`; it is not changed.
@@ -162,3 +162,8 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - behaviour: the mark text is a new dictionary key; the old `stk_ai_tag` keeps its words for counted AI rows.
 - size: 4 files plus the dictionary hotspot.
 - cause note: Caused-by unknown — new request from the Human's validation; the code is plan 651 (top group) and 655 (unit-less rows).
+- behaviour: the top order also holds after a later AI answer or a picked spoken line (a waiting row stays above); `onExtracted` is unchanged, the sort sits in `moveToTop_`.
+- evidence: `ng test --include=.../stock-count.component.spec.ts` -> exit 0, TOTAL: 95 SUCCESS.
+- evidence: `vitest run` of the 10 selected server test files -> 319 passed.
+- rev-1: the waiting row's tint moved outside `@layer` (the global cell background beat it); it targets the row's cells only and skips a row with a save error.
+- evidence: `ng test --include=.../stock-count.component.spec.ts` -> exit 0, TOTAL: 96 SUCCESS (new case 1b reads the computed cell background).

@@ -139,6 +139,14 @@
     color: var(--color-danger);
   }
 
+  // Plan 962: an AI row that waits for the person — an accent on the start edge (its warning tint is below,
+  // outside @layer).
+  .stock-count__row--needs-action .stock-count__name {
+    flex-wrap: wrap;
+
+    border-inline-start: var(--space-1) solid var(--color-warning);
+  }
+
   .stock-count__row--error > *,
   .stock-count__row--error > * > * {
     background: color-mix(in srgb, var(--color-danger) 12%, transparent);
@@ -206,6 +214,12 @@
     inline-size: 12rem;
     max-inline-size: 12rem;
   }
+}
+
+// Plan 962: the waiting row's warning tint; a row with a save error does not take it.
+// Outside @layer so it wins over the unlayered .c-list-body-cell background in styles.scss.
+.stock-count__row--needs-action:not(.stock-count__row--error) .c-list-body-cell {
+  background: color-mix(in srgb, var(--color-warning) 12%, transparent);
 }
 
 // Plans 762/763: on a small phone (≤ $break-phone-small-max) each row is two lines — the name, then the controls in the
