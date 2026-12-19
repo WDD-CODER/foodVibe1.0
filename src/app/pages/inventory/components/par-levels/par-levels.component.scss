@@ -11,17 +11,16 @@
     padding-block-end: var(--space-4);
   }
 
-  .par__title {
+  // The h2 is the line under the day chips that says which days the list is for: a title, one size down.
+  .par__title,
+  .par h2 {
     margin: 0;
 
     font-size: var(--fs-xl);
     font-weight: 600;
   }
 
-  // The line under the day chips that says which days the list is for.
   .par h2 {
-    margin: 0;
-
     font-size: var(--fs-lg);
   }
 
