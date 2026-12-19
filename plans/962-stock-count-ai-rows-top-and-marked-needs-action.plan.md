@@ -165,3 +165,5 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - behaviour: the top order also holds after a later AI answer or a picked spoken line (a waiting row stays above); `onExtracted` is unchanged, the sort sits in `moveToTop_`.
 - evidence: `ng test --include=.../stock-count.component.spec.ts` -> exit 0, TOTAL: 95 SUCCESS.
 - evidence: `vitest run` of the 10 selected server test files -> 319 passed.
+- rev-1: the waiting row's tint moved outside `@layer` (the global cell background beat it); it targets the row's cells only and skips a row with a save error.
+- evidence: `ng test --include=.../stock-count.component.spec.ts` -> exit 0, TOTAL: 96 SUCCESS (new case 1b reads the computed cell background).

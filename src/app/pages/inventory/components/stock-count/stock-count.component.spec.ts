@@ -779,6 +779,13 @@ describe('StockCountComponent', () => {
       expect(rows()[0].classList).toContain('stock-count__row--needs-action')
     })
 
+    it('(1b) the warning tint of the waiting row shows over the global cell background', async () => {
+      await start()
+      await emit([noUnit])
+      const tint = (name: string) => getComputedStyle(rowOf(name).querySelector('.c-list-body-cell')!).backgroundColor
+      expect(tint('קמח')).not.toBe(tint('אורז'))
+    })
+
     it('(2) the waiting row is above a counted AI row, which keeps the plain chip', async () => {
       await start()
       await emit([counted, noUnit])
