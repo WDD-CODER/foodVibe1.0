@@ -2791,28 +2791,18 @@
       "nnn": "948",
       "title": "People get real names: sign-up and \"add team member\" take a display name, and prep sheets, loading lists and histories show it",
       "branch": "feat/948-real-names-for-people",
-      "state": "parked",
-      "round": 2,
-      "tier": "judgment",
+      "state": "merged",
+      "round": 0,
+      "tier": "build",
       "models": {
         "builder": {
           "model": "sonnet",
           "tier": "build",
-          "at": "2026-12-19T07:49:49.096Z"
-        },
-        "builder fix": {
-          "model": "sonnet",
-          "tier": "build",
-          "at": "2026-12-19T09:00:25.358Z"
+          "at": "2026-12-19T10:05:21.274Z"
         },
         "reviewer": {
           "model": "sonnet",
-          "at": "2026-12-19T09:19:50.081Z"
-        },
-        "judgment builder": {
-          "model": "opus",
-          "tier": "judgment",
-          "at": "2026-12-19T09:21:02.024Z"
+          "at": "2026-12-19T10:28:59.332Z"
         }
       },
       "humanItems": [
@@ -3020,6 +3010,41 @@
           "at": "2026-12-19T09:41:52.581Z",
           "state": "parked",
           "round": 2
+        },
+        {
+          "at": "2026-12-19T10:05:20.786Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-19T10:05:21.275Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-19T10:13:21.416Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-19T10:28:48.633Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-19T10:28:59.333Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-19T10:29:58.564Z",
+          "state": "merging",
+          "round": 0
+        },
+        {
+          "at": "2026-12-19T10:30:07.852Z",
+          "state": "merged",
+          "round": 0
         }
       ],
       "earlier": [
@@ -3212,75 +3237,132 @@
             "reason": "review STOP: major plans/948-real-names-for-people-and-stamps.plan.md:194 A3: a new event's first history stamp still uses the login name (fix rounds used: 2 of 2) — needs the Human"
           },
           "parkBranch": "park/readiness-fixes-4-948"
+        },
+        {
+          "nnn": "948",
+          "title": "People get real names: sign-up and \"add team member\" take a display name, and prep sheets, loading lists and histories show it",
+          "branch": "feat/948-real-names-for-people",
+          "state": "parked",
+          "round": 2,
+          "tier": "judgment",
+          "models": {
+            "builder": {
+              "model": "sonnet",
+              "tier": "build",
+              "at": "2026-12-19T07:49:49.096Z"
+            },
+            "builder fix": {
+              "model": "sonnet",
+              "tier": "build",
+              "at": "2026-12-19T09:00:25.358Z"
+            },
+            "reviewer": {
+              "model": "sonnet",
+              "at": "2026-12-19T09:19:50.081Z"
+            },
+            "judgment builder": {
+              "model": "opus",
+              "tier": "judgment",
+              "at": "2026-12-19T09:21:02.024Z"
+            }
+          },
+          "tiers": [
+            "build",
+            "judgment"
+          ],
+          "freeDiskGb": 11.5,
+          "sha": "b9d79b17c6e3d642aab931ad53b09f5abe15842b",
+          "calls": [
+            {
+              "stage": "builder",
+              "model": "sonnet",
+              "seconds": 794.2,
+              "tokens": {
+                "input": 5629608,
+                "output": 40505
+              },
+              "exit": 0
+            },
+            {
+              "stage": "builder fix",
+              "model": "sonnet",
+              "seconds": 201.7,
+              "tokens": {
+                "input": 687984,
+                "output": 12645
+              },
+              "exit": 0
+            },
+            {
+              "stage": "reviewer",
+              "model": "sonnet",
+              "seconds": 61.1,
+              "tokens": {
+                "input": 510681,
+                "output": 7507
+              },
+              "exit": 0
+            },
+            {
+              "stage": "judgment builder",
+              "model": "opus",
+              "seconds": 1250.1,
+              "tokens": {
+                "input": 9050202,
+                "output": 47984
+              },
+              "exit": 0
+            }
+          ],
+          "roundCauses": [
+            "round 1: gate: pnpm run test:server",
+            "round 2: review STOP: major server/utils/actor.js:11 goal: a new event's first history entry still shows the login name"
+          ],
+          "escalations": [
+            {
+              "step": "round 2",
+              "check": "review"
+            }
+          ],
+          "replan": "no — the builder gave no planChange",
+          "resetToBase": "646369dd63a0aa5808ae89c3c84f499746fa2c75",
+          "resetFrom": "b9d79b17c6e3d642aab931ad53b09f5abe15842b",
+          "reason": "ESCALATE scope: ESCALATE: scope server/routes/generic.js — line 666 builds the new-event actor as { userId, name: req.user.name } instead of actorOf(req), so the first history entry of a new event keeps the login name (review rev-1). The fix needs this out-of-scope file. (asked 3 times in this run)",
+          "park": {
+            "at": "2026-12-19T09:42:36.805Z",
+            "reason": "ESCALATE scope: ESCALATE: scope server/routes/generic.js — line 666 builds the new-event actor as { userId, name: req.user.name } instead of actorOf(req), so the first history entry of a new event keeps the login name (review rev-1). The fix needs this out-of-scope file. (asked 3 times in this run)"
+          },
+          "parkBranch": "park/readiness-fixes-4-948"
         }
       ],
       "tiers": [
-        "build",
-        "judgment"
+        "build"
       ],
-      "freeDiskGb": 11.5,
-      "sha": "b9d79b17c6e3d642aab931ad53b09f5abe15842b",
+      "freeDiskGb": 13.7,
+      "sha": "55803ecedc3f378b73e6ee6362eb660a955dc87c",
       "calls": [
         {
           "stage": "builder",
           "model": "sonnet",
-          "seconds": 794.2,
+          "seconds": 475.8,
           "tokens": {
-            "input": 5629608,
-            "output": 40505
-          },
-          "exit": 0
-        },
-        {
-          "stage": "builder fix",
-          "model": "sonnet",
-          "seconds": 201.7,
-          "tokens": {
-            "input": 687984,
-            "output": 12645
+            "input": 4789630,
+            "output": 21955
           },
           "exit": 0
         },
         {
           "stage": "reviewer",
           "model": "sonnet",
-          "seconds": 61.1,
+          "seconds": 50.4,
           "tokens": {
-            "input": 510681,
-            "output": 7507
-          },
-          "exit": 0
-        },
-        {
-          "stage": "judgment builder",
-          "model": "opus",
-          "seconds": 1250.1,
-          "tokens": {
-            "input": 9050202,
-            "output": 47984
+            "input": 480561,
+            "output": 6746
           },
           "exit": 0
         }
       ],
-      "roundCauses": [
-        "round 1: gate: pnpm run test:server",
-        "round 2: review STOP: major server/utils/actor.js:11 goal: a new event's first history entry still shows the login name"
-      ],
-      "escalations": [
-        {
-          "step": "round 2",
-          "check": "review"
-        }
-      ],
-      "replan": "no — the builder gave no planChange",
-      "resetToBase": "646369dd63a0aa5808ae89c3c84f499746fa2c75",
-      "resetFrom": "b9d79b17c6e3d642aab931ad53b09f5abe15842b",
-      "reason": "ESCALATE scope: ESCALATE: scope server/routes/generic.js — line 666 builds the new-event actor as { userId, name: req.user.name } instead of actorOf(req), so the first history entry of a new event keeps the login name (review rev-1). The fix needs this out-of-scope file. (asked 3 times in this run)",
-      "park": {
-        "at": "2026-12-19T09:42:36.805Z",
-        "reason": "ESCALATE scope: ESCALATE: scope server/routes/generic.js — line 666 builds the new-event actor as { userId, name: req.user.name } instead of actorOf(req), so the first history entry of a new event keeps the login name (review rev-1). The fix needs this out-of-scope file. (asked 3 times in this run)"
-      },
-      "parkBranch": "park/readiness-fixes-4-948"
+      "checkedHead": "07f2c11fbeb94dd1f6cc80b09cf59666fc50386c"
     },
     "949": {
       "nnn": "949",
@@ -3474,18 +3556,248 @@
     },
     "952": {
       "nnn": "952",
-      "round": 0,
-      "models": {},
-      "state": "skipped",
-      "reason": "depends on parked 948",
-      "freeDiskGb": 14.2,
+      "title": "A stranger cannot lock an owner out, dodge the guest-form limit, read a customer's name, keep a copy of a signed-out session, or break the requests page",
+      "branch": "feat/952-public-form-and-sign",
+      "state": "merged",
+      "round": 1,
+      "tier": "build",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-19T15:30:28.078Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-19T15:39:40.885Z"
+        }
+      },
+      "humanItems": [
+        "Owner's `/requests` with a request whose guest name is 200 letters without spaces · open the page · the name wraps or is cut inside its own card and the card grid stays straight.",
+        "A signed-out window (no cookies) · open `/book/<slug of a live business>` · the form shows with the business name and a request can be sent to the end; the browser's network list shows no request to `/data/products`, `/data/suppliers` or `/data/taxonomyTerms`."
+      ],
       "history": [
         {
           "at": "2026-12-19T09:42:46.689Z",
           "state": "skipped",
           "round": 0
+        },
+        {
+          "at": "2026-12-19T14:56:12.929Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-19T14:56:13.337Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-19T15:08:12.485Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-19T15:24:55.591Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-19T15:25:05.676Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-19T15:26:54.387Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-19T15:26:54.647Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-19T15:26:55.231Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-19T15:27:33.638Z",
+          "state": "parked",
+          "round": 1
+        },
+        {
+          "at": "2026-12-19T15:28:27.754Z",
+          "state": "asking",
+          "round": 1
+        },
+        {
+          "at": "2026-12-19T15:30:27.526Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-19T15:30:28.080Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-19T15:36:20.723Z",
+          "state": "gate",
+          "round": 1
+        },
+        {
+          "at": "2026-12-19T15:38:09.293Z",
+          "state": "checking",
+          "round": 1
+        },
+        {
+          "at": "2026-12-19T15:38:19.304Z",
+          "state": "checking",
+          "round": 1
+        },
+        {
+          "at": "2026-12-19T15:39:40.887Z",
+          "state": "checking",
+          "round": 1
+        },
+        {
+          "at": "2026-12-19T15:41:03.680Z",
+          "state": "merging",
+          "round": 1
+        },
+        {
+          "at": "2026-12-19T15:41:13.742Z",
+          "state": "merged",
+          "round": 1
         }
-      ]
+      ],
+      "earlier": [
+        {
+          "nnn": "952",
+          "round": 0,
+          "models": {},
+          "state": "skipped",
+          "reason": "depends on parked 948",
+          "freeDiskGb": 14.2
+        },
+        {
+          "nnn": "952",
+          "title": "A stranger cannot lock an owner out, dodge the guest-form limit, read a customer's name, keep a copy of a signed-out session, or break the requests page",
+          "branch": "feat/952-public-form-and-sign",
+          "state": "asking",
+          "round": 1,
+          "tier": "build",
+          "models": {
+            "builder": {
+              "model": "sonnet",
+              "tier": "build",
+              "at": "2026-12-19T14:56:13.336Z"
+            },
+            "reviewer": {
+              "model": "sonnet",
+              "at": "2026-12-19T15:25:05.674Z"
+            },
+            "builder fix": {
+              "model": "sonnet",
+              "tier": "build",
+              "at": "2026-12-19T15:26:55.229Z"
+            }
+          },
+          "tiers": [
+            "build"
+          ],
+          "freeDiskGb": 12.9,
+          "sha": "06528357f0d5e1709f14715deadcdd0f4923ef6e",
+          "calls": [
+            {
+              "stage": "builder",
+              "model": "sonnet",
+              "seconds": 716,
+              "tokens": {
+                "input": 5548204,
+                "output": 43911
+              },
+              "exit": 0
+            },
+            {
+              "stage": "reviewer",
+              "model": "sonnet",
+              "seconds": 106.4,
+              "tokens": {
+                "input": 1468395,
+                "output": 10828
+              },
+              "exit": 0
+            },
+            {
+              "stage": "builder fix",
+              "model": "sonnet",
+              "seconds": 37.9,
+              "tokens": {
+                "input": 256768,
+                "output": 4522
+              },
+              "exit": 0
+            }
+          ],
+          "roundCauses": [
+            "round 1: review STOP: major server/routes/public.js:254 broken contract: the new party-size refusal is silent on the booking form"
+          ],
+          "reason": "asking 952-1: ESCALATE scope: ESCALATE: scope. rev-1 needs src/app/pages/public-request/public-request.page.ts (and a case in public-request.page.spec.ts), neither of which is in the plan's Read-Write Scope.",
+          "park": {
+            "at": "2026-12-19T15:28:18.463Z",
+            "reason": "ESCALATE scope: ESCALATE: scope. rev-1 needs src/app/pages/public-request/public-request.page.ts (and a case in public-request.page.spec.ts), neither of which is in the plan's Read-Write Scope."
+          },
+          "parkBranch": "park/readiness-fixes-4-952"
+        }
+      ],
+      "escalations": [
+        {
+          "step": "resumed after: asking 952-1: ESCALATE scope: ESCALATE: scope. rev-1 needs src/app/pages/public-request/public-request.page.ts (and a case in public-request.page.spec",
+          "check": "(not given)"
+        }
+      ],
+      "replan": "no — (not given)",
+      "tiers": [
+        "build"
+      ],
+      "freeDiskGb": 12.3,
+      "sha": "8748d9e51a6ed42c7733693ee23e7c8a822a44ac",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 349.9,
+          "tokens": {
+            "input": 1025510,
+            "output": 10980
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 81.4,
+          "tokens": {
+            "input": 1033730,
+            "output": 8960
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 79,
+          "tokens": {
+            "input": 893934,
+            "output": 10632
+          },
+          "exit": 0
+        }
+      ],
+      "checkedHead": "439c6fa7543f8e61fe8070e75929dbe98f6c1a85"
     },
     "953": {
       "nnn": "953",
@@ -3833,6 +4145,1214 @@
         }
       ],
       "checkedHead": "3b1f14de0f846fb4580f16cc589fb729d28ef9ac"
+    },
+    "959": {
+      "nnn": "959",
+      "title": "A fresh catalog gives the buffet serving style its 1.1 multiplier, because the seed uses the key the app stores",
+      "branch": "feat/959-buffet-seed-key-gives",
+      "state": "merged",
+      "round": 0,
+      "tier": "build",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-19T10:55:07.245Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-19T11:37:30.895Z"
+        }
+      },
+      "humanItems": [
+        "Event page of a new event of type `חתונה`, 250 guests, serving style `buffet_familycc` (on the local check database after the loop applied migration 0014 — see Execution Notes) · add one dish with 1 portion per diner and press \"הצג נתוני מנה\" on its row · \"מקדם המנה\" reads 1.32 and \"מנות לאירוע\" reads 330."
+      ],
+      "history": [
+        {
+          "at": "2026-12-19T10:55:06.824Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-19T10:55:07.246Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-19T11:34:10.756Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-19T11:37:18.295Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-19T11:37:30.897Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-19T11:38:08.491Z",
+          "state": "merging",
+          "round": 0
+        },
+        {
+          "at": "2026-12-19T11:38:18.859Z",
+          "state": "merged",
+          "round": 0
+        }
+      ],
+      "tiers": [
+        "build"
+      ],
+      "freeDiskGb": 8.2,
+      "sha": "243c90611749d32011a83de59a9ffca4b1d863f7",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 2340.8,
+          "tokens": {
+            "input": 1241789,
+            "output": 15082
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 33.1,
+          "tokens": {
+            "input": 290488,
+            "output": 2562
+          },
+          "exit": 0
+        }
+      ],
+      "checkedHead": "e213120fffa6ab08ca1f736482cd38faac8c47d9"
+    },
+    "960": {
+      "nnn": "960",
+      "title": "The whole date box opens the calendar, and the booking form tells the guest the notice in days and clears it when the date is fixed",
+      "branch": "feat/960-whole-date-box-opens",
+      "state": "merged",
+      "round": 0,
+      "tier": "build",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-19T11:31:28.088Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-19T11:55:11.120Z"
+        }
+      },
+      "humanItems": [
+        "Public booking page `/book/<slug>`, step 2 \"פרטים\" · click the date box at its top-left corner, its middle and its bottom-right, one at a time (close the calendar between clicks) · the calendar opens each time.",
+        "Waste form (`/inventory/waste`, the date box next to the amount) · click the date box at its top-left corner and in the middle · the calendar opens each time.",
+        "Public booking page, step 2, a kind whose notice is 14 days · type a date 3 days from today · the note under the form reads \"מוקדם מדי — צריך לפחות 14 ימים מראש\" (days, no \"336\"); then pick or type a date 30 days from today · the note disappears at once, before \"המשך\" is pressed."
+      ],
+      "history": [
+        {
+          "at": "2026-12-19T11:31:27.045Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-19T11:31:28.091Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-19T11:52:07.702Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-19T11:54:58.340Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-19T11:55:11.122Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-19T11:55:58.749Z",
+          "state": "merging",
+          "round": 0
+        },
+        {
+          "at": "2026-12-19T11:56:08.987Z",
+          "state": "merged",
+          "round": 0
+        }
+      ],
+      "tiers": [
+        "build"
+      ],
+      "freeDiskGb": 11.1,
+      "sha": "9f773980324e6adb4b09abc4cee81471088eb0f8",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 1235.8,
+          "tokens": {
+            "input": 2262101,
+            "output": 26508
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 42.7,
+          "tokens": {
+            "input": 218539,
+            "output": 4898
+          },
+          "exit": 0
+        }
+      ],
+      "checkedHead": "aa51077d7d7bb809f53a30ebfb0e9d653badbf19"
+    },
+    "961": {
+      "nnn": "961",
+      "title": "The guest is told where the owner's reply will appear, the status page refreshes itself, and a guest who wrote nothing can still be answered",
+      "branch": "feat/961-guest-sees-where-the",
+      "state": "merged",
+      "round": 0,
+      "tier": "build",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-19T15:44:02.112Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-19T16:25:43.979Z"
+        }
+      },
+      "humanItems": [
+        "Public booking page `/book/<slug>` of a page that is switched on, step 3 · leave the message box empty, tick the consent and send · the confirmation screen reads \"הבקשה נשלחה\" (or \"הבקשה התקבלה\") and a line under it says the reply will appear on the tracking page (\"מעקב אחרי הבקשה\").",
+        "Owner's `/inbox` · open the conversation of that guest (its only line is \"הבקשה נשלחה בטופס, ללא הודעה\"), type \"תודה, נחזור אליך היום\" and send · the guest's tracking page, left open, shows \"תשובת <business name>\" with that text within about 30 seconds, without a reload.",
+        "The same tracking page before the owner answered · the page says that an answer will appear there (\"כשתהיה תשובה היא תופיע כאן\")."
+      ],
+      "history": [
+        {
+          "at": "2026-12-19T15:28:29.217Z",
+          "state": "queued",
+          "round": 0
+        },
+        {
+          "at": "2026-12-19T15:44:01.626Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-19T15:44:02.114Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-19T16:20:15.705Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-19T16:25:32.756Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-19T16:25:43.981Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-19T16:26:21.740Z",
+          "state": "merging",
+          "round": 0
+        },
+        {
+          "at": "2026-12-19T16:26:31.206Z",
+          "state": "merged",
+          "round": 0
+        }
+      ],
+      "earlier": [
+        {
+          "nnn": "961",
+          "round": 0,
+          "models": {},
+          "state": "queued",
+          "reason": "waits on the answer to ask 952-1",
+          "freeDiskGb": 12.9
+        }
+      ],
+      "tiers": [
+        "build"
+      ],
+      "freeDiskGb": 11.4,
+      "sha": "25bd0d49e4dab41b81397337404de0942a65cf0f",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 2170.3,
+          "tokens": {
+            "input": 3878015,
+            "output": 39555
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 33.9,
+          "tokens": {
+            "input": 320232,
+            "output": 4686
+          },
+          "exit": 0
+        }
+      ],
+      "checkedHead": "5c121e2836bfcc2466dd7f61931ee0d40b95d08f"
+    },
+    "962": {
+      "nnn": "962",
+      "title": "In the stock count, every row the AI added goes to the top and is clearly marked as waiting for the user",
+      "branch": "feat/962-stock-count-ai-rows",
+      "state": "merged",
+      "round": 1,
+      "tier": "build",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-19T11:41:41.669Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-19T12:33:14.662Z"
+        },
+        "builder fix": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-19T12:27:10.288Z"
+        }
+      },
+      "humanItems": [
+        "Stock count `/inventory/count` · press the AI box \"ספירה בקול או בטקסט\", write \"3 קמח, 2 ק\"ג תפוח\" where קמח has no unit that fits, read it · the rows קמח and תפוח are the first two rows; קמח is unchecked and carries a red-amber mark \"AI הוסיף — צריך להשלים\"; תפוח carries the plain \"הצעת AI\" chip and is checked.",
+        "Same page · count another product by hand, then press \"העברת המסומנים לראש הרשימה\" · קמח and תפוח are still the first two rows, with the hand-counted product right after them; pick a unit on קמח · its mark goes away."
+      ],
+      "history": [
+        {
+          "at": "2026-12-19T11:41:41.181Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-19T11:41:41.670Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-19T12:24:34.078Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-19T12:26:17.703Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-19T12:26:27.598Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-19T12:27:09.475Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-19T12:27:09.662Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-19T12:27:10.290Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-19T12:31:19.883Z",
+          "state": "gate",
+          "round": 1
+        },
+        {
+          "at": "2026-12-19T12:33:04.845Z",
+          "state": "checking",
+          "round": 1
+        },
+        {
+          "at": "2026-12-19T12:33:14.664Z",
+          "state": "checking",
+          "round": 1
+        },
+        {
+          "at": "2026-12-19T12:33:54.506Z",
+          "state": "merging",
+          "round": 1
+        },
+        {
+          "at": "2026-12-19T12:34:03.702Z",
+          "state": "merged",
+          "round": 1
+        }
+      ],
+      "tiers": [
+        "build"
+      ],
+      "freeDiskGb": 8,
+      "sha": "274f1db71cd9da5f056a6780ade24632f5457734",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 2569.6,
+          "tokens": {
+            "input": 4500723,
+            "output": 33100
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 39.8,
+          "tokens": {
+            "input": 287077,
+            "output": 5359
+          },
+          "exit": 0
+        },
+        {
+          "stage": "builder fix",
+          "model": "sonnet",
+          "seconds": 246.7,
+          "tokens": {
+            "input": 567353,
+            "output": 11368
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 34,
+          "tokens": {
+            "input": 277139,
+            "output": 4903
+          },
+          "exit": 0
+        }
+      ],
+      "roundCauses": [
+        "round 1: review STOP: major src/app/pages/inventory/components/stock-count/stock-count.component.scss:144 A3: the waiting row's warning tint never shows"
+      ],
+      "checkedHead": "4b02e51c5cedf20f233990d78d215d86fc364b89"
+    },
+    "963": {
+      "nnn": "963",
+      "title": "Switching a recipe between preparation and dish is really saved, shows in the list at once, and its events follow",
+      "branch": "feat/963-preparation-dish-switch-is",
+      "state": "merged",
+      "round": 0,
+      "tier": "build",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-19T11:59:18.474Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-19T12:17:56.246Z"
+        }
+      },
+      "humanItems": [
+        "`/recipe-book` and `/recipe-builder/<id>` of a preparation (for example \"רוטב לסלט איטריות\" of the business `rdpc_noam`) · press the chip \"הכנה\" (it turns \"מנה\"), \"שמור מנה\", then \"אשר\", then go back to the recipe list · the recipe is listed as a dish (no preparation tag), once, and opening it shows the dish form.",
+        "Same page, a dish (for example the one just switched) · press the chip \"מנה\" (it turns \"הכנה\"), save, confirm, go back to the list · the recipe is listed as a preparation, once.",
+        "An event that uses the recipe, opened after the switch · its row shows the recipe's name and its cost, with no \"חלקי\" badge."
+      ],
+      "history": [
+        {
+          "at": "2026-12-19T11:59:17.953Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-19T11:59:18.476Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-19T12:14:47.667Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-19T12:17:39.361Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-19T12:17:56.248Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-19T12:18:44.443Z",
+          "state": "merging",
+          "round": 0
+        },
+        {
+          "at": "2026-12-19T12:18:56.609Z",
+          "state": "merged",
+          "round": 0
+        }
+      ],
+      "tiers": [
+        "build"
+      ],
+      "freeDiskGb": 7.5,
+      "sha": "b02f5352e84089c243a011a3fa906c57ee3ed053",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 925.7,
+          "tokens": {
+            "input": 1934645,
+            "output": 26992
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 43.8,
+          "tokens": {
+            "input": 359928,
+            "output": 4618
+          },
+          "exit": 0
+        }
+      ],
+      "checkedHead": "03c0712b4eb0fa9fee6c31cf5b4cbb025ca4ca99"
+    },
+    "964": {
+      "nnn": "964",
+      "title": "In the event dish search, the business's own dishes carry a \"שלי\" mark",
+      "branch": "feat/964-own-dishes-marked-in",
+      "state": "merged",
+      "round": 0,
+      "tier": "build",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-19T12:36:54.760Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-19T12:56:36.033Z"
+        }
+      },
+      "humanItems": [
+        "`/menu-intelligence` (open any event of the catering business `rdct_yael`) · \"+ הוסף קורס\", \"+ הוסף מנה\", type `מוס שוקולד` · the rows that are the business's own dishes (\"מוס שוקולד אלינאה\", \"מוס שוקולד לבן והל עם עוגת עננים נוגט ופיסטוק\") show a small \"שלי\" chip after the name, the starter rows of the same name show no chip, and the own rows are still first."
+      ],
+      "history": [
+        {
+          "at": "2026-12-19T12:36:54.290Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-19T12:36:54.761Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-19T12:52:40.886Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-19T12:56:25.751Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-19T12:56:36.035Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-19T12:57:03.405Z",
+          "state": "merging",
+          "round": 0
+        },
+        {
+          "at": "2026-12-19T12:57:13.937Z",
+          "state": "merged",
+          "round": 0
+        }
+      ],
+      "tiers": [
+        "build"
+      ],
+      "freeDiskGb": 12.3,
+      "sha": "0a7850df15975906fe1569979ec5c8c9c4d2bfb0",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 943.1,
+          "tokens": {
+            "input": 1620134,
+            "output": 20660
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 21.1,
+          "tokens": {
+            "input": 198912,
+            "output": 2454
+          },
+          "exit": 0
+        }
+      ],
+      "checkedHead": "701a0c306f41970908ac551807de703d88095de9"
+    },
+    "965": {
+      "nnn": "965",
+      "title": "Demo data so the credit-note, month-close and POS-import checks can be done",
+      "branch": "feat/965-demo-data-for-credit",
+      "state": "merged",
+      "round": 1,
+      "tier": "build",
+      "models": {
+        "builder fix": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-19T17:12:29.214Z"
+        }
+      },
+      "humanItems": [
+        "After the loop has run the seed: `/inventory/invoices` as `rdct_yael` · \"ייצוא לרואה החשבון\", the current month, \"הורדת קובץ\" is enabled (card ㉗) · the file opens in Excel with every amount as a number; the credit note rows read purchases Credit 100.00, input VAT Credit 18.00, supplier Debit 118.00, and Debit total equals Credit total.",
+        "`/monthly-plan` as `rdrs_owner` · type the address in a fresh tab, press \"סגירת חודש\", confirm (card 52) · every dish built from recipes shows a cost per portion (burger ₪16.80, salad ₪5.38).",
+        "`/monthly-plan` as `rdrs_owner` on the open month · press \"מלא מחשבוניות\" (card 53) · one line is listed with invoice number \"R4-NR-1\" and the amount ₪85.00; \"סגירת שורה\" closes it and the purchases grow by ₪85.00.",
+        "`/restaurant-menu/sales/import` as `rdrs_owner` · choose `docs/demo-files/sales-pos-rdrs.csv` (card 55) · the four boxes read תאריך, שם הפריט, כמות, סכום נטו, a box's first option reads \"ללא\", and the five dishes are already linked."
+      ],
+      "history": [
+        {
+          "at": "2026-12-19T12:38:43.675Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-19T12:38:44.229Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-19T12:47:45.735Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-19T12:50:26.742Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-19T12:50:39.253Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-19T12:51:26.208Z",
+          "state": "merging",
+          "round": 0
+        },
+        {
+          "at": "2026-12-19T12:51:38.300Z",
+          "state": "merged",
+          "round": 0
+        },
+        {
+          "at": "2026-12-19T17:12:28.736Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-19T17:12:29.215Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-19T17:15:41.491Z",
+          "state": "parked",
+          "round": 1
+        },
+        {
+          "at": "2026-12-19T17:16:36.277Z",
+          "state": "asking",
+          "round": 1
+        },
+        {
+          "at": "2026-12-19T17:16:37.577Z",
+          "state": "parked",
+          "round": 1
+        }
+      ],
+      "earlier": [
+        {
+          "nnn": "965",
+          "title": "Demo data so the credit-note, month-close and POS-import checks can be done",
+          "branch": "feat/965-demo-data-for-credit",
+          "state": "merged",
+          "round": 0,
+          "tier": "build",
+          "models": {
+            "builder": {
+              "model": "sonnet",
+              "tier": "build",
+              "at": "2026-12-19T12:38:44.227Z"
+            },
+            "reviewer": {
+              "model": "sonnet",
+              "at": "2026-12-19T12:50:39.250Z"
+            }
+          },
+          "tiers": [
+            "build"
+          ],
+          "freeDiskGb": 12.3,
+          "sha": "10d6775728daabb800a86742a74953a512c07859",
+          "calls": [
+            {
+              "stage": "builder",
+              "model": "sonnet",
+              "seconds": 538,
+              "tokens": {
+                "input": 1159908,
+                "output": 32868
+              },
+              "exit": 0
+            },
+            {
+              "stage": "reviewer",
+              "model": "sonnet",
+              "seconds": 42.2,
+              "tokens": {
+                "input": 447909,
+                "output": 5088
+              },
+              "exit": 0
+            }
+          ],
+          "checkedHead": "dd7f8fd396cf9268d7e078439a338d4b6de8e78b"
+        }
+      ],
+      "tiers": [
+        "build"
+      ],
+      "freeDiskGb": 21.4,
+      "reason": "replan needed: ESCALATE: scope — `node --test scripts/test/demo-files.test.mjs` fails (10 !== 9 at line 51) because plan 965 added docs/demo-files/sales-pos-rdrs.csv, and that test file is outside the plan's Read-Write Scope. — ask 965-1 not answered: the final gate's fix round ends the run",
+      "calls": [
+        {
+          "stage": "builder fix",
+          "model": "sonnet",
+          "seconds": 191.8,
+          "tokens": {
+            "input": 401967,
+            "output": 8510
+          },
+          "exit": 0
+        }
+      ],
+      "park": {
+        "at": "2026-12-19T17:16:26.719Z",
+        "reason": "replan needed: ESCALATE: scope — `node --test scripts/test/demo-files.test.mjs` fails (10 !== 9 at line 51) because plan 965 added docs/demo-files/sales-pos-rdrs.csv, and that test file is outside the plan's Read-Write Scope."
+      },
+      "parkBranch": "park/readiness-fixes-4-965",
+      "sha": "10d6775728daabb800a86742a74953a512c07859"
+    },
+    "966": {
+      "nnn": "966",
+      "title": "A deleted product stays in its recipes as a named row without a price, with a button to bring it back from the bin",
+      "branch": "feat/966-deleted-product-keeps-its",
+      "state": "merged",
+      "round": 0,
+      "tier": "build",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-19T10:57:06.836Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-19T11:25:04.249Z"
+        }
+      },
+      "humanItems": [
+        "Recipe builder (`/recipe-builder`, open a recipe that uses the product \"לימון\") in one tab; `/inventory/list` in another · delete \"לימון\" (the dialog says the recipes keep a row without a price) · reload the recipe · the row of \"לימון\" is still there with its name and amount, no price, drawn like an unlinked ingredient, with a \"שחזר מהאשפה\" button, and the recipe shows the partial-cost sign.",
+        "the page with the delete button · press delete, then cancel · a confirmation appears and nothing is removed (check it on `/inventory/list`, with a product that recipes use)",
+        "The same recipe · press \"שחזר מהאשפה\" on that row · the row becomes the normal \"לימון\" row with its price and the recipe cost is back as before the delete; open the `/trash` page: \"לימון\" is no longer there.",
+        "`/trash` · delete \"לימון\" again, then \"מחק לצמיתות\" in the bin, reload the recipe · the row is still there with name and amount but has no restore button (only the usual unlinked chip)."
+      ],
+      "history": [
+        {
+          "at": "2026-12-19T10:32:40.252Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-19T10:32:40.777Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-19T10:52:29.860Z",
+          "state": "parked",
+          "round": 0
+        },
+        {
+          "at": "2026-12-19T10:53:23.238Z",
+          "state": "asking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-19T10:57:06.362Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-19T10:57:06.837Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-19T11:17:49.763Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-19T11:24:48.126Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-19T11:25:04.252Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-19T11:26:34.662Z",
+          "state": "merging",
+          "round": 0
+        },
+        {
+          "at": "2026-12-19T11:26:46.198Z",
+          "state": "merged",
+          "round": 0
+        }
+      ],
+      "earlier": [
+        {
+          "nnn": "966",
+          "title": "A deleted product stays in its recipes as a named row without a price, with a button to bring it back from the bin",
+          "branch": "feat/966-deleted-product-keeps-its",
+          "state": "asking",
+          "round": 0,
+          "tier": "build",
+          "models": {
+            "builder": {
+              "model": "sonnet",
+              "tier": "build",
+              "at": "2026-12-19T10:32:40.775Z"
+            }
+          },
+          "tiers": [
+            "build"
+          ],
+          "freeDiskGb": 13.9,
+          "reason": "asking 966-1: replan needed: ESCALATE: scope — `kit-checks.mjs --base origin/orch/readiness-fixes-4 --plan plans/966-…plan.md` exits 1 with 3 findings that can only be fixed in docs/brain/inventory.md and docs/brain/component-families.md, both outside the Read-Write Scope.",
+          "calls": [
+            {
+              "stage": "builder",
+              "model": "sonnet",
+              "seconds": 1188.7,
+              "tokens": {
+                "input": 6033562,
+                "output": 53701
+              },
+              "exit": 0
+            }
+          ],
+          "park": {
+            "at": "2026-12-19T10:53:14.209Z",
+            "reason": "replan needed: ESCALATE: scope — `kit-checks.mjs --base origin/orch/readiness-fixes-4 --plan plans/966-…plan.md` exits 1 with 3 findings that can only be fixed in docs/brain/inventory.md and docs/brain/component-families.md, both outside the Read-Write Scope."
+          },
+          "parkBranch": "park/readiness-fixes-4-966"
+        }
+      ],
+      "escalations": [
+        {
+          "step": "resumed after: asking 966-1: replan needed: ESCALATE: scope — `kit-checks.mjs --base origin/orch/readiness-fixes-4 --plan plans/966-…plan.md` exits 1 with 3 findings",
+          "check": "(not given)"
+        }
+      ],
+      "replan": "no — (not given)",
+      "tiers": [
+        "build"
+      ],
+      "freeDiskGb": 9.1,
+      "sha": "6cc1794e4982fb62ee8f9a08131aa90d5421d411",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 1239.2,
+          "tokens": {
+            "input": 1316574,
+            "output": 16382
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 78,
+          "tokens": {
+            "input": 796976,
+            "output": 8368
+          },
+          "exit": 0
+        }
+      ],
+      "checkedHead": "6e37b6a024bf6ce178606de2e6e6b69680f5cc79"
+    },
+    "967": {
+      "nnn": "967",
+      "title": "Target levels: pick several weekdays at once and set one target for all of them",
+      "branch": "feat/967-target-levels-several-days",
+      "state": "merged",
+      "round": 0,
+      "tier": "build",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-19T12:54:34.194Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-19T13:38:22.997Z"
+        }
+      },
+      "humanItems": [
+        "`/inventory/par` (owner) · tap \"שני\", then \"שלישי\", then \"רביעי\" · three chips look selected; the title above the list reads \"יעד ל: שני, שלישי, רביעי\"; type `40` in the \"אורז\" row and press Enter, \"נשמר\" appears; tap only \"שני\" · the row shows 40; tap \"שבת\" · the row is empty with the placeholder showing the base target.",
+        "`/inventory/par` (owner) · tap \"כל הימים\" · all seven day chips light up, the title reads \"יעד לכל הימים\", typing a number sets the target for the whole week."
+      ],
+      "history": [
+        {
+          "at": "2026-12-19T12:54:33.610Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-19T12:54:34.195Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-19T13:36:27.044Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-19T13:38:11.588Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-19T13:38:22.998Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-19T13:39:20.691Z",
+          "state": "merging",
+          "round": 0
+        },
+        {
+          "at": "2026-12-19T13:39:30.962Z",
+          "state": "merged",
+          "round": 0
+        }
+      ],
+      "tiers": [
+        "build"
+      ],
+      "freeDiskGb": 7,
+      "sha": "af40ea665225a3946a9441193ea952cf1d26b7a3",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 2510,
+          "tokens": {
+            "input": 3505789,
+            "output": 42807
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 52.1,
+          "tokens": {
+            "input": 178802,
+            "output": 5897
+          },
+          "exit": 0
+        }
+      ],
+      "checkedHead": "e153e85b85861aa9bc08830dd2207834a44d37f4"
+    },
+    "968": {
+      "nnn": "968",
+      "title": "Reorder: the order quantity shows the suggested amount until you type, and marks your own number",
+      "branch": "feat/968-reorder-quantity-shows-suggestion",
+      "state": "parked",
+      "round": 2,
+      "tier": "judgment",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-19T13:00:40.812Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-19T14:52:18.206Z"
+        },
+        "builder fix": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-19T14:16:02.158Z"
+        },
+        "judgment builder": {
+          "model": "opus",
+          "tier": "judgment",
+          "at": "2026-12-19T14:41:27.629Z"
+        }
+      },
+      "humanItems": [
+        "`/inventory/reorder` (a business with target levels and a count) · open an order card without typing · every quantity box shows the suggested number in teal italic text and no mark; then type `9` in one box · that box turns to the normal dark text and a small \"קבעתם\" mark sits inside it; the other boxes are unchanged · tap the mark · the box goes back to the suggested number in teal."
+      ],
+      "history": [
+        {
+          "at": "2026-12-19T13:00:40.241Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-19T13:00:40.814Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-19T14:13:14.040Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-19T14:15:00.027Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-19T14:15:11.203Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-19T14:16:00.707Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-19T14:16:00.967Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-19T14:16:02.160Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-19T14:41:19.461Z",
+          "state": "gate",
+          "round": 1
+        },
+        {
+          "at": "2026-12-19T14:41:19.723Z",
+          "state": "gate",
+          "round": 1
+        },
+        {
+          "at": "2026-12-19T14:41:26.844Z",
+          "state": "fixing",
+          "round": 2
+        },
+        {
+          "at": "2026-12-19T14:41:27.631Z",
+          "state": "fixing",
+          "round": 2
+        },
+        {
+          "at": "2026-12-19T14:50:25.396Z",
+          "state": "gate",
+          "round": 2
+        },
+        {
+          "at": "2026-12-19T14:52:06.746Z",
+          "state": "checking",
+          "round": 2
+        },
+        {
+          "at": "2026-12-19T14:52:18.208Z",
+          "state": "checking",
+          "round": 2
+        },
+        {
+          "at": "2026-12-19T14:53:00.657Z",
+          "state": "checking",
+          "round": 2
+        },
+        {
+          "at": "2026-12-19T14:53:00.971Z",
+          "state": "parked",
+          "round": 2
+        },
+        {
+          "at": "2026-12-19T14:54:33.681Z",
+          "state": "asking",
+          "round": 2
+        },
+        {
+          "at": "2026-12-19T14:54:35.106Z",
+          "state": "parked",
+          "round": 2
+        }
+      ],
+      "tiers": [
+        "build",
+        "judgment"
+      ],
+      "freeDiskGb": 12.9,
+      "sha": "9925a7245a761c24d5a006b643ae5b59215b205e",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 4350.4,
+          "tokens": {
+            "input": 3633753,
+            "output": 30244
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 47.2,
+          "tokens": {
+            "input": 300102,
+            "output": 5603
+          },
+          "exit": 0
+        },
+        {
+          "stage": "builder fix",
+          "model": "sonnet",
+          "seconds": 1514.3,
+          "tokens": {
+            "input": 857697,
+            "output": 15321
+          },
+          "exit": 0
+        },
+        {
+          "stage": "judgment builder",
+          "model": "opus",
+          "seconds": 534.8,
+          "tokens": {
+            "input": 3555866,
+            "output": 28337
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 40.4,
+          "tokens": {
+            "input": 312154,
+            "output": 5166
+          },
+          "exit": 0
+        }
+      ],
+      "roundCauses": [
+        "round 1: review STOP: major src/app/pages/inventory/components/reorder/reorder.component.scss:98 P0: the suggested quantity is not drawn in teal",
+        "round 2: Done-when item left undone: [auto] `pnpm run lint` passes.",
+        "round 3: review STOP: major src/app/pages/inventory/components/reorder/reorder.component.scss:98 P0: the suggested quantity never shows in teal"
+      ],
+      "escalations": [
+        {
+          "step": "round 2",
+          "check": "done-when"
+        }
+      ],
+      "replan": "no — the builder gave no planChange",
+      "resetToBase": "87aff96c7e9635dd7ae490f5f39b25e9dc97e174",
+      "resetFrom": "0ee88ccdc1a88ba75beeb2a9d28ce5d777de28e6",
+      "reason": "review STOP: major src/app/pages/inventory/components/reorder/reorder.component.scss:98 P0: the suggested quantity never shows in teal (fix rounds used: 2 of 2) — needs the Human — ask 968-1 answered: park (by the advisor)",
+      "park": {
+        "at": "2026-12-19T14:54:23.702Z",
+        "reason": "review STOP: major src/app/pages/inventory/components/reorder/reorder.component.scss:98 P0: the suggested quantity never shows in teal (fix rounds used: 2 of 2) — needs the Human"
+      },
+      "parkBranch": "park/readiness-fixes-4-968"
     }
   },
   "notes": [
@@ -5145,12 +6665,476 @@
     {
       "at": "2026-12-19T09:50:46.083Z",
       "text": "make this a default? the team list shows the small login-name line only for members who have a display name; it is a plain <small> with no new style — reverse: remove the @if or add a style in team-tab.component.scss (trigger: list) — reply: default yes run-list"
+    },
+    {
+      "at": "2026-12-19T10:05:20.556Z",
+      "plan": "948",
+      "text": "the folder foodVibe1.0-orch-readiness-fixes-4-948 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-19T10:13:17.289Z",
+      "plan": "948",
+      "text": "builder left undone (round 0): pnpm run lint:icons and pnpm run lint:no-native-select: not run, the shell hook refused lint:icons as a whole suite and I did not work around it; The [human] items (sign-up card, team tab, loading list) are left for the Human"
+    },
+    {
+      "at": "2026-12-19T10:13:23.670Z",
+      "plan": "948",
+      "text": "GATE: whole suites — left to the final gate (12 plans in this run)"
+    },
+    {
+      "at": "2026-12-19T10:29:57.635Z",
+      "plan": "948",
+      "text": "the sweep could not run (STYLEQA: status: failed — the app origin http://localhost:4200 does not answer (ECONNREFUSED)) — the visual check was skipped"
+    },
+    {
+      "at": "2026-12-19T10:30:07.604Z",
+      "plan": "948",
+      "text": "merge check: skipped — clean merge"
+    },
+    {
+      "at": "2026-12-19T10:32:40.051Z",
+      "plan": "966",
+      "text": "the folder foodVibe1.0-orch-readiness-fixes-4-966 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-19T10:52:29.614Z",
+      "plan": "966",
+      "text": "builder left undone (round 0): kit-checks findings: docs/brain/inventory.md and docs/brain/component-families.md are outside the scope and were not edited"
+    },
+    {
+      "at": "2026-12-19T10:53:23.042Z",
+      "plan": "966",
+      "text": "parked: nothing to save (nothing uncommitted)"
+    },
+    {
+      "at": "2026-12-19T10:53:23.569Z",
+      "plan": "966",
+      "text": "ask 966-1 (scope, the Human or the advisor answers): May plan 966 also edit the two brain files kit-checks needs: regenerate the inventory for the new default, and name the renamed and new helpers in the component families list?"
+    },
+    {
+      "at": "2026-12-19T10:53:24.104Z",
+      "plan": "966",
+      "text": "decided without the Human: advisor · scope: ask 966-1 (\"May plan 966 also edit the two brain files kit-checks needs: regenerate the inventory for the new default, and name the renamed and new helpers in the component\") answered: approved: docs/brain/component-families.md, docs/brain/inventory.md"
+    },
+    {
+      "at": "2026-12-19T10:55:06.587Z",
+      "plan": "959",
+      "text": "the folder foodVibe1.0-orch-readiness-fixes-4-959 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-19T10:55:07.777Z",
+      "plan": "966",
+      "text": "ask 966-1 answered by the advisor: approved: docs/brain/component-families.md, docs/brain/inventory.md"
+    },
+    {
+      "at": "2026-12-19T10:55:18.904Z",
+      "plan": "966",
+      "text": "scope of plan 966 extended on orch/readiness-fixes-4 by the answer to 966-1: docs/brain/component-families.md, docs/brain/inventory.md"
+    },
+    {
+      "at": "2026-12-19T10:55:24.741Z",
+      "plan": "966",
+      "text": "scope of plan 966 extended on main too: docs/brain/component-families.md, docs/brain/inventory.md"
+    },
+    {
+      "at": "2026-12-19T10:56:59.148Z",
+      "plan": "966",
+      "text": "resumed from park/readiness-fixes-4-966: round 0, tier build, after: asking 966-1: replan needed: ESCALATE: scope — `kit-checks.mjs --base origin/orch/readiness-fixes-4 --plan plans/966-…plan.md` exits 1 with 3 findings that can"
+    },
+    {
+      "at": "2026-12-19T10:57:06.167Z",
+      "plan": "966",
+      "text": "the folder foodVibe1.0-orch-readiness-fixes-4-966 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-19T11:17:55.259Z",
+      "plan": "966",
+      "text": "GATE: whole suites — left to the final gate (12 plans in this run)"
+    },
+    {
+      "at": "2026-12-19T11:26:45.990Z",
+      "plan": "966",
+      "text": "merge check: skipped — clean merge"
+    },
+    {
+      "at": "2026-12-19T11:29:10.494Z",
+      "plan": "960",
+      "text": "decided without the Human: plan file copied: plans/960-whole-date-box-opens-picker-lead-notice-in-days.plan.md was on main but not on orch/readiness-fixes-4: the run copied it there (one commit) instead of asking"
+    },
+    {
+      "at": "2026-12-19T11:31:26.765Z",
+      "plan": "960",
+      "text": "the folder foodVibe1.0-orch-readiness-fixes-4-960 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-19T11:34:14.783Z",
+      "plan": "959",
+      "text": "GATE: whole suites — left to the final gate (12 plans in this run)"
+    },
+    {
+      "at": "2026-12-19T11:38:18.641Z",
+      "plan": "959",
+      "text": "merge check: skipped — clean merge"
+    },
+    {
+      "at": "2026-12-19T11:39:53.195Z",
+      "plan": "962",
+      "text": "decided without the Human: plan file copied: plans/962-stock-count-ai-rows-top-and-marked-needs-action.plan.md was on main but not on orch/readiness-fixes-4: the run copied it there (one commit) instead of asking"
+    },
+    {
+      "at": "2026-12-19T11:41:40.935Z",
+      "plan": "962",
+      "text": "the folder foodVibe1.0-orch-readiness-fixes-4-962 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-19T11:52:09.638Z",
+      "plan": "960",
+      "text": "GATE: whole suites — left to the final gate (12 plans in this run)"
+    },
+    {
+      "at": "2026-12-19T11:55:57.395Z",
+      "plan": "960",
+      "text": "the changed templates map to no page of the page map — the visual check was skipped"
+    },
+    {
+      "at": "2026-12-19T11:56:08.741Z",
+      "plan": "960",
+      "text": "merge check: skipped — clean merge"
+    },
+    {
+      "at": "2026-12-19T11:59:17.732Z",
+      "plan": "963",
+      "text": "the folder foodVibe1.0-orch-readiness-fixes-4-963 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-19T12:14:53.059Z",
+      "plan": "963",
+      "text": "GATE: whole suites — left to the final gate (12 plans in this run)"
+    },
+    {
+      "at": "2026-12-19T12:18:56.212Z",
+      "plan": "963",
+      "text": "merge check: skipped — clean merge"
+    },
+    {
+      "at": "2026-12-19T12:24:36.155Z",
+      "plan": "962",
+      "text": "GATE: whole suites — left to the final gate (12 plans in this run)"
+    },
+    {
+      "at": "2026-12-19T12:31:17.106Z",
+      "plan": "962",
+      "text": "builder left undone (round 1): Of the focused test files, only the stock-count spec was rerun: this round changed only that component's stylesheet, its spec and the plan notes"
+    },
+    {
+      "at": "2026-12-19T12:31:21.934Z",
+      "plan": "962",
+      "text": "GATE: whole suites — left to the final gate (12 plans in this run)"
+    },
+    {
+      "at": "2026-12-19T12:34:03.516Z",
+      "plan": "962",
+      "text": "merge check: skipped — clean merge"
+    },
+    {
+      "at": "2026-12-19T12:35:11.788Z",
+      "plan": "964",
+      "text": "decided without the Human: plan file copied: plans/964-own-dishes-marked-in-event-dish-search.plan.md was on main but not on orch/readiness-fixes-4: the run copied it there (one commit) instead of asking"
+    },
+    {
+      "at": "2026-12-19T12:36:54.043Z",
+      "plan": "964",
+      "text": "the folder foodVibe1.0-orch-readiness-fixes-4-964 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-19T12:38:43.278Z",
+      "plan": "965",
+      "text": "the folder foodVibe1.0-orch-readiness-fixes-4-965 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-19T12:47:47.192Z",
+      "plan": "965",
+      "text": "GATE: skip pnpm run test:ci — no change under src/**, public/**, shared/**, angular.json, tsconfig*.json, karma.conf.*"
+    },
+    {
+      "at": "2026-12-19T12:51:38.046Z",
+      "plan": "965",
+      "text": "merge check: skipped — clean merge"
+    },
+    {
+      "at": "2026-12-19T12:52:38.074Z",
+      "plan": "964",
+      "text": "builder left undone (round 0): e2e-qa/sweep.spec.ts, e2e/ui/751-4.spec.ts, e2e/ui/896-1.spec.ts (listed by FOCUSED_TESTS): not run, they need a running app; [human] check on /menu-intelligence: left for the Human"
+    },
+    {
+      "at": "2026-12-19T12:52:42.905Z",
+      "plan": "964",
+      "text": "GATE: whole suites — left to the final gate (12 plans in this run)"
+    },
+    {
+      "at": "2026-12-19T12:52:54.015Z",
+      "plan": "967",
+      "text": "decided without the Human: plan file copied: plans/967-target-levels-several-days-at-once.plan.md was on main but not on orch/readiness-fixes-4: the run copied it there (one commit) instead of asking"
+    },
+    {
+      "at": "2026-12-19T12:54:33.375Z",
+      "plan": "967",
+      "text": "the folder foodVibe1.0-orch-readiness-fixes-4-967 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-19T12:57:13.658Z",
+      "plan": "964",
+      "text": "merge check: skipped — clean merge"
+    },
+    {
+      "at": "2026-12-19T12:58:40.595Z",
+      "plan": "968",
+      "text": "decided without the Human: plan file copied: plans/968-reorder-quantity-shows-suggestion-and-set-by-you.plan.md was on main but not on orch/readiness-fixes-4: the run copied it there (one commit) instead of asking"
+    },
+    {
+      "at": "2026-12-19T13:00:39.985Z",
+      "plan": "968",
+      "text": "the folder foodVibe1.0-orch-readiness-fixes-4-968 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-19T13:36:29.115Z",
+      "plan": "967",
+      "text": "GATE: whole suites — left to the final gate (12 plans in this run)"
+    },
+    {
+      "at": "2026-12-19T13:39:30.777Z",
+      "plan": "967",
+      "text": "merge check: skipped — clean merge"
+    },
+    {
+      "at": "2026-12-19T14:13:11.421Z",
+      "plan": "968",
+      "text": "builder left undone (round 0): e2e-qa/sweep.spec.ts, e2e/ui/751-4.spec.ts, e2e/ui/896-1.spec.ts (listed by FOCUSED_TESTS): not run, there is no running app in this folder"
+    },
+    {
+      "at": "2026-12-19T14:13:16.483Z",
+      "plan": "968",
+      "text": "GATE: whole suites — left to the final gate (12 plans in this run)"
+    },
+    {
+      "at": "2026-12-19T14:41:16.617Z",
+      "plan": "968",
+      "text": "builder left undone (round 1): pnpm run lint: not run, the gate runs it; pnpm run test:ci: not run, the gate runs it; scope-check does not pass against the current run branch tip: the files it lists are not in this branch's own diff"
+    },
+    {
+      "at": "2026-12-19T14:41:26.616Z",
+      "plan": "968",
+      "text": "escalated to a fresh judgment-tier builder (round 2): Done-when item left undone: [auto] `pnpm run lint` passes."
+    },
+    {
+      "at": "2026-12-19T14:50:22.602Z",
+      "plan": "968",
+      "text": "builder left undone (round 2): [human] /inventory/reorder visual card: left for the Human; Other dictionary-dependent specs listed by FOCUSED_TESTS (about 25 files, only affected by the 2 added keys): not run one by one, left to the gate's test:ci"
+    },
+    {
+      "at": "2026-12-19T14:50:26.695Z",
+      "plan": "968",
+      "text": "GATE: whole suites — left to the final gate (12 plans in this run)"
+    },
+    {
+      "at": "2026-12-19T14:54:33.491Z",
+      "plan": "968",
+      "text": "parked: nothing to save (nothing uncommitted)"
+    },
+    {
+      "at": "2026-12-19T14:54:33.984Z",
+      "plan": "968",
+      "text": "ask 968-1 (technical, the Human or the advisor answers): Plan 968 used its fix rounds (2 of 2) and still fails: review STOP: major src/app/pages/inventory/components/reorder/reorder.component.scss:98 P0: the suggested quantity never shows in teal. Leave it parked, or retry it?"
+    },
+    {
+      "at": "2026-12-19T14:54:34.448Z",
+      "plan": "968",
+      "text": "decided without the Human: advisor · technical: ask 968-1 (\"Plan 968 used its fix rounds (2 of 2) and still fails: review STOP: major src/app/pages/inventory/components/reorder/reorder.component.scss:98 P0: the suggested\") answered: park: leave the plan parked for the Human to replan"
+    },
+    {
+      "at": "2026-12-19T14:54:34.918Z",
+      "plan": "968",
+      "text": "ask 968-1 answered by the advisor: park: leave the plan parked for the Human to replan"
+    },
+    {
+      "at": "2026-12-19T14:54:35.300Z",
+      "plan": "968",
+      "text": "ask 968-1 answered: park (by the advisor) — plan 968 parked; the question was: Plan 968 used its fix rounds (2 of 2) and still fails: review STOP: major src/app/pages/inventory/components/reorder/reorder.component.scss:98 P0: the suggested quantity never shows in teal. Leave it parked, or retry it?"
+    },
+    {
+      "at": "2026-12-19T14:56:12.760Z",
+      "plan": "952",
+      "text": "the folder foodVibe1.0-orch-readiness-fixes-4-952 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-19T15:08:09.554Z",
+      "plan": "952",
+      "text": "builder left undone (round 0): [human] checks (long name on /requests; signed-out booking page with no catalog requests in the network list): not run, they need a running app; The whole suites (lint, test:ci, test:server): not run, the gate runs them"
+    },
+    {
+      "at": "2026-12-19T15:08:14.695Z",
+      "plan": "952",
+      "text": "GATE: whole suites — left to the final gate (12 plans in this run)"
+    },
+    {
+      "at": "2026-12-19T15:27:33.337Z",
+      "plan": "952",
+      "text": "builder left undone (round 1): rev-1: not fixed, because the booking page is outside the plan's scope. Proposed fix: in setKind, set the party to Math.min(Math.max(party_(), partyMin_()), partyMax_() ?? Infinity), and add a spec case that switches from a kind with minimum 30 to one with maximum 6.; Checks not run: no code changed"
+    },
+    {
+      "at": "2026-12-19T15:28:27.388Z",
+      "plan": "952",
+      "text": "parked: nothing to save (nothing uncommitted)"
+    },
+    {
+      "at": "2026-12-19T15:28:28.123Z",
+      "plan": "952",
+      "text": "ask 952-1 (scope, the Human or the advisor answers): May plan 952 also change the booking page, so that switching event kind lowers the party size to the new kind's maximum instead of leaving the send button doing nothing visible?"
+    },
+    {
+      "at": "2026-12-19T15:28:28.726Z",
+      "plan": "952",
+      "text": "decided without the Human: advisor · scope: ask 952-1 (\"May plan 952 also change the booking page, so that switching event kind lowers the party size to the new kind's maximum instead of leaving the send button doing\") answered: approved: src/app/pages/public-request/public-request.page.ts, src/app/pages/public-request/public-request.page.spec.ts"
+    },
+    {
+      "at": "2026-12-19T15:28:29.409Z",
+      "plan": "952",
+      "text": "ask 952-1 answered by the advisor: approved: src/app/pages/public-request/public-request.page.ts, src/app/pages/public-request/public-request.page.spec.ts"
+    },
+    {
+      "at": "2026-12-19T15:28:40.521Z",
+      "plan": "952",
+      "text": "scope of plan 952 extended on orch/readiness-fixes-4 by the answer to 952-1: src/app/pages/public-request/public-request.page.ts, src/app/pages/public-request/public-request.page.spec.ts"
+    },
+    {
+      "at": "2026-12-19T15:28:46.319Z",
+      "plan": "952",
+      "text": "scope of plan 952 extended on main too: src/app/pages/public-request/public-request.page.ts, src/app/pages/public-request/public-request.page.spec.ts"
+    },
+    {
+      "at": "2026-12-19T15:30:19.538Z",
+      "plan": "952",
+      "text": "resumed from park/readiness-fixes-4-952: round 1, tier build, after: asking 952-1: ESCALATE scope: ESCALATE: scope. rev-1 needs src/app/pages/public-request/public-request.page.ts (and a case in public-request.page.spec.ts), neit"
+    },
+    {
+      "at": "2026-12-19T15:30:27.301Z",
+      "plan": "952",
+      "text": "the folder foodVibe1.0-orch-readiness-fixes-4-952 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-19T15:36:23.682Z",
+      "plan": "952",
+      "text": "GATE: cached pnpm run test:server — passed on the same files in plan 952"
+    },
+    {
+      "at": "2026-12-19T15:36:23.874Z",
+      "plan": "952",
+      "text": "GATE: whole suites — left to the final gate (12 plans in this run)"
+    },
+    {
+      "at": "2026-12-19T15:41:13.520Z",
+      "plan": "952",
+      "text": "merge check: skipped — clean merge"
+    },
+    {
+      "at": "2026-12-19T15:41:14.489Z",
+      "plan": "952",
+      "text": "decided without the Human: test changed — fewer checks?: server/test/business-team.test.js: 75 → 74 checks"
+    },
+    {
+      "at": "2026-12-19T15:42:19.338Z",
+      "plan": "961",
+      "text": "decided without the Human: plan file copied: plans/961-guest-sees-where-the-owner-reply-appears.plan.md was on main but not on orch/readiness-fixes-4: the run copied it there (one commit) instead of asking"
+    },
+    {
+      "at": "2026-12-19T15:44:01.404Z",
+      "plan": "961",
+      "text": "the folder foodVibe1.0-orch-readiness-fixes-4-961 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-19T16:20:12.631Z",
+      "plan": "961",
+      "text": "builder left undone (round 0): e2e specs listed by FOCUSED_TESTS (e2e/ and e2e-qa/): not run, the builder folder has no running app; override-check, lint:icons, breadcrumbs-check and ci-scope-check: the shell hook refused them as whole suites (BUILDER_SHELL); lint:no-native-select was in the same refused command and was not retri"
+    },
+    {
+      "at": "2026-12-19T16:20:18.151Z",
+      "plan": "961",
+      "text": "GATE: whole suites — left to the final gate (12 plans in this run)"
+    },
+    {
+      "at": "2026-12-19T16:26:30.911Z",
+      "plan": "961",
+      "text": "merge check: skipped — clean merge"
+    },
+    {
+      "at": "2026-12-19T16:27:25.380Z",
+      "text": "FINAL: same tree as plan 961's gate — node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm, pnpm run build, pnpm run lint, node scripts/override-check.mjs, pnpm run lint:icons, pnpm run lint:no-native-select, node scripts/plan-ledger-check.mjs, node scripts/breadcrumbs-check.mjs, node scripts/ci-scope-check.mjs --checkout-branch skipped"
+    },
+    {
+      "at": "2026-12-19T17:10:44.444Z",
+      "plan": "965",
+      "text": "final gate: pnpm run test:ci passes before the merge of plan 965 and fails after it"
+    },
+    {
+      "at": "2026-12-19T17:10:44.977Z",
+      "plan": "965",
+      "text": "final gate failed on pnpm run test:ci: plan 965 gets one fix round"
+    },
+    {
+      "at": "2026-12-19T17:12:28.541Z",
+      "plan": "965",
+      "text": "the folder foodVibe1.0-orch-readiness-fixes-4-965 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-19T17:15:41.228Z",
+      "plan": "965",
+      "text": "builder left undone (round 1): final-1: the failing Karma spec is not identified or fixed; the whole suite is left to the gate; scripts/test/demo-files.test.mjs:51 count is not updated; it needs scope approval"
+    },
+    {
+      "at": "2026-12-19T17:16:35.954Z",
+      "plan": "965",
+      "text": "parked: nothing to save (nothing uncommitted)"
+    },
+    {
+      "at": "2026-12-19T17:16:36.676Z",
+      "plan": "965",
+      "text": "ask 965-1 (scope, the Human or the advisor answers): May plan 965 change the expected demo-file count from 9 to 10 in scripts/test/demo-files.test.mjs? This fixes the CI script test, not the unidentified Karma failure."
+    },
+    {
+      "at": "2026-12-19T17:16:37.314Z",
+      "plan": "965",
+      "text": "decided without the Human: advisor · scope: ask 965-1 (\"May plan 965 change the expected demo-file count from 9 to 10 in scripts/test/demo-files.test.mjs? This fixes the CI script test, not the unidentified Karma fai\") answered: approved: scripts/test/demo-files.test.mjs"
+    },
+    {
+      "at": "2026-12-19T17:16:37.848Z",
+      "plan": "965",
+      "text": "ask 965-1 raised in the final gate's fix round — plan 965 parked; the question was: May plan 965 change the expected demo-file count from 9 to 10 in scripts/test/demo-files.test.mjs? This fixes the CI script test, not the unidentified Karma failure."
+    },
+    {
+      "at": "2026-12-19T17:16:46.704Z",
+      "text": "builders at once: at most 2"
+    },
+    {
+      "at": "2026-12-19T17:16:47.177Z",
+      "text": "make this a default? a restore from a row does not reset the page's unsaved-changes state, so leaving may ask to save even though the server already has the link (inferred from the snapshot check, not tried in the app) —  (trigger: screen) — reply: default yes run-screen"
+    },
+    {
+      "at": "2026-12-19T17:16:47.417Z",
+      "text": "make this a default? the delete keeps the line's position, so a recipe's line count does not change — reverse: go back to stripping the lines in server/utils/delete-links.js (trigger: destructive-action) — reply: default yes run-destructive-action"
+    },
+    {
+      "at": "2026-12-19T17:16:47.656Z",
+      "text": "make this a default? the seed table keeps buffet_family at 1.1 as a legacy alias and only the seeded registry key changes to buffet_familycc — reverse: restore key buffet_family in server/services/seed-master.js and drop  (trigger: list) — reply: default yes run-list"
+    },
+    {
+      "at": "2026-12-19T17:16:47.878Z",
+      "text": "make this a default? in the plan's ## Reuse Check, the 'none' row became four rung-2 form-field rows naming .reorder__qty, .reorder__box--suggested, .reorder__box--typed and .reorder__qty-mark, as the kit reuse check requ (trigger: editable-form) — reply: default yes run-editable-form"
     }
   ],
-  "attempts": 8,
-  "phase": "finished",
-  "freeDiskGb": 14.2,
-  "updatedAt": "2026-12-19T09:50:48.124Z",
+  "attempts": 9,
+  "phase": "stopped",
+  "freeDiskGb": 21.4,
+  "updatedAt": "2026-12-19T17:16:49.489Z",
   "stops": [
     {
       "at": "2026-12-17T22:20:43.265Z",
@@ -5161,6 +7145,11 @@
       "at": "2026-12-18T02:23:13.020Z",
       "reason": "final gate failed: pnpm run test:ci — TOTAL: 1 FAILED, 5640 SUCCESS — no plan in this run changed the failing files — may be this machine (try the same command on the run's base commit)",
       "attempt": 2
+    },
+    {
+      "at": "2026-12-19T17:16:39.193Z",
+      "reason": "final gate failed: pnpm run test:ci — TOTAL: 1 FAILED, 5829 SUCCESS — no plan in this run changed the failing files — may be this machine (try the same command on the run's base commit)",
+      "attempt": 9
     }
   ],
   "decisions": [
@@ -6918,9 +8907,776 @@
       "confidence": null,
       "rec": "",
       "why": ""
+    },
+    {
+      "id": "D136",
+      "plan": "948",
+      "type": "behaviour",
+      "text": "behaviour: a display name over 60 characters refused by the server shows the new message 'שם מלא עד 60 תווים' (display_name_too_long) — reverse: drop the dictionary key and its mapping",
+      "alsoFrom": [],
+      "attempt": 9,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D137",
+      "plan": "948",
+      "type": "behaviour",
+      "text": "behaviour: when the header is rebuilt from the token alone (another tab signed in), it keeps the display name — reverse: drop the displayName lines in the token-claims code of user.service.ts",
+      "alsoFrom": [],
+      "attempt": 9,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D138",
+      "plan": "948",
+      "type": "seen",
+      "text": "seen: server/routes/support.js:78 — a support ticket records the login name, not the display name",
+      "alsoFrom": [],
+      "attempt": 9,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D139",
+      "plan": "948",
+      "type": "seen",
+      "text": "seen: the builder shell hook sometimes refuses single check scripts (override-check, plan-ledger-check, breadcrumbs-check) as 'a whole suite' and suggests e2e spec arguments",
+      "alsoFrom": [],
+      "attempt": 9,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D140",
+      "plan": "966",
+      "type": "behaviour",
+      "text": "behaviour: after a restore from a recipe row, the row takes back the supplier stored on the saved recipe line, so a later Save does not drop it — reverse: set supplierId to null in relinkRows_",
+      "alsoFrom": [],
+      "attempt": 9,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D141",
+      "plan": "966",
+      "type": "behaviour",
+      "text": "behaviour: a restore from a row does not reset the page's unsaved-changes state, so leaving may ask to save even though the server already has the link (inferred from the snapshot check, not tried in the app) — reverse: refresh the snapshot in recipe-builder.page.ts after the restore",
+      "alsoFrom": [],
+      "attempt": 9,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D142",
+      "plan": "966",
+      "type": "seen",
+      "text": "seen: src/app/pages/recipe-builder/services/recipe-form.service.ts, patchFormFromRecipe — the existing link-by-name repair also applies to a removed product's row, so a preparation or another product with the same name takes the row over when the recipe loads",
+      "alsoFrom": [],
+      "attempt": 9,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D143",
+      "plan": "966",
+      "type": "behaviour",
+      "text": "behaviour: the delete keeps the line's position, so a recipe's line count does not change — reverse: go back to stripping the lines in server/utils/delete-links.js",
+      "alsoFrom": [],
+      "attempt": 9,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D144",
+      "plan": "966",
+      "type": "behaviour",
+      "text": "behaviour: the old put-back by position stays only for a line not found by id in a recipe with no line for the product (products deleted before this plan) — reverse: drop that branch in relinkProductLines",
+      "alsoFrom": [],
+      "attempt": 9,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D145",
+      "plan": "966",
+      "type": "behaviour",
+      "text": "behaviour: the line's supplierId is dropped on delete and comes back on restore — reverse: keep supplierId when unlinking",
+      "alsoFrom": [],
+      "attempt": 9,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D146",
+      "plan": "966",
+      "type": "behaviour",
+      "text": "behaviour: a restore keeps the chef's current amount, unit and note — reverse: copy them back from the remembered line",
+      "alsoFrom": [],
+      "attempt": 9,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D147",
+      "plan": "966",
+      "type": "behaviour",
+      "text": "behaviour: after a restore on the recipe page, every row of that product in the open recipe links again, not only the pressed one — reverse: patch only the pressed row",
+      "alsoFrom": [],
+      "attempt": 9,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D148",
+      "plan": "966",
+      "type": "behaviour",
+      "text": "behaviour: users without the delete permission do not see the restore button, only the usual unlinked chip — reverse: drop the permission check in isRemovedRow",
+      "alsoFrom": [],
+      "attempt": 9,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D149",
+      "plan": "966",
+      "type": "removes",
+      "text": "removes: a deleted product's line is no longer taken out of recipes and dishes, so they now show an unpriced row until it is restored or removed by hand — reverse: restore the plan 913 strip path",
+      "alsoFrom": [],
+      "attempt": 9,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D150",
+      "plan": "966",
+      "type": "seen",
+      "text": "seen: server/breadcrumbs.md:31 still names stripProductFromRecipes and restoreProductLines; the file is outside the plan's scope",
+      "alsoFrom": [],
+      "attempt": 9,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D151",
+      "plan": "966",
+      "type": "seen",
+      "text": "seen: src/app/pages/inventory/components/stock-count/stock-count.component.scss:78 has font-weight: 600, which fails scripts/test/style-711.test.mjs and style-718.test.mjs",
+      "alsoFrom": [],
+      "attempt": 9,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D152",
+      "plan": "966",
+      "type": "seen",
+      "text": "seen: the admin 'delete for everyone' path (masterPush.purgeProductIngredientEverywhere) still strips recipe lines",
+      "alsoFrom": [],
+      "attempt": 9,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D153",
+      "plan": "959",
+      "type": "behaviour",
+      "text": "behaviour: the seed table keeps buffet_family at 1.1 as a legacy alias and only the seeded registry key changes to buffet_familycc — reverse: restore key buffet_family in server/services/seed-master.js and drop the new table entry",
+      "alsoFrom": [],
+      "attempt": 9,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D154",
+      "plan": "959",
+      "type": "behaviour",
+      "text": "behaviour: added a dictionary label for buffet_familycc so the serving-style list shows words instead of the raw key — reverse: remove that line from public/assets/data/dictionary.json",
+      "alsoFrom": [],
+      "attempt": 9,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D155",
+      "plan": "959",
+      "type": "seen",
+      "text": "seen: server/scripts/lib/demo-data.js:119 and :127 still use servingType buffet_family, and a freshly seeded database now has no menuType term under that key, so those demo events may not resolve a serving-style term (the plan puts demo data out of scope; not tried)",
+      "alsoFrom": [],
+      "attempt": 9,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D156",
+      "plan": "959",
+      "type": "seen",
+      "text": "seen: src/app/pages/menu-library/components/menu-library-list/menu-library-list.component.ts:319 offers only buffet_family as the buffet option, so events saved as buffet_familycc may not match that filter (out of scope; not tried)",
+      "alsoFrom": [],
+      "attempt": 9,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D157",
+      "plan": "959",
+      "type": "seen",
+      "text": "seen: the builder shell hook refused override-check, plan-ledger-check, ci-scope-check, lint:icons and lint:no-native-select as whole suites, although they are entries in CHECKS",
+      "alsoFrom": [],
+      "attempt": 9,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D158",
+      "plan": "959",
+      "type": "seen",
+      "text": "seen: C:/coding projects/Cursor/foodVibe1.0/scripts/scope-check.mjs:121 runs git in its own repoRoot, so calling the main checkout's copy from a worktree appears to check the main checkout instead of the plan branch",
+      "alsoFrom": [],
+      "attempt": 9,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D159",
+      "plan": "960",
+      "type": "behaviour",
+      "text": "behaviour: a press beside the inputs, when the date box sits inside a <label>, cancels the label's forwarded click so the calendar is opened once — reverse: remove the preventDefault line in onFieldClick",
+      "alsoFrom": [],
+      "attempt": 9,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D160",
+      "plan": "960",
+      "type": "seen",
+      "text": "seen: src/app/shared/date-field/date-field.component.html:10 — on a screen that reports a touch pointer (this PC's headless Chrome does) the date text is read-only, so the plan's [human] step 'type a date 3 days from today' may only work by picking from the calendar",
+      "alsoFrom": [],
+      "attempt": 9,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D161",
+      "plan": "963",
+      "type": "seen",
+      "text": "seen: scripts/scope-check.mjs:72 — the main folder's copy, run from a builder worktree, appears to judge its own folder and reports SCOPE: out for files this branch never touched",
+      "alsoFrom": [],
+      "attempt": 9,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D162",
+      "plan": "962",
+      "type": "behaviour",
+      "text": "behaviour: the top group is ordered as AI rows waiting for a unit, then other AI rows, then rows counted by hand, each in sheet order — reverse: restore the old moveCountedToTop(), which takes counted rows only",
+      "alsoFrom": [],
+      "attempt": 9,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D163",
+      "plan": "962",
+      "type": "behaviour",
+      "text": "behaviour: a later AI answer or a picked spoken line does not push a waiting row down (sort added in moveToTop_) — reverse: remove that sort",
+      "alsoFrom": [],
+      "attempt": 9,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D164",
+      "plan": "962",
+      "type": "behaviour",
+      "text": "behaviour: the \"move counted\" button is enabled for an AI row even when nothing is counted — reverse: disable it on countedCount_() === 0 only",
+      "alsoFrom": [],
+      "attempt": 9,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D165",
+      "plan": "962",
+      "type": "behaviour",
+      "text": "behaviour: typing an amount on a waiting row without picking a unit removes its AI mark, as any edit did before; the unit choice stays and the row stays uncounted — reverse: skip unmark_ while the row has fix or choose",
+      "alsoFrom": [],
+      "attempt": 9,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D166",
+      "plan": "962",
+      "type": "seen",
+      "text": "seen: src/app/pages/inventory/components/stock-count/stock-count.component.scss:78 — raw `font-weight: 600`, already in the run branch, makes scripts/test/style-711.test.mjs fail",
+      "alsoFrom": [],
+      "attempt": 9,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D167",
+      "plan": "962",
+      "type": "seen",
+      "text": "seen: C:/coding projects/Cursor/foodVibe1.0/scripts/scope-check.mjs:73 — the main checkout's copy takes its repo root from its own folder, so run from this worktree it reported SCOPE: out on files this branch does not change",
+      "alsoFrom": [],
+      "attempt": 9,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D168",
+      "plan": "962",
+      "type": "seen",
+      "text": "seen: src/app/pages/inventory/components/stock-count/stock-count.component.scss:150 — the save-error row tint (`.stock-count__row--error`) is still inside @layer, so the global `.c-list-body-cell` background overrides it and it likely never shows",
+      "alsoFrom": [],
+      "attempt": 9,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D169",
+      "plan": "965",
+      "type": "behaviour",
+      "text": "behaviour: when the current month and the next one are both closed, the seed stops before writing anything — reverse: walk on to the first month that is not closed.",
+      "alsoFrom": [],
+      "attempt": 9,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D170",
+      "plan": "965",
+      "type": "behaviour",
+      "text": "behaviour: 'restaurant dishes with a cost' counts live, active menu dishes whose cost source is not 'units', because the cost itself is worked out in the browser — reverse: count only dishes with a stored costSnapshot.",
+      "alsoFrom": [],
+      "attempt": 9,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D171",
+      "plan": "965",
+      "type": "behaviour",
+      "text": "behaviour: the seeded month plan id includes the business id (r4_rest_month_<businessId>_<month>) so two restaurants cannot collide — reverse: drop the business part.",
+      "alsoFrom": [],
+      "attempt": 9,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D172",
+      "plan": "964",
+      "type": "behaviour",
+      "text": "behaviour: the \"שלי\" chip sits at the far (logical end) side of the dropdown row, not right beside the name, as the ingredient search draws its type chip; this adds no new class, so menu-dish-row.component.scss is unchanged — reverse: wrap the name and chip in one element and declare its class in the plan's Reuse Check",
+      "alsoFrom": [],
+      "attempt": 9,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D173",
+      "plan": "967",
+      "type": "behaviour",
+      "text": "behaviour: the page opens, and ?day=all reloads, with only the \"כל הימים\" chip lit, so the first weekday tap picks that day alone; the seven weekday chips are marked only after tapping \"כל הימים\". This reconciles 'tap one of seven marked chips unmarks it' with 'tap Mon, Tue, Wed selects three' — reverse: start allMarked_ as true",
+      "alsoFrom": [],
+      "attempt": 9,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D174",
+      "plan": "967",
+      "type": "behaviour",
+      "text": "behaviour: a number typed under \"כל הימים\", including on the page as it opens, now sets the base and clears the weekday numbers (before, they were kept) — reverse: in nextPar, call withPar(par, 'all', value) without clearing",
+      "alsoFrom": [],
+      "attempt": 9,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D175",
+      "plan": "967",
+      "type": "behaviour",
+      "text": "behaviour: on the page as it opens, a product whose weekdays differ now shows an empty \"משתנה\" box with 0 missing and sorts with the rows that have no target (before, it showed the base) — reverse: in build, use par.base as the target under 'all'",
+      "alsoFrom": [],
+      "attempt": 9,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D176",
+      "plan": "967",
+      "type": "seen",
+      "text": "seen: plans/967-target-levels-several-days-at-once.plan.md:32 — the first Human card says 'tap only \"שני\"' and then '\"שבת\" shows an empty row'; with toggle chips, you untap Tue and Wed to see Monday alone, and tapping Saturday then adds it to Monday, which shows \"משתנה\" if they differ",
+      "alsoFrom": [],
+      "attempt": 9,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D177",
+      "plan": "968",
+      "type": "behaviour",
+      "text": "behaviour: the number box stays left-to-right, so the room for the mark is padding-inline-start (the page's end side), not the padding-inline-end the plan names; this keeps the number from running under the mark — reverse: set dir=\"ltr\" on the .reorder__qty wrapper and use padding-inline-end, which moves the mark to the right",
+      "alsoFrom": [],
+      "attempt": 9,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D178",
+      "plan": "968",
+      "type": "seen",
+      "text": "seen: the builder shell hook refuses some CHECKS commands as whole suites (override-check, lint:icons, lint:no-native-select, plan-ledger-check), so they ran in the hook's own suggested form with `-- <test file>`; to see it, run `node scripts/override-check.mjs` in a builder worktree. ci-scope-check reported `skipped (branch \"\")`, so it checked nothing",
+      "alsoFrom": [],
+      "attempt": 9,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D179",
+      "plan": "968",
+      "type": "seen",
+      "text": "seen: src/app/pages/inventory/components/reorder/reorder.component.scss `.reorder__box` — its layered `padding` is also cancelled by the unlayered input reset (src/styles.scss:445), so the quantity box has had no inner padding since before this plan; left as is",
+      "alsoFrom": [],
+      "attempt": 9,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D180",
+      "plan": "968",
+      "type": "behaviour",
+      "text": "behaviour: a typed box also gets .reorder__box--typed, which widens it by the mark's width and pads the mark side so the number never sits under 'קבעתם'. The mark sits at the page's end edge (left in RTL), which is the start side of the dir=ltr box — reverse: drop .reorder__box--typed and its scss rule",
+      "alsoFrom": [],
+      "attempt": 9,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D181",
+      "plan": "968",
+      "type": "behaviour",
+      "text": "behaviour: in the plan's ## Reuse Check, the 'none' row became four rung-2 form-field rows naming .reorder__qty, .reorder__box--suggested, .reorder__box--typed and .reorder__qty-mark, as the kit reuse check requires for new page-local classes — reverse: restore the single 'none' row (kit-checks will then fail reuse-undeclared)",
+      "alsoFrom": [],
+      "attempt": 9,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D182",
+      "plan": "968",
+      "type": "seen",
+      "text": "seen: when the main-checkout copy of scope-check.mjs is run with --root-less args from this worktree, it diffs the main checkout's working tree and lists unrelated files (plans/922…967, .vscode/settings.json). The worktree's own scripts/scope-check.mjs gives SCOPE: ok — the CHECKS entry 'scope-check (kit copy)'",
+      "alsoFrom": [],
+      "attempt": 9,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D183",
+      "plan": "952",
+      "type": "behaviour",
+      "text": "behaviour: a date before today on the public form now answers BAD_REQUEST_INPUT (field wanted.date), as this plan says, instead of plan 934's PAST_DATE; a time already passed today still answers PAST_DATE — reverse: remove the date line in brokenRules() in server/routes/public.js and restore the old test expectation",
+      "alsoFrom": [],
+      "attempt": 9,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D184",
+      "plan": "952",
+      "type": "behaviour",
+      "text": "behaviour: a session cookie signed before this plan gets a session id the next time it is renewed, so a later sign-out can end it — reverse: pass no new id when the old cookie has none, in POST /refresh",
+      "alsoFrom": [],
+      "attempt": 9,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D185",
+      "plan": "952",
+      "type": "seen",
+      "text": "seen: src/app/pages/public-request/public-request.page.ts:361 — the comment still says the server answers PAST_DATE for a day before today; it now answers BAD_REQUEST_INPUT (the file is outside this plan's scope)",
+      "alsoFrom": [],
+      "attempt": 9,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D186",
+      "plan": "952",
+      "type": "seen",
+      "text": "seen: server/scripts/lib/business-data.js:57 — the list of user fields left out of the business data export does not include the new revokedSessions field",
+      "alsoFrom": [],
+      "attempt": 9,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D187",
+      "plan": "952",
+      "type": "behaviour",
+      "text": "behaviour: on the booking page, a party size above the chosen kind's maximum is lowered to that maximum, on a kind switch and on first load — reverse: drop the upper clamp in withinRules",
+      "alsoFrom": [],
+      "attempt": 9,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D188",
+      "plan": "952",
+      "type": "behaviour",
+      "text": "behaviour: the sign-in lock is per login name and address together (5 tries, 15 minutes), kept in memory, with no account-wide ceiling — reverse: key the counter by name only in server/services/login-throttle.js",
+      "alsoFrom": [],
+      "attempt": 9,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D189",
+      "plan": "952",
+      "type": "behaviour",
+      "text": "behaviour: a password reset, by email or by the owner, clears the lock of that name for every address — reverse: remove the clearName calls",
+      "alsoFrom": [],
+      "attempt": 9,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D190",
+      "plan": "952",
+      "type": "behaviour",
+      "text": "behaviour: a date before today now answers BAD_REQUEST_INPUT (issue wanted.date) instead of PAST_DATE; a time already passed today still answers PAST_DATE — reverse: return PAST_DATE for the date case in server/routes/public.js",
+      "alsoFrom": [],
+      "attempt": 9,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D191",
+      "plan": "952",
+      "type": "behaviour",
+      "text": "behaviour: a session cookie signed before this plan gets a session id when it is next renewed — reverse: keep renewed tokens without a sid when the old one had none",
+      "alsoFrom": [],
+      "attempt": 9,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D192",
+      "plan": "952",
+      "type": "removes",
+      "text": "removes: a draft business's public link no longer shows its name and closed page, it answers not found — reverse: restore the { available: false, displayName } answer for draft profiles in server/routes/public.js",
+      "alsoFrom": [],
+      "attempt": 9,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D193",
+      "plan": "952",
+      "type": "seen",
+      "text": "seen: C:/coding projects/Cursor/foodVibe1.0/scripts/scope-check.mjs:73 — when run by absolute path from a worktree it checks the main checkout, so the run's scope check reports files the plan branch never touched",
+      "alsoFrom": [],
+      "attempt": 9,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D194",
+      "plan": "965",
+      "type": "seen",
+      "text": "seen: scope-check (kit copy) exits 1 with 'SCOPE: out', listing .claude/todo.md, other plans' files, .vscode/settings.json and server/assets/menu-fonts/Untitled, although `git diff --stat origin/orch/readiness-fixes-4` is empty and `git status` is clean",
+      "alsoFrom": [],
+      "attempt": 9,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
     }
   ],
-  "finishedAt": "2026-12-19T09:50:48.121Z",
+  "finishedAt": "2026-12-19T17:16:49.486Z",
   "selfDecided": [
     {
       "plan": "921",
@@ -7065,13 +9821,117 @@
       "undo": "before merge it: on the run branch, git checkout origin/main -- docs/brain/component-families.md (drops the plan's change to that file), commit, push",
       "at": "2026-12-18T12:26:10.060Z",
       "id": "S16"
+    },
+    {
+      "plan": "966",
+      "kind": "advisor · scope",
+      "what": "ask 966-1 (\"May plan 966 also edit the two brain files kit-checks needs: regenerate the inventory for the new default, and name the renamed and new helpers in the component\") answered: approved: docs/brain/component-families.md, docs/brain/inventory.md",
+      "why": "scope: 2 path(s) inside the repo, none sensitive (2 of 5 for this plan)",
+      "undo": "before merge it: on the run branch, git checkout origin/main -- docs/brain/component-families.md docs/brain/inventory.md (drops the plan's change to those files), commit, push",
+      "at": "2026-12-19T10:53:23.863Z",
+      "id": "S17"
+    },
+    {
+      "plan": "960",
+      "kind": "plan file copied",
+      "what": "plans/960-whole-date-box-opens-picker-lead-notice-in-days.plan.md was on main but not on orch/readiness-fixes-4: the run copied it there (one commit) instead of asking",
+      "why": "the plan was saved after the run branch was cut",
+      "undo": "nothing to undo: the same file as on main",
+      "at": "2026-12-19T11:29:10.045Z",
+      "id": "S18"
+    },
+    {
+      "plan": "962",
+      "kind": "plan file copied",
+      "what": "plans/962-stock-count-ai-rows-top-and-marked-needs-action.plan.md was on main but not on orch/readiness-fixes-4: the run copied it there (one commit) instead of asking",
+      "why": "the plan was saved after the run branch was cut",
+      "undo": "nothing to undo: the same file as on main",
+      "at": "2026-12-19T11:39:52.553Z",
+      "id": "S19"
+    },
+    {
+      "plan": "964",
+      "kind": "plan file copied",
+      "what": "plans/964-own-dishes-marked-in-event-dish-search.plan.md was on main but not on orch/readiness-fixes-4: the run copied it there (one commit) instead of asking",
+      "why": "the plan was saved after the run branch was cut",
+      "undo": "nothing to undo: the same file as on main",
+      "at": "2026-12-19T12:35:11.576Z",
+      "id": "S20"
+    },
+    {
+      "plan": "967",
+      "kind": "plan file copied",
+      "what": "plans/967-target-levels-several-days-at-once.plan.md was on main but not on orch/readiness-fixes-4: the run copied it there (one commit) instead of asking",
+      "why": "the plan was saved after the run branch was cut",
+      "undo": "nothing to undo: the same file as on main",
+      "at": "2026-12-19T12:52:53.836Z",
+      "id": "S21"
+    },
+    {
+      "plan": "968",
+      "kind": "plan file copied",
+      "what": "plans/968-reorder-quantity-shows-suggestion-and-set-by-you.plan.md was on main but not on orch/readiness-fixes-4: the run copied it there (one commit) instead of asking",
+      "why": "the plan was saved after the run branch was cut",
+      "undo": "nothing to undo: the same file as on main",
+      "at": "2026-12-19T12:58:39.991Z",
+      "id": "S22"
+    },
+    {
+      "plan": "968",
+      "kind": "advisor · technical",
+      "what": "ask 968-1 (\"Plan 968 used its fix rounds (2 of 2) and still fails: review STOP: major src/app/pages/inventory/components/reorder/reorder.component.scss:98 P0: the suggested\") answered: park: leave the plan parked for the Human to replan",
+      "why": "technical: the judgment-tier builder already failed — INV-1: no third builder, parked for the Human",
+      "undo": "replan it, or answer with a new approach and relaunch the run — the work is kept on park/readiness-fixes-4-968",
+      "at": "2026-12-19T14:54:34.232Z",
+      "id": "S23"
+    },
+    {
+      "plan": "952",
+      "kind": "advisor · scope",
+      "what": "ask 952-1 (\"May plan 952 also change the booking page, so that switching event kind lowers the party size to the new kind's maximum instead of leaving the send button doing\") answered: approved: src/app/pages/public-request/public-request.page.ts, src/app/pages/public-request/public-request.page.spec.ts",
+      "why": "scope: 2 path(s) inside the repo, none sensitive (2 of 5 for this plan)",
+      "undo": "before merge it: on the run branch, git checkout origin/main -- src/app/pages/public-request/public-request.page.ts src/app/pages/public-request/public-request.page.spec.ts (drops the plan's change to those files), commit, push",
+      "at": "2026-12-19T15:28:28.448Z",
+      "id": "S24"
+    },
+    {
+      "plan": "952",
+      "kind": "test changed — fewer checks?",
+      "what": "server/test/business-team.test.js: 75 → 74 checks",
+      "why": "an existing test the plan changed now checks less; it may be right (an old check removed on purpose) or a test bent to pass",
+      "undo": "read the diff: git diff 8748d9e5^1 8748d9e5 -- server/test/business-team.test.js",
+      "at": "2026-12-19T15:41:14.251Z",
+      "id": "S25"
+    },
+    {
+      "plan": "961",
+      "kind": "plan file copied",
+      "what": "plans/961-guest-sees-where-the-owner-reply-appears.plan.md was on main but not on orch/readiness-fixes-4: the run copied it there (one commit) instead of asking",
+      "why": "the plan was saved after the run branch was cut",
+      "undo": "nothing to undo: the same file as on main",
+      "at": "2026-12-19T15:42:19.151Z",
+      "id": "S26"
+    },
+    {
+      "plan": "965",
+      "kind": "advisor · scope",
+      "what": "ask 965-1 (\"May plan 965 change the expected demo-file count from 9 to 10 in scripts/test/demo-files.test.mjs? This fixes the CI script test, not the unidentified Karma fai\") answered: approved: scripts/test/demo-files.test.mjs",
+      "why": "scope: 1 path(s) inside the repo, none sensitive (1 of 5 for this plan)",
+      "undo": "before merge it: on the run branch, git checkout origin/main -- scripts/test/demo-files.test.mjs (drops the plan's change to that file), commit, push",
+      "at": "2026-12-19T17:16:37.019Z",
+      "id": "S27"
     }
   ],
+  "stopReason": "final gate failed: pnpm run test:ci — TOTAL: 1 FAILED, 5829 SUCCESS — no plan in this run changed the failing files — may be this machine (try the same command on the run's base commit)",
   "finalGate": {
-    "ok": true,
-    "command": null,
-    "at": "2026-12-19T09:50:48.123Z",
+    "ok": false,
+    "command": "pnpm run test:ci",
+    "at": "2026-12-19T17:16:49.489Z",
     "attempt": 1,
-    "blamed": []
+    "blamed": [],
+    "failing": [
+      "TOTAL: 1 FAILED, 5829 SUCCESS"
+    ],
+    "noPlanFile": true
   }
 }
