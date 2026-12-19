@@ -7,6 +7,7 @@ import { provideHttpClientTesting } from '@angular/common/http/testing'
 import { TrashPage } from './trash.page'
 import { TrashService, TRASH_SECTIONS, type TrashItem, type TrashType } from '@services/trash.service'
 import { ConfirmModalService } from '@services/confirm-modal.service'
+import { TranslationService } from '@services/translation.service'
 
 describe('TrashPage', () => {
   let fixture: ComponentFixture<TrashPage>
@@ -115,5 +116,16 @@ describe('TrashPage', () => {
     fixture.detectChanges()
     expect(el().querySelector('app-modal-shell')).toBeNull()
     expect(el().querySelectorAll('.c-list-row').length).toBe(1)
+  })
+
+  it('plan 966: restoring a product with remembered rows says they are linked again', async () => {
+    emptyAll()
+    items.update((v) => ({ ...v, products: [{ _id: 'p1', name: 'לימון', deletedAt: 1, linkCount: 3 }] }))
+    await create()
+    const translate = spyOn(TestBed.inject(TranslationService), 'translate').and.returnValue('{n} rows')
+    const open = spyOn(TestBed.inject(ConfirmModalService), 'open').and.resolveTo(false)
+    await fixture.componentInstance.onRestore('products', 'p1')
+    expect(translate).toHaveBeenCalledWith('trash_confirm_restore_product_kept')
+    expect(open.calls.mostRecent().args[0]).toBe('3 rows')
   })
 })

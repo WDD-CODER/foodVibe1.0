@@ -85,7 +85,9 @@ export class RecipeFormService {
         // Plan 536: the supplier this line is bought from; null = automatic (cheapest).
         supplierId: [null as string | null],
         // The stored line's _id, kept across saves; null for a new line.
-        lineId: [null as string | null]
+        lineId: [null as string | null],
+        // Plan 966: the deleted product an unlinked line stood for; null for any other line.
+        removedProductId: [null as string | null]
       },
       { validators: (c) => this.ingredientRowValidator(c) }
     )
@@ -208,6 +210,7 @@ export class RecipeFormService {
       nameHebrew?: string
       supplierId?: string | null
       lineId?: string | null
+      removedProductId?: string | null
     }
     const rawIngredients = (raw['ingredients'] || []) as IngRow[]
     const ingredients: Ingredient[] = rawIngredients
@@ -227,7 +230,8 @@ export class RecipeFormService {
         unit: ing.unit ?? '',
         calculatedCost: ing.referenceId ? (ing.total_cost ?? 0) : 0,
         nameSnapshot: ing.nameSnapshot || ing.nameHebrew || '',
-        ...(this.hasPricedSupplier(ing) ? { supplierId: ing.supplierId as string } : {})
+        ...(this.hasPricedSupplier(ing) ? { supplierId: ing.supplierId as string } : {}),
+        ...(!ing.referenceId && ing.removedProductId ? { removedProductId: ing.removedProductId } : {})
       }))
 
     const steps: RecipeStep[] = []
@@ -441,6 +445,7 @@ export class RecipeFormService {
         // since the recipe was saved); the saved cost only when the item is gone (plan 377).
         supplierId: ing.supplierId ?? null,
         lineId: ing._id ?? null,
+        removedProductId: (ing as Ingredient & { removedProductId?: string }).removedProductId ?? null,
         total_cost: item
           ? this.recipeCost.getCostForIngredient({ ...ing, referenceId: resolvedRefId, type: resolvedType ?? ing.type })
           : (ing.calculatedCost ?? 0)
