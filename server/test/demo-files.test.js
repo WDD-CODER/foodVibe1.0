@@ -53,4 +53,18 @@ describe('demo files (plan 887)', () => {
     assert.equal(new Set(days.map(d => d.slice(3))).size, 1)
     assert.ok(!days.some(d => d.startsWith('15/')))
   })
+
+  it('the restaurant sales file is in the README and names only the restaurant\'s dishes (plan 965)', () => {
+    assert.ok(readme().includes('`sales-pos-rdrs.csv`'))
+    const [header, ...rows] = csvLines('sales-pos-rdrs.csv')
+    assert.equal(header, 'תאריך,שם הפריט,כמות,סכום נטו')
+    const dishes = ['המבורגר הבית', 'סלט יווני', 'פוקאצ\'ה פסטו', 'פסטה ברוטב עגבניות', 'שניצל עוף ותפוחי אדמה']
+    assert.ok(rows.length >= 20)
+    for (const row of rows) {
+      const [date, name, quantity, net] = row.split(',')
+      assert.match(date, /^0[3-9]\/11\/2026$/)
+      assert.ok(dishes.includes(name), `${name} is not a restaurant dish`)
+      assert.ok(Number.isInteger(Number(quantity)) && Number(quantity) > 0 && Number(net) > 0, row)
+    }
+  })
 })

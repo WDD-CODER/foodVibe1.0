@@ -11,6 +11,7 @@ The counts below are for that seeded demo business. On a fresh business they dif
 - `price-list-windows1255.csv` — `;` separator, windows-1255 encoding, comma decimals: the Hebrew must read right with no mapping by hand.
 - `price-list-above-agreed.csv` — «ירקות השדה» above its own prices (מלפפון +10%, פלפל אדום +25%) and קישוא at its price. The file has a supplier column, so each row takes its supplier from the file and the page shows no «ספק לכל הקובץ» box. After saving, the rises feed the dashboard card «מחירים שעלו ב-60 הימים האחרונים»; a file import shows no «price above the agreed price» strip (that strip is for invoice prices).
 - `sales-pos-demo.csv` — a till export of last month, days 3 to 10: the seven menu dishes plus קולה זירו and תוספת צ׳יפס (no dish has those names, so they wait for a link).
+- `sales-pos-rdrs.csv` — written by hand (not by `make.mjs`) for the restaurant test business of `rdrs_owner`, not the demo business: November 2026, days 3 to 9, its five dish names, columns תאריך, שם הפריט, כמות, סכום נטו. The other test data for that business comes from `server/scripts/seed-readiness-run4.js` (plan 965).
 - `suppliers-a.csv` — 3 new suppliers, all created.
 - `suppliers-b.csv` — 2 new suppliers and «ירקות השדה», which the demo data already has: shown as skipped.
 - `clients-a.csv` — 3 new clients, all created.
@@ -31,3 +32,4 @@ The counts below are for that seeded demo business. On a fresh business they dif
 | «דמו — יחידת ייצור» | production unit over 3 events; «בשר ועוף הגליל» marked sent | G5 |
 | `price-list-above-agreed.csv` | price rises against the same supplier | D6 / ㉕ |
 | `sales-pos-demo.csv` | till sales of last month | H4 / (63) |
+| `sales-pos-rdrs.csv` | till sales of the restaurant test business, November 2026 | run-4 card 55 |
