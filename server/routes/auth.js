@@ -7,7 +7,7 @@ const { cloneMasterDataToBusiness } = require('../services/clone-master');
 const { syncMasterToBusiness } = require('../services/sync-master');
 const { getMasterVersion } = require('../services/master-version');
 const { newId } = require('../utils/id');
-const { isValidUsername, isValidPasswordHash, isValidPlainPassword } = require('../utils/username');
+const { isValidUsername, isValidPasswordHash, isValidPlainPassword, cleanDisplayName, DISPLAY_NAME_MAX } = require('../utils/username');
 const { NAME_MAX_LENGTH } = require('../generated/schemas/base.schema');
 const { currentTermsVersion } = require('../utils/terms-version');
 const { verifyToken } = require('../middleware/auth');
@@ -118,6 +118,8 @@ async function signAccess(user) {
   const payload = {
     userId: String(user._id),
     name: user.name,
+    // Plan 948: the real name rides in the token so every stamp (actorOf) can use it without a read.
+    ...(user.displayName && { displayName: user.displayName }),
     businessId: session.businessId,
     businessRole: session.businessRole,
     isPlatformAdmin: user.isPlatformAdmin === true,
@@ -136,6 +138,7 @@ async function toPublicUser(user, session) {
   const out = {
     _id: user._id,
     name: user.name,
+    ...(user.displayName && { displayName: user.displayName }),
     email: user.email,
     imgUrl: user.imgUrl || '',
     businessId: session.businessId ?? null,
@@ -173,7 +176,7 @@ async function syncBusinessOf(user, masterVersion) {
 
 router.post('/signup', signupLimiter, async (req, res) => {
   try {
-    const { name, email, imgUrl, password, businessName, businessKind, termsVersion } = req.body;
+    const { name, email, imgUrl, password, businessName, businessKind, termsVersion, displayName: rawDisplayName } = req.body;
 
     // Plan 584: no account without accepting the current terms; checked before any write.
     if (termsVersion !== currentTermsVersion()) return res.status(400).json({ error: 'TERMS_NOT_ACCEPTED' });
@@ -186,6 +189,10 @@ router.post('/signup', signupLimiter, async (req, res) => {
     if (!isValidUsername(name)) {
       return res.status(400).json({ error: 'INVALID_USERNAME' });
     }
+
+    // Plan 948: the real name is optional; one longer than DISPLAY_NAME_MAX is refused before any write.
+    const displayName = cleanDisplayName(rawDisplayName);
+    if (displayName && displayName.length > DISPLAY_NAME_MAX) return res.status(400).json({ error: 'INVALID_DISPLAY_NAME' });
 
     // Validate email format
     const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -223,6 +230,7 @@ router.post('/signup', signupLimiter, async (req, res) => {
     const masterVersion = await getMasterVersion();
     const created = await User.create({
       _id, name, email, imgUrl: imgUrl || '', passwordHash,
+      ...(displayName && { displayName }),
       termsAcceptedVersion: termsVersion, termsAcceptedAt: Date.now(), termsAcceptedIp: req.ip || null,
     });
     const user = created.toObject();

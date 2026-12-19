@@ -233,10 +233,13 @@ export class UserService {
     termsVersion: string,
     businessKind?: BusinessKind
   ): Observable<{ token: string; user: User }> {
+    // Plan 948: the real name is sent only when it is not blank.
+    const displayName = newUser.displayName?.trim()
     return this.http.post<{ token: string; user: User }>(
       `${this.authBase}${API.auth('signup')}`,
       {
         name: newUser.name,
+        ...(displayName ? { displayName } : {}),
         email: newUser.email,
         imgUrl: newUser.imgUrl,
         password: hashedPassword,
@@ -305,6 +308,7 @@ export class UserService {
           this._saveUserLocal({
             _id: claims.userId,
             name: claims.name,
+            ...(claims.displayName ? { displayName: claims.displayName } : {}),
             email: '',
             businessId: claims.businessId,
             businessRole: claims.businessRole,
@@ -326,6 +330,7 @@ export class UserService {
   private _tokenClaims(token: string): {
     userId: string
     name: string
+    displayName?: string
     businessId?: string
     businessRole?: 'owner' | 'staff' | 'consultant'
     homeBusinessId?: string
@@ -338,6 +343,7 @@ export class UserService {
       const claims = JSON.parse(new TextDecoder().decode(bytes)) as {
         userId?: string
         name?: string
+        displayName?: string
         businessId?: string
         businessRole?: 'owner' | 'staff' | 'consultant'
         homeBusinessId?: string
@@ -348,6 +354,7 @@ export class UserService {
         ? {
             userId: claims.userId,
             name: claims.name ?? '',
+            ...(claims.displayName ? { displayName: claims.displayName } : {}),
             businessId: claims.businessId,
             businessRole: claims.businessRole,
             homeBusinessId: claims.homeBusinessId,
