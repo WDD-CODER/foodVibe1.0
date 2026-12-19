@@ -52,7 +52,7 @@ function defaultMasterRegistries() {
     }),
     MENU_TYPES: master({
       items: [
-        { key: 'buffet_family', fields: DEFAULT_DISH_FIELDS },
+        { key: 'buffet_familycc', fields: DEFAULT_DISH_FIELDS },
         { key: 'plated_course', fields: DEFAULT_DISH_FIELDS },
         { key: 'cocktail_passed', fields: ['food_cost_pct', 'serving_portions_pct'] },
         { key: 'chef_plated_front', fields: DEFAULT_DISH_FIELDS },
