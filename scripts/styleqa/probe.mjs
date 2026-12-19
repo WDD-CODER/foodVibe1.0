@@ -454,7 +454,7 @@ export function collectPage(opts) {
   document.body.appendChild(probe)
   for (const n of names) {
     for (const [kind, prefix] of Object.entries(opts.tokenPrefixes ?? {})) {
-      if (!prefix || (kind !== 'color' && !n.startsWith(prefix))) continue
+      if (!prefix || !tokens[kind] || (kind !== 'color' && !n.startsWith(prefix))) continue
       const v = getComputedStyle(document.documentElement).getPropertyValue(n).trim()
       if (!v || (kind === 'color' && KEYWORDS.has(v.toLowerCase()))) continue
       if (kind === 'color') {
