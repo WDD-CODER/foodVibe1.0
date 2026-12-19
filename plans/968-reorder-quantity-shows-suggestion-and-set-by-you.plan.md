@@ -72,6 +72,10 @@ offer `approved: <path>`; then append the path to the scope block above and retr
 ## Reuse Check
 
 - none — no new component, util file, pipe or `.c-*` class: one optional field on the existing `ReorderItem`, one method on the existing component, and component-scoped classes (`reorder__box--suggested`, `reorder__qty-mark`) beside the existing `reorder__box` in the page's own stylesheet. uses: .c-input, --color-primary, --space-1, --space-2
+- .reorder__box--suggested — family: none — rung: 4 — why: a state look of this page's own quantity box (number-box only covers tap-to-edit on input[type=number]) — uses: --color-primary
+- .reorder__box--typed — family: none — rung: 4 — why: room for the mark in the same page-local box — uses: --space-12
+- .reorder__qty — family: none — rung: 4 — why: page-local wrapper that positions the mark inside the box — uses: --space-1
+- .reorder__qty-mark — family: none — rung: 4 — why: page-local text button inside the box; no family draws a mark inside an input — uses: --space-1, --fs-xs, --color-text-muted
 
 ## Adopt Check
 - none — why: no rung-4 row and no package.json change.
@@ -154,3 +158,4 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - evidence: `ng test --include=src/app/core/utils/reorder-suggestions.util.spec.ts` -> TOTAL: 17 SUCCESS.
 - evidence: `ng test --include=src/app/pages/inventory/components/reorder/reorder.component.spec.ts` -> TOTAL: 20 SUCCESS.
 - evidence: the other focused spec files, one at a time -> all SUCCESS (angular), all passed (server, `vitest run`).
+- open: `kit-checks` -> exit 1, `reuse-registry-missing-piece` for the four new `.reorder__*` classes: rung 4 needs a family heading in `docs/brain/component-families.md`, which is outside the Read-Write Scope. Proposed block (then `node scripts/inventory.mjs` for `docs/brain/inventory.md`): `### reorder-quantity-box — the suggested look and the "set by you" mark of the reorder quantity box (plan 968)` / `- Use: page-local .reorder__qty, .reorder__box--suggested, .reorder__box--typed, .reorder__qty-mark in reorder.component.scss`.
