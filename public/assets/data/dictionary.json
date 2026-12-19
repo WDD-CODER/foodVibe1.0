@@ -5056,6 +5056,7 @@
     "team_display_name": "שם מלא",
     "loading_loaded_by": "נטען על ידי {name} · {time}",
     "fd_reason_too_soon_days": "מוקדם מדי — צריך לפחות {days} ימים מראש",
-    "fd_reason_too_soon_day": "מוקדם מדי — צריך לפחות יום אחד מראש"
+    "fd_reason_too_soon_day": "מוקדם מדי — צריך לפחות יום אחד מראש",
+    "own_item_mark": "שלי"
   }
 }

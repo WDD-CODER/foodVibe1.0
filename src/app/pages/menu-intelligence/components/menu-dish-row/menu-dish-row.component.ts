@@ -21,7 +21,7 @@ import { RecipeCostService } from '@services/recipe-cost.service'
 import { PartialCostBadgeComponent } from 'src/app/shared/partial-cost-badge/partial-cost-badge.component'
 import { ALL_DISH_FIELDS, type DishFieldKey } from '@models/menu-event.model'
 import { Recipe } from '@models/recipe.model'
-import { ownFirst } from '@utils/own-first.util'
+import { isOwnItem, ownFirst } from '@utils/own-first.util'
 import { TooltipDirective } from 'src/app/shared/tooltip/tooltip.directive'
 import { ScrollRailComponent } from 'src/app/shared/scroll-rail/scroll-rail.component'
 
@@ -233,6 +233,8 @@ export class MenuDishRowComponent {
 
   protected readonly recipeLabel_ = (recipe: Recipe): string => recipe.nameHebrew ?? ''
   protected readonly recipeKey_ = (recipe: Recipe): string => recipe._id
+  /** Plan 964: the business's own dish, not a starter copy — its search row carries the "own" chip. */
+  protected readonly isOwn_ = (recipe: Recipe): boolean => isOwnItem(recipe)
 
   /** Escape with no list showing still ends the search (and restores a renamed dish), like click-outside. */
   protected onSearchKeyUnhandled(e: KeyboardEvent): void {

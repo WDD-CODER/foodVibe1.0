@@ -113,9 +113,9 @@ line per commit: `ok` or `conflict: <what>`. STOP for a go only on a `conflict`.
 
 These are the plan's milestones: a Worker does them in order and ticks each one after it is checked.
 
-- [ ] A1: Add a "שלי" chip to the business's own dishes in the event page's dish search — pass an `#optionTemplate` to `app-search-combobox` that prints the name and, when the recipe has no `_masterId` (`isOwnItem` from `@utils/own-first.util`), a `c-chip c-chip--tag c-chip--sm c-chip--teal` chip with `data-testid="dish-own-mark"` and the text of the new key; expose `isOwn_ = (r: Recipe) => isOwnItem(r)` on the component; keep `labelOf`/`keyOf` for filtering — `src/app/pages/menu-intelligence/components/menu-dish-row/menu-dish-row.component.html`, `src/app/pages/menu-intelligence/components/menu-dish-row/menu-dish-row.component.ts`, `src/app/pages/menu-intelligence/components/menu-dish-row/menu-dish-row.component.scss` (name and chip on one line with a gap, logical properties)
-- [ ] A2: Add the dictionary key — append `own_item_mark` = "שלי" — `public/assets/data/dictionary.json`
-- [ ] A3: Cover it with spec cases — own plus same-name starter (mark on the first row only), starters only (no mark), edited starter copy (`_masterId` kept, no mark); the pick still emits the right recipe — `src/app/pages/menu-intelligence/components/menu-dish-row/menu-dish-row.component.spec.ts`
+- [x] A1: Add a "שלי" chip to the business's own dishes in the event page's dish search — pass an `#optionTemplate` to `app-search-combobox` that prints the name and, when the recipe has no `_masterId` (`isOwnItem` from `@utils/own-first.util`), a `c-chip c-chip--tag c-chip--sm c-chip--teal` chip with `data-testid="dish-own-mark"` and the text of the new key; expose `isOwn_ = (r: Recipe) => isOwnItem(r)` on the component; keep `labelOf`/`keyOf` for filtering — `src/app/pages/menu-intelligence/components/menu-dish-row/menu-dish-row.component.html`, `src/app/pages/menu-intelligence/components/menu-dish-row/menu-dish-row.component.ts`, `src/app/pages/menu-intelligence/components/menu-dish-row/menu-dish-row.component.scss` (name and chip on one line with a gap, logical properties)
+- [x] A2: Add the dictionary key — append `own_item_mark` = "שלי" — `public/assets/data/dictionary.json`
+- [x] A3: Cover it with spec cases — own plus same-name starter (mark on the first row only), starters only (no mark), edited starter copy (`_masterId` kept, no mark); the pick still emits the right recipe — `src/app/pages/menu-intelligence/components/menu-dish-row/menu-dish-row.component.spec.ts`
 
 ## Technical Considerations
 - Dependencies: `SearchComboboxComponent` (`optionTemplate` content child), `isOwnItem` (plan 933).
@@ -142,3 +142,5 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - behaviour: the mark applies to the event page's dish search only; other pickers are listed in Out of Scope.
 - size: 4 files plus the dictionary hotspot.
 - cause note: Caused-by 933 because the plan that ordered the list put own dishes first but left the two kinds looking the same.
+- evidence: `pnpm exec ng test ... --include=.../menu-dish-row.component.spec.ts` -> exit 0, TOTAL: 23 SUCCESS.
+- evidence: the other FOCUSED_TESTS (22 Angular specs, one call with --include each) -> exit 0, TOTAL: 333 SUCCESS; 10 server tests -> 319 passed; 2 script tests -> 13 pass. The 3 e2e files need a running app: not run.
