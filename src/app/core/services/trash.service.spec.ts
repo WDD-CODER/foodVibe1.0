@@ -126,6 +126,12 @@ describe('TrashService (plan 407)', () => {
     expect(service.items().recipes[0].linkCount).toBeUndefined()
   })
 
+  it('plan 966: the ids of the products in the bin are read from the product trash only', async () => {
+    expect([...(await service.productIdsInTrash())]).toEqual(['p1'])
+    expect(storage.trash.calls.allArgs()).toEqual([['products']])
+    expect((await service.productIdsInTrash(() => false)).size).toBe(0)
+  })
+
   it('plan 913: a product restore reloads recipes and dishes that already loaded, a supplier restore reloads products', async () => {
     await service.restore('products', 'p1')
     expect(recipes.reloadFromStorage).toHaveBeenCalled()

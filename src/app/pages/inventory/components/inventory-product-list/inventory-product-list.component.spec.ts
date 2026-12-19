@@ -22,10 +22,10 @@ import { QuickEditProductModalService } from '@services/quick-edit-product-modal
 
 // Dictionary text for the in-use confirms (plan 458 moved them to dictionary keys).
 const IN_USE_TEXT: Record<string, string> = {
-  confirm_delete_product_in_use_restorable:
-    'חומר הגלם הזה בשימוש ב-{n} מתכונים/מנות. המחיקה תוציא אותו מכולם ועלות המתכונים תרד. בשחזור מהאשפה הוא יחזור לכולם. להמשיך?',
-  confirm_bulk_delete_products_in_use_restorable:
-    '{inUse} מתוך {total} המוצרים שנבחרו בשימוש ב-{affected} מתכונים/מנות בסך הכל. המחיקה תוציא אותם מכולם ועלות המתכונים תרד. בשחזור מהאשפה הם יחזרו. להמשיך?'
+  confirm_delete_product_in_use_kept:
+    'חומר הגלם הזה בשימוש ב-{n} מתכונים/מנות. אחרי המחיקה השורה שלו תישאר בהם בלי מחיר, עם השם והכמות. בשחזור מהאשפה היא תתחבר מחדש. להמשיך?',
+  confirm_bulk_delete_products_in_use_kept:
+    '{inUse} מתוך {total} המוצרים שנבחרו בשימוש ב-{affected} מתכונים/מנות בסך הכל. אחרי המחיקה השורות שלהם יישארו בלי מחיר, עם השם והכמות. בשחזור מהאשפה הן יתחברו מחדש. להמשיך?'
 }
 
 describe('InventoryProductListComponent', () => {

@@ -51,62 +51,95 @@ describe('product delete with ?removeFromRecipes=true, then restore', () => {
     await testDb().collection('dishes').insertMany(dishes);
   }
 
-  it('strips 57 lines in one request, remembers them, and restore puts each back at its old position', async () => {
-    await seedLemon();
-    await testDb().collection('recipes').insertOne({
-      _id: 'tahini', ...base, nameHebrew: 'טחינה ירוקה',
-      ingredients: [other(1), other(2), lemonLine('t'), other(3), other(4), other(5), other(6)],
-    });
-    expect((await linesOf('recipes', 'tahini')).length).toBe(7);
+  const deleteLemon = () =>
+    request(app).delete('/api/v1/data/products/lemon?removeFromRecipes=true').set('Authorization', bearer());
+  const restoreLemon = () => request(app).put('/api/v1/data/products/lemon/restore').set('Authorization', bearer());
 
-    const del = await request(app).delete('/api/v1/data/products/lemon?removeFromRecipes=true').set('Authorization', bearer());
-    expect(del.status).toBe(200);
-    expect((await linesOf('recipes', 'tahini')).length).toBe(6);
-    let left = 0;
+  async function allLines() {
+    const all = [];
     for (const c of ['recipes', 'dishes']) {
-      for (const d of await testDb().collection(c).find({}).toArray()) left += d.ingredients.filter(l => l.referenceId === 'lemon').length;
+      for (const d of await testDb().collection(c).find({}).toArray()) all.push(...d.ingredients);
     }
-    expect(left).toBe(0);
+    return all;
+  }
+
+  it('keeps 57 lines unlinked with their name, amount and unit, and restore links them again', async () => {
+    await seedLemon();
+    const full = line('Lr0', 'lemon', { nameSnapshot: 'לימון', amount: 3, unit: 'unit', calculatedCost: 6, supplierId: 's1', note: 'טרי' });
+    await testDb().collection('recipes').updateOne({ _id: 'r0' }, { $set: { 'ingredients.1': full } });
+
+    expect((await deleteLemon()).status).toBe(200);
+    const lines = await allLines();
+    expect(lines.filter(l => l.referenceId === 'lemon')).toHaveLength(0);
+    const removed = lines.filter(l => l.removedProductId === 'lemon');
+    expect(removed).toHaveLength(57);
+    for (const l of removed) {
+      expect(l).toMatchObject({ nameSnapshot: 'לימון', calculatedCost: 0 });
+      expect(l.referenceId).toBeUndefined();
+      expect(l.type).toBeUndefined();
+    }
+    expect((await linesOf('recipes', 'r0'))[1]).toEqual({
+      _id: 'Lr0', amount: 3, unit: 'unit', note: 'טרי', nameSnapshot: 'לימון', calculatedCost: 0, removedProductId: 'lemon',
+    });
     const trashed = await testDb().collection('products').findOne({ _id: 'lemon' });
     expect(trashed.deletedAt).toBeDefined();
-    expect(trashed.removedFromRecipes).toHaveLength(58); // 19 recipes + 38 dishes + the tahini recipe
+    expect(trashed.removedFromRecipes).toHaveLength(57);
 
-    const res = await request(app).put('/api/v1/data/products/lemon/restore').set('Authorization', bearer());
+    const res = await restoreLemon();
     expect(res.status).toBe(200);
     expect(res.body.removedFromRecipes).toBeUndefined();
-    const back = await linesOf('recipes', 'tahini');
-    expect(back.length).toBe(7);
-    expect(back[2]).toMatchObject({ _id: 'Lt', referenceId: 'lemon' });
-    expect((await linesOf('recipes', 'r0'))[1]).toMatchObject({ referenceId: 'lemon' });
-    expect((await linesOf('dishes', 'd0'))[0]).toMatchObject({ referenceId: 'lemon' });
+    const back = await allLines();
+    expect(back.filter(l => l.referenceId === 'lemon')).toHaveLength(57);
+    expect(back.filter(l => l.removedProductId)).toHaveLength(0);
+    expect((await linesOf('recipes', 'r0'))[1]).toEqual(full);
     const live = await testDb().collection('products').findOne({ _id: 'lemon' });
     expect(live.deletedAt).toBeUndefined();
     expect(live.removedFromRecipes).toBeUndefined();
   });
 
-  it('counts exactly 19 recipes + 38 dishes = 57 lines when only those use it', async () => {
+  it('a recipe keeps its line count, and a line with no name snapshot gets the product name', async () => {
     await seedLemon();
-    await request(app).delete('/api/v1/data/products/lemon?removeFromRecipes=true').set('Authorization', bearer());
-    const trashed = await testDb().collection('products').findOne({ _id: 'lemon' });
-    expect(trashed.removedFromRecipes).toHaveLength(57);
-    await request(app).put('/api/v1/data/products/lemon/restore').set('Authorization', bearer());
-    let back = 0;
-    for (const c of ['recipes', 'dishes']) {
-      for (const d of await testDb().collection(c).find({}).toArray()) back += d.ingredients.filter(l => l.referenceId === 'lemon').length;
-    }
-    expect(back).toBe(57);
+    await testDb().collection('recipes').insertOne({
+      _id: 'tahini', ...base, nameHebrew: 'טחינה ירוקה',
+      ingredients: [other(1), other(2), line('Lt', 'lemon'), other(3), other(4), other(5), other(6)],
+    });
+    await deleteLemon();
+    const kept = await linesOf('recipes', 'tahini');
+    expect(kept).toHaveLength(7);
+    expect(kept[2]).toMatchObject({ _id: 'Lt', nameSnapshot: 'לימון', removedProductId: 'lemon' });
   });
 
-  it('a restore skips a recipe in the bin and one that already has a line for the product', async () => {
+  it('a restore keeps the chef\'s edits and leaves deleted, re-linked and binned lines alone', async () => {
     await seedLemon();
-    await request(app).delete('/api/v1/data/products/lemon?removeFromRecipes=true').set('Authorization', bearer());
-    await testDb().collection('recipes').updateOne({ _id: 'r0' }, { $set: { deletedAt: 5 } });
-    await testDb().collection('recipes').updateOne({ _id: 'r1' }, { $push: { ingredients: line('mine', 'lemon') } });
-    const res = await request(app).put('/api/v1/data/products/lemon/restore').set('Authorization', bearer());
-    expect(res.status).toBe(200);
-    expect(await linesOf('recipes', 'r0')).toHaveLength(2);
-    expect((await linesOf('recipes', 'r1')).filter(l => l.referenceId === 'lemon')).toHaveLength(1);
-    expect((await linesOf('recipes', 'r2'))[1]).toMatchObject({ _id: 'Lr2' });
+    await deleteLemon();
+    const recipes = testDb().collection('recipes');
+    await recipes.updateOne({ _id: 'r0' }, { $set: { deletedAt: 5 } });
+    await recipes.updateOne({ _id: 'r1' }, { $pull: { ingredients: { _id: 'Lr1' } } });
+    await recipes.updateOne({ _id: 'r2' }, {
+      $set: { 'ingredients.1.referenceId': 'lime' },
+      $unset: { 'ingredients.1.removedProductId': '' },
+    });
+    await recipes.updateOne({ _id: 'r3' }, { $set: { 'ingredients.1.amount': 9 } });
+
+    expect((await restoreLemon()).status).toBe(200);
+    expect((await linesOf('recipes', 'r0'))[1].referenceId).toBeUndefined();
+    expect((await linesOf('recipes', 'r1')).map(l => l._id)).toEqual(['O1', 'O2']);
+    expect((await linesOf('recipes', 'r2'))[1]).toMatchObject({ _id: 'Lr2', referenceId: 'lime' });
+    expect((await linesOf('recipes', 'r3'))[1]).toMatchObject({ referenceId: 'lemon', amount: 9 });
+  });
+
+  it('a line stripped before plan 966 comes back by position, unless the recipe has one for the product', async () => {
+    const entry = (docId) => ({ collection: 'recipes', docId, index: 1, line: lemonLine(docId) });
+    await testDb().collection('products').insertOne({
+      _id: 'lemon', ...base, nameHebrew: 'לימון', sources: [], deletedAt: 5, removedFromRecipes: [entry('a'), entry('b')],
+    });
+    await testDb().collection('recipes').insertMany([
+      { _id: 'a', ...base, ingredients: [other(1), other(2)] },
+      { _id: 'b', ...base, ingredients: [line('mine', 'lemon')] },
+    ]);
+    expect((await restoreLemon()).status).toBe(200);
+    expect((await linesOf('recipes', 'a')).map(l => l._id)).toEqual(['O1', 'La', 'O2']);
+    expect((await linesOf('recipes', 'b')).map(l => l._id)).toEqual(['mine']);
   });
 
   it('without the flag a product in use still answers 409 and nothing changes', async () => {

@@ -714,7 +714,7 @@ export class InventoryProductListComponent implements OnInit, OnDestroy {
     const confirmMessage =
       affected.length > 0
         ? this.translationService
-            .translate('confirm_delete_product_in_use_restorable')
+            .translate('confirm_delete_product_in_use_kept')
             .replace('{n}', String(affected.length))
         : 'confirm_delete_product'
     if (!(await this.confirmModal.open(confirmMessage, { variant: 'danger', saveLabel: 'delete' }))) return
@@ -724,7 +724,7 @@ export class InventoryProductListComponent implements OnInit, OnDestroy {
 
     this.deletingId_.set(_id)
     try {
-      // Plan 913: the server takes the lines out of recipes and dishes in this one request and remembers them.
+      // Plan 966: the server unlinks the lines in recipes and dishes in this one request and remembers them.
       await (affected.length > 0
         ? this.kitchenStateService.deleteProduct(_id, { removeFromRecipes: true })
         : this.kitchenStateService.deleteProduct(_id))
@@ -759,7 +759,7 @@ export class InventoryProductListComponent implements OnInit, OnDestroy {
     const confirmMessage =
       inUseCount > 0
         ? this.translationService
-            .translate('confirm_bulk_delete_products_in_use_restorable')
+            .translate('confirm_bulk_delete_products_in_use_kept')
             .replace('{inUse}', String(inUseCount))
             .replace('{total}', String(ids.length))
             .replace('{affected}', String(totalAffected))

@@ -92,6 +92,17 @@
                 >
                   <lucide-icon name="alert-triangle" [size]="14"></lucide-icon>
                 </button>
+              } @else if (isRemovedRow(group)) {
+                <button
+                  type="button"
+                  class="c-chip c-chip--tag c-chip--sm c-chip--teal"
+                  data-testid="rb-row-restore"
+                  (click)="$event.stopPropagation(); onRestoreRow(group)"
+                  [appTooltip]="'ingredient_removed_hint' | translatePipe"
+                >
+                  <lucide-icon name="undo-2" [size]="14"></lucide-icon>
+                  <span>{{ 'trash_recover' | translatePipe }}</span>
+                </button>
               } @else if (isUnlinkedRow(group)) {
                 <button
                   type="button"

@@ -20,7 +20,9 @@ export const ingredientSchema = z.strictObject({
   calculatedCost: z.number().optional(),
   nameSnapshot: z.string().optional(),
   /** Plan 536: the supplier this line is bought from (owner-only money field); absent = automatic = cheapest. */
-  supplierId: z.string().optional()
+  supplierId: z.string().optional(),
+  /** Plan 966: the deleted product this unlinked line stood for; a restore from the bin links it again. */
+  removedProductId: z.string().optional()
 })
 
 /** Plan 858: a daily target. `base` = every day; `byWeekday` = 7 entries (0 = Sunday), null = same as base. */

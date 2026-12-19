@@ -134,6 +134,12 @@ export class TrashService {
     this.items_.set({ ...emptyTrash(), ...Object.fromEntries(lists) })
   }
 
+  /** Plan 966: the deleted products still in the bin (a recipe row offers to restore one); `keep` narrows them. */
+  async productIdsInTrash(keep: (doc: object) => boolean = () => true): Promise<ReadonlySet<string>> {
+    const docs = await this.storage.trash<TrashDoc>('products')
+    return new Set(docs.filter(keep).map((d) => d._id))
+  }
+
   async restore(type: TrashType, _id: string): Promise<void> {
     try {
       await this.storage.restore(type, _id)

@@ -16,6 +16,8 @@ import { UserMsgService } from '@services/user-msg.service'
 import { PermissionService } from '@services/permission.service'
 import { ProductDataService } from '@services/product-data.service'
 import { RecipeCostService } from '@services/recipe-cost.service'
+import { TrashService } from '@services/trash.service'
+import { RecipeFormService } from '../../services/recipe-form.service'
 import { By } from '@angular/platform-browser'
 import { IngredientSearchComponent } from '../ingredient-search/ingredient-search.component'
 
@@ -893,6 +895,85 @@ describe('RecipeIngredientsTableComponent', () => {
       expect(component.getUnitOptions(row()).map((o) => o.value)).toEqual(['kg', 'gram', '__add_unit__'])
       row().patchValue({ unit: 'jarjar' })
       expect(component.getUnitOptions(row()).map((o) => o.value)).toContain('jarjar')
+    })
+  })
+
+  describe('row of a deleted product (plan 966)', () => {
+    const lemon = { _id: 'lemon', nameHebrew: 'לימון', baseUnit: 'kg' } as unknown as Product
+    let bin: Set<string>
+    let restore: jasmine.Spy
+    let binRead: jasmine.Spy
+
+    const restoreButton = (): HTMLButtonElement | null =>
+      fixture.nativeElement.querySelector('[data-testid="rb-row-restore"]')
+    const row = (): FormGroup => component.ingredientsFormArray().at(0) as FormGroup
+
+    async function settle(): Promise<void> {
+      await fixture.whenStable()
+      fixture.detectChanges()
+    }
+
+    async function loadRow(removedProductId: string | null): Promise<void> {
+      const group = TestBed.inject(RecipeFormService).createIngredientGroup()
+      group.patchValue({ nameHebrew: 'לימון', nameSnapshot: 'לימון', amount_net: 2, unit: 'kg', removedProductId })
+      const array = component.ingredientsFormArray()
+      array.clear()
+      array.push(group)
+      await settle()
+    }
+
+    beforeEach(() => {
+      bin = new Set(['lemon'])
+      const trash = TestBed.inject(TrashService)
+      let live: Product[] = []
+      spyOn(TestBed.inject(KitchenStateService), 'products_').and.callFake((() => live) as never)
+      binRead = spyOn(trash, 'productIdsInTrash').and.callFake(async () => new Set(bin))
+      restore = spyOn(trash, 'restore').and.callFake(async () => {
+        live = [lemon]
+        bin.delete('lemon')
+      })
+      spyOn(TestBed.inject(RecipeCostService), 'getCostForIngredient').and.returnValue(7)
+    })
+
+    it('shows the restore button instead of the «not ready» chip while the product is in the bin', async () => {
+      await loadRow('lemon')
+      expect(restoreButton()?.textContent).toContain('trash_recover')
+      expect(fixture.nativeElement.querySelector('.col-name .c-chip--red')).toBeNull()
+    })
+
+    it('shows only the «not ready» chip once the product left the bin', async () => {
+      bin.clear()
+      await loadRow('lemon')
+      expect(restoreButton()).toBeNull()
+      expect(fixture.nativeElement.querySelector('.col-name .c-chip--red')).not.toBeNull()
+    })
+
+    it('does not read the bin for a plain unlinked line', async () => {
+      await loadRow(null)
+      expect(binRead).not.toHaveBeenCalled()
+      expect(restoreButton()).toBeNull()
+    })
+
+    it('pressing it restores the product and links the row again with a cost', async () => {
+      await loadRow('lemon')
+      restoreButton()!.click()
+      await settle()
+      expect(restore).toHaveBeenCalledWith('products', 'lemon')
+      expect(row().get('referenceId')?.value).toBe('lemon')
+      expect(row().get('removedProductId')?.value).toBeNull()
+      expect(row().get('amount_net')?.value).toBe(2)
+      expect(row().get('total_cost')?.value).toBe(7)
+      expect(restoreButton()).toBeNull()
+    })
+
+    it('a refused restore leaves the row as it was', async () => {
+      restore.and.resolveTo()
+      await loadRow('lemon')
+      restoreButton()!.click()
+      await settle()
+      expect(row().get('referenceId')?.value).toBeNull()
+      expect(row().get('removedProductId')?.value).toBe('lemon')
+      expect(restoreButton()).not.toBeNull()
     })
   })
 })

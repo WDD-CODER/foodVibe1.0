@@ -150,8 +150,7 @@ export class TrashPage implements OnInit {
   async onRestore(type: TrashType, id: string): Promise<void> {
     // Plan 913: an item that took lines or prices with it says how many come back.
     const linkCount = this.items()[type].find((item) => item._id === id)?.linkCount ?? 0
-    const linksKey =
-      type === 'products' ? 'trash_confirm_restore_product_links' : 'trash_confirm_restore_supplier_links'
+    const linksKey = type === 'products' ? 'trash_confirm_restore_product_kept' : 'trash_confirm_restore_supplier_links'
     const message =
       linkCount > 0 && (type === 'products' || type === 'suppliers')
         ? this.translation_.translate(linksKey).replace('{n}', String(linkCount))

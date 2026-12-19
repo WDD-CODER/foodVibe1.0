@@ -34,7 +34,7 @@ const { PRODUCT_NAME_TAKEN, findProductNameClash, isRename } = require('../utils
 // Plan 545: one find-or-create of a client by phone (R-01) and the event counter on each client.
 const { PHONE_TAKEN, findLiveClientByPhoneKey, insertClientOrJoin, refreshClientEvents } = require('../utils/client-upsert');
 // Plan 913: a delete remembers what it took away (recipe lines, supplier prices) so a restore puts it back.
-const { DeleteLinksRefusal, stripProductFromRecipes, restoreProductLines, unlinkSupplierRemembering, relinkSupplier } = require('../utils/delete-links');
+const { DeleteLinksRefusal, unlinkProductFromRecipes, relinkProductLines, unlinkSupplierRemembering, relinkSupplier } = require('../utils/delete-links');
 const { assertCan, staffProjection, stripMoneyFields, moneyFieldsChanged, hideMoneyFromStaff, restoreHiddenMoney, OWNER_ONLY_TYPES, SYSTEM_TYPES } = require('../utils/permissions');
 
 const router = Router();
@@ -576,7 +576,7 @@ router.put('/:type/:id/restore', verifyToken, requireSoftDelete, async (req, res
     if (!restored) return res.status(404).json({ error: `Item ${req.params.id} is not in Trash` });
     // Plan 913: put back the recipe lines / supplier prices the delete remembered, then forget them.
     if (req.params.type === 'products' && inTrash.removedFromRecipes) {
-      await restoreProductLines(mongoose.connection.db, scopeFilter(req), inTrash);
+      await relinkProductLines(mongoose.connection.db, scopeFilter(req), inTrash);
       await col('products').updateOne({ _id: restored._id, businessId: restored.businessId }, { $unset: { removedFromRecipes: '' } });
       delete restored.removedFromRecipes;
     }
@@ -1570,7 +1570,7 @@ router.delete('/:type/:id', verifyToken, async (req, res) => {
 
     // A1: referential integrity — block deleting a live product that a live recipe/dish uses.
     // Prevents orphaned ingredient referenceIds in recipes and dishes.
-    // Plan 913: with ?removeFromRecipes=true the server strips the lines itself (one request) and remembers them.
+    // Plan 913: with ?removeFromRecipes=true the server unlinks the lines itself (one request, plan 966) and remembers them.
     let removedFromRecipes;
     let unlinkedFromProducts;
     if (type === 'products' && existing.deletedAt === undefined) {
@@ -1583,8 +1583,8 @@ router.delete('/:type/:id', verifyToken, async (req, res) => {
         });
       }
       if (ref) {
-        removedFromRecipes = await stripProductFromRecipes(
-          mongoose.connection.db, scopeFilter(req), req.params.id,
+        removedFromRecipes = await unlinkProductFromRecipes(
+          mongoose.connection.db, scopeFilter(req), existing,
           (collection, doc) => assertCan(req, res, 'edit', { type: collection, doc })
         );
       }
