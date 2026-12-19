@@ -53,6 +53,8 @@ src/app/pages/inventory/components/reorder/reorder.component.ts
 src/app/pages/inventory/components/reorder/reorder.component.html
 src/app/pages/inventory/components/reorder/reorder.component.scss
 src/app/pages/inventory/components/reorder/reorder.component.spec.ts
+docs/brain/component-families.md
+docs/brain/inventory.md
 ```
 
 ## Read Scope
