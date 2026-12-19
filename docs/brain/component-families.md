@@ -473,6 +473,7 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - Plan 765: MenuDesignDataService (created by plan 764) overrides `ensureLoaded` so a failed load is remembered
   (`loadFailed_`) and tried again; it adds `duplicateDesign`, `defaultDesign_` and `menuDesignsEnsureLoadedResolver`.
 - Plan 882: `MenuImportDataService` (`menu-import-data.service.ts`) in `src/app/core/services/`, on `BaseEntityDataService` for `menuImports`: a browser copy per business and import written at every change, the server record shortly after (`change`, `flush`), and `loadOpen` takes the newer of the two.
+- Plan 966: `TrashService.productIdsInTrash()` (`trash.service.ts`) in `src/app/core/services/` reads only the products in the bin, so a recipe page does not load every trash list.
 - When: a new entity type needs a client data service.
 - Known copies: none.
 
@@ -562,7 +563,7 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - Plan 938: `pruneUnnamedEmptySections` in `src/app/pages/menu-intelligence/menu-form.util.ts` — drops a course with no name and no dish before the save check.
 - Plan 936: `server/utils/ai-product-draft.js` (`cleanProductDraft`) — the code check on a product the model drafted from a text request (counted pack → `unit`; minimum stock and shelf life only when asked for); `menuAiModeFor` in `src/app/pages/menu-intelligence/menu-form.util.ts` picks the create or edit AI menu window.
 - Plan 914: `server/utils/recipe-convert.js` (`convertRecipeKind`) — a preparation becomes a dish (or back) with the same `_id`, and the business's saved events follow in the same request; used only by `PUT /data/:type/:id/convert` and, from the screen, `KitchenStateService.writeRecipe`.
-- Plan 913: `server/utils/delete-links.js` (`stripProductFromRecipes`, `restoreProductLines`, `unlinkSupplierRemembering`, `relinkSupplier`) — what a product or supplier delete takes away (recipe and dish lines, supplier prices) is written on the deleted document (`removedFromRecipes`, `unlinkedFromProducts`) and the restore from the bin puts it back; used only by the delete and restore routes of `routes/generic.js`.
+- Plan 913: `server/utils/delete-links.js` (`unlinkProductFromRecipes`, `relinkProductLines`, `unlinkSupplierRemembering`, `relinkSupplier`) — what a product or supplier delete takes away (recipe and dish lines, supplier prices) is written on the deleted document (`removedFromRecipes`, `unlinkedFromProducts`) and the restore from the bin puts it back; used only by the delete and restore routes of `routes/generic.js`. Plan 966: a product delete keeps each recipe or dish line, unlinked (`removedProductId`), and the restore links it again.
 - Plan 897: `recipe-supplier-split.util.ts` (`supplierIdOfProduct`, `groupRowsBySupplier`) in `src/app/core/utils/` — a recipe's shopping rows grouped by supplier (the menu's order rule: the supplier chosen on the ingredient, else the cheapest), «no supplier» last, pure.
 - Plan 890: reviewReason (server field) and importFlagReason() — why a price-list row needs review, mapped to a dictionary key (`product-import/invoice-import.util.ts`).
 - Plan 894: `server/utils/order-text.js` (`orderQtyText`) — a quantity written into a server text (supplier mail): the `formatQty` rule with Hebrew unit names, pinned to it by `server/test/order-text.test.js`.
