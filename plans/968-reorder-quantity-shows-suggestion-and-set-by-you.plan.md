@@ -162,3 +162,4 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - evidence: the other focused spec files, one at a time -> all SUCCESS (angular), all passed (server, `vitest run`).
 - scope extended: docs/brain/component-families.md, docs/brain/inventory.md — answer 968-2 (advisor): the `reorder-quantity-box` family entry, then `node scripts/inventory.mjs`.
 - evidence: `kit-checks` -> exit 0, `KIT_CHECKS: ok (8 checks)`; `scope-check --reuse` -> exit 0.
+- resume after answer 968-3 (run branch with e53a0f58 merged in): `pnpm run build` -> exit 0; `kit-checks` -> ok (8 checks); `scope-check --diff` (this folder's copy) -> SCOPE: ok; 24 Angular spec files and 10 server test files, one at a time -> all SUCCESS; lint and the checks the builder shell hook refuses are left to the gate.
