@@ -47,6 +47,7 @@ server/scripts/db-restore.js
 server/scripts/db-backup.js
 server/test/backup-crypto.test.js
 server/test/db-backup-bson.test.js
+docs/workflow-kit/manifest.json
 ```
 
 ## Read Scope
