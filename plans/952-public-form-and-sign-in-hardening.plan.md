@@ -105,6 +105,8 @@ src/app/core/services/menu-dish-cost.service.spec.ts
 src/app/core/services/recipe-cost.service.spec.ts
 src/app/core/services/recipe-export.service.spec.ts
 docs/workflow-kit/manifest.json
+src/app/pages/public-request/public-request.page.ts
+src/app/pages/public-request/public-request.page.spec.ts
 ```
 
 ## Read Scope
