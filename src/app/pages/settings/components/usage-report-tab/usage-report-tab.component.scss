@@ -10,45 +10,53 @@
     padding-block-end: var(--space-2);
   }
 
-  .usage-report-tab__title,
-  .usage-report-tab__months-title {
+  // Plan 959 (recipe-settings): .c-glass-panel has no padding of its own; each group's local class gives it.
+  // The title row's own bottom margin (--space-3) matches the gap inside the body.
+  .usage-panel {
+    padding: var(--space-4);
+  }
+
+  .usage-panel__body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+
+  .usage-panel__error {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3);
+  }
+
+  .usage-panel__message {
     margin: 0;
   }
 
-  .usage-report-tab__grid {
+  .usage-panel__actions {
+    justify-content: flex-end;
+  }
+
+  // Six stat tiles: as many columns as fit, one column on a phone.
+  .usage-tiles {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
     gap: var(--space-3);
     margin: 0;
+
+    dt,
+    dd {
+      margin: 0;
+    }
   }
 
-  .usage-report-tab__label,
-  .usage-report-tab__value {
-    margin: 0;
+  // Month name, then the three figures as pieces that wrap on a narrow screen.
+  .usage-months {
+    --list-cols: minmax(0, 1fr) minmax(0, 2fr);
   }
 
-  .usage-report-tab__value {
-    font-size: var(--fs-2xl);
-    font-weight: var(--fw-semibold);
-  }
-
-  .usage-report-tab__months {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-2);
-    margin: 0;
-    padding-inline-start: 0;
-    list-style: none;
-  }
-
-  .usage-report-tab__month {
-    display: flex;
+  .usage-months__figures {
     flex-wrap: wrap;
-    justify-content: space-between;
-    gap: var(--space-3);
-  }
-
-  .usage-report-tab__download {
-    justify-self: center;
+    gap: var(--space-1) var(--space-3);
   }
 }

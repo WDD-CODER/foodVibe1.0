@@ -3828,3 +3828,15 @@ app-client-form .c-input-stack,
 .c-list-row.row--invalid:is(:hover, :focus-within):not(.is-selected) .c-list-body-cell {
   background: color-mix(in srgb, var(--color-danger) 14%, var(--bg-glass));
 }
+
+/* ---- Engine: Stat tile inside a panel (plan 959) ----
+   A plain .c-stat-tile is a white framed box; inside a white .c-glass-panel that is a box in a box.
+   The inset tile is a muted fill with no frame, shadow or blur, and a smaller corner than its panel. */
+.c-stat-tile--inset {
+  background: var(--bg-muted);
+  border-color: transparent;
+  border-radius: var(--radius-md);
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}

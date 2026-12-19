@@ -126,6 +126,41 @@ describe('UsageReportTabComponent (plan 842)', () => {
     expect(load).toHaveBeenCalledTimes(2)
   })
 
+  it('plan 959: the numbers are stat tiles inside a titled panel, with the chips and the download', () => {
+    const panel = q('usage-panel')!
+    expect(panel.classList.contains('c-glass-panel')).toBeTrue()
+    expect(panel.querySelector('.c-card-head h2')!.getAttribute('data-testid')).toBe('usage-title')
+    expect(panel.querySelectorAll('.c-stat-tile.c-stat-tile--inset').length).toBe(6)
+    expect(q('usage-tokens')!.classList.contains('c-stat-tile')).toBeTrue()
+    expect(panel.contains(q('usage-period-30'))).toBeTrue()
+    expect(panel.contains(q('usage-download'))).toBeTrue()
+    expect(el().querySelectorAll('.c-chip--tab').length).toBe(4)
+  })
+
+  it('plan 959: the months are a list in their own titled panel', () => {
+    const months = q('usage-months')!
+    expect(months.classList.contains('c-glass-panel')).toBeTrue()
+    expect(months.querySelector('.c-card-head h2')!.textContent).toContain('usage_by_month')
+    expect(months.querySelectorAll('ul.c-list > li.c-list-row[data-testid="usage-month-row"]').length).toBe(2)
+  })
+
+  it('plan 959: an all-zero period shows the empty state in place of the tiles, never both', () => {
+    report_.set(EMPTY)
+    fixture.detectChanges()
+    expect(q('usage-empty')).not.toBeNull()
+    expect(q('usage-numbers')).toBeNull()
+    expect(el().querySelector('.c-stat-tile')).toBeNull()
+  })
+
+  it('plan 959: a failed read shows its message inside the panel, the chips still there', () => {
+    report_.set(null)
+    hasError_.set(true)
+    fixture.detectChanges()
+    expect(q('usage-panel')!.contains(q('usage-error'))).toBeTrue()
+    expect(q('usage-period-30')).not.toBeNull()
+    expect(q('usage-months')).toBeNull()
+  })
+
   it('the CSV has one row per number, then three rows per month', () => {
     const csv = fixture.componentInstance.csvOf(REPORT)
     const lines = csv.replace('﻿', '').trim().split('\r\n')
