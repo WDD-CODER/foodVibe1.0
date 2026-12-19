@@ -243,7 +243,16 @@ describe('DateFieldComponent', () => {
     })
 
     it('stretches the calendar indicator over the whole native input', () => {
-      const rules = Array.from(document.styleSheets).flatMap((sheet) => Array.from(sheet.cssRules))
+      // In the full suite another spec can leave a cross-origin sheet (a web font) in the document:
+      // reading its rules throws a SecurityError, so such sheets are skipped
+      const rulesOf = (sheet: CSSStyleSheet): CSSRule[] => {
+        try {
+          return Array.from(sheet.cssRules)
+        } catch {
+          return []
+        }
+      }
+      const rules = Array.from(document.styleSheets).flatMap(rulesOf)
       const rule = rules.find(
         (r): r is CSSStyleRule =>
           r instanceof CSSStyleRule &&
