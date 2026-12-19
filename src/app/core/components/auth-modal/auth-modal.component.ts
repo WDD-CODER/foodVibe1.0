@@ -125,6 +125,8 @@ export class AuthModalComponent {
   }
 
   protected name = ''
+  /** Plan 948: the optional real name typed at sign-up (up to 60 characters). */
+  protected displayName = ''
   protected businessName = ''
   protected email = ''
   protected password = ''
@@ -336,6 +338,7 @@ export class AuthModalComponent {
         .signup(
           {
             name: this.name.trim(),
+            displayName: this.displayName.trim() || undefined,
             email: this.email.trim(),
             imgUrl: this.imgCloudinaryUrl ?? undefined
           },
@@ -399,6 +402,7 @@ export class AuthModalComponent {
       this.isTermsOpen_.set(false)
     }
     this.name = ''
+    this.displayName = ''
     this.businessName = ''
     this.email = ''
     this.password = ''

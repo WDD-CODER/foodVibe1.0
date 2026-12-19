@@ -21,7 +21,7 @@
             (click)="logout()"
             [attr.aria-label]="'log_out' | translatePipe"
           >
-            {{ user_()!.name }}
+            {{ user_()!.displayName || user_()!.name }}
           </button>
           @if (canSwitch_()) {
             <app-custom-select
@@ -184,7 +184,7 @@
       </button>
       @if (isMobileAvatarOpen()) {
         <div class="profile-menu" role="menu">
-          <span class="profile-menu__name">{{ user_()!.name }}</span>
+          <span class="profile-menu__name">{{ user_()!.displayName || user_()!.name }}</span>
           @if (canSwitch_()) {
             @for (b of otherBusinesses_(); track b.value) {
               <button type="button" class="profile-menu__item" role="menuitem" (click)="switchTo(b.value)">

@@ -23,6 +23,7 @@ const { normalizePhone, phoneKey } = require('../generated/schemas/phone');
 const { CLONEABLE_TYPES, SOFT_DELETE_TYPES, ROUTER_WRITE_TYPES } = require('../constants/collections');
 const { expireDue } = require('../utils/request-expiry');
 const { buildNewEventDoc, withoutServerEventFields, withSavedSnapshot } = require('../utils/event-create');
+const { actorOf } = require('../utils/actor');
 const { purgeRetained } = require('../jobs/retention');
 const { LIVE, IN_TRASH, disposeDoc, purgeExpired } = require('../jobs/purge-deleted');
 const { convertRecipeKind } = require('../utils/recipe-convert');
@@ -663,7 +664,7 @@ router.post('/:type', verifyToken, async (req, res) => {
     // Plan 442 / 550: a new event comes from the shared builder (no client stage, history or notes; it starts in "inquiry").
     const doc = stampNew(req, entityType === EVENTS
       ? buildNewEventDoc(safeEntity, {
-        actor: { userId: req.user.userId, name: req.user.name ?? '' },
+        actor: actorOf(req),
         businessId: req.user.businessId,
         _id,
         now,

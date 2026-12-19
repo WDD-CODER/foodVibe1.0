@@ -93,7 +93,11 @@ describe('LoadingListComponent', () => {
           provide: LogisticsItemRegistryService,
           useValue: { sections_: () => ['space'], sectionLabel: (k: string) => `logistics_section_${k}` }
         },
-        { provide: TranslationService, useValue: { translate: (k: string) => k } }
+        // Plan 948: the loaded-by line keeps its template so the filled name and time can be checked.
+        {
+          provide: TranslationService,
+          useValue: { translate: (k: string) => (k === 'loading_loaded_by' ? 'נטען על ידי {name} · {time}' : k) }
+        }
       ]
     }).compileComponents()
   })
@@ -117,6 +121,53 @@ describe('LoadingListComponent', () => {
     await create()
     boxes()[0].click()
     expect(pipeline.saveLoading).toHaveBeenCalledWith('e1', 'eq:a', true)
+  })
+
+  describe('plan 948: who loaded each row', () => {
+    const loadedBy = () => Array.from(el.querySelectorAll('[data-testid="loading-loaded-by"]'))
+    const israelTime = (at: number) =>
+      new Date(at).toLocaleTimeString('he-IL', {
+        timeZone: 'Asia/Jerusalem',
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: false
+      })
+
+    it('a row loaded today shows the name and its Israel time under the item', async () => {
+      const at = Date.now()
+      store.set([
+        event({ siteLogistics: { answers: [], loaded: [{ key: 'eq:a', at, by: 'st1', byName: 'מיכל סגל' }] } })
+      ])
+      await create()
+      const lines = loadedBy()
+      expect(lines.length).toBe(1)
+      expect(lines[0].textContent?.trim()).toBe(`נטען על ידי מיכל סגל · ${israelTime(at)}`)
+      expect(lines[0].classList).toContain('loading-hint')
+      expect(lines[0].closest('td')?.textContent).toContain('ציוד a')
+    })
+
+    it('a row loaded on another day also shows its day', async () => {
+      const at = Date.UTC(2026, 0, 5, 12, 5) // 14:05 in Israel, 05/01
+      store.set([
+        event({ siteLogistics: { answers: [], loaded: [{ key: 'eq:a', at, by: 'st1', byName: 'מיכל סגל' }] } })
+      ])
+      await create()
+      expect(loadedBy()[0].textContent?.trim()).toBe('נטען על ידי מיכל סגל · 05/01 14:05')
+    })
+
+    it('a row not loaded shows no such line', async () => {
+      store.set([event({ siteLogistics: { answers: [answer('adhoc:1', { label: 'מנגל פחמים' })] } })])
+      await create()
+      expect(boxes().length).toBe(2)
+      expect(loadedBy().length).toBe(0)
+    })
+
+    it('a stamp with an empty byName shows no line', async () => {
+      store.set([event({ siteLogistics: { answers: [], loaded: [{ key: 'eq:a', at: 1, by: 'st1', byName: '' }] } })])
+      await create()
+      expect(boxes()[0].checked).toBeTrue()
+      expect(loadedBy().length).toBe(0)
+    })
   })
 
   it('a ticked row is checked and the progress counts it', async () => {

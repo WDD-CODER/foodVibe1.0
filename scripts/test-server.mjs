@@ -72,5 +72,15 @@ if (!picked.length) { console.log('TEST_SERVER: no server test file matches the 
 for (const f of picked) console.log(`  ${f}`)
 if (process.env.TEST_SERVER_DRY === '1') process.exit(0)
 let status = run('pnpm', ['run', 'build:schemas'])
-if (status === 0) status = run('pnpm', ['exec', 'vitest', 'run', ...picked.map((f) => f.replace(/^server\//, ''))], join(root, 'server'))
+if (status !== 0) process.exit(status)
+// Plan 948: cmd.exe refuses a command line over 8191 characters, so a long focused list runs in batches.
+const batches = [[]]
+let length = 0
+for (const f of picked.map((p) => p.replace(/^server\//, ''))) {
+  if (length + f.length > 6000 && batches.at(-1).length) { batches.push([]); length = 0 }
+  batches.at(-1).push(f)
+  length += f.length + 1
+}
+// Every batch runs, so one report names every failure; any failing batch makes the exit code non-zero.
+for (const batch of batches) status = run('pnpm', ['exec', 'vitest', 'run', ...batch], join(root, 'server')) || status
 process.exit(status)

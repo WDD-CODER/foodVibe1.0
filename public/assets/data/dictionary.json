@@ -5044,6 +5044,10 @@
     "pb_hours": "שעות פעילות",
     "pb_call": "התקשרו אלינו",
     "bk_cancel_yes": "כן, לבטל את ההזמנה",
-    "fd_q_options_default": "אם לא תוסיפו אפשרויות, האורחים יראו: {list}"
+    "fd_q_options_default": "אם לא תוסיפו אפשרויות, האורחים יראו: {list}",
+    "display_name": "שם מלא (לא חובה)",
+    "display_name_too_long": "שם מלא עד 60 תווים",
+    "team_display_name": "שם מלא",
+    "loading_loaded_by": "נטען על ידי {name} · {time}"
   }
 }
