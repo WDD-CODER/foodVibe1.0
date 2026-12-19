@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core'
+import { DOCUMENT } from '@angular/common'
+import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, NgZone, signal } from '@angular/core'
 import { ActivatedRoute, RouterLink } from '@angular/router'
 import { LucideAngularModule } from 'lucide-angular'
 import { TranslatePipe } from 'src/app/core/pipes/translation-pipe.pipe'
@@ -18,10 +19,14 @@ const DEFAULT_MINUTES = 120
 type PageState = 'loading' | 'ready' | 'not_found' | 'failed'
 
 const WAITING: readonly string[] = ['new', 'qualified', 'needs_info']
+/** Plan 961: the statuses a reply can still arrive in; the page asks again only in these. */
+const OPEN: readonly string[] = [...WAITING, 'approved']
+const REFRESH_MS = 30_000
 
 /**
  * Plan 555 (C-PUBLIC): the guest's own status page, `/book/:slug/r/:token`. The token is the only key; the page shows
  * the status, never the phone or the answers. A waiting request can be cancelled after a confirm.
+ * Plan 961: while a reply can still arrive the page asks again every 30 seconds, silently.
  */
 @Component({
   selector: 'app-public-request-status-page',
@@ -46,6 +51,10 @@ export class PublicRequestStatusPage {
   private readonly confirm = inject(ConfirmModalService)
   private readonly translation = inject(TranslationService)
   private readonly userMsg = inject(UserMsgService)
+  private readonly document = inject(DOCUMENT)
+  private readonly zone = inject(NgZone)
+  private readonly destroyRef = inject(DestroyRef)
+  private isRefreshing_ = false
 
   protected readonly slug = this.route.snapshot.paramMap.get('slug') ?? ''
   private readonly token = this.route.snapshot.paramMap.get('token') ?? ''
@@ -69,6 +78,8 @@ export class PublicRequestStatusPage {
   )
 
   protected readonly waiting_ = computed(() => WAITING.includes(this.status_()?.status ?? ''))
+  protected readonly isOpen_ = computed(() => OPEN.includes(this.status_()?.status ?? ''))
+  protected readonly showRepliesWaiting_ = computed(() => this.isOpen_() && !this.status_()?.replies?.length)
   protected readonly wantedLine_ = computed(() => {
     const s = this.status_()
     if (!s) return ''
@@ -105,6 +116,7 @@ export class PublicRequestStatusPage {
 
   constructor() {
     void this.load()
+    this.startRefreshing()
   }
 
   protected async load(): Promise<void> {
@@ -171,6 +183,30 @@ export class PublicRequestStatusPage {
     })
     if (text) downloadIcs(text)
     else this.userMsg.onSetErrorMsg(this.translation.translate('save_failed'))
+  }
+
+  /** The timer runs outside the zone so it never keeps the app (or a spec's `whenStable`) unstable. */
+  private startRefreshing(): void {
+    const tick = () => this.zone.run(() => void this.refresh())
+    this.zone.runOutsideAngular(() => {
+      const timer = setInterval(tick, REFRESH_MS)
+      this.document.addEventListener('visibilitychange', tick)
+      this.destroyRef.onDestroy(() => {
+        clearInterval(timer)
+        this.document.removeEventListener('visibilitychange', tick)
+      })
+    })
+  }
+
+  /** No loader and no error: a failed refresh keeps the screen as it is. */
+  private async refresh(): Promise<void> {
+    if (this.isRefreshing_ || this.document.visibilityState === 'hidden' || !this.isOpen_()) return
+    const shown = this.status_()
+    this.isRefreshing_ = true
+    const res = await this.api.getStatus(this.slug, this.token)
+    this.isRefreshing_ = false
+    // A cancel or confirm that answered meanwhile is newer than this read.
+    if (res.ok && this.status_() === shown) this.apply(res)
   }
 
   private apply(res: StatusResult): void {
