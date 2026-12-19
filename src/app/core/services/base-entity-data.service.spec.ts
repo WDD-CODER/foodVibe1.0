@@ -79,6 +79,47 @@ describe('BaseEntityDataService load state (plan 779)', () => {
     expect(service.all_()).toEqual([{ _id: 'a' }])
   })
 
+  describe('plan 963: forced reload', () => {
+    // Each read waits until the test answers it, in order.
+    const holdReads = () => {
+      const reads: ((rows: Row[]) => void)[] = []
+      storage.query.and.callFake(<T>() => new Promise<T[]>((resolve) => reads.push((rows) => resolve(rows as T[]))))
+      return reads
+    }
+
+    it('waits for the pending load, reads again and holds the second answer', async () => {
+      const reads = holdReads()
+      const first = service.ensureLoaded()
+      const forced = service.reloadFromStorage({ force: true })
+      expect(storage.query).toHaveBeenCalledTimes(1)
+      reads[0]([{ _id: 'old' }])
+      await first
+      await Promise.resolve()
+      expect(storage.query).toHaveBeenCalledTimes(2)
+      expect(service.all_()).toEqual([{ _id: 'old' }])
+      reads[1]([{ _id: 'new' }])
+      await forced
+      expect(service.all_()).toEqual([{ _id: 'new' }])
+    })
+
+    it('without the option returns after the pending load and reads once', async () => {
+      const reads = holdReads()
+      void service.ensureLoaded()
+      const reload = service.reloadFromStorage()
+      reads[0]([{ _id: 'old' }])
+      await reload
+      expect(storage.query).toHaveBeenCalledTimes(1)
+      expect(service.all_()).toEqual([{ _id: 'old' }])
+    })
+
+    it('with nothing pending reads once', async () => {
+      answerRows([{ _id: 'a' }])
+      await service.reloadFromStorage({ force: true })
+      expect(storage.query).toHaveBeenCalledTimes(1)
+      expect(service.all_()).toEqual([{ _id: 'a' }])
+    })
+  })
+
   it('a 401 never sets failed', async () => {
     answerStatus(401)
     await service.ensureLoaded()

@@ -24,8 +24,8 @@ async function convertRecipeKind(db, existing, from, to, now = Date.now()) {
   await db.collection(to).insertOne(copy);
   await disposeDoc(db.collection(from), existing, now);
   await db.collection('menuEvents').updateMany(
-    { businessId, 'items.recipeId': _id },
-    { $set: { 'items.$[it].recipeType': KIND_OF[to] } },
+    { businessId, 'sections.items.recipeId': _id },
+    { $set: { 'sections.$[].items.$[it].recipeType': KIND_OF[to] } },
     { arrayFilters: [{ 'it.recipeId': _id }] }
   );
   return copy;

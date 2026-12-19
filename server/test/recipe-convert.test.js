@@ -35,14 +35,24 @@ const convert = (type, id, user) => request(app).put(`/api/v1/data/${type}/${id}
 
 async function seedSauce(extra = {}) {
   await testDb().collection('recipes').insertOne({ _id: 'sauce', ...base, nameHebrew: 'רוטב', recipeType: 'preparation', ingredients: rows(), ...extra });
-  await testDb().collection('menuEvents').insertOne({
-    _id: 'ev1', ...base,
-    items: [{ recipeId: 'sauce', recipeType: 'preparation' }, { recipeId: 'other', recipeType: 'dish' }],
-  });
+  await testDb().collection('menuEvents').insertMany([
+    {
+      _id: 'ev1', ...base,
+      sections: [
+        { _id: 's1', items: [item('sauce', 'preparation'), item('other', 'dish')] },
+        { _id: 's2', items: [item('sauce', 'preparation'), item('another', 'preparation')] },
+      ],
+    },
+    { _id: 'ev1b', ...base, sections: [{ _id: 's1', items: [item('sauce', 'preparation')] }, { _id: 's2', items: [] }] },
+  ]);
 }
 
+const item = (recipeId, recipeType) => ({ recipeId, recipeType });
+const findEvent = _id => testDb().collection('menuEvents').findOne({ _id });
+const typesOf = async _id => (await findEvent(_id)).sections.map(s => s.items.map(i => i.recipeType));
+
 describe('PUT /data/:type/:id/convert', () => {
-  it('moves a preparation to dishes with the same _id and updates the event item', async () => {
+  it('moves a preparation to dishes with the same _id and updates the event items in every section', async () => {
     await seedSauce();
     const res = await convert('recipes', 'sauce');
     expect(res.status).toBe(200);
@@ -51,25 +61,31 @@ describe('PUT /data/:type/:id/convert', () => {
     expect(dish.deletedAt).toBeUndefined();
     expect(dish.ingredients).toHaveLength(5);
     expect(await testDb().collection('recipes').findOne({ _id: 'sauce' })).toBeNull();
-    const ev = await testDb().collection('menuEvents').findOne({ _id: 'ev1' });
-    expect(ev.items[0]).toMatchObject({ recipeId: 'sauce', recipeType: 'dish' });
-    expect(ev.items[1]).toMatchObject({ recipeId: 'other', recipeType: 'dish' });
+    expect(await typesOf('ev1')).toEqual([['dish', 'dish'], ['dish', 'preparation']]);
+    expect(await typesOf('ev1b')).toEqual([['dish'], []]);
+    expect((await findEvent('ev1')).sections[1].items[1]).toEqual(item('another', 'preparation'));
   });
 
   it('a second call answers 200 converted:false', async () => {
     await seedSauce();
     await convert('recipes', 'sauce');
+    const events = () => testDb().collection('menuEvents').find().sort({ _id: 1 }).toArray();
+    const before = await events();
     const again = await convert('recipes', 'sauce');
     expect(again.status).toBe(200);
     expect(again.body).toMatchObject({ ok: true, converted: false });
+    expect(await events()).toEqual(before);
   });
 
-  it('moves a dish back to recipes and sets the event item to preparation', async () => {
+  it('moves a dish back to recipes and sets the event items to preparation', async () => {
     await testDb().collection('dishes').insertOne({ _id: 'd1', ...base, nameHebrew: 'מנה', ingredients: rows() });
-    await testDb().collection('menuEvents').insertOne({ _id: 'ev2', ...base, items: [{ recipeId: 'd1', recipeType: 'dish' }] });
+    await testDb().collection('menuEvents').insertOne({
+      _id: 'ev2', ...base,
+      sections: [{ _id: 's1', items: [item('d1', 'dish')] }, { _id: 's2', items: [item('other', 'dish'), item('d1', 'dish')] }],
+    });
     expect((await convert('dishes', 'd1')).status).toBe(200);
     expect(await testDb().collection('recipes').findOne({ _id: 'd1' })).not.toBeNull();
-    expect((await testDb().collection('menuEvents').findOne({ _id: 'ev2' })).items[0].recipeType).toBe('preparation');
+    expect(await typesOf('ev2')).toEqual([['preparation'], ['dish', 'preparation']]);
   });
 
   it('answers 404 for an id found nowhere and 400 for another type', async () => {
@@ -92,10 +108,10 @@ describe('PUT /data/:type/:id/convert', () => {
   it('does not touch another business\'s event or record', async () => {
     await seedSauce();
     await testDb().collection('menuEvents').insertOne({
-      _id: 'evB', userId: 'userB', businessId: 'b_userB', items: [{ recipeId: 'sauce', recipeType: 'preparation' }],
+      _id: 'evB', userId: 'userB', businessId: 'b_userB', sections: [{ _id: 's1', items: [item('sauce', 'preparation')] }],
     });
     await convert('recipes', 'sauce');
-    expect((await testDb().collection('menuEvents').findOne({ _id: 'evB' })).items[0].recipeType).toBe('preparation');
+    expect(await typesOf('evB')).toEqual([['preparation']]);
     const otherUser = { userId: 'userB', businessId: 'b_userB', businessRole: 'owner' };
     expect((await convert('recipes', 'sauce', otherUser)).status).toBe(404);
   });
@@ -107,6 +123,6 @@ describe('PUT /data/:type/:id/convert', () => {
     expect(res.status).toBe(403);
     expect(await testDb().collection('recipes').findOne({ _id: 'sauce' })).not.toBeNull();
     expect(await testDb().collection('dishes').findOne({ _id: 'sauce' })).toBeNull();
-    expect((await testDb().collection('menuEvents').findOne({ _id: 'ev1' })).items[0].recipeType).toBe('preparation');
+    expect(await typesOf('ev1')).toEqual([['preparation', 'dish'], ['preparation', 'preparation']]);
   });
 });

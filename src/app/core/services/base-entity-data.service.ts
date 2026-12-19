@@ -171,18 +171,23 @@ export abstract class BaseEntityDataService<T> {
     return this.loadPromise_
   }
 
-  /** Re-read from storage and refresh the signal (e.g. after demo data load). */
-  async reloadFromStorage(): Promise<void> {
+  /**
+   * Re-read from storage and refresh the signal (e.g. after demo data load). With `force` (after a write), a load
+   * already in flight is not enough: it is awaited, then storage is read again. A forced read keeps the list on screen.
+   */
+  async reloadFromStorage(options?: { force?: boolean }): Promise<void> {
     if (this.loadPromise_) {
       // A load is already in flight — e.g. this service was just constructed via
       // injector.get() and its constructor's autoLoad hasn't resolved yet. Await
       // it instead of firing a redundant concurrent fetch for the same data.
       await this.loadPromise_
-      return
+      if (!options?.force) return
+      // A load that started meanwhile began after this call, so it already reads the new data.
+      if (this.loadPromise_) return this.loadPromise_
     }
     this.isLoaded_ = false
     this.loadPromise_ = null
-    if (this.loadOptions_.clearOnReload) this.store_.set([])
+    if (this.loadOptions_.clearOnReload && !options?.force) this.store_.set([])
     await this.ensureLoaded()
   }
 

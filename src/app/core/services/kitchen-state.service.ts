@@ -320,12 +320,10 @@ export class KitchenStateService {
 
   async saveRecipe(input: Recipe): Promise<Recipe> {
     const recipe = this.withoutNullLogistics(input)
-    const isDish = recipe.recipeType === 'dish' || !!(recipe.prepItems?.length || recipe.prepCategories?.length)
+    const isDish = this.isDishOnSave(recipe)
     const isUpdate = !!(recipe._id && recipe._id.trim() !== '')
     const previous = isUpdate ? this.recipes_().find((r) => r._id === recipe._id) : null
-    const previousIsDish = previous
-      ? previous.recipeType === 'dish' || !!(previous.prepItems?.length || previous.prepCategories?.length)
-      : false
+    const previousIsDish = previous ? this.isDishOnSave(previous) : false
     const typeChanged = isUpdate && !!previous && previousIsDish !== isDish
     const entityType = isDish ? ('dish' as const) : ('recipe' as const)
     const previousEntityType = previousIsDish ? ('dish' as const) : ('recipe' as const)
@@ -392,6 +390,12 @@ export class KitchenStateService {
     }
   }
 
+  /** The chosen type wins; only a record with no `recipeType` is judged by its prep rows. */
+  private isDishOnSave(recipe: Recipe): boolean {
+    if (recipe.recipeType) return recipe.recipeType === 'dish'
+    return !!(recipe.prepItems?.length || recipe.prepCategories?.length)
+  }
+
   /** The data-service write behind saveRecipe: a type change moves the record (same _id), then saves the form content. */
   private async writeRecipe(
     recipe: Recipe,
@@ -400,7 +404,10 @@ export class KitchenStateService {
     const { isDish, isUpdate, typeChanged, previous } = mode
     if (typeChanged && previous) {
       await this.storage.convertKind(isDish ? 'recipes' : 'dishes', previous._id)
-      await Promise.all([this.recipeDataService.reloadFromStorage(), this.dishDataService.reloadFromStorage()])
+      await Promise.all([
+        this.recipeDataService.reloadFromStorage({ force: true }),
+        this.dishDataService.reloadFromStorage({ force: true })
+      ])
       return isDish ? this.dishDataService.updateDish(recipe) : this.recipeDataService.updateRecipe(recipe)
     }
     if (isDish) {

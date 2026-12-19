@@ -148,11 +148,11 @@ line per commit: `ok` or `conflict: <what>`. STOP for a go only on a `conflict`.
 
 These are the plan's milestones: a Worker does them in order and ticks each one after it is checked.
 
-- [ ] A1: Make the form's own type decide whether a save is a dish or a preparation — one small private helper in the service used for the saved record and for `previous` (`recipeType` first, the prep-rows rule only when it is empty); use it in `saveRecipe` only (the permanent-delete path keeps its own rule) — `src/app/core/services/kitchen-state.service.ts`
-- [ ] A2: Let a caller demand a fresh read even when a load is already running — `reloadFromStorage(options?: { force?: boolean })`: with `force`, await the pending load, then run a new one (no clearing of the store); keep the one-read behaviour without it; subclasses that override `reloadFromStorage()` keep working — `src/app/core/services/base-entity-data.service.ts`
-- [ ] A3: After a move, reload both lists with the forced read so the list shows the new type — call `reloadFromStorage({ force: true })` on the recipe and dish services in `writeRecipe` — `src/app/core/services/kitchen-state.service.ts`
-- [ ] A4: Make saved events follow the switch — change the `menuEvents` update to the `sections[].items[]` path with `arrayFilters`, business-scoped — `server/utils/recipe-convert.js`
-- [ ] A5: Cover both directions with specs — client: the four cases of the Done-when; forced reload cases; server: events seeded with `sections[].items` (two sections, two events, another business) for both directions and the second call — `src/app/core/services/kitchen-state.service.spec.ts`, `src/app/core/services/base-entity-data.service.spec.ts`, `server/test/recipe-convert.test.js`
+- [x] A1: Make the form's own type decide whether a save is a dish or a preparation — one small private helper in the service used for the saved record and for `previous` (`recipeType` first, the prep-rows rule only when it is empty); use it in `saveRecipe` only (the permanent-delete path keeps its own rule) — `src/app/core/services/kitchen-state.service.ts`
+- [x] A2: Let a caller demand a fresh read even when a load is already running — `reloadFromStorage(options?: { force?: boolean })`: with `force`, await the pending load, then run a new one (no clearing of the store); keep the one-read behaviour without it; subclasses that override `reloadFromStorage()` keep working — `src/app/core/services/base-entity-data.service.ts`
+- [x] A3: After a move, reload both lists with the forced read so the list shows the new type — call `reloadFromStorage({ force: true })` on the recipe and dish services in `writeRecipe` — `src/app/core/services/kitchen-state.service.ts`
+- [x] A4: Make saved events follow the switch — change the `menuEvents` update to the `sections[].items[]` path with `arrayFilters`, business-scoped — `server/utils/recipe-convert.js`
+- [x] A5: Cover both directions with specs — client: the four cases of the Done-when; forced reload cases; server: events seeded with `sections[].items` (two sections, two events, another business) for both directions and the second call — `src/app/core/services/kitchen-state.service.spec.ts`, `src/app/core/services/base-entity-data.service.spec.ts`, `server/test/recipe-convert.test.js`
 
 ## Technical Considerations
 - Dependencies: `reloadFromStorage` is also called by `retryLoad`, the demo-data load and other services; the new option is optional and the default path is unchanged. Subclasses that override it (`MenuDesignDataService` and others) take no argument and are unaffected.
@@ -182,3 +182,6 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - behaviour: the event update is business-scoped and touches only the `recipeType` of items with the converted `recipeId`, in every section.
 - size: 6 files, no dictionary key.
 - cause note: Caused-by 914 because the switch it built saves and converts but neither reloads reliably nor updates the events' real structure.
+- evidence: `ng test --include=…kitchen-state.service.spec.ts` -> TOTAL: 25 SUCCESS; `--include=…base-entity-data.service.spec.ts` -> TOTAL: 12 SUCCESS
+- evidence: `pnpm --dir server exec vitest run test/recipe-convert.test.js` -> 7 passed (7)
+- evidence: all FOCUSED_TESTS client specs in one `ng test --include=…` run -> TOTAL: 1450 SUCCESS; `pnpm run build` -> output written
