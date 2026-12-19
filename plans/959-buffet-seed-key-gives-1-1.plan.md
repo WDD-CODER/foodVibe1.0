@@ -53,6 +53,8 @@ server/migrations/0007-coefficients.js
 server/services/seed-master.js
 server/test/seed-master-taxonomy.test.js
 server/test/migration-0007-coefficients.test.js
+server/test/business-stamp.test.js
+server/test/seed-demo-business.test.js
 ```
 
 ## Read Scope
