@@ -1,4 +1,14 @@
-import { hasOwnPar, makeAmount, missing, parFor, useBy, withPar } from './par-level.util'
+import {
+  hasOwnPar,
+  hasOwnParAny,
+  makeAmount,
+  missing,
+  parFor,
+  parForDays,
+  useBy,
+  withPar,
+  withParDays
+} from './par-level.util'
 
 describe('par-level.util', () => {
   describe('parFor', () => {
@@ -48,6 +58,31 @@ describe('par-level.util', () => {
     })
     it('keeps a base typed again', () => {
       expect(withPar({ base: 6 }, 'all', 6)).toEqual({ base: 6 })
+    })
+  })
+
+  describe('plan 967: several weekdays at once', () => {
+    it('writes one value into each given weekday', () => {
+      expect(withParDays({ base: 3 }, [1, 2, 3], 40)).toEqual({
+        base: 3,
+        byWeekday: [null, 40, 40, 40, null, null, null]
+      })
+    })
+    it('clears exactly the given weekdays with null and does not mutate the input', () => {
+      const input = { base: 3, byWeekday: [1, 40, 40, 40, null, 9, null] }
+      expect(withParDays(input, [1, 2, 3], null).byWeekday).toEqual([1, null, null, null, null, 9, null])
+      expect(input.byWeekday[1]).toBe(40)
+    })
+    it('gives the common target, or null when the days differ', () => {
+      const par = { base: 3, byWeekday: [null, 40, 40, 40, null, null, null] }
+      expect(parForDays(par, [1, 2, 3])).toBe(40)
+      expect(parForDays(par, [1, 2, 4])).toBeNull()
+      expect(parForDays(undefined, [1, 2])).toBe(0)
+    })
+    it('knows when any of the days has its own number', () => {
+      const par = { base: 3, byWeekday: [null, null, null, null, null, 9, null] }
+      expect(hasOwnParAny(par, [1, 5])).toBeTrue()
+      expect(hasOwnParAny(par, [1, 2])).toBeFalse()
     })
   })
 

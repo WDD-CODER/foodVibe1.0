@@ -22,10 +22,14 @@
 .rq-who {
   display: flex;
   flex-direction: column;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
 }
 
 .rq-name {
+  min-inline-size: 0;
   font-size: var(--fs-md);
+  overflow-wrap: anywhere;
 }
 
 .rq-phone,

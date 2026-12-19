@@ -326,7 +326,7 @@ export class PublicRequestPage {
     if (res.state === 'ready') {
       this.profile_.set(res.profile)
       if (res.profile.kinds.length === 1) this.kind_.set(res.profile.kinds[0].kind)
-      this.party_.set(Math.max(2, this.partyMin_()))
+      this.party_.set(this.withinRules(2))
       this.last_.set(this.readLast())
       this.state_.set(res.profile.kinds.length ? 'ready' : 'unavailable')
       this.unavailableName_.set(res.profile.displayName)
@@ -339,7 +339,12 @@ export class PublicRequestPage {
 
   protected setKind(kind: string): void {
     this.kind_.set(kind)
-    this.party_.set(Math.max(this.party_(), this.partyMin_()))
+    this.party_.set(this.withinRules(this.party_()))
+  }
+
+  /** The server refuses a party above the kind's maximum, so a kind switch or first load never leaves one. */
+  private withinRules(party: number): number {
+    return Math.min(Math.max(party, this.partyMin_()), this.partyMax_() ?? Infinity)
   }
 
   protected answerOf(key: string): string {

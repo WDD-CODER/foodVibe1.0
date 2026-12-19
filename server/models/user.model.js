@@ -19,6 +19,8 @@ const userSchema = new Schema(
     resetTokenExpiresAt: { type: Number, default: null },
     resetRequestedAt: { type: Number, default: null },
     sessionsValidFrom: { type: Number, default: null },
+    // Plan 952: sessions that signed out, { sid, until }, newest last, last 20 kept. Never sent to the client.
+    revokedSessions: { type: [{ _id: false, sid: String, until: Number }], default: undefined },
     // Master version (server/services/master-version.js) this user was last synced against.
     // POST /refresh skips syncMasterToUser when this already matches the current version.
     lastSyncedMasterVersion: { type: Number, default: 0 },

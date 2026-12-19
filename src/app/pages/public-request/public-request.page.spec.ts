@@ -143,6 +143,27 @@ describe('PublicRequestPage (plan 555)', () => {
     expect(el().querySelector('[data-testid="pb-step-contact"]')).toBeTruthy()
   })
 
+  it('switching the kind lowers the party size to the new maximum (plan 952)', async () => {
+    await setup(PROFILE)
+    const form = fixture.componentInstance as unknown as {
+      setKind(kind: string): void
+      party_: { (): number; set(v: number): void }
+    }
+    form.setKind('tasting')
+    form.party_.set(30)
+    form.setKind('table')
+    expect(form.party_()).toBe(10)
+  })
+
+  it('a single kind with a maximum of one starts at one guest (plan 952)', async () => {
+    if (PROFILE.state !== 'ready') throw new Error('fixture')
+    await setup({
+      state: 'ready',
+      profile: { ...PROFILE.profile, kinds: [{ kind: 'tasting', questions: [], rules: { maxPartySize: 1 } }] }
+    })
+    expect((fixture.componentInstance as unknown as { party_: () => number }).party_()).toBe(1)
+  })
+
   it('a deep link to step 3 starts at step 1', async () => {
     await setup(PROFILE)
     query.next(convertToParamMap({ step: '3' }))
@@ -191,7 +212,20 @@ describe('PublicRequestPage (plan 555)', () => {
       const box = el().querySelector<HTMLTextAreaElement>('[data-testid="pb-message"]')
       expect(box).toBeTruthy()
       expect(box?.getAttribute('maxlength')).toBe('1000')
-      expect(el().textContent).toContain('pb_message')
+      expect(el().querySelector('label[for="pb-message"]')?.textContent).toContain('pb_message_title')
+    })
+
+    it('says under the box where the answer comes back (plan 961)', async () => {
+      await toStep3()
+      expect(el().querySelector('[data-testid="pb-message-note"]')?.textContent).toContain('pb_message_note')
+    })
+
+    it('the confirmation of another kind says where the reply appears (plan 961)', async () => {
+      await toStep3()
+      await cmp().submit()
+      await settle()
+      expect(el().querySelector('[data-testid="pb-reply-hint"]')?.textContent).toContain('pb_done_reply_hint')
+      expect(el().querySelector('[data-testid="pb-status-link"]')).toBeTruthy()
     })
 
     it('sends the text as message, and sends none when the box is empty', async () => {
@@ -544,6 +578,7 @@ describe('PublicRequestPage (plan 555)', () => {
       expect(input.wanted.time).toBe('20:00')
       expect(el().querySelector('[data-testid="pb-done-title"]')?.textContent).toContain('pb_done_confirmed_title')
       expect(el().querySelector('[data-testid="pb-calendar"]')).toBeTruthy()
+      expect(el().querySelector('[data-testid="pb-reply-hint"]')?.textContent).toContain('pb_done_reply_hint')
     })
 
     it('confirmed: false shows the waiting title and no calendar button', async () => {
@@ -554,6 +589,7 @@ describe('PublicRequestPage (plan 555)', () => {
       await settle()
       expect(el().querySelector('[data-testid="pb-done-title"]')?.textContent).toContain('pb_done_waiting_title')
       expect(el().querySelector('[data-testid="pb-calendar"]')).toBeNull()
+      expect(el().querySelector('[data-testid="pb-reply-hint"]')?.textContent).toContain('pb_done_reply_hint')
     })
 
     it('409 NO_TABLE returns to step 2 with the alternatives as chips', async () => {

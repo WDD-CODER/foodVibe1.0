@@ -37,12 +37,13 @@ function userOrIpKey(req) {
 /**
  * Plan 543 (C-GUEST) — bucket key for a public (non-member) route: the IPv6-safe IP key plus the
  * business slug, so one visitor's budget on one business never blocks the same visitor on another.
+ * The slug is lower-cased, as the profile lookup reads it (plan 952): capitals do not open a new budget.
  *
  * @param {{ ip?: string, params?: { slug?: string } }} req
  * @returns {string}
  */
 function ipAndSlugKey(req) {
-  return `${ipKeyGenerator(req.ip)}|${req.params?.slug ?? ''}`;
+  return `${ipKeyGenerator(req.ip)}|${String(req.params?.slug ?? '').toLowerCase()}`;
 }
 
 /**

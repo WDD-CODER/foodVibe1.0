@@ -20,6 +20,11 @@ describe('ipAndSlugKey', () => {
     expect(ipAndSlugKey({ ip: '2001:db8::1', params: { slug: 'dana' } })).toBe(`${ipKeyGenerator('2001:db8::1')}|dana`);
   });
 
+  it('counts a slug typed in capitals as the same slug (plan 952)', () => {
+    expect(ipAndSlugKey({ ip: '1.2.3.4', params: { slug: 'RDREP-3-CATERING' } }))
+      .toBe(ipAndSlugKey({ ip: '1.2.3.4', params: { slug: 'rdrep-3-catering' } }))
+  })
+
   it('uses an empty slug when the route has none', () => {
     expect(ipAndSlugKey({ ip: '1.2.3.4' })).toBe(`${ipKeyGenerator('1.2.3.4')}|`);
   });

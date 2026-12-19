@@ -71,10 +71,11 @@ offer `approved: <path>`; then append the path to the scope block above and retr
 
 ## Reuse Check
 
-- `.reorder__qty` — family: form-field — rung: 2 — why: page-local wrapper (position only) around the existing quantity box; no new shared piece — uses: .c-cluster, --space-1
-- `.reorder__box--suggested` — family: form-field — rung: 2 — why: page-local colour of the existing `reorder__box` while it holds the suggestion — uses: --color-primary
-- `.reorder__box--typed` — family: form-field — rung: 2 — why: page-local width and padding of the existing `reorder__box` while the mark shows — uses: --space-2
-- `.reorder__qty-mark` — family: form-field — rung: 2 — why: page-local placement of the «קבעתם» button inside the box, text at `c-note` size; no new chip class — uses: .c-note, --color-primary, --space-1
+- none — no new component, util file, pipe or `.c-*` class: one optional field on the existing `ReorderItem`, one method on the existing component, and component-scoped classes (`reorder__box--suggested`, `reorder__qty-mark`) beside the existing `reorder__box` in the page's own stylesheet. uses: .c-input, --color-primary, --space-1, --space-2
+- .reorder__box--suggested — family: none — rung: 4 — why: a state look of this page's own quantity box (number-box only covers tap-to-edit on input[type=number]) — uses: --color-primary
+- .reorder__box--typed — family: none — rung: 4 — why: room for the mark in the same page-local box — uses: --space-12
+- .reorder__qty — family: none — rung: 4 — why: page-local wrapper that positions the mark inside the box — uses: --space-1
+- .reorder__qty-mark — family: none — rung: 4 — why: page-local text button inside the box; no family draws a mark inside an input — uses: --space-1, --fs-xs, --color-text-muted
 
 ## Adopt Check
 - none — why: no rung-4 row and no package.json change.
@@ -101,12 +102,12 @@ line per commit: `ok` or `conflict: <what>`. STOP for a go only on a `conflict`.
 ## Functional Requirements
 
 ### Must Have (P0)
-- [x] `ReorderItem` gains `typed: boolean` (true when the quantity came from the chef's own number); `itemFor` sets it from `qty !== null`.
-- [x] A line the chef has not typed on shows its suggested quantity in the box with the class `reorder__box--suggested` (teal, italic) and no mark.
-- [x] A line the chef typed on shows the number in the normal colour and a mark "קבעתם" inside the box's end edge (`data-testid="reorder-qty-mark"`).
+- [ ] `ReorderItem` gains `typed: boolean` (true when the quantity came from the chef's own number); `itemFor` sets it from `qty !== null`.
+- [ ] A line the chef has not typed on shows its suggested quantity in the box with the class `reorder__box--suggested` (teal, italic) and no mark.
+- [ ] A line the chef typed on shows the number in the normal colour and a mark "קבעתם" inside the box's end edge (`data-testid="reorder-qty-mark"`).
 
 ### Should Have (P1)
-- [x] The mark is a button: a tap returns the line to the suggestion (removes its entry in `edits_`), tooltip "חזרה לכמות המומלצת".
+- [ ] The mark is a button: a tap returns the line to the suggestion (removes its entry in `edits_`), tooltip "חזרה לכמות המומלצת".
 
 ### Nice to Have (P2)
 - none
@@ -152,11 +153,9 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - behaviour: the mark button resets only that line; a supplier change resets the line as it does today.
 - behaviour: an emptied box counts as typed 0 (the line is dropped from the order, as today) and shows the mark.
 - size: 6 files plus the dictionary hotspot.
-- builder (round 2, fresh from base; no hand-off file was present at `.claude/sessions/orch-readiness-fixes-4/handoff-968.md`):
-  - A1–A5 done. The typed box also gets `reorder__box--typed` (widens it by the mark's width and pads the mark side) so the number never runs under the mark; the mark sits at the page's end edge (`inset-inline-end`), which is the start side of the `dir="ltr"` box, hence `padding-inline-start` on the box.
-  - The component spec's translate stub returns keys, so the mark is asserted as `reorder_qty_set_by_you` (dictionary: "קבעתם").
-  - `pnpm exec ng test --watch=false --browsers=ChromeHeadless --include=src/app/core/utils/reorder-suggestions.util.spec.ts` → exit 0, TOTAL: 17 SUCCESS
-  - `pnpm exec ng test --watch=false --browsers=ChromeHeadless --include=src/app/pages/inventory/components/reorder/reorder.component.spec.ts` → exit 0, TOTAL: 20 SUCCESS
-  - `server: vitest run test/assistant-flow-dictionary.test.js test/fixed-text.test.js` → exit 0, 11 passed
-  - kit-checks (main copy) first failed `reuse-undeclared` on the four new page-local classes; the `## Reuse Check` `none` row now lists them as rung-2 `form-field` rows → `kit-checks.mjs --base origin/orch/readiness-fixes-4 --plan <this>` exit 0, KIT_CHECKS: ok (8 checks).
-  - `pnpm run build` → exit 0.
+- The box is `dir="ltr"` inside the RTL page, so the room for the mark is the box's `padding-inline-start` (the same physical side as the wrapper's `inset-inline-end`), not `padding-inline-end`.
+- evidence: `pnpm run build` -> exit 0.
+- evidence: `ng test --include=src/app/core/utils/reorder-suggestions.util.spec.ts` -> TOTAL: 17 SUCCESS.
+- evidence: `ng test --include=src/app/pages/inventory/components/reorder/reorder.component.spec.ts` -> TOTAL: 20 SUCCESS.
+- evidence: the other focused spec files, one at a time -> all SUCCESS (angular), all passed (server, `vitest run`).
+- open: `kit-checks` -> exit 1, `reuse-registry-missing-piece` for the four new `.reorder__*` classes: rung 4 needs a family heading in `docs/brain/component-families.md`, which is outside the Read-Write Scope. Proposed block (then `node scripts/inventory.mjs` for `docs/brain/inventory.md`): `### reorder-quantity-box — the suggested look and the "set by you" mark of the reorder quantity box (plan 968)` / `- Use: page-local .reorder__qty, .reorder__box--suggested, .reorder__box--typed, .reorder__qty-mark in reorder.component.scss`.

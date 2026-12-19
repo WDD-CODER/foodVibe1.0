@@ -158,6 +158,13 @@ describe('reorder-suggestions.util', () => {
     expect(more.pack?.count).toBe(2)
   })
 
+  it('tells a suggested quantity from a typed one', () => {
+    const packed = product({ sources: [{ supplierId: 's1', price: 5, packSize: 25, packUnit: 'שק' }] })
+    const { lines } = build([packed], [{ productId: 'p1', baseQuantity: 4, countedAt: NOW }])
+    expect(itemFor(lines[0], 's1', null)).toEqual(jasmine.objectContaining({ qty: 25, typed: false }))
+    expect(itemFor(lines[0], 's1', 7)).toEqual(jasmine.objectContaining({ qty: 7, typed: true }))
+  })
+
   it('rounds to the supplier purchase unit, as the event cards do, and prices the whole pack', () => {
     const sacks = product({
       purchaseOptions: [
@@ -210,18 +217,6 @@ describe('reorder-suggestions.util', () => {
     expect(chooseReorderSupplier(p, SUPPLIERS)).toBeNull()
     const { lines } = build([p], [{ productId: 'p1', baseQuantity: 1, countedAt: NOW }])
     expect(lines[0].supplierId).toBeNull()
-  })
-
-  it('marks a quantity as typed only when the chef gave one (plan 968)', () => {
-    const packed = product({ sources: [{ supplierId: 's1', price: 5, packSize: 25, packUnit: 'שק' }] })
-    const { lines } = build([packed], [{ productId: 'p1', baseQuantity: 4, countedAt: NOW }])
-    const suggested = itemFor(lines[0], 's1', null)
-    expect(suggested.typed).toBeFalse()
-    expect(suggested.qty).toBe(25)
-    const typed = itemFor(lines[0], 's1', 7)
-    expect(typed.typed).toBeTrue()
-    expect(typed.qty).toBe(7)
-    expect(itemFor(lines[0], 's1', 25).typed).toBeTrue()
   })
 
   it('drops a line whose manual quantity is 0', () => {

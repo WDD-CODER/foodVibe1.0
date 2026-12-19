@@ -8,6 +8,7 @@ import { KeyResolutionService } from './key-resolution.service'
 import { UserService } from './user.service'
 import { signal } from '@angular/core'
 import { HttpErrorResponse } from '@angular/common/http'
+import { Location } from '@angular/common'
 
 /** Fake taxonomyTerms backend: query returns the given terms; post echoes the body as a stored term. */
 function fakeTermStorage(terms: Record<string, unknown>[] = []): jasmine.SpyObj<StorageService> {
@@ -263,5 +264,38 @@ describe('UnitRegistryService — edit a custom unit', () => {
     expect(results).toEqual([false, false, false])
     expect(storageSpy.put).not.toHaveBeenCalled()
     expect(service.getConversion('kg')).toBe(1000)
+  }))
+})
+
+describe('UnitRegistryService on the guest booking page (plan 952)', () => {
+  function setup(path: string) {
+    const storage = fakeTermStorage()
+    const none = (name: string) => jasmine.createSpyObj(name, ['info', 'warn', 'error'])
+    TestBed.configureTestingModule({
+      providers: [
+        UnitRegistryService,
+        { provide: StorageService, useValue: storage },
+        { provide: UserService, useValue: { user_: signal(null), isAdmin_: signal(false) } },
+        { provide: UserMsgService, useValue: none('UserMsgService') },
+        { provide: LoggingService, useValue: none('LoggingService') },
+        { provide: TranslationService, useValue: none('TranslationService') },
+        { provide: KeyResolutionService, useValue: none('KeyResolutionService') },
+        { provide: Location, useValue: { path: () => path } }
+      ]
+    })
+    TestBed.inject(UnitRegistryService)
+    return storage
+  }
+
+  it('starts no taxonomy load at /book/', fakeAsync(() => {
+    const storage = setup('/book/rdrep-2-cafe')
+    tick()
+    expect(storage.query).not.toHaveBeenCalled()
+  }))
+
+  it('loads the units on any other page', fakeAsync(() => {
+    const storage = setup('/dashboard')
+    tick()
+    expect(storage.query).toHaveBeenCalledWith('taxonomyTerms')
   }))
 })

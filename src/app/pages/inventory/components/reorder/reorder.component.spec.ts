@@ -13,6 +13,7 @@ import { PermissionService } from '@services/permission.service'
 import { PurchaseOrderDataService } from '@services/purchase-order-data.service'
 import { TranslationService } from '@services/translation.service'
 import { UserMsgService } from '@services/user-msg.service'
+import { SupplierPickerComponent } from 'src/app/shared/supplier-picker/supplier-picker.component'
 import { ReceivingService } from 'src/app/pages/receiving/receiving.service'
 import { StockCountService } from '../../services/stock-count.service'
 import { ReorderComponent } from './reorder.component'
@@ -195,6 +196,77 @@ describe('ReorderComponent', () => {
     expect(createOrder.calls.mostRecent().args[0].lines[0].buyQty).toBe(120)
   })
 
+  describe('suggested and typed quantity (plan 968)', () => {
+    const box = () => q('reorder-qty') as HTMLInputElement
+    async function type(value: string): Promise<void> {
+      box().value = value
+      box().dispatchEvent(new Event('input'))
+      await settle()
+    }
+    function expectSuggested(value: string): void {
+      expect(box().value).toBe(value)
+      expect(box().classList).toContain('reorder__box--suggested')
+      expect(q('reorder-qty-mark')).toBeNull()
+    }
+    function expectTyped(value: string): void {
+      expect(box().value).toBe(value)
+      expect(box().classList).not.toContain('reorder__box--suggested')
+      expect(all('reorder-qty-mark')).toHaveSize(1)
+      expect(q('reorder-qty-mark')?.textContent?.trim()).toBe('reorder_qty_set_by_you')
+    }
+    async function oneLine(): Promise<void> {
+      products.set([product('p1', 'קמח', 's1')])
+      suppliers.set([supplier('s1', 'ירקות כהן')])
+      await setup([counted('p1', 4)])
+    }
+
+    it('shows the suggestion without a mark, then marks a typed number and uses it', async () => {
+      await oneLine()
+      expectSuggested('6')
+      await type('7')
+      expectTyped('7')
+      expect(q('reorder-line-price')?.textContent).toContain('35.00')
+      await click('reorder-save')
+      expect(createOrder.calls.mostRecent().args[0].lines[0].buyQty).toBe(7)
+    })
+
+    it('counts the suggested number typed by hand as typed', async () => {
+      await oneLine()
+      await type('6')
+      expectTyped('6')
+    })
+
+    it('returns to the suggestion when the mark is clicked', async () => {
+      await oneLine()
+      await type('9')
+      await click('reorder-qty-mark')
+      expectSuggested('6')
+    })
+
+    it('restores the suggested 0 in an emptied box of an uncounted product', async () => {
+      products.set([product('p1', 'קמח', 's1')])
+      suppliers.set([supplier('s1', 'ירקות כהן')])
+      await setup([])
+      await type('')
+      await click('reorder-qty-mark')
+      expectSuggested('0')
+    })
+
+    it('drops the mark when another supplier is picked', async () => {
+      const sources = [
+        { supplierId: 's1', price: 5 },
+        { supplierId: 's2', price: 6 }
+      ]
+      products.set([product('p1', 'קמח', 's1', { sources })])
+      suppliers.set([supplier('s1', 'ירקות כהן'), supplier('s2', 'שמנים לוי')])
+      await setup([counted('p1', 4)])
+      await type('9')
+      fixture.debugElement.query(By.directive(SupplierPickerComponent)).componentInstance.picked.emit('s2')
+      await settle()
+      expectSuggested('6')
+    })
+  })
+
   it('saves a card as a stock draft', async () => {
     twoSuppliers()
     await setup([counted('p1', 4)])
@@ -337,79 +409,6 @@ describe('ReorderComponent', () => {
       money.set(false)
       await settle()
       expect(all('reorder-line-price')).toHaveSize(0)
-    })
-  })
-
-  describe('suggested and typed quantities (plan 968)', () => {
-    const line = () => all('reorder-line')[0]
-    const box = () => line().querySelector<HTMLInputElement>('[data-testid="reorder-qty"]') as HTMLInputElement
-    const marks = () => Array.from(line().querySelectorAll<HTMLElement>('[data-testid="reorder-qty-mark"]'))
-    async function type(value: string): Promise<void> {
-      box().value = value
-      box().dispatchEvent(new Event('input'))
-      await settle()
-    }
-
-    it('shows the suggestion in its own colour with no mark before the chef types', async () => {
-      products.set([product('p1', 'קמח', 's1')])
-      suppliers.set([supplier('s1', 'ירקות כהן')])
-      await setup([counted('p1', 4)])
-      expect(box().value).toBe('6')
-      expect(box().classList).toContain('reorder__box--suggested')
-      expect(marks()).toHaveSize(0)
-    })
-
-    it('a typed number loses the suggested colour, gets one mark, and is what the order and price use', async () => {
-      products.set([product('p1', 'קמח', 's1')])
-      suppliers.set([supplier('s1', 'ירקות כהן')])
-      await setup([counted('p1', 4)])
-      await type('7')
-      expect(box().value).toBe('7')
-      expect(box().classList).not.toContain('reorder__box--suggested')
-      expect(marks()).toHaveSize(1)
-      expect(marks()[0].textContent?.trim()).toBe('reorder_qty_set_by_you')
-      expect(q('reorder-line-price')?.textContent?.trim()).toBe('₪35.00')
-      await click('reorder-save')
-      expect(createOrder.calls.mostRecent().args[0].lines[0].buyQty).toBe(7)
-    })
-
-    it('typing the suggested number itself still counts as typed', async () => {
-      products.set([product('p1', 'קמח', 's1')])
-      suppliers.set([supplier('s1', 'ירקות כהן')])
-      await setup([counted('p1', 4)])
-      await type('6')
-      expect(box().value).toBe('6')
-      expect(box().classList).not.toContain('reorder__box--suggested')
-      expect(marks()).toHaveSize(1)
-    })
-
-    it('tapping the mark goes back to the suggestion', async () => {
-      products.set([product('p1', 'קמח', 's1')])
-      suppliers.set([supplier('s1', 'ירקות כהן')])
-      await setup([counted('p1', 4)])
-      await type('7')
-      marks()[0].click()
-      await settle()
-      expect(marks()).toHaveSize(0)
-      expect(box().value).toBe('6')
-      expect(box().classList).toContain('reorder__box--suggested')
-    })
-
-    it('picking another supplier drops the mark and works the suggestion out again', async () => {
-      const two = [
-        { supplierId: 's1', price: 5 },
-        { supplierId: 's2', price: 6 }
-      ]
-      products.set([product('p1', 'קמח', 's1', { sources: two })])
-      suppliers.set([supplier('s1', 'ירקות כהן'), supplier('s2', 'שמנים לוי')])
-      await setup([counted('p1', 4)])
-      await type('7')
-      expect(marks()).toHaveSize(1)
-      fixture.debugElement.query(By.css('app-supplier-picker')).triggerEventHandler('picked', 's2')
-      await settle()
-      expect(marks()).toHaveSize(0)
-      expect(box().value).toBe('6')
-      expect(box().classList).toContain('reorder__box--suggested')
     })
   })
 

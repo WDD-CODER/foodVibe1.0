@@ -264,15 +264,6 @@ export class ReorderComponent implements OnInit {
     this.edits_.update((e) => ({ ...e, [line.productId]: qty }))
   }
 
-  /** Plan 968: the «קבעתם» mark — the line goes back to its suggested quantity. */
-  protected resetQty(line: ReorderLine): void {
-    this.edits_.update((e) => {
-      const next = { ...e }
-      delete next[line.productId]
-      return next
-    })
-  }
-
   protected pickSupplier(line: ReorderLine, supplierId: string | null): void {
     this.picks_.update((p) => {
       const next = { ...p }
@@ -282,6 +273,18 @@ export class ReorderComponent implements OnInit {
     })
     // A new supplier has its own packs: the suggestion is worked out again for it.
     this.resetQty(line)
+  }
+
+  /** Drops the chef's own number, so the line shows the suggestion again. */
+  protected resetQty(line: ReorderLine, box?: HTMLInputElement): void {
+    this.edits_.update((e) => {
+      const next = { ...e }
+      delete next[line.productId]
+      return next
+    })
+    // An emptied box keeps its text when the suggestion is also 0: the binding sees no change.
+    const item = this.items_().find((i) => i.line.productId === line.productId)
+    if (box && item) box.value = String(item.qty)
   }
 
   protected productOf(line: ReorderLine) {

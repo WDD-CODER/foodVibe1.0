@@ -4752,8 +4752,6 @@
     "reorder_not_counted": "לא נספר",
     "reorder_not_counted_hint": "אין ספירת מלאי למוצר הזה. אפשר להקליד כמות בעצמכם.",
     "reorder_stale_hint": "הספירה בת {n} ימים — ייתכן שהמלאי השתנה",
-    "reorder_qty_set_by_you": "קבעתם",
-    "reorder_qty_back_to_suggestion": "חזרה לכמות המומלצת",
     "reorder_save_draft": "שמירה כטיוטה",
     "reorder_send_whatsapp": "שליחה ב-WhatsApp",
     "reorder_mark_sent": "סימון כנשלחה",
@@ -4764,6 +4762,8 @@
     "reorder_set_par_link": "הגדרת רמות מלאי",
     "reorder_message_title": "הזמנה ל-{supplier}",
     "reorder_next_delivery_for": "אספקה הבאה: {when}",
+    "reorder_qty_set_by_you": "קבעתם",
+    "reorder_qty_back_to_suggestion": "חזרה לכמות המומלצת",
     "stage_filter_default": "פעילים ובוצעו",
     "event_done_chip": "בוצע",
     "event_done_hint": "האירוע בוצע ונסגר",
@@ -5003,6 +5003,10 @@
     "stk_past_open_lines": "הצגת שורות הספירה",
     "par_prep_on_hand_note": "לחישוב בלבד — לא נשמר. את המלאי של היום מזינים בדף ההכנות",
     "par_one_day_note": "היעד כאן חל רק על {day}. כדי לקבוע יעד לכל השבוע בחרו \"כל הימים\"",
+    "par_list_title_all": "יעד לכל הימים",
+    "par_list_title_days": "יעד ל: {days}",
+    "par_mixed": "משתנה",
+    "par_one_day_note_many": "היעד כאן חל רק על {days}. כדי לקבוע יעד לכל השבוע בחרו \"כל הימים\"",
     "rb_open_sub_recipe": "פתיחת ההכנה",
     "rb_chain_unsaved_confirm": "יש שינויים שלא נשמרו ב: {names}",
     "rb_chain_save_all_and_leave": "שמור הכל וצא",
@@ -5059,6 +5063,10 @@
     "loading_loaded_by": "נטען על ידי {name} · {time}",
     "fd_reason_too_soon_days": "מוקדם מדי — צריך לפחות {days} ימים מראש",
     "fd_reason_too_soon_day": "מוקדם מדי — צריך לפחות יום אחד מראש",
-    "own_item_mark": "שלי"
+    "own_item_mark": "שלי",
+    "pb_message_title": "כתבו לנו הודעה (לא חובה)",
+    "pb_message_note": "התשובה שלנו תופיע בעמוד המעקב של הבקשה — תקבלו את הקישור אחרי השליחה",
+    "pb_done_reply_hint": "כשנחזור אליכם, התשובה תופיע בעמוד המעקב — שמרו את הקישור או לחצו על «מעקב אחרי הבקשה»",
+    "pb_replies_waiting": "כשתהיה תשובה היא תופיע כאן — העמוד מתעדכן מעצמו"
   }
 }

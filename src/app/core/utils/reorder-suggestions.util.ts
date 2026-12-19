@@ -57,7 +57,7 @@ export interface ReorderItem {
   supplierId: string | null
   /** The quantity to order in the base unit (the chef may have edited it). */
   qty: number
-  /** Plan 968 — true when `qty` is the chef's own number, false while it is the suggestion. */
+  /** True when `qty` is the chef's own number, not the suggestion. */
   typed: boolean
   pack: { count: number; size: number; unit: string } | null
   /** What the line is expected to cost at the card's supplier; null when it has no price there. */

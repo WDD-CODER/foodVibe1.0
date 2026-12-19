@@ -170,4 +170,14 @@ describe('RequestCardComponent (plan 552)', () => {
       'rq_reason_date_taken — מלא'
     )
   })
+
+  it('wraps a 200-letter name with no spaces inside its card (plan 952)', () => {
+    setup(request({ guestName: 'א'.repeat(200) }))
+    el().style.width = '20rem'
+    const name = el().querySelector('.rq-name') as HTMLElement
+    const card = el().querySelector('.rq-card') as HTMLElement
+    expect(getComputedStyle(name).overflowWrap).toBe('anywhere')
+    expect(name.scrollWidth).toBeLessThanOrEqual(card.clientWidth)
+    expect(card.scrollWidth).toBeLessThanOrEqual(card.clientWidth)
+  })
 })

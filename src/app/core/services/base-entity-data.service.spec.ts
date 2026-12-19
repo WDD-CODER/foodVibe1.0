@@ -1,5 +1,6 @@
 import { fakeAsync, flushMicrotasks, TestBed, tick } from '@angular/core/testing'
 import { Injectable } from '@angular/core'
+import { Location } from '@angular/common'
 import { HttpErrorResponse } from '@angular/common/http'
 import { BaseEntityDataService } from './base-entity-data.service'
 import { StorageService } from './async-storage.service'
@@ -199,5 +200,40 @@ describe('BaseEntityDataService live changes (plan 872)', () => {
     }
     expect(storage.query).not.toHaveBeenCalled()
     expect(storage.get).not.toHaveBeenCalled()
+  })
+})
+
+@Injectable()
+class AutoRowDataService extends BaseEntityDataService<Row> {
+  constructor() {
+    super('auto-rows')
+  }
+}
+
+describe('BaseEntityDataService on the guest booking page (plan 952)', () => {
+  function setup(path: string) {
+    const storage = jasmine.createSpyObj<StorageService>('StorageService', ['query'])
+    storage.query.and.callFake(<T>() => Promise.resolve([] as T[]))
+    TestBed.configureTestingModule({
+      providers: [
+        AutoRowDataService,
+        { provide: StorageService, useValue: storage },
+        { provide: LoggingService, useValue: jasmine.createSpyObj('LoggingService', ['info', 'warn', 'error']) },
+        { provide: Location, useValue: { path: () => path } }
+      ]
+    })
+    return { service: TestBed.inject(AutoRowDataService), storage }
+  }
+
+  it('reads nothing at /book/ until ensureLoaded() is called', async () => {
+    const { service, storage } = setup('/book/rdrep-2-cafe')
+    expect(storage.query).not.toHaveBeenCalled()
+    await service.ensureLoaded()
+    expect(storage.query).toHaveBeenCalledTimes(1)
+  })
+
+  it('reads at once on any other page', () => {
+    const { storage } = setup('/dashboard')
+    expect(storage.query).toHaveBeenCalledTimes(1)
   })
 })
