@@ -212,7 +212,20 @@ describe('PublicRequestPage (plan 555)', () => {
       const box = el().querySelector<HTMLTextAreaElement>('[data-testid="pb-message"]')
       expect(box).toBeTruthy()
       expect(box?.getAttribute('maxlength')).toBe('1000')
-      expect(el().textContent).toContain('pb_message')
+      expect(el().querySelector('label[for="pb-message"]')?.textContent).toContain('pb_message_title')
+    })
+
+    it('says under the box where the answer comes back (plan 961)', async () => {
+      await toStep3()
+      expect(el().querySelector('[data-testid="pb-message-note"]')?.textContent).toContain('pb_message_note')
+    })
+
+    it('the confirmation of another kind says where the reply appears (plan 961)', async () => {
+      await toStep3()
+      await cmp().submit()
+      await settle()
+      expect(el().querySelector('[data-testid="pb-reply-hint"]')?.textContent).toContain('pb_done_reply_hint')
+      expect(el().querySelector('[data-testid="pb-status-link"]')).toBeTruthy()
     })
 
     it('sends the text as message, and sends none when the box is empty', async () => {
@@ -565,6 +578,7 @@ describe('PublicRequestPage (plan 555)', () => {
       expect(input.wanted.time).toBe('20:00')
       expect(el().querySelector('[data-testid="pb-done-title"]')?.textContent).toContain('pb_done_confirmed_title')
       expect(el().querySelector('[data-testid="pb-calendar"]')).toBeTruthy()
+      expect(el().querySelector('[data-testid="pb-reply-hint"]')?.textContent).toContain('pb_done_reply_hint')
     })
 
     it('confirmed: false shows the waiting title and no calendar button', async () => {
@@ -575,6 +589,7 @@ describe('PublicRequestPage (plan 555)', () => {
       await settle()
       expect(el().querySelector('[data-testid="pb-done-title"]')?.textContent).toContain('pb_done_waiting_title')
       expect(el().querySelector('[data-testid="pb-calendar"]')).toBeNull()
+      expect(el().querySelector('[data-testid="pb-reply-hint"]')?.textContent).toContain('pb_done_reply_hint')
     })
 
     it('409 NO_TABLE returns to step 2 with the alternatives as chips', async () => {

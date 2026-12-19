@@ -269,9 +269,32 @@ describe('plan 931: the guest message opens a conversation', () => {
     expect(msgs[0]).toMatchObject({ direction: 'in', author: 'guest', text: WORDS, conversationId: convs[0]._id })
   })
 
-  it('no message: no conversation; 1,001 characters: 400', async () => {
-    expect((await send('cafe-a')).status).toBe(201)
-    expect(await col('conversations').countDocuments({})).toBe(0)
+  it('no message: one conversation with the fixed line, for the client of the request', async () => {
+    // cafe-b: the public write limiter counts 20 sends per slug, and cafe-a is near it.
+    expect((await send('cafe-b')).status).toBe(201)
+    const reqDoc = await col('requests').findOne({})
+    const client = await col('clients').findOne({})
+    const convs = await col('conversations').find({}).toArray()
+    expect(convs).toHaveLength(1)
+    expect(convs[0]).toMatchObject({ channel: 'web_form', requestId: reqDoc._id, clientId: client._id, businessId: 'bB' })
+    expect(await col('clients').countDocuments({})).toBe(1)
+    const msgs = await col('messages').find({}).toArray()
+    expect(msgs).toHaveLength(1)
+    expect(msgs[0]).toMatchObject({ direction: 'in', author: 'guest', text: 'הבקשה נשלחה בטופס, ללא הודעה', conversationId: convs[0]._id })
+  })
+
+  it('a reply of the owner reaches a guest who wrote nothing', async () => {
+    const { token } = (await send('cafe-b')).body
+    const conv = await col('conversations').findOne({})
+    await col('messages').insertOne({
+      _id: 'm-reply', businessId: 'bB', conversationId: conv._id, direction: 'out', author: 'member', kind: 'text',
+      text: 'תודה, נחזור אליך היום', at: 10, providerMessageId: 'o-reply', status: 'delivered',
+    })
+    const res = await request(app).get(`/api/v1/public/cafe-b/requests/${token}`)
+    expect(res.body.replies).toEqual([{ at: 10, text: 'תודה, נחזור אליך היום' }])
+  })
+
+  it('a message of 1,001 characters: 400; of 1,000: 201', async () => {
     expect((await send('cafe-a', { ...BODY, message: 'א'.repeat(1001) })).status).toBe(400)
     expect((await send('cafe-a', { ...BODY, message: 'א'.repeat(1000) })).status).toBe(201)
   })

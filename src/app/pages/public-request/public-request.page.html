@@ -32,6 +32,7 @@
     <p>{{ doneText_() }}</p>
     }
     <p class="pb-reference" data-testid="pb-reference">{{ referenceText_() }}</p>
+    <p class="pb-sub" data-testid="pb-reply-hint">{{ 'pb_done_reply_hint' | translatePipe }}</p>
     <div class="pb-actions">
       <a class="c-btn-primary" data-testid="pb-status-link" [routerLink]="statusLink_()"
         >{{ 'pb_status_link' | translatePipe }}</a
@@ -288,7 +289,7 @@
         }
       </div>
       <div class="c-input-stack">
-        <label for="pb-message">{{ 'pb_message' | translatePipe }}</label>
+        <label for="pb-message">{{ 'pb_message_title' | translatePipe }}</label>
         <textarea
           id="pb-message"
           name="pb-message"
@@ -300,6 +301,7 @@
           [ngModel]="message_()"
           (ngModelChange)="message_.set($event)"
         ></textarea>
+        <p class="pb-sub" data-testid="pb-message-note">{{ 'pb_message_note' | translatePipe }}</p>
       </div>
       <label class="c-chip c-chip--toggle pb-consent">
         <input

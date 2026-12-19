@@ -122,14 +122,19 @@ async function repliesOf(request) {
   return rows.map(m => ({ at: m.at, text: m.text }))
 }
 
-/** Plan 931: the guest's own words open one conversation for this request (channel `web_form`); never fails the request. */
+/** Plan 961: the first line of a conversation whose guest left the message box empty. */
+const NO_MESSAGE_LINE = 'הבקשה נשלחה בטופס, ללא הודעה'
+
+/**
+ * Plans 931 and 961: every request opens one conversation (channel `web_form`), with the guest's own words or the fixed
+ * line, so the owner can always answer; never fails the request.
+ */
 async function openConversation(req, request, client, message) {
-  if (!message) return
   try {
     const id = String(request._id)
     await handleInbound(db(), {
       businessId: request.businessId, channel: 'web_form', waId: 'f' + id.replace(/-/g, ''), guestName: request.guestName,
-      text: message, providerMessageId: 'form:' + id, at: Date.now(), actor: guestActor('form'), clientId: client._id, requestId: request._id,
+      text: message || NO_MESSAGE_LINE, providerMessageId: 'form:' + id, at: Date.now(), actor: guestActor('form'), clientId: client._id, requestId: request._id,
     }, { log: req.log })
   } catch (err) {
     req.log.warn({ event: 'public.request.conversation_failed', slug: req.params.slug, errName: err && err.name })
