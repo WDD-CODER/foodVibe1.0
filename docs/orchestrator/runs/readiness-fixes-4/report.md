@@ -1,9 +1,8 @@
 # Orchestrator run readiness-fixes-4
 
-Run branch: `orch/readiness-fixes-4` (from `origin/main` at a7a0b76) · started 2026-12-17T20:11:23.160Z · finished 2026-12-19T17:16:49.486Z
-Result: 33 merged, 1 parked, skipped or left out, 34 in the run (counted from git and status.json).
-`main` untouched: yes (20 plan/todo file(s) changed on main) — origin/main is 38612ad.
-Stopped: final gate failed: pnpm run test:ci — TOTAL: 1 FAILED, 5829 SUCCESS — no plan in this run changed the failing files — may be this machine (try the same command on the run's base commit)
+Run branch: `orch/readiness-fixes-4` (from `origin/main` at a7a0b76) · started 2026-12-17T20:11:23.160Z · finished 2026-12-19T20:33:15.028Z
+Result: 34 merged, 0 parked, skipped or left out, 34 in the run (counted from git and status.json).
+`main` untouched: yes (20 plan/todo file(s) changed on main) — origin/main is 8775754.
 
 ## Stops
 
@@ -11,15 +10,13 @@ Stopped: final gate failed: pnpm run test:ci — TOTAL: 1 FAILED, 5829 SUCCESS �
 - attempt 2 · 2026-12-18T02:23:13.020Z · final gate failed: pnpm run test:ci — TOTAL: 1 FAILED, 5640 SUCCESS — no plan in this run changed the failing files — may be this machine (try the same command on the run's base commit)
 - attempt 9 · 2026-12-19T17:16:39.193Z · final gate failed: pnpm run test:ci — TOTAL: 1 FAILED, 5829 SUCCESS — no plan in this run changed the failing files — may be this machine (try the same command on the run's base commit)
 
-Final gate: failed: pnpm run test:ci (attempt 1)
-Failing: TOTAL: 1 FAILED, 5829 SUCCESS
-Final gate note: no plan in this run changed the failing files — may be this machine (try the same command on the run's base commit)
+Final gate: ok (attempt 1)
 
 ## Decided without you
 
-27 decision(s) the run made itself. Read them before `merge it`; each says how to undo it.
+29 decision(s) the run made itself. Read them before `merge it`; each says how to undo it.
 
-### Scope (10)
+### Scope (11)
 
 - plan 921 · advisor · scope: ask 921-2 ("test:server fails on the run branch itself at server/test/dish-analysis-store.test.js:88 (plan 917 made the dish name a staff field). May plan 921 fix that test") answered: approved: server/test/dish-analysis-store.test.js
   - why: scope: 1 path(s) inside the repo, none sensitive (1 of 5 for this plan)
@@ -51,6 +48,9 @@ Final gate note: no plan in this run changed the failing files — may be this m
 - plan 965 · advisor · scope: ask 965-1 ("May plan 965 change the expected demo-file count from 9 to 10 in scripts/test/demo-files.test.mjs? This fixes the CI script test, not the unidentified Karma fai") answered: approved: scripts/test/demo-files.test.mjs
   - why: scope: 1 path(s) inside the repo, none sensitive (1 of 5 for this plan)
   - undo: before merge it: on the run branch, git checkout origin/main -- scripts/test/demo-files.test.mjs (drops the plan's change to that file), commit, push
+- plan 968 · advisor · scope: ask 968-2 ("May plan 968 add one family entry for the reorder quantity box to docs/brain/component-families.md and regenerate docs/brain/inventory.md, so the reuse check pa") answered: approved: docs/brain/component-families.md, docs/brain/inventory.md
+  - why: scope: 2 path(s) inside the repo, none sensitive (2 of 5 for this plan)
+  - undo: before merge it: on the run branch, git checkout origin/main -- docs/brain/component-families.md docs/brain/inventory.md (drops the plan's change to those files), commit, push
 
 ### Retry or park (5)
 
@@ -100,7 +100,7 @@ Final gate note: no plan in this run changed the failing files — may be this m
   - why: an existing test the plan changed now checks less; it may be right (an old check removed on purpose) or a test bent to pass
   - undo: read the diff: git diff 8748d9e5^1 8748d9e5 -- server/test/business-team.test.js
 
-### Other (4)
+### Other (5)
 
 - plan 942 · design: [design:cook-amount] new family cook-amount (nearest family: none) — picture: (no picture: no catalog page set)
   - why: the plan added a design piece; no ui.catalogRoute is set, so no picture was taken
@@ -109,6 +109,8 @@ Final gate note: no plan in this run changed the failing files — may be this m
 - plan 945 · design: [design:format-weight] new family format-weight (nearest family: legacy-password-hash-count) — picture: (no picture: no catalog page set)
   - why: the plan added a design piece; no ui.catalogRoute is set, so no picture was taken
 - plan 954 · design: [design:booking-dialogs] new family booking-dialogs (nearest family: scheduled-jobs) — picture: (no picture: no catalog page set)
+  - why: the plan added a design piece; no ui.catalogRoute is set, so no picture was taken
+- plan 968 · design: [design:reorder-quantity-box] new family reorder-quantity-box (nearest family: number-box) — picture: (no picture: no catalog page set)
   - why: the plan added a design piece; no ui.catalogRoute is set, so no picture was taken
 
 ## Plans
@@ -148,16 +150,16 @@ Final gate note: no plan in this run changed the failing files — may be this m
 | 965 Demo data so the credit-note, month-close and POS-import checks can be done | merged | 1 | build | 10d6775 | replan needed: ESCALATE: scope — `node --test scripts/test/demo-files.test.mjs` fails (10 !== 9 at line 51) because plan 965 added docs/demo-files/sales-pos-rdrs.csv, and that test file is outside the plan's Read-Write Scope. — ask 965-1 not answered: the final gate's fix round ends the run |
 | 966 A deleted product stays in its recipes as a named row without a price, with a button to bring it back from the bin | merged | 0 | build | 6cc1794 |  |
 | 967 Target levels: pick several weekdays at once and set one target for all of them | merged | 0 | build | af40ea6 |  |
-| 968 Reorder: the order quantity shows the suggested amount until you type, and marks your own number | parked | 2 | build → judgment |  | review STOP: major src/app/pages/inventory/components/reorder/reorder.component.scss:98 P0: the suggested quantity never shows in teal (fix rounds used: 2 of 2) — needs the Human — ask 968-1 answered: park (by the advisor) |
+| 968 Reorder: the order quantity shows the suggested amount until you type, and marks your own number | merged | 1 | build | 9daa3f9 |  |
 
 ## Scorecard
 
-- Wall: 2705.2 min · gate passes: 52 · asks raised mid-run: 17
-- Minutes per state (summed over plans): parked 2954.7 · building 1014.6 · gate 355.1 · queued 302.5 · fixing 180.5 · asking 86.5 · checking 52.9 · merging 5.4
-- Checks left out (cached, skipped, not run, same tree): 64, about 36.2 min saved
+- Wall: 2900.2 min · gate passes: 54 · asks raised mid-run: 19
+- Minutes per state (summed over plans): parked 3157.6 · building 1084.2 · gate 384.2 · queued 302.5 · fixing 236.3 · asking 117.9 · checking 53.9 · merging 5.6
+- Checks left out (cached, skipped, not run, same tree): 64, about 36.6 min saved
   - final: node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm — 0.2 s
-  - final: pnpm run build — 49.5 s
-  - final: pnpm run lint — 39.4 s
+  - final: pnpm run build — 49.7 s
+  - final: pnpm run lint — 39.8 s
   - final: node scripts/override-check.mjs — 0.1 s
   - final: pnpm run lint:icons — 1.6 s
   - final: pnpm run lint:no-native-select — 1.4 s
@@ -165,14 +167,14 @@ Final gate note: no plan in this run changed the failing files — may be this m
   - final: node scripts/breadcrumbs-check.mjs — 0.2 s
   - final: node scripts/ci-scope-check.mjs --checkout-branch — 0.1 s
   - 921: node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm — 0.2 s
-  - 921: pnpm run build — 49.5 s
-  - 921: pnpm run lint — 39.4 s
+  - 921: pnpm run build — 49.7 s
+  - 921: pnpm run lint — 39.8 s
   - 921: pnpm run lint:icons — 1.6 s
   - 921: pnpm run lint:no-native-select — 1.4 s
   - 921: pnpm run test:server — 198.5 s
   - final: node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm — 0.2 s
-  - final: pnpm run build — 49.5 s
-  - final: pnpm run lint — 39.4 s
+  - final: pnpm run build — 49.7 s
+  - final: pnpm run lint — 39.8 s
   - final: node scripts/override-check.mjs — 0.1 s
   - final: pnpm run lint:icons — 1.6 s
   - final: pnpm run lint:no-native-select — 1.4 s
@@ -181,18 +183,18 @@ Final gate note: no plan in this run changed the failing files — may be this m
   - final: node scripts/ci-scope-check.mjs --checkout-branch — 0.1 s
   - 932: pnpm run test:server — 198.5 s
   - final: node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm — 0.2 s
-  - final: pnpm run build — 49.5 s
-  - final: pnpm run lint — 39.4 s
+  - final: pnpm run build — 49.7 s
+  - final: pnpm run lint — 39.8 s
   - final: node scripts/override-check.mjs — 0.1 s
   - final: pnpm run lint:icons — 1.6 s
   - final: pnpm run lint:no-native-select — 1.4 s
   - final: node scripts/plan-ledger-check.mjs — 0.2 s
   - final: node scripts/breadcrumbs-check.mjs — 0.2 s
   - final: node scripts/ci-scope-check.mjs --checkout-branch — 0.1 s
-  - 953: pnpm run test:ci — 463.4 s
+  - 953: pnpm run test:ci — 475.2 s
   - final: node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm — 0.2 s
-  - final: pnpm run build — 49.5 s
-  - final: pnpm run lint — 39.4 s
+  - final: pnpm run build — 49.7 s
+  - final: pnpm run lint — 39.8 s
   - final: node scripts/override-check.mjs — 0.1 s
   - final: pnpm run lint:icons — 1.6 s
   - final: pnpm run lint:no-native-select — 1.4 s
@@ -200,19 +202,19 @@ Final gate note: no plan in this run changed the failing files — may be this m
   - final: node scripts/breadcrumbs-check.mjs — 0.2 s
   - final: node scripts/ci-scope-check.mjs --checkout-branch — 0.1 s
   - final: node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm — 0.2 s
-  - final: pnpm run build — 49.5 s
-  - final: pnpm run lint — 39.4 s
+  - final: pnpm run build — 49.7 s
+  - final: pnpm run lint — 39.8 s
   - final: node scripts/override-check.mjs — 0.1 s
   - final: pnpm run lint:icons — 1.6 s
   - final: pnpm run lint:no-native-select — 1.4 s
   - final: node scripts/plan-ledger-check.mjs — 0.2 s
   - final: node scripts/breadcrumbs-check.mjs — 0.2 s
   - final: node scripts/ci-scope-check.mjs --checkout-branch — 0.1 s
-  - 965: pnpm run test:ci — 463.4 s
+  - 965: pnpm run test:ci — 475.2 s
   - 952: pnpm run test:server — 198.5 s
   - final: node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm — 0.2 s
-  - final: pnpm run build — 49.5 s
-  - final: pnpm run lint — 39.4 s
+  - final: pnpm run build — 49.7 s
+  - final: pnpm run lint — 39.8 s
   - final: node scripts/override-check.mjs — 0.1 s
   - final: pnpm run lint:icons — 1.6 s
   - final: pnpm run lint:no-native-select — 1.4 s
@@ -429,6 +431,15 @@ triage: shadow · agreement (last 50): 56% · collapsed: 0 · ask: 0 · follow-u
 - D192 · 952 · none · removes: a draft business's public link no longer shows its name and closed page, it answers not found — reverse: restore the { available: false, displayName } answer for draft profiles in server/routes/public.js
 - D193 · 952 · none · seen: C:/coding projects/Cursor/foodVibe1.0/scripts/scope-check.mjs:73 — when run by absolute path from a worktree it checks the main checkout, so the run's scope check reports files the plan branch never touched
 - D194 · 965 · none · seen: scope-check (kit copy) exits 1 with 'SCOPE: out', listing .claude/todo.md, other plans' files, .vscode/settings.json and server/assets/menu-fonts/Untitled, although `git diff --stat origin/orch/readiness-fixes-4` is empty and `git status` is clean
+- D195 · 968 · none · behaviour: the set-by-you mark sits at the left end of the box (the end side of the Hebrew page) and the number stays right-aligned — reverse: move .reorder__qty-mark to inset-inline-start and swap the box padding side
+- D196 · 968 · none · behaviour: [design:number-box] the suggested look and the mark are page-local .reorder__* classes, because number-box only covers tap-to-edit on input[type=number] — reverse: move them into a shared family
+- D197 · 968 · none · behaviour: the mark reads 'קבעתם' and the box is wider only while it shows — reverse: drop the reorder__box--typed width rule
+- D198 · 968 · none · behaviour: tapping the mark resets only that line; changing the supplier also resets it, as before — reverse: remove the mark's click handler
+- D199 · 968 · none · behaviour: an emptied box counts as a typed 0 (the line is left out of the order, as before) and shows the mark — reverse: treat an empty value as a reset in editQty
+- D200 · 968 · none · behaviour: [design:reorder-quantity-box] added a page-local family for the suggested look and the mark; the nearest family, number-box, only covers tap-to-edit on number inputs — reverse: remove the registry entry and the four reorder__ classes
+- D201 · 968 · none · behaviour: the mark text is 'קבעתם' and the box widens by the mark's width only while it shows — reverse: change the reorder_qty_set_by_you key and the reorder__box--typed style
+- D202 · 968 · none · behaviour: tapping the mark resets only that line, and changing supplier still resets it as before — reverse: make the mark non-clickable and remove resetQty
+- D203 · 968 · none · behaviour: an emptied box counts as a typed 0 (the line drops from the order, as before) and shows the mark — reverse: treat an empty value as no typed number in editQty
 
 ## Run notes
 
@@ -781,7 +792,6 @@ triage: shadow · agreement (last 50): 56% · collapsed: 0 · ask: 0 · follow-u
 - 961: merge check: skipped — clean merge
 - FINAL: same tree as plan 961's gate — node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm, pnpm run build, pnpm run lint, node scripts/override-check.mjs, pnpm run lint:icons, pnpm run lint:no-native-select, node scripts/plan-ledger-check.mjs, node scripts/breadcrumbs-check.mjs, node scripts/ci-scope-check.mjs --checkout-branch skipped
 - 965: final gate: pnpm run test:ci passes before the merge of plan 965 and fails after it
-- 965: final gate failed on pnpm run test:ci: plan 965 gets one fix round
 - 965: the folder foodVibe1.0-orch-readiness-fixes-4-965 was installed (root, scripts, server)
 - 965: builder left undone (round 1): final-1: the failing Karma spec is not identified or fixed; the whole suite is left to the gate; scripts/test/demo-files.test.mjs:51 count is not updated; it needs scope approval
 - 965: parked: nothing to save (nothing uncommitted)
@@ -793,6 +803,32 @@ triage: shadow · agreement (last 50): 56% · collapsed: 0 · ask: 0 · follow-u
 - make this a default? the delete keeps the line's position, so a recipe's line count does not change — reverse: go back to stripping the lines in server/utils/delete-links.js (trigger: destructive-action) — reply: default yes run-destructive-action
 - make this a default? the seed table keeps buffet_family at 1.1 as a legacy alias and only the seeded registry key changes to buffet_familycc — reverse: restore key buffet_family in server/services/seed-master.js and drop  (trigger: list) — reply: default yes run-list
 - make this a default? in the plan's ## Reuse Check, the 'none' row became four rung-2 form-field rows naming .reorder__qty, .reorder__box--suggested, .reorder__box--typed and .reorder__qty-mark, as the kit reuse check requ (trigger: editable-form) — reply: default yes run-editable-form
+- 968: the folder foodVibe1.0-orch-readiness-fixes-4-968 was installed (root, scripts, server)
+- 968: builder left undone (round 0): Registry entry for the new classes in docs/brain/component-families.md (and regenerating docs/brain/inventory.md): outside the Read-Write Scope
+- 968: parked: nothing to save (nothing uncommitted)
+- 968: ask 968-2 (scope, the Human or the advisor answers): May plan 968 add one family entry for the reorder quantity box to docs/brain/component-families.md and regenerate docs/brain/inventory.md, so the reuse check passes?
+- 968: decided without the Human: advisor · scope: ask 968-2 ("May plan 968 add one family entry for the reorder quantity box to docs/brain/component-families.md and regenerate docs/brain/inventory.md, so the reuse check pa") answered: approved: docs/brain/component-families.md, docs/brain/inventory.md
+- 968: ask 968-2 answered by the advisor: approved: docs/brain/component-families.md, docs/brain/inventory.md
+- 968: scope of plan 968 extended on orch/readiness-fixes-4 by the answer to 968-2: docs/brain/component-families.md, docs/brain/inventory.md
+- 968: scope of plan 968 extended on main too: docs/brain/component-families.md, docs/brain/inventory.md
+- 968: resumed from park/readiness-fixes-4-968: round 0, tier build, after: asking 968-2: ESCALATE scope: ESCALATE: scope — `node scripts/kit-checks.mjs --base origin/orch/readiness-fixes-4 --plan <plan 968>` exits 1 with 4 `reuse-regis
+- 968: the folder foodVibe1.0-orch-readiness-fixes-4-968 was installed (root, scripts, server)
+- 968: GATE: pnpm run test:ci failed (exit 1); run once more alone under the heavy lock: exit 1 (fail)
+- 968: builder left undone (round 1): gate-1: the failing test in test:ci is not identified or fixed
+- 968: parked: nothing to save (nothing uncommitted)
+- 968: ask 968-3 (technical, the Human or the advisor answers): Should someone run `pnpm run test:ci` on orch/readiness-fixes-4 without plan 968, keep the full log to name the failing test, and fix it there before 968 is gated again?
+- 968: ask 968-3: advisor declined: the ask lists no retry option
+- 968: ask 968-3 answered by the human: Yes. The failing test is named and fixed on the run branch: DateFieldComponent 'stretches the calendar indicator over the whole native input' threw a SecurityError reading cssRules of a cross-origin sheet in the full suite. Fix commit e53a0f58 on orch/readiness-fixes-4 (full client suite 5830 SUCCESS). Merge origin/orch/readiness-fixes-4 into the 968 branch and gat
+- 968: resumed from park/readiness-fixes-4-968: round 1, tier build, after: asking 968-3: ESCALATE technical: `pnpm run test:ci` exits 1 with 1 FAILED and 5835 SUCCESS, also on the gate's solo rerun; the failing test is unnamed, and I m
+- 968: the folder foodVibe1.0-orch-readiness-fixes-4-968 was installed (root, scripts, server)
+- 968: the sweep could not run (STYLEQA: status: failed — the app origin http://localhost:4200 does not answer (ECONNREFUSED)) — the visual check was skipped
+- 968: merge check: skipped — clean merge
+- 968: decided without the Human: design: [design:reorder-quantity-box] new family reorder-quantity-box (nearest family: number-box) — picture: (no picture: no catalog page set)
+- 968: new design pieces of plan 968 not shown: no ui.catalogRoute is set and the plan has no page of its own to render them on
+- FINAL: same tree as plan 968's gate — node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm, pnpm run build, pnpm run lint, pnpm run test:ci, node scripts/override-check.mjs, pnpm run lint:icons, pnpm run lint:no-native-select, node scripts/plan-ledger-check.mjs, node scripts/breadcrumbs-check.mjs, node scripts/ci-scope-check.mjs --checkout-branch
+- builders at once: at most 1
+- make this a default? the set-by-you mark sits at the left end of the box (the end side of the Hebrew page) and the number stays right-aligned — reverse: move .reorder__qty-mark to inset-inline-start and swap the box paddi (trigger: screen) — reply: default yes run-screen
+- make this a default? tapping the mark resets only that line; changing the supplier also resets it, as before — reverse: remove the mark's click handler (trigger: destructive-action) — reply: default yes run-destructive-action
 
 ## Models per agent
 
@@ -870,8 +906,6 @@ triage: shadow · agreement (last 50): 56% · collapsed: 0 · ask: 0 · follow-u
 - 967 reviewer: sonnet
 - 968 builder: sonnet
 - 968 reviewer: sonnet
-- 968 builder fix: sonnet
-- 968 judgment builder: opus
 
 ## What only the Human can do
 
@@ -973,8 +1007,8 @@ triage: shadow · agreement (last 50): 56% · collapsed: 0 · ask: 0 · follow-u
 91. 966 A deleted product stays in its recipes as a named row without a price, with a button to bring it back from the bin: `/trash` · delete "לימון" again, then "מחק לצמיתות" in the bin, reload the recipe · the row is still there with name and amount but has no restore button (only the usual unlinked chip).
 92. 967 Target levels: pick several weekdays at once and set one target for all of them: `/inventory/par` (owner) · tap "שני", then "שלישי", then "רביעי" · three chips look selected; the title above the list reads "יעד ל: שני, שלישי, רביעי"; type `40` in the "אורז" row and press Enter, "נשמר" appears; tap only "שני" · the row shows 40; tap "שבת" · the row is empty with the placeholder showing the base target.
 93. 967 Target levels: pick several weekdays at once and set one target for all of them: `/inventory/par` (owner) · tap "כל הימים" · all seven day chips light up, the title reads "יעד לכל הימים", typing a number sets the target for the whole week.
+94. 968 Reorder: the order quantity shows the suggested amount until you type, and marks your own number: `/inventory/reorder` (a business with target levels and a count) · open an order card without typing · every quantity box shows the suggested number in teal italic text and no mark; then type `9` in one box · that box turns to the normal dark text and a small "קבעתם" mark sits inside it; the other boxes are unchanged · tap the mark · the box goes back to the suggested number in teal.
 
-- Decide on 968: review STOP: major src/app/pages/inventory/components/reorder/reorder.component.scss:98 P0: the suggested quantity never shows in teal (fix rounds used: 2 of 2) — needs the Human — ask 968-1 answered: park (by the advisor)
 - Review and merge the run branch (PowerShell, one line each):
 
 ```powershell
@@ -984,4 +1018,4 @@ gh pr create --base main --head orch/readiness-fixes-4 --title "Orchestrator run
 
 Context added by learning: 1.1k chars across 5 roles
 
-Trend (last 3 runs): ✗ per plan 0 → 0.11 → - · fix rounds per plan 1.75 → 0.44 → 0.32 · parked 1 → 0 → 1
+Trend (last 3 runs): ✗ per plan 0 → 0.11 → - · fix rounds per plan 1.75 → 0.44 → 0.29 · parked 1 → 0 → 0

@@ -5151,28 +5151,18 @@
       "nnn": "968",
       "title": "Reorder: the order quantity shows the suggested amount until you type, and marks your own number",
       "branch": "feat/968-reorder-quantity-shows-suggestion",
-      "state": "parked",
-      "round": 2,
-      "tier": "judgment",
+      "state": "merged",
+      "round": 1,
+      "tier": "build",
       "models": {
         "builder": {
           "model": "sonnet",
           "tier": "build",
-          "at": "2026-12-19T13:00:40.812Z"
+          "at": "2026-12-19T19:29:45.884Z"
         },
         "reviewer": {
           "model": "sonnet",
-          "at": "2026-12-19T14:52:18.206Z"
-        },
-        "builder fix": {
-          "model": "sonnet",
-          "tier": "build",
-          "at": "2026-12-19T14:16:02.158Z"
-        },
-        "judgment builder": {
-          "model": "opus",
-          "tier": "judgment",
-          "at": "2026-12-19T14:41:27.629Z"
+          "at": "2026-12-19T20:30:32.519Z"
         }
       },
       "humanItems": [
@@ -5273,86 +5263,333 @@
           "at": "2026-12-19T14:54:35.106Z",
           "state": "parked",
           "round": 2
+        },
+        {
+          "at": "2026-12-19T17:21:59.853Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-19T17:22:00.386Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-19T18:03:12.740Z",
+          "state": "parked",
+          "round": 0
+        },
+        {
+          "at": "2026-12-19T18:04:14.300Z",
+          "state": "asking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-19T18:06:18.352Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-19T18:06:18.777Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-19T18:34:41.734Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-19T18:53:01.211Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-19T18:53:01.423Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-19T18:53:01.925Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-19T18:58:55.896Z",
+          "state": "parked",
+          "round": 1
+        },
+        {
+          "at": "2026-12-19T19:00:25.976Z",
+          "state": "asking",
+          "round": 1
+        },
+        {
+          "at": "2026-12-19T19:29:45.220Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-19T19:29:45.886Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-19T20:19:38.546Z",
+          "state": "gate",
+          "round": 1
+        },
+        {
+          "at": "2026-12-19T20:30:20.771Z",
+          "state": "checking",
+          "round": 1
+        },
+        {
+          "at": "2026-12-19T20:30:32.521Z",
+          "state": "checking",
+          "round": 1
+        },
+        {
+          "at": "2026-12-19T20:31:24.973Z",
+          "state": "merging",
+          "round": 1
+        },
+        {
+          "at": "2026-12-19T20:31:35.925Z",
+          "state": "merged",
+          "round": 1
+        }
+      ],
+      "earlier": [
+        {
+          "nnn": "968",
+          "title": "Reorder: the order quantity shows the suggested amount until you type, and marks your own number",
+          "branch": "feat/968-reorder-quantity-shows-suggestion",
+          "state": "parked",
+          "round": 2,
+          "tier": "judgment",
+          "models": {
+            "builder": {
+              "model": "sonnet",
+              "tier": "build",
+              "at": "2026-12-19T13:00:40.812Z"
+            },
+            "reviewer": {
+              "model": "sonnet",
+              "at": "2026-12-19T14:52:18.206Z"
+            },
+            "builder fix": {
+              "model": "sonnet",
+              "tier": "build",
+              "at": "2026-12-19T14:16:02.158Z"
+            },
+            "judgment builder": {
+              "model": "opus",
+              "tier": "judgment",
+              "at": "2026-12-19T14:41:27.629Z"
+            }
+          },
+          "tiers": [
+            "build",
+            "judgment"
+          ],
+          "freeDiskGb": 12.9,
+          "sha": "9925a7245a761c24d5a006b643ae5b59215b205e",
+          "calls": [
+            {
+              "stage": "builder",
+              "model": "sonnet",
+              "seconds": 4350.4,
+              "tokens": {
+                "input": 3633753,
+                "output": 30244
+              },
+              "exit": 0
+            },
+            {
+              "stage": "reviewer",
+              "model": "sonnet",
+              "seconds": 47.2,
+              "tokens": {
+                "input": 300102,
+                "output": 5603
+              },
+              "exit": 0
+            },
+            {
+              "stage": "builder fix",
+              "model": "sonnet",
+              "seconds": 1514.3,
+              "tokens": {
+                "input": 857697,
+                "output": 15321
+              },
+              "exit": 0
+            },
+            {
+              "stage": "judgment builder",
+              "model": "opus",
+              "seconds": 534.8,
+              "tokens": {
+                "input": 3555866,
+                "output": 28337
+              },
+              "exit": 0
+            },
+            {
+              "stage": "reviewer",
+              "model": "sonnet",
+              "seconds": 40.4,
+              "tokens": {
+                "input": 312154,
+                "output": 5166
+              },
+              "exit": 0
+            }
+          ],
+          "roundCauses": [
+            "round 1: review STOP: major src/app/pages/inventory/components/reorder/reorder.component.scss:98 P0: the suggested quantity is not drawn in teal",
+            "round 2: Done-when item left undone: [auto] `pnpm run lint` passes.",
+            "round 3: review STOP: major src/app/pages/inventory/components/reorder/reorder.component.scss:98 P0: the suggested quantity never shows in teal"
+          ],
+          "escalations": [
+            {
+              "step": "round 2",
+              "check": "done-when"
+            }
+          ],
+          "replan": "no — the builder gave no planChange",
+          "resetToBase": "87aff96c7e9635dd7ae490f5f39b25e9dc97e174",
+          "resetFrom": "0ee88ccdc1a88ba75beeb2a9d28ce5d777de28e6",
+          "reason": "review STOP: major src/app/pages/inventory/components/reorder/reorder.component.scss:98 P0: the suggested quantity never shows in teal (fix rounds used: 2 of 2) — needs the Human — ask 968-1 answered: park (by the advisor)",
+          "park": {
+            "at": "2026-12-19T14:54:23.702Z",
+            "reason": "review STOP: major src/app/pages/inventory/components/reorder/reorder.component.scss:98 P0: the suggested quantity never shows in teal (fix rounds used: 2 of 2) — needs the Human"
+          },
+          "parkBranch": "park/readiness-fixes-4-968"
+        },
+        {
+          "nnn": "968",
+          "title": "Reorder: the order quantity shows the suggested amount until you type, and marks your own number",
+          "branch": "feat/968-reorder-quantity-shows-suggestion",
+          "state": "asking",
+          "round": 0,
+          "tier": "build",
+          "models": {
+            "builder": {
+              "model": "sonnet",
+              "tier": "build",
+              "at": "2026-12-19T17:22:00.384Z"
+            }
+          },
+          "tiers": [
+            "build"
+          ],
+          "freeDiskGb": 21.4,
+          "reason": "asking 968-2: ESCALATE scope: ESCALATE: scope — `node scripts/kit-checks.mjs --base origin/orch/readiness-fixes-4 --plan <plan 968>` exits 1 with 4 `reuse-registry-missing-piece` findings, and the fix needs docs/brain/component-families.md, which the plan's scope does not list.",
+          "calls": [
+            {
+              "stage": "builder",
+              "model": "sonnet",
+              "seconds": 2471.9,
+              "tokens": {
+                "input": 2881914,
+                "output": 32849
+              },
+              "exit": 0
+            }
+          ],
+          "park": {
+            "at": "2026-12-19T18:04:04.564Z",
+            "reason": "ESCALATE scope: ESCALATE: scope — `node scripts/kit-checks.mjs --base origin/orch/readiness-fixes-4 --plan <plan 968>` exits 1 with 4 `reuse-registry-missing-piece` findings, and the fix needs docs/brain/component-families.md, which the plan's scope does not list."
+          },
+          "parkBranch": "park/readiness-fixes-4-968"
+        },
+        {
+          "nnn": "968",
+          "title": "Reorder: the order quantity shows the suggested amount until you type, and marks your own number",
+          "branch": "feat/968-reorder-quantity-shows-suggestion",
+          "state": "asking",
+          "round": 1,
+          "tier": "build",
+          "models": {
+            "builder": {
+              "model": "sonnet",
+              "tier": "build",
+              "at": "2026-12-19T18:06:18.776Z"
+            },
+            "builder fix": {
+              "model": "sonnet",
+              "tier": "build",
+              "at": "2026-12-19T18:53:01.923Z"
+            }
+          },
+          "tiers": [
+            "build"
+          ],
+          "freeDiskGb": 21.4,
+          "sha": "76a4254f2835e37c067901c141c3a9bbde14ea5e",
+          "calls": [
+            {
+              "stage": "builder",
+              "model": "sonnet",
+              "seconds": 1700.1,
+              "tokens": {
+                "input": 1293703,
+                "output": 15858
+              },
+              "exit": 0
+            },
+            {
+              "stage": "builder fix",
+              "model": "sonnet",
+              "seconds": 353.6,
+              "tokens": {
+                "input": 706257,
+                "output": 9491
+              },
+              "exit": 0
+            }
+          ],
+          "roundCauses": [
+            "round 1: gate: pnpm run test:ci"
+          ],
+          "reason": "asking 968-3: ESCALATE technical: `pnpm run test:ci` exits 1 with 1 FAILED and 5835 SUCCESS, also on the gate's solo rerun; the failing test is unnamed, and I may not run the whole suite to find it.",
+          "park": {
+            "at": "2026-12-19T19:00:16.398Z",
+            "reason": "ESCALATE technical: `pnpm run test:ci` exits 1 with 1 FAILED and 5835 SUCCESS, also on the gate's solo rerun; the failing test is unnamed, and I may not run the whole suite to find it."
+          },
+          "parkBranch": "park/readiness-fixes-4-968"
         }
       ],
       "tiers": [
-        "build",
-        "judgment"
+        "build"
       ],
-      "freeDiskGb": 12.9,
-      "sha": "9925a7245a761c24d5a006b643ae5b59215b205e",
+      "freeDiskGb": 13,
+      "sha": "9daa3f92bb983af6bb335c094c6c3f28fe82fc1c",
       "calls": [
         {
           "stage": "builder",
           "model": "sonnet",
-          "seconds": 4350.4,
+          "seconds": 2989.5,
           "tokens": {
-            "input": 3633753,
-            "output": 30244
+            "input": 599608,
+            "output": 12432
           },
           "exit": 0
         },
         {
           "stage": "reviewer",
           "model": "sonnet",
-          "seconds": 47.2,
+          "seconds": 42.5,
           "tokens": {
-            "input": 300102,
-            "output": 5603
-          },
-          "exit": 0
-        },
-        {
-          "stage": "builder fix",
-          "model": "sonnet",
-          "seconds": 1514.3,
-          "tokens": {
-            "input": 857697,
-            "output": 15321
-          },
-          "exit": 0
-        },
-        {
-          "stage": "judgment builder",
-          "model": "opus",
-          "seconds": 534.8,
-          "tokens": {
-            "input": 3555866,
-            "output": 28337
-          },
-          "exit": 0
-        },
-        {
-          "stage": "reviewer",
-          "model": "sonnet",
-          "seconds": 40.4,
-          "tokens": {
-            "input": 312154,
-            "output": 5166
+            "input": 325457,
+            "output": 4230
           },
           "exit": 0
         }
       ],
-      "roundCauses": [
-        "round 1: review STOP: major src/app/pages/inventory/components/reorder/reorder.component.scss:98 P0: the suggested quantity is not drawn in teal",
-        "round 2: Done-when item left undone: [auto] `pnpm run lint` passes.",
-        "round 3: review STOP: major src/app/pages/inventory/components/reorder/reorder.component.scss:98 P0: the suggested quantity never shows in teal"
-      ],
-      "escalations": [
-        {
-          "step": "round 2",
-          "check": "done-when"
-        }
-      ],
-      "replan": "no — the builder gave no planChange",
-      "resetToBase": "87aff96c7e9635dd7ae490f5f39b25e9dc97e174",
-      "resetFrom": "0ee88ccdc1a88ba75beeb2a9d28ce5d777de28e6",
-      "reason": "review STOP: major src/app/pages/inventory/components/reorder/reorder.component.scss:98 P0: the suggested quantity never shows in teal (fix rounds used: 2 of 2) — needs the Human — ask 968-1 answered: park (by the advisor)",
-      "park": {
-        "at": "2026-12-19T14:54:23.702Z",
-        "reason": "review STOP: major src/app/pages/inventory/components/reorder/reorder.component.scss:98 P0: the suggested quantity never shows in teal (fix rounds used: 2 of 2) — needs the Human"
-      },
-      "parkBranch": "park/readiness-fixes-4-968"
+      "checkedHead": "297a891cecdd63f3412f92cc1578ce9f4113788f"
     }
   },
   "notes": [
@@ -7076,11 +7313,6 @@
       "text": "final gate: pnpm run test:ci passes before the merge of plan 965 and fails after it"
     },
     {
-      "at": "2026-12-19T17:10:44.977Z",
-      "plan": "965",
-      "text": "final gate failed on pnpm run test:ci: plan 965 gets one fix round"
-    },
-    {
       "at": "2026-12-19T17:12:28.541Z",
       "plan": "965",
       "text": "the folder foodVibe1.0-orch-readiness-fixes-4-965 was installed (root, scripts, server)"
@@ -7129,12 +7361,138 @@
     {
       "at": "2026-12-19T17:16:47.878Z",
       "text": "make this a default? in the plan's ## Reuse Check, the 'none' row became four rung-2 form-field rows naming .reorder__qty, .reorder__box--suggested, .reorder__box--typed and .reorder__qty-mark, as the kit reuse check requ (trigger: editable-form) — reply: default yes run-editable-form"
+    },
+    {
+      "at": "2026-12-19T17:21:59.588Z",
+      "plan": "968",
+      "text": "the folder foodVibe1.0-orch-readiness-fixes-4-968 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-19T18:03:12.482Z",
+      "plan": "968",
+      "text": "builder left undone (round 0): Registry entry for the new classes in docs/brain/component-families.md (and regenerating docs/brain/inventory.md): outside the Read-Write Scope"
+    },
+    {
+      "at": "2026-12-19T18:04:14.121Z",
+      "plan": "968",
+      "text": "parked: nothing to save (nothing uncommitted)"
+    },
+    {
+      "at": "2026-12-19T18:04:14.566Z",
+      "plan": "968",
+      "text": "ask 968-2 (scope, the Human or the advisor answers): May plan 968 add one family entry for the reorder quantity box to docs/brain/component-families.md and regenerate docs/brain/inventory.md, so the reuse check passes?"
+    },
+    {
+      "at": "2026-12-19T18:04:15.053Z",
+      "plan": "968",
+      "text": "decided without the Human: advisor · scope: ask 968-2 (\"May plan 968 add one family entry for the reorder quantity box to docs/brain/component-families.md and regenerate docs/brain/inventory.md, so the reuse check pa\") answered: approved: docs/brain/component-families.md, docs/brain/inventory.md"
+    },
+    {
+      "at": "2026-12-19T18:04:15.527Z",
+      "plan": "968",
+      "text": "ask 968-2 answered by the advisor: approved: docs/brain/component-families.md, docs/brain/inventory.md"
+    },
+    {
+      "at": "2026-12-19T18:04:26.120Z",
+      "plan": "968",
+      "text": "scope of plan 968 extended on orch/readiness-fixes-4 by the answer to 968-2: docs/brain/component-families.md, docs/brain/inventory.md"
+    },
+    {
+      "at": "2026-12-19T18:04:31.887Z",
+      "plan": "968",
+      "text": "scope of plan 968 extended on main too: docs/brain/component-families.md, docs/brain/inventory.md"
+    },
+    {
+      "at": "2026-12-19T18:06:10.654Z",
+      "plan": "968",
+      "text": "resumed from park/readiness-fixes-4-968: round 0, tier build, after: asking 968-2: ESCALATE scope: ESCALATE: scope — `node scripts/kit-checks.mjs --base origin/orch/readiness-fixes-4 --plan <plan 968>` exits 1 with 4 `reuse-regis"
+    },
+    {
+      "at": "2026-12-19T18:06:18.165Z",
+      "plan": "968",
+      "text": "the folder foodVibe1.0-orch-readiness-fixes-4-968 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-19T18:53:00.915Z",
+      "plan": "968",
+      "text": "GATE: pnpm run test:ci failed (exit 1); run once more alone under the heavy lock: exit 1 (fail)"
+    },
+    {
+      "at": "2026-12-19T18:58:55.660Z",
+      "plan": "968",
+      "text": "builder left undone (round 1): gate-1: the failing test in test:ci is not identified or fixed"
+    },
+    {
+      "at": "2026-12-19T19:00:25.799Z",
+      "plan": "968",
+      "text": "parked: nothing to save (nothing uncommitted)"
+    },
+    {
+      "at": "2026-12-19T19:00:26.241Z",
+      "plan": "968",
+      "text": "ask 968-3 (technical, the Human or the advisor answers): Should someone run `pnpm run test:ci` on orch/readiness-fixes-4 without plan 968, keep the full log to name the failing test, and fix it there before 968 is gated again?"
+    },
+    {
+      "at": "2026-12-19T19:00:26.511Z",
+      "plan": "968",
+      "text": "ask 968-3: advisor declined: the ask lists no retry option"
+    },
+    {
+      "at": "2026-12-19T19:27:57.821Z",
+      "plan": "968",
+      "text": "ask 968-3 answered by the human: Yes. The failing test is named and fixed on the run branch: DateFieldComponent 'stretches the calendar indicator over the whole native input' threw a SecurityError reading cssRules of a cross-origin sheet in the full suite. Fix commit e53a0f58 on orch/readiness-fixes-4 (full client suite 5830 SUCCESS). Merge origin/orch/readiness-fixes-4 into the 968 branch and gat"
+    },
+    {
+      "at": "2026-12-19T19:29:38.087Z",
+      "plan": "968",
+      "text": "resumed from park/readiness-fixes-4-968: round 1, tier build, after: asking 968-3: ESCALATE technical: `pnpm run test:ci` exits 1 with 1 FAILED and 5835 SUCCESS, also on the gate's solo rerun; the failing test is unnamed, and I m"
+    },
+    {
+      "at": "2026-12-19T19:29:45.046Z",
+      "plan": "968",
+      "text": "the folder foodVibe1.0-orch-readiness-fixes-4-968 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-19T20:31:23.997Z",
+      "plan": "968",
+      "text": "the sweep could not run (STYLEQA: status: failed — the app origin http://localhost:4200 does not answer (ECONNREFUSED)) — the visual check was skipped"
+    },
+    {
+      "at": "2026-12-19T20:31:35.727Z",
+      "plan": "968",
+      "text": "merge check: skipped — clean merge"
+    },
+    {
+      "at": "2026-12-19T20:31:36.593Z",
+      "plan": "968",
+      "text": "decided without the Human: design: [design:reorder-quantity-box] new family reorder-quantity-box (nearest family: number-box) — picture: (no picture: no catalog page set)"
+    },
+    {
+      "at": "2026-12-19T20:31:36.785Z",
+      "plan": "968",
+      "text": "new design pieces of plan 968 not shown: no ui.catalogRoute is set and the plan has no page of its own to render them on"
+    },
+    {
+      "at": "2026-12-19T20:33:11.034Z",
+      "text": "FINAL: same tree as plan 968's gate — node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm, pnpm run build, pnpm run lint, pnpm run test:ci, node scripts/override-check.mjs, pnpm run lint:icons, pnpm run lint:no-native-select, node scripts/plan-ledger-check.mjs, node scripts/breadcrumbs-check.mjs, node scripts/ci-scope-check.mjs --checkout-branch"
+    },
+    {
+      "at": "2026-12-19T20:33:12.097Z",
+      "text": "builders at once: at most 1"
+    },
+    {
+      "at": "2026-12-19T20:33:12.603Z",
+      "text": "make this a default? the set-by-you mark sits at the left end of the box (the end side of the Hebrew page) and the number stays right-aligned — reverse: move .reorder__qty-mark to inset-inline-start and swap the box paddi (trigger: screen) — reply: default yes run-screen"
+    },
+    {
+      "at": "2026-12-19T20:33:12.837Z",
+      "text": "make this a default? tapping the mark resets only that line; changing the supplier also resets it, as before — reverse: remove the mark's click handler (trigger: destructive-action) — reply: default yes run-destructive-action"
     }
   ],
-  "attempts": 9,
-  "phase": "stopped",
-  "freeDiskGb": 21.4,
-  "updatedAt": "2026-12-19T17:16:49.489Z",
+  "attempts": 10,
+  "phase": "finished",
+  "freeDiskGb": 13,
+  "updatedAt": "2026-12-19T20:33:15.031Z",
   "stops": [
     {
       "at": "2026-12-17T22:20:43.265Z",
@@ -9674,9 +10032,126 @@
       "confidence": null,
       "rec": "",
       "why": ""
+    },
+    {
+      "id": "D195",
+      "plan": "968",
+      "type": "behaviour",
+      "text": "behaviour: the set-by-you mark sits at the left end of the box (the end side of the Hebrew page) and the number stays right-aligned — reverse: move .reorder__qty-mark to inset-inline-start and swap the box padding side",
+      "alsoFrom": [],
+      "attempt": 10,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D196",
+      "plan": "968",
+      "type": "behaviour",
+      "text": "behaviour: [design:number-box] the suggested look and the mark are page-local .reorder__* classes, because number-box only covers tap-to-edit on input[type=number] — reverse: move them into a shared family",
+      "alsoFrom": [],
+      "attempt": 10,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D197",
+      "plan": "968",
+      "type": "behaviour",
+      "text": "behaviour: the mark reads 'קבעתם' and the box is wider only while it shows — reverse: drop the reorder__box--typed width rule",
+      "alsoFrom": [],
+      "attempt": 10,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D198",
+      "plan": "968",
+      "type": "behaviour",
+      "text": "behaviour: tapping the mark resets only that line; changing the supplier also resets it, as before — reverse: remove the mark's click handler",
+      "alsoFrom": [],
+      "attempt": 10,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D199",
+      "plan": "968",
+      "type": "behaviour",
+      "text": "behaviour: an emptied box counts as a typed 0 (the line is left out of the order, as before) and shows the mark — reverse: treat an empty value as a reset in editQty",
+      "alsoFrom": [],
+      "attempt": 10,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D200",
+      "plan": "968",
+      "type": "behaviour",
+      "text": "behaviour: [design:reorder-quantity-box] added a page-local family for the suggested look and the mark; the nearest family, number-box, only covers tap-to-edit on number inputs — reverse: remove the registry entry and the four reorder__ classes",
+      "alsoFrom": [],
+      "attempt": 10,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D201",
+      "plan": "968",
+      "type": "behaviour",
+      "text": "behaviour: the mark text is 'קבעתם' and the box widens by the mark's width only while it shows — reverse: change the reorder_qty_set_by_you key and the reorder__box--typed style",
+      "alsoFrom": [],
+      "attempt": 10,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D202",
+      "plan": "968",
+      "type": "behaviour",
+      "text": "behaviour: tapping the mark resets only that line, and changing supplier still resets it as before — reverse: make the mark non-clickable and remove resetQty",
+      "alsoFrom": [],
+      "attempt": 10,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D203",
+      "plan": "968",
+      "type": "behaviour",
+      "text": "behaviour: an emptied box counts as a typed 0 (the line drops from the order, as before) and shows the mark — reverse: treat an empty value as no typed number in editQty",
+      "alsoFrom": [],
+      "attempt": 10,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
     }
   ],
-  "finishedAt": "2026-12-19T17:16:49.486Z",
+  "finishedAt": "2026-12-19T20:33:15.028Z",
   "selfDecided": [
     {
       "plan": "921",
@@ -9920,18 +10395,31 @@
       "undo": "before merge it: on the run branch, git checkout origin/main -- scripts/test/demo-files.test.mjs (drops the plan's change to that file), commit, push",
       "at": "2026-12-19T17:16:37.019Z",
       "id": "S27"
+    },
+    {
+      "plan": "968",
+      "kind": "advisor · scope",
+      "what": "ask 968-2 (\"May plan 968 add one family entry for the reorder quantity box to docs/brain/component-families.md and regenerate docs/brain/inventory.md, so the reuse check pa\") answered: approved: docs/brain/component-families.md, docs/brain/inventory.md",
+      "why": "scope: 2 path(s) inside the repo, none sensitive (2 of 5 for this plan)",
+      "undo": "before merge it: on the run branch, git checkout origin/main -- docs/brain/component-families.md docs/brain/inventory.md (drops the plan's change to those files), commit, push",
+      "at": "2026-12-19T18:04:14.848Z",
+      "id": "S28"
+    },
+    {
+      "plan": "968",
+      "kind": "design",
+      "what": "[design:reorder-quantity-box] new family reorder-quantity-box (nearest family: number-box) — picture: (no picture: no catalog page set)",
+      "why": "the plan added a design piece; no ui.catalogRoute is set, so no picture was taken",
+      "undo": "",
+      "at": "2026-12-19T20:31:36.404Z",
+      "id": "S29"
     }
   ],
-  "stopReason": "final gate failed: pnpm run test:ci — TOTAL: 1 FAILED, 5829 SUCCESS — no plan in this run changed the failing files — may be this machine (try the same command on the run's base commit)",
   "finalGate": {
-    "ok": false,
-    "command": "pnpm run test:ci",
-    "at": "2026-12-19T17:16:49.489Z",
+    "ok": true,
+    "command": null,
+    "at": "2026-12-19T20:33:15.030Z",
     "attempt": 1,
-    "blamed": [],
-    "failing": [
-      "TOTAL: 1 FAILED, 5829 SUCCESS"
-    ],
-    "noPlanFile": true
+    "blamed": []
   }
 }
