@@ -36,3 +36,22 @@ test('every uses: value starts with actions/', () => {
   const uses = lines.map((l) => l.match(/^\s*(?:-\s+)?uses:\s*(\S+)/)).filter(Boolean).map((m) => m[1]);
   for (const u of uses) assert.ok(u.startsWith('actions/'), `third-party action: ${u}`);
 });
+
+test('health allows a cold start in Israel quiet hours (23:00-08:00)', () => {
+  assert.ok(text.includes('TZ=Asia/Jerusalem date +%H'));
+  assert.match(text, /"\$hour" -ge 23 \] \|\| \[ "\$hour" -lt 8 \]/);
+  assert.match(text, /slow=90/);
+});
+
+test('errors runs after health, even when health fails', () => {
+  const start = lines.findIndex((l) => l === '  errors:');
+  const head = lines.slice(start, start + 6).join('\n');
+  assert.match(head, /needs: health/);
+  assert.match(head, /if: always\(\)/);
+});
+
+test('backup-age starts a missed db-backup with actions: write', () => {
+  assert.match(text, /^ {2}actions: write$/m);
+  assert.ok(text.includes('gh workflow run db-backup.yml'));
+  assert.match(text, /if: failure\(\) && steps\.check\.outputs\.stale == 'true'/);
+});

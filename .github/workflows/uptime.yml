@@ -19,6 +19,7 @@ on:
 permissions:
   contents: read
   issues: write
+  actions: write
 
 jobs:
   health:
@@ -40,6 +41,13 @@ jobs:
             exit 1
           fi
           slow="${SLOW_SECONDS:-20}"
+          # The keep-awake ping is off on purpose from 23:00 to 08:00 Israel time, so the server
+          # sleeps then and a cold start (30-60s) is expected: allow it instead of alerting.
+          hour=$(TZ=Asia/Jerusalem date +%H)
+          if [ "$hour" -ge 23 ] || [ "$hour" -lt 8 ]; then
+            slow=90
+            echo "quiet hours (Israel ${hour}:00): cold start allowed, slow limit ${slow}s"
+          fi
           body="$RUNNER_TEMP/health.json"
           for attempt in 1 2 3; do
             out=$(curl --max-time 60 --silent --output "$body" --write-out '%{http_code} %{time_total}' "$LIVE_HEALTH_URL" || true)
@@ -84,6 +92,9 @@ jobs:
           fi
 
   errors:
+    # Runs after health, so a sleeping server is already awake (a cold start is not an "error spike").
+    needs: health
+    if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
     env:
@@ -124,6 +135,10 @@ jobs:
           if [ "$code" = "404" ]; then
             echo "The server has no MONITOR_TOKEN of 32+ characters (404): set it in Render"
             echo "detail=monitor endpoint not enabled (status 404)" >> "$GITHUB_OUTPUT"
+            exit 1
+          fi
+          if [ "$code" = "000" ]; then
+            echo "detail=server did not answer in 60s (asleep or down), not an error count" >> "$GITHUB_OUTPUT"
             exit 1
           fi
           if [ "$code" != "200" ]; then
@@ -202,8 +217,21 @@ jobs:
           echo "newest backup ${tag}, ${hours} hours old"
           if [ "$hours" -gt 26 ]; then
             echo "detail=newest backup ${tag} is ${hours} hours old" >> "$GITHUB_OUTPUT"
+            echo "stale=true" >> "$GITHUB_OUTPUT"
             exit 1
           fi
+
+      # GitHub does not reliably start the nightly db-backup schedule. When the newest backup is
+      # stale, start db-backup by hand (GITHUB_TOKEN may start workflow_dispatch; db-backup skips
+      # itself if today is already backed up, so a second start is harmless).
+      - name: Start a missed backup
+        if: failure() && steps.check.outputs.stale == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set +x
+          gh workflow run db-backup.yml --repo "$GITHUB_REPOSITORY" --ref main
+          echo "started db-backup"
 
       - name: Open or update the alert issue
         if: failure()
