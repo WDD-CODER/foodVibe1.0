@@ -71,7 +71,10 @@ offer `approved: <path>`; then append the path to the scope block above and retr
 
 ## Reuse Check
 
-- none — no new component, util file, pipe or `.c-*` class: one optional field on the existing `ReorderItem`, one method on the existing component, and component-scoped classes (`reorder__box--suggested`, `reorder__qty-mark`) beside the existing `reorder__box` in the page's own stylesheet. uses: .c-input, --color-primary, --space-1, --space-2
+- `.reorder__qty` — family: form-field — rung: 2 — why: page-local wrapper (position only) around the existing quantity box; no new shared piece — uses: .c-cluster, --space-1
+- `.reorder__box--suggested` — family: form-field — rung: 2 — why: page-local colour of the existing `reorder__box` while it holds the suggestion — uses: --color-primary
+- `.reorder__box--typed` — family: form-field — rung: 2 — why: page-local width and padding of the existing `reorder__box` while the mark shows — uses: --space-2
+- `.reorder__qty-mark` — family: form-field — rung: 2 — why: page-local placement of the «קבעתם» button inside the box, text at `c-note` size; no new chip class — uses: .c-note, --color-primary, --space-1
 
 ## Adopt Check
 - none — why: no rung-4 row and no package.json change.
@@ -155,3 +158,5 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
   - `pnpm exec ng test --watch=false --browsers=ChromeHeadless --include=src/app/core/utils/reorder-suggestions.util.spec.ts` → exit 0, TOTAL: 17 SUCCESS
   - `pnpm exec ng test --watch=false --browsers=ChromeHeadless --include=src/app/pages/inventory/components/reorder/reorder.component.spec.ts` → exit 0, TOTAL: 20 SUCCESS
   - `server: vitest run test/assistant-flow-dictionary.test.js test/fixed-text.test.js` → exit 0, 11 passed
+  - kit-checks (main copy) first failed `reuse-undeclared` on the four new page-local classes; the `## Reuse Check` `none` row now lists them as rung-2 `form-field` rows → `kit-checks.mjs --base origin/orch/readiness-fixes-4 --plan <this>` exit 0, KIT_CHECKS: ok (8 checks).
+  - `pnpm run build` → exit 0.
