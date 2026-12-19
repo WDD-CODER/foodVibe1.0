@@ -56,6 +56,11 @@ export class DateFieldComponent {
       typeof window.matchMedia === 'function' &&
       window.matchMedia('(pointer: coarse)').matches
   )
+  /** True when the device can also hover (a touch laptop, a tablet with a mouse). */
+  private readonly hover =
+    typeof window !== 'undefined' &&
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(hover: hover)').matches
   protected readonly text_ = signal('')
   protected readonly showError_ = computed(() => this.invalid())
 
@@ -84,9 +89,14 @@ export class DateFieldComponent {
     else this.invalid.set(true)
   }
 
-  /** Desktop: a click on the field opens the browser's picker; typing still works. Touch is handled by the overlay. */
-  protected onTextClick(): void {
-    if (this.coarse_() || this.disabled() || this.disabledWhy()) return
+  /**
+   * A press anywhere on the field opens the browser's picker; typing still works. A phone (touch, no hover) is left
+   * to its own tap on the native input.
+   */
+  protected onFieldClick(event: Event): void {
+    // Inside a `<label>`, a press beside the inputs would be forwarded to the text input and open the picker twice.
+    if (event.target === event.currentTarget) event.preventDefault()
+    if (this.disabled() || this.disabledWhy() || (this.coarse_() && !this.hover)) return
     const el = this.picker().nativeElement
     if (typeof el.showPicker !== 'function') return
     try {

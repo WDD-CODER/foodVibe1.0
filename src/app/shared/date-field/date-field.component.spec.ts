@@ -36,8 +36,12 @@ describe('DateFieldComponent', () => {
     fixture.detectChanges()
   }
 
-  const create = async (coarse: boolean) => {
-    const fake = (query: string) => ({ matches: coarse && query.includes('coarse'), media: query }) as MediaQueryList
+  const create = async (coarse: boolean, hover = !coarse) => {
+    const fake = (query: string) =>
+      ({
+        matches: (coarse && query.includes('coarse')) || (hover && query.includes('hover: hover')),
+        media: query
+      }) as MediaQueryList
     if (jasmine.isSpy(window.matchMedia)) (window.matchMedia as jasmine.Spy).and.callFake(fake)
     else spyOn(window, 'matchMedia').and.callFake(fake)
     await TestBed.configureTestingModule({
@@ -150,6 +154,41 @@ describe('DateFieldComponent', () => {
     expect(spy).not.toHaveBeenCalled()
   })
 
+  const wrapper = () => el.querySelector<HTMLElement>('.date-field')!
+
+  it('opens the picker once for a press on the field beside the text', () => {
+    const spy = spyOn(picker(), 'showPicker' as never)
+    wrapper().click()
+    expect(spy).toHaveBeenCalledTimes(1)
+  })
+
+  it('opens the picker once for a press on the text', () => {
+    const spy = spyOn(picker(), 'showPicker' as never)
+    text().click()
+    expect(spy).toHaveBeenCalledTimes(1)
+  })
+
+  it('opens the picker once when the field sits inside a <label>', () => {
+    const label = document.createElement('label')
+    document.body.appendChild(label)
+    label.appendChild(el)
+    const spy = spyOn(picker(), 'showPicker' as never)
+    wrapper().click()
+    expect(spy).toHaveBeenCalledTimes(1)
+    label.remove()
+  })
+
+  it('opens nothing when a field blocked with a reason is pressed', async () => {
+    const blocked = TestBed.createComponent(DateFieldComponent)
+    blocked.componentRef.setInput('disabledWhy', 'not yours')
+    blocked.detectChanges()
+    const root: HTMLElement = blocked.nativeElement
+    const spy = spyOn(root.querySelector<HTMLInputElement>('.date-field-picker')!, 'showPicker' as never)
+    root.querySelector<HTMLElement>('.date-field')!.click()
+    root.querySelector<HTMLInputElement>('.date-field-text')!.click()
+    expect(spy).not.toHaveBeenCalled()
+  })
+
   it('commits only when the user finishes, not on every key', () => {
     type('2512')
     text().dispatchEvent(new Event('change'))
@@ -191,7 +230,30 @@ describe('DateFieldComponent', () => {
     it('does not call showPicker on a tap: the tap reaches the native input itself', () => {
       const spy = spyOn(picker(), 'showPicker' as never)
       text().click()
+      picker().click()
       expect(spy).not.toHaveBeenCalled()
+    })
+
+    it('opens the picker once for a press on the native input of a touch screen with a mouse', async () => {
+      TestBed.resetTestingModule()
+      await create(true, true)
+      const spy = spyOn(picker(), 'showPicker' as never)
+      picker().click()
+      expect(spy).toHaveBeenCalledTimes(1)
+    })
+
+    it('stretches the calendar indicator over the whole native input', () => {
+      const rules = Array.from(document.styleSheets).flatMap((sheet) => Array.from(sheet.cssRules))
+      const rule = rules.find(
+        (r): r is CSSStyleRule =>
+          r instanceof CSSStyleRule &&
+          r.selectorText.includes('date-field-picker--touch') &&
+          r.selectorText.includes('::-webkit-calendar-picker-indicator')
+      )
+      expect(rule).toBeDefined()
+      expect(rule!.style.position).toBe('absolute')
+      expect(rule!.style.inlineSize).toBe('100%')
+      expect(rule!.style.blockSize).toBe('100%')
     })
 
     it('sets the value, the dd/mm/yyyy text and commits when a day is picked', () => {

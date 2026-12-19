@@ -6,6 +6,7 @@ import { PublicRequestPage } from './public-request.page'
 import { PublicRequestService, type PublicProfileResult } from './services/public-request.service'
 import { TranslationService } from '@services/translation.service'
 import { UserMsgService } from '@services/user-msg.service'
+import { jerusalemDateTime } from '@schemas/front-desk/local-time'
 import { TEST_LUCIDE_ICONS } from 'src/testing/test-lucide-icons'
 
 const PROFILE: PublicProfileResult = {
@@ -335,6 +336,87 @@ describe('PublicRequestPage (plan 555)', () => {
       const link = el().querySelector('[data-testid="pb-phone-link"]')
       expect(link?.getAttribute('href')).toBe('tel:048123456')
       expect(link?.textContent).toContain('04-8123456')
+    })
+  })
+
+  describe('the lead-time note on the real date box (plan 960)', () => {
+    const lead = (minLeadHours: number): PublicProfileResult => {
+      if (PROFILE.state !== 'ready') throw new Error('fixture')
+      return {
+        state: 'ready',
+        profile: { ...PROFILE.profile, kinds: [{ kind: 'tasting', questions: [], rules: { minLeadHours } }] }
+      }
+    }
+    const iso = (daysAhead: number): string => jerusalemDateTime(Date.now() + daysAhead * 86_400_000).date
+    const notes = () => el().querySelector('[data-testid="pb-notes"]')
+    const type = async (value: string) => {
+      const box = el().querySelector<HTMLInputElement>('#pb-date')!
+      box.value = value
+      box.dispatchEvent(new Event('input'))
+      await settle()
+    }
+    const typeDate = (daysAhead: number) => type(iso(daysAhead).split('-').reverse().join(''))
+    const pickDate = async (daysAhead: number) => {
+      const picker = el().querySelector<HTMLInputElement>('.date-field-picker')!
+      picker.value = iso(daysAhead)
+      picker.dispatchEvent(new Event('change'))
+      await settle()
+    }
+    const open = async (minLeadHours: number) => {
+      words = {
+        fd_reason_too_soon: 'מוקדם מדי — צריך לפחות {hours} שעות מראש',
+        fd_reason_too_soon_days: 'מוקדם מדי — צריך לפחות {days} ימים מראש',
+        fd_reason_too_soon_day: 'מוקדם מדי — צריך לפחות יום אחד מראש'
+      }
+      // A mouse screen, whatever this PC reports: on a touch screen the text box is read-only and cannot be typed in.
+      const real = window.matchMedia.bind(window)
+      spyOn(window, 'matchMedia').and.callFake((q: string) =>
+        q === '(pointer: coarse)' ? ({ matches: false, media: q } as MediaQueryList) : real(q)
+      )
+      await setup(lead(minLeadHours))
+    }
+
+    it('words 336 hours as 14 days', async () => {
+      await open(336)
+      await typeDate(3)
+      expect(el().querySelectorAll('[data-testid="pb-notes"] li').length).toBe(1)
+      expect(notes()?.textContent).toContain('14')
+      expect(notes()?.textContent).toContain('ימים')
+      expect(notes()?.textContent).not.toContain('336')
+    })
+
+    it('the note follows the typed date: goes when far enough, returns, and goes with an empty box', async () => {
+      await open(336)
+      await typeDate(3)
+      expect(notes()).toBeTruthy()
+      await typeDate(30)
+      expect(notes()).toBeNull()
+      await typeDate(3)
+      expect(notes()).toBeTruthy()
+      await type('')
+      expect(notes()).toBeNull()
+    })
+
+    it('the note follows a date picked in the calendar', async () => {
+      await open(336)
+      await pickDate(3)
+      expect(notes()).toBeTruthy()
+      await pickDate(30)
+      expect(notes()).toBeNull()
+    })
+
+    it('keeps the hours wording below a day', async () => {
+      await open(2)
+      await typeDate(-1)
+      expect(notes()?.textContent).toContain('2 שעות')
+      expect(notes()?.textContent).not.toContain('ימים')
+    })
+
+    it('says one day, not "1 days", for 24 hours', async () => {
+      await open(24)
+      await typeDate(-1)
+      expect(notes()?.textContent).toContain('יום אחד')
+      expect(notes()?.textContent).not.toContain('1 ימים')
     })
   })
 

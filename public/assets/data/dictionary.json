@@ -5052,6 +5052,8 @@
     "display_name": "שם מלא (לא חובה)",
     "display_name_too_long": "שם מלא עד 60 תווים",
     "team_display_name": "שם מלא",
-    "loading_loaded_by": "נטען על ידי {name} · {time}"
+    "loading_loaded_by": "נטען על ידי {name} · {time}",
+    "fd_reason_too_soon_days": "מוקדם מדי — צריך לפחות {days} ימים מראש",
+    "fd_reason_too_soon_day": "מוקדם מדי — צריך לפחות יום אחד מראש"
   }
 }

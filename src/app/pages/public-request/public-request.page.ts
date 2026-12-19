@@ -465,6 +465,13 @@ export class PublicRequestPage {
 
   private reasonText(reason: string): string {
     const { key, params } = parseReason(reason)
+    // A guest thinks in days: from a day up, the notice reads in days, rounded up.
+    const hours = Number(params['hours'])
+    if (key === 'fd_reason_too_soon' && hours >= 24) {
+      const days = Math.ceil(hours / 24)
+      if (days === 1) return this.translation.translate('fd_reason_too_soon_day')
+      return this.translation.translate('fd_reason_too_soon_days').replace('{days}', String(days))
+    }
     let text = this.translation.translate(key)
     for (const [name, value] of Object.entries(params)) {
       const shown =

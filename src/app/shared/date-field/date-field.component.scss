@@ -50,6 +50,18 @@
   pointer-events: auto;
   cursor: pointer;
 
+  // Chrome opens its calendar only from the indicator: stretch it over the whole input, so any press is on it.
+  &::-webkit-calendar-picker-indicator {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    margin: 0;
+    padding: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
   // Blocked with a reason (appDisabledWhy).
   &[aria-disabled='true'] {
     cursor: not-allowed;
