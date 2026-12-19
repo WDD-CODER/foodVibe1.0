@@ -60,6 +60,7 @@ the append-only hotspots (`src/styles.scss, public/assets/data/dictionary.json, 
 never rewrite or remove an existing entry without escalating).
 
 ```scope
+scripts/test/demo-files.test.mjs
 server/scripts/seed-readiness-run4.js
 server/scripts/lib/readiness-run4-data.js
 server/test/seed-readiness-run4.test.js
