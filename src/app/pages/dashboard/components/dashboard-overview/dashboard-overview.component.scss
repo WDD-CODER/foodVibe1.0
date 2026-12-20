@@ -42,7 +42,15 @@
   color: var(--color-info);
 }
 
+// Plan 972: every tile has the same four rows (the note row is empty where there is no note) and the foot sits in
+// the last one, so the values, dividers and buttons of a row share their lines.
+.kpi-grid > article {
+  grid-template-rows: auto auto 1fr auto;
+}
+
 .kpi-foot {
+  grid-row: 4;
+
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -78,9 +86,9 @@
   }
 }
 
-@media (max-width: $break-phone-max) {
+@media (max-width: $break-tablet-max) {
   .kpi-link {
-    min-block-size: 44px;
+    min-block-size: var(--tap);
   }
 }
 
