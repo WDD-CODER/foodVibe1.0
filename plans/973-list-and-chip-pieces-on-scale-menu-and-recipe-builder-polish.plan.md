@@ -214,4 +214,5 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - A11 (c): the unit column was already `minmax(0, 1fr)`; the other columns left it about 30px. Up to a 400px container the amount and unit share row 2 and the cost takes row 3.
 - A14: not run — this worktree has no running app; the sweep is the loop's Phase 3 re-check.
 - evidence: `node --test scripts/test/style-973.test.mjs` → exit 0, pass 5. `ng test` with the 14 focused specs → exit 0, TOTAL: 293 SUCCESS. `vitest run test/menu-design-template.test.js` → 25 passed.
+- evidence after the last change: `pnpm run build` → exit 0; kit, scope, manifest, ledger, breadcrumbs, icon and override checks → exit 0; 14 script test files → 77 of 78 (the one failure is the seen line below).
 - seen: `scripts/test/disabled-why-scss.test.mjs` fails on `src/app/pages/venues/components/venue-form/venue-form.component.scss` (`.venue-photo-file-input`), a file this plan does not touch.
