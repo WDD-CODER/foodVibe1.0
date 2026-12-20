@@ -34,6 +34,7 @@ import { CustomSelectComponent } from '../../../shared/custom-select/custom-sele
 import { NotificationBellComponent } from '../notification-bell/notification-bell.component'
 import { SupportModalComponent } from '../support-modal/support-modal.component'
 import { TooltipDirective } from '../../../shared/tooltip/tooltip.directive'
+import { useIsDesktop } from 'src/app/core/utils/desktop-detection.util'
 import { authGuard } from '../../guards/auth.guard'
 
 /** The top-level pages every signed-in or guest user can open (desktop pills and drawer). */
@@ -134,6 +135,14 @@ export class HeaderComponent {
     ...(this.isPlatformAdmin_() ? [PLATFORM_LINK] : [])
   ])
   protected readonly business_ = this.businessService.business_
+  protected readonly isDesktop_ = useIsDesktop()
+  // Plan 974: on a tablet the avatar carries who is signed in and the active business (tooltip + accessible name).
+  protected readonly userTipLabel_ = computed(() => {
+    const user = this.user_()
+    const name = user ? user.displayName || user.name : ''
+    const business = this.business_()?.name
+    return business ? `${name}, ${business}` : name
+  })
   // Resets whenever the stored photo URL changes (new user, re-login, profile update).
   protected readonly imgFailed_ = linkedSignal({ source: () => this.user_()?.imgUrl, computation: () => false })
   protected readonly showAvatarImg = computed(() => !!this.user_()?.imgUrl && !this.imgFailed_())

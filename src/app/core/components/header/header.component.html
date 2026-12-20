@@ -2,7 +2,19 @@
   <div class="auth-section">
     @if (isLoggedIn()) {
       <div class="user-chip">
-        <div class="avatar-wrapper">
+        <ng-template #userTip>
+          <strong>{{ user_()!.displayName || user_()!.name }}</strong>
+          @if (business_(); as business) {
+            <br />
+            {{ business.name }}
+          }
+        </ng-template>
+        <div
+          class="avatar-wrapper"
+          [appTooltip]="isDesktop_() ? null : userTip"
+          [attr.tabindex]="isDesktop_() ? null : 0"
+          [attr.aria-label]="isDesktop_() ? null : userTipLabel_()"
+        >
           @if (showAvatarImg()) {
             <img [src]="user_()!.imgUrl" alt="" class="avatar-img" (error)="imgFailed_.set(true)" />
           } @else {
