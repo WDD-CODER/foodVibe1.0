@@ -96,14 +96,9 @@
   }
 }
 
-// Plan 973: the three action chips wrap in even rows. Unlayered: the global chip engine is unlayered and would win.
-.crew > .c-chip-group {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-}
-
-.crew > .c-chip-group > .c-chip {
+// Plan 973: the three action chips share each row evenly (the chip group already wraps with a gap). Unlayered: the
+// global chip engine is unlayered and would win.
+.crew > div:last-child > button {
   flex: 1 1 8rem;
   justify-content: center;
 }

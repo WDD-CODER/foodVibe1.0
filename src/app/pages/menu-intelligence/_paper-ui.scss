@@ -648,9 +648,8 @@
   }
 }
 
-// Plan 973: the date and both times have one width.
-.event-meta-line app-date-field,
-.event-meta-line app-time-field {
+// Plan 973: the date and both times have one width (the field is the chip's only child that is not a text span).
+.event-meta-line .event-meta-chip > :not(span) {
   inline-size: 8.5rem;
 }
 
@@ -667,20 +666,19 @@
       display: none;
     }
 
-    .event-meta-chip--guests,
-    app-venue-link-chip {
+    .event-meta-chip:has(.guest-counter-pill),
+    .event-chip-select {
       grid-column: 1 / -1;
       justify-self: center;
     }
 
-    .event-meta-chip:has(app-time-field) {
+    .event-meta-chip:has(.event-time-label) {
       flex-direction: column;
       align-items: stretch;
       text-align: center;
     }
 
-    app-date-field,
-    app-time-field {
+    .event-meta-chip > :not(span) {
       inline-size: 100%;
     }
   }

@@ -130,11 +130,15 @@
 // Plan 973: the ⋮ and the actions it opens are fingertip-sized up to the tablet.
 @media (max-width: $break-tablet-max) {
   .ram-trigger {
+    flex-shrink: 0;
+
     inline-size: var(--tap);
     block-size: var(--tap);
   }
 
   :host .ram-popover ::ng-deep .c-icon-btn {
+    flex-shrink: 0;
+
     min-inline-size: var(--tap);
     min-block-size: var(--tap);
   }

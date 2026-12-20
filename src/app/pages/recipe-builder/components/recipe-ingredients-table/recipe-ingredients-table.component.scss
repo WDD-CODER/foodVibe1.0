@@ -390,7 +390,7 @@ $ingredients-grid-template: max(1.5rem, 24px) minmax(0, 2.5fr) minmax(0, 1fr) mi
 
 // Plan 973: on the narrowest cards the four boxes do not fit one row (the unit was clipped at the row's edge): the
 // amount and the unit share row 2 and the cost takes row 3.
-@container ingredients (max-width: 400px) {
+@container ingredients (width <= 400px) {
   .ingredient-grid-row {
     .col-quantity {
       grid-column: 1 / 3;

@@ -285,7 +285,7 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - Users (plan 600): `ai-examples-share` — one toggle chip in the owner's settings card (same card shape as `staff-stages-manager`).
 - Users (plans 523, 581): `logistics-item-manager` — phase tabs (`--tab`), every question row a `--tag` (shared + lock), environment chips and the admin's scope radios (`--toggle` in `--tight` groups).
 - Recipes: recipe-board
-- Chip text size: `--fs-chip` (`max(var(--fs-xs), 11px)`), plan 973; tab, filter and removable chips use `--fs-sm`.
+- Chip text size: the --fs-chip font-size token (`max(var(--fs-xs), 11px)`), plan 973; tab, filter and removable chips use `--fs-sm`.
 - Known copies: none that are plain pills. Kept on purpose (bespoke, reasons in `docs/mvp/runs/457.md`): menu-intelligence paper skin
   (`event-chip*`, `counter-pill*`, toolbar `.pill`), cook-view ink set (`cv-chip*`, `cv-row-pill`, `cv-source-pill`, `cv-pill-btn`, `cv-mult-chip`),
   header `nav-pill` / `user-chip`, recipe-builder `logistics-chip`, `scaling-chip` shell, `venue-status-pill`, `select-all-pill`, `act-chip`.

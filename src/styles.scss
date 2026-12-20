@@ -3839,6 +3839,23 @@ app-client-form .c-input-stack,
   font-size: var(--fs-chip);
 }
 
+/* Plan 973: the list header's search box is a fingertip target too (the header's own narrow step); the input fills
+   the box. */
+@container page-header (max-width: 640px) {
+  app-page-header .ph-search .c-input-wrapper {
+    min-block-size: var(--tap);
+    padding-block: 0;
+  }
+
+  app-page-header .ph-search .c-input-wrapper input {
+    align-self: stretch;
+
+    min-block-size: var(--tap);
+
+    margin-block: 0;
+  }
+}
+
 /* Plan 973: the filter panel's header and clear button, and the pagination buttons, are fingertip-sized up to the
    tablet. */
 @media (max-width: $break-tablet-max) {
