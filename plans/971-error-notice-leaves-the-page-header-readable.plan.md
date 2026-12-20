@@ -54,6 +54,7 @@ never rewrite or remove an existing entry without escalating).
 src/app/core/components/user-msg/user-msg.component.scss
 src/app/core/components/user-msg/user-msg.component.spec.ts
 scripts/test/style-971.test.mjs
+docs/workflow-kit/manifest.json
 ```
 
 ## Read Scope
