@@ -111,6 +111,16 @@ describe('UserMsg', () => {
     }
   })
 
+  it('renders the text, the error class and one undo button for an error that can be undone', () => {
+    msgSignal.set({ txt: 'x', type: 'error', undo: jasmine.createSpy('undo') })
+    fixture.detectChanges()
+
+    const toast: HTMLElement = fixture.nativeElement.querySelector('.user-msg')
+    expect(toast.classList).toContain('error')
+    expect(toast.querySelector('p')!.textContent).toContain('x')
+    expect(toast.querySelectorAll('.undo-btn').length).toBe(1)
+  })
+
   it('wraps a 200-character unbroken message inside the toast', () => {
     msgSignal.set({ txt: 'א'.repeat(200), type: 'success' })
     fixture.detectChanges()
