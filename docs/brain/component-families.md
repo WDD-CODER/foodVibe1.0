@@ -150,6 +150,7 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
   (`app-row-actions-menu`), `src/app/shared/column-carousel/` (`app-column-carousel-header`,
   `app-column-carousel-cell`), `src/app/shared/list-selection/` (`app-list-row-checkbox`, `list-selection.state.ts`).
 - When: any screen that lists entities.
+- Plan 977: `app-row-actions-menu` shows the ⋮ popover from the tablet step down (up to 1023 px, as on a phone) and inline icons from the desktop step (1024 px). The engine grid `.inline-edit-grid` has the modifier `.inline-edit-grid--scaling` (three separate tracks with a gap, one column on a phone) for the equipment quick edit's scaling boxes.
 - Plan 891: `app-invoice-batch` (`invoice-batch.component` in `src/app/pages/inventory/components/product-import/invoice-batch/`) — the several-invoice review of the import page: one `.ib-section` `.c-glass-panel` per invoice, each the embedded `app-product-import` (its header strip and preview rows), built from `app-loader`, `app-empty-state` and `[appDisabledWhy]`.
 - Plan 849: FileImportComponent in `src/app/pages/inventory/components/file-import/` — three titled `.c-glass-panel` sections built from `app-page-header`, `app-empty-state`, `app-loader`, `app-custom-select` and `c-chip--toggle`; no new `.c-*` class.
 - Plan 848: the prep-day page (`src/app/pages/prep-day/prep-day.page.ts`, route `/prep-sheets`) — a card-per-event day view of saved prep sheets built from `c-chip` chips, `app-empty-state` and `app-loader`; page-scoped line classes only.

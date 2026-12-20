@@ -8,10 +8,4 @@
   .inline-edit-panel {
     grid-column: 1 / -1;
   }
-
-  @media (max-width: $break-phone-max) {
-    .inline-edit-grid {
-      grid-template-columns: 1fr;
-    }
-  }
 }
