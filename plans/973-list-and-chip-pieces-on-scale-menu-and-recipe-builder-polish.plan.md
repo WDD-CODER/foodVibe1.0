@@ -201,3 +201,12 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - size: 14 files plus the `styles.scss` hotspot — more than the usual 10 because the groups are listed by the Human; if the builder must split, cut at A6 (menu-intelligence and recipe-builder polish become a plan of their own).
 - Overlap: open plans 962 (stock count), 964 (own dishes in the event dish search), 966 (deleted product keeps its recipe row) touch `menu-intelligence` and `recipe-ingredients-table` code in other places; this plan edits only the files named in the scope.
 - cause note: Caused-by unknown — found by Style QA, not by a card.
+- A2: `.c-filter-clear` is in the same floor (the Problem table lists the filter «clear» button, 72×28).
+- A5: the button's class is `cta-button`, not `empty-state__cta`: the style guard (`scripts/lib/style-guard.mjs`, rule `local-empty`, run by `style-703.test.mjs`) refuses a template class holding «empty».
+- A7: the background has two gradient layers (teal over `--bg-pure`) and the same colour under them, so the Done-when spec (two layers, an opaque colour) and the plan's solid base both hold.
+- A9: the empty-state screenshot is a business without the `menu_design` module, so `sheet_()` is null: the design-less base look. `.paper` took `--paper-border`, `.paper-inner` `--paper-gold`; a designed sheet overrides both as before. The print rule in `_toolbar.scss` is unchanged.
+- A11 (a): «הוסף שורה» lives in `recipe-builder.page.html`, outside `.ingredients-container` and outside this scope, so the two buttons are not wrapped in one row; the page stylesheet gives «הוסף שורה» the same `--space-2` gap.
+- A11 (c): the unit column was already `minmax(0, 1fr)`; the other columns left it about 30px. Up to a 400px container the amount and unit share row 2 and the cost takes row 3.
+- A14: not run — this worktree has no running app; the sweep is the loop's Phase 3 re-check.
+- evidence: `node --test scripts/test/style-973.test.mjs` → exit 0, pass 5. `ng test` with the 14 focused specs → exit 0, TOTAL: 293 SUCCESS. `vitest run test/menu-design-template.test.js` → 25 passed.
+- seen: `scripts/test/disabled-why-scss.test.mjs` fails on `src/app/pages/venues/components/venue-form/venue-form.component.scss` (`.venue-photo-file-input`), a file this plan does not touch.

@@ -144,6 +144,11 @@
   }
 }
 
+/* Plan 973: «הוסף שורה» keeps a clear gap from «הדבק מצרכים», the last button of the ingredients table above it. */
+.table-logic .rb-section-body > button {
+  margin-block-start: var(--space-2);
+}
+
 /* ---- Blocking ingredients error ---- */
 .blocking-ingredients-error {
   margin-block: var(--space-2);
@@ -294,6 +299,9 @@
   .recipe-builder-container {
     padding-block: var(--space-4);
     padding-inline: var(--space-3);
+
+    // Plan 973: room under the last content for the floating flame button and the tab bar.
+    padding-block-end: calc(var(--tabbar-h) + 4.5rem);
   }
 
   .builder-shell {

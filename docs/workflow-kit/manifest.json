@@ -4274,6 +4274,16 @@
       "notes": "Plan 895: the row hover reaches every cell inside the carousel hosts; a changed-cost row keeps its own hover tint."
     },
     {
+      "path": "scripts/test/style-973.test.mjs",
+      "tier": "project",
+      "action": "stay",
+      "params": [],
+      "refs": [
+        "src/styles.scss"
+      ],
+      "notes": "Plan 973: chip text on the type scale (--fs-chip); fingertip sizes for the list header, filter panel, pagination, row menu and empty-state button."
+    },
+    {
       "path": "scripts/test/breakpoints-no-literals.test.mjs",
       "tier": "project",
       "action": "stay",

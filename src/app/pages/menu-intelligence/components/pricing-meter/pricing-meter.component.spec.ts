@@ -209,6 +209,14 @@ describe('PricingMeterComponent', () => {
     })
   })
 
+  it('plan 973: the bar has a solid base, so the page behind it cannot show through', () => {
+    create(event({ pricePerGuest: 200 }))
+    const bar = fixture.nativeElement.querySelector('.pricing-meter') as HTMLElement
+    const style = getComputedStyle(bar)
+    expect(style.backgroundImage.match(/linear-gradient\(/g)?.length).toBe(2)
+    expect(style.backgroundColor).not.toBe('rgba(0, 0, 0, 0)')
+  })
+
   it('locks the money inputs without editMoney', () => {
     canEditMoney = false
     create(event({ pricePerGuest: 200 }))

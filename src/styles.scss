@@ -3828,3 +3828,23 @@ app-client-form .c-input-stack,
 .c-list-row.row--invalid:is(:hover, :focus-within):not(.is-selected) .c-list-body-cell {
   background: color-mix(in srgb, var(--color-danger) 14%, var(--bg-glass));
 }
+
+/* Plan 973: the chip floor («never under 11px») is a token of the type scale, so a chip's size is on the scale. Tabs,
+   filters and removable chips keep --fs-sm. */
+:root {
+  --fs-chip: max(var(--fs-xs), 11px);
+}
+
+.c-chip:not(.c-chip--tab, .c-chip--filter, .c-chip--removable) {
+  font-size: var(--fs-chip);
+}
+
+/* Plan 973: the filter panel's header and clear button, and the pagination buttons, are fingertip-sized up to the
+   tablet. */
+@media (max-width: $break-tablet-max) {
+  .c-filter-category-header,
+  .c-filter-clear,
+  .c-pagination-controls .c-btn-ghost--sm {
+    min-block-size: var(--tap);
+  }
+}

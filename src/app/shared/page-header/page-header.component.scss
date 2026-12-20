@@ -151,8 +151,26 @@
     min-block-size: 44px;
   }
 
+  .ph-end ::ng-deep > * {
+    min-inline-size: var(--tap);
+  }
+
   .ph-back {
     inline-size: 44px;
+  }
+
+  // Plan 973: the search box is a fingertip target too; the input fills the box.
+  .ph-search ::ng-deep .c-input-wrapper {
+    min-block-size: var(--tap);
+    padding-block: 0;
+  }
+
+  .ph-search ::ng-deep .c-input-wrapper input {
+    align-self: stretch;
+
+    min-block-size: var(--tap);
+
+    margin-block: 0;
   }
 }
 
