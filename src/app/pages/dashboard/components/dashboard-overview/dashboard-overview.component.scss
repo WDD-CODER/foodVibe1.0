@@ -42,6 +42,17 @@
   color: var(--color-info);
 }
 
+// Plan 972: the foot is pushed to the tile's bottom, so the dividers and buttons of a row share one line.
+.kpi-tile {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.kpi-tile > .kpi-foot {
+  margin-block-start: auto;
+}
+
 .kpi-foot {
   display: flex;
   align-items: center;
@@ -78,9 +89,9 @@
   }
 }
 
-@media (max-width: $break-phone-max) {
+@media (max-width: $break-tablet-max) {
   .kpi-link {
-    min-block-size: 44px;
+    min-block-size: var(--tap);
   }
 }
 

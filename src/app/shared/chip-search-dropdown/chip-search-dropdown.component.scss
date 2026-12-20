@@ -10,17 +10,27 @@
   box-sizing: border-box;
   inline-size: 100%;
   min-inline-size: 0;
-  border: 1px solid var(--border-default);
+  border: 1px solid var(--field-edge, var(--border-default));
   border-radius: var(--radius-md);
   padding: 0.25rem 0.75rem;
   min-height: 2.25rem;
-  background: var(--bg-glass);
+  /* Plan 972: a form sets --field-fill / --field-edge / --field-pad-block (plan 817, one field look per form);
+     without them the box stays outlined. */
+  background: var(--field-fill, var(--bg-glass));
   font-size: var(--fs-base);
   cursor: text;
-  transition: border-color 0.2s ease;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
 
   &:hover {
     border-color: var(--border-strong);
+  }
+
+  &:focus-within {
+    background: var(--field-focus-fill, var(--field-fill, var(--bg-glass)));
+    border-color: var(--border-focus);
+    box-shadow: var(--shadow-focus);
   }
 
   .csd-chips-and-input {
@@ -51,7 +61,7 @@
 
   /* Same box metrics as the custom-select field (custom-select.component.scss), so both fields are the same height. */
   &.no-chips {
-    padding-block: var(--space-2);
+    padding-block: var(--field-pad-block, var(--space-2));
     font-size: var(--fs-base);
 
     .csd-input {

@@ -210,6 +210,25 @@ describe('DashboardOverviewComponent', () => {
     expect(line.nativeElement.textContent.trim()).toBe('kpi_low_stock_what')
   })
 
+  it('ends the four tiles on one footer line, with the low stock note (plan 972)', () => {
+    mockLowStock.set([{} as Product])
+    const host = fixture.nativeElement as HTMLElement
+    host.style.display = 'block'
+    host.style.inlineSize = '1200px'
+    document.body.appendChild(host)
+    fixture.detectChanges()
+    // Media queries read the Karma window, not the host: pin the desktop row of four.
+    host.querySelector<HTMLElement>('.kpi-grid')!.style.gridTemplateColumns = 'repeat(4, 1fr)'
+
+    const tiles = Array.from(host.querySelectorAll('article.kpi-tile'), (el) => el.getBoundingClientRect())
+    const feet = Array.from(host.querySelectorAll('.kpi-foot'), (el) => el.getBoundingClientRect())
+    expect(tiles.length).toBe(4)
+    expect(feet.length).toBe(4)
+    for (const foot of feet) expect(Math.abs(foot.top - feet[0].top)).toBeLessThanOrEqual(1)
+    for (const tile of tiles) expect(Math.abs(tile.height - tiles[0].height)).toBeLessThanOrEqual(1)
+    host.remove()
+  })
+
   // --- Activity ---
 
   it('should show empty state when no activity', () => {
