@@ -85,7 +85,7 @@
           {{ formatDeletedAt(row.item.deletedAt) }}
         </div>
       </app-column-carousel-cell>
-      <div class="c-list-body-cell actions-cell" role="cell">
+      <app-row-actions-menu class="c-col-actions c-list-body-cell" role="cell">
         <!-- Plan 901: one-line icon buttons with tooltips (row-action-icons), not text buttons that wrap. -->
         <button
           type="button"
@@ -119,7 +119,7 @@
           <lucide-icon name="history" [size]="16"></lucide-icon>
         </button>
         }
-      </div>
+      </app-row-actions-menu>
     </div>
     } }
   </ng-container>

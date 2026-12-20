@@ -20,6 +20,7 @@ import { TranslationService } from '@services/translation.service'
 import { TooltipDirective } from 'src/app/shared/tooltip/tooltip.directive'
 import { ScrollAreaComponent } from 'src/app/shared/scroll-area/scroll-area.component'
 import { DisabledWhyDirective } from 'src/app/shared/tooltip/disabled-why.directive'
+import { RowActionsMenuComponent } from 'src/app/shared/row-actions-menu/row-actions-menu.component'
 import { NameFitDirective } from 'src/app/shared/list-shell/name-fit.directive'
 
 @Component({
@@ -39,7 +40,8 @@ import { NameFitDirective } from 'src/app/shared/list-shell/name-fit.directive'
     ModalShellComponent,
     TooltipDirective,
     ScrollAreaComponent,
-    DisabledWhyDirective
+    DisabledWhyDirective,
+    RowActionsMenuComponent
   ],
   templateUrl: './trash.page.html',
   styleUrl: './trash.page.scss',

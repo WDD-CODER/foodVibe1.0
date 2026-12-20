@@ -9,6 +9,11 @@
   gap: var(--space-6);
 }
 
+/* Plan 979: an empty card host keeps no gap. */
+.dashboard-main > :empty {
+  display: none;
+}
+
 // Stacked, full-width — matches the design: KPI grid on top, one chronological
 // activity list below it. (Previously a 2-column grid put the activity list in
 // its own narrow side column; that's not what the design shows.)
