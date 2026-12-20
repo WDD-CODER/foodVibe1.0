@@ -1,8 +1,8 @@
 # Orchestrator run readiness-fixes-4
 
-Run branch: `orch/readiness-fixes-4` (from `origin/main` at a7a0b76) · started 2026-12-17T20:11:23.160Z · finished 2026-12-19T20:33:15.028Z
-Result: 34 merged, 0 parked, skipped or left out, 34 in the run (counted from git and status.json).
-`main` untouched: yes (20 plan/todo file(s) changed on main) — origin/main is 8775754.
+Run branch: `orch/readiness-fixes-4` (from `origin/main` at a7a0b76) · started 2026-12-17T20:11:23.160Z · finished 2026-12-20T07:19:17.281Z
+Result: 35 merged, 0 parked, skipped or left out, 35 in the run (counted from git and status.json).
+`main` untouched: yes (25 plan/todo file(s) changed on main) — origin/main is 4f7f5ed.
 
 ## Stops
 
@@ -151,14 +151,15 @@ Final gate: ok (attempt 1)
 | 966 A deleted product stays in its recipes as a named row without a price, with a button to bring it back from the bin | merged | 0 | build | 6cc1794 |  |
 | 967 Target levels: pick several weekdays at once and set one target for all of them | merged | 0 | build | af40ea6 |  |
 | 968 Reorder: the order quantity shows the suggested amount until you type, and marks your own number | merged | 1 | build | 9daa3f9 |  |
+| 969 The database backup and restore work again on a fresh install | merged | 0 | build | 1d462cf |  |
 
 ## Scorecard
 
-- Wall: 2900.2 min · gate passes: 54 · asks raised mid-run: 19
-- Minutes per state (summed over plans): parked 3157.6 · building 1084.2 · gate 384.2 · queued 302.5 · fixing 236.3 · asking 117.9 · checking 53.9 · merging 5.6
-- Checks left out (cached, skipped, not run, same tree): 64, about 36.6 min saved
+- Wall: 3533.4 min · gate passes: 55 · asks raised mid-run: 20
+- Minutes per state (summed over plans): parked 3791.9 · building 1102.2 · asking 702.5 · gate 391.4 · queued 302.5 · fixing 236.3 · checking 54.8 · merging 6
+- Checks left out (cached, skipped, not run, same tree): 74, about 46.8 min saved
   - final: node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm — 0.2 s
-  - final: pnpm run build — 49.7 s
+  - final: pnpm run build — 49.8 s
   - final: pnpm run lint — 39.8 s
   - final: node scripts/override-check.mjs — 0.1 s
   - final: pnpm run lint:icons — 1.6 s
@@ -167,13 +168,13 @@ Final gate: ok (attempt 1)
   - final: node scripts/breadcrumbs-check.mjs — 0.2 s
   - final: node scripts/ci-scope-check.mjs --checkout-branch — 0.1 s
   - 921: node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm — 0.2 s
-  - 921: pnpm run build — 49.7 s
+  - 921: pnpm run build — 49.8 s
   - 921: pnpm run lint — 39.8 s
   - 921: pnpm run lint:icons — 1.6 s
   - 921: pnpm run lint:no-native-select — 1.4 s
-  - 921: pnpm run test:server — 198.5 s
+  - 921: pnpm run test:server — 184.8 s
   - final: node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm — 0.2 s
-  - final: pnpm run build — 49.7 s
+  - final: pnpm run build — 49.8 s
   - final: pnpm run lint — 39.8 s
   - final: node scripts/override-check.mjs — 0.1 s
   - final: pnpm run lint:icons — 1.6 s
@@ -181,9 +182,9 @@ Final gate: ok (attempt 1)
   - final: node scripts/plan-ledger-check.mjs — 0.2 s
   - final: node scripts/breadcrumbs-check.mjs — 0.2 s
   - final: node scripts/ci-scope-check.mjs --checkout-branch — 0.1 s
-  - 932: pnpm run test:server — 198.5 s
+  - 932: pnpm run test:server — 184.8 s
   - final: node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm — 0.2 s
-  - final: pnpm run build — 49.7 s
+  - final: pnpm run build — 49.8 s
   - final: pnpm run lint — 39.8 s
   - final: node scripts/override-check.mjs — 0.1 s
   - final: pnpm run lint:icons — 1.6 s
@@ -191,9 +192,9 @@ Final gate: ok (attempt 1)
   - final: node scripts/plan-ledger-check.mjs — 0.2 s
   - final: node scripts/breadcrumbs-check.mjs — 0.2 s
   - final: node scripts/ci-scope-check.mjs --checkout-branch — 0.1 s
-  - 953: pnpm run test:ci — 475.2 s
+  - 953: pnpm run test:ci — 502.4 s
   - final: node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm — 0.2 s
-  - final: pnpm run build — 49.7 s
+  - final: pnpm run build — 49.8 s
   - final: pnpm run lint — 39.8 s
   - final: node scripts/override-check.mjs — 0.1 s
   - final: pnpm run lint:icons — 1.6 s
@@ -202,7 +203,7 @@ Final gate: ok (attempt 1)
   - final: node scripts/breadcrumbs-check.mjs — 0.2 s
   - final: node scripts/ci-scope-check.mjs --checkout-branch — 0.1 s
   - final: node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm — 0.2 s
-  - final: pnpm run build — 49.7 s
+  - final: pnpm run build — 49.8 s
   - final: pnpm run lint — 39.8 s
   - final: node scripts/override-check.mjs — 0.1 s
   - final: pnpm run lint:icons — 1.6 s
@@ -210,10 +211,20 @@ Final gate: ok (attempt 1)
   - final: node scripts/plan-ledger-check.mjs — 0.2 s
   - final: node scripts/breadcrumbs-check.mjs — 0.2 s
   - final: node scripts/ci-scope-check.mjs --checkout-branch — 0.1 s
-  - 965: pnpm run test:ci — 475.2 s
-  - 952: pnpm run test:server — 198.5 s
+  - 965: pnpm run test:ci — 502.4 s
+  - 952: pnpm run test:server — 184.8 s
   - final: node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm — 0.2 s
-  - final: pnpm run build — 49.7 s
+  - final: pnpm run build — 49.8 s
+  - final: pnpm run lint — 39.8 s
+  - final: node scripts/override-check.mjs — 0.1 s
+  - final: pnpm run lint:icons — 1.6 s
+  - final: pnpm run lint:no-native-select — 1.4 s
+  - final: node scripts/plan-ledger-check.mjs — 0.2 s
+  - final: node scripts/breadcrumbs-check.mjs — 0.2 s
+  - final: node scripts/ci-scope-check.mjs --checkout-branch — 0.1 s
+  - 969: pnpm run test:ci — 502.4 s
+  - final: node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm — 0.2 s
+  - final: pnpm run build — 49.8 s
   - final: pnpm run lint — 39.8 s
   - final: node scripts/override-check.mjs — 0.1 s
   - final: pnpm run lint:icons — 1.6 s
@@ -440,6 +451,9 @@ triage: shadow · agreement (last 50): 56% · collapsed: 0 · ask: 0 · follow-u
 - D201 · 968 · none · behaviour: the mark text is 'קבעתם' and the box widens by the mark's width only while it shows — reverse: change the reorder_qty_set_by_you key and the reorder__box--typed style
 - D202 · 968 · none · behaviour: tapping the mark resets only that line, and changing supplier still resets it as before — reverse: make the mark non-clickable and remove resetQty
 - D203 · 968 · none · behaviour: an emptied box counts as a typed 0 (the line drops from the order, as before) and shows the mark — reverse: treat an empty value as no typed number in editQty
+- D204 · 969 · none · behaviour: the backup and restore use the driver's BSON library first, and a separate `bson` package only when mongoose exposes none — reverse: restore the `require('bson')` first lookup in server/scripts/lib/backup-crypto.js
+- D205 · 969 · none · seen: server/scripts/check-name-lengths.js:19, check-unit-weights.js:24 and time-business-stats.js:21 still `require('mongodb')` directly, which is not a dependency of server/package.json
+- D206 · 969 · none · seen: kit fix needed — the scope guard again refused a read-only command as `ESCALATE: db-write`; steps: in server/, run a `node -e` that only requires mongoose and prints versions, chained with `ls`, `grep` and `cat`. It was not rerun; the files were read with Read, Grep and Glob
 
 ## Run notes
 
@@ -829,6 +843,24 @@ triage: shadow · agreement (last 50): 56% · collapsed: 0 · ask: 0 · follow-u
 - builders at once: at most 1
 - make this a default? the set-by-you mark sits at the left end of the box (the end side of the Hebrew page) and the number stays right-aligned — reverse: move .reorder__qty-mark to inset-inline-start and swap the box paddi (trigger: screen) — reply: default yes run-screen
 - make this a default? tapping the mark resets only that line; changing the supplier also resets it, as before — reverse: remove the mark's click handler (trigger: destructive-action) — reply: default yes run-destructive-action
+- 969: the folder foodVibe1.0-orch-readiness-fixes-4-969 was installed (root, scripts, server)
+- 969: builder left undone (round 0): A1: use the driver's BSON library in backup and restore — not started, stopped by the guard; A2: name the cause when the libraries disagree — not started; A3: round-trip test through mongoose's driver — not started
+- 969: parked: nothing to save (nothing uncommitted)
+- 969: ask 969-1 (db-write, only the Human answers): The scope guard refused a read-only file listing and search as a database write; may a fresh builder continue plan 969, which needs no database write outside the in-memory test database?
+- 969: ask 969-1 still open after 180 min — still waiting
+- 969: ask 969-1 still open after 240 min — still waiting
+- 969: ask 969-1 still open after 300 min — still waiting
+- 969: ask 969-1 still open after 360 min — still waiting
+- 969: ask 969-1 still open after 420 min — still waiting
+- 969: ask 969-1 still open after 480 min — still waiting
+- 969: ask 969-1 still open after 540 min — still waiting
+- 969: ask 969-1 answered by the human: Continue: rebuild plan 969 from the base, reading files with the Read and Grep tools; report the guard's false match as a kit fix
+- 969: resumed from park/readiness-fixes-4-969: round 0, tier build, after: asking 969-1: ask: ESCALATE: db-write cd "C:/coding projects/Cursor/foodVibe1.0-orch-readiness-fixes-4-969/server" && ls vitest.config.* test/helpers test/setup
+- 969: the folder foodVibe1.0-orch-readiness-fixes-4-969 was installed (root, scripts, server)
+- 969: GATE: skip pnpm run test:ci — no change under src/**, public/**, shared/**, angular.json, tsconfig*.json, karma.conf.*
+- 969: merge check: skipped — clean merge
+- FINAL: same tree as plan 969's gate — node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm, pnpm run build, pnpm run lint, node scripts/override-check.mjs, pnpm run lint:icons, pnpm run lint:no-native-select, node scripts/plan-ledger-check.mjs, node scripts/breadcrumbs-check.mjs, node scripts/ci-scope-check.mjs --checkout-branch skipped
+- builders at once: at most 1
 
 ## Models per agent
 
@@ -906,6 +938,8 @@ triage: shadow · agreement (last 50): 56% · collapsed: 0 · ask: 0 · follow-u
 - 967 reviewer: sonnet
 - 968 builder: sonnet
 - 968 reviewer: sonnet
+- 969 builder: sonnet
+- 969 reviewer: sonnet
 
 ## What only the Human can do
 
@@ -1008,6 +1042,7 @@ triage: shadow · agreement (last 50): 56% · collapsed: 0 · ask: 0 · follow-u
 92. 967 Target levels: pick several weekdays at once and set one target for all of them: `/inventory/par` (owner) · tap "שני", then "שלישי", then "רביעי" · three chips look selected; the title above the list reads "יעד ל: שני, שלישי, רביעי"; type `40` in the "אורז" row and press Enter, "נשמר" appears; tap only "שני" · the row shows 40; tap "שבת" · the row is empty with the placeholder showing the base target.
 93. 967 Target levels: pick several weekdays at once and set one target for all of them: `/inventory/par` (owner) · tap "כל הימים" · all seven day chips light up, the title reads "יעד לכל הימים", typing a number sets the target for the whole week.
 94. 968 Reorder: the order quantity shows the suggested amount until you type, and marks your own number: `/inventory/reorder` (a business with target levels and a count) · open an order card without typing · every quantity box shows the suggested number in teal italic text and no mark; then type `9` in one box · that box turns to the normal dark text and a small "קבעתם" mark sits inside it; the other boxes are unchanged · tap the mark · the box goes back to the suggested number in teal.
+95. 969 The database backup and restore work again on a fresh install: Worker slot terminal (wt-1, after `pnpm install` in `server/`) · run `node server/scripts/db-backup.js --target=local --out=<a new folder>` · it ends with `[db-backup] … collection(s), … document(s) written.` and the folder holds one file per collection plus `_manifest.json`.
 
 - Review and merge the run branch (PowerShell, one line each):
 

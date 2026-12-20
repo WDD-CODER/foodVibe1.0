@@ -5590,6 +5590,159 @@
         }
       ],
       "checkedHead": "297a891cecdd63f3412f92cc1578ce9f4113788f"
+    },
+    "969": {
+      "nnn": "969",
+      "title": "The database backup and restore work again on a fresh install",
+      "branch": "feat/969-database-backup-works-on",
+      "state": "merged",
+      "round": 0,
+      "tier": "build",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-20T06:39:04.330Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-20T07:03:51.292Z"
+        }
+      },
+      "humanItems": [
+        "Worker slot terminal (wt-1, after `pnpm install` in `server/`) · run `node server/scripts/db-backup.js --target=local --out=<a new folder>` · it ends with `[db-backup] … collection(s), … document(s) written.` and the folder holds one file per collection plus `_manifest.json`."
+      ],
+      "history": [
+        {
+          "at": "2026-12-19T20:52:36.433Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-19T20:52:37.492Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-19T20:53:22.508Z",
+          "state": "parked",
+          "round": 0
+        },
+        {
+          "at": "2026-12-19T20:54:27.396Z",
+          "state": "asking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-20T06:39:02.071Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-20T06:39:04.337Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-20T06:56:17.157Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-20T07:03:30.437Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-20T07:03:51.295Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-20T07:04:25.069Z",
+          "state": "merging",
+          "round": 0
+        },
+        {
+          "at": "2026-12-20T07:04:48.949Z",
+          "state": "merged",
+          "round": 0
+        }
+      ],
+      "earlier": [
+        {
+          "nnn": "969",
+          "title": "The database backup and restore work again on a fresh install",
+          "branch": "feat/969-database-backup-works-on",
+          "state": "asking",
+          "round": 0,
+          "tier": "build",
+          "models": {
+            "builder": {
+              "model": "sonnet",
+              "tier": "build",
+              "at": "2026-12-19T20:52:37.490Z"
+            }
+          },
+          "tiers": [
+            "build"
+          ],
+          "freeDiskGb": 18.8,
+          "reason": "asking 969-1: ask: ESCALATE: db-write cd \"C:/coding projects/Cursor/foodVibe1.0-orch-readiness-fixes-4-969/server\" && ls vitest.config.* test/helpers test/setup* …; cat vitest.config.*; sed -n 1,40p test/migration-0009.test.js; …; grep … — the PreToolUse:Bash hook refused this read-only command.",
+          "calls": [
+            {
+              "stage": "builder",
+              "model": "sonnet",
+              "seconds": 44.2,
+              "tokens": {
+                "input": 123255,
+                "output": 4768
+              },
+              "exit": 0
+            }
+          ],
+          "park": {
+            "at": "2026-12-19T20:54:20.329Z",
+            "reason": "ask: ESCALATE: db-write cd \"C:/coding projects/Cursor/foodVibe1.0-orch-readiness-fixes-4-969/server\" && ls vitest.config.* test/helpers test/setup* …; cat vitest.config.*; sed -n 1,40p test/migration-0009.test.js; …; grep … — the PreToolUse:Bash hook refused this read-only command."
+          },
+          "parkBranch": "park/readiness-fixes-4-969"
+        }
+      ],
+      "escalations": [
+        {
+          "step": "resumed after: asking 969-1: ask: ESCALATE: db-write cd \"C:/coding projects/Cursor/foodVibe1.0-orch-readiness-fixes-4-969/server\" && ls vitest.config.* test/helpers ",
+          "check": "(not given)"
+        }
+      ],
+      "replan": "no — (not given)",
+      "tiers": [
+        "build"
+      ],
+      "freeDiskGb": 17.1,
+      "sha": "1d462cfca0783c5bc2fb6e6c196ebf7dc091dc48",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 1024.2,
+          "tokens": {
+            "input": 928542,
+            "output": 18582
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 25.6,
+          "tokens": {
+            "input": 66087,
+            "output": 2130
+          },
+          "exit": 0
+        }
+      ],
+      "checkedHead": "591ef640d32fab7d99183357ef454dc164e3922f"
     }
   },
   "notes": [
@@ -7487,12 +7640,100 @@
     {
       "at": "2026-12-19T20:33:12.837Z",
       "text": "make this a default? tapping the mark resets only that line; changing the supplier also resets it, as before — reverse: remove the mark's click handler (trigger: destructive-action) — reply: default yes run-destructive-action"
+    },
+    {
+      "at": "2026-12-19T20:52:36.119Z",
+      "plan": "969",
+      "text": "the folder foodVibe1.0-orch-readiness-fixes-4-969 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-19T20:53:22.078Z",
+      "plan": "969",
+      "text": "builder left undone (round 0): A1: use the driver's BSON library in backup and restore — not started, stopped by the guard; A2: name the cause when the libraries disagree — not started; A3: round-trip test through mongoose's driver — not started"
+    },
+    {
+      "at": "2026-12-19T20:54:26.769Z",
+      "plan": "969",
+      "text": "parked: nothing to save (nothing uncommitted)"
+    },
+    {
+      "at": "2026-12-19T20:54:27.969Z",
+      "plan": "969",
+      "text": "ask 969-1 (db-write, only the Human answers): The scope guard refused a read-only file listing and search as a database write; may a fresh builder continue plan 969, which needs no database write outside the in-memory test database?"
+    },
+    {
+      "at": "2026-12-19T23:54:32.132Z",
+      "plan": "969",
+      "text": "ask 969-1 still open after 180 min — still waiting"
+    },
+    {
+      "at": "2026-12-20T00:54:33.291Z",
+      "plan": "969",
+      "text": "ask 969-1 still open after 240 min — still waiting"
+    },
+    {
+      "at": "2026-12-20T01:54:34.406Z",
+      "plan": "969",
+      "text": "ask 969-1 still open after 300 min — still waiting"
+    },
+    {
+      "at": "2026-12-20T02:54:35.514Z",
+      "plan": "969",
+      "text": "ask 969-1 still open after 360 min — still waiting"
+    },
+    {
+      "at": "2026-12-20T03:54:36.695Z",
+      "plan": "969",
+      "text": "ask 969-1 still open after 420 min — still waiting"
+    },
+    {
+      "at": "2026-12-20T04:54:37.810Z",
+      "plan": "969",
+      "text": "ask 969-1 still open after 480 min — still waiting"
+    },
+    {
+      "at": "2026-12-20T05:54:38.837Z",
+      "plan": "969",
+      "text": "ask 969-1 still open after 540 min — still waiting"
+    },
+    {
+      "at": "2026-12-20T06:33:40.045Z",
+      "plan": "969",
+      "text": "ask 969-1 answered by the human: Continue: rebuild plan 969 from the base, reading files with the Read and Grep tools; report the guard's false match as a kit fix"
+    },
+    {
+      "at": "2026-12-20T06:38:29.016Z",
+      "plan": "969",
+      "text": "resumed from park/readiness-fixes-4-969: round 0, tier build, after: asking 969-1: ask: ESCALATE: db-write cd \"C:/coding projects/Cursor/foodVibe1.0-orch-readiness-fixes-4-969/server\" && ls vitest.config.* test/helpers test/setup"
+    },
+    {
+      "at": "2026-12-20T06:39:01.217Z",
+      "plan": "969",
+      "text": "the folder foodVibe1.0-orch-readiness-fixes-4-969 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-20T06:56:24.053Z",
+      "plan": "969",
+      "text": "GATE: skip pnpm run test:ci — no change under src/**, public/**, shared/**, angular.json, tsconfig*.json, karma.conf.*"
+    },
+    {
+      "at": "2026-12-20T07:04:48.197Z",
+      "plan": "969",
+      "text": "merge check: skipped — clean merge"
+    },
+    {
+      "at": "2026-12-20T07:04:57.276Z",
+      "text": "FINAL: same tree as plan 969's gate — node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm, pnpm run build, pnpm run lint, node scripts/override-check.mjs, pnpm run lint:icons, pnpm run lint:no-native-select, node scripts/plan-ledger-check.mjs, node scripts/breadcrumbs-check.mjs, node scripts/ci-scope-check.mjs --checkout-branch skipped"
+    },
+    {
+      "at": "2026-12-20T07:19:14.463Z",
+      "text": "builders at once: at most 1"
     }
   ],
-  "attempts": 10,
+  "attempts": 11,
   "phase": "finished",
-  "freeDiskGb": 13,
-  "updatedAt": "2026-12-19T20:33:15.031Z",
+  "freeDiskGb": 17.1,
+  "updatedAt": "2026-12-20T07:19:17.284Z",
   "stops": [
     {
       "at": "2026-12-17T22:20:43.265Z",
@@ -10149,9 +10390,48 @@
       "confidence": null,
       "rec": "",
       "why": ""
+    },
+    {
+      "id": "D204",
+      "plan": "969",
+      "type": "behaviour",
+      "text": "behaviour: the backup and restore use the driver's BSON library first, and a separate `bson` package only when mongoose exposes none — reverse: restore the `require('bson')` first lookup in server/scripts/lib/backup-crypto.js",
+      "alsoFrom": [],
+      "attempt": 11,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D205",
+      "plan": "969",
+      "type": "seen",
+      "text": "seen: server/scripts/check-name-lengths.js:19, check-unit-weights.js:24 and time-business-stats.js:21 still `require('mongodb')` directly, which is not a dependency of server/package.json",
+      "alsoFrom": [],
+      "attempt": 11,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D206",
+      "plan": "969",
+      "type": "seen",
+      "text": "seen: kit fix needed — the scope guard again refused a read-only command as `ESCALATE: db-write`; steps: in server/, run a `node -e` that only requires mongoose and prints versions, chained with `ls`, `grep` and `cat`. It was not rerun; the files were read with Read, Grep and Glob",
+      "alsoFrom": [],
+      "attempt": 11,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
     }
   ],
-  "finishedAt": "2026-12-19T20:33:15.028Z",
+  "finishedAt": "2026-12-20T07:19:17.281Z",
   "selfDecided": [
     {
       "plan": "921",
@@ -10418,7 +10698,7 @@
   "finalGate": {
     "ok": true,
     "command": null,
-    "at": "2026-12-19T20:33:15.030Z",
+    "at": "2026-12-20T07:19:17.283Z",
     "attempt": 1,
     "blamed": []
   }
