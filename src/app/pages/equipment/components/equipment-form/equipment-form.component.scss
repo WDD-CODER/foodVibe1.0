@@ -18,7 +18,7 @@
     display: flex;
     flex-direction: column;
     gap: var(--space-3);
-    padding-block-start: var(--space-1);
+    padding-block-start: var(--space-2);
   }
 
   .scaling-title {
@@ -51,18 +51,5 @@
 @media (max-width: $break-phone-max) {
   .equipment-form-container {
     padding: 0.875rem;
-  }
-}
-
-// Plan 972: the two toggles sit close together; the scaling block still reads as its own group. Kept at the end of
-// the file: scripts/test/style-712.test.mjs allows the frame padding above by line number.
-.equipment-form-container {
-  .form-section > .c-chip-group,
-  .scaling-block > .c-chip-group {
-    padding-block: 0;
-  }
-
-  .form-section > .c-chip-group + .scaling-block {
-    padding-block-start: var(--space-2);
   }
 }

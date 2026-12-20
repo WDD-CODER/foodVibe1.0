@@ -42,18 +42,15 @@
   color: var(--color-info);
 }
 
-// Plan 972: the foot is pushed to the tile's bottom, so the dividers and buttons of a row share one line.
-.kpi-tile {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-}
-
-.kpi-tile > .kpi-foot {
-  margin-block-start: auto;
+// Plan 972: every tile has the same four rows (the note row is empty where there is no note) and the foot sits in
+// the last one, so the values, dividers and buttons of a row share their lines.
+.kpi-grid > article {
+  grid-template-rows: auto auto 1fr auto;
 }
 
 .kpi-foot {
+  grid-row: 4;
+
   display: flex;
   align-items: center;
   justify-content: space-between;

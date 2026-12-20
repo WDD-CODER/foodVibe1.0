@@ -178,7 +178,8 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 ### Build evidence (builder)
 - chip-search-dropdown spec → TOTAL: 18 SUCCESS; dashboard-overview spec → TOTAL: 33 SUCCESS; product-form spec → TOTAL: 50 SUCCESS; equipment-form spec → TOTAL: 14 SUCCESS.
 - `node --test` design-feature-inventory, style-709, style-712, style-888 → 27 pass, 0 fail. `pnpm run build` → output written.
-- A3: the plan's selector `.form-body > .c-chip-group` matches nothing (the groups sit in `.form-section`), so `.form-section > …` is used. The block padding of the two chip groups is removed. The scaling title and hint still sit between the two toggles, so they are not adjacent.
+- A3: the plan's selector `.form-body > .c-chip-group` matches nothing (the groups sit in `.form-section`), so the existing `.scaling-block` `padding-block-start` is `--space-2` instead. The scaling title and hint (and the chip groups' own 1rem padding) still sit between the two toggles, so they are not close together as the equipment `[human]` item words it.
+- A4: done with fixed grid rows on the tile (`.kpi-grid > article` `grid-template-rows`, `.kpi-foot` `grid-row: 4`) instead of a flex column: the flex block fails kit-checks (`style-duplicate-block`, and `.kpi-tile` as an undeclared class). The `kpi-tile` class stays in the template as the spec's hook.
 - A5: the product-form case compares the category box with the price input `.c-input` (the plain price field has no `.c-input-wrapper`).
 - A6 not run: the app at http://localhost:4200 does not answer (static layer only); the four P1 ids stay for the Phase 3 re-check.
 - behaviour: the category box turns white on focus in the product form only (`--field-focus-fill`) — reverse: remove that variable.
