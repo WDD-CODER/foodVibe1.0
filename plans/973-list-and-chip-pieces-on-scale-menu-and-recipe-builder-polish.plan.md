@@ -71,6 +71,7 @@ src/app/pages/recipe-builder/components/recipe-workflow/recipe-workflow.componen
 scripts/test/style-973.test.mjs
 docs/brain/inventory.md
 docs/brain/component-families.md
+docs/workflow-kit/manifest.json
 ```
 
 ## Read Scope
