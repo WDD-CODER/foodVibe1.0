@@ -196,9 +196,10 @@ describe('HeaderComponent', () => {
       fixture.detectChanges()
       expect(pills()).toBe(1)
       expect(bar()).toBe(1)
-      expect(fixture.nativeElement.querySelector('.bottom-nav a[href="/restaurant-menu"]').textContent).toContain(
-        'restaurant_menu'
-      )
+      // Plan 970: the phone bar uses the short key, the top pill the full one.
+      const text = (selector: string): string => fixture.nativeElement.querySelector(selector).textContent.trim()
+      expect(text('.bottom-nav a[href="/restaurant-menu"] .bottom-nav__label')).toBe('nav_short_restaurant_menu')
+      expect(text('.nav-pills a[href="/restaurant-menu"]')).toBe('restaurant_menu')
     })
 
     it('shows the diagnosis entry in the phone bottom bar too (plan 651)', () => {
