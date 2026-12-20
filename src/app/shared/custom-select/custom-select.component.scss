@@ -1,3 +1,5 @@
+@use '../../core/styles/breakpoints' as *;
+
 :host {
   display: block;
 }
@@ -122,6 +124,40 @@
   lucide-icon {
     flex-shrink: 0;
     pointer-events: none;
+  }
+}
+
+// Plan 978: a fingertip-sized box up to the tablet step. The typeahead's blocked control is its inner input, so the
+// input takes the floor and the wrapper's own padding goes (the same pattern as the list search box, plan 973).
+@media (max-width: $break-tablet-max) {
+  .custom-select-trigger {
+    min-block-size: var(--tap);
+
+    &.custom-select-trigger--compact,
+    &.custom-select-trigger--chip {
+      min-block-size: var(--tap);
+    }
+  }
+
+  .custom-select-trigger.custom-select-trigger--input {
+    padding-block: 0;
+
+    &.custom-select-trigger--compact,
+    &.custom-select-trigger--chip {
+      padding-block: 0;
+    }
+
+    .custom-select-input {
+      align-self: stretch;
+
+      min-block-size: var(--tap);
+
+      margin-block: 0;
+    }
+
+    &.custom-select-trigger--chip .custom-select-input {
+      min-inline-size: var(--tap);
+    }
   }
 }
 

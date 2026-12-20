@@ -269,6 +269,61 @@
   }
 }
 
+// Plan 978: the header arrows are 44px boxes up to the tablet step. They sit in a lane under the title (the cell gets
+// the lane as bottom padding), the chevron is drawn at the box's outer edge, and the dots stay between the arrows.
+@media (max-width: $break-tablet-max) {
+  :host(.column-carousel--measured),
+  :host(.column-carousel--header:not(.column-carousel--measured)) {
+    .cc-arrow--float {
+      inset-block-start: auto;
+      inset-block-end: 0;
+      transform: none;
+
+      inline-size: var(--tap);
+      block-size: var(--tap);
+
+      &.cc-arrow--prev {
+        place-content: center start;
+      }
+
+      &.cc-arrow--next {
+        place-content: center end;
+      }
+    }
+
+    .cc-header {
+      position: absolute;
+      inset-block-end: 0;
+      inset-inline: var(--tap);
+      justify-content: center;
+
+      block-size: var(--tap);
+      padding-inline: 0;
+    }
+  }
+
+  :host(.column-carousel--measured) {
+    .cc-box--header {
+      padding-block-end: var(--tap);
+    }
+
+    .cc-box--header .cc-fall {
+      position: relative;
+      z-index: 3;
+
+      min-block-size: var(--tap);
+    }
+
+    .cc-box--header .cc-fall > ::ng-deep * {
+      min-block-size: var(--tap);
+    }
+  }
+
+  :host(.column-carousel--header:not(.column-carousel--measured)) {
+    padding-block-end: var(--tap);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   :host(.column-carousel) ::ng-deep .column-slide.column-slide--active,
   :host(.column-carousel--measured) .cc-fall > ::ng-deep * {

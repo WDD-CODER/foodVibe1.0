@@ -10,11 +10,11 @@
   }
 
   .wst-tap {
-    min-block-size: 2.75rem;
+    min-block-size: var(--tap);
 
     /* The row's icon button is square, so it needs the width too. */
     &:has(> lucide-icon) {
-      min-inline-size: 2.75rem;
+      min-inline-size: var(--tap);
     }
   }
 
