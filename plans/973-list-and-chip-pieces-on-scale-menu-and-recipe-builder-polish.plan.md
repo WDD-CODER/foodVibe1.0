@@ -34,7 +34,6 @@ Done when:
 - [auto] `pnpm exec ng test --watch=false --browsers=ChromeHeadless --include=src/app/pages/menu-intelligence/components/pricing-meter/pricing-meter.component.spec.ts` passes. New case: the meter bar's computed `background-image` holds two gradient layers and its `background-color` is not transparent at the bottom layer — the content behind the bar cannot show through (the case reads the bar's computed style in Chrome).
 - [auto] `pnpm run build` passes.
 - [auto] `node scripts/log-query.mjs --since=plan-start --level=error` → no entries.
-- [auto] `node scripts/styleqa/run.mjs --layers=static,sweep --pages=cook,dashboard,frontdesk,inbox,inventory,invoices,menu-intelligence,menu-library,recipe-book,recipe-builder,reorder,report,settings,stock-count,suppliers,trash,variance,waste` → the new report lists none of the G5, P1 and T2 ids named under Source. If the builder cannot run it because the app is not up, this line is the loop's Phase 3 re-check below, not the builder's.
 - [human] Inventory list `/inventory/list`, 1440 px · look at the small chips (the filter chips, the "unpriced" tags, the allergen chips) · their text is the same size as before to the eye (11–12 px, not smaller, not larger), and nothing wraps differently.
 - [human] Inventory list, 360 px · look at the page header and press the filter button, the search box and a row's "⋮" menu and its pencil and trash icons · each is a comfortable fingertip target (44 px) and nothing overlaps.
 - [human] Menu builder `/menu-intelligence`, 1440 px · look at the main action at the top and the dark bar at the bottom · "שמור תפריט" is the same teal as the other main buttons of the app; the dark bar hides whatever is behind it completely (no ghost text); the date, start-time, serve-time and guest-count fields of the event card sit on tidy rows.
@@ -71,7 +70,6 @@ src/app/pages/recipe-builder/components/recipe-workflow/recipe-workflow.componen
 scripts/test/style-973.test.mjs
 docs/brain/inventory.md
 docs/brain/component-families.md
-docs/workflow-kit/manifest.json
 ```
 
 ## Read Scope
