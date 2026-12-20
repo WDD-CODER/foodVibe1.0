@@ -104,11 +104,6 @@
             <span class="c-chip c-chip--tag c-chip--square c-chip--allergen">{{ a | translatePipe }}</span>
             }
           </div>
-          } @if (!isHistoryViewMode_()) {
-          <button type="button" class="c-btn-ghost no-print" (click)="addNewIngredientRow();$event.stopPropagation()">
-            <lucide-icon name="plus" [size]="18"></lucide-icon>
-            {{ 'add_row' | translatePipe }}
-          </button>
           }
         </div>
       </div>

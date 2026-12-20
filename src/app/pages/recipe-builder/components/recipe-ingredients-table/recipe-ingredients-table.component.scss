@@ -218,7 +218,12 @@ $ingredients-grid-template: max(1.5rem, 24px) minmax(0, 2.5fr) minmax(0, 1fr) mi
   }
 }
 
-.paste-ingredients-btn {
+/* Plan 973 A11(a): «הדבק מצרכים» and «הוסף שורה» sit in one row with an even gap. */
+.ingredients-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
   margin-block-start: var(--space-2);
 }
 
