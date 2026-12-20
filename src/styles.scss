@@ -3828,3 +3828,10 @@ app-client-form .c-input-stack,
 .c-list-row.row--invalid:is(:hover, :focus-within):not(.is-selected) .c-list-body-cell {
   background: color-mix(in srgb, var(--color-danger) 14%, var(--bg-glass));
 }
+
+/* Plan 970: a tab chip is a finger-sized target on a tablet and a phone. */
+@media (max-width: $break-tablet-max) {
+  .c-chip--tab {
+    min-block-size: var(--tap);
+  }
+}

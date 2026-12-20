@@ -1,3 +1,5 @@
+@use '../../styles/breakpoints' as *;
+
 .bell {
   position: relative;
   display: inline-flex;
@@ -6,6 +8,14 @@
 .bell__btn {
   position: relative;
   opacity: 1;
+}
+
+// Plan 970: a finger-sized bell on a tablet and a phone.
+@media (max-width: $break-tablet-max) {
+  .bell__btn {
+    inline-size: var(--tap);
+    block-size: var(--tap);
+  }
 }
 
 .bell__count {

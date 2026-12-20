@@ -12,7 +12,13 @@
     <lucide-icon class="sr-icon-ltr" name="chevron-left" [size]="16"></lucide-icon>
   </button>
 }
-<div class="sr-frame" [class.has-frame]="frame() === 'box'" [class.has-prev]="canPrev_()" [class.has-next]="canNext_()">
+<div
+  #frameBox
+  class="sr-frame"
+  [class.has-frame]="frame() === 'box'"
+  [class.has-prev]="canPrev_()"
+  [class.has-next]="canNext_()"
+>
   <div
     #scroller
     class="sr-scroller"

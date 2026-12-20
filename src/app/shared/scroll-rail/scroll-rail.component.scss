@@ -14,6 +14,13 @@
   --sr-arrow-size: 1.75rem;
 }
 
+// Plan 970: finger-sized arrows on a tablet.
+@media (max-width: $break-tablet-max) {
+  :host {
+    --sr-arrow-size: var(--tap);
+  }
+}
+
 .sr-frame {
   position: relative;
   flex: 0 1 auto;
