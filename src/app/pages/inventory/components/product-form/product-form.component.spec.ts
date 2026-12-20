@@ -236,7 +236,16 @@ describe('ProductFormComponent', () => {
           }
         }
       }
-      for (const sheet of Array.from(document.styleSheets)) collect(sheet.cssRules)
+      // In the full suite another spec can leave a cross-origin sheet (a web font): reading its rules throws, so skip it
+      for (const sheet of Array.from(document.styleSheets)) {
+        let rules: CSSRuleList
+        try {
+          rules = sheet.cssRules
+        } catch {
+          continue
+        }
+        collect(rules)
+      }
       expect(declared).toEqual([])
     })
 
