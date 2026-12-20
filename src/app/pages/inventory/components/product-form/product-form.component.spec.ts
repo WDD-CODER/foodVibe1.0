@@ -190,6 +190,103 @@ describe('ProductFormComponent', () => {
     })
   })
 
+  describe('plan 976: waste and yield boxes and option tiles', () => {
+    const el = () => fixture.nativeElement as HTMLElement
+    const tracks = (node: Element) =>
+      getComputedStyle(node)
+        .gridTemplateColumns.split(' ')
+        .filter((t) => t !== '').length
+    const openWaste = () => {
+      component['isExpandedWasteYield_'].set(true)
+      fixture.detectChanges()
+    }
+
+    beforeEach(() => document.body.appendChild(fixture.nativeElement))
+    afterEach(() => el().remove())
+
+    it('the waste and yield grid has one column track', () => {
+      openWaste()
+      const grid = el().querySelector<HTMLElement>('.two-col-grid:not(.unit-extra-grid)')!
+      expect(grid.querySelectorAll('.product-field.yield-logic').length).toBe(2)
+      expect(getComputedStyle(grid).display).toBe('grid')
+      expect(tracks(grid)).toBe(1)
+    })
+
+    it('each yield box is a centred grid with no row template', () => {
+      openWaste()
+      const boxes = el().querySelectorAll<HTMLElement>('.two-col-grid .product-field.yield-logic')
+      expect(boxes.length).toBe(2)
+      boxes.forEach((box) => {
+        const css = getComputedStyle(box)
+        expect(css.display).toBe('grid')
+        expect(css.placeContent).toContain('center')
+      })
+      // A grid's computed row template is its resolved tracks, so the declared value is read from the rules.
+      const declared: string[] = []
+      const collect = (rules: CSSRuleList) => {
+        for (const rule of Array.from(rules)) {
+          if (
+            rule instanceof CSSStyleRule &&
+            rule.selectorText.includes('yield-logic') &&
+            rule.style.gridTemplateRows
+          ) {
+            declared.push(rule.style.gridTemplateRows)
+          } else if ('cssRules' in rule) {
+            collect((rule as CSSGroupingRule).cssRules)
+          }
+        }
+      }
+      for (const sheet of Array.from(document.styleSheets)) collect(sheet.cssRules)
+      expect(declared).toEqual([])
+    })
+
+    it('a field inside the waste grid has no row gap; one outside keeps the space-2 gap', () => {
+      openWaste()
+      const probe = document.createElement('div')
+      el().appendChild(probe)
+      probe.style.rowGap = 'var(--space-2)'
+      const space2 = getComputedStyle(probe).rowGap
+      probe.remove()
+      const inside = el().querySelector<HTMLElement>('.two-col-grid .product-field')!
+      const outside = el().querySelector<HTMLElement>('.product-field.collapsible-field')!
+      expect(parseFloat(getComputedStyle(inside).rowGap) || 0).toBe(0)
+      expect(getComputedStyle(outside).rowGap).toBe(space2)
+    })
+
+    it('the suppliers and barcode pair of a purchase unit keeps two columns from 600 px', () => {
+      if (window.innerWidth < 600) {
+        pending('the window is narrower than 600 px, where the pair stacks by design')
+        return
+      }
+      component['hydrateForm']({
+        _id: 'p1',
+        nameHebrew: 'קמח',
+        baseUnit: 'kg',
+        sources: [],
+        purchaseOptions: [{ unitSymbol: 'crate', conversionRate: 10, uom: 'kg', supplierIds: [], barcode: '' }],
+        categories: ['dry'],
+        yieldFactor: 1,
+        allergens: [],
+        minStockLevel: 0,
+        expiryDaysDefault: 0
+      } as unknown as Product)
+      fixture.detectChanges()
+      el().querySelector<HTMLInputElement>('[data-testid="unit-extra-chip"]')!.click()
+      fixture.detectChanges()
+      const pair = el().querySelector<HTMLElement>('.two-col-grid.unit-extra-grid')!
+      expect(tracks(pair)).toBe(2)
+    })
+
+    it('the option tiles are one column on the smallest phones and more above', () => {
+      const tiles = el().querySelector<HTMLElement>('.form-section--optional')!
+      if (window.matchMedia('(max-width: 389px)').matches) {
+        expect(tracks(tiles)).toBe(1)
+      } else {
+        expect(tracks(tiles)).toBeGreaterThan(1)
+      }
+    })
+  })
+
   describe('Computed Calculations', () => {
     it('should calculate netUnitCost_ reactively from form values', fakeAsync(() => {
       // Set initial form state

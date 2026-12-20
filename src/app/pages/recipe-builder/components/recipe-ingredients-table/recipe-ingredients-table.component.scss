@@ -154,13 +154,12 @@ $ingredients-grid-template: max(1.5rem, 24px) minmax(0, 2.5fr) minmax(0, 1fr) mi
   color: var(--color-text-muted);
 }
 
+// Plan 976: the host draws no box of its own; the select's trigger carries the one outline (rest and focus).
 .grid-select {
   inline-size: 100%;
   padding: var(--space-2);
-  background-color: var(--bg-pure);
-  border: none;
+  background: transparent;
   border-radius: var(--radius-sm);
-  outline: none;
 
   &:focus {
     box-shadow: var(--shadow-focus);
@@ -170,7 +169,6 @@ $ingredients-grid-template: max(1.5rem, 24px) minmax(0, 2.5fr) minmax(0, 1fr) mi
 /* TODO: remove ::ng-deep when custom-select supports trigger styling via input */
 :host ::ng-deep .col-unit .custom-select-trigger {
   background-color: var(--bg-pure);
-  border: none;
   border-radius: var(--radius-sm);
 
   &:focus {
@@ -393,22 +391,48 @@ $ingredients-grid-template: max(1.5rem, 24px) minmax(0, 2.5fr) minmax(0, 1fr) mi
   }
 }
 
-// Plan 973: on the narrowest cards the four boxes do not fit one row (the unit was clipped at the row's edge): the
-// amount and the unit share row 2 and the cost takes row 3.
+// Plan 976 (replaces the plan 973 block): on the narrowest cards the four boxes do not fit one row. The tracks have no
+// 8.5rem minimum (it starved the two 1fr columns: the unit's cell was about 80px at 320px), so the amount and the unit
+// share row 2 in two equal cells and the cost takes row 3. The unit box fills its cell and cannot leave it.
 @container ingredients (width <= 400px) {
   .ingredient-grid-row {
+    grid-template-columns: 2.75rem minmax(0, 1fr) minmax(0, 1fr) 2.75rem;
+    grid-template-rows: auto auto auto;
+
+    .col-name {
+      grid-column: 2 / 4;
+      grid-row: 1;
+    }
+
+    .col-actions {
+      grid-column: 4;
+      grid-row: 1;
+    }
+
     .col-quantity {
       grid-column: 1 / 3;
+      grid-row: 2;
     }
 
     .col-unit {
       grid-column: 3 / -1;
+      grid-row: 2;
       min-inline-size: 0;
+      inline-size: 100%;
+    }
+
+    .col-unit .grid-select {
+      min-inline-size: 0;
+      inline-size: 100%;
     }
 
     .col-cost {
       grid-column: 1 / -1;
       grid-row: 3;
     }
+  }
+
+  :host ::ng-deep .col-unit .custom-select-wrap--chip {
+    inline-size: 100%;
   }
 }
