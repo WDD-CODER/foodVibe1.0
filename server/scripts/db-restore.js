@@ -22,8 +22,9 @@ const fs = require('fs');
 const { parseTarget, loadServerEnv, mongoUri } = require('../utils/db-target');
 require('node:dns').setServers(['8.8.8.8', '8.8.4.4']);
 
-const { MongoClient } = require('mongodb');
-const { EJSON } = require('bson');
+// The driver and the EJSON both come from mongoose, so their BSON versions always match.
+const { MongoClient } = require('mongoose').mongo;
+const { EJSON } = require('./lib/backup-crypto');
 
 function parseArgs(argv) {
   const args = {};
