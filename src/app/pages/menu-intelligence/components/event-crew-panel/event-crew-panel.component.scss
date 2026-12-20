@@ -95,3 +95,10 @@
     }
   }
 }
+
+// Plan 973: the three action chips share each row evenly (the chip group already wraps with a gap). Unlayered: the
+// global chip engine is unlayered and would win.
+.crew > div:last-child > button {
+  flex: 1 1 8rem;
+  justify-content: center;
+}

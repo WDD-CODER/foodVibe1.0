@@ -3829,6 +3829,43 @@ app-client-form .c-input-stack,
   background: color-mix(in srgb, var(--color-danger) 14%, var(--bg-glass));
 }
 
+/* Plan 973: the chip floor («never under 11px») is a token of the type scale, so a chip's size is on the scale. Tabs,
+   filters and removable chips keep --fs-sm. */
+:root {
+  --fs-chip: max(var(--fs-xs), 11px);
+}
+
+.c-chip:not(.c-chip--tab, .c-chip--filter, .c-chip--removable) {
+  font-size: var(--fs-chip);
+}
+
+/* Plan 973: the list header's search box is a fingertip target too (the header's own narrow step); the input fills
+   the box. */
+@container page-header (max-width: 640px) {
+  app-page-header .ph-search .c-input-wrapper {
+    min-block-size: var(--tap);
+    padding-block: 0;
+  }
+
+  app-page-header .ph-search .c-input-wrapper input {
+    align-self: stretch;
+
+    min-block-size: var(--tap);
+
+    margin-block: 0;
+  }
+}
+
+/* Plan 973: the filter panel's header and clear button, and the pagination buttons, are fingertip-sized up to the
+   tablet. */
+@media (max-width: $break-tablet-max) {
+  .c-filter-category-header,
+  .c-filter-clear,
+  .c-pagination-controls .c-btn-ghost--sm {
+    min-block-size: var(--tap);
+  }
+}
+
 /* Plan 970: a tab chip and the top bar's icon buttons (support, sign out, bell) are finger-sized targets on a tablet
    and a phone. */
 @media (max-width: $break-tablet-max) {

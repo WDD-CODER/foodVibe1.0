@@ -100,7 +100,9 @@
     padding-block: var(--space-2);
     color: var(--color-on-bar);
 
-    background: var(--bg-bar);
+    /* Plan 973: the bar's teal is see-through; a solid base under it keeps the page from showing through. */
+    background:
+      linear-gradient(var(--bg-bar), var(--bg-bar)), linear-gradient(var(--bg-pure), var(--bg-pure)), var(--bg-pure);
     border-block-start: 1px solid var(--border-bar);
     box-shadow: var(--shadow-card);
     backdrop-filter: var(--blur-glass);

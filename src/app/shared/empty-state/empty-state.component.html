@@ -6,7 +6,7 @@
   @if (ctaLabelKey()) {
     <button
       type="button"
-      class="c-btn-primary"
+      class="c-btn-primary cta-button"
       [disabled]="ctaDisabled() && !ctaDisabledWhy()"
       [appDisabledWhy]="ctaDisabledWhy()"
       (click)="ctaClick.emit()"
