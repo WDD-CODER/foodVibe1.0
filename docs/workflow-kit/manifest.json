@@ -4264,16 +4264,6 @@
       "notes": "Plan 888: the field error takes no room; the table of every file that uses c-field-error and how its message is placed."
     },
     {
-      "path": "scripts/test/style-971.test.mjs",
-      "tier": "project",
-      "action": "stay",
-      "params": [],
-      "refs": [
-        "src/app/core/components/user-msg/user-msg.component.scss"
-      ],
-      "notes": "Plan 971: the notice box starts under the top bar and sits above the tab bar on a phone."
-    },
-    {
       "path": "scripts/test/style-895.test.mjs",
       "tier": "project",
       "action": "stay",
