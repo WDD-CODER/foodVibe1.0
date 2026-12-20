@@ -24,7 +24,7 @@ const EDGE_EPSILON_PX = 2
 const DRAG_THRESHOLD_PX = 4
 /** Plan 898: an item showing less than this at an edge is a cut sliver, and is not painted at all. */
 const MIN_PEEK_PX = 24
-/** Plan 970: at rest, an item showing less than the larger of these is a sliver (the style checker's rule). */
+/** Plan 970: at rest, an item showing less than the larger of these is a sliver (the style checker's own rule). */
 const SLIVER_PX = 16
 const SLIVER_RATIO = 0.2
 
@@ -48,21 +48,22 @@ export function normalizedScrollStart(scrollLeft: number, rtl: boolean): number 
   return rtl ? Math.abs(Math.min(0, scrollLeft)) : Math.max(0, scrollLeft)
 }
 
-/** An item's place in the row: `start` px from the content's inline start, `size` px wide. */
+/** Plan 970: one item's place in the row — `start` px from the content's inline start, `size` px wide. */
 export interface RailSpan {
   start: number
   size: number
 }
 
 /**
- * Plan 970: how many px to take off a row `width` wide holding `total` px of content so that no item is left as a
- * sliver at rest — at the inline end while scrolled to the start, or at the inline start while scrolled to the end.
- * It depends on the layout only, never on the scroll position, so it cannot flip back and forth.
+ * Plan 970: how many px a row `width` wide, holding `total` px of content, gives up so that no item is left as a
+ * sliver at rest: at the inline end while scrolled to the start, nor at the inline start while scrolled to the end.
+ * It reads the layout only, never the scroll position, so the result cannot flip back and forth while scrolling.
+ * 0 while everything fits, and 0 when only a trim of half the row or more would do (the paint mask covers that).
  */
-export function sliverTrim(spans: RailSpan[], width: number, total: number): number {
+export function sliverTrim(spans: readonly RailSpan[], width: number, total: number): number {
   if (total - width <= EDGE_EPSILON_PX) return 0
   let trim = 0
-  // Each pass moves an edge past one more item, so the item count bounds the passes.
+  // Each pass pushes an edge past one more item, so the item count bounds the passes.
   for (let pass = 0; pass <= spans.length; pass++) {
     const end = width - trim
     const start = total - end
@@ -76,7 +77,6 @@ export function sliverTrim(spans: RailSpan[], width: number, total: number): num
     if (!more) break
     trim += more
   }
-  // A row narrower than its items is left to the paint mask.
   return trim < width / 2 ? trim : 0
 }
 
@@ -122,6 +122,10 @@ export class ScrollRailComponent {
   /** Plan 898: how many px at each physical edge hold only a sliver of an item (0 = nothing to hide). */
   protected readonly cutLeft_ = signal(0)
   protected readonly cutRight_ = signal(0)
+  /** Plan 970: px the frame gives up at its inline end so the row ends on a whole item (0 = no trim). */
+  protected readonly trim_ = signal(0)
+  /** Plan 970: what the trim was measured on; while these are unchanged the trim is kept (no flicker, no loop). */
+  private trimKey_ = ''
   private drag_: { id: number; startX: number; startScroll: number; active: boolean } | null = null
   private swallowClick_ = false
 
@@ -154,7 +158,8 @@ export class ScrollRailComponent {
       let destroyed = false
       this.destroyRef.onDestroy(() => (destroyed = true))
       const update = (): void => this.update()
-      // A frame later: the trim resizes the scroller, which must not happen inside the observer's own callback.
+      // Plan 970: a frame later, because the trim resizes the scroller, which must not happen inside the observer's
+      // own callback (the browser reports a resize loop).
       const onResize = (): void => {
         requestAnimationFrame(() => {
           if (!destroyed) update()
@@ -206,27 +211,34 @@ export class ScrollRailComponent {
   }
 
   /**
-   * Plan 970: narrows the frame to whole items. The trim is a margin at the frame's inline end (written straight to
-   * the element, so the next measure sees it): the frame gives up that room and the row around it keeps its size.
+   * Plan 970: narrows the frame to whole items. The trim is a margin at the frame's inline end, written straight to
+   * the element so the next measure in the same task already sees it: the frame gives up exactly that room, whatever
+   * the arrows beside it take. It is measured on the untrimmed width and kept while the width, the content and the
+   * items are unchanged, so it never oscillates.
    */
   private updateTrim(el: HTMLElement, rtl: boolean): void {
-    const style = this.frameBox().nativeElement.style
-    const applied = parseFloat(style.marginInlineEnd) || 0
+    const items = railItems(el)
+    const applied = this.trim_()
+    const key = `${el.clientWidth}|${el.scrollWidth}|${items.length}|${rtl}`
+    if (key === this.trimKey_) return
     const view = el.getBoundingClientRect()
     // Screen px per layout px: the cook view zooms the top bar and its tabs.
-    const scale = el.offsetWidth ? view.width / el.offsetWidth : 1
+    const scale = el.offsetWidth && view.width ? view.width / el.offsetWidth : 1
     const pos = normalizedScrollStart(el.scrollLeft, rtl)
-    const spans = railItems(el).map((item): RailSpan => {
+    const spans = items.map((item): RailSpan => {
       const box = item.getBoundingClientRect()
       const offset = rtl ? view.right - box.right : box.left - view.left
       return { start: offset / scale + pos, size: box.width / scale }
     })
     const trim = sliverTrim(spans, el.clientWidth + applied, el.scrollWidth)
-    if (trim === applied) return
-    const atEnd = pos > EDGE_EPSILON_PX && pos >= el.scrollWidth - el.clientWidth - EDGE_EPSILON_PX
-    style.marginInlineEnd = trim ? `${trim}px` : ''
-    // A row scrolled to its end stays there.
-    if (atEnd) el.scrollLeft = (rtl ? -1 : 1) * (el.scrollWidth - el.clientWidth)
+    if (trim !== applied) {
+      const atEnd = pos > EDGE_EPSILON_PX && pos >= el.scrollWidth - el.clientWidth - EDGE_EPSILON_PX
+      this.frameBox().nativeElement.style.marginInlineEnd = trim ? `${trim}px` : ''
+      this.trim_.set(trim)
+      // A row scrolled to its end stays at its end.
+      if (atEnd) el.scrollLeft = (rtl ? -1 : 1) * (el.scrollWidth - el.clientWidth)
+    }
+    this.trimKey_ = `${el.clientWidth}|${el.scrollWidth}|${items.length}|${rtl}`
   }
 
   /** Plan 898: measures the slivers, so the mask hides exactly them and never a part of a wider item. */
