@@ -91,6 +91,9 @@
 
   &:focus-within {
     cursor: text;
+    // Plan 976: the typeahead's focus sits on the inner input, so the box shows the same focus look as the button one.
+    border-color: var(--border-focus);
+    box-shadow: var(--shadow-focus);
   }
 
   .custom-select-input {

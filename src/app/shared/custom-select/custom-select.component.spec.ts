@@ -47,6 +47,25 @@ describe('CustomSelectComponent', () => {
     expect(emitted).toBe('a')
   })
 
+  it('the type-to-filter box shows the focus colour and ring while its input has focus (plan 976)', () => {
+    fixture.componentRef.setInput('typeToFilter', true)
+    fixture.detectChanges()
+    const host = fixture.nativeElement as HTMLElement
+    document.body.appendChild(host)
+    const trigger = host.querySelector<HTMLElement>('.custom-select-trigger--input')!
+    trigger.style.transition = 'none'
+    const probe = document.createElement('div')
+    host.appendChild(probe)
+    probe.style.border = '1px solid var(--border-focus)'
+    const focusColor = getComputedStyle(probe).borderTopColor
+    probe.remove()
+    trigger.querySelector<HTMLInputElement>('input')!.focus()
+
+    expect(getComputedStyle(trigger).borderTopColor).toBe(focusColor)
+    expect(getComputedStyle(trigger).boxShadow).not.toBe('none')
+    host.remove()
+  })
+
   describe('free text and its tag (plan 890)', () => {
     const root = (): HTMLElement => fixture.nativeElement as HTMLElement
     const input = (): HTMLInputElement => root().querySelector('input.custom-select-input') as HTMLInputElement

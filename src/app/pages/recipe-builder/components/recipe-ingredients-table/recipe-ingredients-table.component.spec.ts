@@ -68,6 +68,59 @@ describe('RecipeIngredientsTableComponent', () => {
     host.remove()
   })
 
+  describe('unit dropdown on a phone (plan 976)', () => {
+    const widths = [280, 320, 360, 390, 400, 401, 520, 700]
+    const cssColor = (host: HTMLElement, value: string): string => {
+      const probe = document.createElement('div')
+      host.appendChild(probe)
+      probe.style.borderColor = value
+      probe.style.borderStyle = 'solid'
+      const color = getComputedStyle(probe).borderTopColor
+      probe.remove()
+      return color
+    }
+    const overlaps = (a: DOMRect, b: DOMRect): boolean =>
+      a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1
+
+    for (const width of widths) {
+      it(
+        'at ' + width + ' px the unit box sits inside its row, clear of the amount and the cost, with an outline',
+        () => {
+          const host = fixture.nativeElement as HTMLElement
+          document.body.appendChild(host)
+          host.style.display = 'block'
+          host.style.inlineSize = width + 'px'
+          fixture.detectChanges()
+          const row = host.querySelector<HTMLElement>('.ingredient-grid-row')!.getBoundingClientRect()
+          const trigger = host.querySelector<HTMLElement>('.col-unit .custom-select-trigger')!
+          const box = trigger.getBoundingClientRect()
+          const cost = host.querySelector<HTMLElement>('.col-cost')!.getBoundingClientRect()
+          const qty = host.querySelector<HTMLElement>('.col-quantity')!.getBoundingClientRect()
+
+          expect(box.left).toBeGreaterThanOrEqual(row.left - 1)
+          expect(box.right).toBeLessThanOrEqual(row.right + 1)
+          expect(overlaps(box, cost)).withContext('unit box meets the cost').toBeFalse()
+          expect(overlaps(box, qty)).withContext('unit box meets the amount').toBeFalse()
+
+          trigger.style.transition = 'none'
+          const css = getComputedStyle(trigger)
+          expect(parseFloat(css.borderTopWidth)).toBeGreaterThanOrEqual(1)
+          expect(css.borderTopStyle).toBe('solid')
+          expect(css.borderTopColor).not.toBe('rgba(0, 0, 0, 0)')
+          expect(css.borderTopColor).toBe(cssColor(host, 'var(--border-default)'))
+
+          const input = trigger.querySelector<HTMLInputElement>('input')!
+          input.focus()
+          const focused = getComputedStyle(trigger)
+          expect(focused.borderTopColor).toBe(cssColor(host, 'var(--border-focus)'))
+          expect(focused.boxShadow).not.toBe('none')
+          input.blur()
+          host.remove()
+        }
+      )
+    }
+  })
+
   it('a row re-inserted from outside is rendered without another user action (plan 511)', () => {
     const arr = component.ingredientsFormArray()
     const count = (): number => fixture.nativeElement.querySelectorAll('.col-unit app-custom-select').length

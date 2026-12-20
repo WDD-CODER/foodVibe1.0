@@ -106,9 +106,13 @@
 
     &.yield-logic {
       display: grid;
-      grid-template-rows: repeat(auto-fit, minmax(24px, 1fr));
       place-content: center;
     }
+  }
+
+  // Plan 976: inside the waste and yield grid a field keeps its label, box and help line close together.
+  .two-col-grid .product-field {
+    gap: 0;
   }
 
   // Specialized Input Containers
@@ -372,13 +376,15 @@
 // ---- Two-column grid (waste/yield fields) ----
 .two-col-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
 
   gap: var(--space-4);
 }
 
 // Plan 888: the suppliers box and the barcode box are one height; more chip lines grow the suppliers box only.
 .unit-extra-grid {
+  // Plan 976: the supplier and barcode pair keeps two columns; the waste and yield boxes (.two-col-grid alone) stack.
+  grid-template-columns: 1fr 1fr;
+
   // The multi-select reads these (its own modifier); every other use keeps its default look.
   --multi-select-min-block-size: 2.75rem;
   --multi-select-padding-block: 0;
@@ -582,6 +588,13 @@
     > .product-field:last-child:nth-child(odd) {
       grid-column: 1 / -1;
     }
+  }
+}
+
+// Plan 976: the Human asked for 375 px, which lies inside the small-phone step (389 px), the nearest shared width.
+@media (max-width: $break-phone-small-max) {
+  .form-container .form-section.form-section--optional {
+    grid-template-columns: repeat(1, minmax(0, 1fr));
   }
 }
 
