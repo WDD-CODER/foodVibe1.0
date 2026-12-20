@@ -1456,17 +1456,6 @@ textarea.c-input {
   }
 }
 
-/* Equipment quick edit: three scaling number boxes, separate with a gap; one column on a phone. */
-.inline-edit-grid--scaling {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-
-  gap: var(--space-4);
-
-  @media (max-width: $break-phone-max) {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
 .inline-edit-field {
   display: flex;
   flex-direction: column;
@@ -3910,5 +3899,15 @@ app-client-form .c-input-stack,
   .c-chip--toggle,
   .c-chip--tap {
     min-block-size: var(--tap);
+  }
+}
+
+/* Plan 977: equipment quick edit - three scaling number boxes, separate with a gap; one column on a phone (moved to the end: styles.scss is append-only). */
+.inline-edit-grid--scaling {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-4);
+
+  @media (max-width: $break-phone-max) {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
