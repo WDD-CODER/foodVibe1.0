@@ -157,3 +157,5 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - evidence: `pnpm exec ng test --watch=false --browsers=ChromeHeadless --include=src/app/core/components/user-msg/user-msg.component.spec.ts` -> TOTAL: 12 SUCCESS; `pnpm run build` -> output written to dist/food-vibe1.0.
 - evidence: `node scripts/styleqa/run.mjs --layers=static,sweep --pages=restaurant-menu,dashboard` -> not run to the end: http://localhost:4200 refused the connection (A5 stays for the Phase 3 re-check).
 - note: the phone block writes `inset-block-start: auto` (A1) only to release the base rule's top anchor; no top offset applies on a phone.
+- resume (question 971-1, answered by the Human): the four server tests in FOCUSED_TESTS were not run; they are left to the gate's test run.
+- evidence (resume, code at 22738bc8): `pnpm run build` -> exit 0; `ng test` on user-msg.component.spec.ts + app.component.spec.ts -> TOTAL: 20 SUCCESS; `node --test scripts/test/style-971.test.mjs` -> pass 3, fail 0; styleqa sweep -> exit 1, http://localhost:4200 ECONNREFUSED (A5 stays for the Phase 3 re-check).
