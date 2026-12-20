@@ -111,10 +111,10 @@ line per commit: `ok` or `conflict: <what>`. STOP for a go only on a `conflict`.
 
 These are the plan's milestones: a Worker does them in order and ticks each one after it is checked.
 
-- [ ] A1: Put the notice back at its old place on every width — restore `user-msg.component.scss` to its content at `ada95b00~1` (`git show ada95b00~1:src/app/core/components/user-msg/user-msg.component.scss`): remove the `@use` line, restore `inset-block-start: calc(env(safe-area-inset-top, 0px) + var(--space-4))` without the 971 comment, delete the trailing `@media (max-width: $break-phone-max)` block — `src/app/core/components/user-msg/user-msg.component.scss`
-- [ ] A2: Remove the source test that locks the new place — delete the file and take its entry (path `scripts/test/style-971.test.mjs`, notes "Plan 971: the notice box starts under the top bar…") out of the manifest; keep the JSON valid — `scripts/test/style-971.test.mjs`, `docs/workflow-kit/manifest.json`
-- [ ] A3: Check that the kept spec still passes — run the user-msg spec; the case added by plan 971 stays (it checks the error class, the text and the undo button, not the place) — `src/app/core/components/user-msg/user-msg.component.spec.ts`
-- [ ] A4: Confirm that nothing else moves the box — `body.kb-open .user-msg` in `src/styles.scss` only hides it while the keyboard is open (unchanged); read and leave — no file
+- [x] A1: Put the notice back at its old place on every width — restore `user-msg.component.scss` to its content at `ada95b00~1` (`git show ada95b00~1:src/app/core/components/user-msg/user-msg.component.scss`): remove the `@use` line, restore `inset-block-start: calc(env(safe-area-inset-top, 0px) + var(--space-4))` without the 971 comment, delete the trailing `@media (max-width: $break-phone-max)` block — `src/app/core/components/user-msg/user-msg.component.scss`
+- [x] A2: Remove the source test that locks the new place — delete the file and take its entry (path `scripts/test/style-971.test.mjs`, notes "Plan 971: the notice box starts under the top bar…") out of the manifest; keep the JSON valid — `scripts/test/style-971.test.mjs`, `docs/workflow-kit/manifest.json`
+- [x] A3: Check that the kept spec still passes — run the user-msg spec; the case added by plan 971 stays (it checks the error class, the text and the undo button, not the place) — `src/app/core/components/user-msg/user-msg.component.spec.ts`
+- [x] A4: Confirm that nothing else moves the box — `body.kb-open .user-msg` in `src/styles.scss` only hides it while the keyboard is open (unchanged); read and leave — no file
 
 ## Technical Considerations
 - Dependencies: `UserMsgService` (`src/app/core/services/user-msg.service.ts`) and `app-user-msg` in the app root. Every page raises its messages through this one box, so the revert is made once in its stylesheet.
@@ -142,3 +142,4 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - Overlap: no plan that runs beside this one edits `user-msg`. Plan files still in `plans/` whose scope lists `user-msg` or `docs/workflow-kit/manifest.json` (747, 758, 759, 762, 971 and many older drafts) are old drafts or already merged; 971 is the plan being reverted.
 - Done-when note: no `node scripts/log-query.mjs` line is added (the Human's rule for this batch: `[auto]` items are specs, build and lint only), so the usual `plan-checks` log-query item is replaced on purpose.
 - cause note: Caused-by 971 — plan 971's merge `ada95b00` placed the notice where the Human did not want it.
+- built by hand: A1 restored scss from ada95b00~1 verbatim; A2 deleted style-971 test + manifest entry (JSON valid); A3 spec 12/12; A4 read, styles.scss kb-open rule untouched.
