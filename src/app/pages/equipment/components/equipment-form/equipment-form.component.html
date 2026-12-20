@@ -45,14 +45,14 @@
         </label>
       </div>
       <div class="scaling-block">
-        <h3 class="scaling-title">{{ 'scaling_rule' | translatePipe }}</h3>
-        <p class="category-hint">{{ 'scaling_rule_hint' | translatePipe }}</p>
         <div class="c-chip-group">
           <label class="c-chip c-chip--toggle">
             <input type="checkbox" formControlName="scalingEnabled" />
             <span>{{ 'scaling_enabled' | translatePipe }}</span>
           </label>
         </div>
+        <h3 class="scaling-title">{{ 'scaling_rule' | translatePipe }}</h3>
+        <p class="category-hint">{{ 'scaling_rule_hint' | translatePipe }}</p>
         @if (scalingEnabled_()) {
           <app-form-field label="per_guests" forId="perGuests" [error]="validationErrors_()['perGuests'] || null">
             <!-- prettier-ignore -->
