@@ -163,6 +163,18 @@ describe('RecipeIngredientsTableComponent', () => {
     expect(ev.defaultPrevented).toBeTrue()
   })
 
+  it('shows add row first and paste second; the first adds a row (plan 977)', () => {
+    let added = 0
+    component.addIngredient.subscribe(() => added++)
+    const buttons = fixture.nativeElement.querySelectorAll('.ingredients-actions > button') as NodeListOf<HTMLElement>
+    expect(buttons.length).toBe(2)
+    expect(buttons[0].classList).toContain('add-row-btn')
+    expect(buttons[0].textContent).toContain('add_row')
+    expect(buttons[1].classList).toContain('paste-ingredients-btn')
+    buttons[0].click()
+    expect(added).toBe(1)
+  })
+
   // Plan 423 - a unit added from a recipe line weighs what the chef typed for THIS product.
   describe('add unit from a line (plan 423)', () => {
     const product = {

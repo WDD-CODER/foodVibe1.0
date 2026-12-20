@@ -296,6 +296,56 @@ describe('EquipmentListComponent', () => {
     })
   })
 
+  describe('three scaling boxes apart (plan 977)', () => {
+    const hosts = (): HTMLElement[] =>
+      ['inline-per-guests', 'inline-min-quantity', 'inline-max-quantity'].map(
+        (id) => fixture.nativeElement.querySelector('#' + id)!.closest('app-form-field') as HTMLElement
+      )
+
+    it('are three separate boxes with a gap; one column under 600px, one row above', () => {
+      const item = {
+        _id: 'e7',
+        nameHebrew: 'ארון חימום',
+        category: 'tool',
+        ownedQuantity: 1,
+        isConsumable: false,
+        createdAt: 1,
+        updatedAt: 1
+      } as Equipment
+      mockEquipment.set([item] as never)
+      ;(component as unknown as { isDesktop_: unknown }).isDesktop_ = signal(false)
+      const p = component as unknown as {
+        editingId_: { set(id: string | null): void }
+        editForm_: { patchValue(v: object): void }
+        hydrateEditForm(e: object): void
+      }
+      p.editingId_.set('e7')
+      p.hydrateEditForm(item)
+      p.editForm_.patchValue({ scalingEnabled: true, perGuests: 10, minQuantity: 2, maxQuantity: 5 })
+      fixture.detectChanges()
+      const boxes = hosts().map((h) => h.getBoundingClientRect())
+      for (const b of boxes) {
+        expect(b.width).toBeGreaterThan(0)
+        expect(b.height).toBeGreaterThan(0)
+      }
+      const apart = (a: DOMRect, b: DOMRect) =>
+        a.right <= b.left || b.right <= a.left || a.bottom <= b.top || b.bottom <= a.top
+      expect(apart(boxes[0], boxes[1])).toBeTrue()
+      expect(apart(boxes[1], boxes[2])).toBeTrue()
+      expect(apart(boxes[0], boxes[2])).toBeTrue()
+      if (window.innerWidth < 600) {
+        expect(boxes[0].left).toBeCloseTo(boxes[1].left, 0)
+        expect(boxes[1].left).toBeCloseTo(boxes[2].left, 0)
+      } else {
+        expect(boxes[0].top).toBeCloseTo(boxes[1].top, 0)
+        expect(boxes[1].top).toBeCloseTo(boxes[2].top, 0)
+        const sorted = [...boxes].sort((x, y) => x.left - y.left)
+        expect(sorted[1].left - sorted[0].right).toBeGreaterThanOrEqual(12)
+        expect(sorted[2].left - sorted[1].right).toBeGreaterThanOrEqual(12)
+      }
+    })
+  })
+
   describe('rule column (plan 624)', () => {
     const item = (scalingRule?: Equipment['scalingRule']) =>
       ({

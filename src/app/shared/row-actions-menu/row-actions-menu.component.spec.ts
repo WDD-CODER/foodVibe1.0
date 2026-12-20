@@ -45,8 +45,8 @@ class NarrowColumnHostComponent {
 
 describe('RowActionsMenuComponent — narrow actions column (plan 900)', () => {
   it('never squeezes a row action under 24px', async () => {
-    // The rule is for tablet and desktop; a phone window shows the ⋮ popover instead.
-    if (window.innerWidth < 600) pending('phone-width test window')
+    // The rule is for the desktop; a tablet and a phone window show the ⋮ popover instead (plan 977).
+    if (window.innerWidth < 1024) pending('desktop-width test window')
     await TestBed.configureTestingModule({
       imports: [NarrowColumnHostComponent, LucideAngularModule.pick(TEST_LUCIDE_ICONS)]
     }).compileComponents()
@@ -323,5 +323,61 @@ describe('RowActionsMenuComponent — row inside a containing-block trap (plan 3
     const row = fixture.nativeElement.querySelector('.c-list-row') as HTMLElement
     const rowHeight = row.getBoundingClientRect().height || trigger.getBoundingClientRect().height
     expect(parseFloat(pop.style.minHeight)).toBe(rowHeight + 4) // as tall as its row
+  })
+})
+
+@Component({
+  standalone: true,
+  imports: [RowActionsMenuComponent],
+  template: `
+    <div dir="rtl">
+      <app-row-actions-menu class="c-col-actions c-list-body-cell">
+        <button type="button" class="c-icon-btn tap-action">a</button>
+        <button type="button" class="c-icon-btn tap-action">b</button>
+      </app-row-actions-menu>
+    </div>
+  `
+})
+class RowMenuHostComponent {}
+
+describe('RowActionsMenuComponent — the ⋮ steps (plan 977)', () => {
+  let fixture: ComponentFixture<RowMenuHostComponent>
+  const trigger = (): HTMLElement => fixture.nativeElement.querySelector('.ram-trigger') as HTMLElement
+  const popover = (): HTMLElement => fixture.nativeElement.querySelector('.ram-popover') as HTMLElement
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [RowMenuHostComponent, LucideAngularModule.pick(TEST_LUCIDE_ICONS)]
+    }).compileComponents()
+    fixture = TestBed.createComponent(RowMenuHostComponent)
+    document.body.appendChild(fixture.nativeElement)
+    fixture.autoDetectChanges()
+  })
+
+  afterEach(() => (fixture.nativeElement as HTMLElement).remove())
+
+  it('from 600 to 1023px the ⋮ is shown and the popover is closed', () => {
+    if (window.innerWidth < 600 || window.innerWidth > 1023) pending('tablet-width test window')
+    expect(getComputedStyle(trigger()).display).toBe('grid')
+    expect(trigger().getBoundingClientRect().width).toBeGreaterThan(0)
+    expect(getComputedStyle(popover()).display).toBe('none')
+  })
+
+  it('from 1024px the ⋮ is hidden and the actions are inline', () => {
+    if (window.innerWidth < 1024) pending('desktop-width test window')
+    expect(getComputedStyle(trigger()).display).toBe('none')
+    expect(getComputedStyle(popover()).display).toBe('contents')
+  })
+
+  it('from 600 to 1023px the ⋮ opens the actions at fingertip size', () => {
+    if (window.innerWidth < 600 || window.innerWidth > 1023) pending('tablet-width test window')
+    trigger().click()
+    fixture.detectChanges()
+    expect(popover().classList).toContain('is-open')
+    for (const action of Array.from(fixture.nativeElement.querySelectorAll('.tap-action')) as HTMLElement[]) {
+      const box = action.getBoundingClientRect()
+      expect(box.width).toBeGreaterThanOrEqual(44)
+      expect(box.height).toBeGreaterThanOrEqual(44)
+    }
   })
 })

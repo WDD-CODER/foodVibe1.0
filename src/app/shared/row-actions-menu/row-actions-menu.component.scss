@@ -17,7 +17,7 @@
   display: contents;
 }
 
-// Floating popover in the top layer (showPopover): phone rows, and anchored mode at every width.
+// Floating popover in the top layer (showPopover): phone and tablet rows, and anchored mode at every width.
 // Resets the UA [popover] box (inset 0 + margin auto would center it; Canvas colors, padding).
 @mixin floating-popover {
   .ram-popover {
@@ -61,9 +61,9 @@
   }
 }
 
-// Tablet and desktop: an action is never squeezed under its size (plan 900: four in an 80px column were 18px wide).
+// Desktop: an action is never squeezed under its size (plan 900: four in an 80px column were 18px wide).
 // What does not fit the column goes to a second line; with three or more actions the lines are kept low.
-@media (min-width: $break-tablet-min) {
+@media (min-width: $break-desktop-min) {
   :host(:not(.is-anchored)) {
     flex-wrap: wrap;
     align-content: center;
@@ -79,8 +79,8 @@
   }
 }
 
-// ── Mobile ─────────────────────────────────────────────────────────────────
-@media (max-width: $break-phone-max) {
+// ── Phone and tablet ───────────────────────────────────────────────────────
+@media (max-width: $break-tablet-max) {
   :host(:not(.is-anchored)) {
     padding-inline-end: 0; // override .c-col-actions padding on narrow column
 
