@@ -183,3 +183,4 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - A5: the product-form case compares the category box with the price input `.c-input` (the plain price field has no `.c-input-wrapper`).
 - A6 not run: the app at http://localhost:4200 does not answer (static layer only); the four P1 ids stay for the Phase 3 re-check.
 - behaviour: the category box turns white on focus in the product form only (`--field-focus-fill`) — reverse: remove that variable.
+- resume 2026-12-20: pnpm run build exit 0; four node tests 27 pass; four component specs 33, 14, 50, 18 SUCCESS; style sweep run twice exit 1, http://localhost:4200 ECONNREFUSED (static layer only).
