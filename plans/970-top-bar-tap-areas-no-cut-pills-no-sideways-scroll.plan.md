@@ -189,4 +189,5 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - A1 and A8 not done: no app on 4200 / 3000 in this folder, so no sweep measured the pages.
 - A5: the trim is a margin on the frame's inline end, not a `calc(100% - x)` max-width: with the arrows beside the frame, 100% is the whole host, so that max-width would not narrow it. It is computed from the layout at both rest positions (`sliverTrim`); plan 898's mask covers the positions in between.
 - A6: on 1024-1439 px `.nav-pills` also gets `margin-inline: auto`, so the brand stays at the far end.
+- A2 + A3: the 44 px size of the support, sign-out and bell buttons is one `.header-nav .c-icon-btn` rule appended to `src/styles.scss` (a component restyle of the engine class fails kit-checks); `notification-bell.component.scss` is unchanged.
 - A6 font check: the top bar uses `--fs-*`; `.c-chip--tab` still has a literal `font-size: 0.8125rem` in `src/styles.scss` (existing hotspot entry, left as is).

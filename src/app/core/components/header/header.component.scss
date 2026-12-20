@@ -398,11 +398,7 @@
 
 // ─── TOUCH SIZES (≤ 1023px) — every top-bar control is at least --tap (plan 970) ─────
 @media (max-width: $break-tablet-max) {
-  .c-icon-btn {
-    inline-size: var(--tap);
-    block-size: var(--tap);
-  }
-
+  // The icon buttons (support, sign out, bell) get theirs in src/styles.scss, beside the engine class.
   .brand-mark,
   .nav-pill {
     min-block-size: var(--tap);
