@@ -5743,6 +5743,634 @@
         }
       ],
       "checkedHead": "591ef640d32fab7d99183357ef454dc164e3922f"
+    },
+    "970": {
+      "nnn": "970",
+      "title": "The top bar, its tabs and its bell are easy to tap on a tablet and a phone, fit the screen, and show no cut-off tab",
+      "branch": "feat/970-top-bar-tap-areas",
+      "state": "parked",
+      "round": 0,
+      "tier": "build",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-20T08:05:41.432Z"
+        }
+      },
+      "humanItems": [
+        "Tablet width (768 px), the dashboard `/dashboard` · look at the white top bar, then press the bell, the speech-bubble icon and the log-out icon, one after the other · each is a comfortably large round target (about the size of a fingertip, 44 px), the bar does not scroll sideways, the pills row shows only whole tabs at its end with a round arrow beside it.",
+        "Phone width (360 px), inventory `/inventory/list` · look at the row of tab chips under the page header and swipe it · the chip at the end is never a thin sliver; the tab bar at the bottom shows all eight names in full, the last one reads \"מסעדה\".",
+        "any page with a row of chips or tabs, on a computer · look at the row and press its arrow · the row sits in a visible rounded container as wide as its chips, a round arrow shows outside it at the end that has more, and pressing it moves the row one step",
+        "Desktop width (1024 px, a window of exactly that size), the dashboard · look at the top bar and try to scroll the page sideways · the brand \"foodCo\" at the far end is fully inside the window and the page does not scroll sideways."
+      ],
+      "history": [
+        {
+          "at": "2026-12-20T07:31:32.476Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-20T07:31:32.968Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-20T07:57:59.177Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-20T08:00:27.509Z",
+          "state": "env-paused",
+          "round": 0
+        },
+        {
+          "at": "2026-12-20T08:02:25.542Z",
+          "state": "parked",
+          "round": 0
+        },
+        {
+          "at": "2026-12-20T08:05:40.916Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-20T08:05:41.433Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-20T08:14:21.764Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-20T08:21:36.089Z",
+          "state": "env-paused",
+          "round": 0
+        },
+        {
+          "at": "2026-12-20T08:25:47.924Z",
+          "state": "parked",
+          "round": 0
+        }
+      ],
+      "earlier": [
+        {
+          "nnn": "970",
+          "title": "The top bar, its tabs and its bell are easy to tap on a tablet and a phone, fit the screen, and show no cut-off tab",
+          "branch": "feat/970-top-bar-tap-areas",
+          "state": "parked",
+          "round": 0,
+          "tier": "build",
+          "models": {
+            "builder": {
+              "model": "sonnet",
+              "tier": "build",
+              "at": "2026-12-20T07:31:32.967Z"
+            }
+          },
+          "tiers": [
+            "build"
+          ],
+          "freeDiskGb": 13.8,
+          "sha": "a17f2eb6639cd02a3db4cefe260889e8c121964a",
+          "calls": [
+            {
+              "stage": "builder",
+              "model": "sonnet",
+              "seconds": 1582.4,
+              "tokens": {
+                "input": 2844579,
+                "output": 43799
+              },
+              "exit": 0
+            }
+          ],
+          "reason": "environment, again after one retry: gate env-fail: node scripts/styleqa/run.mjs --layers=static,sweep --pages=cook,dashboard,frontdesk,inbox,inventory,invoices,menu-intelligence,menu-library,monthly-plan,par,product-form,product-import,recipe-book,recipe-builder,reorder,report,restaurant-menu,sales-import,settings,stock-count,suppliers,trash,variance,waste",
+          "park": {
+            "at": "2026-12-20T08:03:22.462Z",
+            "reason": "environment, again after one retry: gate env-fail: node scripts/styleqa/run.mjs --layers=static,sweep --pages=cook,dashboard,frontdesk,inbox,inventory,invoices,menu-intelligence,menu-library,monthly-plan,par,product-form,product-import,recipe-book,recipe-builder,reorder,report,restaurant-menu,sales-import,settings,stock-count,suppliers,trash,variance,waste"
+          },
+          "parkBranch": "park/readiness-fixes-4-970"
+        }
+      ],
+      "escalations": [
+        {
+          "step": "resumed after: environment, again after one retry: gate env-fail: node scripts/styleqa/run.mjs --layers=static,sweep --pages=cook,dashboard,frontdesk,inbox,inventory",
+          "check": "(not given)"
+        }
+      ],
+      "replan": "no — (not given)",
+      "tiers": [
+        "build"
+      ],
+      "freeDiskGb": 12.1,
+      "sha": "94e78626b92b3cf16883a3edb005b040136be9ae",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 516.1,
+          "tokens": {
+            "input": 637115,
+            "output": 11805
+          },
+          "exit": 0
+        }
+      ],
+      "reason": "environment, again after one retry: gate env-fail: node scripts/styleqa/run.mjs --layers=static,sweep --pages=cook,dashboard,frontdesk,inbox,inventory,invoices,menu-intelligence,menu-library,monthly-plan,par,product-form,product-import,recipe-book,recipe-builder,reorder,report,restaurant-menu,sales-import,settings,stock-count,suppliers,trash,variance,waste",
+      "park": {
+        "at": "2026-12-20T08:27:11.059Z",
+        "reason": "environment, again after one retry: gate env-fail: node scripts/styleqa/run.mjs --layers=static,sweep --pages=cook,dashboard,frontdesk,inbox,inventory,invoices,menu-intelligence,menu-library,monthly-plan,par,product-form,product-import,recipe-book,recipe-builder,reorder,report,restaurant-menu,sales-import,settings,stock-count,suppliers,trash,variance,waste"
+      },
+      "parkBranch": "park/readiness-fixes-4-970"
+    },
+    "971": {
+      "nnn": "971",
+      "title": "A red notice no longer covers the page header and title on a phone",
+      "branch": "feat/971-error-notice-leaves-the",
+      "state": "parked",
+      "round": 0,
+      "tier": "build",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-20T08:17:54.309Z"
+        }
+      },
+      "humanItems": [
+        "Phone width (360), any business where the restaurant menu is not opened, open `/restaurant-menu` · look at the screen while the red notice shows · the page title \"לוח בקרה\" and the business chip stay readable at the top; the red notice sits at the bottom, above the tab bar, with the text \"הדף הזה לא פתוח בעסק שלך. לפתיחה פנו לצוות FoodVibe.\"; tapping it closes it.",
+        "Phone width (360), product form (`/inventory/add`) · press save with the name empty · the red error notice sits at the bottom above the tab bar, not over the page header, and does not hide the floating flame button's menu or the tab bar.",
+        "Desktop width (1440), the same product form · press save with the name empty · the red notice shows just under the white top bar, at its corner, and the top bar (brand, user chip, tabs) stays fully visible."
+      ],
+      "history": [
+        {
+          "at": "2026-12-20T07:33:29.256Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-20T07:33:29.859Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-20T07:47:45.688Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-20T07:50:46.316Z",
+          "state": "env-paused",
+          "round": 0
+        },
+        {
+          "at": "2026-12-20T07:54:53.116Z",
+          "state": "parked",
+          "round": 0
+        },
+        {
+          "at": "2026-12-20T07:57:53.794Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-20T07:57:54.322Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-20T08:05:50.472Z",
+          "state": "parked",
+          "round": 0
+        },
+        {
+          "at": "2026-12-20T08:06:58.698Z",
+          "state": "asking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-20T08:17:53.533Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-20T08:17:54.311Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-20T09:04:30.660Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-20T09:09:50.293Z",
+          "state": "env-paused",
+          "round": 0
+        },
+        {
+          "at": "2026-12-20T09:13:11.020Z",
+          "state": "parked",
+          "round": 0
+        }
+      ],
+      "earlier": [
+        {
+          "nnn": "971",
+          "title": "A red notice no longer covers the page header and title on a phone",
+          "branch": "feat/971-error-notice-leaves-the",
+          "state": "parked",
+          "round": 0,
+          "tier": "build",
+          "models": {
+            "builder": {
+              "model": "sonnet",
+              "tier": "build",
+              "at": "2026-12-20T07:33:29.857Z"
+            }
+          },
+          "tiers": [
+            "build"
+          ],
+          "freeDiskGb": 13.2,
+          "sha": "ada95b009c5c1021d15677fa020b358693207117",
+          "calls": [
+            {
+              "stage": "builder",
+              "model": "sonnet",
+              "seconds": 851,
+              "tokens": {
+                "input": 912851,
+                "output": 15169
+              },
+              "exit": 0
+            }
+          ],
+          "reason": "environment, again after one retry: gate env-fail: node scripts/styleqa/run.mjs --layers=static,sweep --pages=restaurant-menu,dashboard",
+          "park": {
+            "at": "2026-12-20T07:55:53.007Z",
+            "reason": "environment, again after one retry: gate env-fail: node scripts/styleqa/run.mjs --layers=static,sweep --pages=restaurant-menu,dashboard"
+          },
+          "parkBranch": "park/readiness-fixes-4-971"
+        },
+        {
+          "nnn": "971",
+          "title": "A red notice no longer covers the page header and title on a phone",
+          "branch": "feat/971-error-notice-leaves-the",
+          "state": "asking",
+          "round": 0,
+          "tier": "build",
+          "models": {
+            "builder": {
+              "model": "sonnet",
+              "tier": "build",
+              "at": "2026-12-20T07:57:54.321Z"
+            }
+          },
+          "escalations": [
+            {
+              "step": "resumed after: environment, again after one retry: gate env-fail: node scripts/styleqa/run.mjs --layers=static,sweep --pages=restaurant-menu,dashboard",
+              "check": "(not given)"
+            }
+          ],
+          "replan": "no — (not given)",
+          "tiers": [
+            "build"
+          ],
+          "freeDiskGb": 14.5,
+          "reason": "asking 971-1: ask: ESCALATE: db-write `pnpm --dir server exec vitest run test/business-exit.test.js test/backup-crypto.test.js test/db-backup-bson.test.js test/migration-0005-soft-delete-unify.test.js` (chained with a grep of server/package.json) was refused by the scope guard as a raw-write command plan 971 does not list.",
+          "calls": [
+            {
+              "stage": "builder",
+              "model": "sonnet",
+              "seconds": 475.6,
+              "tokens": {
+                "input": 408607,
+                "output": 7955
+              },
+              "exit": 0
+            }
+          ],
+          "park": {
+            "at": "2026-12-20T08:06:52.095Z",
+            "reason": "ask: ESCALATE: db-write `pnpm --dir server exec vitest run test/business-exit.test.js test/backup-crypto.test.js test/db-backup-bson.test.js test/migration-0005-soft-delete-unify.test.js` (chained with a grep of server/package.json) was refused by the scope guard as a raw-write command plan 971 does not list."
+          },
+          "parkBranch": "park/readiness-fixes-4-971"
+        }
+      ],
+      "tiers": [
+        "build"
+      ],
+      "freeDiskGb": 13.2,
+      "sha": "7567f2cda325ee9d246afe97fc102ad4efe64c3d",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 2787.8,
+          "tokens": {
+            "input": 668501,
+            "output": 9676
+          },
+          "exit": 0
+        }
+      ],
+      "reason": "environment, again after one retry: gate env-fail: node scripts/styleqa/run.mjs --layers=static,sweep --pages=restaurant-menu,dashboard",
+      "park": {
+        "at": "2026-12-20T09:14:21.126Z",
+        "reason": "environment, again after one retry: gate env-fail: node scripts/styleqa/run.mjs --layers=static,sweep --pages=restaurant-menu,dashboard"
+      },
+      "parkBranch": "park/readiness-fixes-4-971"
+    },
+    "972": {
+      "nnn": "972",
+      "title": "Every field of a form looks the same, and the four dashboard cards end on one line",
+      "branch": "feat/972-one-field-look-per",
+      "state": "parked",
+      "round": 0,
+      "tier": "build",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-20T09:04:19.850Z"
+        }
+      },
+      "humanItems": [
+        "Product form, add (`/inventory/add`), 360 px and 1440 px · click outside every field so none is focused, then look at the name, category, price and base-unit fields · all four share one look: pale grey-teal fill, no visible border; click into the category box · it turns white with a teal border like the other fields do on focus.",
+        "Equipment form, add (`/inventory/equipment/add`), 375 px · click on empty space so no field is focused, then look at the name, category, quantity and notes boxes · all share one grey fill; the two toggles \"פריט מתכלה\" and \"הפעל סקלה\" sit close together as chips, not 50 px apart.",
+        "Dashboard (`/dashboard`), 1440 px · look at the four cards \"סה\"כ מוצרים\", \"סה\"כ מתכונים/מנות\", \"מלאי נמוך\", \"מתכונים ממתינים\" · their dashed divider lines and their buttons are on one straight line; the same on `/monthly-plan` and `/restaurant-menu/sales/import` when they show these cards."
+      ],
+      "history": [
+        {
+          "at": "2026-12-20T08:09:29.414Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-20T08:09:30.036Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-20T08:49:11.873Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-20T08:53:10.732Z",
+          "state": "env-paused",
+          "round": 0
+        },
+        {
+          "at": "2026-12-20T08:57:57.936Z",
+          "state": "parked",
+          "round": 0
+        },
+        {
+          "at": "2026-12-20T09:04:18.311Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-20T09:04:19.852Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-20T09:28:18.943Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-20T09:31:53.579Z",
+          "state": "env-paused",
+          "round": 0
+        },
+        {
+          "at": "2026-12-20T09:34:44.876Z",
+          "state": "parked",
+          "round": 0
+        }
+      ],
+      "earlier": [
+        {
+          "nnn": "972",
+          "title": "Every field of a form looks the same, and the four dashboard cards end on one line",
+          "branch": "feat/972-one-field-look-per",
+          "state": "parked",
+          "round": 0,
+          "tier": "build",
+          "models": {
+            "builder": {
+              "model": "sonnet",
+              "tier": "build",
+              "at": "2026-12-20T08:09:30.034Z"
+            }
+          },
+          "tiers": [
+            "build"
+          ],
+          "freeDiskGb": 12.3,
+          "sha": "05321fc3f37af1927bed67fec5705d73b960fefb",
+          "calls": [
+            {
+              "stage": "builder",
+              "model": "sonnet",
+              "seconds": 2378,
+              "tokens": {
+                "input": 3039843,
+                "output": 35166
+              },
+              "exit": 0
+            }
+          ],
+          "reason": "environment, again after one retry: gate env-fail: node scripts/styleqa/run.mjs --layers=static,sweep --pages=dashboard,monthly-plan,restaurant-menu,sales-import,product-form,equipment-form",
+          "park": {
+            "at": "2026-12-20T08:59:35.356Z",
+            "reason": "environment, again after one retry: gate env-fail: node scripts/styleqa/run.mjs --layers=static,sweep --pages=dashboard,monthly-plan,restaurant-menu,sales-import,product-form,equipment-form"
+          },
+          "parkBranch": "park/readiness-fixes-4-972"
+        }
+      ],
+      "escalations": [
+        {
+          "step": "resumed after: environment, again after one retry: gate env-fail: node scripts/styleqa/run.mjs --layers=static,sweep --pages=dashboard,monthly-plan,restaurant-menu,s",
+          "check": "(not given)"
+        }
+      ],
+      "replan": "no — (not given)",
+      "tiers": [
+        "build"
+      ],
+      "freeDiskGb": 14.1,
+      "sha": "1df08c7ebf439beb9e8e2a968f222e49221cd690",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 1433.8,
+          "tokens": {
+            "input": 445839,
+            "output": 8274
+          },
+          "exit": 0
+        }
+      ],
+      "reason": "environment, again after one retry: gate env-fail: node scripts/styleqa/run.mjs --layers=static,sweep --pages=dashboard,monthly-plan,restaurant-menu,sales-import,product-form,equipment-form",
+      "park": {
+        "at": "2026-12-20T09:35:38.626Z",
+        "reason": "environment, again after one retry: gate env-fail: node scripts/styleqa/run.mjs --layers=static,sweep --pages=dashboard,monthly-plan,restaurant-menu,sales-import,product-form,equipment-form"
+      },
+      "parkBranch": "park/readiness-fixes-4-972"
+    },
+    "973": {
+      "nnn": "973",
+      "title": "Chips, list headers and row menus use the type scale and fingertip sizes, and the menu and recipe builders lose their medium style defects",
+      "branch": "feat/973-list-and-chip-pieces",
+      "state": "parked",
+      "round": 0,
+      "tier": "build",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-20T09:57:28.598Z"
+        }
+      },
+      "humanItems": [
+        "Inventory list `/inventory/list`, 1440 px · look at the small chips (the filter chips, the \"unpriced\" tags, the allergen chips) · their text is the same size as before to the eye (11–12 px, not smaller, not larger), and nothing wraps differently.",
+        "Inventory list, 360 px · look at the page header and press the filter button, the search box and a row's \"⋮\" menu and its pencil and trash icons · each is a comfortable fingertip target (44 px) and nothing overlaps.",
+        "Menu builder `/menu-intelligence`, 1440 px · look at the main action at the top and the dark bar at the bottom · \"שמור תפריט\" is the same teal as the other main buttons of the app; the dark bar hides whatever is behind it completely (no ghost text); the date, start-time, serve-time and guest-count fields of the event card sit on tidy rows.",
+        "Menu builder, 360 px · look at the event card's date, start time and serve time and at the crew panel's buttons · the three fields have one width and one edge, their labels are on one line, and the buttons wrap in even rows.",
+        "Recipe builder `/recipe-builder`, 360 px and 1440 px · look at the ingredient list's bottom and the step rows · \"הדבק מצרכים\" and \"הוסף שורה\" have a clear gap and nothing floats over them; the unit selector in an ingredient row is whole; a step's handle, number and text are kept apart."
+      ],
+      "history": [
+        {
+          "at": "2026-12-20T09:28:12.461Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-20T09:28:13.130Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-20T09:50:20.509Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-20T09:52:27.290Z",
+          "state": "env-paused",
+          "round": 0
+        },
+        {
+          "at": "2026-12-20T09:54:36.941Z",
+          "state": "parked",
+          "round": 0
+        },
+        {
+          "at": "2026-12-20T09:57:28.039Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-20T09:57:28.600Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-20T10:06:57.190Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-20T10:09:08.268Z",
+          "state": "env-paused",
+          "round": 0
+        },
+        {
+          "at": "2026-12-20T10:11:17.209Z",
+          "state": "parked",
+          "round": 0
+        }
+      ],
+      "earlier": [
+        {
+          "nnn": "973",
+          "title": "Chips, list headers and row menus use the type scale and fingertip sizes, and the menu and recipe builders lose their medium style defects",
+          "branch": "feat/973-list-and-chip-pieces",
+          "state": "parked",
+          "round": 0,
+          "tier": "build",
+          "models": {
+            "builder": {
+              "model": "sonnet",
+              "tier": "build",
+              "at": "2026-12-20T09:28:13.128Z"
+            }
+          },
+          "tiers": [
+            "build"
+          ],
+          "freeDiskGb": 14.8,
+          "sha": "c1fabc6a585591dc6c8d6a3f22c315cb4036aa0c",
+          "calls": [
+            {
+              "stage": "builder",
+              "model": "sonnet",
+              "seconds": 1323.9,
+              "tokens": {
+                "input": 8830047,
+                "output": 57017
+              },
+              "exit": 0
+            }
+          ],
+          "reason": "environment, again after one retry: gate env-fail: node scripts/styleqa/run.mjs --layers=static,sweep --pages=cook,dashboard,frontdesk,inbox,inventory,invoices,menu-intelligence,menu-library,recipe-book,recipe-builder,reorder,report,settings,stock-count,suppliers,trash,variance,waste",
+          "park": {
+            "at": "2026-12-20T09:55:27.926Z",
+            "reason": "environment, again after one retry: gate env-fail: node scripts/styleqa/run.mjs --layers=static,sweep --pages=cook,dashboard,frontdesk,inbox,inventory,invoices,menu-intelligence,menu-library,recipe-book,recipe-builder,reorder,report,settings,stock-count,suppliers,trash,variance,waste"
+          },
+          "parkBranch": "park/readiness-fixes-4-973"
+        }
+      ],
+      "escalations": [
+        {
+          "step": "resumed after: environment, again after one retry: gate env-fail: node scripts/styleqa/run.mjs --layers=static,sweep --pages=cook,dashboard,frontdesk,inbox,inventory",
+          "check": "(not given)"
+        }
+      ],
+      "replan": "no — (not given)",
+      "tiers": [
+        "build"
+      ],
+      "freeDiskGb": 14.8,
+      "sha": "e7cfe7b5ac771eb83e8f45f9ddf520c3751147b8",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 565.2,
+          "tokens": {
+            "input": 897265,
+            "output": 15505
+          },
+          "exit": 0
+        }
+      ],
+      "reason": "environment, again after one retry: gate env-fail: node scripts/styleqa/run.mjs --layers=static,sweep --pages=cook,dashboard,frontdesk,inbox,inventory,invoices,menu-intelligence,menu-library,recipe-book,recipe-builder,reorder,report,settings,stock-count,suppliers,trash,variance,waste",
+      "park": {
+        "at": "2026-12-20T10:12:05.072Z",
+        "reason": "environment, again after one retry: gate env-fail: node scripts/styleqa/run.mjs --layers=static,sweep --pages=cook,dashboard,frontdesk,inbox,inventory,invoices,menu-intelligence,menu-library,recipe-book,recipe-builder,reorder,report,settings,stock-count,suppliers,trash,variance,waste"
+      },
+      "parkBranch": "park/readiness-fixes-4-973"
     }
   },
   "notes": [
@@ -7728,12 +8356,313 @@
     {
       "at": "2026-12-20T07:19:14.463Z",
       "text": "builders at once: at most 1"
+    },
+    {
+      "at": "2026-12-20T07:29:35.888Z",
+      "plan": "970",
+      "text": "decided without the Human: plan file copied: plans/970-top-bar-tap-areas-no-cut-pills-no-sideways-scroll.plan.md was on main but not on orch/readiness-fixes-4: the run copied it there (one commit) instead of asking"
+    },
+    {
+      "at": "2026-12-20T07:31:32.250Z",
+      "plan": "970",
+      "text": "the folder foodVibe1.0-orch-readiness-fixes-4-970 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-20T07:33:29.013Z",
+      "plan": "971",
+      "text": "the folder foodVibe1.0-orch-readiness-fixes-4-971 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-20T07:47:41.169Z",
+      "plan": "971",
+      "text": "builder left undone (round 0): A5: Style QA sweep not run to the end because the app is not up; it stays as the loop's Phase 3 re-check, as the plan allows"
+    },
+    {
+      "at": "2026-12-20T07:47:49.534Z",
+      "plan": "971",
+      "text": "GATE: whole suites — left to the final gate (4 plans in this run)"
+    },
+    {
+      "at": "2026-12-20T07:50:46.848Z",
+      "plan": "971",
+      "text": "environment failure (gate env-fail: node scripts/styleqa/run.mjs --layers=static,sweep --pages=restaurant-menu,dashboard); the environment check passed, the gate runs once more without a fix round"
+    },
+    {
+      "at": "2026-12-20T07:56:04.617Z",
+      "plan": "971",
+      "text": "parked: nothing to save (nothing uncommitted)"
+    },
+    {
+      "at": "2026-12-20T07:56:05.182Z",
+      "plan": "971",
+      "text": "parked for the environment (environment, again after one retry: gate env-fail: node scripts/styleqa/run.mjs --layers=static,sweep --pages=restaurant-menu,dashboard) — run once more before anything it holds is held or skipped"
+    },
+    {
+      "at": "2026-12-20T07:57:46.588Z",
+      "plan": "971",
+      "text": "resumed from park/readiness-fixes-4-971: round 0, tier build, after: environment, again after one retry: gate env-fail: node scripts/styleqa/run.mjs --layers=static,sweep --pages=restaurant-menu,dashboard"
+    },
+    {
+      "at": "2026-12-20T07:57:53.558Z",
+      "plan": "971",
+      "text": "the folder foodVibe1.0-orch-readiness-fixes-4-971 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-20T07:57:55.718Z",
+      "plan": "970",
+      "text": "builder left undone (round 0): A1: not done, no app is running in this folder, so the findings were not reproduced; built from the plan's table; A8 and the sweep Done-when item: not run, same reason; left to the loop's Phase 3 re-check; The four [human] cards: left for the Human"
+    },
+    {
+      "at": "2026-12-20T07:58:02.752Z",
+      "plan": "970",
+      "text": "GATE: whole suites — left to the final gate (4 plans in this run)"
+    },
+    {
+      "at": "2026-12-20T08:00:27.917Z",
+      "plan": "970",
+      "text": "environment failure (gate env-fail: node scripts/styleqa/run.mjs --layers=static,sweep --pages=cook,dashboard,frontdesk,inbox,inventory,invoices,menu-intelligence,menu-library,monthly-plan,par,product-form,product-import,recipe-book,recipe-builder,reorder,report,restaurant-menu,sales-import,settings,stock-count,suppliers,trash,variance,waste); the environment check passed, the gate runs once more"
+    },
+    {
+      "at": "2026-12-20T08:03:32.922Z",
+      "plan": "970",
+      "text": "parked: nothing to save (nothing uncommitted)"
+    },
+    {
+      "at": "2026-12-20T08:03:33.513Z",
+      "plan": "970",
+      "text": "parked for the environment (environment, again after one retry: gate env-fail: node scripts/styleqa/run.mjs --layers=static,sweep --pages=cook,dashboard,frontdesk,inbox,inventory,invoices,) — run once more before anything it holds is held or skipped"
+    },
+    {
+      "at": "2026-12-20T08:05:32.980Z",
+      "plan": "970",
+      "text": "resumed from park/readiness-fixes-4-970: round 0, tier build, after: environment, again after one retry: gate env-fail: node scripts/styleqa/run.mjs --layers=static,sweep --pages=cook,dashboard,frontdesk,inbox,inventory,invoices,"
+    },
+    {
+      "at": "2026-12-20T08:05:40.711Z",
+      "plan": "970",
+      "text": "the folder foodVibe1.0-orch-readiness-fixes-4-970 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-20T08:05:50.132Z",
+      "plan": "971",
+      "text": "builder left undone (round 0): A5: Style QA sweep on restaurant-menu and dashboard - app not up on localhost:4200; stays as the Phase 3 re-check; Four server tests from FOCUSED_TESTS - failed under node --test, and the vitest run was refused by the scope guard"
+    },
+    {
+      "at": "2026-12-20T08:06:58.434Z",
+      "plan": "971",
+      "text": "parked: nothing to save (nothing uncommitted)"
+    },
+    {
+      "at": "2026-12-20T08:06:58.948Z",
+      "plan": "971",
+      "text": "ask 971-1 (db-write, only the Human answers): FOCUSED_TESTS lists four server tests that plan 971 does not touch and the guard refuses to run under vitest; should plan 971 finish without running them?"
+    },
+    {
+      "at": "2026-12-20T08:07:17.927Z",
+      "plan": "972",
+      "text": "decided without the Human: plan file copied: plans/972-one-field-look-per-form-and-aligned-card-footers.plan.md was on main but not on orch/readiness-fixes-4: the run copied it there (one commit) instead of asking"
+    },
+    {
+      "at": "2026-12-20T08:09:29.134Z",
+      "plan": "972",
+      "text": "the folder foodVibe1.0-orch-readiness-fixes-4-972 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-20T08:14:17.823Z",
+      "plan": "970",
+      "text": "builder left undone (round 0): A1: baseline sweep not run — no app on localhost:4200; A8: after sweep not run — no app on localhost:4200; the Done-when line says this is then the Phase 3 re-check; The five [human] checks are not ticked; they need the Human"
+    },
+    {
+      "at": "2026-12-20T08:14:24.437Z",
+      "plan": "970",
+      "text": "GATE: whole suites — left to the final gate (4 plans in this run)"
+    },
+    {
+      "at": "2026-12-20T08:15:34.439Z",
+      "plan": "971",
+      "text": "ask 971-1 answered by the human: Finish plan 971 without the four server tests and leave them to the gate's test run"
+    },
+    {
+      "at": "2026-12-20T08:17:41.358Z",
+      "plan": "971",
+      "text": "resumed from park/readiness-fixes-4-971: round 0, tier build, after: asking 971-1: ask: ESCALATE: db-write `pnpm --dir server exec vitest run test/business-exit.test.js test/backup-crypto.test.js test/db-backup-bson.test.js test/"
+    },
+    {
+      "at": "2026-12-20T08:17:53.243Z",
+      "plan": "971",
+      "text": "the folder foodVibe1.0-orch-readiness-fixes-4-971 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-20T08:21:36.571Z",
+      "plan": "970",
+      "text": "environment failure (gate env-fail: node scripts/styleqa/run.mjs --layers=static,sweep --pages=cook,dashboard,frontdesk,inbox,inventory,invoices,menu-intelligence,menu-library,monthly-plan,par,product-form,product-import,recipe-book,recipe-builder,reorder,report,restaurant-menu,sales-import,settings,stock-count,suppliers,trash,variance,waste); the environment check passed, the gate runs once more"
+    },
+    {
+      "at": "2026-12-20T08:27:26.439Z",
+      "plan": "970",
+      "text": "parked: nothing to save (nothing uncommitted)"
+    },
+    {
+      "at": "2026-12-20T08:49:08.303Z",
+      "plan": "972",
+      "text": "builder left undone (round 0): A6: styleqa sweep not run, no app on localhost:4200; whether P1-b5992049, P1-31ae8552, P1-7cdfcc16 and P1-7ab0c560 are gone is unverified; Technical Considerations: the quick-edit product panel was not looked at in a running app"
+    },
+    {
+      "at": "2026-12-20T08:49:13.901Z",
+      "plan": "972",
+      "text": "GATE: whole suites — left to the final gate (4 plans in this run)"
+    },
+    {
+      "at": "2026-12-20T08:53:11.545Z",
+      "plan": "972",
+      "text": "environment failure (gate env-fail: node scripts/styleqa/run.mjs --layers=static,sweep --pages=dashboard,monthly-plan,restaurant-menu,sales-import,product-form,equipment-form); the environment check passed, the gate runs once more without a fix round"
+    },
+    {
+      "at": "2026-12-20T09:00:00.551Z",
+      "plan": "972",
+      "text": "parked: nothing to save (nothing uncommitted)"
+    },
+    {
+      "at": "2026-12-20T09:00:03.223Z",
+      "plan": "972",
+      "text": "parked for the environment (environment, again after one retry: gate env-fail: node scripts/styleqa/run.mjs --layers=static,sweep --pages=dashboard,monthly-plan,restaurant-menu,sales-impor) — run once more before anything it holds is held or skipped"
+    },
+    {
+      "at": "2026-12-20T09:03:52.238Z",
+      "plan": "972",
+      "text": "resumed from park/readiness-fixes-4-972: round 0, tier build, after: environment, again after one retry: gate env-fail: node scripts/styleqa/run.mjs --layers=static,sweep --pages=dashboard,monthly-plan,restaurant-menu,sales-impor"
+    },
+    {
+      "at": "2026-12-20T09:04:17.799Z",
+      "plan": "972",
+      "text": "the folder foodVibe1.0-orch-readiness-fixes-4-972 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-20T09:04:22.765Z",
+      "plan": "971",
+      "text": "builder left undone (round 0): A5: Style QA sweep not completed, no app on localhost:4200; stays as the plan's Phase 3 re-check; server/test/backup-crypto.test.js, business-exit.test.js, db-backup-bson.test.js, migration-0005-soft-delete-unify.test.js: not run, left to the gate (answer to 971-1)"
+    },
+    {
+      "at": "2026-12-20T09:04:40.020Z",
+      "plan": "971",
+      "text": "GATE: whole suites — left to the final gate (4 plans in this run)"
+    },
+    {
+      "at": "2026-12-20T09:09:50.801Z",
+      "plan": "971",
+      "text": "environment failure (gate env-fail: node scripts/styleqa/run.mjs --layers=static,sweep --pages=restaurant-menu,dashboard); the environment check passed, the gate runs once more without a fix round"
+    },
+    {
+      "at": "2026-12-20T09:14:40.617Z",
+      "plan": "971",
+      "text": "parked: nothing to save (nothing uncommitted)"
+    },
+    {
+      "at": "2026-12-20T09:14:47.939Z",
+      "plan": "973",
+      "text": "waited for room: CPU 100 % busy, needs under 70 %"
+    },
+    {
+      "at": "2026-12-20T09:28:12.204Z",
+      "plan": "973",
+      "text": "the folder foodVibe1.0-orch-readiness-fixes-4-973 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-20T09:28:14.066Z",
+      "plan": "972",
+      "text": "builder left undone (round 0): A6: the style sweep was not completed because the app at http://localhost:4200 does not answer; the four P1 ids (P1-b5992049, P1-31ae8552, P1-7cdfcc16, P1-7ab0c560) stay for the Phase 3 re-check; The three [human] items are not checked"
+    },
+    {
+      "at": "2026-12-20T09:28:22.241Z",
+      "plan": "972",
+      "text": "GATE: whole suites — left to the final gate (4 plans in this run)"
+    },
+    {
+      "at": "2026-12-20T09:31:54.108Z",
+      "plan": "972",
+      "text": "environment failure (gate env-fail: node scripts/styleqa/run.mjs --layers=static,sweep --pages=dashboard,monthly-plan,restaurant-menu,sales-import,product-form,equipment-form); the environment check passed, the gate runs once more without a fix round"
+    },
+    {
+      "at": "2026-12-20T09:35:48.836Z",
+      "plan": "972",
+      "text": "parked: nothing to save (nothing uncommitted)"
+    },
+    {
+      "at": "2026-12-20T09:50:17.305Z",
+      "plan": "973",
+      "text": "builder left undone (round 0): A14: Style QA sweep not run - this worktree has no running app; it is the loop's Phase 3 re-check; A11 (a): «הדבק מצרכים» and «הוסף שורה» are not wrapped in one row - «הוסף שורה» is in recipe-builder.page.html, outside the scope; they only get an even gap"
+    },
+    {
+      "at": "2026-12-20T09:50:22.165Z",
+      "plan": "973",
+      "text": "GATE: whole suites — left to the final gate (4 plans in this run)"
+    },
+    {
+      "at": "2026-12-20T09:52:27.738Z",
+      "plan": "973",
+      "text": "environment failure (gate env-fail: node scripts/styleqa/run.mjs --layers=static,sweep --pages=cook,dashboard,frontdesk,inbox,inventory,invoices,menu-intelligence,menu-library,recipe-book,recipe-builder,reorder,report,settings,stock-count,suppliers,trash,variance,waste); the environment check passed, the gate runs once more without a fix round"
+    },
+    {
+      "at": "2026-12-20T09:55:37.238Z",
+      "plan": "973",
+      "text": "parked: nothing to save (nothing uncommitted)"
+    },
+    {
+      "at": "2026-12-20T09:55:37.715Z",
+      "plan": "973",
+      "text": "parked for the environment (environment, again after one retry: gate env-fail: node scripts/styleqa/run.mjs --layers=static,sweep --pages=cook,dashboard,frontdesk,inbox,inventory,invoices,) — run once more before anything it holds is held or skipped"
+    },
+    {
+      "at": "2026-12-20T09:57:20.058Z",
+      "plan": "973",
+      "text": "resumed from park/readiness-fixes-4-973: round 0, tier build, after: environment, again after one retry: gate env-fail: node scripts/styleqa/run.mjs --layers=static,sweep --pages=cook,dashboard,frontdesk,inbox,inventory,invoices,"
+    },
+    {
+      "at": "2026-12-20T09:57:27.843Z",
+      "plan": "973",
+      "text": "the folder foodVibe1.0-orch-readiness-fixes-4-973 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-20T10:06:53.973Z",
+      "plan": "973",
+      "text": "builder left undone (round 0): A14: sweep not run, the app is not up on localhost:4200; it is the loop's Phase 3 re-check; e2e/ui/821-2.spec.ts (listed by FOCUSED_TESTS): not run, no running app or QA login here"
+    },
+    {
+      "at": "2026-12-20T10:06:59.257Z",
+      "plan": "973",
+      "text": "GATE: whole suites — left to the final gate (4 plans in this run)"
+    },
+    {
+      "at": "2026-12-20T10:09:08.687Z",
+      "plan": "973",
+      "text": "environment failure (gate env-fail: node scripts/styleqa/run.mjs --layers=static,sweep --pages=cook,dashboard,frontdesk,inbox,inventory,invoices,menu-intelligence,menu-library,recipe-book,recipe-builder,reorder,report,settings,stock-count,suppliers,trash,variance,waste); the environment check passed, the gate runs once more without a fix round"
+    },
+    {
+      "at": "2026-12-20T10:12:14.724Z",
+      "plan": "973",
+      "text": "parked: nothing to save (nothing uncommitted)"
+    },
+    {
+      "at": "2026-12-20T10:12:15.179Z",
+      "text": "builders at once: at most 3"
+    },
+    {
+      "at": "2026-12-20T10:12:15.610Z",
+      "text": "make this a default? on 1024–1439 px the pills get margin-inline: auto, so the brand stays at the far end once the two ends stop growing — reverse: delete that media block in header.component.scss (trigger: destructive-action) — reply: default yes run-destructive-action"
+    },
+    {
+      "at": "2026-12-20T10:12:15.840Z",
+      "text": "make this a default? the category box turns white on focus in the product form only, like the other fields there; the quick-edit panel is unchanged — reverse: remove --field-focus-fill from .product-form-container (trigger: editable-form) — reply: default yes run-editable-form"
+    },
+    {
+      "at": "2026-12-20T10:12:16.078Z",
+      "text": "make this a default? the dashboard tiles use four fixed grid rows instead of the plan's flex column, which failed kit-checks — reverse: restore a flex column with an auto top margin on the footer (trigger: list) — reply: default yes run-list"
     }
   ],
-  "attempts": 11,
+  "attempts": 12,
   "phase": "finished",
-  "freeDiskGb": 17.1,
-  "updatedAt": "2026-12-20T07:19:17.284Z",
+  "freeDiskGb": 14.8,
+  "updatedAt": "2026-12-20T10:12:18.060Z",
   "stops": [
     {
       "at": "2026-12-17T22:20:43.265Z",
@@ -10429,9 +11358,425 @@
       "confidence": null,
       "rec": "",
       "why": ""
+    },
+    {
+      "id": "D207",
+      "plan": "970",
+      "type": "behaviour",
+      "text": "behaviour: on 1024–1439 px the pills get margin-inline: auto, so the brand stays at the far end once the two ends stop growing — reverse: delete that media block in header.component.scss",
+      "alsoFrom": [],
+      "attempt": 12,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D208",
+      "plan": "970",
+      "type": "behaviour",
+      "text": "behaviour: the sideways row is trimmed for its two resting positions (start and end); halfway through a scroll a cut item is only hidden by the existing paint mask — reverse: remove the updateTrim call in scroll-rail.component.ts",
+      "alsoFrom": [],
+      "attempt": 12,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D209",
+      "plan": "970",
+      "type": "seen",
+      "text": "seen: src/app/pages/venues/components/venue-form/venue-form.component.scss:89 — cursor: pointer also applies to a blocked control, so scripts/test/disabled-why-scss.test.mjs fails",
+      "alsoFrom": [],
+      "attempt": 12,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D210",
+      "plan": "970",
+      "type": "seen",
+      "text": "seen: src/styles.scss:2313 — .c-chip--tab has a literal font-size 0.8125rem instead of an --fs-* token",
+      "alsoFrom": [],
+      "attempt": 12,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D211",
+      "plan": "971",
+      "type": "seen",
+      "text": "seen: C:/coding projects/Cursor/foodVibe1.0/scripts/scope-check.mjs:121 — the kit copy runs git in its own repoRoot, so when called from a worktree it appears to report the main checkout's files as out of scope",
+      "alsoFrom": [],
+      "attempt": 12,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D212",
+      "plan": "970",
+      "type": "behaviour",
+      "text": "behaviour: the 44 px floor applies up to 1023 px and desktop keeps 36 px buttons — reverse: change the max-width in the new media blocks",
+      "alsoFrom": [],
+      "attempt": 12,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D213",
+      "plan": "970",
+      "type": "behaviour",
+      "text": "behaviour: the user chip's name and business sit in one row up to 1023 px so the chip stays inside the 62 px bar — reverse: remove the .user-meta rule in header.component.scss",
+      "alsoFrom": [],
+      "attempt": 12,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D214",
+      "plan": "970",
+      "type": "behaviour",
+      "text": "behaviour: the sideways row narrows its frame to whole items, so it may end with a little empty space — reverse: remove updateTrim in scroll-rail.component.ts",
+      "alsoFrom": [],
+      "attempt": 12,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D215",
+      "plan": "970",
+      "type": "behaviour",
+      "text": "behaviour: the phone's 8th tab uses the new short key nav_short_restaurant_menu instead of a smaller font — reverse: put restaurant_menu back in header.component.html",
+      "alsoFrom": [],
+      "attempt": 12,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D216",
+      "plan": "970",
+      "type": "behaviour",
+      "text": "behaviour: from 1024 to 1439 px the top-bar pills get margin-inline auto so the brand stays at the far end — reverse: remove that media block in header.component.scss",
+      "alsoFrom": [],
+      "attempt": 12,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D217",
+      "plan": "970",
+      "type": "seen",
+      "text": "seen: src/app/pages/venues/components/venue-form/venue-form.component.scss — .venue-photo-file-input shows cursor: pointer on a blocked control, and scripts/test/disabled-why-scss.test.mjs fails on it",
+      "alsoFrom": [],
+      "attempt": 12,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D218",
+      "plan": "970",
+      "type": "seen",
+      "text": "seen: src/styles.scss:2313 — .c-chip--tab has a literal font-size of 0.8125rem instead of a --fs-* token; left as is because the hotspot file is append-only",
+      "alsoFrom": [],
+      "attempt": 12,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D219",
+      "plan": "972",
+      "type": "behaviour",
+      "text": "behaviour: the category box turns white on focus in the product form only, like the other fields there; the quick-edit panel is unchanged — reverse: remove --field-focus-fill from .product-form-container",
+      "alsoFrom": [],
+      "attempt": 12,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D220",
+      "plan": "972",
+      "type": "behaviour",
+      "text": "behaviour: the equipment toggles keep the shared chip-group padding, with the scaling title and hint between them, as sub-task A3 places them; they are not adjacent, though the [human] item asks for close together — reverse: move the consumable toggle into the scaling toggle's chip group",
+      "alsoFrom": [],
+      "attempt": 12,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D221",
+      "plan": "972",
+      "type": "seen",
+      "text": "seen: C:/coding projects/Cursor/foodVibe1.0/scripts/scope-check.mjs, run from this worktree, reports other plans, .claude/todo.md and .vscode/settings.json as out of scope, while the worktree's scripts/scope-check.mjs reports SCOPE: ok",
+      "alsoFrom": [],
+      "attempt": 12,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D222",
+      "plan": "971",
+      "type": "seen",
+      "text": "seen: the builder shell hook refused `node scripts/plan-ledger-check.mjs` and `node scripts/override-check.mjs` as 'runs a whole suite', although both are listed in CHECKS. Steps: run either one in this worktree after the first commit of this resume. Both results above come from runs on the same code that the hook did not stop (the ledger check through the commit hook).",
+      "alsoFrom": [],
+      "attempt": 12,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D223",
+      "plan": "972",
+      "type": "behaviour",
+      "text": "behaviour: the product form sets the field-look variables on its whole container, so any select-like box added to it later gets the same look — reverse: move the variables to the category box's wrapper",
+      "alsoFrom": [],
+      "attempt": 12,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D224",
+      "plan": "972",
+      "type": "behaviour",
+      "text": "behaviour: the category box turns white on focus in the product form only, through --field-focus-fill — reverse: remove that variable",
+      "alsoFrom": [],
+      "attempt": 12,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D225",
+      "plan": "972",
+      "type": "behaviour",
+      "text": "behaviour: the quick-edit product panel keeps its outlined category box at rest, and the box now also shows a teal border and focus shadow there — reverse: remove the :focus-within rule in chip-search-dropdown.component.scss",
+      "alsoFrom": [],
+      "attempt": 12,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D226",
+      "plan": "972",
+      "type": "behaviour",
+      "text": "behaviour: the dashboard tiles use four fixed grid rows instead of the plan's flex column, which failed kit-checks — reverse: restore a flex column with an auto top margin on the footer",
+      "alsoFrom": [],
+      "attempt": 12,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D227",
+      "plan": "972",
+      "type": "seen",
+      "text": "seen: src/app/pages/equipment/components/equipment-form/equipment-form.component.html:47 — the scaling title and hint still sit between the two toggles, so the [human] item's 'close together' may not hold although the order matches the plan",
+      "alsoFrom": [],
+      "attempt": 12,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D228",
+      "plan": "973",
+      "type": "behaviour",
+      "text": "behaviour: on an ingredient card up to 400 px wide, amount and unit share the second line and the cost moves to a third, because the unit was clipped — reverse: delete the `@container ingredients (width <= 400px)` block in recipe-ingredients-table.component.scss",
+      "alsoFrom": [],
+      "attempt": 12,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D229",
+      "plan": "973",
+      "type": "behaviour",
+      "text": "behaviour: on a phone the menu builder's event line is a grid with each time label above its field and the dot separators hidden — reverse: delete the Plan 973 phone block in _paper-ui.scss",
+      "alsoFrom": [],
+      "attempt": 12,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D230",
+      "plan": "973",
+      "type": "behaviour",
+      "text": "behaviour: the filter panel's «clear» button also got the 44 px floor up to 1023 px — reverse: remove .c-filter-clear from the Plan 973 media block in src/styles.scss",
+      "alsoFrom": [],
+      "attempt": 12,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D231",
+      "plan": "973",
+      "type": "seen",
+      "text": "seen: scripts/test/disabled-why-scss.test.mjs:216 fails on src/app/pages/venues/components/venue-form/venue-form.component.scss (.venue-photo-file-input: cursor: pointer also applies to a blocked control)",
+      "alsoFrom": [],
+      "attempt": 12,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D232",
+      "plan": "973",
+      "type": "behaviour",
+      "text": "behaviour: chip text keeps today's sizes (never under 11 px) under the new --fs-chip token — reverse: drop the appended .c-chip rule in src/styles.scss",
+      "alsoFrom": [],
+      "attempt": 12,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D233",
+      "plan": "973",
+      "type": "behaviour",
+      "text": "behaviour: the 44 px floors apply up to 1023 px, including the filter «clear» button — reverse: remove the Plan 973 media blocks",
+      "alsoFrom": [],
+      "attempt": 12,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D234",
+      "plan": "973",
+      "type": "behaviour",
+      "text": "behaviour: the menu builder's save button is the app's teal — reverse: restore the old .pill--save colours in _toolbar.scss",
+      "alsoFrom": [],
+      "attempt": 12,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D235",
+      "plan": "973",
+      "type": "behaviour",
+      "text": "behaviour: a menu with no design module now shows the gold frame on its paper, like the default state — reverse: restore --paper-edge on .paper and .paper-inner in _paper-ui.scss",
+      "alsoFrom": [],
+      "attempt": 12,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D236",
+      "plan": "973",
+      "type": "behaviour",
+      "text": "behaviour: «הוסף שורה» sits outside this plan's scope, so it was not put in one row with «הדבק מצרכים»; both only got an even gap — reverse or extend: wrap the two buttons in recipe-builder.page.html",
+      "alsoFrom": [],
+      "attempt": 12,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D237",
+      "plan": "973",
+      "type": "behaviour",
+      "text": "behaviour: in a narrow ingredient table (up to 400 px) amount and unit share the second row and cost takes the third, so the unit selector is whole — reverse: remove that container block in recipe-ingredients-table.component.scss",
+      "alsoFrom": [],
+      "attempt": 12,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D238",
+      "plan": "973",
+      "type": "seen",
+      "text": "seen: src/app/pages/venues/components/venue-form/venue-form.component.scss — .venue-photo-file-input keeps cursor: pointer on a blocked control, which fails scripts/test/disabled-why-scss.test.mjs",
+      "alsoFrom": [],
+      "attempt": 12,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
     }
   ],
-  "finishedAt": "2026-12-20T07:19:17.281Z",
+  "finishedAt": "2026-12-20T10:12:18.058Z",
   "selfDecided": [
     {
       "plan": "921",
@@ -10693,13 +12038,24 @@
       "undo": "",
       "at": "2026-12-19T20:31:36.404Z",
       "id": "S29"
+    },
+    {
+      "plan": "970",
+      "kind": "plan file copied",
+      "what": "plans/970-top-bar-tap-areas-no-cut-pills-no-sideways-scroll.plan.md was on main but not on orch/readiness-fixes-4: the run copied it there (one commit) instead of asking",
+      "why": "the plan was saved after the run branch was cut",
+      "undo": "nothing to undo: the same file as on main",
+      "at": "2026-12-20T07:29:35.696Z",
+      "id": "S30"
+    },
+    {
+      "plan": "972",
+      "kind": "plan file copied",
+      "what": "plans/972-one-field-look-per-form-and-aligned-card-footers.plan.md was on main but not on orch/readiness-fixes-4: the run copied it there (one commit) instead of asking",
+      "why": "the plan was saved after the run branch was cut",
+      "undo": "nothing to undo: the same file as on main",
+      "at": "2026-12-20T08:07:17.596Z",
+      "id": "S31"
     }
-  ],
-  "finalGate": {
-    "ok": true,
-    "command": null,
-    "at": "2026-12-20T07:19:17.283Z",
-    "attempt": 1,
-    "blamed": []
-  }
+  ]
 }

@@ -1753,7 +1753,6 @@ textarea.c-input {
   .c-filter-category {
     flex: 1 0 100%;
   }
-
 }
 
 
@@ -3863,5 +3862,20 @@ app-client-form .c-input-stack,
   .c-filter-clear,
   .c-pagination-controls .c-btn-ghost--sm {
     min-block-size: var(--tap);
+  }
+}
+
+/* Plan 970: a tab chip and the top bar's icon buttons (support, sign out, bell) are finger-sized targets on a tablet
+   and a phone. */
+@media (max-width: $break-tablet-max) {
+  .c-chip--tab {
+    min-block-size: var(--tap);
+  }
+
+  .header-nav .c-icon-btn {
+    inline-size: var(--tap);
+    block-size: var(--tap);
+    flex: 0 0 auto;
+    min-inline-size: var(--tap);
   }
 }
