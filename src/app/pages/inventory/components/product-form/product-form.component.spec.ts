@@ -167,6 +167,29 @@ describe('ProductFormComponent', () => {
     })
   })
 
+  describe('plan 972: one field look per form', () => {
+    it('gives the category box the same fill as the price field', () => {
+      const el = fixture.nativeElement as HTMLElement
+      document.body.appendChild(el)
+      const container = el.querySelector<HTMLElement>('.product-form-container')!
+      const box = el.querySelector<HTMLElement>('.form-section--mandatory .csd-box')!
+      const price = el.querySelector<HTMLElement>('input[formControlName="buy_price_global_"]')!
+      box.style.transition = 'none'
+      price.style.transition = 'none'
+      const probe = document.createElement('div')
+      container.appendChild(probe)
+      probe.style.backgroundColor = 'var(--bg-muted)'
+      const muted = getComputedStyle(probe).backgroundColor
+      probe.style.backgroundColor = 'var(--field-fill)'
+
+      expect(getComputedStyle(probe).backgroundColor).toBe(muted)
+      expect(getComputedStyle(box).backgroundColor).toBe(muted)
+      expect(getComputedStyle(box).backgroundColor).toBe(getComputedStyle(price).backgroundColor)
+      probe.remove()
+      el.remove()
+    })
+  })
+
   describe('Computed Calculations', () => {
     it('should calculate netUnitCost_ reactively from form values', fakeAsync(() => {
       // Set initial form state
