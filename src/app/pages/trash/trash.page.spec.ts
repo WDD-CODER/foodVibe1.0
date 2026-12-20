@@ -128,4 +128,33 @@ describe('TrashPage', () => {
     expect(translate).toHaveBeenCalledWith('trash_confirm_restore_product_kept')
     expect(open.calls.mostRecent().args[0]).toBe('3 rows')
   })
+
+  it('plan 979: every row keeps its actions inside one row menu', async () => {
+    emptyAll()
+    items.update((v) => ({
+      ...v,
+      recipes: [
+        { _id: 'r1', name: 'חומוס', deletedAt: 1 },
+        { _id: 'r2', name: 'טחינה', deletedAt: 2 }
+      ]
+    }))
+    await create()
+    const rows = Array.from(el().querySelectorAll('.c-list-row'))
+    expect(rows.length).toBe(2)
+    for (const row of rows) {
+      expect(row.querySelectorAll('app-row-actions-menu').length).toBe(1)
+      expect(row.querySelector('.actions-cell')).toBeNull()
+      const menu = row.querySelector('app-row-actions-menu') as HTMLElement
+      for (const id of ['trash-restore', 'trash-dispose', 'trash-history']) {
+        expect(menu.querySelector(`[data-testid="${id}"]`)).not.toBeNull()
+      }
+      expect(menu.querySelector('[data-testid="trash-restore"]')?.getAttribute('aria-label')).toBe('trash_recover')
+    }
+    spyOn(TestBed.inject(ConfirmModalService), 'open').and.resolveTo(true)
+    trashStub.restore.calls.reset()
+    const restore = el().querySelector('.c-list-row [data-testid="trash-restore"]') as HTMLButtonElement
+    restore.click()
+    await fixture.whenStable()
+    expect(trashStub.restore).toHaveBeenCalledWith('recipes', 'r1')
+  })
 })
