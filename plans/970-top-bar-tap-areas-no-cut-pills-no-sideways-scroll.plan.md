@@ -191,3 +191,11 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - A6: on 1024-1439 px `.nav-pills` also gets `margin-inline: auto`, so the brand stays at the far end.
 - A2 + A3: the 44 px size of the support, sign-out and bell buttons is one `.header-nav .c-icon-btn` rule appended to `src/styles.scss` (a component restyle of the engine class fails kit-checks); `notification-bell.component.scss` is unchanged.
 - A6 font check: the top bar uses `--fs-*`; `.c-chip--tab` still has a literal `font-size: 0.8125rem` in `src/styles.scss` (existing hotspot entry, left as is).
+
+### Resume evidence (2026-12-20)
+- The hand-off file named in the task was not there; continued from the two saved commits and the notes above.
+- `pnpm run build` -> exit 0; `node --test` 13 focused scripts -> 72 pass, 1 fail (the `venue-form.component.scss` finding above).
+- `vitest run` 11 focused server files -> exit 0, 344 passed.
+- `ng test` scroll-rail + header + notification-bell -> exit 0, TOTAL 81 SUCCESS; the other 30 focused specs -> exit 0, TOTAL 472 SUCCESS.
+- `scope-check.mjs --diff=origin/orch/readiness-fixes-4` (this folder's copy) -> exit 0, SCOPE: ok.
+- Style sweep -> exit 1: static layer ran, sweep did not (`http://localhost:4200` ECONNREFUSED); left to the Phase 3 re-check.
