@@ -3891,3 +3891,24 @@ app-client-form .c-input-stack,
     min-inline-size: var(--tap);
   }
 }
+
+/* Plan 978: text, date, time and select boxes, icon buttons, primary and ghost buttons and tap chips are fingertip-sized
+   up to the tablet step; the rem rules above (2.75rem is 41px at the phone root) stay and lose by order. */
+@media (max-width: $break-tablet-max) {
+  .c-input,
+  .c-select {
+    min-block-size: var(--tap);
+  }
+
+  .c-icon-btn {
+    inline-size: var(--tap);
+    block-size: var(--tap);
+  }
+
+  .c-btn-primary,
+  .c-btn-ghost,
+  .c-chip--toggle,
+  .c-chip--tap {
+    min-block-size: var(--tap);
+  }
+}
