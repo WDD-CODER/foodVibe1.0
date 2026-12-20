@@ -1,8 +1,8 @@
 # Orchestrator run readiness-fixes-4
 
-Run branch: `orch/readiness-fixes-4` (from `origin/main` at a7a0b76) · started 2026-12-17T20:11:23.160Z · finished 2026-12-20T07:19:17.281Z
-Result: 35 merged, 0 parked, skipped or left out, 35 in the run (counted from git and status.json).
-`main` untouched: yes (25 plan/todo file(s) changed on main) — origin/main is 4f7f5ed.
+Run branch: `orch/readiness-fixes-4` (from `origin/main` at a7a0b76) · started 2026-12-17T20:11:23.160Z · finished 2026-12-20T10:12:18.058Z
+Result: 35 merged, 4 parked, skipped or left out, 39 in the run (counted from git and status.json).
+`main` untouched: yes (25 plan/todo file(s) changed on main) — origin/main is d4b9f32.
 
 ## Stops
 
@@ -10,11 +10,9 @@ Result: 35 merged, 0 parked, skipped or left out, 35 in the run (counted from gi
 - attempt 2 · 2026-12-18T02:23:13.020Z · final gate failed: pnpm run test:ci — TOTAL: 1 FAILED, 5640 SUCCESS — no plan in this run changed the failing files — may be this machine (try the same command on the run's base commit)
 - attempt 9 · 2026-12-19T17:16:39.193Z · final gate failed: pnpm run test:ci — TOTAL: 1 FAILED, 5829 SUCCESS — no plan in this run changed the failing files — may be this machine (try the same command on the run's base commit)
 
-Final gate: ok (attempt 1)
-
 ## Decided without you
 
-29 decision(s) the run made itself. Read them before `merge it`; each says how to undo it.
+31 decision(s) the run made itself. Read them before `merge it`; each says how to undo it.
 
 ### Scope (11)
 
@@ -70,7 +68,7 @@ Final gate: ok (attempt 1)
   - why: technical: the judgment-tier builder already failed — INV-1: no third builder, parked for the Human
   - undo: replan it, or answer with a new approach and relaunch the run — the work is kept on park/readiness-fixes-4-968
 
-### Written a different way (7)
+### Written a different way (9)
 
 - plan 957 · plan file copied: plans/957-run-branch-tests-green-again.plan.md was on main but not on orch/readiness-fixes-4: the run copied it there (one commit) instead of asking
   - why: the plan was saved after the run branch was cut
@@ -91,6 +89,12 @@ Final gate: ok (attempt 1)
   - why: the plan was saved after the run branch was cut
   - undo: nothing to undo: the same file as on main
 - plan 961 · plan file copied: plans/961-guest-sees-where-the-owner-reply-appears.plan.md was on main but not on orch/readiness-fixes-4: the run copied it there (one commit) instead of asking
+  - why: the plan was saved after the run branch was cut
+  - undo: nothing to undo: the same file as on main
+- plan 970 · plan file copied: plans/970-top-bar-tap-areas-no-cut-pills-no-sideways-scroll.plan.md was on main but not on orch/readiness-fixes-4: the run copied it there (one commit) instead of asking
+  - why: the plan was saved after the run branch was cut
+  - undo: nothing to undo: the same file as on main
+- plan 972 · plan file copied: plans/972-one-field-look-per-form-and-aligned-card-footers.plan.md was on main but not on orch/readiness-fixes-4: the run copied it there (one commit) instead of asking
   - why: the plan was saved after the run branch was cut
   - undo: nothing to undo: the same file as on main
 
@@ -152,85 +156,89 @@ Final gate: ok (attempt 1)
 | 967 Target levels: pick several weekdays at once and set one target for all of them | merged | 0 | build | af40ea6 |  |
 | 968 Reorder: the order quantity shows the suggested amount until you type, and marks your own number | merged | 1 | build | 9daa3f9 |  |
 | 969 The database backup and restore work again on a fresh install | merged | 0 | build | 1d462cf |  |
+| 970 The top bar, its tabs and its bell are easy to tap on a tablet and a phone, fit the screen, and show no cut-off tab | parked | 0 | build |  | environment, again after one retry: gate env-fail: node scripts/styleqa/run.mjs --layers=static,sweep --pages=cook,dashboard,frontdesk,inbox,inventory,invoices,menu-intelligence,menu-library,monthly-plan,par,product-form,product-import,recipe-book,recipe-builder,reorder,report,restaurant-menu,sales-import,settings,stock-count,suppliers,trash,variance,waste |
+| 971 A red notice no longer covers the page header and title on a phone | parked | 0 | build |  | environment, again after one retry: gate env-fail: node scripts/styleqa/run.mjs --layers=static,sweep --pages=restaurant-menu,dashboard |
+| 972 Every field of a form looks the same, and the four dashboard cards end on one line | parked | 0 | build |  | environment, again after one retry: gate env-fail: node scripts/styleqa/run.mjs --layers=static,sweep --pages=dashboard,monthly-plan,restaurant-menu,sales-import,product-form,equipment-form |
+| 973 Chips, list headers and row menus use the type scale and fingertip sizes, and the menu and recipe builders lose their medium style defects | parked | 0 | build |  | environment, again after one retry: gate env-fail: node scripts/styleqa/run.mjs --layers=static,sweep --pages=cook,dashboard,frontdesk,inbox,inventory,invoices,menu-intelligence,menu-library,recipe-book,recipe-builder,reorder,report,settings,stock-count,suppliers,trash,variance,waste |
 
 ## Scorecard
 
-- Wall: 3533.4 min · gate passes: 55 · asks raised mid-run: 20
-- Minutes per state (summed over plans): parked 3791.9 · building 1102.2 · asking 702.5 · gate 391.4 · queued 302.5 · fixing 236.3 · checking 54.8 · merging 6
-- Checks left out (cached, skipped, not run, same tree): 74, about 46.8 min saved
+- Wall: 3719.9 min · gate passes: 63 · asks raised mid-run: 21
+- Minutes per state (summed over plans): parked 4195 · building 1301.5 · asking 713.4 · gate 421.3 · queued 302.5 · fixing 236.3 · checking 54.8 · env-paused 25.6 · merging 6
+- Checks left out (cached, skipped, not run, same tree): 74, about 47.2 min saved
   - final: node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm — 0.2 s
-  - final: pnpm run build — 49.8 s
-  - final: pnpm run lint — 39.8 s
+  - final: pnpm run build — 51.7 s
+  - final: pnpm run lint — 40.6 s
   - final: node scripts/override-check.mjs — 0.1 s
-  - final: pnpm run lint:icons — 1.6 s
-  - final: pnpm run lint:no-native-select — 1.4 s
+  - final: pnpm run lint:icons — 1.7 s
+  - final: pnpm run lint:no-native-select — 1.5 s
   - final: node scripts/plan-ledger-check.mjs — 0.2 s
-  - final: node scripts/breadcrumbs-check.mjs — 0.2 s
+  - final: node scripts/breadcrumbs-check.mjs — 0.3 s
   - final: node scripts/ci-scope-check.mjs --checkout-branch — 0.1 s
   - 921: node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm — 0.2 s
-  - 921: pnpm run build — 49.8 s
-  - 921: pnpm run lint — 39.8 s
-  - 921: pnpm run lint:icons — 1.6 s
-  - 921: pnpm run lint:no-native-select — 1.4 s
+  - 921: pnpm run build — 51.7 s
+  - 921: pnpm run lint — 40.6 s
+  - 921: pnpm run lint:icons — 1.7 s
+  - 921: pnpm run lint:no-native-select — 1.5 s
   - 921: pnpm run test:server — 184.8 s
   - final: node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm — 0.2 s
-  - final: pnpm run build — 49.8 s
-  - final: pnpm run lint — 39.8 s
+  - final: pnpm run build — 51.7 s
+  - final: pnpm run lint — 40.6 s
   - final: node scripts/override-check.mjs — 0.1 s
-  - final: pnpm run lint:icons — 1.6 s
-  - final: pnpm run lint:no-native-select — 1.4 s
+  - final: pnpm run lint:icons — 1.7 s
+  - final: pnpm run lint:no-native-select — 1.5 s
   - final: node scripts/plan-ledger-check.mjs — 0.2 s
-  - final: node scripts/breadcrumbs-check.mjs — 0.2 s
+  - final: node scripts/breadcrumbs-check.mjs — 0.3 s
   - final: node scripts/ci-scope-check.mjs --checkout-branch — 0.1 s
   - 932: pnpm run test:server — 184.8 s
   - final: node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm — 0.2 s
-  - final: pnpm run build — 49.8 s
-  - final: pnpm run lint — 39.8 s
+  - final: pnpm run build — 51.7 s
+  - final: pnpm run lint — 40.6 s
   - final: node scripts/override-check.mjs — 0.1 s
-  - final: pnpm run lint:icons — 1.6 s
-  - final: pnpm run lint:no-native-select — 1.4 s
+  - final: pnpm run lint:icons — 1.7 s
+  - final: pnpm run lint:no-native-select — 1.5 s
   - final: node scripts/plan-ledger-check.mjs — 0.2 s
-  - final: node scripts/breadcrumbs-check.mjs — 0.2 s
+  - final: node scripts/breadcrumbs-check.mjs — 0.3 s
   - final: node scripts/ci-scope-check.mjs --checkout-branch — 0.1 s
   - 953: pnpm run test:ci — 502.4 s
   - final: node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm — 0.2 s
-  - final: pnpm run build — 49.8 s
-  - final: pnpm run lint — 39.8 s
+  - final: pnpm run build — 51.7 s
+  - final: pnpm run lint — 40.6 s
   - final: node scripts/override-check.mjs — 0.1 s
-  - final: pnpm run lint:icons — 1.6 s
-  - final: pnpm run lint:no-native-select — 1.4 s
+  - final: pnpm run lint:icons — 1.7 s
+  - final: pnpm run lint:no-native-select — 1.5 s
   - final: node scripts/plan-ledger-check.mjs — 0.2 s
-  - final: node scripts/breadcrumbs-check.mjs — 0.2 s
+  - final: node scripts/breadcrumbs-check.mjs — 0.3 s
   - final: node scripts/ci-scope-check.mjs --checkout-branch — 0.1 s
   - final: node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm — 0.2 s
-  - final: pnpm run build — 49.8 s
-  - final: pnpm run lint — 39.8 s
+  - final: pnpm run build — 51.7 s
+  - final: pnpm run lint — 40.6 s
   - final: node scripts/override-check.mjs — 0.1 s
-  - final: pnpm run lint:icons — 1.6 s
-  - final: pnpm run lint:no-native-select — 1.4 s
+  - final: pnpm run lint:icons — 1.7 s
+  - final: pnpm run lint:no-native-select — 1.5 s
   - final: node scripts/plan-ledger-check.mjs — 0.2 s
-  - final: node scripts/breadcrumbs-check.mjs — 0.2 s
+  - final: node scripts/breadcrumbs-check.mjs — 0.3 s
   - final: node scripts/ci-scope-check.mjs --checkout-branch — 0.1 s
   - 965: pnpm run test:ci — 502.4 s
   - 952: pnpm run test:server — 184.8 s
   - final: node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm — 0.2 s
-  - final: pnpm run build — 49.8 s
-  - final: pnpm run lint — 39.8 s
+  - final: pnpm run build — 51.7 s
+  - final: pnpm run lint — 40.6 s
   - final: node scripts/override-check.mjs — 0.1 s
-  - final: pnpm run lint:icons — 1.6 s
-  - final: pnpm run lint:no-native-select — 1.4 s
+  - final: pnpm run lint:icons — 1.7 s
+  - final: pnpm run lint:no-native-select — 1.5 s
   - final: node scripts/plan-ledger-check.mjs — 0.2 s
-  - final: node scripts/breadcrumbs-check.mjs — 0.2 s
+  - final: node scripts/breadcrumbs-check.mjs — 0.3 s
   - final: node scripts/ci-scope-check.mjs --checkout-branch — 0.1 s
   - 969: pnpm run test:ci — 502.4 s
   - final: node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm — 0.2 s
-  - final: pnpm run build — 49.8 s
-  - final: pnpm run lint — 39.8 s
+  - final: pnpm run build — 51.7 s
+  - final: pnpm run lint — 40.6 s
   - final: node scripts/override-check.mjs — 0.1 s
-  - final: pnpm run lint:icons — 1.6 s
-  - final: pnpm run lint:no-native-select — 1.4 s
+  - final: pnpm run lint:icons — 1.7 s
+  - final: pnpm run lint:no-native-select — 1.5 s
   - final: node scripts/plan-ledger-check.mjs — 0.2 s
-  - final: node scripts/breadcrumbs-check.mjs — 0.2 s
+  - final: node scripts/breadcrumbs-check.mjs — 0.3 s
   - final: node scripts/ci-scope-check.mjs --checkout-branch — 0.1 s
 
 ## App errors since the run started
@@ -454,6 +462,38 @@ triage: shadow · agreement (last 50): 56% · collapsed: 0 · ask: 0 · follow-u
 - D204 · 969 · none · behaviour: the backup and restore use the driver's BSON library first, and a separate `bson` package only when mongoose exposes none — reverse: restore the `require('bson')` first lookup in server/scripts/lib/backup-crypto.js
 - D205 · 969 · none · seen: server/scripts/check-name-lengths.js:19, check-unit-weights.js:24 and time-business-stats.js:21 still `require('mongodb')` directly, which is not a dependency of server/package.json
 - D206 · 969 · none · seen: kit fix needed — the scope guard again refused a read-only command as `ESCALATE: db-write`; steps: in server/, run a `node -e` that only requires mongoose and prints versions, chained with `ls`, `grep` and `cat`. It was not rerun; the files were read with Read, Grep and Glob
+- D207 · 970 · none · behaviour: on 1024–1439 px the pills get margin-inline: auto, so the brand stays at the far end once the two ends stop growing — reverse: delete that media block in header.component.scss
+- D208 · 970 · none · behaviour: the sideways row is trimmed for its two resting positions (start and end); halfway through a scroll a cut item is only hidden by the existing paint mask — reverse: remove the updateTrim call in scroll-rail.component.ts
+- D209 · 970 · none · seen: src/app/pages/venues/components/venue-form/venue-form.component.scss:89 — cursor: pointer also applies to a blocked control, so scripts/test/disabled-why-scss.test.mjs fails
+- D210 · 970 · none · seen: src/styles.scss:2313 — .c-chip--tab has a literal font-size 0.8125rem instead of an --fs-* token
+- D211 · 971 · none · seen: C:/coding projects/Cursor/foodVibe1.0/scripts/scope-check.mjs:121 — the kit copy runs git in its own repoRoot, so when called from a worktree it appears to report the main checkout's files as out of scope
+- D212 · 970 · none · behaviour: the 44 px floor applies up to 1023 px and desktop keeps 36 px buttons — reverse: change the max-width in the new media blocks
+- D213 · 970 · none · behaviour: the user chip's name and business sit in one row up to 1023 px so the chip stays inside the 62 px bar — reverse: remove the .user-meta rule in header.component.scss
+- D214 · 970 · none · behaviour: the sideways row narrows its frame to whole items, so it may end with a little empty space — reverse: remove updateTrim in scroll-rail.component.ts
+- D215 · 970 · none · behaviour: the phone's 8th tab uses the new short key nav_short_restaurant_menu instead of a smaller font — reverse: put restaurant_menu back in header.component.html
+- D216 · 970 · none · behaviour: from 1024 to 1439 px the top-bar pills get margin-inline auto so the brand stays at the far end — reverse: remove that media block in header.component.scss
+- D217 · 970 · none · seen: src/app/pages/venues/components/venue-form/venue-form.component.scss — .venue-photo-file-input shows cursor: pointer on a blocked control, and scripts/test/disabled-why-scss.test.mjs fails on it
+- D218 · 970 · none · seen: src/styles.scss:2313 — .c-chip--tab has a literal font-size of 0.8125rem instead of a --fs-* token; left as is because the hotspot file is append-only
+- D219 · 972 · none · behaviour: the category box turns white on focus in the product form only, like the other fields there; the quick-edit panel is unchanged — reverse: remove --field-focus-fill from .product-form-container
+- D220 · 972 · none · behaviour: the equipment toggles keep the shared chip-group padding, with the scaling title and hint between them, as sub-task A3 places them; they are not adjacent, though the [human] item asks for close together — reverse: move the consumable toggle into the scaling toggle's chip group
+- D221 · 972 · none · seen: C:/coding projects/Cursor/foodVibe1.0/scripts/scope-check.mjs, run from this worktree, reports other plans, .claude/todo.md and .vscode/settings.json as out of scope, while the worktree's scripts/scope-check.mjs reports SCOPE: ok
+- D222 · 971 · none · seen: the builder shell hook refused `node scripts/plan-ledger-check.mjs` and `node scripts/override-check.mjs` as 'runs a whole suite', although both are listed in CHECKS. Steps: run either one in this worktree after the first commit of this resume. Both results above come from runs on the same code that the hook did not stop (the ledger check through the commit hook).
+- D223 · 972 · none · behaviour: the product form sets the field-look variables on its whole container, so any select-like box added to it later gets the same look — reverse: move the variables to the category box's wrapper
+- D224 · 972 · none · behaviour: the category box turns white on focus in the product form only, through --field-focus-fill — reverse: remove that variable
+- D225 · 972 · none · behaviour: the quick-edit product panel keeps its outlined category box at rest, and the box now also shows a teal border and focus shadow there — reverse: remove the :focus-within rule in chip-search-dropdown.component.scss
+- D226 · 972 · none · behaviour: the dashboard tiles use four fixed grid rows instead of the plan's flex column, which failed kit-checks — reverse: restore a flex column with an auto top margin on the footer
+- D227 · 972 · none · seen: src/app/pages/equipment/components/equipment-form/equipment-form.component.html:47 — the scaling title and hint still sit between the two toggles, so the [human] item's 'close together' may not hold although the order matches the plan
+- D228 · 973 · none · behaviour: on an ingredient card up to 400 px wide, amount and unit share the second line and the cost moves to a third, because the unit was clipped — reverse: delete the `@container ingredients (width <= 400px)` block in recipe-ingredients-table.component.scss
+- D229 · 973 · none · behaviour: on a phone the menu builder's event line is a grid with each time label above its field and the dot separators hidden — reverse: delete the Plan 973 phone block in _paper-ui.scss
+- D230 · 973 · none · behaviour: the filter panel's «clear» button also got the 44 px floor up to 1023 px — reverse: remove .c-filter-clear from the Plan 973 media block in src/styles.scss
+- D231 · 973 · none · seen: scripts/test/disabled-why-scss.test.mjs:216 fails on src/app/pages/venues/components/venue-form/venue-form.component.scss (.venue-photo-file-input: cursor: pointer also applies to a blocked control)
+- D232 · 973 · none · behaviour: chip text keeps today's sizes (never under 11 px) under the new --fs-chip token — reverse: drop the appended .c-chip rule in src/styles.scss
+- D233 · 973 · none · behaviour: the 44 px floors apply up to 1023 px, including the filter «clear» button — reverse: remove the Plan 973 media blocks
+- D234 · 973 · none · behaviour: the menu builder's save button is the app's teal — reverse: restore the old .pill--save colours in _toolbar.scss
+- D235 · 973 · none · behaviour: a menu with no design module now shows the gold frame on its paper, like the default state — reverse: restore --paper-edge on .paper and .paper-inner in _paper-ui.scss
+- D236 · 973 · none · behaviour: «הוסף שורה» sits outside this plan's scope, so it was not put in one row with «הדבק מצרכים»; both only got an even gap — reverse or extend: wrap the two buttons in recipe-builder.page.html
+- D237 · 973 · none · behaviour: in a narrow ingredient table (up to 400 px) amount and unit share the second row and cost takes the third, so the unit selector is whole — reverse: remove that container block in recipe-ingredients-table.component.scss
+- D238 · 973 · none · seen: src/app/pages/venues/components/venue-form/venue-form.component.scss — .venue-photo-file-input keeps cursor: pointer on a blocked control, which fails scripts/test/disabled-why-scss.test.mjs
 
 ## Run notes
 
@@ -861,6 +901,67 @@ triage: shadow · agreement (last 50): 56% · collapsed: 0 · ask: 0 · follow-u
 - 969: merge check: skipped — clean merge
 - FINAL: same tree as plan 969's gate — node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm, pnpm run build, pnpm run lint, node scripts/override-check.mjs, pnpm run lint:icons, pnpm run lint:no-native-select, node scripts/plan-ledger-check.mjs, node scripts/breadcrumbs-check.mjs, node scripts/ci-scope-check.mjs --checkout-branch skipped
 - builders at once: at most 1
+- 970: decided without the Human: plan file copied: plans/970-top-bar-tap-areas-no-cut-pills-no-sideways-scroll.plan.md was on main but not on orch/readiness-fixes-4: the run copied it there (one commit) instead of asking
+- 970: the folder foodVibe1.0-orch-readiness-fixes-4-970 was installed (root, scripts, server)
+- 971: the folder foodVibe1.0-orch-readiness-fixes-4-971 was installed (root, scripts, server)
+- 971: builder left undone (round 0): A5: Style QA sweep not run to the end because the app is not up; it stays as the loop's Phase 3 re-check, as the plan allows
+- 971: GATE: whole suites — left to the final gate (4 plans in this run)
+- 971: environment failure (gate env-fail: node scripts/styleqa/run.mjs --layers=static,sweep --pages=restaurant-menu,dashboard); the environment check passed, the gate runs once more without a fix round
+- 971: parked: nothing to save (nothing uncommitted)
+- 971: parked for the environment (environment, again after one retry: gate env-fail: node scripts/styleqa/run.mjs --layers=static,sweep --pages=restaurant-menu,dashboard) — run once more before anything it holds is held or skipped
+- 971: resumed from park/readiness-fixes-4-971: round 0, tier build, after: environment, again after one retry: gate env-fail: node scripts/styleqa/run.mjs --layers=static,sweep --pages=restaurant-menu,dashboard
+- 971: the folder foodVibe1.0-orch-readiness-fixes-4-971 was installed (root, scripts, server)
+- 970: builder left undone (round 0): A1: not done, no app is running in this folder, so the findings were not reproduced; built from the plan's table; A8 and the sweep Done-when item: not run, same reason; left to the loop's Phase 3 re-check; The four [human] cards: left for the Human
+- 970: GATE: whole suites — left to the final gate (4 plans in this run)
+- 970: environment failure (gate env-fail: node scripts/styleqa/run.mjs --layers=static,sweep --pages=cook,dashboard,frontdesk,inbox,inventory,invoices,menu-intelligence,menu-library,monthly-plan,par,product-form,product-import,recipe-book,recipe-builder,reorder,report,restaurant-menu,sales-import,settings,stock-count,suppliers,trash,variance,waste); the environment check passed, the gate runs once more
+- 970: parked: nothing to save (nothing uncommitted)
+- 970: parked for the environment (environment, again after one retry: gate env-fail: node scripts/styleqa/run.mjs --layers=static,sweep --pages=cook,dashboard,frontdesk,inbox,inventory,invoices,) — run once more before anything it holds is held or skipped
+- 970: resumed from park/readiness-fixes-4-970: round 0, tier build, after: environment, again after one retry: gate env-fail: node scripts/styleqa/run.mjs --layers=static,sweep --pages=cook,dashboard,frontdesk,inbox,inventory,invoices,
+- 970: the folder foodVibe1.0-orch-readiness-fixes-4-970 was installed (root, scripts, server)
+- 971: builder left undone (round 0): A5: Style QA sweep on restaurant-menu and dashboard - app not up on localhost:4200; stays as the Phase 3 re-check; Four server tests from FOCUSED_TESTS - failed under node --test, and the vitest run was refused by the scope guard
+- 971: parked: nothing to save (nothing uncommitted)
+- 971: ask 971-1 (db-write, only the Human answers): FOCUSED_TESTS lists four server tests that plan 971 does not touch and the guard refuses to run under vitest; should plan 971 finish without running them?
+- 972: decided without the Human: plan file copied: plans/972-one-field-look-per-form-and-aligned-card-footers.plan.md was on main but not on orch/readiness-fixes-4: the run copied it there (one commit) instead of asking
+- 972: the folder foodVibe1.0-orch-readiness-fixes-4-972 was installed (root, scripts, server)
+- 970: builder left undone (round 0): A1: baseline sweep not run — no app on localhost:4200; A8: after sweep not run — no app on localhost:4200; the Done-when line says this is then the Phase 3 re-check; The five [human] checks are not ticked; they need the Human
+- 970: GATE: whole suites — left to the final gate (4 plans in this run)
+- 971: ask 971-1 answered by the human: Finish plan 971 without the four server tests and leave them to the gate's test run
+- 971: resumed from park/readiness-fixes-4-971: round 0, tier build, after: asking 971-1: ask: ESCALATE: db-write `pnpm --dir server exec vitest run test/business-exit.test.js test/backup-crypto.test.js test/db-backup-bson.test.js test/
+- 971: the folder foodVibe1.0-orch-readiness-fixes-4-971 was installed (root, scripts, server)
+- 970: environment failure (gate env-fail: node scripts/styleqa/run.mjs --layers=static,sweep --pages=cook,dashboard,frontdesk,inbox,inventory,invoices,menu-intelligence,menu-library,monthly-plan,par,product-form,product-import,recipe-book,recipe-builder,reorder,report,restaurant-menu,sales-import,settings,stock-count,suppliers,trash,variance,waste); the environment check passed, the gate runs once more
+- 970: parked: nothing to save (nothing uncommitted)
+- 972: builder left undone (round 0): A6: styleqa sweep not run, no app on localhost:4200; whether P1-b5992049, P1-31ae8552, P1-7cdfcc16 and P1-7ab0c560 are gone is unverified; Technical Considerations: the quick-edit product panel was not looked at in a running app
+- 972: GATE: whole suites — left to the final gate (4 plans in this run)
+- 972: environment failure (gate env-fail: node scripts/styleqa/run.mjs --layers=static,sweep --pages=dashboard,monthly-plan,restaurant-menu,sales-import,product-form,equipment-form); the environment check passed, the gate runs once more without a fix round
+- 972: parked: nothing to save (nothing uncommitted)
+- 972: parked for the environment (environment, again after one retry: gate env-fail: node scripts/styleqa/run.mjs --layers=static,sweep --pages=dashboard,monthly-plan,restaurant-menu,sales-impor) — run once more before anything it holds is held or skipped
+- 972: resumed from park/readiness-fixes-4-972: round 0, tier build, after: environment, again after one retry: gate env-fail: node scripts/styleqa/run.mjs --layers=static,sweep --pages=dashboard,monthly-plan,restaurant-menu,sales-impor
+- 972: the folder foodVibe1.0-orch-readiness-fixes-4-972 was installed (root, scripts, server)
+- 971: builder left undone (round 0): A5: Style QA sweep not completed, no app on localhost:4200; stays as the plan's Phase 3 re-check; server/test/backup-crypto.test.js, business-exit.test.js, db-backup-bson.test.js, migration-0005-soft-delete-unify.test.js: not run, left to the gate (answer to 971-1)
+- 971: GATE: whole suites — left to the final gate (4 plans in this run)
+- 971: environment failure (gate env-fail: node scripts/styleqa/run.mjs --layers=static,sweep --pages=restaurant-menu,dashboard); the environment check passed, the gate runs once more without a fix round
+- 971: parked: nothing to save (nothing uncommitted)
+- 973: waited for room: CPU 100 % busy, needs under 70 %
+- 973: the folder foodVibe1.0-orch-readiness-fixes-4-973 was installed (root, scripts, server)
+- 972: builder left undone (round 0): A6: the style sweep was not completed because the app at http://localhost:4200 does not answer; the four P1 ids (P1-b5992049, P1-31ae8552, P1-7cdfcc16, P1-7ab0c560) stay for the Phase 3 re-check; The three [human] items are not checked
+- 972: GATE: whole suites — left to the final gate (4 plans in this run)
+- 972: environment failure (gate env-fail: node scripts/styleqa/run.mjs --layers=static,sweep --pages=dashboard,monthly-plan,restaurant-menu,sales-import,product-form,equipment-form); the environment check passed, the gate runs once more without a fix round
+- 972: parked: nothing to save (nothing uncommitted)
+- 973: builder left undone (round 0): A14: Style QA sweep not run - this worktree has no running app; it is the loop's Phase 3 re-check; A11 (a): «הדבק מצרכים» and «הוסף שורה» are not wrapped in one row - «הוסף שורה» is in recipe-builder.page.html, outside the scope; they only get an even gap
+- 973: GATE: whole suites — left to the final gate (4 plans in this run)
+- 973: environment failure (gate env-fail: node scripts/styleqa/run.mjs --layers=static,sweep --pages=cook,dashboard,frontdesk,inbox,inventory,invoices,menu-intelligence,menu-library,recipe-book,recipe-builder,reorder,report,settings,stock-count,suppliers,trash,variance,waste); the environment check passed, the gate runs once more without a fix round
+- 973: parked: nothing to save (nothing uncommitted)
+- 973: parked for the environment (environment, again after one retry: gate env-fail: node scripts/styleqa/run.mjs --layers=static,sweep --pages=cook,dashboard,frontdesk,inbox,inventory,invoices,) — run once more before anything it holds is held or skipped
+- 973: resumed from park/readiness-fixes-4-973: round 0, tier build, after: environment, again after one retry: gate env-fail: node scripts/styleqa/run.mjs --layers=static,sweep --pages=cook,dashboard,frontdesk,inbox,inventory,invoices,
+- 973: the folder foodVibe1.0-orch-readiness-fixes-4-973 was installed (root, scripts, server)
+- 973: builder left undone (round 0): A14: sweep not run, the app is not up on localhost:4200; it is the loop's Phase 3 re-check; e2e/ui/821-2.spec.ts (listed by FOCUSED_TESTS): not run, no running app or QA login here
+- 973: GATE: whole suites — left to the final gate (4 plans in this run)
+- 973: environment failure (gate env-fail: node scripts/styleqa/run.mjs --layers=static,sweep --pages=cook,dashboard,frontdesk,inbox,inventory,invoices,menu-intelligence,menu-library,recipe-book,recipe-builder,reorder,report,settings,stock-count,suppliers,trash,variance,waste); the environment check passed, the gate runs once more without a fix round
+- 973: parked: nothing to save (nothing uncommitted)
+- builders at once: at most 3
+- make this a default? on 1024–1439 px the pills get margin-inline: auto, so the brand stays at the far end once the two ends stop growing — reverse: delete that media block in header.component.scss (trigger: destructive-action) — reply: default yes run-destructive-action
+- make this a default? the category box turns white on focus in the product form only, like the other fields there; the quick-edit panel is unchanged — reverse: remove --field-focus-fill from .product-form-container (trigger: editable-form) — reply: default yes run-editable-form
+- make this a default? the dashboard tiles use four fixed grid rows instead of the plan's flex column, which failed kit-checks — reverse: restore a flex column with an auto top margin on the footer (trigger: list) — reply: default yes run-list
 
 ## Models per agent
 
@@ -940,6 +1041,10 @@ triage: shadow · agreement (last 50): 56% · collapsed: 0 · ask: 0 · follow-u
 - 968 reviewer: sonnet
 - 969 builder: sonnet
 - 969 reviewer: sonnet
+- 970 builder: sonnet
+- 971 builder: sonnet
+- 972 builder: sonnet
+- 973 builder: sonnet
 
 ## What only the Human can do
 
@@ -1044,6 +1149,10 @@ triage: shadow · agreement (last 50): 56% · collapsed: 0 · ask: 0 · follow-u
 94. 968 Reorder: the order quantity shows the suggested amount until you type, and marks your own number: `/inventory/reorder` (a business with target levels and a count) · open an order card without typing · every quantity box shows the suggested number in teal italic text and no mark; then type `9` in one box · that box turns to the normal dark text and a small "קבעתם" mark sits inside it; the other boxes are unchanged · tap the mark · the box goes back to the suggested number in teal.
 95. 969 The database backup and restore work again on a fresh install: Worker slot terminal (wt-1, after `pnpm install` in `server/`) · run `node server/scripts/db-backup.js --target=local --out=<a new folder>` · it ends with `[db-backup] … collection(s), … document(s) written.` and the folder holds one file per collection plus `_manifest.json`.
 
+- Decide on 970: environment, again after one retry: gate env-fail: node scripts/styleqa/run.mjs --layers=static,sweep --pages=cook,dashboard,frontdesk,inbox,inventory,invoices,menu-intelligence,menu-library,monthly-plan,par,product-form,product-import,recipe-book,recipe-builder,reorder,report,restaurant-menu,sales-import,settings,stock-count,suppliers,trash,variance,waste
+- Decide on 971: environment, again after one retry: gate env-fail: node scripts/styleqa/run.mjs --layers=static,sweep --pages=restaurant-menu,dashboard
+- Decide on 972: environment, again after one retry: gate env-fail: node scripts/styleqa/run.mjs --layers=static,sweep --pages=dashboard,monthly-plan,restaurant-menu,sales-import,product-form,equipment-form
+- Decide on 973: environment, again after one retry: gate env-fail: node scripts/styleqa/run.mjs --layers=static,sweep --pages=cook,dashboard,frontdesk,inbox,inventory,invoices,menu-intelligence,menu-library,recipe-book,recipe-builder,reorder,report,settings,stock-count,suppliers,trash,variance,waste
 - Review and merge the run branch (PowerShell, one line each):
 
 ```powershell
@@ -1053,4 +1162,4 @@ gh pr create --base main --head orch/readiness-fixes-4 --title "Orchestrator run
 
 Context added by learning: 1.1k chars across 5 roles
 
-Trend (last 3 runs): ✗ per plan 0 → 0.11 → - · fix rounds per plan 1.75 → 0.44 → 0.29 · parked 1 → 0 → 0
+Trend (last 3 runs): ✗ per plan 0 → 0.11 → - · fix rounds per plan 1.75 → 0.44 → 0.26 · parked 1 → 0 → 4
