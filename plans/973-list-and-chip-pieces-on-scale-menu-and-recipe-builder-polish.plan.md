@@ -55,6 +55,7 @@ the append-only hotspots (`src/styles.scss, public/assets/data/dictionary.json, 
 never rewrite or remove an existing entry without escalating).
 
 ```scope
+src/app/pages/recipe-builder/recipe-builder.page.html
 src/app/shared/page-header/page-header.component.scss
 src/app/shared/row-actions-menu/row-actions-menu.component.scss
 src/app/shared/empty-state/empty-state.component.html
