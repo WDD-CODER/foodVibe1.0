@@ -418,6 +418,19 @@
   }
 }
 
+// ─── TABLET (600px – 1023px) — the user chip is the avatar and the sign-out icon only (plan 974) ─────
+// The name and the business show in the avatar's tooltip; the business switcher is a control, so it stays.
+@media (min-width: $break-tablet-min) and (max-width: $break-tablet-max) {
+  .auth-username-btn,
+  .business-name {
+    display: none;
+  }
+
+  .user-meta:not(:has(.business-switcher)) {
+    display: none;
+  }
+}
+
 // ─── PHONE (≤ 599px) — no top header; bottom tab bar (avatar is its last item) ──
 @media (max-width: $break-phone-max) {
   // Entire top bar hidden — the bottom nav replaces it

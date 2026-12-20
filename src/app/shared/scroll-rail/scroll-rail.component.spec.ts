@@ -5,7 +5,7 @@ import { LucideAngularModule } from 'lucide-angular'
 import { ScrollRailComponent, normalizedScrollStart, railItems, sliverTrim } from './scroll-rail.component'
 import { TranslationService } from '@services/translation.service'
 import { TEST_LUCIDE_ICONS } from 'src/testing/test-lucide-icons'
-import { TABLET_DOWN_QUERY } from '@utils/breakpoints'
+import { PHONE_QUERY, TABLET_DOWN_QUERY } from '@utils/breakpoints'
 
 @Component({
   standalone: true,
@@ -110,6 +110,22 @@ describe('ScrollRailComponent', () => {
     for (const side of ['prev', 'next'] as const) {
       const a = arrow(side).getBoundingClientRect()
       expect(a.right <= f.left + 1 || a.left >= f.right - 1).toBeTrue()
+    }
+  })
+
+  it('draws the scroll arrows 28px by 28px on a tablet and a computer (plan 974)', () => {
+    if (matchMedia(PHONE_QUERY).matches) {
+      pending('the test window is a phone width, where the arrows are finger-sized')
+      return
+    }
+    fixture.componentInstance.items.set([1, 2, 3, 4, 5, 6, 7, 8])
+    fixture.detectChanges()
+    refresh()
+    fixture.detectChanges()
+    for (const side of ['prev', 'next'] as const) {
+      const box = arrow(side).getBoundingClientRect()
+      expect(Math.round(box.width)).toBe(28)
+      expect(Math.round(box.height)).toBe(28)
     }
   })
 

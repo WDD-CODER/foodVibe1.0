@@ -10,7 +10,7 @@ import { By } from '@angular/platform-browser'
 import { ArrowLeftRight, Bell, LucideAngularModule, Stethoscope, Utensils } from 'lucide-angular'
 import { PermissionService } from '@services/permission.service'
 import { TEST_LUCIDE_ICONS } from 'src/testing/test-lucide-icons'
-import { Component, computed, signal } from '@angular/core'
+import { Component, computed, signal, TemplateRef } from '@angular/core'
 import { LoaderComponent } from 'src/app/shared/loader/loader.component'
 import { of, throwError } from 'rxjs'
 import { ConfirmModalService } from '@services/confirm-modal.service'
@@ -20,7 +20,7 @@ import { AccessService } from '@services/access.service'
 import { UserMsgService } from '@services/user-msg.service'
 import type { ModuleKey } from '@schemas/modules-pure'
 import { ModuleService } from '@services/module.service'
-import { PHONE_QUERY } from '@utils/breakpoints'
+import { DESKTOP_QUERY, PHONE_QUERY, TABLET_QUERY } from '@utils/breakpoints'
 import { authGuard } from '../../guards/auth.guard'
 import { TooltipDirective } from '../../../shared/tooltip/tooltip.directive'
 
@@ -696,10 +696,15 @@ describe('HeaderComponent above the route-loading overlay (plan 645)', () => {
     // Plan 656: on a phone (≤599px, which the test frame can be) the top bar is hidden and sign-out sits in the
     // bottom bar's profile menu; from tablet up it is the avatar button in the top bar.
     let avatar = host.querySelector<HTMLButtonElement>('.auth-username-btn')!
+    // Plan 974: on a tablet the username button is hidden; the sign-out icon is the way out (it asks first).
+    const onTablet = window.matchMedia(TABLET_QUERY).matches
+    const confirmOpen = spyOn(TestBed.inject(ConfirmModalService), 'open').and.resolveTo(false)
     if (window.matchMedia(PHONE_QUERY).matches) {
       host.querySelector<HTMLButtonElement>('.bottom-nav__profile .bottom-nav__item')!.click()
       fixture.detectChanges()
       avatar = host.querySelector<HTMLButtonElement>('.profile-menu__logout')!
+    } else if (onTablet) {
+      avatar = host.querySelector<HTMLButtonElement>('.user-chip .c-icon-btn[aria-label="sign_out_everywhere"]')!
     }
     // An earlier spec can leave the test page scrolled: bring the button into view before reading its point.
     avatar.scrollIntoView({ block: 'center', inline: 'center' })
@@ -708,8 +713,125 @@ describe('HeaderComponent above the route-loading overlay (plan 645)', () => {
     const hit = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2)
     expect(hit).not.toBeNull()
     expect(hit === avatar || avatar.contains(hit)).toBeTrue()
-    ;(hit as HTMLElement).click()
-    expect(logout).toHaveBeenCalledTimes(1)
+    ;(hit instanceof HTMLElement ? hit : avatar).click()
+    if (onTablet) {
+      expect(confirmOpen).toHaveBeenCalledTimes(1)
+      expect(logout).not.toHaveBeenCalled()
+    } else {
+      expect(logout).toHaveBeenCalledTimes(1)
+    }
+  })
+})
+
+describe('HeaderComponent user chip on a tablet (plan 974)', () => {
+  let fixture: ComponentFixture<HeaderComponent>
+  const canSwitch = signal(false)
+  const realMatchMedia = window.matchMedia.bind(window)
+
+  /** Stubs only the desktop query, so the page keeps its real phone/tablet answers. */
+  const stubDesktop = (desktop: boolean) =>
+    spyOn(window, 'matchMedia').and.callFake((q: string) =>
+      q === DESKTOP_QUERY
+        ? ({ ...realMatchMedia('(min-width: 0px)'), matches: desktop, media: q } as MediaQueryList)
+        : realMatchMedia(q)
+    )
+
+  const setup = async () => {
+    await TestBed.configureTestingModule({
+      imports: [HeaderComponent, HttpClientTestingModule, LucideAngularModule.pick(HEADER_ICONS)],
+      providers: [
+        moduleStub,
+        inboxStub,
+        provideRouter([]),
+        {
+          provide: UserService,
+          useValue: {
+            isLoggedIn: () => true,
+            user_: signal({ _id: 'u1', name: 'dana', displayName: 'Dana Levi', businessId: 'b1' }),
+            isPlatformAdmin_: signal(false),
+            isOwner_: signal(false),
+            acting_: signal(null),
+            homeBusinessId_: signal('b1'),
+            consumeAccessEndedNotice: () => false,
+            logout: () => of(null)
+          }
+        },
+        { provide: BusinessService, useValue: { business_: signal({ name: 'Mine' }) } },
+        {
+          provide: AccessService,
+          useValue: {
+            canSwitch_: canSwitch,
+            businesses_: signal([
+              { businessId: 'b1', name: 'Mine', role: 'owner' },
+              { businessId: 'b2', name: 'Client', role: 'consultant' }
+            ]),
+            loadBusinesses: () => undefined
+          }
+        }
+      ]
+    }).compileComponents()
+    fixture = TestBed.createComponent(HeaderComponent)
+    document.body.appendChild(fixture.nativeElement)
+    fixture.detectChanges()
+  }
+
+  beforeEach(() => canSwitch.set(false))
+  afterEach(() => (fixture.nativeElement as HTMLElement).remove())
+
+  const avatar = (): HTMLElement => (fixture.nativeElement as HTMLElement).querySelector('.user-chip .avatar-wrapper')!
+  const tooltipOf = (_el: HTMLElement) =>
+    fixture.debugElement.query(By.css('.user-chip .avatar-wrapper')).injector.get(TooltipDirective)
+
+  it('(a) below desktop the avatar shows the name and the business in a tooltip and takes the keyboard', async () => {
+    stubDesktop(false)
+    await setup()
+    expect(avatar().getAttribute('tabindex')).toBe('0')
+    expect(avatar().getAttribute('aria-label')).toBe('Dana Levi, Mine')
+    const tip = tooltipOf(avatar()).appTooltip() as TemplateRef<unknown>
+    expect(tip).not.toBeNull()
+    const view = tip.createEmbeddedView({})
+    view.detectChanges()
+    const text = view.rootNodes.map((n: Node) => n.textContent ?? '').join(' ')
+    expect(text).toContain('Dana Levi')
+    expect(text).toContain('Mine')
+    view.destroy()
+  })
+
+  it('(b) on a desktop the avatar has no tooltip, no tabindex and no label', async () => {
+    stubDesktop(true)
+    await setup()
+    expect(tooltipOf(avatar()).appTooltip()).toBeNull()
+    expect(avatar().hasAttribute('tabindex')).toBeFalse()
+    expect(avatar().hasAttribute('aria-label')).toBeFalse()
+  })
+
+  it('(c) at a tablet width the username and the business name are hidden and the sign-out icon is there', async () => {
+    if (!window.matchMedia(TABLET_QUERY).matches) {
+      pending('the test window is not a tablet width')
+      return
+    }
+    await setup()
+    const host: HTMLElement = fixture.nativeElement
+    expect(getComputedStyle(host.querySelector('.auth-username-btn')!).display).toBe('none')
+    expect(getComputedStyle(host.querySelector('.business-name')!).display).toBe('none')
+    const signOut = host.querySelector<HTMLElement>('.user-chip .c-icon-btn[aria-label="sign_out_everywhere"]')!
+    const box = signOut.getBoundingClientRect()
+    expect(box.width).toBeGreaterThan(0)
+    expect(box.height).toBeGreaterThan(0)
+  })
+
+  it('(d) at a tablet width the business switcher stays for a person who can switch', async () => {
+    if (!window.matchMedia(TABLET_QUERY).matches) {
+      pending('the test window is not a tablet width')
+      return
+    }
+    canSwitch.set(true)
+    await setup()
+    const switcher = (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>(
+      'app-custom-select.business-switcher'
+    )!
+    expect(getComputedStyle(switcher).display).not.toBe('none')
+    expect(switcher.getBoundingClientRect().width).toBeGreaterThan(0)
   })
 })
 
