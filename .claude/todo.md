@@ -882,3 +882,11 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 - [ ] A6: Pad and spread the report's front-desk panel — the two rules of the Must Have list, after the `.report__fd` rule — `src/app/pages/report/report.page.scss`
 - [ ] A7: Write the source test — `scripts/test/style-979.test.mjs` (the pattern of plan 973's source test: read the files, match the blocks by braces) with the assertions of the first Done-when line — `scripts/test/style-979.test.mjs`
 - [ ] A8: Run build, lint and the trash spec and write the evidence into Execution Notes — no file
+
+### Plan 980 — The phone's time box opens on any tap, the column header is back to its old height, the report's print button matches the month chips, and the price-quote panel is as wide as the other cards (`plans/980-time-box-tap-column-header-height-report-print-chip-quote-panel-width.plan.md`)
+- [ ] A1: Open the clock on any tap of a phone's time box — `(click)` on `#picker` → a new `onPickerTap()` that calls `showPicker()` on a coarse pointer; replace the spec case as the Done-when says — `src/app/shared/time-field/time-field.component.html`, `src/app/shared/time-field/time-field.component.ts`, `src/app/shared/time-field/time-field.component.spec.ts`
+- [ ] A2: Put the column header back — delete plan 978's tablet block, add the arrow's `::before` touch area; run the carousel spec — `src/app/shared/column-carousel/column-carousel.component.scss`, `src/app/shared/column-carousel/column-carousel.spec.ts`
+- [ ] A3: One set of four report buttons — the print chip and the grid of the Must Have list, plus the spec case — `src/app/pages/report/report.page.html`, `src/app/pages/report/report.page.scss`, `src/app/pages/report/report.page.spec.ts`
+- [ ] A4: Full-width quote panel — the `:host` rule — `src/app/pages/menu-intelligence/components/event-quote-panel/event-quote-panel.component.scss`
+- [ ] A5: Source tests — drop the column-header test from the plan 978 source test, write the plan 980 source test with the assertions of the Done-when — `scripts/test/style-978.test.mjs`, `scripts/test/style-980.test.mjs`
+- [ ] A6: Run the named specs, the style tests, build and lint and write the evidence into Execution Notes — no file
