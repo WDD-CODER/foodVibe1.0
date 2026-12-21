@@ -10,11 +10,11 @@
   }
 
   .diag-report__top {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
+    --cluster-gap: var(--space-3);
+  }
+
+  .diag-report__top {
     justify-content: space-between;
-    gap: var(--space-3);
   }
 
   .diag-report__target {

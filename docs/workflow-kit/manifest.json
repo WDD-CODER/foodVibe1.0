@@ -4328,6 +4328,14 @@
       "notes": "Plan 982: source test for the event menu, recipe and cook pages debt wave."
     },
     {
+      "path": "scripts/test/debt-983.test.mjs",
+      "tier": "project",
+      "action": "stay",
+      "params": [],
+      "refs": [],
+      "notes": "Plan 983: source test for the other pages' debt wave."
+    },
+    {
       "path": "scripts/test/breakpoints-no-literals.test.mjs",
       "tier": "project",
       "action": "stay",

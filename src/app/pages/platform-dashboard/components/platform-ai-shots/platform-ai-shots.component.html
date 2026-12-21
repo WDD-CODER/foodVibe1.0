@@ -19,7 +19,7 @@
     @if (!shared_().length) {
       <app-empty-state messageKey="platform_ai_shots_empty" />
     } @else {
-      <ul class="ai-shots__list" data-testid="ai-shots-shared">
+      <ul class="ai-shots__list c-stack" data-testid="ai-shots-shared">
         @for (row of shared_(); track row._id) {
           <li class="ai-shots__item">
             <article class="c-glass-card ai-shot">
@@ -44,7 +44,7 @@
     @if (!candidates_().length) {
       <app-empty-state messageKey="platform_ai_shots_empty" />
     } @else {
-      <ul class="ai-shots__list" data-testid="ai-shots-candidates">
+      <ul class="ai-shots__list c-stack" data-testid="ai-shots-candidates">
         @for (row of candidates_(); track row._id) {
           <li class="ai-shots__item">
             <article class="c-glass-card ai-shot">

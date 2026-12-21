@@ -1,3 +1,5 @@
+@use '../tab-form' as *;
+
 @layer components.baseline-tab {
   :host {
     display: block;
@@ -9,14 +11,7 @@
   }
 
   .baseline-form {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-4);
-
-    inline-size: 100%;
-    max-inline-size: 28rem;
-    margin-inline: auto;
-    padding: var(--space-4);
+    @include settings-tab-form;
   }
 
   .baseline-intro,

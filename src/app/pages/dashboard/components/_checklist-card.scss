@@ -1,0 +1,43 @@
+// The look the setup and the front-desk checklist cards share (plan 983): each card `@include`s these, so a fix reaches both.
+// The card element also carries the `c-stack` engine class (it sets the column; the mixin sets its gap and padding).
+
+@mixin checklist-card {
+  --stack-gap: var(--space-3);
+
+  padding: var(--space-4) var(--space-5);
+}
+
+// A row: mark, text, link.
+@mixin checklist-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+
+  color: var(--color-text-main);
+  font-size: var(--fs-sm);
+}
+
+@mixin checklist-row-done {
+  color: var(--color-text-muted);
+}
+
+@mixin checklist-mark {
+  display: inline-flex;
+  flex-shrink: 0;
+
+  color: var(--color-success);
+}
+
+@mixin checklist-link {
+  display: inline-flex;
+  align-items: center;
+  padding-block: var(--space-1);
+
+  color: inherit;
+  font-weight: var(--fw-semibold);
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}

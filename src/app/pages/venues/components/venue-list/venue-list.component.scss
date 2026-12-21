@@ -1,3 +1,5 @@
+@use '../status-dot' as *;
+
 @layer components.venue-list {
   :host {
     display: block;
@@ -169,11 +171,7 @@
   }
 
   .venue-status-dot {
-    inline-size: 6px;
-    block-size: 6px;
-
-    background: currentColor;
-    border-radius: 50%;
+    @include venue-status-dot;
   }
 
   .venue-card-body {

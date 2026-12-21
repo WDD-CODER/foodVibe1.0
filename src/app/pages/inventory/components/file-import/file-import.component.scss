@@ -1,4 +1,5 @@
 @use '../../../../core/styles/breakpoints' as *;
+@use '../../../dashboard/components/checklist-card' as *;
 
 @layer components.file-import {
   :host {
@@ -15,9 +16,7 @@
   }
 
   .file-import__panel {
-    --stack-gap: var(--space-3);
-
-    padding: var(--space-4) var(--space-5);
+    @include checklist-card;
   }
 
   .file-import__title {

@@ -19,11 +19,6 @@
       font-variant-numeric: tabular-nums;
     }
 
-    .price-suffix {
-      color: var(--color-text-muted);
-      font-size: var(--fs-base);
-    }
-
     @media (max-width: $break-phone-max) {
       justify-content: flex-start;
       min-inline-size: 0;

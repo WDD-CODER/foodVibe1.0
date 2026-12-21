@@ -1,11 +1,11 @@
 @if (isOwner_()) {
-  <section class="de-card c-glass-panel" data-testid="card-export">
+  <section class="de-card c-stack c-glass-panel" data-testid="card-export">
     <div class="c-card-head">
       <lucide-icon class="c-card-head__icon" name="download" [size]="18"></lucide-icon>
       <h2 class="c-card-head__title">{{ 'fd_export_title' | translatePipe }}</h2>
     </div>
     <p class="de-hint">{{ 'fd_export_hint' | translatePipe }}</p>
-    <div class="de-actions">
+    <div class="de-actions c-chip-group">
       <button
         type="button"
         class="c-btn-ghost"

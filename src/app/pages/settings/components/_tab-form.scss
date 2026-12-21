@@ -1,0 +1,9 @@
+// The centred card the baseline tab and the business tab each put their form in (plan 983). The element also carries `c-stack`.
+@mixin settings-tab-form {
+  --stack-gap: var(--space-4);
+
+  inline-size: 100%;
+  max-inline-size: 28rem;
+  margin-inline: auto;
+  padding: var(--space-4);
+}

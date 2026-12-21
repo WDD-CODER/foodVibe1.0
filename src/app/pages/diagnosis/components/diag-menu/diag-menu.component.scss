@@ -4,11 +4,6 @@
     display: block;
   }
 
-  .diag-menu {
-    display: grid;
-    gap: var(--space-4);
-  }
-
   .diag-menu__vat,
   .diag-menu__paste,
   .diag-menu__rows {
