@@ -61,14 +61,6 @@ test('the custom select has the floor on the trigger, its variants and the typea
   assert.match(rule(media, '&.custom-select-trigger--chip .custom-select-input'), /min-inline-size: var\(--tap\);/)
 })
 
-test('the column header arrows are 44px boxes inside a tablet block', () => {
-  const media = TAP_BLOCK(carousel).join('\n')
-  const arrow = rule(media, '.cc-arrow--float')
-  assert.match(arrow, /inline-size: var\(--tap\);/)
-  assert.match(arrow, /block-size: var\(--tap\);/)
-  assert.match(media, /\.cc-fall > ::ng-deep \* \{\s*min-block-size: var\(--tap\);/)
-})
-
 test('the waste chips read the token, not 2.75rem', () => {
   assert.ok(!rule(waste, '.wst-tap').includes('2.75rem'))
   assert.match(rule(waste, '.wst-tap'), /min-block-size: var\(--tap\);/)

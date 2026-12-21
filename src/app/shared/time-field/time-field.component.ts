@@ -93,6 +93,18 @@ export class TimeFieldComponent {
     }
   }
 
+  /** Phone: the native input covers the box, but only its own digits open the clock; a tap anywhere opens it. */
+  protected onPickerTap(): void {
+    if (!this.coarse_() || this.disabled() || this.disabledWhy()) return
+    const el = this.picker().nativeElement
+    if (typeof el.showPicker !== 'function') return
+    try {
+      el.showPicker()
+    } catch {
+      // showPicker throws when the browser refuses (e.g. already opening): the native overlay still works.
+    }
+  }
+
   protected onPicked(event: Event): void {
     const hm = parseHm((event.target as HTMLInputElement).value) ?? ''
     this.text_.set(hm)

@@ -17,10 +17,20 @@
   }
 
   &__controls {
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     align-items: center;
     gap: var(--space-2);
+  }
+
+  // The radiogroup keeps its role; its chips sit straight in the controls grid.
+  &__months {
+    display: contents;
+  }
+
+  &__chip {
+    justify-content: center;
+    min-inline-size: 0;
   }
 
   &__title {

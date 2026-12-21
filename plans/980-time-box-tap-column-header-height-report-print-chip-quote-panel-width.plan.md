@@ -152,12 +152,12 @@ line per commit: `ok` or `conflict: <what>`. STOP for a go only on a `conflict`.
 
 These are the plan's milestones: a Worker does them in order and ticks each one after it is checked.
 
-- [ ] A1: Open the clock on any tap of a phone's time box — `(click)` on `#picker` → a new `onPickerTap()` that calls `showPicker()` on a coarse pointer; replace the spec case as the Done-when says — `src/app/shared/time-field/time-field.component.html`, `src/app/shared/time-field/time-field.component.ts`, `src/app/shared/time-field/time-field.component.spec.ts`
-- [ ] A2: Put the column header back — delete plan 978's tablet block, add the arrow's `::before` touch area; run the carousel spec — `src/app/shared/column-carousel/column-carousel.component.scss`, `src/app/shared/column-carousel/column-carousel.spec.ts`
-- [ ] A3: One set of four report buttons — the print chip and the grid of the Must Have list, plus the spec case — `src/app/pages/report/report.page.html`, `src/app/pages/report/report.page.scss`, `src/app/pages/report/report.page.spec.ts`
-- [ ] A4: Full-width quote panel — the `:host` rule — `src/app/pages/menu-intelligence/components/event-quote-panel/event-quote-panel.component.scss`
-- [ ] A5: Source tests — drop the column-header test from the plan 978 source test, write the plan 980 source test with the assertions of the Done-when — `scripts/test/style-978.test.mjs`, `scripts/test/style-980.test.mjs`
-- [ ] A6: Run the named specs, the style tests, build and lint and write the evidence into Execution Notes — no file
+- [x] A1: Open the clock on any tap of a phone's time box — `(click)` on `#picker` → a new `onPickerTap()` that calls `showPicker()` on a coarse pointer; replace the spec case as the Done-when says — `src/app/shared/time-field/time-field.component.html`, `src/app/shared/time-field/time-field.component.ts`, `src/app/shared/time-field/time-field.component.spec.ts`
+- [x] A2: Put the column header back — delete plan 978's tablet block, add the arrow's `::before` touch area; run the carousel spec — `src/app/shared/column-carousel/column-carousel.component.scss`, `src/app/shared/column-carousel/column-carousel.spec.ts`
+- [x] A3: One set of four report buttons — the print chip and the grid of the Must Have list, plus the spec case — `src/app/pages/report/report.page.html`, `src/app/pages/report/report.page.scss`, `src/app/pages/report/report.page.spec.ts`
+- [x] A4: Full-width quote panel — the `:host` rule — `src/app/pages/menu-intelligence/components/event-quote-panel/event-quote-panel.component.scss`
+- [x] A5: Source tests — drop the column-header test from the plan 978 source test, write the plan 980 source test with the assertions of the Done-when — `scripts/test/style-978.test.mjs`, `scripts/test/style-980.test.mjs`
+- [x] A6: Run the named specs, the style tests, build and lint and write the evidence into Execution Notes — no file
 
 ## Technical Considerations
 - Dependencies: `app-time-field` is used on the event page, the front-desk settings, the crew rows, supplier hours and more; the change is phone-only and keeps the native overlay as the fallback when `showPicker` is missing. `column-carousel` serves every list page; only the plan 978 phone/tablet block goes.
@@ -179,3 +179,6 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - behaviour: the report's print button is a chip in the same four-column row as the months.
 - cause note: Caused-by 978 for the header (#2); #1 is older (plan 537); #3 and #4 are design gaps found by the Human.
 - size: 13 files, mostly one-line changes.
+- behaviour: report chips use component-local classes `report__months` / `report__chip` (the UI guard refuses `.c-chip*` selectors in a component stylesheet), so the style-980 test checks those instead of `.c-chip-group` — reverse: move the two rules to src/styles.scss.
+- evidence: ng test (time-field 13/13, report 13/13, event-quote-panel 11/11, event-timeline-panel 5/5, column-carousel 8/8) → exit 0; node --test style-710/888/978/979/980 → pass, 0 fail; pnpm run build → exit 0; kit-manifest-check → 0 unclassified (3 pre-existing duplicates); lint:icons on changed files ok.
+- gate suites (pnpm run lint, pnpm run test:ci): not run by the builder.

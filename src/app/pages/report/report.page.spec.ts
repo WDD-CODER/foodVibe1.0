@@ -201,4 +201,16 @@ describe('ReportPage', () => {
     expect(el().querySelector('app-empty-state')).not.toBeNull()
     expect(byId('report-since')).toBeNull()
   })
+
+  it('shows the three months and print as four chips in one row, print being a chip button', async () => {
+    await setup(report())
+    const chips = el().querySelectorAll('.report__controls .c-chip')
+    expect(chips.length).toBe(4)
+    const print = byId('report-print') as HTMLButtonElement
+    expect(print.matches('button.c-chip.c-chip--tap')).toBeTrue()
+    expect(print.closest('[role="radiogroup"]')).toBeNull()
+    const spy = spyOn(window, 'print')
+    print.click()
+    expect(spy).toHaveBeenCalledTimes(1)
+  })
 })

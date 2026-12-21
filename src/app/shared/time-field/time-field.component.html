@@ -34,6 +34,7 @@
     [appDisabledWhy]="disabledWhy()"
     [value]="value()"
     (change)="onPicked($event)"
+    (click)="onPickerTap()"
   />
 </div>
 @if (showError_()) {
