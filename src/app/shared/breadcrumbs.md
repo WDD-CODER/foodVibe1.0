@@ -84,6 +84,7 @@ Shared between pages (inventory, recipe-builder, metadata-manager, menu flows, e
 
 - Standalone components; `inject()` for services.
 - SCSS: project tokens and `@layer` per cssLayer skill.
+- `_field-error-msg.scss`: shared partial for the field error message style; forms import it instead of copying the rule.
 
 ## Dependencies
 

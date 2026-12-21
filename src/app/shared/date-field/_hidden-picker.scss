@@ -1,0 +1,28 @@
+// One place for what the date field and the time field share: the host box and the invisible native picker.
+// Both fields `@use '../date-field/hidden-picker' as hp` and include these inside their own selectors (plan 981).
+
+// The field's host: a full-width column.
+@mixin host-box {
+  display: flex;
+  flex-direction: column;
+  inline-size: 100%;
+  min-inline-size: 0;
+}
+
+// Desktop: the native input is only the picker: invisible, no tab stop, no pointer. It is as big as the field (never
+// a 1px control, plan 900), so its bottom edge is the field's and the browser opens its picker right under the field.
+@mixin hidden-picker {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  min-block-size: 0;
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  opacity: 0;
+  pointer-events: none;
+}

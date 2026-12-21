@@ -1,0 +1,7 @@
+// The small red message under a field in the quick add / quick edit product forms (plan 981: one copy, two users).
+@mixin field-error-msg {
+  display: block;
+  margin-block-start: calc(var(--space-1) / 2);
+  color: var(--color-danger);
+  font-size: var(--fs-xs);
+}

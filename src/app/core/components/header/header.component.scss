@@ -86,7 +86,9 @@
 
   lucide-icon {
     opacity: 0.7;
-    transition: opacity 0.18s ease;
+    transition-property: opacity;
+    transition-duration: 0.18s;
+    transition-timing-function: ease;
   }
 
   &:hover {
