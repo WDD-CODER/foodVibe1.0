@@ -12,6 +12,7 @@ import { TimeFieldComponent } from './time-field.component'
     [(invalid)]="bad_"
     [flagged]="flagged_()"
     [disabled]="disabled_()"
+    [disabledWhy]="why_()"
     (committed)="commits_.push($event)"
   />`
 })
@@ -20,6 +21,7 @@ class HostComponent {
   readonly bad_ = signal(false)
   readonly flagged_ = signal(false)
   readonly disabled_ = signal(false)
+  readonly why_ = signal<string | null>(null)
   readonly commits_: string[] = []
 }
 
@@ -134,10 +136,31 @@ describe('TimeFieldComponent', () => {
       expect(text().readOnly).toBeTrue()
     })
 
-    it('does not call showPicker on a tap', () => {
+    it('calls showPicker once on a tap of the native input', () => {
       const spy = spyOn(picker(), 'showPicker' as never)
-      text().click()
+      picker().dispatchEvent(new MouseEvent('click'))
+      expect(spy).toHaveBeenCalledTimes(1)
+    })
+
+    it('does not call showPicker on a disabled field', () => {
+      host.disabled_.set(true)
+      fixture.detectChanges()
+      const spy = spyOn(picker(), 'showPicker' as never)
+      picker().dispatchEvent(new MouseEvent('click'))
       expect(spy).not.toHaveBeenCalled()
+    })
+
+    it('does not call showPicker on a field with a disabledWhy reason', () => {
+      host.why_.set('Locked')
+      fixture.detectChanges()
+      const spy = spyOn(picker(), 'showPicker' as never)
+      picker().dispatchEvent(new MouseEvent('click'))
+      expect(spy).not.toHaveBeenCalled()
+    })
+
+    it('leaves no error when showPicker throws', () => {
+      spyOn(picker(), 'showPicker' as never).and.throwError(new DOMException('busy', 'InvalidStateError'))
+      expect(() => picker().dispatchEvent(new MouseEvent('click'))).not.toThrow()
     })
   })
 })

@@ -16,11 +16,23 @@
     gap: var(--space-3);
   }
 
+  // Plan 980: the three month chips and the print chip are one set of four equal cells. The month chip group
+  // (`.report__months`, the radiogroup) stays in the markup for its role and label but lays out as
+  // `display: contents`, so its chips are cells of this grid. Engine classes are not restyled here: the template
+  // gives the group and each chip a local class.
   &__controls {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: var(--space-2);
+  }
+
+  &__months {
+    display: contents;
+  }
+
+  &__control {
+    justify-content: center;
+    min-inline-size: 0;
   }
 
   &__title {
