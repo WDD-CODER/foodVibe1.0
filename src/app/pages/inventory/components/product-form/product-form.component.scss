@@ -10,7 +10,7 @@
 
 // The frame (glass, padding, width) is the shared .c-form-page; `edit-mode` stays as a state hook.
 .product-form-container {
-  // Plan 817 one field look per form: the variables app-form-field sets on its host, set here too so the boxes
+  // Plan 817 one field look per form: the variables the shared form field sets on its host, set here too so the boxes
   // outside a form field (the category box) match. --field-focus-fill: white on focus, like .c-input.
   --field-fill: var(--bg-muted);
   --field-edge: transparent;

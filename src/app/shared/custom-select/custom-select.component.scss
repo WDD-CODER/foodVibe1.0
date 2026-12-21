@@ -13,8 +13,9 @@
     z-index: 9999;
   }
 
+  // A host page can make the chip fill its cell by setting --custom-select-chip-inline-size (e.g. 100%).
   &.custom-select-wrap--chip {
-    width: fit-content;
+    inline-size: var(--custom-select-chip-inline-size, fit-content);
     min-width: 0;
   }
 }
@@ -147,16 +148,19 @@
       padding-block: 0;
     }
 
+    // One rule for both variants: the chip's input also gets a fingertip-wide floor (the variable below); the
+    // default input keeps a zero floor, as in its base rule.
     .custom-select-input {
       align-self: stretch;
 
       min-block-size: var(--tap);
+      min-inline-size: var(--custom-select-input-min-inline, 0);
 
       margin-block: 0;
     }
 
-    &.custom-select-trigger--chip .custom-select-input {
-      min-inline-size: var(--tap);
+    &.custom-select-trigger--chip {
+      --custom-select-input-min-inline: var(--tap);
     }
   }
 }
