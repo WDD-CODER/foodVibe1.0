@@ -440,8 +440,9 @@ export function stopIdleValidating({ slots, exceptPath = null, merged = null, st
 // --- stop / sweep --------------------------------------------------------------------------
 
 /**
- * Stop a slot's servers: recorded chains (still the same process), any dev server on the slot's own ports,
- * and every other dev chain in the slot folder - orphans included. Another harness's chain that still
+ * Stop a slot's servers: recorded chains (still the same process), a dev server of this folder on the slot's own
+ * ports (one another folder started on the same port number is left alone, named), and every other dev chain in the
+ * slot folder - orphans included. Another harness's chain that still
  * serves a port is left alone. Every kill is from the chain root. Returns log lines.
  */
 export function stopSlotServers({ root = repoRoot, slotPorts = ports() } = {}) {
@@ -471,7 +472,10 @@ export function stopSlotServers({ root = repoRoot, slotPorts = ports() } = {}) {
       const st = portState(port, { root, table, lst })
       if (!st.pid) continue
       if (st.foreign) lines.push(`left PID ${st.pid} on port ${port} alone - not a dev server (${short(st.cmd)})`)
-      else add(st.pid, `port ${port}`)
+      // Only a server this folder started: a dev server of another folder on the same port number (another project
+      // with the same port bases, a test's scratch slot named like a real one) is never stopped from here.
+      else if (st.ours) add(st.pid, `port ${port}`)
+      else lines.push(`left PID ${st.pid} on port ${port} alone - a dev server this folder did not start (${short(st.cmd)})`)
     }
   }
   for (const c of chains) {

@@ -66,12 +66,18 @@ Before a release (the kit: before the tag), on a folder at `origin/<main>` with 
 release-only ones included, nothing reused. It posts the `local-ci` status on that commit and writes a receipt with
 `tier: "release"`. A HEAD that is not `origin/<main>` is refused (exit 2). `--dry-run` prints the list.
 
-## One heavy job on this PC at a time
+## Heavy jobs on this PC: counted places
 
-Local CI, `ship-prep.mjs --gate` and every orchestrator gate, merge check and final gate take one lock for the whole PC
-(`~/.ai-workflow-kit/heavy.lock`), whichever session, project or run started them: a second one prints
-`HEAVY_LOCK: waiting — <who> holds it` and starts when the first ends. Two test suites at once each run 2–3 times
-slower, so taking turns finishes both sooner. Builders, reviewers and a gate of only seconds-long checks never wait.
+Local CI, `ship-prep.mjs --gate` and every orchestrator gate, merge check and final gate take a place in one lock for
+the whole PC (`~/.ai-workflow-kit/heavy.lock`, `heavy.lock.2`, …), whichever session, project or run started them.
+Two places by default; the `KIT_HEAVY_JOBS` environment variable (1-3) sets another count (no config key). The first
+place is taken whenever it is free; a later one only while the PC has room — free memory at least
+`orchestrator.builderMemGb` and the CPU under `orchestrator.maxCpuPct`, the room a run asks for one more builder —
+because two test suites at once each run slower. A job that finds no place prints `HEAVY_LOCK: waiting — <who> holds
+it; up to <n> heavy jobs at once — <why>`. Local CI, the final gate and every rerun that must run alone (a unit-test
+or final-gate rerun, the run-branch tip test) are exclusive: they take the first place and wait until the others are
+free, and nobody takes a new place meanwhile. `orch-state.mjs watch` shows the places in use (`heavy jobs on this PC: 1/2`). Builders,
+reviewers and a gate of only seconds-long checks never wait.
 A holder whose process is gone (a crash, a restart) is taken over at once. A command typed by hand (`pnpm test`) does
 not take it. `KIT_HEAVY_LOCK=off` turns it off for one command.
 
