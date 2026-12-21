@@ -419,20 +419,18 @@ $ingredients-grid-template: max(1.5rem, 24px) minmax(0, 2.5fr) minmax(0, 1fr) mi
       grid-row: 2;
       min-inline-size: 0;
       inline-size: 100%;
+      // The chip select fills the cell through its own variable (custom-select), not a reach into its inside.
+      --custom-select-chip-inline-size: 100%;
     }
 
+    // .grid-select is already full width; here it may also shrink below its content.
     .col-unit .grid-select {
       min-inline-size: 0;
-      inline-size: 100%;
     }
 
     .col-cost {
       grid-column: 1 / -1;
       grid-row: 3;
     }
-  }
-
-  :host ::ng-deep .col-unit .custom-select-wrap--chip {
-    inline-size: 100%;
   }
 }

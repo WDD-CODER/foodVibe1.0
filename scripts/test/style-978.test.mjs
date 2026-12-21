@@ -58,7 +58,9 @@ test('the custom select has the floor on the trigger, its variants and the typea
   const input = rule(media, '.custom-select-input')
   assert.match(input, /min-block-size: var\(--tap\);/)
   assert.match(input, /margin-block: 0;/)
-  assert.match(rule(media, '&.custom-select-trigger--chip .custom-select-input'), /min-inline-size: var\(--tap\);/)
+  // The chip's input gets a fingertip-wide floor: the input reads the variable, the chip trigger sets it to --tap.
+  assert.match(input, /min-inline-size: var\(--custom-select-input-min-inline, 0\);/)
+  assert.match(media, /&\.custom-select-trigger--chip \{\s*--custom-select-input-min-inline: var\(--tap\);/)
 })
 
 test('the column header arrows are 44px boxes inside a tablet block', () => {
