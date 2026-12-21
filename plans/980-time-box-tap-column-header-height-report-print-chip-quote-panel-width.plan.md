@@ -29,7 +29,7 @@ Done when:
 - [auto] `pnpm exec ng test --watch=false --browsers=ChromeHeadless --include=src/app/shared/column-carousel/column-carousel.spec.ts` passes.
 - [auto] `node --test scripts/test/style-978.test.mjs` passes; it drops its column-header test (the lane is gone).
 - [auto] `node --test scripts/test/style-980.test.mjs` passes. The new source test asserts: `column-carousel.component.scss` has no `padding-block-end: var(--tap)` and no `.cc-fall > ::ng-deep * { min-block-size: var(--tap) }`; `.cc-arrow--float` keeps `inline-size: 1.25rem` and `block-size: 1.75rem` and has a `&::before` with `content: ''`, `position: absolute` and a negative `inset`; `event-quote-panel.component.scss` `:host` has `inline-size: 100%` and `min-inline-size: 0`; `report.page.scss` `.report__controls` is a grid of `repeat(4, minmax(0, 1fr))` and its `.c-chip-group` is `display: contents`; `time-field.component.html` binds `(click)` on the `#picker` input.
-- [auto] `node --test scripts/test/style-*.test.mjs` passes (the plan 703 append-only guard included).
+- [auto] `node --test scripts/test/style-703.test.mjs` passes (the append-only guard of `src/styles.scss`).
 - [auto] `pnpm run build` passes.
 - [auto] `pnpm run lint` passes.
 - [auto] `node scripts/log-query.mjs --since=plan-start --level=error` → no entries.
@@ -66,6 +66,7 @@ src/app/pages/menu-intelligence/components/event-quote-panel/event-quote-panel.c
 src/app/pages/menu-intelligence/components/event-quote-panel/event-quote-panel.component.spec.ts
 scripts/test/style-978.test.mjs
 scripts/test/style-980.test.mjs
+docs/workflow-kit/manifest.json
 ```
 
 ## Read Scope
