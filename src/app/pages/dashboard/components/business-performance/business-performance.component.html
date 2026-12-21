@@ -77,7 +77,7 @@
 
     <div class="perf__lists">
       <section class="perf-panel c-glass-panel" data-testid="funnel">
-        <h3 class="perf-panel__title">{{ 'funnel_title' | translatePipe }}</h3>
+        <h3 class="perf-panel__title c-card-head__title">{{ 'funnel_title' | translatePipe }}</h3>
         <ul class="c-list c-list--plain funnel" role="list">
           @for (row of funnel(); track row.stage) {
             <li class="c-list-row c-list-row--link" role="listitem" (click)="openStage(row.stage)">
@@ -98,7 +98,7 @@
       </section>
 
       <section class="perf-panel c-glass-panel" data-testid="upcoming">
-        <h3 class="perf-panel__title">{{ 'upcoming_title' | translatePipe }}</h3>
+        <h3 class="perf-panel__title c-card-head__title">{{ 'upcoming_title' | translatePipe }}</h3>
         @if (upcoming().length) {
           <ul class="c-list c-list--plain upcoming" role="list">
             @for (event of upcoming(); track event._id) {

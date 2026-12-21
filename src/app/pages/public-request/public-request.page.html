@@ -19,7 +19,7 @@
   </div>
   } @case ('done') {
   <app-public-brand [name]="profile_()?.displayName ?? ''" [logoUrl]="profile_()?.logoUrl" />
-  <section class="pb-card c-glass-panel pb-done" data-testid="pb-done">
+  <section class="pb-card c-stack c-glass-panel pb-done" data-testid="pb-done">
     <lucide-icon name="check-circle" [size]="40" class="pb-done-icon"></lucide-icon>
     @if (tableMode_() && confirmed_()) {
     <h2 class="pb-title" data-testid="pb-done-title">{{ 'pb_done_confirmed_title' | translatePipe }}</h2>
@@ -84,7 +84,7 @@
   </p>
   }
 
-  <form class="pb-card c-glass-panel" (ngSubmit)="submit()" novalidate>
+  <form class="pb-card c-stack c-glass-panel" (ngSubmit)="submit()" novalidate>
     @if (step_() > (hasKindStep_() ? 1 : 2)) {
     <button type="button" class="c-btn-ghost pb-back" data-testid="pb-back" (click)="goBack()">
       <lucide-icon name="chevron-right" [size]="16"></lucide-icon>

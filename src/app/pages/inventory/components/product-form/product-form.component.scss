@@ -170,11 +170,6 @@
     }
 
     .price-override-wrapper {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: var(--space-2);
-
       // Plan 888: the ₪ sign sits inside the price box, before the number.
       .override-box {
         inline-size: 7rem;
@@ -374,12 +369,6 @@
 }
 
 // ---- Two-column grid (waste/yield fields) ----
-.two-col-grid {
-  display: grid;
-
-  gap: var(--space-4);
-}
-
 // Plan 888: the suppliers box and the barcode box are one height; more chip lines grow the suppliers box only.
 .unit-extra-grid {
   // Plan 976: the supplier and barcode pair keeps two columns; the waste and yield boxes (.two-col-grid alone) stack.

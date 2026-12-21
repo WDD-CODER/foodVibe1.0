@@ -1,7 +1,7 @@
 <section class="business-tab" dir="rtl">
   <app-business-name-form />
   @if (aiUsage_(); as ai) {
-    <section class="business-form c-glass-panel" data-testid="settings-ai-usage">
+    <section class="business-form c-stack c-glass-panel" data-testid="settings-ai-usage">
       <h3 class="business-group__title">{{ 'settings_ai_usage_title' | translatePipe }}</h3>
       <p class="business-field__label c-num" data-testid="settings-ai-calls">{{ ai.calls }}</p>
       @if (ai.scans) {
@@ -15,7 +15,7 @@
   }
   @if (!isStaff_()) {
     <form
-      class="business-form c-glass-panel"
+      class="business-form c-stack c-glass-panel"
       data-testid="business-settings-form"
       [formGroup]="form"
       (ngSubmit)="save()"

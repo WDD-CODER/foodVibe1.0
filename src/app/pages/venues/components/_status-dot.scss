@@ -1,0 +1,8 @@
+// The small status dot of a venue, in the list card and in the detail hero (plan 983).
+@mixin venue-status-dot {
+  inline-size: 6px;
+  block-size: 6px;
+
+  background: currentColor;
+  border-radius: 50%;
+}

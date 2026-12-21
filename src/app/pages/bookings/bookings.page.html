@@ -1,8 +1,8 @@
 <section class="c-page" dir="rtl">
   <app-page-header titleKey="fd_chip_bookings" />
 
-  <div class="bk-bar">
-    <div class="bk-nav">
+  <div class="bk-bar c-cluster">
+    <div class="bk-nav c-cluster">
       <button
         type="button"
         class="c-btn-ghost c-btn-ghost--sm"
@@ -32,7 +32,7 @@
         {{ 'bk_today' | translatePipe }}
       </button>
     </div>
-    <div class="bk-views" role="tablist">
+    <div class="bk-views c-cluster" role="tablist">
       @for (v of views_(); track v) {
       <button
         type="button"

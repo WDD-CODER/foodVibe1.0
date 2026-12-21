@@ -1,11 +1,12 @@
+@use '../../fieldset' as *;
+
 :host {
   display: block;
 }
 
 .rk-card {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
+  --stack-gap: var(--space-3);
+
   padding: var(--space-4);
 }
 
@@ -16,13 +17,7 @@
 }
 
 .rk-body {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-  min-inline-size: 0;
-  margin: 0;
-  padding: 0;
-  border: 0;
+  @include fs-fieldset;
 }
 
 .rk-questions {
@@ -48,15 +43,6 @@
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
   gap: var(--space-3);
-}
-
-.rk-question-actions,
-.rk-add,
-.rk-chips {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2);
 }
 
 .rk-options {

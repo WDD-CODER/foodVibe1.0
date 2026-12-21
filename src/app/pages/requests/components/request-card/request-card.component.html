@@ -4,7 +4,7 @@
       <strong class="rq-name">{{ request().guestName }}</strong>
       <span class="rq-phone" dir="ltr">{{ request().guestPhone }}</span>
     </div>
-    <div class="rq-tags">
+    <div class="rq-tags c-cluster">
       <span class="c-chip--tag c-chip--sm">{{ 'fd_kind_' + request().kind | translatePipe }}</span>
       <span class="c-chip--tag c-chip--sm">{{ 'rq_channel_' + request().channel | translatePipe }}</span>
       @if (request().test) {
@@ -13,7 +13,7 @@
     </div>
   </header>
 
-  <div class="rq-contact">
+  <div class="rq-contact c-cluster">
     <a class="c-btn-ghost c-btn-ghost--sm" [href]="telHref_()" [attr.aria-label]="'rq_call' | translatePipe">
       <lucide-icon name="phone" [size]="16"></lucide-icon>
       {{ 'rq_call' | translatePipe }}
@@ -38,7 +38,7 @@
   }
 
   @if (verdict_(); as verdict) {
-    <div class="rq-verdict">
+    <div class="rq-verdict c-cluster">
       <span [class]="'c-chip--tag c-chip--' + verdict.tone" data-testid="request-verdict">{{
         verdict.labelKey | translatePipe
       }}</span>
@@ -53,7 +53,7 @@
   }
 
   @if (request().suggested; as suggested) {
-    <div class="rq-verdict" data-testid="request-suggested">
+    <div class="rq-verdict c-cluster" data-testid="request-suggested">
       <span class="c-chip--tag c-chip--sm">{{ 'rq_suggested_' + suggested.action | translatePipe }}</span>
       @if (suggested.text) {
         <span>{{ suggested.text }}</span>

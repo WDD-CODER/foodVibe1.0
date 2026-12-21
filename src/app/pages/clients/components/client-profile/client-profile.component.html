@@ -32,7 +32,7 @@
     <section class="profile-head c-glass-card">
       <h2 class="profile-name" data-testid="client-name">{{ client.name }}</h2>
       <div class="profile-phone" dir="ltr">{{ client.phone }}</div>
-      <div class="profile-chips">
+      <div class="profile-chips c-cluster">
         @for (kind of client.kinds ?? []; track kind) {
           <span class="c-chip--tag c-chip--sm">{{ 'client_kind_' + kind | translatePipe }}</span>
         }
@@ -54,7 +54,7 @@
         }
       </div>
 
-      <div class="profile-actions">
+      <div class="profile-actions c-cluster">
         <a class="c-btn-ghost" data-testid="client-call" [href]="telHref_()">
           <lucide-icon name="phone" [size]="18"></lucide-icon>
           <span class="btn-label">{{ 'client_call' | translatePipe }}</span>
