@@ -44,7 +44,7 @@
           <!-- Icon legend: 4 macros with percentage -->
           <div class="nb-legend">
             @for (item of legendItems; track item.key) {
-              <span class="nb-legend-item">
+              <span class="nb-legend-item c-stack">
                 @if (item.iconType === 'lucide') {
                   <lucide-icon [name]="item.iconName!" [size]="10" [style.color]="item.color"></lucide-icon>
                 } @else {

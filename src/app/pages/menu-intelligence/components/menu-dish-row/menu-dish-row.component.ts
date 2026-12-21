@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, output, signal } from '@angular/core'
 import { CommonModule } from '@angular/common'
-import { FormGroup, ReactiveFormsModule } from '@angular/forms'
+import { UntypedFormGroup, ReactiveFormsModule } from '@angular/forms'
 import { LucideAngularModule } from 'lucide-angular'
 import { TranslatePipe } from 'src/app/core/pipes/translation-pipe.pipe'
 import { ClickOutSideDirective } from '@directives/click-out-side'
@@ -8,8 +8,9 @@ import { SelectOnFocusDirective } from '@directives/select-on-focus.directive'
 import { SearchComboboxComponent } from 'src/app/shared/search-combobox/search-combobox.component'
 import { EventPlanService } from '../../../../core/engine/event-plan.service'
 import {
-  formatCoefficient,
+  formatCoefficientExact,
   isDefaultCoefficient,
+  isMeasuredPreparation,
   isValidCoefficient,
   type ItemPortions
 } from '../../../../core/engine/portions'
@@ -20,6 +21,8 @@ import { RecipeCostService } from '@services/recipe-cost.service'
 import { PartialCostBadgeComponent } from 'src/app/shared/partial-cost-badge/partial-cost-badge.component'
 import { ALL_DISH_FIELDS, type DishFieldKey } from '@models/menu-event.model'
 import { Recipe } from '@models/recipe.model'
+import { isOwnItem, ownFirst } from '@utils/own-first.util'
+import { TooltipDirective } from 'src/app/shared/tooltip/tooltip.directive'
 import { ScrollRailComponent } from 'src/app/shared/scroll-rail/scroll-rail.component'
 
 /** Detail fields that show money (plan 487: hidden from staff). */
@@ -36,6 +39,7 @@ const MONEY_DISH_FIELDS: readonly DishFieldKey[] = ['sell_price', 'food_cost_mon
     ClickOutSideDirective,
     SelectOnFocusDirective,
     SearchComboboxComponent,
+    TooltipDirective,
     ScrollRailComponent,
     PartialCostBadgeComponent
   ],
@@ -51,16 +55,20 @@ export class MenuDishRowComponent {
   private readonly permission_ = inject(PermissionService)
 
   // ── Inputs ────────────────────────────────────────────────────────────────
-  readonly itemGroup = input.required<FormGroup>()
+  readonly itemGroup = input.required<UntypedFormGroup>()
   readonly sectionIndex = input.required<number>()
   readonly itemIndex = input.required<number>()
-  readonly recipes = input<Recipe[]>([])
+  readonly recipes = input<Recipe[], Recipe[] | null | undefined>([], { transform: ownFirst })
   readonly activeFields = input<DishFieldKey[]>([])
   readonly dishSearchQuery = input<string>('')
   readonly isMetaExpanded = input<boolean>(false)
   readonly editingDishField = input<string | null>(null)
   /** Portions, coefficient and override flag of this row, from `MenuPortionsService` (null = unknown row). */
   readonly portionInfo = input<ItemPortions | null>(null)
+  /** The event's guests: one guest's share of a measured preparation's cost. */
+  readonly guestCount = input<number>(0)
+  /** Plan 925: the open event, so the row's cost follows its saved supplier moves. */
+  readonly eventId = input<string | null>(null)
 
   // ── State ─────────────────────────────────────────────────────────────────
   /** Text being typed in the coefficient box (null = show the stored value). */
@@ -69,7 +77,7 @@ export class MenuDishRowComponent {
   /** Portions as shown: float noise gone, at most 2 decimals (cost maths keeps the exact value). */
   protected readonly portionsText_ = computed(() => String(cleanFloat(this.portionInfo()?.portions ?? 0, 2)))
   protected readonly coefficientText_ = computed(
-    () => this.coefficientDraft_() ?? formatCoefficient(this.portionInfo()?.coefficient ?? 1)
+    () => this.coefficientDraft_() ?? formatCoefficientExact(this.portionInfo()?.coefficient ?? 1)
   )
 
   /** Plan 487: a signed-in staff member sees no price, food cost or cost warning on the row. */
@@ -138,13 +146,34 @@ export class MenuDishRowComponent {
   getAutoFoodCost(): number {
     const recipeId = this.itemGroup()?.get('recipeId')?.value as string | undefined
     if (!recipeId) return 0
-    return roundMoney(this.eventPlan_.costFor(recipeId, this.getDerivedPortions()).cost)
+    return roundMoney(this.eventPlan_.costFor(recipeId, this.getDerivedPortions(), this.eventId() ?? '').cost)
   }
 
   getFoodCostPerPortion(): number {
     const total = this.getAutoFoodCost()
     const derivedPortions = this.getDerivedPortions()
     return Math.round((total / Math.max(1, derivedPortions)) * 100) / 100
+  }
+
+  /** Cost of one guest's share: the row's cost divided by the guests (at least 1). */
+  getFoodCostPerGuest(): number {
+    return Math.round((this.getAutoFoodCost() / Math.max(1, this.guestCount())) * 100) / 100
+  }
+
+  /** The recipe's yield unit when this row is a weight or volume preparation, else ''. */
+  measuredUnit(): string {
+    const unit = this.prepYieldUnit()
+    if (!unit) return ''
+    const id = this.itemGroup().get('recipeId')?.value as string | undefined
+    const recipe = this.recipes().find((r) => r._id === id)
+    return isMeasuredPreparation('preparation', recipe) ? unit : ''
+  }
+
+  /** Label of the row's total quantity: "כמות לאירוע (unit)" for a measured preparation, else portions. */
+  quantityLabel(): string {
+    const unit = this.measuredUnit()
+    if (!unit) return this.translation_.translate('event_portions')
+    return this.translation_.translate('event_quantity_in_unit').replace('{{unit}}', this.translation_.translate(unit))
   }
 
   getDerivedPortions(): number {
@@ -173,13 +202,14 @@ export class MenuDishRowComponent {
       return
     }
     const value = Number(trimmed.replace(',', '.'))
-    if (!isValidCoefficient(value)) {
+    const info = this.portionInfo()
+    const isExactDefault = info != null && Number.isFinite(value) && Math.abs(value - info.defaultCoefficient) < 1e-9
+    if (!isExactDefault && !isValidCoefficient(value)) {
       this.isCoefficientInvalid_.set(true)
       return
     }
     this.isCoefficientInvalid_.set(false)
-    const info = this.portionInfo()
-    const isDefault = info != null && isDefaultCoefficient(value, info.defaultCoefficient)
+    const isDefault = isExactDefault || (info != null && isDefaultCoefficient(value, info.defaultCoefficient))
     this.itemGroup().patchValue({ coefficient_override: isDefault ? null : value })
   }
 
@@ -203,6 +233,8 @@ export class MenuDishRowComponent {
 
   protected readonly recipeLabel_ = (recipe: Recipe): string => recipe.nameHebrew ?? ''
   protected readonly recipeKey_ = (recipe: Recipe): string => recipe._id
+  /** Plan 964: the business's own dish, not a starter copy — its search row carries the "own" chip. */
+  protected readonly isOwn_ = (recipe: Recipe): boolean => isOwnItem(recipe)
 
   /** Escape with no list showing still ends the search (and restores a renamed dish), like click-outside. */
   protected onSearchKeyUnhandled(e: KeyboardEvent): void {

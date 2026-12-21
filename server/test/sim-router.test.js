@@ -120,6 +120,37 @@ describe('DELETE /sim/test-data', () => {
   })
 })
 
+describe('a real guest with a test guest\'s phone (plan 954)', () => {
+  it('becomes a real client that clearing the test data keeps, and the simulator refuses her phone', async () => {
+    const w = controllableWait()
+    setWaitForTest(w.wait)
+    await db('frontDeskProfiles').deleteMany({})
+    await db('frontDeskProfiles').insertOne({
+      _id: 'p_cafe', schemaVersion: 2, businessId: 'b1', createdBy: 'own1', createdAt: 1, updatedAt: 1, businessType: 'restaurant',
+      slug: 'cafe-a', displayName: 'Cafe', phone: '03-1234567', hours: [], status: 'pilot',
+      requestKinds: { table: { enabled: true, questions: [], rules: {}, expireAfterHours: 24 } },
+    })
+    expect((await post({ phone: '052-5551234', name: 'Sim', text: 'hello' })).status).toBe(200)
+    expect((await db('clients').findOne({ phoneKey: '525551234' })).tags).toEqual(['test'])
+
+    const sent = await request(app).post('/api/v1/public/cafe-a/requests').send({
+      kind: 'table', guestName: 'דנה ברק', guestPhone: '052-5551234', wanted: { partySize: 4 }, answers: [], consentTerms: true,
+    })
+    expect(sent.status).toBe(201)
+    const her = await db('clients').findOne({ phoneKey: '525551234' })
+    expect(her.tags ?? []).not.toContain('test')
+    await db('bookings').insertOne({ _id: 'bkHer', businessId: 'b1', clientId: her._id })
+
+    expect((await request(app).delete('/api/v1/sim/test-data').set(as(OWNER))).status).toBe(200)
+    expect(await db('clients').countDocuments({ _id: her._id })).toBe(1)
+    expect(await db('requests').countDocuments({ clientId: her._id })).toBe(1)
+    expect(await db('bookings').countDocuments({ _id: 'bkHer' })).toBe(1)
+    const again = await post({ phone: '052-5551234', text: 'again' })
+    expect([again.status, again.body]).toEqual([409, { error: 'REAL_CLIENT' }])
+    w.release()
+  })
+})
+
 describe('POST /sim/clock (plan 676)', () => {
   const { seedConversation } = require('./helpers/conversation-fixtures')
   const { jerusalemEpoch } = require('../generated/schemas/front-desk/local-time')

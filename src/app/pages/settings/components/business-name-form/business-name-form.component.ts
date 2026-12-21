@@ -5,6 +5,7 @@ import { TranslatePipe } from 'src/app/core/pipes/translation-pipe.pipe'
 import { FormFieldComponent } from 'src/app/shared/form-field/form-field.component'
 import { DisabledWhyDirective } from 'src/app/shared/tooltip/disabled-why.directive'
 import { BusinessService } from '@services/business.service'
+import { PermissionService } from '@services/permission.service'
 import { LoggingService } from '@services/logging.service'
 import { TranslationService } from '@services/translation.service'
 import { UserMsgService } from '@services/user-msg.service'
@@ -25,6 +26,10 @@ export class BusinessNameFormComponent {
   private readonly userMsg = inject(UserMsgService)
   private readonly translation = inject(TranslationService)
   private readonly logging = inject(LoggingService)
+  private readonly permission = inject(PermissionService)
+  /** Plan 919: staff read the name; the box and the save are locked with the owner-only reason. */
+  protected readonly isStaff_ = this.permission.isStaff_
+  protected readonly staffWhy_ = computed(() => (this.isStaff_() ? 'fd_settings_owner_only' : null))
 
   protected readonly maxLength = NAME_MAX_LENGTH
   readonly form = this.fb.group({
@@ -49,10 +54,11 @@ export class BusinessNameFormComponent {
   /** Save is allowed only for a non-empty, in-range name that differs from the stored one. */
   protected readonly canSave = computed(() => {
     const name = this.trimmed_()
-    return !this.isSaving_() && !!name && name.length <= NAME_MAX_LENGTH && name !== this.stored_()
+    return !this.isStaff_() && !this.isSaving_() && !!name && name.length <= NAME_MAX_LENGTH && name !== this.stored_()
   })
   /** Why «שמור» cannot be used (a translation key), or null when it can. A running save is not a reason. */
   protected readonly saveWhy_ = computed<string | null>(() => {
+    if (this.isStaff_()) return 'fd_settings_owner_only'
     const name = this.trimmed_()
     if (!name) return 'business_name_required'
     if (name.length > NAME_MAX_LENGTH) return 'business_name_too_long'

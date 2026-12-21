@@ -4,7 +4,7 @@ import { FormsModule } from '@angular/forms'
 import { LucideAngularModule } from 'lucide-angular'
 import type { Invoice } from '@schemas/entities'
 import { BUSINESS_SETTINGS_DEFAULTS } from '@schemas/entities/business.schema'
-import { buildJournalRows, exportToFile } from 'src/app/core/utils/accounting-export.util'
+import { buildJournalRows, exportToFile, type CheckReason } from 'src/app/core/utils/accounting-export.util'
 import { currentMonthKey, shiftMonthKey } from 'src/app/core/utils/month-key.util'
 import { DateFieldComponent } from 'src/app/shared/date-field/date-field.component'
 import { ModalShellComponent } from 'src/app/shared/modal-shell/modal-shell.component'
@@ -33,12 +33,30 @@ function newestFirst(a: Invoice, b: Invoice): number {
 const CODES_KEY = 'accounting-export-codes'
 const CODE_MAX = 40
 
-/** First and last day of last calendar month (Israel time) as `YYYY-MM-DD`. */
-function lastMonthPeriod(): { from: string; to: string } {
-  const key = shiftMonthKey(currentMonthKey(), -1)
+/** First and last day of a calendar month (`YYYY-MM`) as `YYYY-MM-DD`. */
+function monthPeriod(key: string): { from: string; to: string } {
   const [y, m] = key.split('-').map(Number)
   const lastDay = new Date(y, m, 0).getDate()
   return { from: `${key}-01`, to: `${key}-${String(lastDay).padStart(2, '0')}` }
+}
+
+/** The month the export dialog opens on: this one (Israel time) when an invoice is dated in it, else last month. */
+function exportPeriod(invoices: readonly Invoice[]): { from: string; to: string } {
+  const current = currentMonthKey()
+  const dated = invoices.some((i) => i.invoiceDate?.startsWith(current))
+  return monthPeriod(dated ? current : shiftMonthKey(current, -1))
+}
+
+const AGOROT = new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+
+/** `185500` to `1,855.00`. */
+function money(agorot: number): string {
+  return AGOROT.format(agorot / 100)
+}
+
+const REASON_KEYS: Readonly<Record<CheckReason, string>> = {
+  vat: 'accounting_export_check_vat',
+  date: 'accounting_export_check_date'
 }
 
 /** Plan 628: the invoices the owner saved from a photo or a PDF, with the stored file one tap away. */
@@ -97,8 +115,8 @@ export class InvoicesListComponent implements OnInit {
 
   // Plan 865: the export dialog. The codes are remembered in this browser only.
   protected readonly isExportOpen_ = signal(false)
-  protected readonly exportFrom_ = signal(lastMonthPeriod().from)
-  protected readonly exportTo_ = signal(lastMonthPeriod().to)
+  protected readonly exportFrom_ = signal('')
+  protected readonly exportTo_ = signal('')
   protected readonly codePurchases_ = signal('')
   protected readonly codeVat_ = signal('')
   protected readonly codeSupplier_ = signal('')
@@ -121,6 +139,21 @@ export class InvoicesListComponent implements OnInit {
       .replace('{invoices}', String(c.invoices))
       .replace('{left}', String(c.left))
       .replace('{check}', String(c.check))
+  })
+  /** The invoices of the period as the dialog lists them, with the reason of each one to check in words. */
+  protected readonly exportRows_ = computed(() =>
+    this.journal_().invoices.map((i) => ({
+      id: i.id,
+      name: `${i.supplierName} ${i.documentNo}`.trim(),
+      purchases: money(i.purchasesAgorot),
+      vat: money(i.vatAgorot),
+      credit: money(i.creditAgorot),
+      reason: i.reasons.map((r) => this.translation_.translate(REASON_KEYS[r])).join(' · ')
+    }))
+  )
+  protected readonly exportTotals_ = computed(() => {
+    const t = this.journal_().totals
+    return { purchases: money(t.purchasesAgorot), vat: money(t.vatAgorot), credit: money(t.creditAgorot) }
   })
   /** Why the download cannot run now, or null. */
   protected readonly exportWhy_ = computed(() =>
@@ -150,6 +183,9 @@ export class InvoicesListComponent implements OnInit {
     } catch {
       // The dialog works without remembered codes.
     }
+    const period = exportPeriod(this.invoices_())
+    this.exportFrom_.set(period.from)
+    this.exportTo_.set(period.to)
     this.exportDone_.set('')
     this.isExportOpen_.set(true)
   }
@@ -173,8 +209,11 @@ export class InvoicesListComponent implements OnInit {
       exportToFile(rows, this.exportFrom_(), this.exportTo_())
       this.exportDone_.set(
         this.translation_
-          .translate('accounting_export_done')
+          .translate('accounting_export_done_totals')
           .replace('{entries}', String(counts.entries))
+          .replace('{purchases}', this.exportTotals_().purchases)
+          .replace('{vat}', this.exportTotals_().vat)
+          .replace('{credit}', this.exportTotals_().credit)
           .replace('{check}', String(counts.check))
       )
     } catch {

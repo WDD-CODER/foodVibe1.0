@@ -1,22 +1,16 @@
 @use '../../../core/styles/breakpoints' as *;
+@use 'fieldset' as *;
 :host {
   display: block;
 }
 
 .fs-fieldset {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-  min-inline-size: 0;
-  margin: 0;
-  padding: 0;
-  border: 0;
+  @include fs-fieldset;
 }
 
 .fs-card {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
+  --stack-gap: var(--space-3);
+
   padding: var(--space-4);
 }
 
@@ -29,16 +23,6 @@
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
   gap: var(--space-3);
-}
-
-.fs-link,
-.fs-add-date,
-.fs-chips,
-.fs-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2);
 }
 
 .fs-link-text {

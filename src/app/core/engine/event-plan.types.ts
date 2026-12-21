@@ -60,6 +60,20 @@ export interface PrepLine {
   note?: string
 }
 
+/** Plan 942: one product a dish needs, directly or through one of its preparations. */
+export interface IngredientLine {
+  /** null on an unlinked or deleted row. */
+  productId: string | null
+  name: string
+  /** Net amount for the event's portions, in `unit`. */
+  qty: number
+  /** The product's base unit (the row's own unit on an unlinked, deleted or no_conversion line). */
+  unit: string
+  dishId: string
+  /** The recipe whose ingredient row this is: the dish itself or a preparation. */
+  ownerId: string
+}
+
 export interface DishCost {
   itemKey: string
   recipeId: string
@@ -73,6 +87,8 @@ export interface MissingItem {
   name: string
   /** The unit typed on the row, for kind `unit`. */
   unit?: string
+  /** For kind `unit`: `no_size` = the registry knows the unit but the product has no size for it. */
+  reason?: 'no_size' | 'unknown_unit'
   recipeIds: string[]
 }
 
@@ -84,6 +100,8 @@ export interface EngineError {
 export interface EventPlan {
   rawLines: RawLine[]
   prepLines: PrepLine[]
+  /** Products per dish and owner, for the by-dish prep sheet (plan 942). */
+  ingredientLines?: IngredientLine[]
   dishCosts: DishCost[]
   eventFoodCost: number
   partial: boolean

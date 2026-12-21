@@ -2,7 +2,7 @@
   @if (diagnosis().menu.length === 0) {
     <app-empty-state messageKey="diag_report_empty" icon="file-text" data-testid="diag-report-empty" />
   } @else {
-    <div class="diag-report__top">
+    <div class="diag-report__top c-cluster">
       <p class="diag-report__target" data-testid="diag-target">{{ targetText_() }}</p>
       <button type="button" class="c-btn-ghost diag-report__print" data-testid="diag-print" (click)="print()">
         <lucide-icon name="printer" [size]="16" />

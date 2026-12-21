@@ -21,6 +21,7 @@ import { TranslationKeyModalService } from '@services/translation-key-modal.serv
 import { AddSupplierFlowService } from '@services/add-supplier-flow.service'
 import { MasterPushService } from '@services/master-push.service'
 import { ConfirmModalService } from '@services/confirm-modal.service'
+import { PHONE_SMALL_QUERY } from '@utils/breakpoints'
 
 describe('ProductFormComponent', () => {
   let component: ProductFormComponent
@@ -164,6 +165,135 @@ describe('ProductFormComponent', () => {
       wasteCtrl?.setValue(20)
 
       expect(component['productForm_'].get('yieldFactor')?.value).toBe(0.8)
+    })
+  })
+
+  describe('plan 972: one field look per form', () => {
+    it('gives the category box the same fill as the price field', () => {
+      const el = fixture.nativeElement as HTMLElement
+      document.body.appendChild(el)
+      const container = el.querySelector<HTMLElement>('.product-form-container')!
+      const box = el.querySelector<HTMLElement>('.form-section--mandatory .csd-box')!
+      const price = el.querySelector<HTMLElement>('input[formControlName="buy_price_global_"]')!
+      box.style.transition = 'none'
+      price.style.transition = 'none'
+      const probe = document.createElement('div')
+      container.appendChild(probe)
+      probe.style.backgroundColor = 'var(--bg-muted)'
+      const muted = getComputedStyle(probe).backgroundColor
+      probe.style.backgroundColor = 'var(--field-fill)'
+
+      expect(getComputedStyle(probe).backgroundColor).toBe(muted)
+      expect(getComputedStyle(box).backgroundColor).toBe(muted)
+      expect(getComputedStyle(box).backgroundColor).toBe(getComputedStyle(price).backgroundColor)
+      probe.remove()
+      el.remove()
+    })
+  })
+
+  describe('plan 976: waste and yield boxes and option tiles', () => {
+    const el = () => fixture.nativeElement as HTMLElement
+    const tracks = (node: Element) =>
+      getComputedStyle(node)
+        .gridTemplateColumns.split(' ')
+        .filter((t) => t !== '').length
+    const openWaste = () => {
+      component['isExpandedWasteYield_'].set(true)
+      fixture.detectChanges()
+    }
+
+    beforeEach(() => document.body.appendChild(fixture.nativeElement))
+    afterEach(() => el().remove())
+
+    it('the waste and yield grid has one column track', () => {
+      openWaste()
+      const grid = el().querySelector<HTMLElement>('.two-col-grid:not(.unit-extra-grid)')!
+      expect(grid.querySelectorAll('.product-field.yield-logic').length).toBe(2)
+      expect(getComputedStyle(grid).display).toBe('grid')
+      expect(tracks(grid)).toBe(1)
+    })
+
+    it('each yield box is a centred grid with no row template', () => {
+      openWaste()
+      const boxes = el().querySelectorAll<HTMLElement>('.two-col-grid .product-field.yield-logic')
+      expect(boxes.length).toBe(2)
+      boxes.forEach((box) => {
+        const css = getComputedStyle(box)
+        expect(css.display).toBe('grid')
+        expect(css.placeContent).toContain('center')
+      })
+      // A grid's computed row template is its resolved tracks, so the declared value is read from the rules.
+      const declared: string[] = []
+      const collect = (rules: CSSRuleList) => {
+        for (const rule of Array.from(rules)) {
+          if (
+            rule instanceof CSSStyleRule &&
+            rule.selectorText.includes('yield-logic') &&
+            rule.style.gridTemplateRows
+          ) {
+            declared.push(rule.style.gridTemplateRows)
+          } else if ('cssRules' in rule) {
+            collect((rule as CSSGroupingRule).cssRules)
+          }
+        }
+      }
+      // In the full suite another spec can leave a cross-origin sheet (a web font): reading its rules throws, so skip it
+      for (const sheet of Array.from(document.styleSheets)) {
+        let rules: CSSRuleList
+        try {
+          rules = sheet.cssRules
+        } catch {
+          continue
+        }
+        collect(rules)
+      }
+      expect(declared).toEqual([])
+    })
+
+    it('a field inside the waste grid has no row gap; one outside keeps the space-2 gap', () => {
+      openWaste()
+      const probe = document.createElement('div')
+      el().appendChild(probe)
+      probe.style.rowGap = 'var(--space-2)'
+      const space2 = getComputedStyle(probe).rowGap
+      probe.remove()
+      const inside = el().querySelector<HTMLElement>('.two-col-grid .product-field')!
+      const outside = el().querySelector<HTMLElement>('.product-field.collapsible-field')!
+      expect(parseFloat(getComputedStyle(inside).rowGap) || 0).toBe(0)
+      expect(getComputedStyle(outside).rowGap).toBe(space2)
+    })
+
+    it('the suppliers and barcode pair of a purchase unit keeps two columns from 600 px', () => {
+      if (window.innerWidth < 600) {
+        pending('the window is narrower than 600 px, where the pair stacks by design')
+        return
+      }
+      component['hydrateForm']({
+        _id: 'p1',
+        nameHebrew: 'קמח',
+        baseUnit: 'kg',
+        sources: [],
+        purchaseOptions: [{ unitSymbol: 'crate', conversionRate: 10, uom: 'kg', supplierIds: [], barcode: '' }],
+        categories: ['dry'],
+        yieldFactor: 1,
+        allergens: [],
+        minStockLevel: 0,
+        expiryDaysDefault: 0
+      } as unknown as Product)
+      fixture.detectChanges()
+      el().querySelector<HTMLInputElement>('[data-testid="unit-extra-chip"]')!.click()
+      fixture.detectChanges()
+      const pair = el().querySelector<HTMLElement>('.two-col-grid.unit-extra-grid')!
+      expect(tracks(pair)).toBe(2)
+    })
+
+    it('the option tiles are one column on the smallest phones and more above', () => {
+      const tiles = el().querySelector<HTMLElement>('.form-section--optional')!
+      if (window.matchMedia(PHONE_SMALL_QUERY).matches) {
+        expect(tracks(tiles)).toBe(1)
+      } else {
+        expect(tracks(tiles)).toBeGreaterThan(1)
+      }
     })
   })
 
@@ -748,6 +878,67 @@ describe('ProductFormComponent', () => {
       expect(sign.getAttribute('aria-hidden')).toBe('true')
       expect(sign.compareDocumentPosition(priceInput()) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
       expect(box().getAttribute('tabindex')).toBe('-1')
+    })
+  })
+
+  describe('plan 929: a unit change keeps the real price', () => {
+    let toast: jasmine.Spy
+    const form = (): FormGroup => component['productForm_']
+    beforeEach(() => {
+      toast = jasmine.createSpy('onSetSuccessMsg')
+      ;(TestBed.inject(UserMsgService) as unknown as { onSetSuccessMsg: jasmine.Spy }).onSetSuccessMsg = toast
+      form().patchValue({ baseUnit: 'gram' })
+    })
+
+    it('converts the supplier prices, the plain price and the no-supplier price inside the family, with one message', () => {
+      form().patchValue({
+        supplierIds_: ['s1', 's2'],
+        supplierPrices_: { s1: 0.005, s2: 0.0042 },
+        buy_price_global_: 0.0042,
+        noSupplierPrice_: 0.005
+      })
+      form().patchValue({ baseUnit: 'kg' })
+      expect(form().get('supplierPrices_')?.value).toEqual({ s1: 5, s2: 4.2 })
+      expect(form().get('buy_price_global_')?.value).toBe(4.2)
+      expect(form().get('noSupplierPrice_')?.value).toBe(5)
+      expect(toast).toHaveBeenCalledTimes(1)
+      expect(toast.calls.mostRecent().args[0]).toBe('price_converted_to_unit')
+    })
+
+    it('keeps every price and says nothing across families', () => {
+      form().patchValue({ baseUnit: 'kg', supplierPrices_: { s1: 5 }, buy_price_global_: 5 })
+      toast.calls.reset()
+      form().patchValue({ baseUnit: 'unit' })
+      expect(form().get('supplierPrices_')?.value).toEqual({ s1: 5 })
+      expect(form().get('buy_price_global_')?.value).toBe(5)
+      expect(toast).not.toHaveBeenCalled()
+    })
+
+    it('does not convert when a saved product is opened', () => {
+      const hydrate = (component as unknown as { hydrateForm: (p: Product) => void }).hydrateForm.bind(component)
+      hydrate({
+        _id: 'p1',
+        nameHebrew: 'סוכר',
+        baseUnit: 'gram',
+        categories: [],
+        sources: [{ supplierId: 's1', price: 0.005 }],
+        purchaseOptions: [],
+        yieldFactor: 1,
+        allergens: []
+      } as unknown as Product)
+      expect(form().get('buy_price_global_')?.value).toBe(0.005)
+      expect(toast).not.toHaveBeenCalled()
+    })
+
+    it('shows the no-supplier hint while a price is above 0 with no supplier, and not after a supplier is picked', () => {
+      const hint = (): string | null =>
+        (fixture.nativeElement as HTMLElement).querySelector('.form-field__hint')?.textContent?.trim() ?? null
+      form().patchValue({ buy_price_global_: 6 })
+      fixture.detectChanges()
+      expect(hint()).toBe('price_no_supplier_hint')
+      form().patchValue({ supplierIds_: ['s1'], supplierPrices_: { s1: 6 } })
+      fixture.detectChanges()
+      expect(hint()).toBeNull()
     })
   })
 

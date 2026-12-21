@@ -35,8 +35,10 @@ const { newPublicToken } = require('../utils/public-token')
 const tb = require('../services/table-bookings')
 const holds = require('../services/table-holds')
 const { tableServiceOf } = require('../generated/schemas/front-desk/table-service')
-const { jerusalemEpoch } = require('../generated/schemas/front-desk/local-time')
+const { jerusalemEpoch, jerusalemDateTime } = require('../generated/schemas/front-desk/local-time')
+const { choiceOptionsOf } = require('../generated/schemas/front-desk-templates')
 const { turnFor, assign, alternatives, dayAvailability } = require('../generated/schemas/front-desk/table-engine')
+const { handleInbound } = require('../services/inbound')
 const { expireDue } = require('../utils/request-expiry')
 const { publicRequestSchema } = require('../generated/schemas/public/public-request.schema')
 
@@ -79,7 +81,7 @@ function checkAnswers(config, sent) {
       issues.push({ path: `answers.${i}.questionKey`, code: 'UNKNOWN_QUESTION', message: 'unknown question' })
       return
     }
-    const ok = q.type === 'choice' ? (q.options ?? []).includes(a.value) : (ANSWER_CHECKS[q.type]?.(a.value) ?? true)
+    const ok = q.type === 'choice' ? choiceOptionsOf(q).includes(a.value) : (ANSWER_CHECKS[q.type]?.(a.value) ?? true)
     if (!ok) {
       issues.push({ path: `answers.${i}.value`, code: 'invalid_value', message: `not a valid ${q.type}` })
       return
@@ -89,6 +91,54 @@ function checkAnswers(config, sent) {
   if (issues.some(x => x.code === 'UNKNOWN_QUESTION')) return { error: 'UNKNOWN_QUESTION', issues }
   if (issues.length) return { error: 'BAD_REQUEST_INPUT', issues }
   return { answers }
+}
+
+/** Plan 952: what the form may never send: a day before today in Israel, or a party above the kind's rule. */
+function brokenRules(config, { date, partySize }, at) {
+  const issues = []
+  const max = config.rules?.maxPartySize
+  if (date && date < tb.wallOf(at).date) issues.push({ path: 'wanted.date', code: 'past_date', message: 'the date has passed' })
+  if (max !== undefined && partySize > max) issues.push({ path: 'wanted.partySize', code: 'too_big', message: `at most ${max}` })
+  return issues
+}
+
+/** Plan 934: today at a time that has passed (an earlier day is refused by `brokenRules`). */
+function isPast({ date, time }, at) {
+  if (!date) return false
+  const now = jerusalemDateTime(at)
+  return date < now.date || (date === now.date && !!time && time < now.time)
+}
+
+/** Plan 931: delivered text replies of the conversation tagged with this request, oldest first; no author, id or phone. */
+async function repliesOf(request) {
+  const conversations = await db().collection('conversations')
+    .find({ requestId: request._id, ...guestScope(request.businessId) }, { projection: { _id: 1 } }).toArray()
+  if (!conversations.length) return []
+  const rows = await db().collection('messages')
+    .find({
+      ...guestScope(request.businessId), conversationId: { $in: conversations.map(c => c._id) },
+      direction: 'out', kind: 'text', status: 'delivered',
+    }, { projection: { at: 1, text: 1 } }).sort({ at: 1, _id: 1 }).limit(20).toArray()
+  return rows.map(m => ({ at: m.at, text: m.text }))
+}
+
+/** Plan 961: the first line of a conversation whose guest left the message box empty. */
+const NO_MESSAGE_LINE = 'הבקשה נשלחה בטופס, ללא הודעה'
+
+/**
+ * Plans 931 and 961: every request opens one conversation (channel `web_form`), with the guest's own words or the fixed
+ * line, so the owner can always answer; never fails the request.
+ */
+async function openConversation(req, request, client, message) {
+  try {
+    const id = String(request._id)
+    await handleInbound(db(), {
+      businessId: request.businessId, channel: 'web_form', waId: 'f' + id.replace(/-/g, ''), guestName: request.guestName,
+      text: message || NO_MESSAGE_LINE, providerMessageId: 'form:' + id, at: Date.now(), actor: guestActor('form'), clientId: client._id, requestId: request._id,
+    }, { log: req.log })
+  } catch (err) {
+    req.log.warn({ event: 'public.request.conversation_failed', slug: req.params.slug, errName: err && err.name })
+  }
 }
 
 /** What a guest may read about its own request. No phone, no answers, no decline text. */
@@ -103,6 +153,7 @@ async function guestView(request, profile) {
     createdAt: request.createdAt,
     displayName: profile.displayName,
     ...(profile.phone && { phone: profile.phone }),
+    replies: await repliesOf(request),
   }
   if (request.status === 'approved' && request.outcome?.type === 'booking') {
     const booking = await db().collection('bookings').findOne({ _id: request.outcome.id, ...guestScope(profile.businessId) })
@@ -137,7 +188,8 @@ const fail = (req, res, name, err) => {
 router.get('/:slug', async (req, res) => {
   try {
     const profile = await loadPublicProfile(db(), req.params.slug)
-    if (!profile) return res.status(404).json({ error: 'NOT_FOUND' })
+    // Plan 952: a draft link answers like an unknown one, so its business name cannot be read by guessing.
+    if (!profile || profile.status === 'draft') return res.status(404).json({ error: 'NOT_FOUND' })
     if (!isPublic(profile)) return res.json({ available: false, displayName: profile.displayName })
     const view = publicView(profile)
     if (await tablesOn(profile)) {
@@ -197,13 +249,16 @@ router.post('/:slug/requests', publicLimiter, honeypot, async (req, res) => {
     const parsed = publicRequestSchema.safeParse(req.body ?? {})
     if (!parsed.success) return res.status(400).json({ error: 'BAD_REQUEST_INPUT', issues: issuesOf(parsed.error) })
     const profile = await loadPublicProfile(db(), req.params.slug)
-    if (!profile) return res.status(404).json({ error: 'NOT_FOUND' })
+    if (!profile || profile.status === 'draft') return res.status(404).json({ error: 'NOT_FOUND' })
     if (!isPublic(profile)) return res.status(403).json({ error: 'NOT_AVAILABLE' })
-    const { kind, guestName, guestPhone, wanted, answers: sent } = parsed.data
+    const { kind, guestName, guestPhone, wanted, answers: sent, message } = parsed.data
     const config = profile.requestKinds?.[kind]
     if (!config?.enabled) return res.status(400).json({ error: 'KIND_DISABLED' })
     const checked = checkAnswers(config, sent)
     if (checked.error) return res.status(400).json({ error: checked.error, issues: checked.issues })
+    const broken = brokenRules(config, wanted, Date.now())
+    if (broken.length) return res.status(400).json({ error: 'BAD_REQUEST_INPUT', issues: broken })
+    if (isPast(wanted, Date.now())) return res.status(400).json({ error: 'PAST_DATE' })
 
     const { areaKey } = parsed.data
     const tableAsk = kind === 'table' && wanted.date && wanted.time && wanted.partySize && (await tablesOn(profile))
@@ -274,9 +329,11 @@ router.post('/:slug/requests', publicLimiter, honeypot, async (req, res) => {
         )
         req.log.error({ err, event: 'public.request.autoconfirm_failed', slug: req.params.slug })
         req.log.info({ event: 'public.request.created', slug: req.params.slug, kind, status: 'qualified', confirmed: false })
+        await openConversation(req, request, client, message)
         return res.status(201).json({ reference: referenceOf(request), token: request.publicToken, confirmed: false })
       }
       await tb.countBooking(db(), profile.businessId, client._id, now)
+      await openConversation(req, request, client, message)
       req.log.info({ event: 'public.request.created', slug: req.params.slug, kind, status: 'approved', confirmed: true })
       return res.status(201).json({ reference: referenceOf(request), token: request.publicToken, confirmed: true, booking: { date, time, partySize } })
     }
@@ -289,6 +346,7 @@ router.post('/:slug/requests', publicLimiter, honeypot, async (req, res) => {
       throw err
     }
     req.log.info({ event: 'public.request.created', slug: req.params.slug, kind, status: created.request.status, ...(tableAsk && { confirmed: false }) })
+    await openConversation(req, created.request, created.client, message)
     res.status(201).json({ reference: referenceOf(created.request), token: created.request.publicToken, ...(tableAsk && { confirmed: false }) })
   } catch (err) {
     fail(req, res, 'request', err)

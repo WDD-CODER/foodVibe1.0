@@ -97,20 +97,39 @@
                     <label class="c-note" [for]="'reorder-qty-' + item.line.productId">{{
                       'reorder_to_order' | translatePipe
                     }}</label>
-                    <input
-                      #qtyBox
-                      type="text"
-                      inputmode="decimal"
-                      class="reorder__box"
-                      dir="ltr"
-                      data-testid="reorder-qty"
-                      [id]="'reorder-qty-' + item.line.productId"
-                      [value]="item.qty"
-                      (input)="editQty(item.line, qtyBox.value)"
-                    />
+                    <span class="reorder__qty">
+                      <input
+                        #qtyBox
+                        type="text"
+                        inputmode="decimal"
+                        class="reorder__box"
+                        [class.reorder__box--suggested]="!item.typed"
+                        [class.reorder__box--typed]="item.typed"
+                        dir="ltr"
+                        data-testid="reorder-qty"
+                        [id]="'reorder-qty-' + item.line.productId"
+                        [value]="item.qty"
+                        (input)="editQty(item.line, qtyBox.value)"
+                      />
+                      @if (item.typed) {
+                        <button
+                          type="button"
+                          class="reorder__qty-mark"
+                          data-testid="reorder-qty-mark"
+                          [appTooltip]="'reorder_qty_back_to_suggestion' | translatePipe"
+                          (click)="resetQty(item.line, qtyBox)"
+                        >
+                          {{ 'reorder_qty_set_by_you' | translatePipe }}
+                        </button>
+                      }
+                    </span>
                     <span class="c-note">{{ unitText(item.line.unit) }}</span>
                     @if (item.pack) {
                       <span class="c-note" data-testid="reorder-pack">{{ packText(item) }}</span>
+                    }
+                    <!-- Plan 935 (F-039): each line's own price, to a money role only. -->
+                    @if (canMoney_() && item.cost !== null && item.qty > 0) {
+                      <span class="c-note" dir="ltr" data-testid="reorder-line-price">{{ money(item.cost) }}</span>
                     }
                     <!-- The picker lists each supplier's price, so only a money role gets it. -->
                     @if (canMoney_() && item.line.sources.length > 1) {

@@ -19,6 +19,7 @@
         autocomplete="organization"
         data-testid="business-name-input"
         [attr.maxlength]="maxLength"
+        [appDisabledWhy]="staffWhy_() ? (staffWhy_()! | translatePipe) : null"
         [attr.aria-invalid]="errorKey_() ? true : null"
       />
     </span>

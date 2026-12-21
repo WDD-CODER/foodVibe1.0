@@ -346,6 +346,32 @@ describe('plan 475: a unit rename reaches every place that uses it', () => {
   });
 });
 
+describe('plan 918: staff may not write a term of any kind', () => {
+  const staff = req => req.set('Authorization', `Bearer ${signTestToken({ userId: 'staffA', businessId: 'b_userA', businessRole: 'staff' })}`);
+  const KINDS = ['ingredientCategory', 'allergen', 'unit', 'label', 'course', 'prepCategory', 'sectionCategory', 'logisticsItem', 'eventType', 'station'];
+
+  it('POST is 403 for every kind and stores nothing', async () => {
+    for (const kind of KINDS) {
+      const res = await staff(request(app).post(URL)).send({ kind, key: 'x', sortOrder: 0 });
+      expect(res.status, kind).toBe(403);
+      expect(res.body).toEqual({ error: 'FORBIDDEN', messageKey: 'no_permission' });
+    }
+    expect(await testDb().collection('taxonomyTerms').countDocuments()).toBe(0);
+  });
+
+  it('he still reads the shared and own terms', async () => {
+    await testDb().collection('taxonomyTerms').insertMany([term('__master__', 'allergen', 'nuts'), term('userA', 'allergen', 'lupin')]);
+    const res = await staff(request(app).get(URL));
+    expect(res.body.map(t => t.key).sort()).toEqual(['lupin', 'nuts']);
+  });
+
+  it('a platform admin who is staff in his business still adds a shared term, not an own one', async () => {
+    const admin = req => req.set('Authorization', `Bearer ${signTestToken({ userId: 'boss', businessId: 'b_boss', businessRole: 'staff', role: 'admin' })}`);
+    expect((await admin(request(app).post(URL)).send({ kind: 'allergen', key: 'lupin', sortOrder: 0, shared: true })).status).toBe(201);
+    expect((await admin(request(app).post(URL)).send({ kind: 'allergen', key: 'celery', sortOrder: 0 })).status).toBe(403);
+  });
+});
+
 describe('plan 697: a logistics question that already exists for everyone is named', () => {
   const q = { phase: 'intake', section: 'space', answerType: 'status' };
 

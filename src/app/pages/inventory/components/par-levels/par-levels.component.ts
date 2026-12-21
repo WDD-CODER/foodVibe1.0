@@ -18,7 +18,16 @@ import { ScrollRailComponent } from 'src/app/shared/scroll-rail/scroll-rail.comp
 import { TooltipDirective } from 'src/app/shared/tooltip/tooltip.directive'
 import { DisabledWhyDirective } from 'src/app/shared/tooltip/disabled-why.directive'
 import { formatQty } from 'src/app/core/engine/rounding'
-import { hasOwnPar, makeAmount, missing, parFor, useBy, withPar, type ParDay } from 'src/app/core/utils/par-level.util'
+import {
+  hasOwnParAny,
+  makeAmount,
+  missing,
+  parForDays,
+  useBy,
+  withPar,
+  withParDays,
+  type Weekday
+} from 'src/app/core/utils/par-level.util'
 import { isoFromCountedAt } from 'src/app/core/utils/stock-count.util'
 import { KitchenStateService } from '@services/kitchen-state.service'
 import { PermissionService } from '@services/permission.service'
@@ -33,14 +42,16 @@ const MAX_ROWS = 100
 const MAX_PAR = 1000000
 const SAVED_FLASH_MS = 2000
 const DAY_KEYS = ['day_sun', 'day_mon', 'day_tue', 'day_wed', 'day_thu', 'day_fri', 'day_sat']
-const DAYS: (0 | 1 | 2 | 3 | 4 | 5 | 6)[] = [0, 1, 2, 3, 4, 5, 6]
+const DAYS: Weekday[] = [0, 1, 2, 3, 4, 5, 6]
 
 interface ParRow {
   id: string
   name: string
   unit: string
   target: number
-  /** The weekday has its own number (the "back to all days" button shows). */
+  /** The selected days have different targets: the box is empty (plan 967). */
+  mixed: boolean
+  /** A selected weekday has its own number (the "back to all days" button shows). */
   own: boolean
   /** The base shown as the box placeholder on a weekday. */
   base: number
@@ -84,7 +95,9 @@ export class ParLevelsComponent implements OnInit {
   protected readonly dayKeys = DAY_KEYS
   protected readonly canEdit_ = this.permission_.isOwner_
   /** Plan 908: the page opens on «every day», so a typed target counts for the whole week unless a day is picked. */
-  protected readonly day_ = signal<ParDay>('all')
+  protected readonly days_ = signal<'all' | readonly Weekday[]>('all')
+  /** Plan 967: «every day» was tapped, so all seven weekday chips are marked and a tap unmarks one. */
+  private readonly allMarked_ = signal(false)
   protected readonly tab_ = signal<Tab>('products')
   protected readonly search_ = signal('')
   protected readonly loadState_ = signal<LoadState>('loading')
@@ -101,13 +114,13 @@ export class ParLevelsComponent implements OnInit {
 
   private readonly todayIso_ = isoFromCountedAt(Date.now())
 
-  /** The date a batch is counted from: today, or the next date that falls on the chosen weekday. */
+  /** The date a batch is counted from: today, or the next date that falls on one of the chosen weekdays. */
   private readonly baseDate_ = computed(() => {
-    const day = this.day_()
-    if (day === 'all') return this.todayIso_
+    const days = this.days_()
+    if (days === 'all') return this.todayIso_
     const [y, m, d] = this.todayIso_.split('-').map(Number)
     const today = new Date(y, m - 1, d)
-    const ahead = (day - today.getDay() + 7) % 7
+    const ahead = Math.min(...days.map((day) => (day - today.getDay() + 7) % 7))
     return isoFromCountedAt(new Date(y, m - 1, d + ahead).getTime())
   })
 
@@ -115,14 +128,15 @@ export class ParLevelsComponent implements OnInit {
 
   private build<T extends { _id: string; nameHebrew: string }>(
     items: T[],
-    pick: (
-      item: T
-    ) => Omit<ParRow, 'id' | 'name' | 'target' | 'own' | 'base' | 'missing'> & { par: ParLevel | undefined }
+    pick: (item: T) => Omit<ParRow, 'id' | 'name' | 'target' | 'mixed' | 'own' | 'base' | 'missing'> & {
+      par: ParLevel | undefined
+    }
   ): ParRow[] {
-    const day = this.day_()
+    const days = this.days_()
     return items.map((item) => {
       const { par, ...rest } = pick(item)
-      const target = parFor(par, day)
+      const common = parForDays(par, days === 'all' ? DAYS : days)
+      const target = common ?? 0
       const onHand = rest.onHand ?? 0
       const miss = missing(target, onHand)
       return {
@@ -130,7 +144,8 @@ export class ParLevelsComponent implements OnInit {
         id: item._id,
         name: item.nameHebrew,
         target,
-        own: hasOwnPar(par, day),
+        mixed: common === null,
+        own: days !== 'all' && hasOwnParAny(par, days),
         base: par?.base ?? 0,
         missing: miss
       }
@@ -205,14 +220,33 @@ export class ParLevelsComponent implements OnInit {
       .replace('{shown}', String(this.shownRows_().length))
       .replace('{total}', String(this.totalRows_()))
   )
+  /** The selected weekdays' names in week order, or null under «every day». */
+  private readonly dayNames_ = computed(() => {
+    const days = this.days_()
+    return days === 'all' ? null : days.map((d) => this.translation_.translate(DAY_KEYS[d])).join(', ')
+  })
+  /** Plan 967: says which day or days the list is for. */
+  protected readonly listTitle_ = computed(() => {
+    const names = this.dayNames_()
+    return names === null
+      ? this.translation_.translate('par_list_title_all')
+      : this.translation_.translate('par_list_title_days').replace('{days}', names)
+  })
+  /** Plan 941: while weekday chips are picked, says the typed target counts for those weekdays only. */
+  protected readonly oneDayNote_ = computed(() => {
+    const names = this.dayNames_()
+    if (names === null) return null
+    return this.days_().length === 1
+      ? this.translation_.translate('par_one_day_note').replace('{day}', names)
+      : this.translation_.translate('par_one_day_note_many').replace('{days}', names)
+  })
   protected readonly productsLabel_ = computed(() => this.tabLabel('par_tab_products', this.productRows_()))
   protected readonly prepsLabel_ = computed(() => this.tabLabel('par_tab_preps', this.prepRows_()))
 
   ngOnInit(): void {
     const q = this.route_.snapshot?.queryParamMap
     const day = q?.get('day')
-    if (day === 'all') this.day_.set('all')
-    else if (day !== null && day !== undefined && /^[0-6]$/.test(day)) this.day_.set(Number(day) as ParDay)
+    if (day && /^[0-6](,[0-6])*$/.test(day)) this.selectDays(day.split(',').map(Number) as Weekday[])
     if (q?.get('tab') === 'preps') this.tab_.set('preps')
     void this.loadCount()
   }
@@ -237,9 +271,29 @@ export class ParLevelsComponent implements OnInit {
       : label
   }
 
-  protected pickDay(day: ParDay): void {
-    this.day_.set(day)
+  protected isMarked(day: Weekday): boolean {
+    const days = this.days_()
+    return days === 'all' ? this.allMarked_() : days.includes(day)
+  }
+
+  /** Adds or removes one weekday; removing the last one goes back to «every day». */
+  protected toggleDay(day: Weekday): void {
+    const marked = DAYS.filter((d) => this.isMarked(d))
+    this.selectDays(marked.includes(day) ? marked.filter((d) => d !== day) : [...marked, day])
     this.syncUrl()
+  }
+
+  protected pickAll(): void {
+    this.selectDays(DAYS)
+    this.syncUrl()
+  }
+
+  /** No day = «every day»; all seven = «every day» with the chips marked; else the days in week order. */
+  private selectDays(days: readonly Weekday[]): void {
+    const picked = DAYS.filter((d) => days.includes(d))
+    const whole = picked.length === DAYS.length
+    this.allMarked_.set(whole)
+    this.days_.set(whole || picked.length === 0 ? 'all' : picked)
   }
 
   protected pickTab(tab: Tab): void {
@@ -250,13 +304,14 @@ export class ParLevelsComponent implements OnInit {
   private syncUrl(): void {
     void this.router_.navigate([], {
       relativeTo: this.route_,
-      queryParams: { day: this.day_(), tab: this.tab_() },
+      queryParams: { day: this.dayParam(), tab: this.tab_() },
       replaceUrl: true
     })
   }
 
-  protected dayLabelKey(day: ParDay): string {
-    return day === 'all' ? 'par_day_all' : DAY_KEYS[day]
+  private dayParam(): string {
+    const days = this.days_()
+    return days === 'all' ? 'all' : days.join(',')
   }
 
   protected typeOnHand(id: string, value: string): void {
@@ -330,7 +385,8 @@ export class ParLevelsComponent implements OnInit {
       return
     }
     this.mark(this.errors_, key, false)
-    if (n === current) return
+    // Days that differ have no one number to compare with, so any typed number is a change.
+    if (n === current && !(field === 'par' && row.mixed)) return
     this.mark(this.busy_, key, true)
     try {
       await this.save(row.id, field, n)
@@ -348,11 +404,10 @@ export class ParLevelsComponent implements OnInit {
     return n > 0 ? String(n) : ''
   }
 
-  /** Sets a weekday's own number back to "same as all days" (null). */
+  /** Sets the selected weekdays' own numbers back to "same as all days" (null). */
   protected async clearDay(row: ParRow): Promise<void> {
     if (!this.canEdit_()) return
-    const day = this.day_()
-    if (day === 'all') return
+    if (this.days_() === 'all') return
     const key = `${row.id}:par`
     if (this.busy_().has(key)) return
     this.mark(this.busy_, key, true)
@@ -366,17 +421,23 @@ export class ParLevelsComponent implements OnInit {
   }
 
   private async save(id: string, field: 'par' | 'shelf', value: number | null): Promise<void> {
-    const day = this.day_()
     if (this.tab_() === 'products') {
       const product = this.kitchen_.products_().find((p) => p._id === id)
       if (!product) return
-      await this.kitchen_.saveProduct({ ...product, par: withPar(product.par, day, value) })
+      await this.kitchen_.saveProduct({ ...product, par: this.nextPar(product.par, value) })
       return
     }
     const recipe = this.kitchen_.recipes_().find((r) => r._id === id)
     if (!recipe) return
     await this.kitchen_.saveRecipe(
-      field === 'shelf' ? { ...recipe, shelfLifeDays: value ?? 0 } : { ...recipe, par: withPar(recipe.par, day, value) }
+      field === 'shelf' ? { ...recipe, shelfLifeDays: value ?? 0 } : { ...recipe, par: this.nextPar(recipe.par, value) }
     )
+  }
+
+  /** The value for every selected weekday; under «every day» it is the base and no weekday keeps its own number. */
+  private nextPar(par: ParLevel | undefined, value: number | null): ParLevel {
+    const days = this.days_()
+    if (days !== 'all') return withParDays(par, days, value)
+    return withPar(par?.byWeekday ? withParDays(par, DAYS, null) : par, 'all', value)
   }
 }

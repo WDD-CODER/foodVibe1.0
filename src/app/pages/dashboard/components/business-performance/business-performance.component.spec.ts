@@ -13,7 +13,11 @@ import { BusinessPerformanceComponent } from './business-performance.component'
 const DICTIONARY: Record<string, string> = {
   stat_vs_before: '{{pct}} מול לפני',
   stat_no_baseline: 'אין נתוני פתיחה',
-  stat_accuracy_value: '{{pts}} נקודה בממוצע',
+  stat_accuracy_value_pts: '{{pts}} נק׳ בממוצע',
+  stat_inquiries_what: 'אירועים שנוצרו וגם בקשות שלא הפכו לאירוע',
+  period_month: 'החודש',
+  period_90: '90 יום',
+  period_all: 'מההתחלה',
   stat_accuracy_empty: 'יופיע אחרי סגירת אירוע ראשון',
   stat_avg_actual_profit: 'רווח בפועל ממוצע {{pct}}',
   stat_close_rate: 'אחוז סגירה',
@@ -43,8 +47,8 @@ function cards(over: Partial<BusinessStatsCards> = {}): BusinessStatsCards {
 
 function stats(over: Partial<BusinessStats> = {}): BusinessStats {
   return {
-    period: '30',
-    periodDays: 30,
+    period: 'month',
+    periodDays: 16,
     hasBaseline: true,
     cards: cards(),
     funnel: STAGES.map((stage, i) => ({ stage, count: i === 0 ? 2 : 0 })),
@@ -99,9 +103,9 @@ describe('BusinessPerformanceComponent', () => {
   const changeOf = (card: string) =>
     (byId(`stat-${card}`)?.querySelector('[data-testid="stat-change"]')?.textContent ?? '').replace(/\s+/g, ' ').trim()
 
-  it('asks for 30 days first and shows five cards', async () => {
+  it('asks for the month first and shows five cards', async () => {
     await setup(stats())
-    expect(get).toHaveBeenCalledOnceWith('30')
+    expect(get).toHaveBeenCalledOnceWith('month')
     for (const key of ['inquiries', 'closed', 'revenue', 'accuracy', 'usage'])
       expect(byId(`stat-${key}`)).not.toBeNull()
   })
@@ -148,7 +152,7 @@ describe('BusinessPerformanceComponent', () => {
 
   it('shows accuracy in points and the close rate', async () => {
     await setup(stats())
-    expect(text('stat-accuracy')).toContain('−1 נקודה בממוצע')
+    expect(text('stat-accuracy')).toContain('-1.0 נק׳ בממוצע')
     expect(text('stat-accuracy')).toContain('−1 נק׳ מול לפני')
     expect(text('stat-closed')).toContain('אחוז סגירה 57%')
   })
@@ -178,7 +182,7 @@ describe('BusinessPerformanceComponent', () => {
   it('shows no money cards and no period picker when the answer has no cards (staff)', async () => {
     await setup(stats({ cards: undefined }))
     expect(el().querySelectorAll('[data-testid^="stat-"]').length).toBe(0)
-    expect(byId('period-30')).toBeNull()
+    expect(byId('period-month')).toBeNull()
     expect(byId('funnel')).not.toBeNull()
     expect(byId('upcoming')).not.toBeNull()
   })
@@ -221,6 +225,32 @@ describe('BusinessPerformanceComponent', () => {
   it('does not offer the first inquiry when there are events', async () => {
     await setup(stats())
     expect(byId('create-first-inquiry')).toBeNull()
+  })
+
+  it('offers the month, 90 days and since the start, with the month picked (plan 945)', async () => {
+    await setup(stats())
+    const chips = Array.from(el().querySelectorAll('[data-testid^="period-"]'), (e) => e.textContent!.trim())
+    expect(chips).toEqual(['החודש', '90 יום', 'מההתחלה'])
+    expect(byId('period-month')!.querySelector('input')!.checked).toBeTrue()
+  })
+
+  for (const [points, shown] of [
+    [-4.74, '-4.7'],
+    [-0.05, '-0.1'],
+    [2.25, '+2.3'],
+    [0.01, '0.0']
+  ] as const) {
+    it(`writes an average accuracy of ${points} as ${shown} (plan 945)`, async () => {
+      await setup(stats({ cards: cards({ accuracy: { ...cards().accuracy, avgAccuracyPts: points } }) }))
+      expect(byId('stat-accuracy')!.querySelector('[data-testid="stat-value"]')!.textContent!.trim()).toBe(
+        `${shown} נק׳ בממוצע`
+      )
+    })
+  }
+
+  it('says what the inquiries card counts (plan 945)', async () => {
+    await setup(stats())
+    expect(text('stat-inquiries')).toContain('אירועים שנוצרו וגם בקשות שלא הפכו לאירוע')
   })
 
   it('asks again when another period is picked', async () => {

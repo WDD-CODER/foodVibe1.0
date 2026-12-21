@@ -60,7 +60,6 @@ the append-only hotspots (`src/styles.scss, public/assets/data/dictionary.json, 
 never rewrite or remove an existing entry without escalating).
 
 ```scope
-scripts/test/demo-files.test.mjs
 server/scripts/seed-readiness-run4.js
 server/scripts/lib/readiness-run4-data.js
 server/test/seed-readiness-run4.test.js
@@ -68,6 +67,7 @@ server/test/demo-files.test.js
 server/breadcrumbs.md
 docs/demo-files/sales-pos-rdrs.csv
 docs/demo-files/README.md
+docs/workflow-kit/manifest.json
 ```
 
 ## Read Scope
@@ -137,11 +137,11 @@ line per commit: `ok` or `conflict: <what>`. STOP for a go only on a `conflict`.
 
 These are the plan's milestones: a Worker does them in order and ticks each one after it is checked.
 
-- [ ] A1: Write the data builder for the catering invoice and credit note and the restaurant open month and flagged invoice — pure functions that take the clock, the business id, the user id and the found supplier, and return the documents of the Functional Requirements (no database access); month and date helpers reuse `jerusalemDate` and `monthBefore` style helpers of `server/scripts/lib/demo-pilot-data.js` when exported, else small local ones — `server/scripts/lib/readiness-run4-data.js`
-- [ ] A2: Write the seed script in the family's shape — argument parsing and the local-only refusals (`--target=atlas`, `--confirm-host`, non-local connection string), user lookup, supplier and latest month-plan reads, `parseV2` validation of every document, insert-if-missing by `_id` and by month, dry run by default and `--write`, count-only output, and `module.exports = { parseArgs, assertLocalUri, seedReadinessRun4 }` for the test — `server/scripts/seed-readiness-run4.js`
-- [ ] A3: Add the restaurant sales sample file and list it — about 25 rows with the five restaurant dish names, header `תאריך,שם הפריט,כמות,סכום נטו`, BOM like the demo file; one line in the README folder table and list — `docs/demo-files/sales-pos-rdrs.csv`, `docs/demo-files/README.md`
-- [ ] A4: Prove the script and the file on the in-memory test database — the cases listed under Done-when, in the shape of the existing QA-seed test (a `MongoMemoryServer`, a fixed clock such as 2026-12-19, two users with two businesses and a closed December plan for the restaurant); extend `server/test/demo-files.test.js` with the checks for `sales-pos-rdrs.csv` — `server/test/seed-readiness-run4.test.js`, `server/test/demo-files.test.js`
-- [ ] A5: Record the new files in the folder map — one line for `scripts/seed-readiness-run4.js` and one for `scripts/lib/readiness-run4-data.js` in the scripts table — `server/breadcrumbs.md`
+- [x] A1: Write the data builder for the catering invoice and credit note and the restaurant open month and flagged invoice — pure functions that take the clock, the business id, the user id and the found supplier, and return the documents of the Functional Requirements (no database access); month and date helpers reuse `jerusalemDate` and `monthBefore` style helpers of `server/scripts/lib/demo-pilot-data.js` when exported, else small local ones — `server/scripts/lib/readiness-run4-data.js`
+- [x] A2: Write the seed script in the family's shape — argument parsing and the local-only refusals (`--target=atlas`, `--confirm-host`, non-local connection string), user lookup, supplier and latest month-plan reads, `parseV2` validation of every document, insert-if-missing by `_id` and by month, dry run by default and `--write`, count-only output, and `module.exports = { parseArgs, assertLocalUri, seedReadinessRun4 }` for the test — `server/scripts/seed-readiness-run4.js`
+- [x] A3: Add the restaurant sales sample file and list it — about 25 rows with the five restaurant dish names, header `תאריך,שם הפריט,כמות,סכום נטו`, BOM like the demo file; one line in the README folder table and list — `docs/demo-files/sales-pos-rdrs.csv`, `docs/demo-files/README.md`
+- [x] A4: Prove the script and the file on the in-memory test database — the cases listed under Done-when, in the shape of the existing QA-seed test (a `MongoMemoryServer`, a fixed clock such as 2026-12-19, two users with two businesses and a closed December plan for the restaurant); extend `server/test/demo-files.test.js` with the checks for `sales-pos-rdrs.csv` — `server/test/seed-readiness-run4.test.js`, `server/test/demo-files.test.js`
+- [x] A5: Record the new files in the folder map — one line for `scripts/seed-readiness-run4.js` and one for `scripts/lib/readiness-run4-data.js` in the scripts table — `server/breadcrumbs.md`
 
 ## Technical Considerations
 - Dependencies: `server/utils/db-target.js` (`loadServerEnv`, `mongoUri`), `server/utils/schema-check.js` (`parseV2`), the `invoices` and `monthPlans` schemas in `shared/schemas/entities/`.
@@ -173,3 +173,7 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - behaviour: a user not found, or without a business, stops the run with a message that names the argument but no personal data.
 - size: 4 new files, 3 edited; the data builder is separate so the test can call it without a database.
 - Who runs it: the loop, Phase 3 (see Execution Mode).
+- behaviour: when the current month and the next one are both closed, the script stops before writing anything — reverse: walk on to the first month that is not closed.
+- behaviour: "restaurant dishes with a cost" counts the live, active `menuDishes` whose cost source is not `units` (the cost itself is worked out in the browser) — reverse: count only dishes with a stored `costSnapshot`.
+- behaviour: the month plan id carries the business id (`r4_rest_month_<businessId>_<month>`) so two restaurants never collide — reverse: drop the business part.
+- evidence: `npx vitest run test/seed-readiness-run4.test.js` -> 7 passed; `npx vitest run test/demo-files.test.js` -> 5 passed; kit-manifest-check -> ok, 0 unclassified (no manifest change needed). The script was never run with `--write`.

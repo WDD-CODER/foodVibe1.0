@@ -75,7 +75,8 @@ offer `approved: <path>`; then append the path to the scope block above and retr
 
 ## Reuse Check
 
-- none — the money formatting reuses `formatMoney`, the covered chip reuses the existing `stock_offset_covered` key and chip look of the supplier orders window, and the money role check reuses `PermissionService.can('editMoney', …)` as the order-by-stock page does.
+- New classes (page-local, one-line layout rules on the existing page): .pu-card-total, .pu-line-price, .pu-line-covered, .pu-grand-total — no existing family fits a per-card total, a line price, or a covered-chip placement inside this page.
+- The money formatting reuses `formatMoney`, the covered chip reuses the existing `stock_offset_covered` key and chip look of the supplier orders window, and the money role check reuses `PermissionService.can('editMoney', …)` as the order-by-stock page does.
 
 ## Adopt Check
 - none — why: no rung-4 row and no package.json change.
@@ -140,11 +141,11 @@ line per commit: `ok` or `conflict: <what>`. STOP for a go only on a `conflict`.
 
 These are the plan's milestones: a Worker does them in order and ticks each one after it is checked.
 
-- [ ] A1: Show the real stock on a line the stock covers — `inStock` becomes the stock available before the line instead of the part the line used; spec with rice 5 / need 3.2, oil 2 / need 1.44, onion 0.5 / need 2.8, potatoes 4 / need 10 and a product on two lines — `src/app/core/utils/stock-offset.util.ts`, `src/app/core/utils/stock-offset.util.spec.ts`
-- [ ] A2: Keep what the stock did to each merged line — after the offset, attach each line's result to the merged line so the page can say "covered"; spec with tomatoes 44 + 22, potatoes, and olive oil covered at ₪0.00 — `src/app/core/engine/merged-plan.ts`, `src/app/core/engine/merged-plan.spec.ts`
-- [ ] A3: Put the price and the covered note on each merged line — a money-role-only line price and the chip "מכוסה מהמלאי", none of the money for staff — `src/app/pages/production-units/production-units.page.ts`, `src/app/pages/production-units/production-units.page.html`, `src/app/pages/production-units/production-units.page.scss`
-- [ ] A4: Add each supplier's total and a grand total to the merged list — card total in the card header (partial marked), grand total under the cards, money roles only; replace the spec "shows no price anywhere" by "shows no price to staff" and add the owner case — `src/app/pages/production-units/production-units.page.ts`, `src/app/pages/production-units/production-units.page.html`, `src/app/pages/production-units/production-units.page.spec.ts`
-- [ ] A5: Cover the order card's covered rice line — one spec line in the supplier orders window reading need 3.2, stock 5, order 0 — `src/app/pages/menu-intelligence/components/supplier-orders/supplier-orders.component.spec.ts`
+- [x] A1: Show the real stock on a line the stock covers — `inStock` becomes the stock available before the line instead of the part the line used; spec with rice 5 / need 3.2, oil 2 / need 1.44, onion 0.5 / need 2.8, potatoes 4 / need 10 and a product on two lines — `src/app/core/utils/stock-offset.util.ts`, `src/app/core/utils/stock-offset.util.spec.ts`
+- [x] A2: Keep what the stock did to each merged line — after the offset, attach each line's result to the merged line so the page can say "covered"; spec with tomatoes 44 + 22, potatoes, and olive oil covered at ₪0.00 — `src/app/core/engine/merged-plan.ts`, `src/app/core/engine/merged-plan.spec.ts`
+- [x] A3: Put the price and the covered note on each merged line — a money-role-only line price and the chip "מכוסה מהמלאי", none of the money for staff — `src/app/pages/production-units/production-units.page.ts`, `src/app/pages/production-units/production-units.page.html`, `src/app/pages/production-units/production-units.page.scss`
+- [x] A4: Add each supplier's total and a grand total to the merged list — card total in the card header (partial marked), grand total under the cards, money roles only; replace the spec "shows no price anywhere" by "shows no price to staff" and add the owner case — `src/app/pages/production-units/production-units.page.ts`, `src/app/pages/production-units/production-units.page.html`, `src/app/pages/production-units/production-units.page.spec.ts`
+- [x] A5: Cover the order card's covered rice line — one spec line in the supplier orders window reading need 3.2, stock 5, order 0 — `src/app/pages/menu-intelligence/components/supplier-orders/supplier-orders.component.spec.ts`
 
 ## Technical Considerations
 - Dependencies: `applyStockOffset`, `StockOffsetResult`, `formatMoney`, `PermissionService` (`editMoney`), the keys `stock_offset_covered` and `supplier_orders_est_total`.
@@ -175,3 +176,6 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - behaviour: the grand total is the sum of the card totals and is marked partial when any card is.
 - size: 2 findings, 9 scope lines (3 source files, 1 stylesheet, 4 specs), no new file.
 - open plans sharing files: draft plan 930 changes `src/app/core/engine/merged-plan.ts` and its spec (pack rounding), run it first; draft plan 925 reads the same stock offset for the event plan but its scope does not list `stock-offset.util.ts`; draft plan 917 changes `supplier-orders.component.spec.ts` (staff money) — a one-line spec each, merge in either order.
+- evidence: ng test (stock-offset, merged-plan, production-units page, supplier-orders specs) -> exit 0, 98 SUCCESS
+- evidence: pnpm run build -> 0; pnpm run lint -> 0 errors; lint:icons, lint:no-native-select, override-check, breadcrumbs-check -> 0; log-query -> no entries
+- behaviour: a partial total is shown with a "≥ " prefix (no new dictionary key, no partial badge).

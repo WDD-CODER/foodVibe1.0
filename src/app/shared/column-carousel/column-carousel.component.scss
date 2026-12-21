@@ -127,6 +127,16 @@
 
     border-radius: var(--radius-full);
 
+    // Plan 980: a 44px-tall touch area around the small arrow, with no change to the header's height or layout.
+    &::before {
+      content: '';
+      position: absolute;
+      inset: -0.5rem -0.375rem;
+      inline-size: auto;
+      block-size: auto;
+      transform: none;
+    }
+
     &.cc-arrow--prev {
       inset-inline-start: 0;
     }

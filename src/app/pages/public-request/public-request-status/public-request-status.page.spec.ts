@@ -71,6 +71,26 @@ describe('PublicRequestStatusPage (plan 555)', () => {
     expect(el().textContent).toContain('pb_powered_by')
   })
 
+  it('shows the replies in time order under the reply title (plan 931)', async () => {
+    await setup({
+      ok: true,
+      status: status({
+        replies: [
+          { at: 1, text: 'ראשונה' },
+          { at: 2, text: 'שנייה' }
+        ]
+      })
+    })
+    expect(el().querySelector('[data-testid="pb-replies"] h3')?.textContent).toContain('pb_replies_title')
+    const texts = Array.from(el().querySelectorAll('[data-testid="pb-reply"]')).map((p) => p.textContent?.trim())
+    expect(texts).toEqual(['ראשונה', 'שנייה'])
+  })
+
+  it('an answer with no replies shows no reply block (plan 931)', async () => {
+    await setup({ ok: true, status: status({ replies: [] }) })
+    expect(el().querySelector('[data-testid="pb-replies"]')).toBeNull()
+  })
+
   it('cancel asks first, then shows the cancelled status without the button', async () => {
     await setup({ ok: true, status: status() })
     ;(el().querySelector('[data-testid="pb-cancel"]') as HTMLButtonElement).click()
@@ -159,6 +179,99 @@ describe('PublicRequestStatusPage (plan 555)', () => {
       expect(el().querySelector('[data-testid="pb-cancel-booking"]')).toBeNull()
       expect(el().querySelector('[data-testid="pb-cancel-too-late"]')).toBeNull()
       expect(el().querySelector('[data-testid="pb-arrival-confirmed"]')).toBeNull()
+    })
+  })
+
+  describe('the replies arrive without a reload (plan 961)', () => {
+    let visibility: 'visible' | 'hidden'
+
+    beforeEach(() => {
+      visibility = 'visible'
+      spyOnProperty(document, 'visibilityState').and.callFake(() => visibility)
+      jasmine.clock().install()
+    })
+    afterEach(() => jasmine.clock().uninstall())
+
+    const waitingLine = () => el().querySelector('[data-testid="pb-replies-waiting"]')
+    const pass = async (ms = 30_000) => {
+      jasmine.clock().tick(ms)
+      await settle()
+    }
+
+    it('a request with no reply says where it will appear', async () => {
+      await setup({ ok: true, status: status() })
+      expect(waitingLine()?.textContent).toContain('pb_replies_waiting')
+    })
+
+    it('a finished request says nothing about a reply to come', async () => {
+      await setup({ ok: true, status: status({ status: 'cancelled' }) })
+      expect(waitingLine()).toBeNull()
+    })
+
+    it('asks again after 30 seconds, shows the new reply and drops the waiting line', async () => {
+      await setup({ ok: true, status: status() })
+      api.getStatus.and.resolveTo({ ok: true, status: status({ replies: [{ at: 1, text: 'תודה' }] }) })
+      await pass(29_999)
+      expect(api.getStatus).toHaveBeenCalledTimes(1)
+      await pass(1)
+      expect(api.getStatus).toHaveBeenCalledTimes(2)
+      expect(el().querySelector('[data-testid="pb-replies"]')?.textContent).toContain('תודה')
+      expect(waitingLine()).toBeNull()
+      expect(el().querySelector('app-loader')).toBeNull()
+    })
+
+    for (const open of ['new', 'qualified', 'needs_info', 'approved'] as const) {
+      it(`keeps asking every 30 seconds while the status is ${open}`, async () => {
+        await setup({ ok: true, status: status({ status: open }) })
+        await pass()
+        await pass()
+        expect(api.getStatus).toHaveBeenCalledTimes(3)
+      })
+    }
+
+    for (const done of ['declined', 'cancelled', 'expired'] as const) {
+      it(`does not ask again when the status is ${done}`, async () => {
+        await setup({ ok: true, status: status({ status: done }) })
+        await pass(90_000)
+        expect(api.getStatus).toHaveBeenCalledTimes(1)
+      })
+    }
+
+    it('stops asking once a refresh says the request is finished', async () => {
+      await setup({ ok: true, status: status() })
+      api.getStatus.and.resolveTo({ ok: true, status: status({ status: 'declined' }) })
+      await pass()
+      await pass()
+      expect(api.getStatus).toHaveBeenCalledTimes(2)
+    })
+
+    it('stops asking when the page is destroyed', async () => {
+      await setup({ ok: true, status: status() })
+      fixture.destroy()
+      jasmine.clock().tick(90_000)
+      document.dispatchEvent(new Event('visibilitychange'))
+      expect(api.getStatus).toHaveBeenCalledTimes(1)
+    })
+
+    it('a failed refresh keeps the screen and shows no error', async () => {
+      await setup({ ok: true, status: status() })
+      api.getStatus.and.resolveTo({ ok: false, code: 'FAILED' })
+      await pass()
+      expect(api.getStatus).toHaveBeenCalledTimes(2)
+      expect(el().querySelector('[data-testid="pb-status-text"]')?.textContent).toContain('pb_status_waiting')
+      expect(el().textContent).not.toContain('pb_load_failed')
+      expect(TestBed.inject(UserMsgService).onSetErrorMsg).not.toHaveBeenCalled()
+    })
+
+    it('waits while the tab is hidden and asks at once when it is visible again', async () => {
+      await setup({ ok: true, status: status() })
+      visibility = 'hidden'
+      await pass(90_000)
+      expect(api.getStatus).toHaveBeenCalledTimes(1)
+      visibility = 'visible'
+      document.dispatchEvent(new Event('visibilitychange'))
+      await settle()
+      expect(api.getStatus).toHaveBeenCalledTimes(2)
     })
   })
 

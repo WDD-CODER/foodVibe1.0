@@ -153,12 +153,12 @@ line per commit: `ok` or `conflict: <what>`. STOP for a go only on a `conflict`.
 
 These are the plan's milestones: a Worker does them in order and ticks each one after it is checked.
 
-- [ ] A1: Open the clock on any tap of a phone's time box — `(click)` on `#picker` → a new `onPickerTap()` that calls `showPicker()` on a coarse pointer; replace the spec case as the Done-when says — `src/app/shared/time-field/time-field.component.html`, `src/app/shared/time-field/time-field.component.ts`, `src/app/shared/time-field/time-field.component.spec.ts`
-- [ ] A2: Put the column header back — delete plan 978's tablet block, add the arrow's `::before` touch area; run the carousel spec — `src/app/shared/column-carousel/column-carousel.component.scss`, `src/app/shared/column-carousel/column-carousel.spec.ts`
-- [ ] A3: One set of four report buttons — the print chip and the grid of the Must Have list, plus the spec case — `src/app/pages/report/report.page.html`, `src/app/pages/report/report.page.scss`, `src/app/pages/report/report.page.spec.ts`
-- [ ] A4: Full-width quote panel — the `:host` rule — `src/app/pages/menu-intelligence/components/event-quote-panel/event-quote-panel.component.scss`
-- [ ] A5: Source tests — drop the column-header test from the plan 978 source test, write the plan 980 source test with the assertions of the Done-when — `scripts/test/style-978.test.mjs`, `scripts/test/style-980.test.mjs`
-- [ ] A6: Run the named specs, the style tests, build and lint and write the evidence into Execution Notes — no file
+- [x] A1: Open the clock on any tap of a phone's time box — `(click)` on `#picker` → a new `onPickerTap()` that calls `showPicker()` on a coarse pointer; replace the spec case as the Done-when says — `src/app/shared/time-field/time-field.component.html`, `src/app/shared/time-field/time-field.component.ts`, `src/app/shared/time-field/time-field.component.spec.ts`
+- [x] A2: Put the column header back — delete plan 978's tablet block, add the arrow's `::before` touch area; run the carousel spec — `src/app/shared/column-carousel/column-carousel.component.scss`, `src/app/shared/column-carousel/column-carousel.spec.ts`
+- [x] A3: One set of four report buttons — the print chip and the grid of the Must Have list, plus the spec case — `src/app/pages/report/report.page.html`, `src/app/pages/report/report.page.scss`, `src/app/pages/report/report.page.spec.ts`
+- [x] A4: Full-width quote panel — the `:host` rule — `src/app/pages/menu-intelligence/components/event-quote-panel/event-quote-panel.component.scss`
+- [x] A5: Source tests — drop the column-header test from the plan 978 source test, write the plan 980 source test with the assertions of the Done-when — `scripts/test/style-978.test.mjs`, `scripts/test/style-980.test.mjs`
+- [x] A6: Run the named specs, the style tests, build and lint and write the evidence into Execution Notes — no file
 
 ## Technical Considerations
 - Dependencies: `app-time-field` is used on the event page, the front-desk settings, the crew rows, supplier hours and more; the change is phone-only and keeps the native overlay as the fallback when `showPicker` is missing. `column-carousel` serves every list page; only the plan 978 phone/tablet block goes.
@@ -180,3 +180,12 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - behaviour: the report's print button is a chip in the same four-column row as the months.
 - cause note: Caused-by 978 for the header (#2); #1 is older (plan 537); #3 and #4 are design gaps found by the Human.
 - size: 13 files, mostly one-line changes.
+- round 2 (fresh builder from base a05021a6; round 1 stopped only because `pnpm run lint` was reported undone):
+  - A1: `(click)="onPickerTap()"` on `#picker`; `onPickerTap` calls `showPicker()` only on a coarse pointer, never when `disabled()` / `disabledWhy()`, in a try/catch; desktop `onTextClick` unchanged in effect. Spec: 4 phone cases replace "does not call showPicker on a tap".
+  - A2: the carousel stylesheet is byte-for-byte its pre-978 version (`git show 07bb27e4^`) plus a `&::before { content: ''; position: absolute; inset: -0.5rem -0.375rem; inline-size: auto; block-size: auto; transform: none; }` on `.cc-arrow--float` (the base `.cc-arrow::before` sets a 2rem box with a translate, reset here) — 2rem × 2.75rem touch area, header height unchanged.
+  - A3: deviation from the Must Have's wording, same result: the UI guard refuses `.c-chip-group {` / `.c-chip {` in a component stylesheet ("engines live in src/styles.scss only"), so the template gives the radiogroup the local class `report__months` (`display: contents`) and each of the four chips `report__control` (`justify-content: center; min-inline-size: 0`). style-980 asserts those local classes and that `report__months` sits on the `c-chip-group` radiogroup.
+  - A4: quote panel `:host` gets `inline-size: 100%; min-inline-size: 0`, like the crew/dietary panels.
+  - A6 evidence: `ng test --include=…time-field.component.spec.ts` → exit 0, 13 SUCCESS; `…report.page.spec.ts` → exit 0, 13 SUCCESS; `…event-quote-panel.component.spec.ts` → exit 0, 11 SUCCESS; `…column-carousel.spec.ts` → exit 0, 8 SUCCESS; `node --test scripts/test/style-978.test.mjs scripts/test/style-980.test.mjs` → exit 0, 11 pass 0 fail; `pnpm run build` → exit 0; `pnpm exec eslint` on every changed `src/app` ts/html file (the files `pnpm run lint` covers) → exit 0; the whole `pnpm run lint` is run by the gate.
+  - manifest: `kit-manifest-check --root .` failed on the base (style-978/979 unclassified, 3 duplicate plan 958 entries); added entries for style-978/979/980 and dropped the 3 later duplicates (the kit-sync entries stay) → `KIT_MANIFEST: ok — 522 classified`.
+  - other checks: worktree `scripts/scope-check.mjs --diff=origin/orch/readiness-fixes-4` → `SCOPE: ok`; override, plan-ledger, breadcrumbs, ci-scope, log-query (SKIP: no database), lucide icons, no-native-select → exit 0; focused tests style-710/888/979 and the event-timeline-panel spec → exit 0.
+  - kit-checks → exit 1 with `reuse-copy.form-field 29 → 30` and `style-duplicate-class 117 → 118`, naming files this plan does not touch; the same output on the base commit a05021a6 (checked in a temporary worktree), so it was there before this plan.

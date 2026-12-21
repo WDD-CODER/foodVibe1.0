@@ -1,6 +1,6 @@
 'use strict'
 /** Plan 793 — backup file lock/unlock round trip; no database. */
-const { ObjectId } = require('bson')
+const { ObjectId } = require('mongoose').mongo
 const { encryptBundle, decryptBundle, summaryLine } = require('../scripts/lib/backup-crypto')
 
 const PASS = 'correct horse battery staple'

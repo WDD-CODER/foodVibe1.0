@@ -3,6 +3,7 @@ import type { MenuDish, MonthPlan } from '@schemas/entities'
 import { ConfirmModalService } from '@services/confirm-modal.service'
 import { TranslationService } from '@services/translation.service'
 import type { MenuDishCost } from '@services/menu-dish-cost.service'
+import dictionary from '../../../../../../public/assets/data/dictionary.json'
 import { buildFrozenDishes } from '../../month-close.util'
 import { MonthCloseBarComponent } from './month-close-bar.component'
 
@@ -128,6 +129,48 @@ describe('MonthCloseBarComponent (plan 868)', () => {
     expect(rows[0].textContent).toContain('mp_history_closed')
     expect(rows[1].textContent).toContain('mp_history_reopened')
     expect(rows[1].textContent).toContain('תיקון חשבונית')
+  })
+
+  it('plan 924: a history row ends with the name of who did it, when the name is stored', () => {
+    const at = new Date('2026-12-16T10:00:00Z').getTime()
+    const date = new Date(at).toLocaleDateString('he-IL')
+    setup(
+      monthOf({
+        history: [
+          { action: 'closed', at, by: 'u1', byName: 'rdct_yael' },
+          { action: 'reopened', at, by: 'u1', reason: 'תיקון' }
+        ]
+      })
+    )
+    const rows = [...el().querySelectorAll('[data-testid="mp-history-row"]')].map((r) => r.textContent!.trim())
+    expect(rows).toEqual([`mp_history_closed · ${date} · rdct_yael`, `mp_history_reopened — תיקון · ${date}`])
+  })
+
+  describe('plan 924: closing a month that has not started', () => {
+    beforeEach(() => {
+      jasmine.clock().install()
+      jasmine.clock().mockDate(new Date('2026-12-16T10:00:00Z'))
+      confirmAnswer = true
+    })
+    afterEach(() => jasmine.clock().uninstall())
+
+    const ask = async (key: string) => {
+      setup(monthOf({ month: key }))
+      byId<HTMLButtonElement>('mp-close')!.click()
+      await settle()
+    }
+
+    it('adds the warning line and still lets the owner close', async () => {
+      await ask('2027-01')
+      expect(confirmed).toEqual(['mp_close_confirm_body\nmp_close_confirm_future'])
+      expect(dictionary.general.mp_close_confirm_future).toBe('החודש עוד לא התחיל.')
+      expect(closes).toBe(1)
+    })
+
+    it('adds nothing for the current month', async () => {
+      await ask('2026-12')
+      expect(confirmed).toEqual(['mp_close_confirm_body'])
+    })
   })
 })
 

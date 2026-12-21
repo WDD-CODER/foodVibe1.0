@@ -165,7 +165,7 @@ describe('ExportService', () => {
       expect(planSpy.planFor).toHaveBeenCalledWith(menu)
       expect(payload.sections.length).toBe(1)
       expect(payload.sections[0].headerRow).toEqual(table.headerRow)
-      expect(payload.sections[0].rows).toEqual([...table.rows, table.totalRow])
+      expect(payload.sections[0].rows).toEqual([...table.rows, table.totalRow!])
       const total = payload.sections[0].rows[payload.sections[0].rows.length - 1]
       expect(total[5]).toBe(157.75)
     })
@@ -230,7 +230,8 @@ describe('ExportService', () => {
       expect(cover.rows.map((r) => r[0])).not.toContain('פריטים לסועד')
       const dishes = payload.sections[1]
       expect(dishes.headerRow ?? []).not.toContain('שיעור לקיחה')
-      expect(dishes.headerRow?.length).toBe(3)
+      // No signed-in staff here, so the cost and sell-price columns are in (plan 922).
+      expect(dishes.headerRow?.length).toBe(5)
       expect(dishes.rows[0][1]).toBe(173)
     })
   })

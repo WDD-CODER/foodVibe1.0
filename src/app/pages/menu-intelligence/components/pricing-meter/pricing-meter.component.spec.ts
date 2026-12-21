@@ -196,6 +196,25 @@ describe('PricingMeterComponent', () => {
       fixture.detectChanges()
       expect(metricValue('meter-vat')).toContain('3,600.00')
     })
+
+    it('plan 921: a finished event keeps its stored 18%; an open event uses the settings 17%', () => {
+      businessSettings = { profitTargetPct: 25, safetyMarginPct: 10, vatRatePct: 17, dealerType: 'murshe' }
+      create(event({ guestCount: 50, pricePerGuest: 100, extraCosts: undefined }))
+      expect(fixture.componentInstance.vatRate_()).toBe(17)
+      fixture.componentRef.setInput('fixedVatRatePct', 18)
+      fixture.detectChanges()
+      expect(fixture.componentInstance.vatRate_()).toBe(18)
+      expect(metricValue('meter-net-revenue')).toContain('4,237.29')
+      expect(metricValue('meter-vat')).toContain('762.71')
+    })
+  })
+
+  it('plan 973: the bar has a solid base, so the page behind it cannot show through', () => {
+    create(event({ pricePerGuest: 200 }))
+    const bar = fixture.nativeElement.querySelector('.pricing-meter') as HTMLElement
+    const style = getComputedStyle(bar)
+    expect(style.backgroundImage.match(/linear-gradient\(/g)?.length).toBe(2)
+    expect(style.backgroundColor).not.toBe('rgba(0, 0, 0, 0)')
   })
 
   it('locks the money inputs without editMoney', () => {

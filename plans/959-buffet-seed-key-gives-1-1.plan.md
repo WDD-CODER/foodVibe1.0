@@ -53,6 +53,8 @@ server/migrations/0007-coefficients.js
 server/services/seed-master.js
 server/test/seed-master-taxonomy.test.js
 server/test/migration-0007-coefficients.test.js
+server/test/business-stamp.test.js
+server/test/seed-demo-business.test.js
 ```
 
 ## Read Scope
@@ -111,10 +113,10 @@ line per commit: `ok` or `conflict: <what>`. STOP for a go only on a `conflict`.
 
 These are the plan's milestones: a Worker does them in order and ticks each one after it is checked.
 
-- [ ] A1: Give the stored buffet key its 1.1 multiplier in the shared seed table — add `buffet_familycc: 1.1` to `SERVING_COEFFICIENTS`; keep `buffet_family: 1.1` as a legacy alias with a one-line comment — `server/migrations/0007-coefficients.js`
-- [ ] A2: Seed the buffet style under the key the app stores, so a fresh database starts right — in `defaultMasterRegistries` change the `MENU_TYPES` item key `buffet_family` to `buffet_familycc` (fields unchanged) — `server/services/seed-master.js`
-- [ ] A3: Show the buffet style's name in words — append the dictionary key `buffet_familycc` = "בופה / משפחתי" — `public/assets/data/dictionary.json`
-- [ ] A4: Cover the seed with server specs — update the 4-serving-types expectation to `buffet_familycc: 1.1`; add the `seedCoefficient` / `termPatch` cases of the Done-when for both keys; run the whole of both files — `server/test/seed-master-taxonomy.test.js`, `server/test/migration-0007-coefficients.test.js`
+- [x] A1: Give the stored buffet key its 1.1 multiplier in the shared seed table — add `buffet_familycc: 1.1` to `SERVING_COEFFICIENTS`; keep `buffet_family: 1.1` as a legacy alias with a one-line comment — `server/migrations/0007-coefficients.js`
+- [x] A2: Seed the buffet style under the key the app stores, so a fresh database starts right — in `defaultMasterRegistries` change the `MENU_TYPES` item key `buffet_family` to `buffet_familycc` (fields unchanged) — `server/services/seed-master.js`
+- [x] A3: Show the buffet style's name in words — append the dictionary key `buffet_familycc` = "בופה / משפחתי" — `public/assets/data/dictionary.json`
+- [x] A4: Cover the seed with server specs — update the 4-serving-types expectation to `buffet_familycc: 1.1`; add the `seedCoefficient` / `termPatch` cases of the Done-when for both keys; run the whole of both files — `server/test/seed-master-taxonomy.test.js`, `server/test/migration-0007-coefficients.test.js`
 
 ## Technical Considerations
 - Dependencies: `seedMasterTaxonomy` requires `termPatch` of migration 0007 lazily; the stored-term fix of plan 915 is migration 0014 (`server/migrations/0014-buffet-coefficient.js`), not touched here.
@@ -141,3 +143,5 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - Loop step after the run (Phase 3, run by the loop, not the builder): on the LOCAL database only, never Atlas, run migration 0014 of plan 915: dry run `node server/migrations/0014-buffet-coefficient.js --target=local` (prints how many terms it would change and the saved events still holding `buffet_familycc` = 1), then with a fresh backup `node server/migrations/0014-buffet-coefficient.js --target=local --write=yes --backup-dir=<fresh db-backup.js snapshot>`, then `--verify=yes`. Then the Human's card ⑤ is re-sent. Saved events that hold the old snapshot are listed by the migration, never rewritten: open the event's style chip and pick the style again to refresh its snapshot.
 - size: 4 files plus the dictionary hotspot.
 - cause note: Caused-by 915 because that plan fixed the stored term only; the tables that make the term were left with the other key.
+- evidence: `pnpm --dir server exec vitest run test/seed-master-taxonomy.test.js` → exit 0, 10 passed; `… test/migration-0007-coefficients.test.js` → exit 0, 13 passed; the other 13 server files of builder-tests.mjs → each exit 0, one at a time.
+- evidence: `server/services/seed-master.js` seeds `buffet_familycc`; `server/migrations/0007-coefficients.js` holds both keys at 1.1; dictionary key appended.

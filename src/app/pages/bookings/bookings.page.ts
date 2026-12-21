@@ -8,6 +8,8 @@ import { LoaderComponent } from 'src/app/shared/loader/loader.component'
 import { EmptyStateComponent } from 'src/app/shared/empty-state/empty-state.component'
 import { FloorViewComponent } from './components/floor-view/floor-view.component'
 import { DisabledWhyDirective } from 'src/app/shared/tooltip/disabled-why.directive'
+import { TooltipDirective } from 'src/app/shared/tooltip/tooltip.directive'
+import { EditBookingDialogComponent } from './components/edit-booking-dialog/edit-booking-dialog.component'
 import { BookingDataService } from '@services/booking-data.service'
 import { ConfirmModalService } from '@services/confirm-modal.service'
 import { ModuleService } from '@services/module.service'
@@ -55,7 +57,9 @@ export function weekStartIso(iso: string): string {
     EmptyStateComponent,
     LoaderComponent,
     FloorViewComponent,
-    DisabledWhyDirective
+    DisabledWhyDirective,
+    TooltipDirective,
+    EditBookingDialogComponent
   ],
   templateUrl: './bookings.page.html',
   styleUrl: './bookings.page.scss',
@@ -89,6 +93,8 @@ export class BookingsPage {
   })
   protected readonly isLoading_ = signal(true)
   protected readonly busyId_ = signal<string | null>(null)
+  /** Plan 954: the booking in the edit dialog (null = closed). */
+  protected readonly editing_ = signal<Booking | null>(null)
   protected readonly isToday_ = computed(() => this.date_() === todayIso())
 
   protected readonly sections_ = computed<DaySection[]>(() => {
@@ -157,10 +163,18 @@ export class BookingsPage {
     this.go({ date: addDaysIso(this.date_(), direction * (this.view_() === 'week' ? 7 : 1)) })
   }
 
+  /** A row with a status move in flight does not open the dialog on what is about to change. */
+  protected openEdit(b: Booking): void {
+    if (this.busyId_() !== b._id) this.editing_.set(b)
+  }
+
   protected async setStatus(b: Booking, status: BookingStatus): Promise<void> {
     if (this.busyId_()) return
     if (status === 'cancelled') {
-      const ok = await this.confirmModal.open('bk_cancel_confirm')
+      const ok = await this.confirmModal.open('bk_cancel_confirm', {
+        saveLabel: 'bk_cancel_yes',
+        variant: 'danger'
+      })
       if (!ok) return
     }
     this.busyId_.set(b._id)

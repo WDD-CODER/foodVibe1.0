@@ -1,5 +1,6 @@
-import { TestBed } from '@angular/core/testing'
+import { ComponentFixture, TestBed } from '@angular/core/testing'
 import { signal } from '@angular/core'
+import { By } from '@angular/platform-browser'
 import { ActivatedRoute, Router } from '@angular/router'
 import { of } from 'rxjs'
 import { SupplierListComponent } from './supplier-list.component'
@@ -13,6 +14,8 @@ import { UserService } from '@services/user.service'
 import { RequireAuthService } from 'src/app/core/utils/require-auth.util'
 import { LoggingService } from '@services/logging.service'
 import { HeroFabService } from '@services/hero-fab.service'
+import { UserMsgService } from '@services/user-msg.service'
+import { DisabledWhyDirective } from 'src/app/shared/tooltip/disabled-why.directive'
 import { Supplier } from '@models/supplier.model'
 import { Product } from '@models/product.model'
 import { LucideAngularModule } from 'lucide-angular'
@@ -83,7 +86,7 @@ describe('SupplierListComponent delete flow (plan 366)', () => {
         { provide: MasterPushService, useValue: masterPush },
         { provide: ConfirmModalService, useValue: confirmModal },
         { provide: TranslationService, useValue: translation },
-        { provide: UserService, useValue: { isLoggedIn: signal(true) } },
+        { provide: UserService, useValue: { isLoggedIn: signal(true), user_: signal({ businessRole: 'owner' }) } },
         { provide: RequireAuthService, useValue: { requireAuth: () => true } },
         { provide: LoggingService, useValue: jasmine.createSpyObj('LoggingService', ['error', 'info']) },
         {
@@ -100,7 +103,10 @@ describe('SupplierListComponent delete flow (plan 366)', () => {
   it('warns with the linked-product count, then deletes and unlinks locally', async () => {
     setup({ suppliers: [supplier('s1')], products: [product('p1', ['s1']), product('p2', ['s1', 's2'])], admin: false })
     await component.onDelete(supplier('s1'))
-    expect(confirmModal.open).toHaveBeenCalledOnceWith('supplier_delete_in_use_warning', { variant: 'warning' })
+    expect(confirmModal.open).toHaveBeenCalledOnceWith('supplier_delete_in_use_restorable', {
+      variant: 'warning',
+      saveLabel: 'delete'
+    })
     expect(masterPush.deleteSupplierFromMaster).not.toHaveBeenCalled()
     expect(calls).toEqual(['remove:s1', 'unlink:s1'])
   })
@@ -116,7 +122,10 @@ describe('SupplierListComponent delete flow (plan 366)', () => {
   it('an unused supplier gets the plain confirm key', async () => {
     setup({ suppliers: [supplier('s1')], products: [], admin: false })
     await component.onDelete(supplier('s1'))
-    expect(confirmModal.open).toHaveBeenCalledOnceWith('confirm_delete_supplier', { variant: 'danger' })
+    expect(confirmModal.open).toHaveBeenCalledOnceWith('confirm_delete_supplier', {
+      variant: 'danger',
+      saveLabel: 'delete'
+    })
   })
 
   it('admin "everyone" removes the master copy before the own copy', async () => {
@@ -142,7 +151,10 @@ describe('SupplierListComponent delete flow (plan 366)', () => {
       admin: true
     })
     await component.bulkDelete(['s1', 's2'])
-    expect(confirmModal.open).toHaveBeenCalledOnceWith('supplier_delete_in_use_warning', { variant: 'warning' })
+    expect(confirmModal.open).toHaveBeenCalledOnceWith('supplier_delete_in_use_restorable', {
+      variant: 'warning',
+      saveLabel: 'delete'
+    })
     expect(masterPush.askDeleteScope).toHaveBeenCalledWith(jasmine.objectContaining({ _id: 's1' }), {
       entity: 'supplier',
       count: 2
@@ -151,11 +163,24 @@ describe('SupplierListComponent delete flow (plan 366)', () => {
   })
 })
 
-describe('SupplierListComponent empty state (plan 711)', () => {
-  it('a search with no match shows one shared empty state', () => {
+describe('SupplierListComponent on screen', () => {
+  const user_ = signal<{ businessRole: 'owner' | 'staff' }>({ businessRole: 'owner' })
+  let router: jasmine.SpyObj<Router>
+  let heroFab: jasmine.SpyObj<HeroFabService>
+  let confirmOpen: jasmine.Spy
+  const NO_PERMISSION = 'אין לך הרשאה לפעולה הזו'
+  // The list restores its search and filters from the session: a search left by an earlier test would hide the rows.
+  const forgetListState = (): void => sessionStorage.removeItem('list-state:suppliers')
+  beforeEach(forgetListState)
+  afterEach(forgetListState)
+
+  function create(businessRole: 'owner' | 'staff') {
+    user_.set({ businessRole })
+    confirmOpen = jasmine.createSpy('open').and.resolveTo(true)
+    heroFab = jasmine.createSpyObj<HeroFabService>('HeroFabService', ['setPageActions', 'clearPageActions'])
     const translation = jasmine.createSpyObj<TranslationService>('TranslationService', ['translate'])
-    translation.translate.and.callFake((k: string | undefined) => k ?? '')
-    const router = jasmine.createSpyObj('Router', ['navigate', 'createUrlTree', 'serializeUrl'], { events: of() })
+    translation.translate.and.callFake((k: string | undefined) => (k === 'no_permission' ? NO_PERMISSION : (k ?? '')))
+    router = jasmine.createSpyObj('Router', ['navigate', 'createUrlTree', 'serializeUrl'], { events: of() })
     TestBed.configureTestingModule({
       imports: [SupplierListComponent, LucideAngularModule.pick(TEST_LUCIDE_ICONS)],
       providers: [
@@ -166,20 +191,56 @@ describe('SupplierListComponent empty state (plan 711)', () => {
         { provide: ProductDataService, useValue: {} },
         { provide: KitchenStateService, useValue: { products_: signal([]) } },
         { provide: MasterPushService, useValue: {} },
-        { provide: ConfirmModalService, useValue: {} },
+        { provide: ConfirmModalService, useValue: { open: confirmOpen } },
         { provide: TranslationService, useValue: translation },
-        { provide: UserService, useValue: { isLoggedIn: signal(true) } },
+        { provide: UserService, useValue: { isLoggedIn: signal(true), user_ } },
         { provide: RequireAuthService, useValue: { requireAuth: () => true } },
         { provide: LoggingService, useValue: jasmine.createSpyObj('LoggingService', ['error', 'info']) },
-        {
-          provide: HeroFabService,
-          useValue: jasmine.createSpyObj('HeroFabService', ['setPageActions', 'clearPageActions'])
-        },
+        { provide: HeroFabService, useValue: heroFab },
         { provide: Router, useValue: router },
         { provide: ActivatedRoute, useValue: { snapshot: { queryParams: {} }, queryParams: of({}) } }
       ]
     })
-    const fixture = TestBed.createComponent(SupplierListComponent)
+    return TestBed.createComponent(SupplierListComponent)
+  }
+
+  const lockOf = (fixture: ComponentFixture<SupplierListComponent>, selector: string): string | null =>
+    fixture.debugElement.query(By.css(selector)).injector.get(DisabledWhyDirective).appDisabledWhy()
+  const ADD = 'button.c-btn-primary'
+
+  it('staff: the add, edit and delete buttons are locked with the reason; a row still opens (plan 918)', async () => {
+    const fixture = create('staff')
+    fixture.detectChanges()
+    // The list writes its filters to the URL as it opens.
+    router.navigate.calls.reset()
+    for (const selector of [ADD, '[aria-label="edit"]', '[aria-label="delete"]']) {
+      expect(lockOf(fixture, selector)).withContext(selector).toBe(NO_PERMISSION)
+    }
+    const root = fixture.nativeElement as HTMLElement
+    root.querySelector<HTMLButtonElement>(ADD)!.click()
+    expect(router.navigate).not.toHaveBeenCalled()
+    expect(heroFab.setPageActions).toHaveBeenCalledOnceWith([], 'replace')
+
+    const error = spyOn(TestBed.inject(UserMsgService), 'onSetErrorMsg')
+    await (fixture.componentInstance as unknown as TestableSupplierList)['onBulkDeleteSelected'](['s1'])
+    expect(error).toHaveBeenCalledOnceWith(NO_PERMISSION)
+    expect(confirmOpen).not.toHaveBeenCalled()
+
+    root.querySelector<HTMLElement>('.c-list-row--link')!.click()
+    expect(router.navigate).toHaveBeenCalledOnceWith(['/suppliers/edit', 's1'])
+  })
+
+  it('owner: the add button works', () => {
+    const fixture = create('owner')
+    fixture.detectChanges()
+    router.navigate.calls.reset()
+    expect(lockOf(fixture, ADD)).toBeNull()
+    ;(fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>(ADD)!.click()
+    expect(router.navigate).toHaveBeenCalledOnceWith(['/suppliers/add'])
+  })
+
+  it('a search with no match shows one shared empty state (plan 711)', () => {
+    const fixture = create('owner')
     ;(fixture.componentInstance as unknown as { searchQuery_: { set(v: string): void } }).searchQuery_.set('zzzz')
     fixture.detectChanges()
     const root = fixture.nativeElement as HTMLElement

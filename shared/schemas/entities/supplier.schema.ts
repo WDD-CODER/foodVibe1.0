@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { baseDocShape, nameField } from '../base.schema'
+import { productSourceSchema } from './product.schema'
 
 export const supplierSchema = z.strictObject({
   ...baseDocShape,
@@ -23,6 +24,8 @@ export const supplierSchema = z.strictObject({
   legacyImport: z.boolean().optional(),
   /** @deprecated legacy-import provenance */
   legacySupplierCode: z.number().optional(),
+  /** Plan 913: the prices this supplier had on products when it was deleted; a restore puts them back. Server-written. */
+  unlinkedFromProducts: z.array(z.strictObject({ productId: z.string(), source: productSourceSchema })).max(500).optional(),
   _masterId: z.string().optional(),
   _userModified: z.boolean().optional()
 })

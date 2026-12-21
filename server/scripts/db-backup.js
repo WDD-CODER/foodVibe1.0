@@ -35,8 +35,7 @@ require('node:dns').setServers(['8.8.8.8', '8.8.4.4']);
 
 // mongodb is not a direct dependency (pnpm is strict): use the driver mongoose carries.
 const { MongoClient } = require('mongoose').mongo;
-const { EJSON } = require('./lib/backup-crypto');
-const { encryptBundle, decryptBundle, summaryLine } = require('./lib/backup-crypto');
+const { toEjson, encryptBundle, decryptBundle, summaryLine } = require('./lib/backup-crypto');
 
 const DEFAULT_OUT_ROOT = path.resolve(__dirname, '..', '..', '..', 'foodvibe-db-backups');
 
@@ -101,7 +100,7 @@ async function runEncrypted({ target, encryptTo }) {
     let grandBytes = 0;
     for (const name of names) {
       const docs = await db.collection(name).find({}).toArray();
-      const bytes = Buffer.byteLength(EJSON.stringify(docs), 'utf8');
+      const bytes = Buffer.byteLength(toEjson(docs), 'utf8');
       bundle.collections[name] = docs;
       manifest.collections[name] = { count: docs.length, bytes };
       grandTotal += docs.length;
@@ -152,7 +151,7 @@ async function run({ target, out }) {
   for (const name of collections) {
     const docs = await db.collection(name).find({}).toArray();
     const file = path.join(outDir, `${name}.json`);
-    fs.writeFileSync(file, EJSON.stringify(docs, null, 2), 'utf8');
+    fs.writeFileSync(file, toEjson(docs, null, 2), 'utf8');
     const bytes = fs.statSync(file).size;
     manifest.collections[name] = { count: docs.length, bytes };
     grandTotal += docs.length;

@@ -79,6 +79,31 @@ src/app/pages/menu-intelligence/components/loading-list/loading-list.component.s
 scripts/test-server.mjs
 shared/auth-error-codes.json
 src/app/core/utils/auth-messages.util.ts
+server/test/release-removed-staff-names.test.js
+src/app/core/components/must-change-password-gate/must-change-password-gate.component.spec.ts
+src/app/core/components/terms-gate/terms-gate.component.spec.ts
+src/app/core/services/access.service.spec.ts
+src/app/core/services/assistant-run-data.service.spec.ts
+src/app/core/services/business.service.spec.ts
+src/app/core/services/front-desk-badge.service.spec.ts
+src/app/core/services/inbox-badge.service.spec.ts
+src/app/core/services/live.service.spec.ts
+src/app/core/services/master-push.service.spec.ts
+src/app/core/services/menu-import-data.service.spec.ts
+src/app/core/services/metadata-registry.service.spec.ts
+src/app/core/services/offline-sync.service.spec.ts
+src/app/core/services/open-balance-badge.service.spec.ts
+src/app/core/services/permission.service.spec.ts
+src/app/core/services/prep-sheet.service.spec.ts
+src/app/core/services/preparation-registry.service.spec.ts
+src/app/core/services/signed-out-redirect.service.spec.ts
+src/app/core/services/station-registry.service.spec.ts
+src/app/core/services/taxonomy-store.service.spec.ts
+src/app/core/services/terms.service.spec.ts
+src/app/core/services/unit-registry.service.spec.ts
+src/app/pages/settings/components/team-invite-modal/team-invite-modal.component.spec.ts
+src/app/pages/settings/components/team-tab/team-tab.component.spec.ts
+docs/workflow-kit/manifest.json
 ```
 
 ## Read Scope
@@ -95,8 +120,6 @@ offer `approved: <path>`; then append the path to the scope block above and retr
 
 - INV-1: preserves — `displayName` is only a label: no permission, no scoping and no business lookup reads it; the token is still signed by the server and `actorOf` still takes the user id from the token.
 - INV-4: preserves — the stored user is a mongoose model (not a `shared/schemas` entity); the stamps that carry the name (`byName`) keep their existing Zod limits, and `displayName` is cut to 60 characters before it is used, below the 80 and 120 limits of those stamps.
-- INV-3: preserves — `server/routes/generic.js` only changes how the new-event actor stamp is built (`actorOf(req)` in place of `{ userId, name: req.user.name }`); no cross-document write moves to the client and the server keeps every consistency write it does today.
-- INV-2: preserves — the change in `server/routes/generic.js` touches only the actor stamp; the business scoping of the route (`businessId` from the server-side session) is untouched and no query loses its tenant filter.
 
 ## Reuse Check
 
@@ -167,13 +190,13 @@ line per commit: `ok` or `conflict: <what>`. STOP for a go only on a `conflict`.
 
 These are the plan's milestones: a Worker does them in order and ticks each one after it is checked.
 
-- [ ] A1: Store an optional real name on every user and check it in one place — add `displayName` (String, trimmed, no default) to the user model and `cleanDisplayName(value)` to the username helper (returns the trimmed string, `null` for empty or non-string, throws nothing; a caller refuses a value longer than 60) — server/models/user.model.js, server/utils/username.js
-- [ ] A2: Let sign-up and the team form save the real name — `POST /auth/signup` and `POST /business/team` read `displayName`, answer 400 `INVALID_DISPLAY_NAME` when longer than 60, store it when present; `toTeamRow` and the team list select carry it — server/routes/auth.js, server/routes/business.js
-- [ ] A3: Make every new stamp use the real name — `signAccess` adds `displayName` to the token payload only when set, `toPublicUser` returns it, `actorOf` returns `name: req.user.displayName || req.user.name` — server/routes/auth.js, server/utils/actor.js
-- [ ] A4: Prove the server side with the finding's own names — cases of the first Done-when item (sign-up, 61 characters, team add and list, loading tick with and without a real name, daily-prep stamp unchanged) — server/test/display-name.test.js
-- [ ] A5: Add the "שם מלא" box to sign-up and carry it to the server — box after the login name, sent by `signup` as `displayName` only when not blank; `User` gets `displayName?` — src/app/core/models/user.model.ts, src/app/core/services/user.service.ts, src/app/core/services/user.service.spec.ts, src/app/core/components/auth-modal/auth-modal.component.ts, src/app/core/components/auth-modal/auth-modal.component.html, public/assets/data/dictionary.json
-- [ ] A6: Add the box to "add team member" and show real names in the team list and top bar — popup box `team-display-name` (counted in `hasChanges_`), `addStaff(name, password, displayName?)`, `TeamMember.displayName?`, the list row and the header show `displayName || name` — src/app/pages/settings/services/team.service.ts, src/app/pages/settings/components/team-add-modal/team-add-modal.component.ts, src/app/pages/settings/components/team-add-modal/team-add-modal.component.html, src/app/pages/settings/components/team-add-modal/team-add-modal.component.spec.ts, src/app/pages/settings/components/team-tab/team-tab.component.html, src/app/core/components/header/header.component.html
-- [ ] A7: Show who loaded each item and when on the loading list — `loadedByText(key)` builds the line from the stored `byName` and `at`, drawn as `<small class="loading-hint">` under a loaded row; cases of the second Done-when item — src/app/pages/menu-intelligence/components/loading-list/loading-list.component.ts, src/app/pages/menu-intelligence/components/loading-list/loading-list.component.html, src/app/pages/menu-intelligence/components/loading-list/loading-list.component.spec.ts, public/assets/data/dictionary.json
+- [x] A1: Store an optional real name on every user and check it in one place — add `displayName` (String, trimmed, no default) to the user model and `cleanDisplayName(value)` to the username helper (returns the trimmed string, `null` for empty or non-string, throws nothing; a caller refuses a value longer than 60) — server/models/user.model.js, server/utils/username.js
+- [x] A2: Let sign-up and the team form save the real name — `POST /auth/signup` and `POST /business/team` read `displayName`, answer 400 `INVALID_DISPLAY_NAME` when longer than 60, store it when present; `toTeamRow` and the team list select carry it — server/routes/auth.js, server/routes/business.js
+- [x] A3: Make every new stamp use the real name — `signAccess` adds `displayName` to the token payload only when set, `toPublicUser` returns it, `actorOf` returns `name: req.user.displayName || req.user.name` — server/routes/auth.js, server/utils/actor.js
+- [x] A4: Prove the server side with the finding's own names — cases of the first Done-when item (sign-up, 61 characters, team add and list, loading tick with and without a real name, daily-prep stamp unchanged) — server/test/display-name.test.js
+- [x] A5: Add the "שם מלא" box to sign-up and carry it to the server — box after the login name, sent by `signup` as `displayName` only when not blank; `User` gets `displayName?` — src/app/core/models/user.model.ts, src/app/core/services/user.service.ts, src/app/core/services/user.service.spec.ts, src/app/core/components/auth-modal/auth-modal.component.ts, src/app/core/components/auth-modal/auth-modal.component.html, public/assets/data/dictionary.json
+- [x] A6: Add the box to "add team member" and show real names in the team list and top bar — popup box `team-display-name` (counted in `hasChanges_`), `addStaff(name, password, displayName?)`, `TeamMember.displayName?`, the list row and the header show `displayName || name` — src/app/pages/settings/services/team.service.ts, src/app/pages/settings/components/team-add-modal/team-add-modal.component.ts, src/app/pages/settings/components/team-add-modal/team-add-modal.component.html, src/app/pages/settings/components/team-add-modal/team-add-modal.component.spec.ts, src/app/pages/settings/components/team-tab/team-tab.component.html, src/app/core/components/header/header.component.html
+- [x] A7: Show who loaded each item and when on the loading list — `loadedByText(key)` builds the line from the stored `byName` and `at`, drawn as `<small class="loading-hint">` under a loaded row; cases of the second Done-when item — src/app/pages/menu-intelligence/components/loading-list/loading-list.component.ts, src/app/pages/menu-intelligence/components/loading-list/loading-list.component.html, src/app/pages/menu-intelligence/components/loading-list/loading-list.component.spec.ts, public/assets/data/dictionary.json
 
 ## Technical Considerations
 - Backend / API: two existing routes read one more optional field; one existing list answer carries it; no new route.
@@ -201,3 +224,13 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - behaviour: the loaded-by line shows only when the stored `byName` is not empty; the time is Asia/Jerusalem and gets a date when the tick was not today.
 - behaviour: no job title is added (display name only).
 - size: 20 files (1 new, 19 changed) — larger than the usual 8 because one name must go through the user record, the token, two forms, two lists and the loading list; one cause, two findings.
+- round 3 (run readiness-fixes-4): the code of `park/readiness-fixes-4-948` was applied on the current run branch
+  (3-way, no conflict); A3 is closed: `server/routes/generic.js` (new event) stamps with `actorOf(req)`, with a case in
+  `server/test/display-name.test.js`. The refresh fallback that rebuilds the user from token claims keeps `displayName`.
+- scripts/test-server.mjs: a long focused server list runs in batches under the 8191-character cmd.exe limit.
+- behaviour: a `displayName` over 60 characters from "add team member" shows `display_name_too_long` (new dictionary key)
+  — reverse: drop the key and its mapping.
+- evidence: `pnpm exec vitest run` (server; display-name, business-team, events-loading, daily-prep, generic, clients,
+  event-crew, auth-* and others, 16 files) → exit 0, 259 passed.
+- evidence: `pnpm exec ng test --include` (loading-list, team-add-modal, user.service, auth-modal, header, team-tab,
+  team.service, auth-messages, translation pipe) → exit 0, TOTAL: 174 SUCCESS.

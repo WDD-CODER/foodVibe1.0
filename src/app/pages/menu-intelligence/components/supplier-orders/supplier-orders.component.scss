@@ -1,4 +1,5 @@
 @use '../../../../core/styles/breakpoints' as *;
+@use '../section-title' as st;
 
 /* The card lives in the shared popup frame (its own view), so reach it through :host. Outside the layer: the engine
    `.c-modal-card` is unlayered and would beat a layered rule. */
@@ -19,16 +20,7 @@
   }
 
   .so-title {
-    display: flex;
-    flex: 1;
-    align-items: center;
-    gap: var(--space-2);
-
-    margin: 0;
-
-    font-size: var(--fs-lg);
-    font-weight: var(--fw-bold);
-    color: var(--color-text-main);
+    @include st.section-title;
   }
 
   /* Plan 820: from tablet width up the cards flow in two equal columns (CSS columns): each card is as tall as its own

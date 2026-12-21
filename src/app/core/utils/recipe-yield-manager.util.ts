@@ -343,12 +343,15 @@ export class RecipeYieldManager {
         }
       }
     } else {
+      // Plan 914: a yield typed in portions carries over to the dish; any other unit gives 1 portion.
+      let typedPortions = 1
       if (conversions?.length > 0) {
         const { amount, unit } = conversions.at(0).value as { amount: number; unit: string }
         this.lastPrepYield_.set({ amount, unit, manual: this.isManualOverride_() })
+        if ((unit === 'dish' || unit === 'portion') && amount >= 1) typedPortions = Math.max(1, Math.round(amount))
       }
       this.form().get('recipe_type')?.setValue('dish')
-      const portions = this.lastDishPortions_() ?? 1
+      const portions = this.lastDishPortions_() ?? typedPortions
       this.form().get('serving_portions')?.setValue(portions, { emitEvent: true })
       if (conversions?.length > 0) conversions.at(0).patchValue({ amount: portions, unit: 'dish' })
     }

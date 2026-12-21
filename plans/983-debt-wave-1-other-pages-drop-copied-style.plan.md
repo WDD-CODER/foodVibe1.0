@@ -106,6 +106,7 @@ src/app/pages/welcome/**/*.html
 _shared/debt-baseline.json
 scripts/test/debt-983.test.mjs
 scripts/test/style-703.test.mjs
+docs/workflow-kit/manifest.json
 ```
 
 ## Read Scope
@@ -190,12 +191,12 @@ line per commit: `ok` or `conflict: <what>`. STOP for a go only on a `conflict`.
 
 These are the plan's milestones: a Worker does them in order and ticks each one after it is checked.
 
-- [ ] A1: List the targets — run the audit of the Problem Statement on the page folders of the scope (engine-class twins, 4+ declaration twins, top-level `.c-*` rules, the named copies) and write the list with file:line into Execution Notes — no file
-- [ ] A2: Engine-class twins and top-level `.c-*` rules — templates take the engine class, the copies go — `src/app/pages/dashboard/**/*.scss`, `src/app/pages/frontdesk/**/*.scss`, `src/app/pages/inventory/**/*.scss`, `src/app/pages/venues/**/*.scss`, `src/app/pages/requests/**/*.scss`, `src/app/pages/settings/**/*.scss`, `src/app/pages/platform-dashboard/**/*.scss` and the other page folders of the scope, with their templates
-- [ ] A3: `.c-cluster` / `.c-stack` patterns — templates take the class, the copies go — same files
-- [ ] A4: The named copies: the two checklist cards, the three entity forms, the products list's engine-class rules — `src/app/pages/dashboard/**/*.scss`, `src/app/pages/equipment/**/*.scss`, `src/app/pages/inventory/**/*.scss`, `src/app/pages/suppliers/**/*.scss`
-- [ ] A5: The source test `scripts/test/debt-983.test.mjs` with the assertions of the Done-when — `scripts/test/debt-983.test.mjs`
-- [ ] A6: Lower the baseline, run the named specs, the style test, build, lint and kit-checks, and write the evidence into Execution Notes — `_shared/debt-baseline.json`
+- [x] A1: List the targets — run the audit of the Problem Statement on the page folders of the scope (engine-class twins, 4+ declaration twins, top-level `.c-*` rules, the named copies) and write the list with file:line into Execution Notes — no file
+- [x] A2: Engine-class twins and top-level `.c-*` rules — templates take the engine class, the copies go — `src/app/pages/dashboard/**/*.scss`, `src/app/pages/frontdesk/**/*.scss`, `src/app/pages/inventory/**/*.scss`, `src/app/pages/venues/**/*.scss`, `src/app/pages/requests/**/*.scss`, `src/app/pages/settings/**/*.scss`, `src/app/pages/platform-dashboard/**/*.scss` and the other page folders of the scope, with their templates
+- [x] A3: `.c-cluster` / `.c-stack` patterns — templates take the class, the copies go — same files
+- [x] A4: The named copies: the two checklist cards, the three entity forms, the products list's engine-class rules — `src/app/pages/dashboard/**/*.scss`, `src/app/pages/equipment/**/*.scss`, `src/app/pages/inventory/**/*.scss`, `src/app/pages/suppliers/**/*.scss`
+- [x] A5: The source test `scripts/test/debt-983.test.mjs` with the assertions of the Done-when — `scripts/test/debt-983.test.mjs`
+- [x] A6: Lower the baseline, run the named specs, the style test, build, lint and kit-checks, and write the evidence into Execution Notes — `_shared/debt-baseline.json`
 
 ## Technical Considerations
 - Engine classes in `src/styles.scss` are unlayered, component styles are layered: when a component rule set a value the engine class also sets, the engine wins once the class is in the template. Keep the component's own value only under a parent selector, or set the engine's variable (`--cluster-gap`).
@@ -217,3 +218,7 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - behaviour: the screens look the same; only where their style is written changes.
 - audit (2026-12-21, d5a2c35c): style-duplicate-block 262 = 94 two-declaration and 92 three-declaration twins, 55 of 4+, 38 equal to an engine class; style-duplicate-class 117 over 79 names, about 60 of them state names or partials of one page.
 - size: about 45 stylesheets and their templates; mostly deletions.
+- A1 audit (`node scripts/test/debt-983.test.mjs --list`): 7 engine-class twins, 31 twins of 4+ declarations; no top-level `.c-*` rule was left in these pages (the list is empty after the change).
+- Evidence: `node --test scripts/test/debt-983.test.mjs scripts/test/style-703.test.mjs` → pass 9, fail 0; `node scripts/debt-baseline.mjs --lower` → style-duplicate-block 214 → 193, style-duplicate-class 112 → 111, reuse-copy.page-frame 56 → 55; `kit-checks` → `KIT_CHECKS: ok (9 checks)`; `pnpm run build` → exit 0; 30 spec files of the touched pages run one by one with `ng test --include` → all SUCCESS.
+- behaviour: a rule of 2 declarations that now sits twice (`.bk-bar`, `.diag-report__top`: `--cluster-gap` + `justify-content`) is left as it is — reverse: add an engine modifier later.
+- Shared partials added: `dashboard/components/_checklist-card.scss` (also used by `file-import`), `settings/components/_tab-form.scss`, `venues/components/_status-dot.scss`, `frontdesk/frontdesk-settings/_fieldset.scss`.

@@ -35,7 +35,7 @@
       type="button"
       class="c-btn-primary"
       (click)="onAdd()"
-      [appDisabledWhy]="!isLoggedIn() ? ('sign_in_to_use' | translatePipe) : null"
+      [appDisabledWhy]="writeWhy_() ? (writeWhy_()! | translatePipe) : null"
     >
       <lucide-icon name="plus" [size]="18"></lucide-icon>
       <span class="btn-label">{{ 'add' | translatePipe }}</span>
@@ -46,7 +46,7 @@
     <app-selection-bar
       [selectionState]="selection"
       [selectableIds]="filteredSupplierIds_()"
-      [editableFields]="editableFields_"
+      [editableFields]="staffLocked_() ? [] : editableFields_"
       (bulkDelete)="onBulkDeleteSelected($event)"
       (bulkEdit)="onBulkEdit($event)"
     />
@@ -108,7 +108,7 @@
           messageKey="empty_suppliers"
           icon="truck"
           ctaLabelKey="add_supplier"
-          [ctaDisabledWhy]="!isLoggedIn() ? ('sign_in_to_use' | translatePipe) : null"
+          [ctaDisabledWhy]="writeWhy_() ? (writeWhy_()! | translatePipe) : null"
           (ctaClick)="onAdd()"
         />
       } @else {
@@ -180,7 +180,7 @@
               class="c-icon-btn"
               (click)="onEdit(item); $event.stopPropagation()"
               [attr.aria-label]="'edit' | translatePipe"
-              [appDisabledWhy]="!isLoggedIn() ? ('sign_in_to_use' | translatePipe) : null"
+              [appDisabledWhy]="writeWhy_() ? (writeWhy_()! | translatePipe) : null"
             >
               <lucide-icon name="pencil" [size]="16"></lucide-icon>
             </button>
@@ -192,7 +192,7 @@
                 class="c-icon-btn danger"
                 (click)="onDelete(item); $event.stopPropagation()"
                 [attr.aria-label]="'delete' | translatePipe"
-                [appDisabledWhy]="!isLoggedIn() ? ('sign_in_to_use' | translatePipe) : null"
+                [appDisabledWhy]="writeWhy_() ? (writeWhy_()! | translatePipe) : null"
               >
                 <lucide-icon name="trash-2" [size]="16"></lucide-icon>
               </button>

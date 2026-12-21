@@ -41,8 +41,32 @@ export function formatQty(qty: number, unit: string): { qty: number; unit: strin
   return { qty: Math.ceil(roundTo(q, 6)), unit: trimmed }
 }
 
+/**
+ * Plan 942 — the cook view's exact amount: kg becomes whole grams, liter whole ml; any other unit is unchanged.
+ * An amount that would round to 0 stays in its own unit.
+ */
+export function cookAmount(qty: number, unit: string): { qty: number; unit: string } {
+  const trimmed = (unit ?? '').trim()
+  const key = UNIT_ALIASES[trimmed] ?? trimmed
+  const small = key === 'kg' ? 'gram' : key === 'liter' ? 'ml' : null
+  const whole = Math.round(roundTo(qty * 1000, 6))
+  if (!small || (whole === 0 && qty > 0)) return { qty, unit }
+  return { qty: whole, unit: small }
+}
+
+/** `₪1,234.50`; a loss is `-₪51.60`, and an amount that rounds to zero carries no minus. */
 export function formatMoney(n: number): string {
-  return '₪' + roundMoney(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+  const amount = roundMoney(n)
+  const digits = Math.abs(amount).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+  return `${amount < 0 ? '-' : ''}₪${digits}`
+}
+
+/** A weight as text: whole grams below 1,000 g, kg (up to 2 decimals) from there. `translate` gives the Hebrew. */
+export function formatWeight(grams: number, translate: (key: string) => string): string {
+  const whole = Math.round(grams)
+  const kg = whole >= 1000
+  const amount = kg ? roundTo(whole / 1000, 2) : whole
+  return translate(kg ? 'weight_kg_text' : 'weight_g_text').replace('{n}', String(amount))
 }
 
 export function formatPct1(n: number): string {

@@ -1,5 +1,5 @@
 <section class="baseline-tab" dir="rtl">
-  <form class="baseline-form c-glass-panel" data-testid="baseline-form" [formGroup]="form" (ngSubmit)="save()">
+  <form class="baseline-form c-stack c-glass-panel" data-testid="baseline-form" [formGroup]="form" (ngSubmit)="save()">
     <p class="baseline-intro">{{ 'baseline_intro' | translatePipe }}</p>
     @for (field of fields; track field.key) {
       <app-form-field appNumberBox [label]="field.labelKey" [forId]="'baseline-' + field.key">

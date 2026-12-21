@@ -296,11 +296,11 @@ $prep-grid-template: 1.5rem minmax(0, 2.5fr) minmax(0, 1fr) minmax(0, 1.5fr) min
 /* Recipe builder unified tablet/mobile breakpoint */
 @media (max-width: $break-phone-max) {
   // Preparation steps: row 1 = drag + number + instruction (full width);
-  // row 2 = the step buttons only, compact, aligned to the inline end.
+  // Plan 973: the step buttons stay in that row, at the inline end; a timer row opens under it.
   .workflow-grid .grid-row {
-    grid-template-columns: auto minmax(0, 1fr);
-    grid-template-rows: auto auto;
-    gap: var(--space-1);
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-rows: auto;
+    gap: var(--space-2);
 
     margin-block: var(--space-1);
     margin-inline: var(--space-1);
@@ -308,13 +308,13 @@ $prep-grid-template: 1.5rem minmax(0, 2.5fr) minmax(0, 1fr) minmax(0, 1.5fr) min
     padding-inline: var(--space-2);
 
     &.timer-open {
-      grid-template-rows: auto auto auto;
+      grid-template-rows: auto auto;
     }
 
     .col-drag-id {
       grid-column: 1;
       grid-row: 1;
-      gap: var(--space-1);
+      gap: var(--space-2);
     }
 
     .col-instruction {
@@ -324,8 +324,9 @@ $prep-grid-template: 1.5rem minmax(0, 2.5fr) minmax(0, 1fr) minmax(0, 1.5fr) min
     }
 
     .col-step-actions {
-      grid-column: 1 / -1;
-      grid-row: 2;
+      grid-column: 3;
+      grid-row: 1;
+      flex-wrap: nowrap;
       justify-content: flex-end;
       gap: 0.125rem;
     }

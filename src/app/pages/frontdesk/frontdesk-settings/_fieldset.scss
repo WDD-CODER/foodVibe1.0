@@ -1,0 +1,8 @@
+// A fieldset with its browser frame removed, laid out as a `c-stack` column (plan 983): the settings page and a request-kind card.
+@mixin fs-fieldset {
+  --stack-gap: var(--space-4);
+
+  margin: 0;
+  padding: 0;
+  border: 0;
+}

@@ -5,6 +5,7 @@
  */
 const { LIVE } = require('../jobs/purge-deleted')
 const { businessModules } = require('../middleware/require-module')
+const { choiceOptionsOf } = require('../generated/schemas/front-desk-templates')
 
 const PUBLIC_STATUSES = ['pilot', 'active']
 const PUBLIC_RULES = ['minPartySize', 'maxPartySize', 'minLeadHours', 'maxLeadDays']
@@ -26,9 +27,10 @@ function publicView(profile) {
     .filter(([, cfg]) => cfg?.enabled)
     .map(([kind, cfg]) => ({
       kind,
-      questions: (cfg.questions ?? []).map(q => ({
-        key: q.key, label: q.label, type: q.type, required: q.required, ...(q.options && { options: q.options }),
-      })),
+      questions: (cfg.questions ?? []).map(q => {
+        const options = q.type === 'choice' ? choiceOptionsOf(q) : q.options
+        return { key: q.key, label: q.label, type: q.type, required: q.required, ...(options && { options }) }
+      }),
       rules: Object.fromEntries(PUBLIC_RULES.filter(k => cfg.rules?.[k] !== undefined).map(k => [k, cfg.rules[k]])),
       ...(cfg.defaultDurationMinutes !== undefined && { durationMinutes: cfg.defaultDurationMinutes }),
     }))

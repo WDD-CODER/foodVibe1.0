@@ -264,10 +264,10 @@ describe('PUT /api/v1/admin/users/:userId/ai-allowance', () => {
 });
 
 describe('GET /api/v1/ai/usage mine', () => {
-  it('has no mine without a token', async () => {
+  it('answers 401 without a token', async () => {
     const res = await request(app).get('/api/v1/ai/usage');
-    expect(res.status).toBe(200);
-    expect(res.body.mine).toBeUndefined();
+    expect(res.status).toBe(401);
+    expect(res.body).toEqual({ error: 'No token provided' });
   });
   it('gives a signed-in user what is left', async () => {
     const id = await addUser({ aiAllowance: 5, aiCallsUsed: 3 });

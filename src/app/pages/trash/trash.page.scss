@@ -11,15 +11,6 @@
     text-overflow: ellipsis;
   }
 
-  /* Plan 901: the row actions are icon buttons on one line at every width. */
-  .actions-cell {
-    display: flex;
-    flex-wrap: nowrap;
-    gap: var(--space-1);
-    align-items: center;
-    justify-content: flex-end;
-  }
-
   .filter-label {
     color: var(--color-text-muted);
     font-size: var(--fs-sm);

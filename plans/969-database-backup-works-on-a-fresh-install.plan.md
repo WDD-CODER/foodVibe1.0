@@ -47,6 +47,7 @@ server/scripts/db-restore.js
 server/scripts/db-backup.js
 server/test/backup-crypto.test.js
 server/test/db-backup-bson.test.js
+docs/workflow-kit/manifest.json
 ```
 
 ## Read Scope
@@ -98,9 +99,9 @@ line per commit: `ok` or `conflict: <what>`. STOP for a go only on a `conflict`.
 
 These are the plan's milestones: a Worker does them in order and ticks each one after it is checked.
 
-- [ ] A1: Use the driver's own BSON library in the backup and the restore — take `EJSON` from `require('mongoose').mongo.BSON` first (drop the separate `bson` lookup, or keep it only as a last fallback), in both files — server/scripts/lib/backup-crypto.js, server/scripts/db-restore.js
-- [ ] A2: Name the cause if the libraries ever disagree — wrap the serialize step so an "Unsupported BSON version" error is rethrown as "backup: the BSON library and the database driver do not match (…)" with both versions — server/scripts/db-backup.js
-- [ ] A3: Prove it with a round trip through mongoose's driver — ObjectId, Date, Decimal128, nested array; serialize, parse back, compare; and assert the serializer is the driver's — server/test/db-backup-bson.test.js, server/test/backup-crypto.test.js
+- [x] A1: Use the driver's own BSON library in the backup and the restore — take `EJSON` from `require('mongoose').mongo.BSON` first (drop the separate `bson` lookup, or keep it only as a last fallback), in both files — server/scripts/lib/backup-crypto.js, server/scripts/db-restore.js
+- [x] A2: Name the cause if the libraries ever disagree — wrap the serialize step so an "Unsupported BSON version" error is rethrown as "backup: the BSON library and the database driver do not match (…)" with both versions — server/scripts/db-backup.js
+- [x] A3: Prove it with a round trip through mongoose's driver — ObjectId, Date, Decimal128, nested array; serialize, parse back, compare; and assert the serializer is the driver's — server/test/db-backup-bson.test.js, server/test/backup-crypto.test.js
 
 ## Technical Considerations
 - Backend / API: none. Auth and validation: none. Security surface: backup files (unchanged format; existing snapshots still restore). Data / migration: none.
@@ -114,3 +115,7 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 
 ## Execution Notes
 - behaviour: the driver's BSON is used first; a separate `bson` package only when mongoose exposes none.
+- A1-A3: `toEjson` lives in server/scripts/lib/backup-crypto.js, used by both backup modes and the encrypted bundle; db-restore.js takes MongoClient from mongoose and EJSON from that file.
+- `vitest run test/backup-crypto.test.js` -> exit 0, 7 passed; `vitest run test/db-backup-bson.test.js` -> exit 0, 4 passed (in-memory database).
+- `node --test scripts/test/db-backup-actions.test.mjs` -> 5 pass; `node --test scripts/test/db-target-usage.test.mjs` -> 9 pass.
+- The scope guard refused a read-only shell lookup as `db-write` (a kit false match, as in ask 969-1); files were read with Read/Grep instead.

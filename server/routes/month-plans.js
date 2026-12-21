@@ -3,8 +3,8 @@
  * Plan 727 (monthly plan): one document per business and month. Every route is money: the owner and a consultant with a
  * live grant pass, staff are refused (reads too). The module gate reads the ACTIVE business.
  * Plan 868: also closes a month (freezing its dish sales month in the same request), reopens it with a reason kept in
- * the month's history, and adds up the month's approved invoices. Logs carry the month id and key only, never an
- * amount or a reason.
+ * the month's history, and adds up the month's approved invoices. Plan 924: closes one invoice line flagged for
+ * review. Logs carry ids and the month key only, never an amount or a reason.
  */
 const { Router } = require('express')
 const mongoose = require('mongoose')
@@ -17,7 +17,7 @@ const { assertCan } = require('../utils/permissions')
 const { actorOf } = require('../utils/actor')
 const { newId } = require('../utils/id')
 const { getBusiness } = require('../services/business')
-const { monthPurchases } = require('../services/month-purchases')
+const { monthPurchases, isInMonth, isClosableLine } = require('../services/month-purchases')
 const { BUSINESS_SETTINGS_DEFAULTS, monthPlanCreateInputSchema, monthPlanUpdateInputSchema, monthCloseInputSchema, monthReopenInputSchema } = require('../generated/schemas/entities')
 const { MONTH_KEY_PATTERN, MONTH_TARGET_DEFAULTS, defaultFixed, defaultLabour } = require('../generated/schemas/month/month-rules')
 
@@ -147,19 +147,79 @@ const dishCol = () => mongoose.connection.db.collection(DISH_MONTHS)
 const HISTORY_MAX = 200
 const UNFREEZE = { $unset: { closedAt: '', closedBy: '', frozen: '' } }
 
-// GET /api/v1/month-plans/:month/invoice-purchases -> { total, invoices, lines, undated, unfinished }
+const INVOICES = 'invoices'
+const invoiceCol = () => mongoose.connection.db.collection(INVOICES)
+
+// GET /api/v1/month-plans/:month/invoice-purchases -> { total, invoices, lines, undated, unfinished, unfinishedLines }
 router.get('/:month/invoice-purchases', async (req, res) => {
   const month = monthOf(req)
   if (!month) return res.status(400).json({ error: 'INVALID_MONTH' })
   try {
     const doc = await col().findOne({ ...scopeFilter(req), month }, { projection: { dealerType: 1, vatRatePct: 1 } })
     if (!doc) return res.status(404).json({ error: 'MONTH_NOT_FOUND' })
-    const invoices = await mongoose.connection.db.collection('invoices').find(scopeFilter(req)).toArray()
+    const invoices = await invoiceCol().find(scopeFilter(req)).toArray()
     res.json(monthPurchases(invoices, month, doc.dealerType, doc.vatRatePct))
   } catch (err) {
     fail(req, res, 'month.invoices.failed', err)
   }
 })
+
+/**
+ * POST /api/v1/month-plans/:month/invoice-lines/close { invoiceId, line } -> 200 { ok: true } (plan 924). The owner
+ * confirms the price of one line flagged for review, so the month counts it. 404 unless the invoice is the caller's,
+ * dated in this month, and its line `line` is flagged and has an amount.
+ */
+router.post('/:month/invoice-lines/close', async (req, res) => {
+  const month = monthOf(req)
+  if (!month) return res.status(400).json({ error: 'INVALID_MONTH' })
+  const { invoiceId, line } = req.body ?? {}
+  if (typeof invoiceId !== 'string' || !invoiceId || !Number.isInteger(line) || line < 0) {
+    req.log.info({ event: 'month.invoice_line.failed', reason: 'validation' })
+    return res.status(400).json({ error: 'INVALID_LINE' })
+  }
+  try {
+    const invoice = await invoiceCol().findOne({ ...scopeFilter(req), _id: invoiceId })
+    if (!invoice || !isInMonth(invoice, month) || !isClosableLine(invoice.lines?.[line])) {
+      return res.status(404).json({ error: 'LINE_NOT_FOUND' })
+    }
+    const updatedAt = Date.now()
+    const lines = invoice.lines.map((l, i) => (i === line ? { ...l, needsReview: false } : l))
+    const check = checkStoredDoc(INVOICES, { ...invoice, lines, updatedAt })
+    if (!check.ok) {
+      req.log.warn({ event: 'month.invoice_line.failed', reason: 'stored_doc', issues: check.issues.length })
+      return res.status(400).json({ error: 'Validation failed', issues: check.issues })
+    }
+    const flag = `lines.${line}.needsReview`
+    const done = await invoiceCol().updateOne(
+      { ...scopeFilter(req), _id: invoiceId, [flag]: true },
+      { $set: { [flag]: false, updatedAt } }
+    )
+    if (done.matchedCount !== 1) return res.status(404).json({ error: 'LINE_NOT_FOUND' })
+    req.log.info({ event: 'month.invoice_line.closed', invoiceId, month })
+    res.json({ ok: true })
+  } catch (err) {
+    fail(req, res, 'month.invoice_line.failed', err)
+  }
+})
+
+/**
+ * Plan 924: freezes the month's dish sales, writing an empty month first when none was saved (so a close always keeps
+ * the dish costs). @returns the undo of what it did, or null when it changed nothing.
+ */
+async function freezeDishMonth(scope, stored, freeze) {
+  const unfreeze = () => dishCol().updateOne(scope, UNFREEZE)
+  if (!(await dishCol().findOne(scope, { projection: { _id: 1 } }))) {
+    try {
+      await dishCol().insertOne(stored)
+      return () => dishCol().deleteOne({ ...scope, _id: stored._id })
+    } catch (err) {
+      // A month saved from «מכירות החודש» at the same moment: freeze that one instead.
+      if (err?.code !== 11000) throw err
+    }
+  }
+  const hit = await dishCol().updateOne({ ...scope, closedAt: { $exists: false } }, { $set: freeze })
+  return hit.modifiedCount === 1 ? unfreeze : null
+}
 
 // POST /api/v1/month-plans/:month/close { dishes? } -> 200 the stored month; freezes the dish sales month with it
 router.post('/:month/close', async (req, res) => {
@@ -167,7 +227,7 @@ router.post('/:month/close', async (req, res) => {
   if (!month) return res.status(400).json({ error: 'INVALID_MONTH' })
   const parsed = monthCloseInputSchema.safeParse(req.body ?? {})
   if (!parsed.success) return invalid(req, res, 'month.closed.failed', parsed)
-  let frozen = false
+  let undoFreeze = null
   const dishScope = { ...scopeFilter(req), month }
   try {
     const doc = await col().findOne({ ...scopeFilter(req), month })
@@ -188,22 +248,39 @@ router.post('/:month/close', async (req, res) => {
       closedBy: actor.userId,
       frozen: { at: now, vatRatePct: doc.vatRatePct, dealerType: doc.dealerType, dishes: parsed.data.dishes ?? [] }
     }
-    const hit = await dishCol().updateOne({ ...dishScope, closedAt: { $exists: false } }, { $set: freeze })
-    frozen = hit.modifiedCount === 1
+    // The same fields the generic route gives a new dish month, so a later save of «מכירות החודש» fills this record.
+    const dishMonth = {
+      _id: newId(),
+      schemaVersion: 2,
+      userId: actor.userId,
+      businessId: req.user.businessId,
+      createdBy: actor.userId,
+      createdAt: now,
+      updatedAt: now,
+      month,
+      rows: [],
+      ...freeze
+    }
+    const dishCheck = checkStoredDoc(DISH_MONTHS, dishMonth)
+    if (!dishCheck.ok) {
+      req.log.warn({ event: 'month.closed.failed', reason: 'stored_dish_month', issues: dishCheck.issues.length })
+      return res.status(400).json({ error: 'Validation failed', issues: dishCheck.issues })
+    }
+    undoFreeze = await freezeDishMonth(dishScope, dishMonth, freeze)
     const done = await col().updateOne(
       { _id: doc._id, ...scopeFilter(req), status: 'open' },
       { $set: { status: 'closed', closedAt: now, closedBy: actor.userId, history, updatedAt: now } }
     )
     if (done.matchedCount !== 1) {
-      if (frozen) await dishCol().updateOne(dishScope, UNFREEZE)
+      await undoFreeze?.()
       return res.status(409).json({ error: 'MONTH_CLOSED' })
     }
     req.log.info({ event: 'month.closed', monthId: doc._id, month })
     res.json(next)
   } catch (err) {
-    if (frozen) {
+    if (undoFreeze) {
       try {
-        await dishCol().updateOne(dishScope, UNFREEZE)
+        await undoFreeze()
       } catch (undoErr) {
         req.log.error({ err: undoErr, event: 'month.closed.undo_failed' })
       }

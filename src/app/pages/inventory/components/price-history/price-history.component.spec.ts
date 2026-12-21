@@ -23,6 +23,10 @@ const row = (at: number, supplierId: string, price: number, extra: Partial<Price
 describe('PriceHistoryComponent (plan 856)', () => {
   let getRows: jasmine.Spy
   let canMoney: boolean
+  let productBase: string | undefined
+  beforeEach(() => {
+    productBase = undefined
+  })
 
   async function setup(opts: { rows?: PriceHistoryRow[]; money?: boolean; fail?: boolean } = {}): Promise<HTMLElement> {
     canMoney = opts.money ?? true
@@ -39,7 +43,7 @@ describe('PriceHistoryComponent (plan 856)', () => {
         {
           provide: KitchenStateService,
           useValue: {
-            productsById_: signal(new Map([['p1', { _id: 'p1', nameHebrew: 'עגבנייה' }]])),
+            productsById_: signal(new Map([['p1', { _id: 'p1', nameHebrew: 'עגבנייה', baseUnit: productBase }]])),
             suppliersById_: signal(
               new Map([
                 ['s1', { _id: 's1', nameHebrew: 'ירקן' }],
@@ -72,6 +76,16 @@ describe('PriceHistoryComponent (plan 856)', () => {
     expect(el.textContent).toContain('+5.0%')
   })
 
+  it('plan 929: a gram product reads per kg with the unit named', async () => {
+    productBase = 'gram'
+    const el = await setup({ rows: [row(1000, 's1', 0.015, { prevPrice: 0.012, changePct: 25 })] })
+    const cells = el.querySelectorAll('[data-testid="price-history-row"] span')
+    expect(cells[1].textContent).toContain('12.00')
+    expect(cells[2].textContent).toContain('15.00')
+    expect(cells[1].textContent).toContain('לkg')
+    expect(el.textContent).toContain('+25.0%')
+  })
+
   it('names a deleted supplier', async () => {
     const el = await setup({ rows: [row(1000, 'gone', 10)] })
     expect(el.querySelector('h2')?.textContent).toContain('price_history_deleted_supplier')
@@ -81,6 +95,20 @@ describe('PriceHistoryComponent (plan 856)', () => {
     const el = await setup({ rows: [row(1000, '', 100)] })
     expect(el.querySelector('h2')?.textContent).toContain('price_history_no_supplier')
     expect(el.textContent).not.toContain('price_history_deleted_supplier')
+  })
+
+  it('plan 923: an invoice row shows the invoice date and the day it was saved', async () => {
+    const saved = new Date(2026, 11, 16, 12).getTime()
+    const el = await setup({ rows: [row(saved, 's1', 10, { source: 'invoice', invoiceDate: '2027-01-11' })] })
+    expect(el.querySelector('[data-testid="price-history-date"]')?.textContent?.trim()).toBe('11.1.27')
+    const line = el.querySelector('[data-testid="price-history-saved"]')?.textContent?.replace(/\s+/g, ' ').trim()
+    expect(line).toBe('price_history_saved_on 16.12.26')
+  })
+
+  it('plan 923: a row without an invoice date shows only its saved day', async () => {
+    const el = await setup({ rows: [row(new Date(2026, 11, 16, 12).getTime(), 's1', 10)] })
+    expect(el.querySelector('[data-testid="price-history-date"]')?.textContent?.trim()).toBe('16.12.26')
+    expect(el.querySelector('[data-testid="price-history-saved"]')).toBeNull()
   })
 
   it('shows the empty state when nothing changed', async () => {

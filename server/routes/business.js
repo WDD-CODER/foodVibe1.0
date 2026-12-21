@@ -5,7 +5,7 @@ const { publishAfterWrite } = require('../services/live-bus')
 const { createRateLimiter } = require('../middleware/rate-limit')
 const { verifyToken } = require('../middleware/auth')
 const { requireModule } = require('../middleware/require-module')
-const { getBusiness, setHiddenLogisticsKeys, setStaffVisibleStages, setBusinessName, setBusinessKind, setBusinessSettings, setBusinessBaseline, setMenuDesignDefault } = require('../services/business')
+const { getBusiness, setHiddenLogisticsKeys, setStaffVisibleStages, setBusinessName, setBusinessKind, setBusinessSettings, freezeInvoiceVatRate, setBusinessBaseline, setMenuDesignDefault } = require('../services/business')
 const { assertCan, can } = require('../utils/permissions')
 const { checkStoredDoc } = require('../middleware/validate')
 const { actorOf } = require('../utils/actor')
@@ -13,11 +13,12 @@ const { frontDeskSetup } = require('../services/front-desk-setup')
 const { BASE_DESIGN_ID } = require('../generated/schemas/menu-design')
 const { frontDeskIntakeSchema } = require('../generated/schemas/front-desk-intake.schema')
 const { templateFor } = require('../generated/schemas/front-desk-templates')
-const { isValidUsername, isValidPasswordHash, releasedUsername } = require('../utils/username')
+const { isValidUsername, isValidPasswordHash, releasedUsername, cleanDisplayName, DISPLAY_NAME_MAX } = require('../utils/username')
 const { newId } = require('../utils/id')
 const User = require('../models/user.model')
 const { STAFF_EMAIL_DOMAIN } = require('../utils/user-email')
 const { revokeAllSessions } = require('../services/sessions')
+const loginThrottle = require('../services/login-throttle')
 const invites = require('../services/team-invites')
 const { modulesOf, modulesForKind } = require('../generated/schemas/modules')
 const { businessSettingsSchema, businessNameInputSchema, businessKindInputSchema, staffVisibleStagesInputSchema, logisticsHiddenInputSchema, baselineInputSchema, menuDesignDefaultInputSchema,BUSINESS_SETTINGS_DEFAULTS } = require('../generated/schemas/entities')
@@ -51,6 +52,12 @@ router.get('/', verifyToken, async (req, res) => {
     const business = await getBusiness(req.user.businessId)
     if (!business) return res.status(404).json({ error: 'Business not found' })
     const { platformHistory: _platformHistory, ...visible } = business // the platform admin's own notes stay off the member's copy
+    // Plan 917 (ADR 0038): staff get the default settings (no pay rates, no month targets) and no baseline.
+    if (req.user.businessRole === 'staff') {
+      const { baseline: _baseline, ...rest } = visible
+      const { monthTargets: _targets, ...defaults } = BUSINESS_SETTINGS_DEFAULTS
+      return res.json({ ...rest, settings: { ...defaults } })
+    }
     res.json({ ...visible, settings: { ...BUSINESS_SETTINGS_DEFAULTS, ...(business.settings ?? {}) } })
   } catch (err) {
     req.log.error({ err, event: 'business.get.failed' })
@@ -69,11 +76,16 @@ router.put('/settings', verifyToken, async (req, res) => {
     }
     // A body without an optional key keeps the stored value (an older form must not wipe it).
     let settings = parsed.data
+    const storedSettings = (await getBusiness(req.user.businessId))?.settings ?? {}
     if (OPTIONAL_SETTINGS_KEYS.some(key => settings[key] === undefined)) {
-      const storedSettings = (await getBusiness(req.user.businessId))?.settings ?? {}
       for (const key of OPTIONAL_SETTINGS_KEYS) {
         if (settings[key] === undefined && storedSettings[key] !== undefined) settings = { ...settings, [key]: storedSettings[key] }
       }
+    }
+    // Plan 921: the invoices made so far keep the old rate; this is the last moment it is known.
+    const oldVatRatePct = storedSettings.vatRatePct ?? BUSINESS_SETTINGS_DEFAULTS.vatRatePct
+    if (settings.vatRatePct !== undefined && settings.vatRatePct !== oldVatRatePct) {
+      await freezeInvoiceVatRate(req.user.businessId, oldVatRatePct)
     }
     const result = await setBusinessSettings(req.user.businessId, settings)
     if (!result.matchedCount) return res.status(404).json({ error: 'Business not found' })
@@ -269,6 +281,40 @@ router.put('/front-desk/assistant-level', verifyToken, requireModule('frontdesk'
   }
 })
 
+// PUT /api/v1/business/front-desk/status  { status: 'active' | 'draft' } -> { status }  (plan 932: the owner switches her page on and off)
+router.put('/front-desk/status', verifyToken, requireModule('frontdesk'), async (req, res) => {
+  try {
+    const body = req.body
+    const keys = body && typeof body === 'object' ? Object.keys(body) : []
+    if (keys.length !== 1 || keys[0] !== 'status' || (body.status !== 'active' && body.status !== 'draft')) return res.status(400).json({ error: 'BAD_REQUEST_INPUT' })
+    const profile = await mongoose.connection.db.collection('frontDeskProfiles').findOne({ ...scopeFilter(req), ...LIVE })
+    if (!profile) return res.status(404).json({ error: 'NO_PROFILE' })
+    if (!assertCan(req, res, 'editFrontDesk', { type: 'frontDeskProfiles', doc: profile })) return
+    const from = profile.status ?? 'draft'
+    if (from === 'suspended') {
+      req.log.info({ event: 'business.front_desk_status.refused', reason: 'suspended' })
+      return res.status(409).json({ error: 'STATUS_SUSPENDED' })
+    }
+    const to = body.status
+    if ((from === 'draft') === (to === 'draft')) return res.json({ status: from })
+    const now = Date.now()
+    const actor = actorOf(req)
+    const entry = { at: now, by: actor.userId, byName: String(actor.name ?? '').slice(0, 80), from, to }
+    const merged = { ...profile, status: to, statusHistory: [...(profile.statusHistory ?? []), entry].slice(-50), updatedAt: now }
+    const check = checkStoredDoc('frontDeskProfiles', merged)
+    if (!check.ok) return res.status(400).json({ error: 'Validation failed', issues: check.issues })
+    await mongoose.connection.db.collection('frontDeskProfiles').updateOne(
+      { _id: profile._id, businessId: profile.businessId },
+      { $set: { status: to, updatedAt: now }, $push: { statusHistory: { $each: [entry], $slice: -50 } } }
+    )
+    req.log.info({ event: 'business.front_desk_status.changed', from, to })
+    res.json({ status: to })
+  } catch (err) {
+    req.log.error({ err, event: 'business.front_desk_status.failed' })
+    res.status(500).json({ error: 'Server error' })
+  }
+})
+
 // POST /api/v1/business/front-desk-intake — the owner's whole onboarding form in one save (plan 556): profile, draft knowledge items, optional baseline.
 router.post('/front-desk-intake', verifyToken, requireModule('frontdesk'), async (req, res) => {
   try {
@@ -390,6 +436,8 @@ function ownerOnly(req, res, next) {
 const toTeamRow = (user, lastActive = null) => ({
   _id: user._id,
   name: user.name,
+  // Plan 948: the real name, only when the person has one.
+  ...(user.displayName && { displayName: user.displayName }),
   businessRole: user.businessRole,
   createdAt: user.createdAt ?? null,
   lastActiveAt: lastActive,
@@ -399,7 +447,7 @@ const toTeamRow = (user, lastActive = null) => ({
 router.get('/team', verifyToken, ownerOnly, async (req, res) => {
   try {
     const users = await User.find({ businessId: req.user.businessId, removedAt: null })
-      .select('_id name businessRole createdAt').lean()
+      .select('_id name displayName businessRole createdAt').lean()
     const rank = user => (user.businessRole === 'owner' ? 0 : 1)
     users.sort((a, b) => rank(a) - rank(b) || String(a.name).localeCompare(String(b.name)))
     const lastActive = await lastActiveByUser(mongoose.connection.db, req.user.businessId)
@@ -418,6 +466,9 @@ router.post('/team', verifyToken, ownerOnly, teamLimiter, async (req, res) => {
     if (!isValidPasswordHash(password)) {
       return res.status(400).json({ error: 'INVALID_PASSWORD_FORMAT' })
     }
+    // Plan 948: the real name is optional; one longer than DISPLAY_NAME_MAX is refused before any write.
+    const displayName = cleanDisplayName(req.body.displayName)
+    if (displayName && displayName.length > DISPLAY_NAME_MAX) return res.status(400).json({ error: 'INVALID_DISPLAY_NAME' })
     const trimmed = name.trim()
     if (await User.findOne({ name: trimmed }).lean()) return res.status(409).json({ error: 'USERNAME_TAKEN' })
 
@@ -430,6 +481,7 @@ router.post('/team', verifyToken, ownerOnly, teamLimiter, async (req, res) => {
     const created = await User.create({
       _id,
       name: trimmed,
+      ...(displayName && { displayName }),
       email: `${_id}${STAFF_EMAIL_DOMAIN}`,
       imgUrl: '',
       role: 'user',
@@ -465,6 +517,7 @@ router.put('/team/:userId/password', verifyToken, ownerOnly, teamLimiter, async 
     if (target.businessRole === 'owner') return res.status(403).json({ error: 'CANNOT_RESET_OWNER' })
     await User.updateOne({ _id: targetId }, { $set: { passwordHash: password, mustChangePassword: true, failedAttempts: 0, lockedUntil: null } })
     await revokeAllSessions(targetId, 'password-changed')
+    loginThrottle.clearName(target.name)
     req.log.info({ event: 'business.team.password_reset', staffId: targetId })
     res.json({ ok: true })
   } catch (err) {

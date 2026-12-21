@@ -1,4 +1,4 @@
-import { formatDateDigits, isoToDmy, isoToLocalEpoch, parseDmy, todayIso } from './date-input.util'
+import { formatDateDigits, isoToDmy, isoToLocalEpoch, israelTodayIso, parseDmy, todayIso } from './date-input.util'
 
 describe('date-input.util', () => {
   describe('formatDateDigits', () => {
@@ -53,6 +53,23 @@ describe('date-input.util', () => {
   describe('todayIso', () => {
     it('uses the local calendar day', () => {
       expect(todayIso(new Date(2026, 0, 5, 23, 59))).toBe('2026-01-05')
+    })
+  })
+
+  describe('israelTodayIso (plan 923)', () => {
+    const day = (utc: string): string => israelTodayIso(new Date(utc))
+
+    it('gives the Israel day after midnight there while UTC is still on the day before', () => {
+      expect(day('2026-12-16T22:30:00Z')).toBe('2026-12-17')
+      expect(day('2026-12-31T22:30:00Z')).toBe('2027-01-01')
+    })
+
+    it('keeps the day before midnight in Israel', () => {
+      expect(day('2026-12-16T21:30:00Z')).toBe('2026-12-16')
+    })
+
+    it('follows summer time', () => {
+      expect(day('2026-07-15T21:30:00Z')).toBe('2026-07-16')
     })
   })
 

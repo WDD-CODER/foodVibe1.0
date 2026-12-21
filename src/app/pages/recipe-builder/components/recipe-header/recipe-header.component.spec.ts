@@ -14,6 +14,18 @@ import { StationRegistryService } from '@services/station-registry.service'
 import { AddItemModalService } from '@services/add-item-modal.service'
 import { LabelCreationModalService } from 'src/app/shared/label-creation-modal/label-creation-modal.service'
 import { computed, signal, WritableSignal } from '@angular/core'
+import dictionary from '../../../../../../public/assets/data/dictionary.json'
+
+describe('recipe header words', () => {
+  it('has Hebrew words for the volume tile and its warning', () => {
+    const general = dictionary.general as Record<string, string>
+    expect(general['volume']).toBe('נפח')
+    for (const key of ['not_convertible', 'items_not_convertible']) {
+      expect(general[key]).toBeTruthy()
+      expect(general[key]).not.toBe(key)
+    }
+  })
+})
 
 describe('RecipeHeaderComponent', () => {
   let component: RecipeHeaderComponent
@@ -329,6 +341,22 @@ describe('RecipeHeaderComponent', () => {
     expect(conversions.length).toBe(1)
     expect(component.yield.availableSecondaryUnits_()).toContain('liter')
   })
+  it('plan 945: writes a weight from 1,000 g in kg and a lighter one in grams', () => {
+    spyOn(TestBed.inject(TranslationService), 'translate').and.callFake((key: string | undefined) =>
+      key === 'weight_kg_text' ? '{n} ק"ג' : (key ?? '')
+    )
+    const values = () =>
+      Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('.value'), (e) => e.textContent?.trim())
+
+    fixture.componentRef.setInput('totalBrutoWeightG', 1270)
+    fixture.detectChanges()
+    expect(values()).toContain('1.27 ק"ג')
+
+    fixture.componentRef.setInput('totalBrutoWeightG', 620)
+    fixture.detectChanges()
+    expect(values()).toContain('620g')
+  })
+
   it('plan 540: a refused nameHebrew shows the server message under the name', () => {
     component.markServerErrors(
       new HttpErrorResponse({

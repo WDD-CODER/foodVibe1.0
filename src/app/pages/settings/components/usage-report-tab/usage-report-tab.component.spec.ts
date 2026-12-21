@@ -72,11 +72,11 @@ describe('UsageReportTabComponent (plan 842)', () => {
     fixture.detectChanges()
   })
 
-  it('reads the last 30 days when it opens', () => {
+  it('opens on this month (plan 945)', () => {
     expect(load).toHaveBeenCalledTimes(1)
     const [from, to] = load.calls.mostRecent().args
-    expect((Date.parse(to) - Date.parse(from)) / 86400000).toBe(29)
-    expect(q('usage-period-30')!.classList.contains('active')).toBeTrue()
+    expect(from).toBe(`${to.slice(0, 8)}01`)
+    expect(q('usage-period-this_month')!.classList.contains('active')).toBeTrue()
   })
 
   it('a period button reads again with that period', () => {

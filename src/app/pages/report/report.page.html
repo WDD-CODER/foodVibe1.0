@@ -1,4 +1,4 @@
-<section class="report" data-testid="report-page" dir="rtl">
+<section class="report c-stack" data-testid="report-page" dir="rtl">
   <header class="report__head">
     <div>
       <h1 class="report__title">{{ 'report_title' | translatePipe }}</h1>
@@ -7,9 +7,13 @@
       }
     </div>
     <div class="report__controls">
-      <div class="c-chip-group" role="radiogroup" [attr.aria-label]="'report_trend_title' | translatePipe">
+      <div
+        class="c-chip-group report__months"
+        role="radiogroup"
+        [attr.aria-label]="'report_trend_title' | translatePipe"
+      >
         @for (option of monthOptions; track option.value) {
-        <label class="c-chip c-chip--toggle" [attr.data-testid]="'months-' + option.value">
+        <label class="c-chip c-chip--toggle report__control" [attr.data-testid]="'months-' + option.value">
           <input
             type="radio"
             name="report-months"
@@ -21,7 +25,7 @@
         </label>
         }
       </div>
-      <button type="button" class="c-btn-ghost--sm" data-testid="report-print" (click)="print()">
+      <button type="button" class="c-chip c-chip--tap report__control" data-testid="report-print" (click)="print()">
         <lucide-icon name="printer" [size]="14" aria-hidden="true" />
         {{ 'report_print' | translatePipe }}
       </button>

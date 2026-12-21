@@ -94,4 +94,36 @@ describe('createUnitWordResolver', () => {
     expect(resolver('Cup')).toBe('cup')
     expect(resolver('קופסה')).toBeNull()
   })
+
+  it('reads the plural spoon, teaspoon and cup words (plan 928)', () => {
+    expect(resolver('כפות')).toBe('tablespoon')
+    expect(resolver('כפיות')).toBe('teaspoon')
+    expect(resolver('כוסות')).toBe('cup')
+  })
+})
+
+describe('parseIngredientLines — spoons (plan 928)', () => {
+  const resolver = createUnitWordResolver({
+    aliases: { כף: 'tablespoon', קורט: 'pinch' },
+    translate: () => null,
+    knownKeys: () => []
+  })
+
+  it('reads the pasted lines of the findings', () => {
+    expect(parseIngredientLines('3 כפות טחינה גולמית', resolver)).toEqual([
+      { kind: 'parsed', amount: 3, unit: 'tablespoon', name: 'טחינה גולמית' }
+    ])
+    expect(parseIngredientLines('2 כפיות סוכר', resolver)).toEqual([
+      { kind: 'parsed', amount: 2, unit: 'teaspoon', name: 'סוכר' }
+    ])
+    expect(parseIngredientLines('2 כוסות קמח', resolver)).toEqual([
+      { kind: 'parsed', amount: 2, unit: 'cup', name: 'קמח' }
+    ])
+    expect(parseIngredientLines('1 קורט מלח', resolver)).toEqual([
+      { kind: 'parsed', amount: 1, unit: 'pinch', name: 'מלח' }
+    ])
+    expect(parseIngredientLines('3 כף טחינה', resolver)).toEqual([
+      { kind: 'parsed', amount: 3, unit: 'tablespoon', name: 'טחינה' }
+    ])
+  })
 })

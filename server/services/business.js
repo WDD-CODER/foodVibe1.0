@@ -6,8 +6,10 @@ const { newId } = require('../utils/id')
 const User = require('../models/user.model')
 const { businessSchema, EVENT_STAGES } = require('../generated/schemas/entities')
 const { getMasterVersion } = require('./master-version')
+const { modulesForKind } = require('../generated/schemas/modules-pure')
 const { MASTER_BUSINESS_ID } = require('../utils/business-scope')
 const { deleteStoredFile } = require('./file-store')
+const { LIVE } = require('../jobs/purge-deleted')
 
 const col = () => mongoose.connection.db.collection('businesses')
 
@@ -22,7 +24,7 @@ async function createBusinessFor(user, { name, businessKind, now = Date.now(), m
     ownerId: String(user._id),
     createdAt: now,
     internal: false,
-    ...(businessKind ? { businessKind } : {}),
+    ...(businessKind ? { businessKind, modules: modulesForKind(businessKind) } : {}),
     lastSyncedMasterVersion: masterVersion ?? await getMasterVersion()
   })
   await col().insertOne(doc)
@@ -61,6 +63,17 @@ async function setBusinessSyncedVersion(id, version) {
 /** Plan 429: replaces the business's settings (already validated by the route). Returns the update result. */
 async function setBusinessSettings(id, settings) {
   return col().updateOne({ _id: String(id) }, { $set: { settings } })
+}
+
+/**
+ * Plan 921: before the VAT rate changes, writes the old rate onto the business's live invoices that have none.
+ * Running it twice is harmless.
+ */
+async function freezeInvoiceVatRate(businessId, vatRatePct) {
+  return mongoose.connection.db.collection('invoices').updateMany(
+    { businessId: String(businessId), ...LIVE, vatRatePct: { $exists: false } },
+    { $set: { vatRatePct } },
+  )
 }
 
 /** Plan 472: renames the business (already validated by the route). Returns the update result. */
@@ -160,4 +173,4 @@ async function setHiddenLogisticsKeys(id, keys, now = Date.now()) {
   return { matchedCount: result.matchedCount, hiddenLogisticsKeys }
 }
 
-module.exports = { setMenuDesignDefault, deleteBusinessServerData,eraseLearnedData, setAiPrivate,setHiddenLogisticsKeys, setStaffVisibleStages, setBusinessName, setBusinessKind, setBusinessSettings, setBusinessBaseline, createBusinessFor, ensureBusinessForUser, defaultBusinessName, getBusiness, setBusinessSyncedVersion }
+module.exports = { setMenuDesignDefault, deleteBusinessServerData,eraseLearnedData, setAiPrivate,setHiddenLogisticsKeys, setStaffVisibleStages, setBusinessName, setBusinessKind, setBusinessSettings, freezeInvoiceVatRate, setBusinessBaseline,createBusinessFor, ensureBusinessForUser, defaultBusinessName, getBusiness, setBusinessSyncedVersion }

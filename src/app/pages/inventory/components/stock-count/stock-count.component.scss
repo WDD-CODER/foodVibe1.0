@@ -58,6 +58,26 @@
     grid-column: 1 / -1;
   }
 
+  // Plan 935: the read-only lines of a finished count, opened under its row.
+  .stock-count__past-lines {
+    display: grid;
+    grid-column: 1 / -1;
+    gap: var(--space-1);
+    margin-block: var(--space-2);
+    padding-inline: var(--space-4);
+    list-style: none;
+  }
+
+  .stock-count__past-line {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    gap: var(--space-3);
+  }
+
+  .stock-count__past-line--total {
+    font-weight: var(--fw-semibold);
+  }
+
   .stock-count__past-list--money {
     --list-cols: auto minmax(0, 1fr) auto auto auto;
   }
@@ -117,6 +137,14 @@
     margin-inline-end: var(--space-1);
 
     color: var(--color-danger);
+  }
+
+  // Plan 962: an AI row that waits for the person — an accent on the start edge (its warning tint is below,
+  // outside @layer).
+  .stock-count__row--needs-action .stock-count__name {
+    flex-wrap: wrap;
+
+    border-inline-start: var(--space-1) solid var(--color-warning);
   }
 
   .stock-count__row--error > *,
@@ -186,6 +214,12 @@
     inline-size: 12rem;
     max-inline-size: 12rem;
   }
+}
+
+// Plan 962: the waiting row's warning tint; a row with a save error does not take it.
+// Outside @layer so it wins over the unlayered .c-list-body-cell background in styles.scss.
+.stock-count__row--needs-action:not(.stock-count__row--error) .c-list-body-cell {
+  background: color-mix(in srgb, var(--color-warning) 12%, transparent);
 }
 
 // Plans 762/763: on a small phone (≤ $break-phone-small-max) each row is two lines — the name, then the controls in the

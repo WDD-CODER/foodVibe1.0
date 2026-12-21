@@ -9,7 +9,9 @@ const { can } = require('../utils/permissions')
 const { jerusalemDate } = require('../middleware/usage')
 const { getBusiness } = require('../services/business')
 const { withEventVisibility } = require('../utils/event-visibility')
-const { PERIODS, UPCOMING_DAYS, periodBounds, eventsPipeline, usagePipeline, shapeStats } = require('../services/business-stats')
+const {
+  PERIODS, UPCOMING_DAYS, periodBounds, eventsPipeline, openRequestsFilter, usagePipeline, shapeStats,
+} = require('../services/business-stats')
 
 const { buildReport } = require('../services/business-report')
 const { REPORT_MONTHS, REPORT_DEFAULT_MONTHS } = require('../constants/report')
@@ -19,10 +21,10 @@ const { frontDeskStats, parseRange } = require('../services/frontdesk-stats')
 const router = Router()
 const DAY_MS = 86400000
 
-// GET /api/v1/stats/business?period=30|90|all — owner: cards + funnel + upcoming; staff: funnel + upcoming only.
+// GET /api/v1/stats/business?period=month|30|90|all (default month) — owner: cards + funnel + upcoming; staff: funnel + upcoming only.
 router.get('/business', verifyToken, async (req, res) => {
   try {
-    const period = req.query.period === undefined ? '30' : String(req.query.period)
+    const period = req.query.period === undefined ? 'month' : String(req.query.period)
     if (!PERIODS.includes(period)) return res.status(400).json({ error: 'Invalid period' })
     const business = await getBusiness(req.user.businessId)
     if (!business) return res.status(404).json({ error: 'Business not found' })
@@ -37,11 +39,12 @@ router.get('/business', verifyToken, async (req, res) => {
     const isOwner = can(req.user, 'editMoney', { type: 'menuEvents' }).ok
 
     const db = mongoose.connection.db
-    const [[facet], usage] = await Promise.all([
+    const [[facet], usage, openRequests] = await Promise.all([
       db.collection('menuEvents').aggregate(eventsPipeline(eventScope, bounds, todayIL, plus14IL, now)).toArray(),
       isOwner ? db.collection('usageDays').aggregate(usagePipeline(scope, bounds, todayIL)).toArray() : Promise.resolve([]),
+      isOwner ? db.collection('requests').countDocuments(openRequestsFilter(scope, bounds, now)) : Promise.resolve(0),
     ])
-    res.json(shapeStats(facet ?? {}, usage, business, isOwner, period, bounds))
+    res.json(shapeStats(facet ?? {}, usage, business, isOwner, period, bounds, openRequests))
   } catch (err) {
     req.log.error({ err, event: 'stats.business.failed' })
     res.status(500).json({ error: 'Server error' })
@@ -73,12 +76,18 @@ router.get('/frontdesk', verifyToken, (req, res, next) => (isPlatformAdmin(req) 
     const admin = isPlatformAdmin(req)
     const wanted = req.query.businessId
     if (wanted !== undefined && !admin) return res.status(403).json({ error: 'Owner only' })
-    if (wanted === undefined && !can(req.user, 'editMoney', { type: 'menuEvents' }).ok) return res.status(403).json({ error: 'Owner only' })
     const range = parseRange(req.query, 7)
     if (!range) return res.status(400).json({ error: 'Invalid range' })
     const business = await getBusiness(wanted === undefined ? req.user.businessId : String(wanted))
     if (!business) return res.status(404).json({ error: 'Business not found' })
-    res.json(await frontDeskStats(mongoose.connection.db, business._id, range, business))
+    const stats = await frontDeskStats(mongoose.connection.db, business._id, range, business)
+    // Plan 919: staff get the counts only; the closed-event revenue and the owner's baseline are money.
+    if (wanted === undefined && !can(req.user, 'editMoney', { type: 'menuEvents' }).ok) {
+      const { baseline, ...rest } = stats
+      const { revenue, ...events } = rest.eventsFromRequests ?? {}
+      return res.json({ ...rest, eventsFromRequests: events })
+    }
+    res.json(stats)
   } catch (err) {
     req.log.error({ err, event: 'stats.frontdesk.failed' })
     res.status(500).json({ error: 'Server error' })

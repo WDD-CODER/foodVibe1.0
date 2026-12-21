@@ -1,7 +1,14 @@
 import { Location } from '@angular/common'
 import { Component, NO_ERRORS_SCHEMA, forwardRef, signal } from '@angular/core'
 import { ComponentFixture, TestBed } from '@angular/core/testing'
-import { ControlValueAccessor, FormGroup, NG_VALUE_ACCESSOR, ReactiveFormsModule } from '@angular/forms'
+import {
+  ControlValueAccessor,
+  FormArray,
+  FormBuilder,
+  FormGroup,
+  NG_VALUE_ACCESSOR,
+  ReactiveFormsModule
+} from '@angular/forms'
 import { ActivatedRoute, Router, convertToParamMap } from '@angular/router'
 import { LucideAngularModule, Palette } from 'lucide-angular'
 import { EMPTY } from 'rxjs'
@@ -56,6 +63,7 @@ interface PageUnderTest {
   hasRealChanges(): boolean
   saveAndWait(): Promise<boolean>
   openDesigner(): Promise<void>
+  liveEvent_(): MenuEvent
 }
 
 const design = (_id: string, name: string, createdAt: number): MenuDesign =>
@@ -87,8 +95,11 @@ describe('MenuIntelligencePage — menu design (plan 769)', () => {
   let updateMenuEvent: jasmine.Spy
   let navigate: jasmine.Spy
   let ensureLoaded: jasmine.Spy
+  let planFor: jasmine.Spy
 
-  const businessDoc = signal({ menuDesign: { defaultDesignId: 'd2' } })
+  const businessDoc = signal<{ menuDesign: { defaultDesignId: string }; settings?: { vatRatePct: number } }>({
+    menuDesign: { defaultDesignId: 'd2' }
+  })
   /** A third design with a picture; the address answers nothing, so the sheet keeps the A4 picture shape. */
   const pictured = {
     ...design('d3', 'Picture', 3),
@@ -110,6 +121,8 @@ describe('MenuIntelligencePage — menu design (plan 769)', () => {
       defaultDesignId?: string
       /** The address is the new-menu one: no `:id`, as before a first save. */
       noRouteId?: boolean
+      /** The event is also in the loaded list (the page's stored copy). */
+      listed?: boolean
     } = {}
   ): Promise<void> {
     businessDoc.set({ menuDesign: { defaultDesignId: options.defaultDesignId ?? 'd2' } })
@@ -119,6 +132,7 @@ describe('MenuIntelligencePage — menu design (plan 769)', () => {
     userMsg = jasmine.createSpyObj<UserMsgService>('UserMsgService', ['onSetErrorMsg', 'onSetSuccessMsg'])
     updateMenuEvent = jasmine.createSpy('updateMenuEvent').and.callFake(async (saved: MenuEvent) => saved)
     navigate = jasmine.createSpy('navigate').and.resolveTo(true)
+    planFor = jasmine.createSpy('planFor').and.returnValue({})
     ensureLoaded = jasmine.createSpy('ensureLoaded').and.callFake(async () => loadFailed.set(!!options.loadFails))
 
     await TestBed.configureTestingModule({
@@ -140,7 +154,7 @@ describe('MenuIntelligencePage — menu design (plan 769)', () => {
         {
           provide: MenuEventDataService,
           useValue: {
-            allMenuEvents_: signal([]),
+            allMenuEvents_: signal(options.listed ? [event] : []),
             getMenuEventById: async () => {
               if (options.eventFails) throw new Error('500')
               return event
@@ -155,7 +169,7 @@ describe('MenuIntelligencePage — menu design (plan 769)', () => {
         { provide: MetadataRegistryService, useValue: { allMenuTypes_: signal([]), getMenuTypeFields: () => [] } },
         { provide: MenuSectionCategoriesService, useValue: { sectionCategories_: signal([]) } },
         { provide: MenuEventTypeService, useValue: { allEventTypes_: signal([]) } },
-        { provide: EventPlanService, useValue: { planFor: () => ({}), costFor: () => ({ cost: 0 }) } },
+        { provide: EventPlanService, useValue: { planFor, costFor: () => ({ cost: 0 }) } },
         { provide: ExportService, useValue: {} },
         { provide: HeroFabService, useValue: { setPageActions: () => {}, clearPageActions: () => {} } },
         { provide: ConfirmModalService, useValue: {} },
@@ -187,7 +201,7 @@ describe('MenuIntelligencePage — menu design (plan 769)', () => {
           schemas: [NO_ERRORS_SCHEMA],
           providers: [
             { provide: MenuAiFlowService, useValue: { init: () => {} } },
-            { provide: MenuPickerSearchService, useValue: {} },
+            { provide: MenuPickerSearchService, useValue: { dish: { query: () => '' } } },
             {
               provide: MenuPortionsService,
               useValue: {
@@ -232,12 +246,135 @@ describe('MenuIntelligencePage — menu design (plan 769)', () => {
   const subtitleInput = () => query<HTMLInputElement>('#menu-focus-subtitle')
   const noteBox = () => query<HTMLTextAreaElement>('.menu-bottom-note')
 
+  describe('plan 923: a new event opens on the Israel day', () => {
+    afterEach(() => jasmine.clock().uninstall())
+
+    for (const [moment, day] of [
+      ['2026-12-16T22:30:00Z', '2026-12-17'],
+      ['2026-12-31T22:30:00Z', '2027-01-01']
+    ]) {
+      it(`at ${moment} the date box holds ${day}`, async () => {
+        jasmine.clock().mockDate(new Date(moment))
+
+        await render({ noRouteId: true })
+
+        expect(page.form_.value.eventDate).toBe(day)
+      })
+    }
+  })
+
   it('plan 878: a failed event load shows the error with retry, not an empty menu', async () => {
     await render({ eventFails: true })
 
     expect(query('app-empty-state')).not.toBeNull()
     expect(query('.paper')).toBeNull()
     expect(page.hasRealChanges()).toBeFalse()
+  })
+
+  it('plan 925: the live event carries the saved id, so the engine finds the stored supplier moves', async () => {
+    await render()
+
+    expect(page.liveEvent_()._id).toBe('ev1')
+    expect(planFor.calls.mostRecent().args[0]._id).toBe('ev1')
+  })
+
+  it('plan 921: saving a finished event again keeps the VAT rate of its stored cache', async () => {
+    const pricing = {
+      foodCost: 0,
+      revenue: 4237.29,
+      grossRevenue: 5000,
+      profit: 4237.29,
+      profitPct: 100,
+      partial: false,
+      computedAt: 1
+    }
+    await render({
+      listed: true,
+      event: storedEvent({ stage: 'finished', guestCount: 50, pricePerGuest: 118, pricing })
+    })
+
+    businessDoc.set({ ...businessDoc(), settings: { vatRatePct: 17 } })
+    query<HTMLButtonElement>('.pill--save')!.click()
+    await settle()
+
+    const saved = updateMenuEvent.calls.mostRecent().args[0] as MenuEvent
+    expect(saved.pricing?.vatRatePct).toBe(18)
+    expect(saved.pricing?.revenue).toBeCloseTo(5000, 2)
+  })
+
+  it('plan 925: a new menu has an empty id', async () => {
+    await render({ noRouteId: true })
+
+    expect(page.liveEvent_()._id).toBe('')
+  })
+
+  describe('plan 938: every course needs a name, on the first save too', () => {
+    const fb = new FormBuilder()
+    const courses = () => page.form_.get('sections') as FormArray<FormGroup>
+    const addDish = (course: number) =>
+      (courses().at(course).get('items') as FormArray).push(
+        fb.group({ recipeId: ['r1'], recipeType: ['dish'], unlinkedName: [''] })
+      )
+    const emptyCourse = () => fb.group({ _id: ['s2'], name: [''], sortOrder: [2], items: fb.array<FormGroup>([]) })
+    const save = async () => {
+      query<HTMLButtonElement>('.pill--save')!.click()
+      await settle()
+    }
+    const heading = () => query('#section-title-0')!
+    const line = () => query('.section-header .c-field-error')
+
+    it('refuses the first save and marks the heading, then saves once named, and again with 14 guests', async () => {
+      await render({ noRouteId: true })
+      const add = spyOn(TestBed.inject(MenuEventDataService), 'addMenuEvent').and.callFake(async (event) => ({
+        ...event,
+        _id: 'new1'
+      }))
+      page.form_.patchValue({ guestCount: 12 })
+      addDish(0)
+
+      await save()
+
+      expect(add).not.toHaveBeenCalled()
+      expect(heading().classList).toContain('is-missing')
+      expect(line()!.textContent?.trim()).toBe('menu_section_needs_name')
+      expect(userMsg.onSetErrorMsg).toHaveBeenCalledWith('menu_missing_fields: menu_field_course_name')
+
+      courses().at(0).get('name')!.setValue('מנות עיקריות')
+      await settle()
+      expect(heading().classList).not.toContain('is-missing')
+      expect(line()).toBeNull()
+      await save()
+      expect(add).toHaveBeenCalledTimes(1)
+      const added = add.calls.mostRecent().args[0]
+
+      TestBed.resetTestingModule()
+      await render({ event: { ...added, _id: 'ev1' } })
+      page.form_.patchValue({ guestCount: 14 })
+      await save()
+      expect(updateMenuEvent.calls.mostRecent().args[0]).toEqual(jasmine.objectContaining({ guestCount: 14 }))
+    })
+
+    it('drops a course with no name and no dish, and saves', async () => {
+      await render()
+      courses().push(emptyCourse())
+
+      await save()
+
+      const saved = updateMenuEvent.calls.mostRecent().args[0] as MenuEvent
+      expect(saved.sections.map((s) => s.name)).toEqual(['starters'])
+    })
+
+    it('refuses a course added without the rule (the AI builds them so)', async () => {
+      await render()
+      courses().push(emptyCourse())
+      addDish(1)
+
+      await save()
+
+      expect(updateMenuEvent).not.toHaveBeenCalled()
+      expect(query('#section-title-1')!.classList).toContain('is-missing')
+      expect(heading().classList).not.toContain('is-missing')
+    })
   })
 
   describe('with the menu_design module off', () => {

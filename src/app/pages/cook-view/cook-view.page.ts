@@ -56,6 +56,7 @@ import { SelectOnFocusDirective } from '@directives/select-on-focus.directive'
 import { NumberBoxDirective } from '@directives/number-box.directive'
 import { StepHoldDirective } from 'src/app/shared/counter/step-hold.directive'
 import { PHONE_QUERY } from '@utils/breakpoints'
+import { cookAmount } from '../../core/engine/rounding'
 import { TooltipDirective } from 'src/app/shared/tooltip/tooltip.directive'
 
 /** Multiplier chip definitions — factor is the multiplier applied to `convertedYieldAmount_()`. */
@@ -95,7 +96,7 @@ const MULTIPLIER_CHIPS = [
   ],
   providers: [CookTimerService, CookViewExportService],
   templateUrl: './cook-view.page.html',
-  styleUrl: './cook-view.page.scss'
+  styleUrls: ['./cook-view.page.scss', './cook-view-body.page.scss']
 })
 export class CookViewPage implements OnInit, OnDestroy {
   // ---- INJECTED SERVICES ----
@@ -187,12 +188,6 @@ export class CookViewPage implements OnInit, OnDestroy {
   /** Phone (one scrolling page): the pane the switch buttons mark — follows the scroll. */
   protected activePane_ = signal<'ingredients' | 'steps'>('ingredients')
 
-  /**
-   * Active multiplier chip factor (null = no chip selected, 1 = 1x selected by default).
-   * Set to null when user manually adjusts quantity via stepper.
-   */
-  protected activeMultiplier_ = signal<number | null>(1)
-
   /** Ingredient check-off state (session-only, keyed by row index). */
   protected checkedIngredients_ = signal<Set<number>>(new Set())
 
@@ -275,6 +270,14 @@ export class CookViewPage implements OnInit, OnDestroy {
     if (!recipe) return 1
     return qty / this.convertedYieldAmount_()
   })
+
+  /** True when the amount to make is not the recipe's own yield: the ×factor badge shows. */
+  protected isScaled_ = computed(() => Math.abs(this.scaleFactor_() - 1) > 1e-9)
+
+  /** The multiplier chip that equals the current factor (null = none). */
+  protected activeMultiplier_ = computed(
+    () => MULTIPLIER_CHIPS.find((c) => Math.abs(c.factor - this.scaleFactor_()) < 1e-9)?.factor ?? null
+  )
 
   protected scaledIngredients_ = computed(() => {
     const recipe = this.recipe_()
@@ -440,23 +443,16 @@ export class CookViewPage implements OnInit, OnDestroy {
     this.targetQuantity_.set(Math.max(min, num))
     this.scaleByIngredientIndex_.set(null)
     this.scaleByIngredientAmount_.set(null)
-    // Deselect chip on manual quantity change
-    this.activeMultiplier_.set(null)
   }
 
   /**
-   * Apply a multiplier chip. Calculates the target quantity from the chip factor,
-   * calls setQuantity (which clears activeMultiplier_), then re-sets activeMultiplier_
-   * after so the chip stays highlighted.
-   * NOTE: setQuantity clears activeMultiplier_ via signal update — re-set after calling it.
+   * Apply a multiplier chip: the target quantity is the yield times the chip factor.
    * 0.5x chip on dish recipes: intentional — produces fractional yield (e.g. 1.5 dishes).
    * This is a conscious design choice per QA review; integerOnly is a stepper constraint only.
    */
   protected selectMultiplier(factor: number): void {
     const newQty = this.convertedYieldAmount_() * factor
     this.setQuantity(newQty)
-    // Re-set after setQuantity clears it
-    this.activeMultiplier_.set(factor)
   }
 
   /** Reads and clears the typed add-row name (rule W). */
@@ -488,7 +484,6 @@ export class CookViewPage implements OnInit, OnDestroy {
     }
     this.scaleByIngredientIndex_.set(null)
     this.scaleByIngredientAmount_.set(null)
-    this.activeMultiplier_.set(null)
   }
 
   protected incrementQuantity(): void {
@@ -497,7 +492,6 @@ export class CookViewPage implements OnInit, OnDestroy {
     this.targetQuantity_.update((q) => quantityIncrement(q, min, options))
     this.scaleByIngredientIndex_.set(null)
     this.scaleByIngredientAmount_.set(null)
-    this.activeMultiplier_.set(null)
   }
 
   protected decrementQuantity(): void {
@@ -506,7 +500,6 @@ export class CookViewPage implements OnInit, OnDestroy {
     this.targetQuantity_.update((q) => quantityDecrement(q, min, options))
     this.scaleByIngredientIndex_.set(null)
     this.scaleByIngredientAmount_.set(null)
-    this.activeMultiplier_.set(null)
   }
 
   protected onQuantityKeydown(e: KeyboardEvent): void {
@@ -610,8 +603,6 @@ export class CookViewPage implements OnInit, OnDestroy {
     this.targetQuantity_.set(this.convertedYieldAmount_())
     this.scaleByIngredientIndex_.set(null)
     this.scaleByIngredientAmount_.set(null)
-    // Back at the full recipe: the ×1 chip shows as selected again.
-    this.activeMultiplier_.set(1)
   }
 
   /** Scaled ingredient row at index (for banner name/unit in special view). */
@@ -1035,8 +1026,7 @@ export class CookViewPage implements OnInit, OnDestroy {
   }
 
   protected getDisplayUnit(rowIndex: number, row: ScaledIngredientRow): string {
-    const overrides = this.unitOverrides_()
-    return overrides[rowIndex] ?? row.unit
+    return this.unitOverrides_()[rowIndex] ?? cookAmount(row.amount, row.unit).unit
   }
 
   protected getUnitOptionsForRow(row: ScaledIngredientRow): { value: string; label: string }[] {
@@ -1045,7 +1035,13 @@ export class CookViewPage implements OnInit, OnDestroy {
   }
 
   protected getDisplayAmount(rowIndex: number, row: ScaledIngredientRow): number {
-    return this.amountInUnit(row, this.unitOverrides_()[rowIndex] ?? row.unit)
+    const override = this.unitOverrides_()[rowIndex]
+    return override ? this.amountInUnit(row, override) : cookAmount(row.amount, row.unit).qty
+  }
+
+  /** A kg or liter amount is written as a decimal, never as a fraction. */
+  protected isDecimalUnit(unit: string): boolean {
+    return cookAmount(1, unit).unit !== unit
   }
 
   /** The row's (scaled) amount expressed in `unit`. */
@@ -1059,7 +1055,8 @@ export class CookViewPage implements OnInit, OnDestroy {
 
   /** Convert an amount typed in the row's display unit back to the recipe's unit for that row. */
   private toRowUnitAmount(rowIndex: number, row: ScaledIngredientRow, displayAmount: number): number {
-    const shown = this.getDisplayAmount(rowIndex, row)
+    // The unrounded amount: the number on screen is whole grams/ml and would skew the ratio.
+    const shown = this.amountInUnit(row, this.getDisplayUnit(rowIndex, row))
     if (!row.amount || !shown) return displayAmount
     return displayAmount * (row.amount / shown)
   }

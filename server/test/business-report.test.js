@@ -99,6 +99,32 @@ describe('GET /api/v1/stats/report', () => {
     expect(body.start.metrics.profitPerGuest.value).toBe(90)
   })
 
+  it('plan 925: profit % and profit per guest read the frozen plan; an event with no plan reads pricing', async () => {
+    const live = { revenue: 4000, foodCost: 1000, profit: 1574.2, profitPct: 38.699 }
+    const plan = { plannedRevenue: 4000, plannedProfit: 1568.7, plannedProfitPct: 38.5638 }
+    const db = testDb()
+    await db.collection('menuEvents').deleteMany({})
+    await db.collection('menuEvents').insertMany([
+      closed('p1', 20, 5, live, 20, { planSnapshot: plan }),
+      closed('p2', 20, 6, live, 20, { planSnapshot: plan }),
+      closed('p3', 20, 7, live, 20, { planSnapshot: plan }),
+    ])
+    let { body } = await get(OWNER, '?months=6')
+    expect(body.latest.metrics.profitPct.value).toBeCloseTo(38.5638, 3)
+    expect(body.latest.metrics.profitPerGuest.value).toBeCloseTo(78.435, 2)
+    expect(body.latest.metrics.foodCostPct.value).toBeCloseTo(25, 4)
+
+    await db.collection('menuEvents').deleteMany({})
+    await db.collection('menuEvents').insertMany([
+      closed('q1', 20, 5, live, 20),
+      closed('q2', 20, 6, live, 20),
+      closed('q3', 20, 7, live, 20),
+    ])
+    ;({ body } = await get(OWNER, '?months=6'))
+    expect(body.latest.metrics.profitPct.value).toBeCloseTo(38.699, 3)
+    expect(body.latest.metrics.profitPerGuest.value).toBeCloseTo(78.71, 2)
+  })
+
   it('hides a rate built on 2 events: enough false, value null, no change', async () => {
     const { body } = await get(OWNER, '?months=6')
     expect(body.latest.metrics.revenuePerEvent).toEqual({ value: null, enough: false, n: 2 })

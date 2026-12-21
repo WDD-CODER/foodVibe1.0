@@ -129,6 +129,11 @@
     "routesFile": "src/app/app.routes.ts",
     "planChecks": "docs/agent/plan-checks.md"
   },
+  "reuse": {
+    "designDoc": ".interface-design/system.md",
+    "pageRecipesDoc": "docs/agent/house-style.md",
+    "uiGuardRules": "docs/agent/ui-guard-rules.json"
+  },
   "plans": {
     "openDirs": [
       "plans",

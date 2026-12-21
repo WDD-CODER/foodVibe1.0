@@ -38,8 +38,22 @@ EntryNo,Date,DocumentNo,SupplierName,SupplierTaxId,AccountRole,AccountCode,Debit
 - VAT included: gross = the sum; net = gross ÷ (1 + rate ÷ 100) rounded to the agora; VAT = gross − net.
 - VAT excluded: net = the sum; VAT = net × rate ÷ 100 rounded to the agora; gross = net + VAT.
 - An exempt dealer (`patur`) cannot reclaim VAT: purchases = gross, supplier = gross, no `input_vat` row.
-- The rate and dealer type are the business settings (18 percent, `murshe` when absent).
+- The rate is the one stored on each invoice (the business rate when it was made). An invoice with no stored rate
+  uses the business setting (18 percent when absent). The dealer type is the business setting (`murshe` when absent).
 - Every entry's debits equal its credits to the agora.
+
+## Credit notes
+
+A supplier credit note (`isCreditNote`) is written on the opposite sides of an ordinary invoice, whichever sign its
+stored lines carry (the amounts are the absolute value of the line sum). Amounts in the file are always positive numbers.
+
+Example, a credit note of 118.00 with VAT included at 18 percent:
+
+- purchases: Credit 100.00
+- input_vat: Credit 18.00
+- supplier: Debit 118.00
+
+A `patur` dealer's credit note has no `input_vat` row: purchases Credit 118.00, supplier Debit 118.00.
 
 ## Left out and to check
 

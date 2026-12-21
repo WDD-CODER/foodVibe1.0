@@ -1,4 +1,5 @@
 import { DestroyRef, Signal, computed, signal, inject } from '@angular/core'
+import { Location } from '@angular/common'
 import { HttpErrorResponse } from '@angular/common/http'
 import { StorageService } from './async-storage.service'
 import { LoggingService } from './logging.service'
@@ -24,6 +25,11 @@ export type LiveChangeKind = 'create' | 'update' | 'delete' | 'restore'
 const LIVE_MAX_FETCH = 20
 /** Plan 872: notices that arrive within this window become one reload. */
 export const LIVE_DEBOUNCE_MS = 300
+
+/** Plan 952: the signed-out booking page (`/book/:slug`) starts no automatic catalog load. */
+export function isGuestPage(path: string): boolean {
+  return path.startsWith('/book/')
+}
 
 /** Every live entity service, by its storage key (the entity name a live notice carries). */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -77,7 +83,8 @@ export abstract class BaseEntityDataService<T> {
     set.add(this)
     liveRegistry.set(storageKey, set)
     inject(DestroyRef).onDestroy(() => set.delete(this))
-    if (autoLoad) {
+    const guest = isGuestPage(inject(Location).path())
+    if (autoLoad && !guest) {
       void this.ensureLoaded()
     }
   }
@@ -171,18 +178,23 @@ export abstract class BaseEntityDataService<T> {
     return this.loadPromise_
   }
 
-  /** Re-read from storage and refresh the signal (e.g. after demo data load). */
-  async reloadFromStorage(): Promise<void> {
+  /**
+   * Re-read from storage and refresh the signal (e.g. after demo data load). With `force` (after a write), a load
+   * already in flight is not enough: it is awaited, then storage is read again. A forced read keeps the list on screen.
+   */
+  async reloadFromStorage(options?: { force?: boolean }): Promise<void> {
     if (this.loadPromise_) {
       // A load is already in flight — e.g. this service was just constructed via
       // injector.get() and its constructor's autoLoad hasn't resolved yet. Await
       // it instead of firing a redundant concurrent fetch for the same data.
       await this.loadPromise_
-      return
+      if (!options?.force) return
+      // A load that started meanwhile began after this call, so it already reads the new data.
+      if (this.loadPromise_) return this.loadPromise_
     }
     this.isLoaded_ = false
     this.loadPromise_ = null
-    if (this.loadOptions_.clearOnReload) this.store_.set([])
+    if (this.loadOptions_.clearOnReload && !options?.force) this.store_.set([])
     await this.ensureLoaded()
   }
 

@@ -10,7 +10,7 @@ import { By } from '@angular/platform-browser'
 import { ArrowLeftRight, Bell, LucideAngularModule, Stethoscope, Utensils } from 'lucide-angular'
 import { PermissionService } from '@services/permission.service'
 import { TEST_LUCIDE_ICONS } from 'src/testing/test-lucide-icons'
-import { Component, signal } from '@angular/core'
+import { Component, computed, signal, TemplateRef } from '@angular/core'
 import { LoaderComponent } from 'src/app/shared/loader/loader.component'
 import { of, throwError } from 'rxjs'
 import { ConfirmModalService } from '@services/confirm-modal.service'
@@ -20,7 +20,7 @@ import { AccessService } from '@services/access.service'
 import { UserMsgService } from '@services/user-msg.service'
 import type { ModuleKey } from '@schemas/modules-pure'
 import { ModuleService } from '@services/module.service'
-import { PHONE_QUERY } from '@utils/breakpoints'
+import { DESKTOP_QUERY, PHONE_QUERY, TABLET_QUERY } from '@utils/breakpoints'
 import { authGuard } from '../../guards/auth.guard'
 import { TooltipDirective } from '../../../shared/tooltip/tooltip.directive'
 
@@ -45,10 +45,12 @@ const moduleStub = {
 }
 /** Plan 725: who has the owner's rights (the owner or an acting consultant); staff and guests do not. */
 const ownerRights = signal(false)
+const signedIn = signal(false)
 const permissionStub = { provide: PermissionService, useValue: { isOwner_: ownerRights.asReadonly() } }
 beforeEach(() => {
   modulesOn.set(ALL_MODULES)
   ownerRights.set(false)
+  signedIn.set(false)
   openCount.set(0)
   openTotal.set(0)
 })
@@ -75,8 +77,8 @@ describe('HeaderComponent', () => {
         {
           provide: UserService,
           useValue: {
-            isLoggedIn: () => false,
-            user_: signal(null),
+            isLoggedIn: signedIn,
+            user_: computed(() => (signedIn() ? { _id: 'u1', name: 'dana' } : null)),
             isPlatformAdmin_: signal(false),
             isOwner_: signal(false),
             acting_: signal(null),
@@ -170,15 +172,20 @@ describe('HeaderComponent', () => {
       expect(diag().length).toBe(0)
     })
 
-    it('shows «תפריט המסעדה» only to the owner of a business with dish_analysis, in the pills and the phone bar (plan 725)', () => {
+    it('shows «תפריט המסעדה» to a signed-in member of a business with dish_analysis, in the pills and the phone bar (plans 725, 919)', () => {
       const pills = () => fixture.nativeElement.querySelectorAll('.nav-pills a[href="/restaurant-menu"]').length
       const bar = () => fixture.nativeElement.querySelectorAll('.bottom-nav a[href="/restaurant-menu"]').length
-      // module on, not an owner (staff or guest): hidden
+      // module on, a guest: hidden
       modulesOn.set([...ALL_MODULES, 'dish_analysis'])
       fixture.detectChanges()
       expect(pills()).toBe(0)
       expect(bar()).toBe(0)
-      // owner, module off: hidden
+      // staff (signed in, not owner), module on: shown
+      signedIn.set(true)
+      fixture.detectChanges()
+      expect(pills()).toBe(1)
+      expect(bar()).toBe(1)
+      // signed in, module off: hidden
       ownerRights.set(true)
       modulesOn.set(ALL_MODULES)
       fixture.detectChanges()
@@ -189,9 +196,10 @@ describe('HeaderComponent', () => {
       fixture.detectChanges()
       expect(pills()).toBe(1)
       expect(bar()).toBe(1)
-      expect(fixture.nativeElement.querySelector('.bottom-nav a[href="/restaurant-menu"]').textContent).toContain(
-        'restaurant_menu'
-      )
+      // Plan 970: the phone bar uses the short key, the top pill the full one.
+      const text = (selector: string): string => fixture.nativeElement.querySelector(selector).textContent.trim()
+      expect(text('.bottom-nav a[href="/restaurant-menu"] .bottom-nav__label')).toBe('nav_short_restaurant_menu')
+      expect(text('.nav-pills a[href="/restaurant-menu"]')).toBe('restaurant_menu')
     })
 
     it('shows the diagnosis entry in the phone bottom bar too (plan 651)', () => {
@@ -300,11 +308,11 @@ describe('HeaderComponent business and platform admin (plan 426)', () => {
     expect(host.querySelector('.user-chip .business-name')?.textContent?.trim()).toBe('מטבח בדיקה')
   })
 
-  it('shows the settings link in the pills, the drawer and the profile menu only to the owner (plan 428)', () => {
+  it('shows the settings link in the pills, the drawer and the profile menu to any signed-in member, staff too (plans 428, 919)', () => {
     const host: HTMLElement = fixture.nativeElement
     const settingsLinks = () => host.querySelectorAll('a[href="/settings"]')
-    expect(settingsLinks().length).toBe(0)
-    isOwner.set(true)
+    // this suite's member is signed in and not an owner (staff)
+    expect(isOwner()).toBeFalse()
     fixture.detectChanges()
     // desktop pill + drawer entry; the profile menu item exists once the mobile profile menu is open
     expect(settingsLinks().length).toBe(2)
@@ -534,6 +542,70 @@ describe('HeaderComponent business switcher (plan 632)', () => {
     expect(cmp.selectedBusinessId_()).toBe('b1')
   })
 
+  describe('picking in the top bar (plan 943)', () => {
+    let answer: (ok: boolean) => void
+    const host = () => fixture.nativeElement as HTMLElement
+    const trigger = () => host().querySelector('[data-testid="business-switcher"] button') as HTMLButtonElement
+    const shown = () => trigger().textContent?.trim()
+
+    const settle = async () => {
+      await new Promise((r) => setTimeout(r))
+      fixture.detectChanges()
+    }
+
+    /** Picks a row in the top bar's select, as a click does. */
+    const pick = async (label: string) => {
+      trigger().click()
+      fixture.detectChanges()
+      const rows = Array.from(host().querySelectorAll<HTMLElement>('[data-testid="business-switcher"] [role="option"]'))
+      rows.find((row) => row.textContent?.trim().startsWith(label))!.click()
+      await settle()
+    }
+
+    const start = async (activeId: string) => {
+      canSwitch.set(true)
+      businesses.set([
+        { businessId: 'b1', name: 'Mine', role: 'owner' },
+        { businessId: 'b2', name: 'Client', role: 'consultant' }
+      ])
+      user.set({ _id: 'u1', name: 'dana', businessId: activeId })
+      switchBusiness.and.callFake(() => new Promise<boolean>((resolve) => (answer = resolve)))
+      await setup()
+      await settle()
+    }
+
+    afterEach(() => user.set({ _id: 'u1', name: 'dana', businessId: 'b1' }))
+
+    it('keeps the old name while the call is pending, then calls once with the picked id', async () => {
+      await start('b1')
+      await pick('Client')
+      expect(shown()).toBe('Mine · my_business')
+      answer(true)
+      await settle()
+      expect(switchBusiness).toHaveBeenCalledOnceWith('b2')
+      expect(shown()).toBe('Client')
+    })
+
+    it('sends null for the home business', async () => {
+      await start('b2')
+      await pick('Mine')
+      expect(shown()).toBe('Client')
+      answer(true)
+      await settle()
+      expect(switchBusiness).toHaveBeenCalledOnceWith(null)
+    })
+
+    it('keeps the old name and shows switch_failed after a failed answer', async () => {
+      await start('b1')
+      const toast = spyOn(TestBed.inject(UserMsgService), 'onSetErrorMsg')
+      await pick('Client')
+      answer(false)
+      await settle()
+      expect(toast).toHaveBeenCalledOnceWith('switch_failed')
+      expect(shown()).toBe('Mine · my_business')
+    })
+  })
+
   it('the phone profile menu lists the other businesses', async () => {
     canSwitch.set(true)
     businesses.set([
@@ -624,10 +696,15 @@ describe('HeaderComponent above the route-loading overlay (plan 645)', () => {
     // Plan 656: on a phone (≤599px, which the test frame can be) the top bar is hidden and sign-out sits in the
     // bottom bar's profile menu; from tablet up it is the avatar button in the top bar.
     let avatar = host.querySelector<HTMLButtonElement>('.auth-username-btn')!
+    // Plan 974: on a tablet the username button is hidden; the sign-out icon is the way out (it asks first).
+    const onTablet = window.matchMedia(TABLET_QUERY).matches
+    const confirmOpen = spyOn(TestBed.inject(ConfirmModalService), 'open').and.resolveTo(false)
     if (window.matchMedia(PHONE_QUERY).matches) {
       host.querySelector<HTMLButtonElement>('.bottom-nav__profile .bottom-nav__item')!.click()
       fixture.detectChanges()
       avatar = host.querySelector<HTMLButtonElement>('.profile-menu__logout')!
+    } else if (onTablet) {
+      avatar = host.querySelector<HTMLButtonElement>('.user-chip .c-icon-btn[aria-label="sign_out_everywhere"]')!
     }
     // An earlier spec can leave the test page scrolled: bring the button into view before reading its point.
     avatar.scrollIntoView({ block: 'center', inline: 'center' })
@@ -636,8 +713,123 @@ describe('HeaderComponent above the route-loading overlay (plan 645)', () => {
     const hit = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2)
     expect(hit).not.toBeNull()
     expect(hit === avatar || avatar.contains(hit)).toBeTrue()
-    ;(hit as HTMLElement).click()
-    expect(logout).toHaveBeenCalledTimes(1)
+    ;(hit instanceof HTMLElement ? hit : avatar).click()
+    if (onTablet) {
+      expect(confirmOpen).toHaveBeenCalledTimes(1)
+      expect(logout).not.toHaveBeenCalled()
+    } else {
+      expect(logout).toHaveBeenCalledTimes(1)
+    }
+  })
+})
+
+describe('HeaderComponent user chip on a tablet (plan 974)', () => {
+  let fixture: ComponentFixture<HeaderComponent>
+  const canSwitch = signal(false)
+  const realMatchMedia = window.matchMedia.bind(window)
+
+  /** Stubs only the desktop query, so the page keeps its real phone/tablet answers. */
+  const stubDesktop = (desktop: boolean) =>
+    spyOn(window, 'matchMedia').and.callFake((q: string) =>
+      q === DESKTOP_QUERY ? ({ ...realMatchMedia(q), matches: desktop, media: q } as MediaQueryList) : realMatchMedia(q)
+    )
+
+  const setup = async () => {
+    await TestBed.configureTestingModule({
+      imports: [HeaderComponent, HttpClientTestingModule, LucideAngularModule.pick(HEADER_ICONS)],
+      providers: [
+        moduleStub,
+        inboxStub,
+        provideRouter([]),
+        {
+          provide: UserService,
+          useValue: {
+            isLoggedIn: () => true,
+            user_: signal({ _id: 'u1', name: 'dana', displayName: 'Dana Levi', businessId: 'b1' }),
+            isPlatformAdmin_: signal(false),
+            isOwner_: signal(false),
+            acting_: signal(null),
+            homeBusinessId_: signal('b1'),
+            consumeAccessEndedNotice: () => false,
+            logout: () => of(null)
+          }
+        },
+        { provide: BusinessService, useValue: { business_: signal({ name: 'Mine' }) } },
+        {
+          provide: AccessService,
+          useValue: {
+            canSwitch_: canSwitch,
+            businesses_: signal([
+              { businessId: 'b1', name: 'Mine', role: 'owner' },
+              { businessId: 'b2', name: 'Client', role: 'consultant' }
+            ]),
+            loadBusinesses: () => undefined
+          }
+        }
+      ]
+    }).compileComponents()
+    fixture = TestBed.createComponent(HeaderComponent)
+    document.body.appendChild(fixture.nativeElement)
+    fixture.detectChanges()
+  }
+
+  beforeEach(() => canSwitch.set(false))
+  afterEach(() => (fixture.nativeElement as HTMLElement).remove())
+
+  const avatar = (): HTMLElement => (fixture.nativeElement as HTMLElement).querySelector('.user-chip .avatar-wrapper')!
+  const tooltipOf = (_el: HTMLElement) =>
+    fixture.debugElement.query(By.css('.user-chip .avatar-wrapper')).injector.get(TooltipDirective)
+
+  it('(a) below desktop the avatar shows the name and the business in a tooltip and takes the keyboard', async () => {
+    stubDesktop(false)
+    await setup()
+    expect(avatar().getAttribute('tabindex')).toBe('0')
+    expect(avatar().getAttribute('aria-label')).toBe('Dana Levi, Mine')
+    const tip = tooltipOf(avatar()).appTooltip() as TemplateRef<unknown>
+    expect(tip).not.toBeNull()
+    const view = tip.createEmbeddedView({})
+    view.detectChanges()
+    const text = view.rootNodes.map((n: Node) => n.textContent ?? '').join(' ')
+    expect(text).toContain('Dana Levi')
+    expect(text).toContain('Mine')
+    view.destroy()
+  })
+
+  it('(b) on a desktop the avatar has no tooltip, no tabindex and no label', async () => {
+    stubDesktop(true)
+    await setup()
+    expect(tooltipOf(avatar()).appTooltip()).toBeNull()
+    expect(avatar().hasAttribute('tabindex')).toBeFalse()
+    expect(avatar().hasAttribute('aria-label')).toBeFalse()
+  })
+
+  it('(c) at a tablet width the username and the business name are hidden and the sign-out icon is there', async () => {
+    if (!window.matchMedia(TABLET_QUERY).matches) {
+      pending('the test window is not a tablet width')
+      return
+    }
+    await setup()
+    const host: HTMLElement = fixture.nativeElement
+    expect(getComputedStyle(host.querySelector('.auth-username-btn')!).display).toBe('none')
+    expect(getComputedStyle(host.querySelector('.business-name')!).display).toBe('none')
+    const signOut = host.querySelector<HTMLElement>('.user-chip .c-icon-btn[aria-label="sign_out_everywhere"]')!
+    const box = signOut.getBoundingClientRect()
+    expect(box.width).toBeGreaterThan(0)
+    expect(box.height).toBeGreaterThan(0)
+  })
+
+  it('(d) at a tablet width the business switcher stays for a person who can switch', async () => {
+    if (!window.matchMedia(TABLET_QUERY).matches) {
+      pending('the test window is not a tablet width')
+      return
+    }
+    canSwitch.set(true)
+    await setup()
+    const switcher = (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>(
+      'app-custom-select.business-switcher'
+    )!
+    expect(getComputedStyle(switcher).display).not.toBe('none')
+    expect(switcher.getBoundingClientRect().width).toBeGreaterThan(0)
   })
 })
 

@@ -9,6 +9,11 @@
   gap: var(--space-6);
 }
 
+/* Plan 979: an empty card host keeps no gap. */
+.dashboard-main > :empty {
+  display: none;
+}
+
 // Stacked, full-width — matches the design: KPI grid on top, one chronological
 // activity list below it. (Previously a 2-column grid put the activity list in
 // its own narrow side column; that's not what the design shows.)
@@ -42,7 +47,15 @@
   color: var(--color-info);
 }
 
+// Plan 972: every tile has the same four rows (the note row is empty where there is no note) and the foot sits in
+// the last one, so the values, dividers and buttons of a row share their lines.
+.kpi-grid > article {
+  grid-template-rows: auto auto 1fr auto;
+}
+
 .kpi-foot {
+  grid-row: 4;
+
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -78,9 +91,9 @@
   }
 }
 
-@media (max-width: $break-phone-max) {
+@media (max-width: $break-tablet-max) {
   .kpi-link {
-    min-block-size: 44px;
+    min-block-size: var(--tap);
   }
 }
 
@@ -100,9 +113,6 @@
 }
 
 .section-header h2 {
-  margin: 0;
-  font-size: var(--fs-md);
-  font-weight: var(--fw-semibold);
   color: var(--color-text-main);
 }
 

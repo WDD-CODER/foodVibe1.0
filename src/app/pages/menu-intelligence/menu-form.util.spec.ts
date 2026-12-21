@@ -1,11 +1,65 @@
-import { FormArray, FormBuilder } from '@angular/forms'
+import { FormArray, FormBuilder, Validators } from '@angular/forms'
+import type { TranslationService } from '@services/translation.service'
 import {
   blankMenuItemIndex,
   dateMenuName,
   pruneBlankMenuItems,
   uniqueMenuName,
-  recipeIdValidators
+  recipeIdValidators,
+  menuAiModeFor,
+  pruneUnnamedEmptySections,
+  missingMenuFieldsMessage
 } from './menu-form.util'
+
+describe('unnamed courses (plan 938)', () => {
+  const fb = new FormBuilder()
+  const course = (name: string, ...ids: string[]) =>
+    fb.group({ name: [name, Validators.required], items: fb.array(ids.map((id) => fb.group({ recipeId: [id] }))) })
+
+  it('drops only a course with no name and no dish', () => {
+    const sections = fb.array([course(''), course('', 'r1'), course('mains'), course('  ', '')])
+
+    pruneUnnamedEmptySections(sections)
+
+    expect(sections.controls.map((s) => s.get('name')?.value)).toEqual(['', 'mains'])
+  })
+
+  it('names the course name in the missing-fields message', () => {
+    const texts: Record<string, string> = {
+      menu_missing_fields: 'חסרים שדות חובה',
+      menu_field_course_name: 'שם הקורס'
+    }
+    const translation = { translate: (key: string) => texts[key] ?? key } as TranslationService
+
+    const message = missingMenuFieldsMessage(fb.group({ sections: fb.array([course('', 'r1')]) }), translation)
+
+    expect(message).toBe('חסרים שדות חובה: שם הקורס')
+  })
+})
+
+describe('menuAiModeFor (plan 936)', () => {
+  const fb = new FormBuilder()
+  const course = (name: string, ...ids: string[]) =>
+    fb.group({ name: [name], items: fb.array(ids.map((recipeId) => fb.group({ recipeId: [recipeId] }))) })
+  const menu = (...courses: ReturnType<typeof course>[]) => fb.array(courses)
+
+  it('creates when there is no course', () => {
+    expect(menuAiModeFor(menu())).toBe('create')
+  })
+
+  it('creates when the only course has no name and no dish', () => {
+    expect(menuAiModeFor(menu(course('')))).toBe('create')
+    expect(menuAiModeFor(menu(course('  ', '')))).toBe('create')
+  })
+
+  it('edits a named course, even with no dish', () => {
+    expect(menuAiModeFor(menu(course('ראשונות')))).toBe('edit')
+  })
+
+  it('edits a course with a dish', () => {
+    expect(menuAiModeFor(menu(course('', 'r1')))).toBe('edit')
+  })
+})
 
 describe('menu-form.util blank rows (plan 496)', () => {
   const fb = new FormBuilder()

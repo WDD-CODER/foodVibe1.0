@@ -11,9 +11,12 @@
  */
 const crypto = require('node:crypto');
 const zlib = require('node:zlib');
-// bson is not a direct dependency (pnpm is strict): take it from the driver mongoose carries.
-let EJSON;
-try { ({ EJSON } = require('bson')); } catch { ({ EJSON } = require('mongoose').mongo.BSON); }
+// The BSON library must be the driver's own: a hoisted `bson` of another major refuses the driver's
+// documents. A separate package is only the last fallback.
+const { mongo } = require('mongoose');
+const { EJSON } = mongo.BSON || require('bson');
+
+const VERSION = Symbol.for('@@mdb.bson.version');
 
 const MAGIC = Buffer.from('FVBK1', 'utf8');
 const SALT_LEN = 16;
@@ -27,6 +30,20 @@ class BackupCryptoError extends Error {
     super(message);
     this.name = 'BackupCryptoError';
     this.safe = true;
+  }
+}
+
+/** EJSON.stringify that names both versions when the serializer and the driver disagree. */
+function toEjson(value, replacer, space) {
+  try {
+    return EJSON.stringify(value, replacer, space);
+  } catch (err) {
+    const found = /Unsupported BSON version.*bson (\d+)/.exec(err.message);
+    if (!found) throw err;
+    const driver = mongo.ObjectId ? new mongo.ObjectId()[VERSION] : 'unknown';
+    throw new BackupCryptoError(
+      `backup: the BSON library and the database driver do not match (serializer bson ${found[1]}, driver bson ${driver})`
+    );
   }
 }
 
@@ -52,7 +69,7 @@ function encryptBundle(bundle, passphrase) {
   const manifest = { ...(bundle.manifest || {}), collectionNames: Object.keys(bundle.collections || {}) };
   const frames = [frame(JSON.stringify(manifest))];
   for (const [name, docs] of Object.entries(bundle.collections || {})) {
-    frames.push(frame(EJSON.stringify({ name, docs })));
+    frames.push(frame(toEjson({ name, docs })));
   }
   const plain = zlib.gzipSync(Buffer.concat(frames));
   const salt = crypto.randomBytes(SALT_LEN);
@@ -110,4 +127,4 @@ function summaryLine(name, count, bytes) {
   return `${name} ${count} docs ${bytes} bytes`;
 }
 
-module.exports = { EJSON, encryptBundle, decryptBundle, summaryLine, BackupCryptoError, MIN_PASSPHRASE };
+module.exports = { EJSON, toEjson, encryptBundle, decryptBundle, summaryLine, BackupCryptoError, MIN_PASSPHRASE };

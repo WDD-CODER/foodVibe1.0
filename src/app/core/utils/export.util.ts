@@ -4,6 +4,7 @@
  */
 
 import type { MissingItem } from '../engine/event-plan.types'
+import { israelTodayIso } from './date-input.util'
 
 /** Hebrew labels for export column/field headers (fallback without async dictionary). */
 export const EXPORT_HEADER_HE: Record<string, string> = {
@@ -106,9 +107,9 @@ export function sanitizeFileName(name: string): string {
   return name.replace(/[\s\\/:*?"<>|]/g, '_').replace(/_+/g, '_') || 'export'
 }
 
-/** ISO date string (YYYY-MM-DD) for filenames and "exported at". */
-export function exportDateStr(): string {
-  return new Date().toISOString().slice(0, 10)
+/** ISO date string (YYYY-MM-DD) of the day in Israel, for filenames and "exported at". */
+export function exportDateStr(now: Date = new Date()): string {
+  return israelTodayIso(now)
 }
 
 export type ExportListType = 'recipe-info' | 'shopping-list' | 'cooking-steps' | 'check-list' | 'menu-info' | 'all'

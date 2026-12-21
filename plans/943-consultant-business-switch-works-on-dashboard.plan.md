@@ -42,6 +42,28 @@ src/app/core/services/user.service.ts
 src/app/core/services/user.service.spec.ts
 src/app/core/components/header/header.component.ts
 src/app/core/components/header/header.component.spec.ts
+src/app/appRoot/app.component.spec.ts
+src/app/core/components/must-change-password-gate/must-change-password-gate.component.spec.ts
+src/app/core/components/terms-gate/terms-gate.component.spec.ts
+src/app/core/services/access.service.spec.ts
+src/app/core/services/assistant-run-data.service.spec.ts
+src/app/core/services/business.service.spec.ts
+src/app/core/services/front-desk-badge.service.spec.ts
+src/app/core/services/inbox-badge.service.spec.ts
+src/app/core/services/live.service.spec.ts
+src/app/core/services/master-push.service.spec.ts
+src/app/core/services/menu-import-data.service.spec.ts
+src/app/core/services/metadata-registry.service.spec.ts
+src/app/core/services/offline-sync.service.spec.ts
+src/app/core/services/open-balance-badge.service.spec.ts
+src/app/core/services/permission.service.spec.ts
+src/app/core/services/prep-sheet.service.spec.ts
+src/app/core/services/preparation-registry.service.spec.ts
+src/app/core/services/signed-out-redirect.service.spec.ts
+src/app/core/services/station-registry.service.spec.ts
+src/app/core/services/taxonomy-store.service.spec.ts
+src/app/core/services/terms.service.spec.ts
+src/app/core/services/unit-registry.service.spec.ts
 ```
 
 ## Read Scope
@@ -121,9 +143,9 @@ line per commit: `ok` or `conflict: <what>`. STOP for a go only on a `conflict`.
 
 These are the plan's milestones: a Worker does them in order and ticks each one after it is checked.
 
-- [ ] A1: Send the switch call even when the consultant is already on the dashboard — skip the leave-the-page navigation when the router is already on `/dashboard` (query or fragment ignored), keep it for every other page and keep the stop when a page refuses to be left — src/app/core/services/user.service.ts
-- [ ] A2: Show the new business in the top bar only after the server answered — stop setting the selected business before the call, set it when the call succeeds, leave it and show "switch_failed" when it fails — src/app/core/components/header/header.component.ts
-- [ ] A3: Prove both with the dashboard case and the pending and failed answers — new cases in the two specs listed in the Done-when items — src/app/core/services/user.service.spec.ts, src/app/core/components/header/header.component.spec.ts
+- [x] A1: Send the switch call even when the consultant is already on the dashboard — skip the leave-the-page navigation when the router is already on `/dashboard` (query or fragment ignored), keep it for every other page and keep the stop when a page refuses to be left — src/app/core/services/user.service.ts
+- [x] A2: Show the new business in the top bar only after the server answered — stop setting the selected business before the call, set it when the call succeeds, leave it and show "switch_failed" when it fails — src/app/core/components/header/header.component.ts
+- [x] A3: Prove both with the dashboard case and the pending and failed answers — new cases in the two specs listed in the Done-when items — src/app/core/services/user.service.spec.ts, src/app/core/components/header/header.component.spec.ts
 
 ## Technical Considerations
 - Client only. `appReload('/dashboard')` after a good answer is unchanged, so no signal of the previous business survives.
@@ -145,3 +167,5 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - behaviour: the top bar keeps the old name until the answer; a failed answer shows the existing error and changes nothing.
 - size: 4 files (0 new, 4 changed); one cause, one plan.
 - Overlap: 919 edits `header.component.ts`, `.html` and `.spec.ts` for another purpose (staff pages); no shared lines.
+- build: `app-custom-select` shows a picked row by itself, so `switchTo` writes the active business back into it (`writeValue`) before the call and writes the new one after a good answer.
+- evidence: `ng test --include=.../user.service.spec.ts` → 37 SUCCESS; `--include=.../header.component.spec.ts` → 38 SUCCESS; all FOCUSED_TESTS specs in one run → 1148 SUCCESS; `node --test` design-handoff-ingest 12/12, style-888 10/10.

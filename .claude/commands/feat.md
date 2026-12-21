@@ -7,6 +7,8 @@ Use this path for building new features. Loads Angular + domain standards automa
 - `docs/agent/standards-angular.md` — Angular conventions (state, components, styling)
 - `docs/agent/standards-domain.md` (skip if unset) — FoodVibe domain model, data flow, naming conventions
 - `_shared/tech-stack.md` — stack overrides
+- `.interface-design/system.md` — the look (surfaces, engine classes, dialogs); read before any styling
+- `docs/agent/house-style.md` — page recipes: build each page or panel from its recipe's `built from` pieces and states, never a bare container
 
 ## Invokes
 

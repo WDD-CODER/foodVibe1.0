@@ -9,6 +9,7 @@ import { PermissionService } from '@services/permission.service'
 import { PriceRise, ProductImportService } from '@services/product-import.service'
 import { TranslationService } from '@services/translation.service'
 import { formatMoney, formatPct1 } from 'src/app/core/engine/rounding'
+import { priceForReading } from '@schemas/units/price-unit'
 
 /** The rows listed before the closing "and N more" line. */
 const MAX_ROWS = 5
@@ -57,15 +58,22 @@ export class PriceRisesCardComponent {
     const none = this.translation.translate('import_no_supplier')
     return this.known_()
       .slice(0, MAX_ROWS)
-      .map((rise) => ({
-        key: `${rise.productId}|${rise.supplierId}`,
-        name: products.get(rise.productId)?.nameHebrew ?? '',
-        supplier: (rise.supplierId && suppliers.get(rise.supplierId)) || none,
-        from: rise.from,
-        to: rise.to,
-        pct: '+' + formatPct1(rise.changePct),
-        date: dateText(rise.at)
-      }))
+      .map((rise) => {
+        // Plan 929: a gram product reads per kg, an ml product per liter; the stored numbers are untouched.
+        const base = products.get(rise.productId)?.baseUnit ?? ''
+        const from = priceForReading(rise.from, base)
+        const to = priceForReading(rise.to, base)
+        return {
+          key: `${rise.productId}|${rise.supplierId}`,
+          name: products.get(rise.productId)?.nameHebrew ?? '',
+          supplier: (rise.supplierId && suppliers.get(rise.supplierId)) || none,
+          from: from.price,
+          to: to.price,
+          unit: base ? 'ל' + this.translation.translate(to.unit) : '',
+          pct: '+' + formatPct1(rise.changePct),
+          date: dateText(rise.at)
+        }
+      })
   })
 
   protected readonly moreText = computed(() => {

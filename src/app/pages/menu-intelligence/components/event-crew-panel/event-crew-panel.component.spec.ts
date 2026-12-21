@@ -102,3 +102,91 @@ describe('EventCrewPanelComponent (plan 894)', () => {
     expect(q(host, 'crew-assigned')!.textContent).toContain('crew_assigned 1')
   })
 })
+
+describe('EventCrewPanelComponent staff view (plan 919)', () => {
+  const TEXTS: Record<string, string> = {
+    crew_total_line: 'מתוכנן {planned} · משובצים {assigned} · חסרים {short}',
+    crew_planned: 'מתוכנן',
+    crew_assigned: 'משובצים',
+    crew_short: 'חסרים',
+    crew_role: 'תפקיד',
+    money_locked_hint: 'רק הבעלים יכולים לשנות סכומים'
+  }
+  // A staff answer: the labour lines carry no `rate`.
+  const labour = [
+    { roleKey: 'chef', roleName: 'שף', count: 1, unit: 'event' },
+    { roleKey: 'assistant', roleName: 'עוזר מטבח', count: 2, hours: 5, unit: 'hour' },
+    { roleKey: 'waiter', roleName: 'מלצר', count: 3, hours: 5, unit: 'hour' }
+  ]
+
+  async function setup(isStaff: boolean, crew: unknown[] = []): Promise<HTMLElement> {
+    await TestBed.configureTestingModule({
+      imports: [EventCrewPanelComponent, LucideAngularModule.pick(TEST_LUCIDE_ICONS)],
+      providers: [
+        provideRouter([]),
+        {
+          provide: BusinessService,
+          // Staff no longer receive the business settings (plan 917).
+          useValue: { business_: signal(isStaff ? { settings: {} } : { settings: { labourRates: [] } }) }
+        },
+        { provide: PermissionService, useValue: { isStaff_: signal(isStaff), can: () => !isStaff } },
+        { provide: TranslationService, useValue: { translate: (key: string) => TEXTS[key] ?? key } },
+        { provide: UserMsgService, useValue: {} }
+      ]
+    }).compileComponents()
+    const fixture = TestBed.createComponent(EventCrewPanelComponent)
+    const form = createMoneyGroup(TestBed.inject(FormBuilder))
+    form.controls.labour.setValue(labour as never)
+    form.controls.crew.setValue(crew as never)
+    fixture.componentRef.setInput('moneyForm', form)
+    fixture.componentRef.setInput('event', { name: 'Wedding', sections: [] } as unknown as MenuEvent)
+    fixture.detectChanges()
+    await fixture.whenStable()
+    fixture.detectChanges()
+    return fixture.nativeElement as HTMLElement
+  }
+
+  const q = (host: HTMLElement, id: string) => host.querySelector<HTMLElement>(`[data-testid="${id}"]`)
+
+  it('staff see the totals and the per-role lines, locked, with no rate, no settings link and no ₪', async () => {
+    const host = await setup(true)
+    expect(q(host, 'crew-panel')).not.toBeNull()
+    expect(q(host, 'crew-total')!.textContent!.trim()).toBe('מתוכנן 6 · משובצים 0 · חסרים 6')
+    const line = (key: string) => q(host, `crew-role-${key}`)!.textContent!.replace(/\s+/g, ' ')
+    expect(line('chef')).toContain('שף')
+    expect(line('chef')).toContain('מתוכנן 1 · משובצים 0')
+    expect(line('chef')).toContain('חסרים 1')
+    expect(line('assistant')).toContain('עוזר מטבח')
+    expect(line('assistant')).toContain('מתוכנן 2 · משובצים 0')
+    expect(line('assistant')).toContain('חסרים 2')
+    expect(line('waiter')).toContain('מלצר')
+    expect(line('waiter')).toContain('מתוכנן 3 · משובצים 0')
+    expect(line('waiter')).toContain('חסרים 3')
+    expect(q(host, 'crew-no-roles')).toBeNull()
+    expect(host.querySelector('a[href*="settings"]')).toBeNull()
+    expect(host.textContent).not.toContain('₪')
+    expect(q(host, 'crew-add')!.getAttribute('aria-disabled')).toBe('true')
+  })
+
+  it('staff see the booked people with role name, call time and phone, every box locked', async () => {
+    const host = await setup(true, [
+      { id: 'c1', name: 'דני', roleKey: 'waiter', roleName: 'מלצר', phone: '0501234567', callTime: '17:30' }
+    ])
+    expect(q(host, 'crew-total')!.textContent!.trim()).toBe('מתוכנן 6 · משובצים 1 · חסרים 5')
+    expect((q(host, 'crew-name-0') as HTMLInputElement).value).toBe('דני')
+    expect((q(host, 'crew-phone-0') as HTMLInputElement).value).toBe('0501234567')
+    expect(q(host, 'crew-role-0')!.textContent).toContain('מלצר')
+    const call = q(host, 'crew-call-0')!
+    expect(call.textContent! + (call.querySelector('input')?.value ?? '')).toContain('17:30')
+    for (const id of ['crew-name-0', 'crew-phone-0', 'crew-add', 'crew-remove-0']) {
+      expect(q(host, id)!.getAttribute('aria-disabled')).withContext(id).toBe('true')
+    }
+    expect(host.textContent).not.toContain('₪')
+  })
+
+  it('the owner is as before: the settings hint with no role set, and an add button that works', async () => {
+    const host = await setup(false)
+    expect(q(host, 'crew-no-roles')).not.toBeNull()
+    expect(q(host, 'crew-add')!.getAttribute('aria-disabled')).toBeNull()
+  })
+})

@@ -19,7 +19,7 @@
   </div>
   } @case ('done') {
   <app-public-brand [name]="profile_()?.displayName ?? ''" [logoUrl]="profile_()?.logoUrl" />
-  <section class="pb-card c-glass-panel pb-done" data-testid="pb-done">
+  <section class="pb-card c-stack c-glass-panel pb-done" data-testid="pb-done">
     <lucide-icon name="check-circle" [size]="40" class="pb-done-icon"></lucide-icon>
     @if (tableMode_() && confirmed_()) {
     <h2 class="pb-title" data-testid="pb-done-title">{{ 'pb_done_confirmed_title' | translatePipe }}</h2>
@@ -32,6 +32,7 @@
     <p>{{ doneText_() }}</p>
     }
     <p class="pb-reference" data-testid="pb-reference">{{ referenceText_() }}</p>
+    <p class="pb-sub" data-testid="pb-reply-hint">{{ 'pb_done_reply_hint' | translatePipe }}</p>
     <div class="pb-actions">
       <a class="c-btn-primary" data-testid="pb-status-link" [routerLink]="statusLink_()"
         >{{ 'pb_status_link' | translatePipe }}</a
@@ -57,6 +58,25 @@
   <app-public-brand [name]="profile_()!.displayName" [logoUrl]="profile_()!.logoUrl" />
   @if (profile_()!.address || profile_()!.serviceArea) {
   <p class="pb-sub">{{ profile_()!.address || profile_()!.serviceArea }}</p>
+  } @if (profile_()!.hours.length) {
+  <div class="pb-sub" data-testid="pb-hours">
+    <strong>{{ 'pb_hours' | translatePipe }}</strong>
+    @for (row of profile_()!.hours; track $index) {
+    <div>{{ row.days + ' ' + row.time }}</div>
+    }
+  </div>
+  } @if (telLink_(); as tel) {
+  <p class="pb-sub">
+    <a
+      class="c-btn-ghost"
+      data-testid="pb-phone-link"
+      [href]="tel"
+      [attr.aria-label]="('pb_call' | translatePipe) + ' ' + profile_()!.phone"
+    >
+      <lucide-icon name="phone" [size]="16"></lucide-icon>
+      <span dir="ltr">{{ profile_()!.phone }}</span>
+    </a>
+  </p>
   } @if (last_(); as last) {
   <p class="pb-last" data-testid="pb-last">
     {{ 'pb_last_request' | translatePipe }}:
@@ -64,7 +84,7 @@
   </p>
   }
 
-  <form class="pb-card c-glass-panel" (ngSubmit)="submit()" novalidate>
+  <form class="pb-card c-stack c-glass-panel" (ngSubmit)="submit()" novalidate>
     @if (step_() > (hasKindStep_() ? 1 : 2)) {
     <button type="button" class="c-btn-ghost pb-back" data-testid="pb-back" (click)="goBack()">
       <lucide-icon name="chevron-right" [size]="16"></lucide-icon>
@@ -90,7 +110,11 @@
     </button>
     } @if (step_() === 2) {
     <div class="pb-fields" data-testid="pb-step-details">
-      <app-form-field label="fd_q_date" forId="pb-date" [error]="missing('date', date_()) ? 'rq_field_required' : null">
+      <app-form-field
+        label="fd_q_date"
+        forId="pb-date"
+        [error]="isPast() ? 'pb_date_past' : missing('date', date_()) ? 'rq_field_required' : null"
+      >
         <app-date-field inputId="pb-date" [value]="date_()" (valueChange)="date_.set($event)" />
       </app-form-field>
       @if (timeBound_() && !tableMode_()) {
@@ -263,6 +287,21 @@
         @if ((touched_() && phoneDigits_() < 7) || fieldErrors_()['guestPhone']) {
         <span class="c-field-error" role="alert">{{ 'pb_invalid_field' | translatePipe }}</span>
         }
+      </div>
+      <div class="c-input-stack">
+        <label for="pb-message">{{ 'pb_message_title' | translatePipe }}</label>
+        <textarea
+          id="pb-message"
+          name="pb-message"
+          class="c-input"
+          rows="3"
+          maxlength="1000"
+          data-testid="pb-message"
+          [placeholder]="'pb_message_hint' | translatePipe"
+          [ngModel]="message_()"
+          (ngModelChange)="message_.set($event)"
+        ></textarea>
+        <p class="pb-sub" data-testid="pb-message-note">{{ 'pb_message_note' | translatePipe }}</p>
       </div>
       <label class="c-chip c-chip--toggle pb-consent">
         <input

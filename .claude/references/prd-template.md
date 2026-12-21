@@ -110,6 +110,7 @@ line or file this plan names was removed, renamed or rewritten).
 - [ ] [Requirement]
 
 ## UI/UX Notes
+- Page recipe: <recipe id from docs/agent/house-style.md> — <page> (one line per page the plan adds or changes, a new panel or popup included; `new — <why>` when none fits; `none — no screen: <why>` only for a print sheet or a redirect). Checked by node scripts/scope-check.mjs --recipe --plan=<path>.
 - [Layout expectations, Hebrew RTL text considerations]
 - [Which keys are needed in `public/assets/data/dictionary.json`]
 

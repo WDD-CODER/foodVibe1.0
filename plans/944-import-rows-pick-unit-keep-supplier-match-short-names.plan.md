@@ -66,6 +66,7 @@ src/app/core/utils/product-name-match.util.spec.ts
 src/app/pages/inventory/components/product-import/invoice-import.util.ts
 src/app/pages/inventory/components/product-import/product-import.component.ts
 src/app/pages/inventory/components/product-import/product-import.component.spec.ts
+src/app/pages/diagnosis/components/diag-invoice-queue/diag-invoice-queue.component.spec.ts
 ```
 
 ## Read Scope
@@ -155,15 +156,15 @@ line per commit: `ok` or `conflict: <what>`. STOP for a go only on a `conflict`.
 
 These are the plan's milestones: a Worker does them in order and ticks each one after it is checked.
 
-- [ ] A1: Let a price-file row take a unit from the owner — extend the row cleaning with a whole-file unit and per-row units (used only when the file gives no readable unit), and let `classifyProductRow` return the unit the product is kept in with a unit mismatch — src/app/core/utils/import-file.util.ts
-- [ ] A2: Decide the pack-price default from the file — a small function that says true when a pack-quantity column is mapped and some row holds a number above 1 — src/app/core/utils/import-file.util.ts
-- [ ] A3: Prove A1 and A2 with the numbers of F-018, F-135 and F-139 — src/app/core/utils/import-file.util.spec.ts
-- [ ] A4: Show the unit picker, the named reason and the Hebrew unit in the file-import preview, and start the pack-price box from the file — the file-wide unit select next to the supplier box, a picker in the unit cell of a row with a unit problem, the supplier name in the preview cell, the box ticked by A2 until the owner touches it — src/app/pages/inventory/components/file-import/file-import.component.ts, src/app/pages/inventory/components/file-import/file-import.component.html
-- [ ] A5: Store the real category key and tell what the save left out — resolve each typed category to its key before sending, count held-back rows as skipped for clients and suppliers too, list their names in the result line, create a new supplier only for a row that is saved — src/app/pages/inventory/components/file-import/file-import.component.ts, src/app/pages/inventory/components/file-import/file-import.component.html
-- [ ] A6: Prove the file-import screen with the findings' files — specs listed in the second Done-when item — src/app/pages/inventory/components/file-import/file-import.component.spec.ts
-- [ ] A7: Match an abbreviation written with a gershayim to the one product it stands for — a new tier in the name matcher: the letters before the mark begin the first word and the letters after it begin the second, one fit gives a variant match, two fits stay ambiguous — src/app/core/utils/product-name-match.util.ts, src/app/core/utils/product-name-match.util.spec.ts
-- [ ] A8: Keep the supplier the chef picked when a receipt is scanned — keep a picked id; with none picked take the recognised one, else a unique near-name supplier (company suffix and quotes ignored, one name starting with the other) — src/app/pages/inventory/components/product-import/invoice-import.util.ts, src/app/pages/inventory/components/product-import/product-import.component.ts
-- [ ] A9: Prove the supplier cases of F-044 — the picked supplier stays, the near-name suggestions and the two-fit case — src/app/pages/inventory/components/product-import/product-import.component.spec.ts
+- [x] A1: Let a price-file row take a unit from the owner — extend the row cleaning with a whole-file unit and per-row units (used only when the file gives no readable unit), and let `classifyProductRow` return the unit the product is kept in with a unit mismatch — src/app/core/utils/import-file.util.ts
+- [x] A2: Decide the pack-price default from the file — a small function that says true when a pack-quantity column is mapped and some row holds a number above 1 — src/app/core/utils/import-file.util.ts
+- [x] A3: Prove A1 and A2 with the numbers of F-018, F-135 and F-139 — src/app/core/utils/import-file.util.spec.ts
+- [x] A4: Show the unit picker, the named reason and the Hebrew unit in the file-import preview, and start the pack-price box from the file — the file-wide unit select next to the supplier box, a picker in the unit cell of a row with a unit problem, the supplier name in the preview cell, the box ticked by A2 until the owner touches it — src/app/pages/inventory/components/file-import/file-import.component.ts, src/app/pages/inventory/components/file-import/file-import.component.html
+- [x] A5: Store the real category key and tell what the save left out — resolve each typed category to its key before sending, count held-back rows as skipped for clients and suppliers too, list their names in the result line, create a new supplier only for a row that is saved — src/app/pages/inventory/components/file-import/file-import.component.ts, src/app/pages/inventory/components/file-import/file-import.component.html
+- [x] A6: Prove the file-import screen with the findings' files — specs listed in the second Done-when item — src/app/pages/inventory/components/file-import/file-import.component.spec.ts
+- [x] A7: Match an abbreviation written with a gershayim to the one product it stands for — a new tier in the name matcher: the letters before the mark begin the first word and the letters after it begin the second, one fit gives a variant match, two fits stay ambiguous — src/app/core/utils/product-name-match.util.ts, src/app/core/utils/product-name-match.util.spec.ts
+- [x] A8: Keep the supplier the chef picked when a receipt is scanned — keep a picked id; with none picked take the recognised one, else a unique near-name supplier (company suffix and quotes ignored, one name starting with the other) — src/app/pages/inventory/components/product-import/invoice-import.util.ts, src/app/pages/inventory/components/product-import/product-import.component.ts
+- [x] A9: Prove the supplier cases of F-044 — the picked supplier stays, the near-name suggestions and the two-fit case — src/app/pages/inventory/components/product-import/product-import.component.spec.ts
 
 ## Technical Considerations
 - Client only; the server import route and its tests stay as they are (the category key and the held-back rows are decided before the call).
@@ -203,3 +204,7 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - size: 10 files (0 new, 10 changed) plus the dictionary hotspot, across two pages and two utils for seven findings of one cause (messy import rows); kept as one plan (no spare number). Suggested run order inside the plan: A1-A3, A4-A6, A7, A8-A9.
 - Overlap: 933 edits the same name-matching util and spec (this plan depends on it); 926, 929, 930, 937 and 883 edit other functions of `product-import.component.ts`; 920 adds cases to `import-file.util.spec.ts` (append-only, no shared case).
 - Follow-up not planned here: the sales import's result line ("6 לא מקושרים" left out of "נשמרו 8 ימים").
+- evidence: focused specs (import-file.util, product-name-match.util, file-import.component, product-import.component, diag-invoice-queue) -> exit 0 each; `pnpm run build` -> exit 0; kit-manifest, kit-checks, override, lint:icons, lint:no-native-select, plan-ledger, breadcrumbs, ci-scope, log-query -> exit 0. scope-check against the stale local origin ref lists other plans' files, none from this diff.
+- behaviour: a unit the owner picks on a row wins over the file's unit word (a held-back unit mismatch needs a way forward); the file-wide unit never overrides a file unit word — reverse: ignore rowUnits when the row has a readable unit word.
+- behaviour: when a supplier is chosen (picked, recognised or near-name), the invoice state's suggestedSupplierId is set to it so the strip hides "ספק לא קיים" (the strip html is out of scope); side effect: the "filled by AI" chip also shows on a picked supplier — reverse: add a separate flag to the strip html.
+- seen: the sales import result line hides unlinked names (out of scope, named above).

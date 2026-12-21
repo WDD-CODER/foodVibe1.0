@@ -2,7 +2,19 @@
   <div class="auth-section">
     @if (isLoggedIn()) {
       <div class="user-chip">
-        <div class="avatar-wrapper">
+        <ng-template #userTip>
+          <strong>{{ user_()!.displayName || user_()!.name }}</strong>
+          @if (business_(); as business) {
+            <br />
+            {{ business.name }}
+          }
+        </ng-template>
+        <div
+          class="avatar-wrapper"
+          [appTooltip]="isDesktop_() ? null : userTip"
+          [attr.tabindex]="isDesktop_() ? null : 0"
+          [attr.aria-label]="isDesktop_() ? null : userTipLabel_()"
+        >
           @if (showAvatarImg()) {
             <img [src]="user_()!.imgUrl" alt="" class="avatar-img" (error)="imgFailed_.set(true)" />
           } @else {
@@ -21,7 +33,7 @@
             (click)="logout()"
             [attr.aria-label]="'log_out' | translatePipe"
           >
-            {{ user_()!.name }}
+            {{ user_()!.displayName || user_()!.name }}
           </button>
           @if (canSwitch_()) {
             <app-custom-select
@@ -184,7 +196,7 @@
       </button>
       @if (isMobileAvatarOpen()) {
         <div class="profile-menu" role="menu">
-          <span class="profile-menu__name">{{ user_()!.name }}</span>
+          <span class="profile-menu__name">{{ user_()!.displayName || user_()!.name }}</span>
           @if (canSwitch_()) {
             @for (b of otherBusinesses_(); track b.value) {
               <button type="button" class="profile-menu__item" role="menuitem" (click)="switchTo(b.value)">
@@ -213,7 +225,7 @@
             <lucide-icon name="message-circle" size="16"></lucide-icon>
             {{ 'support_open' | translatePipe }}
           </button>
-          @if (isOwner_()) {
+          @if (isLoggedIn()) {
             <a class="profile-menu__item" role="menuitem" routerLink="/settings" (click)="toggleMobileAvatar()">
               <lucide-icon name="sliders-vertical" size="16"></lucide-icon>
               {{ 'settings' | translatePipe }}
@@ -281,7 +293,7 @@
   @if (showRestaurantMenu_()) {
     <a routerLink="/restaurant-menu" routerLinkActive="active" (click)="closeMobileMenu()">
       <lucide-icon name="utensils" [size]="22"></lucide-icon>
-      <span class="bottom-nav__label">{{ 'restaurant_menu' | translatePipe }}</span>
+      <span class="bottom-nav__label">{{ 'nav_short_restaurant_menu' | translatePipe }}</span>
     </a>
   }
 </nav>

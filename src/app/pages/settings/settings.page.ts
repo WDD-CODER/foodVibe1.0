@@ -51,9 +51,11 @@ export class SettingsPage implements PendingChangesComponent {
   private readonly queryParams_ = toSignal(this.route.queryParams, { initialValue: {} as Record<string, string> })
 
   // 5. COMPUTED
-  /** Tabs the signed-in user may open: each one asks its own permission (a consultant gets none); empty for staff. */
+  /** Tabs the signed-in user may open: each one asks its own permission (a consultant gets none); empty for a consultant; staff get the read-only tabs (plan 919). */
   readonly visibleTabs_ = computed(() =>
-    SETTINGS_TABS.filter((tab) => !tab.ownerOnly || this.permission.can(tab.action))
+    SETTINGS_TABS.filter(
+      (tab) => !tab.ownerOnly || this.permission.can(tab.action) || (tab.staffReadable && this.permission.isStaff_())
+    )
   )
 
   /** The `?tab=` value when it is a visible tab, else the first visible tab. */

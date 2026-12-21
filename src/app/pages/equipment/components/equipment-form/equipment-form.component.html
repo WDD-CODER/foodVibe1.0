@@ -38,6 +38,12 @@
       <app-form-field label="owned_quantity" forId="ownedQuantity">
         <input id="ownedQuantity" type="number" formControlName="ownedQuantity" min="0" class="c-input" />
       </app-form-field>
+      <div class="c-chip-group">
+        <label class="c-chip c-chip--toggle">
+          <input type="checkbox" formControlName="isConsumable" />
+          <span>{{ 'is_consumable' | translatePipe }}</span>
+        </label>
+      </div>
       <div class="scaling-block">
         <h3 class="scaling-title">{{ 'scaling_rule' | translatePipe }}</h3>
         <p class="category-hint">{{ 'scaling_rule_hint' | translatePipe }}</p>
@@ -61,12 +67,6 @@
             <div appNumberBox><input id="maxQuantity" type="number" formControlName="maxQuantity" min="0" step="1" class="c-input" /></div>
           </app-form-field>
         }
-      </div>
-      <div class="c-chip-group">
-        <label class="c-chip c-chip--toggle">
-          <input type="checkbox" formControlName="isConsumable" />
-          <span>{{ 'is_consumable' | translatePipe }}</span>
-        </label>
       </div>
       <app-form-field label="notes" forId="notes">
         <textarea id="notes" formControlName="notes" rows="2" class="c-input"></textarea>

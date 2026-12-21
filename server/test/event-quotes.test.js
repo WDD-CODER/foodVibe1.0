@@ -82,6 +82,66 @@ describe('create', () => {
   })
 })
 
+describe('plan 947: the document reads as a finished quote', () => {
+  const small = (extra = {}) => input({
+    eventName: 'ארוחת אירוסין - משפחת מזרחי', guestCount: 14, pricePerGuest: 250, total: 3500, vatAmount: 533.9, netTotal: 2966.1, ...extra,
+  })
+  const seedSmall = (extra = {}) => db('menuEvents').updateOne({ _id: EVENT }, { $set: { guestCount: 14, pricePerGuest: 250, ...extra } })
+
+  it('names the stored client when the request has none and shows two decimals', async () => {
+    await seedSmall({ clientName: 'משפחת מזרחי' })
+    const made = (await create(small())).body
+    expect(made.snapshot.clientName).toBe('משפחת מזרחי')
+    const page = (await request(app).get(`/q/${made.token}`)).text
+    expect(page).toContain('הצעת מחיר למשפחת מזרחי · ארוחת אירוסין - משפחת מזרחי')
+    for (const amount of ['₪2,966.10', '₪533.90', '₪3,500.00']) expect(page).toContain(amount)
+    expect(page).not.toContain('₪2,966.1<')
+  })
+
+  it('shows the Ofek figures and a whole sum with two decimals', async () => {
+    await db('menuEvents').updateOne({ _id: EVENT }, { $set: { guestCount: 1, pricePerGuest: 4800 } })
+    const ofek = (await create(input({ guestCount: 1, pricePerGuest: 4800, total: 4800, vatAmount: 732.2, netTotal: 4067.8 }))).body
+    const page = (await request(app).get(`/q/${ofek.token}`)).text
+    expect(page).toContain('₪4,067.80')
+    expect(page).toContain('₪732.20')
+    await db('menuEvents').updateOne({ _id: EVENT }, { $set: { guestCount: 1, pricePerGuest: 7350 } })
+    const whole = (await create(input({ guestCount: 1, pricePerGuest: 7350, vatRatePct: 0, total: 7350, vatAmount: 0, netTotal: 7350 }))).body
+    expect((await request(app).get(`/q/${whole.token}`)).text).toContain('₪7,350.00')
+  })
+
+  it('draws no heading for a course with no name, and keeps its dishes', async () => {
+    const made = (await create(input({ sections: [{ title: '', dishes: ['מרק'] }] }))).body
+    const page = (await request(app).get(`/q/${made.token}`)).text
+    expect(page).not.toContain('<h2></h2>')
+    expect(page).toContain('<li>מרק</li>')
+  })
+
+  it('fills the footer from the front-desk profile; the owner line wins; none means the date only', async () => {
+    const none = (await create()).body
+    expect(none.snapshot.contactLine).toBeUndefined()
+    expect((await request(app).get(`/q/${none.token}`)).text).toMatch(/<footer>ההצעה בתוקף עד [\d.]+<\/footer>/)
+    await db('frontDeskProfiles').insertOne({ _id: 'p1', businessId: 'b1', phone: '03-5551234', address: 'הרצל 5, תל אביב' })
+    const made = (await create()).body
+    expect(made.snapshot.contactLine).toBe('03-5551234 · הרצל 5, תל אביב')
+    expect((await request(app).get(`/q/${made.token}`)).text).toContain('03-5551234 · הרצל 5, תל אביב')
+    const typed = (await create(input({ contactLine: 'דנה 050-1112222' }))).body
+    expect(typed.snapshot.contactLine).toBe('דנה 050-1112222')
+  })
+
+  it('names the PDF after the event and the version, safely', async () => {
+    vi.spyOn(menuPdf, 'renderPdf').mockResolvedValue(Buffer.from('%PDF-fake'))
+    await create()
+    const made = (await create(input({ eventName: 'יום הולדת 40 - משפחת כהן' }))).body
+    const header = (await request(app).get(`/q/${made.token}/pdf`)).headers['content-disposition']
+    expect(header).toContain('filename="quote-2.pdf"')
+    expect(header).toContain(`filename*=UTF-8''${encodeURIComponent('יום הולדת 40 - משפחת כהן - הצעה 2.pdf')}`)
+    const { quoteFileName } = require('../services/event-quote')
+    const name = quoteFileName('a/b\\c:d"e*f', 3)
+    expect(name).not.toMatch(/[\\/:"]/)
+    expect(quoteFileName('x'.repeat(200), 1).length).toBeLessThan(100)
+  })
+})
+
 describe('permissions', () => {
   it('refuses staff, a consultant and another business on every owner route', async () => {
     const made = (await create()).body

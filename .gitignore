@@ -173,3 +173,6 @@ bugs/qa-runs/code-qa/
 .claude/.qa-env
 # Orchestrator run state (kit v3.0.0 prerequisite; was only in .git/info/exclude)
 .claude/orchestrator-runs/
+
+# Test run output (traces, screenshots), at any depth
+test-results/

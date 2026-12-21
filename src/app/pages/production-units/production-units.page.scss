@@ -162,3 +162,23 @@
 .pu-back {
   justify-self: start;
 }
+
+.pu-card-total {
+  font-weight: var(--fw-semibold);
+  padding-inline: var(--space-2);
+}
+
+.pu-line-price {
+  margin-inline-start: var(--space-2);
+  font-weight: var(--fw-semibold);
+}
+
+.pu-line-covered {
+  justify-self: start;
+}
+
+.pu-grand-total {
+  margin: 0;
+  padding-inline: var(--space-2);
+  font-weight: var(--fw-semibold);
+}

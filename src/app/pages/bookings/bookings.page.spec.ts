@@ -46,6 +46,7 @@ describe('BookingsPage (plan 552)', () => {
   let fixture: ComponentFixture<BookingsPage>
   let bookingData: { all_: ReturnType<typeof signal<Booking[]>>; [k: string]: unknown }
   let userMsg: jasmine.SpyObj<UserMsgService>
+  let confirmOpen: jasmine.Spy
   const el = (): HTMLElement => fixture.nativeElement
 
   async function setup(list: Booking[], loading = false, view = ''): Promise<void> {
@@ -60,6 +61,7 @@ describe('BookingsPage (plan 552)', () => {
     userMsg = jasmine.createSpyObj<UserMsgService>('UserMsgService', ['onSetErrorMsg', 'onSetWarningMsg'])
     const translation = jasmine.createSpyObj<TranslationService>('TranslationService', ['translate'])
     translation.translate.and.callFake((k: string | undefined) => k ?? '')
+    confirmOpen = jasmine.createSpy('open').and.resolveTo(true)
     TestBed.configureTestingModule({
       imports: [
         BookingsPage,
@@ -87,7 +89,7 @@ describe('BookingsPage (plan 552)', () => {
           : []),
         { provide: ModuleService, useValue: { has: () => false } },
         { provide: BookingDataService, useValue: bookingData },
-        { provide: ConfirmModalService, useValue: { open: () => Promise.resolve(true) } },
+        { provide: ConfirmModalService, useValue: { open: confirmOpen } },
         { provide: TranslationService, useValue: translation },
         { provide: UserMsgService, useValue: userMsg }
       ]
@@ -150,6 +152,21 @@ describe('BookingsPage (plan 552)', () => {
     await fixture.whenStable()
     expect(userMsg.onSetWarningMsg).toHaveBeenCalledWith('bk_bad_status')
     expect(bookingData['reloadFromStorage']).toHaveBeenCalled()
+  })
+
+  it('a confirmed row has the edit pencil and a cancelled row has none (plan 954)', async () => {
+    await setup([booking('a', 'confirmed', Date.now() + 3600_000), booking('b', 'cancelled', Date.now() + 3600_001)])
+    const rows = el().querySelectorAll('[data-testid="booking-row"]')
+    expect(rows[0].querySelector('[data-testid="bk-edit"]')).toBeTruthy()
+    expect(rows[1].querySelector('[data-testid="bk-edit"]')).toBeNull()
+  })
+
+  it('asks before cancelling, with a confirm button that says what it does (plan 934)', async () => {
+    await setup([booking('a', 'confirmed', Date.now() + 3600_000)])
+    ;(el().querySelector('[data-testid="bk-cancel"]') as HTMLButtonElement).click()
+    await fixture.whenStable()
+    expect(confirmOpen).toHaveBeenCalledWith('bk_cancel_confirm', { saveLabel: 'bk_cancel_yes', variant: 'danger' })
+    expect(bookingData['setStatus']).toHaveBeenCalledWith('a', 'cancelled')
   })
 
   it('works the Sunday-first week out', () => {

@@ -423,21 +423,10 @@ export class RecipeBuilderPage implements OnInit, OnDestroy {
     // Always save current form data to its own type's cache before switching
     if (!isDish) {
       // Was dish, now switching to steps — save dish data
-      this.cachedPrepItems_ = this.workflowArray.controls.map(
-        (c) =>
-          c.getRawValue() as {
-            preparationName?: string
-            categoryName?: string
-            mainCategoryName?: string
-            quantity?: number
-            unit?: string
-          }
-      )
+      this.cachedPrepItems_ = this.workflowArray.controls.map((c) => c.getRawValue() as never)
     } else {
       // Was steps, now switching to dish — save steps data
-      this.cachedSteps_ = this.workflowArray.controls.map(
-        (c) => c.getRawValue() as { order?: number; instruction?: string; labor_time?: number; cooking_time?: number }
-      )
+      this.cachedSteps_ = this.workflowArray.controls.map((c) => c.getRawValue() as never)
     }
 
     this.workflowArray.clear()
@@ -446,13 +435,6 @@ export class RecipeBuilderPage implements OnInit, OnDestroy {
       if (this.cachedPrepItems_.length > 0) {
         // Restore original prep items (with full quantity/unit/category)
         this.cachedPrepItems_.forEach((row) => this.workflowArray.push(this.recipeFormService_.createPrepItemRow(row)))
-      } else if (this.cachedSteps_.length > 0) {
-        // First-time switch: convert step instructions → prep item names
-        this.cachedSteps_.forEach((step) =>
-          this.workflowArray.push(
-            this.recipeFormService_.createPrepItemRow({ preparationName: step.instruction ?? '' })
-          )
-        )
       } else {
         this.workflowArray.push(this.recipeFormService_.createPrepItemRow())
       }
@@ -721,6 +703,13 @@ export class RecipeBuilderPage implements OnInit, OnDestroy {
     this.sourceFileId_ = recipe.sourceFileId ?? null
     this.recipeRating_.set(recipe.rating ?? 0)
     this.isNetoConfirmed_.set(recipe.netoConfirmed ?? false)
+    const stored = recipe.recipeType === 'dish' ? (recipe.steps ?? []) : []
+    this.cachedSteps_ = stored.map((s) => ({
+      order: s.order,
+      instruction: s.instruction,
+      labor_time: s.laborTimeMinutes,
+      cooking_time: s.cookingTimeSecs
+    }))
     // Capture saved portions for the dish reset button (only for existing dishes).
     const isDish = this.recipeForm_.get('recipe_type')?.value === 'dish'
     this.savedPortions_.set(isDish ? (recipe.yieldAmount ?? null) : null)
@@ -1493,8 +1482,19 @@ export class RecipeBuilderPage implements OnInit, OnDestroy {
     const recipe = this.recipeFormService_.buildRecipeFromForm(this.recipeForm_, this.recipeId_(), this.isApproved_())
     const url = this.recipeImageUrl_()
     const rating = this.recipeRating_()
+    const heldSteps = recipe.recipeType === 'dish' ? this.cachedSteps_.filter((s) => (s.instruction ?? '').trim()) : []
     return {
       ...recipe,
+      ...(heldSteps.length
+        ? {
+            steps: heldSteps.map((s, i) => ({
+              order: s.order ?? i + 1,
+              instruction: (s.instruction ?? '').trim(),
+              laborTimeMinutes: s.labor_time ?? 0,
+              ...(s.cooking_time ? { cookingTimeSecs: s.cooking_time } : {})
+            }))
+          }
+        : {}),
       ...(url ? { imageUrl: url } : {}),
       ...(this.sourceFileId_ ? { sourceFileId: this.sourceFileId_ } : {}),
       ...(rating > 0 ? { rating: rating } : {}),

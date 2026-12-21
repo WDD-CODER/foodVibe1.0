@@ -7,7 +7,7 @@
     </button>
   </div>
   @for (row of rows(); track $index; let i = $index) {
-    <div class="hours-row-edit">
+    <div class="hours-row-edit c-cluster">
       <div class="c-chip-group hours-days" role="group" [class.hours-days--marked]="mark_(i) === 'missing_days'">
         @for (letter of dayLetters; track $index; let d = $index) {
           <label class="c-chip c-chip--toggle">

@@ -48,7 +48,7 @@ Nothing to start. `LoggingService` sends every `warn` / `error` to **`POST /api/
 ### Rate limits
 | Surface | Limit |
 | --- | --- |
-| Data writes | 300 / 15 min |
+| Data writes | 1000 / 15 min per user (`DATA_WRITE_LIMIT_MAX`; 0 = off) |
 | AI calls | 20 / 15 min per user |
 | Public writes | 20 / 15 min per IP + slug |
 

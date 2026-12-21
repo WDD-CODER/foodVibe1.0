@@ -13,6 +13,7 @@ import { StationRegistryService } from './station-registry.service'
 import { EventPlanService } from '../engine/event-plan.service'
 import type { MissingItem } from '../engine/event-plan.types'
 import { TranslationService } from './translation.service'
+import { PermissionService } from './permission.service'
 import {
   buildExportFileName,
   exportDateStr,
@@ -23,6 +24,7 @@ import {
 } from '../utils/export.util'
 import { buildPrepSheetGroups, prepSheetMetaLine, prepSheetTableRows } from '../utils/prep-sheet-groups.util'
 import { buildShoppingListTable, type ShoppingListTable } from '../utils/shopping-list-table.util'
+import { formatDate } from '../utils/supplier-orders.util'
 import { addStyledTableSheet, downloadWorkbook } from './excel-workbook.util'
 
 type ChecklistMode = 'by_dish' | 'by_category' | 'by_station'
@@ -33,6 +35,12 @@ export class MenuExportService {
   private readonly stations_ = inject(StationRegistryService)
   private readonly eventPlan_ = inject(EventPlanService)
   private readonly translation_ = inject(TranslationService)
+  private readonly permission_ = inject(PermissionService)
+
+  /** Plan 917: a signed-in staff user's workbooks and previews carry no price, cost or total. */
+  private withoutMoney_(): boolean {
+    return this.permission_.isStaff_()
+  }
 
   // ── Workbook builders (plan 471: testable, no download) ──────────────────────
 
@@ -41,7 +49,7 @@ export class MenuExportService {
     const wb = await this.newWorkbook_()
     const recipeMap = new Map(recipes.map((r) => [r._id, r]))
     this.addCoverSheet_(wb, menu)
-    this.sortedSections_(menu).forEach((section) => this.menuSectionSheet_(wb, section, recipeMap, menu))
+    this.addSectionSheets_(wb, menu, recipeMap)
     return wb
   }
 
@@ -69,7 +77,7 @@ export class MenuExportService {
     const wb = await this.newWorkbook_()
     const recipeMap = new Map(recipes.map((r) => [r._id, r]))
     this.addCoverSheet_(wb, menu)
-    this.sortedSections_(menu).forEach((section) => this.menuSectionSheet_(wb, section, recipeMap, menu))
+    this.addSectionSheets_(wb, menu, recipeMap)
     this.addPrepSheetsToWorkbook(wb, menu, recipeMap, checklistMode)
     this.addMenuShoppingListSheetToWorkbook(wb, menu, products)
     return wb
@@ -119,19 +127,20 @@ export class MenuExportService {
   /** Build payload for menu info preview (cover + sections). */
   getMenuInfoPreviewPayload(menu: MenuEvent, recipes: Recipe[]): ExportPayload {
     const recipeMap = new Map(recipes.map((r) => [r._id, r]))
+    const costByItem = this.costByItem_(menu)
     const exportSections: ExportSection[] = [
       { title: heHeader('menu_info'), headerRow: [heHeader('field'), heHeader('value')], rows: this.coverRows_(menu) }
     ]
     this.sortedSections_(menu).forEach((section: MenuSection) => {
       exportSections.push({
         title: section.name || this.t_('export_section_fallback'),
-        headerRow: [heHeader('dish_name'), heHeader('portions'), heHeader('sell_price')],
-        rows: this.sectionRows_(section, recipeMap)
+        headerRow: this.sectionHeader_(),
+        rows: this.sectionRows_(section, recipeMap, costByItem)
       })
     })
     return {
       title: this.menuName_(menu),
-      subtitle: [this.eventTypeName_(menu), menu.eventDate].filter(Boolean).join(' · ') || undefined,
+      subtitle: [this.eventTypeName_(menu), formatDate(menu.eventDate)].filter(Boolean).join(' · ') || undefined,
       exportedAt: new Date().toISOString(),
       sections: exportSections
     }
@@ -143,52 +152,15 @@ export class MenuExportService {
     return {
       title: `${this.menuName_(menu)} — ${this.t_('export_shopping_list')}`,
       exportedAt: new Date().toISOString(),
-      sections: [{ headerRow: table.headerRow, rows: [...table.rows, table.totalRow] }],
+      sections: [{ headerRow: table.headerRow, rows: table.totalRow ? [...table.rows, table.totalRow] : table.rows }],
       summary: table.notes.map((note) => ({ label: note, value: '' })),
       missing: table.missing
     }
   }
 
-  /** Build payload for menu "All" view: cover + sections with food cost data. */
+  /** Build payload for menu "All" view: the info view's cover and sections, food cost included. */
   getMenuAllViewPreviewPayload(menu: MenuEvent, recipes: Recipe[]): ExportPayload {
-    const recipeMap = new Map(recipes.map((r) => [r._id, r]))
-    const costByItem = new Map(this.eventPlan_.planFor(menu).dishCosts.map((d) => [d.itemKey, d.cost]))
-    const exportSections: ExportSection[] = [
-      { title: heHeader('menu_info'), headerRow: [heHeader('field'), heHeader('value')], rows: this.coverRows_(menu) }
-    ]
-
-    for (const section of this.sortedSections_(menu)) {
-      const sectionRows: (string | number)[][] = (section.items ?? []).map((item: MenuItemSelection, index) => {
-        const name = recipeMap.get(item.recipeId)?.nameHebrew ?? item.unlinkedName ?? item.recipeId
-        const portions = item.derivedPortions ?? 0
-        const totalCost = costByItem.get(`${section._id}|${index}`) ?? 0
-        const costPerPortion = portions >= 1 ? totalCost / portions : totalCost
-        return [
-          name,
-          roundExportNumber(portions),
-          roundExportNumber(totalCost),
-          roundExportNumber(costPerPortion),
-          this.sellPriceCell_(item)
-        ]
-      })
-      exportSections.push({
-        title: section.name || this.t_('export_section_fallback'),
-        headerRow: [
-          heHeader('dish_name'),
-          heHeader('portions'),
-          heHeader('food_cost_money'),
-          heHeader('dish_food_cost_per_portion'),
-          heHeader('sell_price')
-        ],
-        rows: sectionRows
-      })
-    }
-    return {
-      title: `${this.menuName_(menu)} — ${heHeader('info')}`,
-      subtitle: [this.eventTypeName_(menu), menu.eventDate].filter(Boolean).join(' · ') || undefined,
-      exportedAt: new Date().toISOString(),
-      sections: exportSections
-    }
+    return { ...this.getMenuInfoPreviewPayload(menu, recipes), title: `${this.menuName_(menu)} — ${heHeader('info')}` }
   }
 
   // ── Private helpers ──────────────────────────────────────────────────────────
@@ -213,7 +185,11 @@ export class MenuExportService {
 
   /** Meta line of every menu sheet: event type, date and guest count; empty parts are left out. */
   private menuMeta_(menu: MenuEvent): string {
-    return [this.eventTypeName_(menu), menu.eventDate ?? '', `${heHeader('guest_count')}: ${menu.guestCount ?? 0}`]
+    return [
+      this.eventTypeName_(menu),
+      formatDate(menu.eventDate),
+      `${heHeader('guest_count')}: ${menu.guestCount ?? 0}`
+    ]
       .filter(Boolean)
       .join(' · ')
   }
@@ -230,7 +206,7 @@ export class MenuExportService {
     return [
       [heHeader('menu_name'), menu.name ?? ''],
       [heHeader('event_type'), this.eventTypeName_(menu)],
-      [heHeader('date'), menu.eventDate ?? ''],
+      [heHeader('date'), formatDate(menu.eventDate)],
       [heHeader('guest_count'), menu.guestCount ?? 0]
     ]
   }
@@ -239,10 +215,33 @@ export class MenuExportService {
     return item.sellPrice !== undefined && item.sellPrice !== null ? roundExportNumber(Number(item.sellPrice)) : ''
   }
 
-  private sectionRows_(section: MenuSection, recipeMap: Map<string, Recipe>): (string | number)[][] {
-    return (section.items ?? []).map((item: MenuItemSelection) => {
+  /** The planned cost of every dish, keyed `<sectionId>|<index>`; undefined for staff, who get no money (plan 917). */
+  private costByItem_(menu: MenuEvent): Map<string, number> | undefined {
+    if (this.withoutMoney_()) return undefined
+    return new Map(this.eventPlan_.planFor(menu).dishCosts.map((d) => [d.itemKey, d.cost]))
+  }
+
+  /** Header of a dish-section table: dish, portions and (not for staff) cost, cost per portion and sell price. */
+  private sectionHeader_(): string[] {
+    const header = [heHeader('dish_name'), heHeader('portions')]
+    if (this.withoutMoney_()) return header
+    return [...header, heHeader('food_cost_money'), heHeader('dish_food_cost_per_portion'), heHeader('sell_price')]
+  }
+
+  private sectionRows_(
+    section: MenuSection,
+    recipeMap: Map<string, Recipe>,
+    costByItem: Map<string, number> | undefined
+  ): (string | number)[][] {
+    return (section.items ?? []).map((item: MenuItemSelection, index) => {
       const name = recipeMap.get(item.recipeId)?.nameHebrew ?? item.unlinkedName ?? item.recipeId
-      return [name, roundExportNumber(item.derivedPortions ?? 0), this.sellPriceCell_(item)]
+      const portions = item.derivedPortions ?? 0
+      const row: (string | number)[] = [name, roundExportNumber(portions)]
+      if (!costByItem) return row
+      const cost = costByItem.get(`${section._id}|${index}`) ?? 0
+      // Under one portion there is no "per portion": the whole cost is shown.
+      const perPortion = portions >= 1 ? cost / portions : cost
+      return [...row, roundExportNumber(cost), roundExportNumber(perPortion), this.sellPriceCell_(item)]
     })
   }
 
@@ -254,23 +253,27 @@ export class MenuExportService {
       title: `${this.menuName_(menu)} — ${sheetName}`,
       meta: this.menuMeta_(menu),
       header: [heHeader('field'), heHeader('value')],
-      rows: [...this.coverRows_(menu), [heHeader('exported_at'), exportDateStr()]],
+      rows: [...this.coverRows_(menu), [heHeader('exported_at'), formatDate(exportDateStr())]],
       widths: [18, 28]
     })
   }
 
-  /** One sheet per dish section (dish, portions, sell price). */
-  private menuSectionSheet_(wb: Workbook, section: MenuSection, recipeMap: Map<string, Recipe>, menu: MenuEvent): void {
+  /** One sheet per dish section (dish, portions, cost, cost per portion, sell price). */
+  private addSectionSheets_(wb: Workbook, menu: MenuEvent, recipeMap: Map<string, Recipe>): void {
     const fallback = this.t_('export_section_fallback')
-    addStyledTableSheet(wb, {
-      name: section.name ?? '',
-      fallbackName: fallback,
-      title: section.name || fallback,
-      meta: this.menuMeta_(menu),
-      header: [heHeader('dish_name'), heHeader('portions'), heHeader('sell_price')],
-      rows: this.sectionRows_(section, recipeMap),
-      widths: [32, 12, 12]
-    })
+    const costByItem = this.costByItem_(menu)
+    for (const section of this.sortedSections_(menu)) {
+      addStyledTableSheet(wb, {
+        name: section.name ?? '',
+        fallbackName: fallback,
+        title: section.name || fallback,
+        meta: this.menuMeta_(menu),
+        header: this.sectionHeader_(),
+        rows: this.sectionRows_(section, recipeMap, costByItem),
+        widths: costByItem ? [32, 12, 14, 12, 12] : [32, 12],
+        moneyColumns: costByItem ? [3, 4, 5] : []
+      })
+    }
   }
 
   /** One worksheet per prep-sheet group, the same rows the prep sheets show on screen (plan 437). */
@@ -322,8 +325,10 @@ export class MenuExportService {
       meta: this.menuMeta_(menu),
       header: table.headerRow,
       rows: table.rows,
-      totalRow: table.totalRow,
-      widths: [18, 28, 14, 10, 14, 12, 28]
+      ...(table.totalRow ? { totalRow: table.totalRow } : {}),
+      widths: table.totalRow ? [18, 28, 14, 10, 14, 12, 28] : [18, 28, 14, 10, 14, 28],
+      // The line-total column; staff's table has neither it nor a total row.
+      moneyColumns: table.totalRow ? [6] : []
     })
     table.notes.forEach((note) => ws.addRow([note]))
   }
@@ -331,7 +336,9 @@ export class MenuExportService {
   /** The one shopping-list table every preview and Excel export of a menu reads (plan 434). */
   private shoppingListTable_(menu: MenuEvent, products: Product[]): ShoppingListTable & { missing: MissingItem[] } {
     const plan = this.eventPlan_.planFor(menu)
-    const table = buildShoppingListTable(plan, products, (key) => this.translation_.translate(key))
+    const table = buildShoppingListTable(plan, products, (key) => this.translation_.translate(key), {
+      withoutMoney: this.withoutMoney_()
+    })
     return { ...table, missing: plan.missing }
   }
 }

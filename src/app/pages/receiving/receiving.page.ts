@@ -16,7 +16,9 @@ import {
   type CreditLine,
   type CreditReference
 } from 'src/app/shared/credit-request-dialog/credit-request.util'
-import { toWhatsAppPhone } from 'src/app/core/utils/supplier-orders.util'
+import { toWhatsAppPhone, unitLabel } from 'src/app/core/utils/supplier-orders.util'
+import { formatMoney } from 'src/app/core/engine/rounding'
+import { israelTodayIso } from 'src/app/core/utils/date-input.util'
 import { TranslationService } from '@services/translation.service'
 import { UserMsgService } from '@services/user-msg.service'
 import { useSavingState } from 'src/app/core/utils/saving-state.util'
@@ -60,6 +62,10 @@ export interface ReceivingRow {
   expectedPerUnit: number | null
   /** paid minus expected, per receiving unit; null until a price is typed. */
   variance: number | null
+  /** Plan 935: what this line would credit as typed (damaged units, plus the missing ones when closing); 0 when none. */
+  credit: number
+  /** An earlier receipt rejected goods on this line. */
+  hadRejects: boolean
 }
 
 /** A number typed as text: `null` when it is empty or not a valid amount. Empty `fallback` reads as that number. */
@@ -162,6 +168,14 @@ export class ReceivingPage {
             })
       const expectedPerUnit = typeof line.expectedPrice === 'number' && count > 0 ? line.expectedPrice / count : null
       const variance = paidPrice !== null && expectedPerUnit !== null ? paidPrice - expectedPerUnit : null
+      let credit = 0
+      if (!done && expectedPerUnit !== null && receivedQty !== null) {
+        credit = (rejectedQty ?? 0) * expectedPerUnit
+        if (this.closeOrder_()) credit += Math.max(0, left - receivedQty) * expectedPerUnit
+      }
+      const hadRejects = this.receipts_().some((r) =>
+        r.lines.some((l) => l.lineIndex === lineIndex && l.rejectedQty > 0)
+      )
       return {
         lineIndex,
         name: line.name,
@@ -176,7 +190,9 @@ export class ReceivingPage {
         valid,
         outcome,
         expectedPerUnit,
-        variance
+        variance,
+        credit: Math.round(credit * 100) / 100,
+        hadRejects
       }
     })
   })
@@ -203,13 +219,7 @@ export class ReceivingPage {
   })
   /** Owner: the credit this form would create (damaged units, plus the missing ones when the order is closed). */
   protected readonly creditDue_ = computed(() => {
-    let sum = 0
-    for (const r of this.rows_()) {
-      if (r.done || r.expectedPerUnit === null || r.receivedQty === null) continue
-      sum += (r.rejectedQty ?? 0) * r.expectedPerUnit
-      if (this.closeOrder_()) sum += Math.max(0, r.remaining - r.receivedQty) * r.expectedPerUnit
-    }
-    return Math.round(sum * 100) / 100
+    return Math.round(this.rows_().reduce((sum, r) => sum + r.credit, 0) * 100) / 100
   })
   protected readonly saveWhy_ = computed(() => (this.allValid_() ? null : this.t_('receiving_bad_number')))
   protected readonly backLink_ = computed(() => {
@@ -298,7 +308,27 @@ export class ReceivingPage {
   }
 
   protected money(n: number): string {
-    return n.toFixed(2)
+    return formatMoney(n)
+  }
+
+  /** The unit as a Hebrew word; a pack name the supplier typed shows as typed; a nameless pack reads "pack". */
+  protected unitText(unit: string): string {
+    return unit ? unitLabel(unit, this.t_) : this.t_('pack_default')
+  }
+
+  /** What one line of a saved receipt credited: its rejected units, plus the missing ones when the order was closed. */
+  protected receiptLineCredit(receipt: GoodsReceipt, line: GoodsReceipt['lines'][number]): number {
+    if (typeof line.expectedPrice !== 'number') return 0
+    const missing = receipt.closedOrder ? Math.max(0, line.orderedQty - line.receivedQty) : 0
+    return Math.round((line.rejectedQty + missing) * line.expectedPrice * 100) / 100
+  }
+
+  /** The lines of a saved receipt that carry a credit, for a money role. */
+  protected creditedLines(receipt: GoodsReceipt): { name: string; credit: number }[] {
+    if (!this.canMoney_()) return []
+    return receipt.lines
+      .map((l) => ({ name: l.name, credit: this.receiptLineCredit(receipt, l) }))
+      .filter((l) => l.credit > 0)
   }
 
   protected receiptDate(receipt: GoodsReceipt): string {
@@ -359,7 +389,7 @@ export class ReceivingPage {
   }
 
   protected creditReference(receipt: GoodsReceipt): CreditReference {
-    return { kind: 'delivery', date: new Date(receipt.receivedAt).toISOString().slice(0, 10) }
+    return { kind: 'delivery', date: israelTodayIso(new Date(receipt.receivedAt)) }
   }
 
   protected creditPhone(): string | null {

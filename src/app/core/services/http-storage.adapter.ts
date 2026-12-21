@@ -269,6 +269,17 @@ export class HttpStorageAdapter {
     )
   }
 
+  /** Plan 914: moves a recipe to dishes (or back) with the same _id; the server also updates the events that use it. */
+  async convertKind(entityType: 'recipes' | 'dishes', entityId: string): Promise<{ converted: boolean }> {
+    return firstValueFrom(
+      this.http.put<{ ok: boolean; converted: boolean }>(
+        `${this.base}${API.data(entityType)}/${entityId}/convert`,
+        {},
+        { headers: this.headers(), withCredentials: true }
+      )
+    )
+  }
+
   /** Mirror of pushToMaster for the delete path: removes the caller's linked
    *  __master__ copy so future/unsynced users stop receiving it. */
   async deleteFromMaster(entityType: string, entityId: string): Promise<void> {
@@ -318,9 +329,11 @@ export class HttpStorageAdapter {
   }
 
   /** Removes one entity by id. For a Trash type (plan 407) the server soft-deletes it into Trash. */
-  async remove(entityType: string, entityId: string): Promise<void> {
+  async remove(entityType: string, entityId: string, opts?: { removeFromRecipes?: boolean }): Promise<void> {
+    // Plan 913: for a product the server strips its recipe and dish lines itself and remembers them for a restore.
+    const query = opts?.removeFromRecipes ? '?removeFromRecipes=true' : ''
     await firstValueFrom(
-      this.http.delete<void>(`${this.base}${API.data(entityType)}/${entityId}`, {
+      this.http.delete<void>(`${this.base}${API.data(entityType)}/${entityId}${query}`, {
         headers: this.headers(),
         withCredentials: true
       })

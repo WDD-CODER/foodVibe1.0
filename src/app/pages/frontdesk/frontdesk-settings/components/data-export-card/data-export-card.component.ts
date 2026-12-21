@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core'
 import { LucideAngularModule } from 'lucide-angular'
 import { TranslatePipe } from '@pipes/translation-pipe.pipe'
-import { ClientDataService } from '@services/client-data.service'
+import { ClientDataService, isTestClient } from '@services/client-data.service'
 import { RequestDataService } from '@services/request-data.service'
 import { BookingDataService } from '@services/booking-data.service'
 import { LoggingService } from '@services/logging.service'
@@ -73,6 +73,13 @@ export class DataExportCardComponent {
     return value ? this.t(prefix + value) : ''
   }
 
+  /** The dictionary word for a stored value; the raw value when the dictionary has no `prefix` + value. */
+  private word(prefix: string, value: string | undefined): string {
+    if (!value) return ''
+    const text = this.t(prefix + value)
+    return text === prefix + value ? value : text
+  }
+
   private h(key: string): string {
     return this.t('fd_csv_' + key)
   }
@@ -87,7 +94,7 @@ export class DataExportCardComponent {
       { header: this.h('company'), value: (c) => c.companyName },
       { header: this.h('kinds'), value: (c) => (c.kinds ?? []).map((k) => this.label('client_kind_', k)).join(', ') },
       { header: this.h('tags'), value: (c) => (c.tags ?? []).join(', ') },
-      { header: this.h('source'), value: (c) => c.source },
+      { header: this.h('source'), value: (c) => this.word('fd_source_', c.source) },
       { header: this.h('first_seen'), value: (c) => dateOf(c.firstSeenAt) },
       { header: this.h('last_contact'), value: (c) => dateOf(c.lastContactAt) },
       { header: this.h('requests'), value: (c) => c.counters?.requests },
@@ -115,10 +122,13 @@ export class DataExportCardComponent {
       { header: this.h('time'), value: (r) => r.wanted.time },
       { header: this.h('party_size'), value: (r) => r.wanted.partySize },
       { header: this.h('event_type'), value: (r) => (r.wanted.eventTypeKey ? this.t(r.wanted.eventTypeKey) : '') },
-      { header: this.h('budget'), value: (r) => r.wanted.budgetPerGuest },
+      { header: this.h('budget'), value: (r) => r.wanted.budgetPerGuest?.toFixed(2) },
       { header: this.h('location'), value: (r) => r.wanted.location },
       { header: this.h('verdict'), value: (r) => this.label('rq_verdict_', r.qualification?.verdict) },
-      { header: this.h('answers'), value: (r) => r.answers.map((a) => `${a.label}: ${a.value}`).join(' | ') },
+      {
+        header: this.h('answers'),
+        value: (r) => r.answers.map((a) => `${this.t(a.label)}: ${this.t(a.value)}`).join(' | ')
+      },
       {
         header: this.h('outcome'),
         value: (r) => (r.outcome ? this.h(r.outcome.type === 'menuEvent' ? 'outcome_event' : 'outcome_booking') : '')
@@ -132,13 +142,27 @@ export class DataExportCardComponent {
       { header: this.h('time'), value: (b) => b.time },
       { header: this.h('kind'), value: (b) => this.label('fd_kind_', b.kind) },
       { header: this.h('status'), value: (b) => this.label('client_tl_status_', b.status) },
-      { header: this.h('source'), value: (b) => this.t(b.source) },
+      { header: this.h('source'), value: (b) => this.word('fd_booking_source_', b.source) },
       { header: this.h('guest_name'), value: (b) => b.guestName },
       { header: this.h('guest_phone'), value: (b) => b.guestPhone },
       { header: this.h('party_size'), value: (b) => b.partySize },
       { header: this.h('duration'), value: (b) => b.durationMinutes },
       { header: this.h('notes'), value: (b) => b.notes }
     ]
+  }
+
+  private exportedRequests(): FrontDeskRequest[] {
+    return this.requests.all_().filter((r) => !r.test)
+  }
+
+  private exportedBookings(): Booking[] {
+    return this.bookings.all_().filter((b) => !b.test)
+  }
+
+  /** The real clients, and any test client an exported request or booking points to, so the three files agree. */
+  private exportedClients(): Client[] {
+    const named = new Set([...this.exportedRequests(), ...this.exportedBookings()].map((x) => x.clientId))
+    return this.clients.allClients_().filter((c) => !isTestClient(c) || named.has(c._id))
   }
 
   /** Loads fresh records through the data service, builds the file and downloads it. */
@@ -148,20 +172,18 @@ export class DataExportCardComponent {
     try {
       let text: string
       if (kind === 'clients') {
-        await this.clients.reloadFromStorage()
-        text = toCsv(this.clientColumns(), this.clients.realClients_())
+        await Promise.all([
+          this.clients.reloadFromStorage(),
+          this.requests.reloadFromStorage(),
+          this.bookings.reloadFromStorage()
+        ])
+        text = toCsv(this.clientColumns(), this.exportedClients())
       } else if (kind === 'requests') {
         await this.requests.reloadFromStorage()
-        text = toCsv(
-          this.requestColumns(),
-          this.requests.all_().filter((r) => !r.test)
-        )
+        text = toCsv(this.requestColumns(), this.exportedRequests())
       } else {
         await this.bookings.reloadFromStorage()
-        text = toCsv(
-          this.bookingColumns(),
-          this.bookings.all_().filter((b) => !b.test)
-        )
+        text = toCsv(this.bookingColumns(), this.exportedBookings())
       }
       downloadCsv(text, `${kind}-${jerusalemToday()}.csv`)
     } catch (err) {

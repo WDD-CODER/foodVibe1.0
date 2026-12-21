@@ -29,10 +29,15 @@ describe('toCsv', () => {
   })
 
   it('prefixes a cell starting with = + - or @ with an apostrophe', () => {
-    for (const c of ['=SUM(A1)', '+1', '-1', '@x']) {
+    for (const c of ['=SUM(A1)', '+1', '@x', '-1+2', '-abc']) {
       expect(toCsv(cols, [{ a: c }])).toContain(`\r\n'${c},`)
     }
     expect(toCsv(cols, [{ a: 'a=b' }])).toContain('\r\na=b,')
+  })
+
+  it('writes a real negative number without an apostrophe', () => {
+    expect(toCsv(cols, [{ a: -100 }])).toContain('\r\n-100,')
+    expect(toCsv(cols, [{ a: '-100.00' }])).toContain('\r\n-100.00,')
   })
 })
 

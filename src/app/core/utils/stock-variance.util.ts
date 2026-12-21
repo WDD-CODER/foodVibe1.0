@@ -7,6 +7,8 @@ import { computeEventPlan } from '../engine/event-plan.engine'
 import type { UnitConversion } from '../engine/event-plan.types'
 import { cleanFloat } from '../engine/rounding'
 import { toBase } from '../engine/units'
+import { convertWithinFamily, normalizeUnit } from '@schemas/units/to-base'
+import { dishComponentsOf } from '@schemas/entities/menu-dish.schema'
 import { isoFromCountedAt } from './stock-count.util'
 
 /** A difference inside this share of the expected amount is normal counting noise. */
@@ -153,51 +155,64 @@ function theoreticalUsage(
   sold: ReadonlyMap<string, DishSales>
 ): { used: Map<string, number>; skipped: { name: string; sold: number }[] } {
   const used = new Map<string, number>()
-  const add = (productId: string, quantity: number): void => {
-    used.set(productId, (used.get(productId) ?? 0) + quantity)
-  }
   const dishes = new Map(input.menuDishes.map((d) => [d._id, d]))
   const products = new Map(input.products.map((p) => [p._id, p]))
+  const recipes = new Map(input.recipes.map((r) => [r._id, r]))
   const skipped: { name: string; sold: number }[] = []
-  const recipeSales: { recipeId: string; name: string; sold: number }[] = []
 
   for (const [dishId, sales] of sold) {
     if (!(sales.sold > 0)) continue
     const dish = dishes.get(dishId)
-    const skip = (): void => {
-      skipped.push({ name: sales.name, sold: cleanFloat(sales.sold) })
+    const components = dish ? dishComponentsOf(dish) : []
+    const staged = new Map<string, number>()
+    const items: { recipeId: string; derivedPortions: number }[] = []
+    let ok = components.length > 0
+    for (const c of components) {
+      if (!ok) break
+      if (c.kind === 'product') {
+        const product = products.get(c.id)
+        const base = product ? toBase(sales.sold * c.amount, c.unit, product, input.units) : null
+        if (product && base !== null) staged.set(product._id, (staged.get(product._id) ?? 0) + base)
+        else ok = false
+      } else {
+        const recipe = recipes.get(c.id)
+        const portions = recipe ? recipePortions(c.amount, c.unit, recipe, input.units) : null
+        if (portions !== null && portions > 0)
+          items.push({ recipeId: c.id, derivedPortions: sales.sold * portions * PORTION_SCALE })
+        else ok = false
+      }
     }
-    if (dish?.costSource === 'recipe' && dish.recipeId) {
-      recipeSales.push({ recipeId: dish.recipeId, name: sales.name, sold: sales.sold })
-    } else if (dish?.costSource === 'product') {
-      const product = products.get(dish.productId ?? '')
-      const base = product
-        ? toBase(sales.sold * (dish.productAmount ?? 0), dish.productUnit ?? '', product, input.units)
-        : null
-      if (product && base !== null) add(product._id, base)
-      else skip()
-    } else skip()
-  }
-
-  const items = recipeSales.map((s) => ({ recipeId: s.recipeId, derivedPortions: s.sold * PORTION_SCALE }))
-  const plan = computeEventPlan({
-    event: { sections: [{ _id: SECTION_ID, items }] } as unknown as MenuEvent,
-    portionsByItem: new Map(items.map((item, i) => [`${SECTION_ID}|${i}`, item.derivedPortions])),
-    products: [...input.products],
-    recipes: [...input.recipes],
-    units: input.units
-  })
-  const reached = new Set<string>()
-  for (const line of plan.rawLines) {
-    if (line.status !== 'ok' || !line.productId) continue
-    // `buyQty` is the amount that leaves the shelf (trim included) and is never rounded to purchase packs.
-    add(line.productId, line.buyQty / PORTION_SCALE)
-    for (const recipeId of line.dishIds) reached.add(recipeId)
-  }
-  for (const s of recipeSales) {
-    if (!reached.has(s.recipeId)) skipped.push({ name: s.name, sold: cleanFloat(s.sold) })
+    if (ok && items.length > 0) {
+      const plan = computeEventPlan({
+        event: { sections: [{ _id: SECTION_ID, items }] } as unknown as MenuEvent,
+        portionsByItem: new Map(items.map((item, i) => [`${SECTION_ID}|${i}`, item.derivedPortions])),
+        products: [...input.products],
+        recipes: [...input.recipes],
+        units: input.units
+      })
+      const reached = new Set<string>()
+      for (const line of plan.rawLines) {
+        if (line.status !== 'ok' || !line.productId) continue
+        // `buyQty` is the amount that leaves the shelf (trim included) and is never rounded to purchase packs.
+        staged.set(line.productId, (staged.get(line.productId) ?? 0) + line.buyQty / PORTION_SCALE)
+        for (const recipeId of line.dishIds) reached.add(recipeId)
+      }
+      if (!items.every((i) => reached.has(i.recipeId))) ok = false
+    }
+    if (!ok) {
+      skipped.push({ name: sales.name, sold: cleanFloat(sales.sold) })
+      continue
+    }
+    for (const [productId, qty] of staged) used.set(productId, (used.get(productId) ?? 0) + qty)
   }
   return { used, skipped }
+}
+
+/** The recipe portions one sale of a recipe component adds: its amount in the yield unit (or none), or converted in the same family. */
+function recipePortions(amount: number, unit: string, recipe: Recipe, units: UnitConversion): number | null {
+  const yieldUnit = normalizeUnit(recipe.yieldUnit || 'unit')
+  if (!unit || normalizeUnit(unit) === yieldUnit) return amount
+  return convertWithinFamily(amount, unit, yieldUnit, units)
 }
 
 function toneOf(difference: number | null, expected: number | null): VarianceTone {

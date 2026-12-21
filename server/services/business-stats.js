@@ -10,7 +10,9 @@ const { BASELINE_CARD_FIELDS } = require('../generated/schemas/entities')
 const { jerusalemDate } = require('../middleware/usage')
 
 const DAY_MS = 86400000
-const PERIODS = ['30', '90', 'all']
+const HOUR_MS = 3600000
+/** `month` = the Israel calendar month so far (plan 945); `30` stays accepted for an old browser tab. */
+const PERIODS = ['month', '30', '90', 'all']
 /** Stages the funnel shows: every stage an event is still being worked on (not finished, not lost). */
 const FUNNEL_STAGES = EVENT_STAGES.filter(s => s !== 'finished' && s !== 'not_closed')
 const UPCOMING_DAYS = 14
@@ -20,12 +22,23 @@ const numeric = field => ({ $in: [{ $type: field }, ['double', 'int', 'long', 'd
 const notLegacy = { legacy: { $ne: true } }
 const orZero = (field, fallback = 0) => ({ $ifNull: [field, fallback] })
 
+/** The instant (epoch ms) at which the Israel date `YYYY-MM-01` begins: Israel is UTC+3 in summer, UTC+2 in winter. */
+function israelMidnight(date) {
+  const utc = Date.parse(`${date}T00:00:00Z`)
+  const summer = utc - 3 * HOUR_MS
+  return jerusalemDate(summer) === date ? summer : utc - 2 * HOUR_MS
+}
+
 /** Start of the period (epoch ms), its length in days and the Israel date of its first day. */
 function periodBounds(period, nowMs, businessCreatedAt) {
   if (period === 'all') {
     const startMs = typeof businessCreatedAt === 'number' ? businessCreatedAt : nowMs
     const periodDays = Math.max(1, Math.ceil((nowMs - startMs) / DAY_MS))
     return { startMs, periodDays, startDateIL: jerusalemDate(startMs) }
+  }
+  if (period === 'month') {
+    const startDateIL = `${jerusalemDate(nowMs).slice(0, 8)}01`
+    return { startMs: israelMidnight(startDateIL), periodDays: Number(jerusalemDate(nowMs).slice(8)), startDateIL }
   }
   const periodDays = Number(period)
   const startMs = nowMs - periodDays * DAY_MS
@@ -96,6 +109,20 @@ function eventsPipeline(scope, bounds, todayIL, plus14IL, nowMs) {
   ]
 }
 
+/**
+ * Plan 945: the front-desk requests of the period that did not become events (waiting, declined, expired, a booking…).
+ * One approved into a menu event is already counted as that event. Test and deleted requests never count.
+ */
+function openRequestsFilter(scope, bounds, nowMs) {
+  return {
+    ...scope,
+    ...LIVE,
+    test: { $ne: true },
+    createdAt: { $gte: bounds.startMs, $lte: nowMs },
+    $nor: [{ status: 'approved', 'outcome.type': 'menuEvent' }],
+  }
+}
+
 /** Distinct active dates of the business in the period (owner and staff on one day count once). */
 function usagePipeline(scope, bounds, todayIL) {
   return [
@@ -114,11 +141,12 @@ const changePct = (value, baseline) => (baseline === null || baseline === 0 ? nu
 const BASELINE_FIELDS = BASELINE_CARD_FIELDS
 
 /** The response of `GET /api/v1/stats/business`. `cards` only for the owner. */
-function shapeStats(facet, usage, business, isOwner, period, bounds) {
+function shapeStats(facet, usage, business, isOwner, period, bounds, openRequests = 0) {
   const baseline = business?.baseline ?? null
   const hasBaseline = !!baseline && BASELINE_FIELDS.some(f => numOrNull(baseline[f]) !== null)
   const b = f => (hasBaseline ? numOrNull(baseline[f]) : null)
-  const toMonth = value => (value / bounds.periodDays) * 30
+  // The calendar month is its own monthly figure: no 30-day scaling.
+  const toMonth = value => (period === 'month' ? value : (value / bounds.periodDays) * 30)
 
   const funnelCounts = new Map((facet.funnel ?? []).map(r => [r._id, r.n]))
   const funnel = FUNNEL_STAGES.map(stage => ({ stage, count: funnelCounts.get(stage) ?? 0 }))
@@ -128,7 +156,7 @@ function shapeStats(facet, usage, business, isOwner, period, bounds) {
   const out = { period, periodDays: bounds.periodDays, hasBaseline, funnel, upcoming }
   if (!isOwner) return out
 
-  const inquiries = first(facet.inquiries, 'n')
+  const inquiries = first(facet.inquiries, 'n') + openRequests
   const closed = first(facet.closed, 'n')
   const notClosed = first(facet.notClosed, 'n')
   const revenue = first(facet.revenue, 'total')
@@ -172,5 +200,5 @@ function closedRevenueOf(e) {
 }
 
 module.exports = {
-  closedRevenueOf, PERIODS, FUNNEL_STAGES, UPCOMING_DAYS, periodBounds, eventsPipeline, usagePipeline, shapeStats,
+  closedRevenueOf, PERIODS, FUNNEL_STAGES, UPCOMING_DAYS, periodBounds, eventsPipeline, openRequestsFilter, usagePipeline, shapeStats,
 }

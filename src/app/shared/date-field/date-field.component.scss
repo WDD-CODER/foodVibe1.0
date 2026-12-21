@@ -1,9 +1,8 @@
+@use 'hidden-picker' as hp;
+
 @layer components.date-field {
   :host {
-    display: flex;
-    flex-direction: column;
-    inline-size: 100%;
-    min-inline-size: 0;
+    @include hp.host-box;
   }
 
   .date-field {
@@ -30,25 +29,25 @@
  * browser opens its calendar right under the field instead of at one corner.
  */
 .date-field-picker {
-  position: absolute;
-  inset: 0;
-  inline-size: 100%;
-  block-size: 100%;
-  min-block-size: 0;
-  min-inline-size: 0;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  background: none;
-  box-shadow: none;
-  opacity: 0;
-  pointer-events: none;
+  @include hp.hidden-picker;
 }
 
 /* Touch: the invisible native input covers the whole field, so a tap lands on it and the phone opens its own picker. */
 .date-field-picker--touch {
   pointer-events: auto;
   cursor: pointer;
+
+  // Chrome opens its calendar only from the indicator: stretch it over the whole input, so any press is on it.
+  &::-webkit-calendar-picker-indicator {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    margin: 0;
+    padding: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
 
   // Blocked with a reason (appDisabledWhy).
   &[aria-disabled='true'] {

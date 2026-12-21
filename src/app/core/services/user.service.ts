@@ -233,10 +233,13 @@ export class UserService {
     termsVersion: string,
     businessKind?: BusinessKind
   ): Observable<{ token: string; user: User }> {
+    // Plan 948: the real name is sent only when it is not blank.
+    const displayName = newUser.displayName?.trim()
     return this.http.post<{ token: string; user: User }>(
       `${this.authBase}${API.auth('signup')}`,
       {
         name: newUser.name,
+        ...(displayName ? { displayName } : {}),
         email: newUser.email,
         imgUrl: newUser.imgUrl,
         password: hashedPassword,
@@ -305,6 +308,7 @@ export class UserService {
           this._saveUserLocal({
             _id: claims.userId,
             name: claims.name,
+            ...(claims.displayName ? { displayName: claims.displayName } : {}),
             email: '',
             businessId: claims.businessId,
             businessRole: claims.businessRole,
@@ -326,6 +330,7 @@ export class UserService {
   private _tokenClaims(token: string): {
     userId: string
     name: string
+    displayName?: string
     businessId?: string
     businessRole?: 'owner' | 'staff' | 'consultant'
     homeBusinessId?: string
@@ -338,6 +343,7 @@ export class UserService {
       const claims = JSON.parse(new TextDecoder().decode(bytes)) as {
         userId?: string
         name?: string
+        displayName?: string
         businessId?: string
         businessRole?: 'owner' | 'staff' | 'consultant'
         homeBusinessId?: string
@@ -348,6 +354,7 @@ export class UserService {
         ? {
             userId: claims.userId,
             name: claims.name ?? '',
+            ...(claims.displayName ? { displayName: claims.displayName } : {}),
             businessId: claims.businessId,
             businessRole: claims.businessRole,
             homeBusinessId: claims.homeBusinessId,
@@ -367,13 +374,14 @@ export class UserService {
 
   /**
    * Switches the session into another business (`null` = back to the user's own). The open page is left
-   * first so an unsaved-changes question can stop it. On success the server's token replaces the stored
-   * one and the whole application reloads: no signal of the previous business can survive.
+   * first so an unsaved-changes question can stop it (on the dashboard there is nothing to leave, and a
+   * same-URL navigation resolves false, so it is skipped). On success the server's token replaces the
+   * stored one and the whole application reloads: no signal of the previous business can survive.
    * Returns false when the switch did not happen.
    */
   async switchBusiness(businessId: string | null): Promise<boolean> {
-    const left = await this.injector.get(Router).navigate(['/dashboard'])
-    if (!left) return false
+    const router = this.injector.get(Router)
+    if (router.url.split(/[?#]/)[0] !== '/dashboard' && !(await router.navigate(['/dashboard']))) return false
     try {
       const { token, user } = await firstValueFrom(
         this.http.post<{ token: string; user: User }>(

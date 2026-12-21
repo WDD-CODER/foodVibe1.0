@@ -52,6 +52,25 @@ export function periodBounds(period: WastePeriod, now: number): { from: number; 
   }
 }
 
+/** Plan 935 (F-069): the oldest and the newest day a waste entry can be logged for (Israel days, ISO) — the 30-day report's range. */
+export function wasteDateBounds(now: number): { min: string; max: string } {
+  const today = israelDayOf(now)
+  return { min: shiftPrepDay(today, 1 - PERIOD_DAYS.month), max: today }
+}
+
+/** True when the day is a real pick inside the allowed range ('' = today). */
+export function wasteDateAllowed(day: string, now: number): boolean {
+  if (!day) return true
+  const { min, max } = wasteDateBounds(now)
+  return day >= min && day <= max
+}
+
+/** Today (or no day) sends nothing, so the server stamps the real time; another day is noon Israel time of that day. */
+export function wastedAtOf(day: string, now: number): number | undefined {
+  if (!day || day === israelDayOf(now)) return undefined
+  return jerusalemEpoch(day, '12:00')
+}
+
 function countBy(keys: readonly string[]): WasteGroup[] {
   const counts = new Map<string, number>()
   for (const key of keys) counts.set(key, (counts.get(key) ?? 0) + 1)

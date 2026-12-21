@@ -83,8 +83,12 @@
           (noSupplierPriceChange)="onNoSupplierPrice($event)"
           (assignSupplier)="onAssignSupplier($event)"
         />
-      } @else {
-        <app-form-field label="buy_price" labelStyle="caps">
+      } @else if (!hidePrices_()) {
+        <app-form-field
+          label="buy_price"
+          labelStyle="caps"
+          [hint]="(formValue_().buy_price_global_ ?? 0) > 0 ? 'price_no_supplier_hint' : null"
+        >
           <div class="relative-input" appNumberBox>
             <input
               appSelectOnFocus
@@ -193,27 +197,29 @@
                 }
               </div>
 
-              <div class="price-override-wrapper" appNumberBox>
-                <label class="c-chip c-chip--toggle">
-                  <input type="checkbox" formControlName="show_special_price_" />
-                  <span>{{ 'special_purchase_price' | translatePipe }}</span>
-                </label>
-                @if (option.get('show_special_price_')?.value) {
-                  <div class="c-input-wrapper override-box">
-                    <span class="math-text" aria-hidden="true">₪</span>
-                    <input
-                      appSelectOnFocus
-                      type="number"
-                      formControlName="priceOverride"
-                      [placeholder]="'price' | translatePipe"
-                      class="c-input override-input"
-                      step="0.01"
-                      min="0"
-                      (focus)="onPriceOverrideFocus(option)"
-                    />
-                  </div>
-                }
-              </div>
+              @if (!hidePrices_()) {
+                <div class="price-override-wrapper c-cluster" appNumberBox>
+                  <label class="c-chip c-chip--toggle">
+                    <input type="checkbox" formControlName="show_special_price_" />
+                    <span>{{ 'special_purchase_price' | translatePipe }}</span>
+                  </label>
+                  @if (option.get('show_special_price_')?.value) {
+                    <div class="c-input-wrapper override-box">
+                      <span class="math-text" aria-hidden="true">₪</span>
+                      <input
+                        appSelectOnFocus
+                        type="number"
+                        formControlName="priceOverride"
+                        [placeholder]="'price' | translatePipe"
+                        class="c-input override-input"
+                        step="0.01"
+                        min="0"
+                        (focus)="onPriceOverrideFocus(option)"
+                      />
+                    </div>
+                  }
+                </div>
+              }
             }
 
             <button
@@ -237,7 +243,7 @@
               </label>
             </div>
             @if (option.get('show_extra_')?.value || isBarcodeBad_(option)) {
-              <div class="two-col-grid unit-extra-grid" data-testid="unit-extra-fields">
+              <div class="two-col-grid c-modal-fields unit-extra-grid" data-testid="unit-extra-fields">
                 <app-form-field label="purchase_unit_suppliers">
                   <app-custom-multi-select
                     formControlName="supplierIds"
@@ -361,7 +367,7 @@
             <lucide-icon [size]="16" name="flask-conical" class="icon-primary"></lucide-icon>
             <span class="label-text">{{ 'waste_yield_logic' | translatePipe }}</span>
           </div>
-          <div class="two-col-grid">
+          <div class="two-col-grid c-modal-fields">
             <div class="product-field yield-logic" appNumberBox>
               <label>{{ 'waste_percent' | translatePipe }}</label>
               <div class="relative-input">
@@ -396,7 +402,7 @@
             </div>
           </div>
 
-          @if (productForm_.get('buy_price_global_')?.value > 0) {
+          @if (!hidePrices_() && productForm_.get('buy_price_global_')?.value > 0) {
             <div class="cost-impact-alert">
               <span class="cost-alert__label">{{ 'net_cost_calculated_with_waste' | translatePipe }}</span>
               <span class="cost-alert__value">₪{{ netUnitCost_() | number: '1.2-2' }}</span>

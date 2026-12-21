@@ -9,6 +9,8 @@ import { LoaderComponent } from 'src/app/shared/loader/loader.component'
 import { PageHeaderComponent } from 'src/app/shared/page-header/page-header.component'
 import { KitchenStateService } from '@services/kitchen-state.service'
 import { PermissionService } from '@services/permission.service'
+import { TranslationService } from '@services/translation.service'
+import { priceForReading } from '@schemas/units/price-unit'
 import { changeText } from '../product-import/invoice-import.util'
 import { PriceHistoryService, type PriceHistoryRow } from './price-history.service'
 
@@ -42,6 +44,7 @@ export class PriceHistoryComponent {
   private readonly service_ = inject(PriceHistoryService)
   private readonly kitchen_ = inject(KitchenStateService)
   private readonly permission_ = inject(PermissionService)
+  private readonly translation_ = inject(TranslationService)
 
   /** Plan 904: the product to show; when set it wins over the route's `:id` (the popup on the product form). */
   readonly productId = input<string | null>(null)
@@ -84,6 +87,17 @@ export class PriceHistoryComponent {
   protected onRetry(): void {
     void this.load_(this.id_())
   }
+
+  /** Plan 929: a gram product reads per kg, an ml product per liter; the stored price is untouched. */
+  protected read_(price: number): number {
+    return priceForReading(price, this.product_()?.baseUnit ?? '').price
+  }
+
+  /** The unit word beside the prices ("לק"ג"); empty when the product is not known. */
+  protected readonly unit_ = computed(() => {
+    const base = this.product_()?.baseUnit
+    return base ? 'ל' + this.translation_.translate(priceForReading(1, base).unit) : ''
+  })
 
   protected change_(row: PriceHistoryRow): string | null {
     return row.changePct === undefined ? null : changeText(row.changePct)

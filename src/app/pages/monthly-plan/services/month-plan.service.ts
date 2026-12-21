@@ -15,6 +15,19 @@ export interface InvoicePurchases {
   lines: number
   undated: number
   unfinished: number
+  /** Plan 924: the lines left out of `total`, by name (at most 20; `unfinished` counts them all). */
+  unfinishedLines: UnfinishedLine[]
+}
+
+/** One invoice line the month leaves out. `amount` is what closing it adds; `null` = no amount, it cannot be closed. */
+export interface UnfinishedLine {
+  invoiceId: string
+  invoiceNumber: string | null
+  supplierName: string
+  printedName: string
+  amount: number | null
+  /** Its index in the invoice's lines. */
+  line: number
 }
 
 const url = (path?: string): string => `${environment.apiUrl}${API.monthPlans(path)}`
@@ -62,5 +75,10 @@ export class MonthPlanService {
   /** Plan 868: the month's approved invoices added up (purchases, not usage). */
   invoicePurchases(month: string): Promise<InvoicePurchases> {
     return firstValueFrom(this.http.get<InvoicePurchases>(url(`${month}/invoice-purchases`)))
+  }
+
+  /** Plan 924: confirms the price of one flagged invoice line, so the month counts it. */
+  async closeInvoiceLine(month: string, invoiceId: string, line: number): Promise<void> {
+    await firstValueFrom(this.http.post(url(`${month}/invoice-lines/close`), { invoiceId, line }))
   }
 }

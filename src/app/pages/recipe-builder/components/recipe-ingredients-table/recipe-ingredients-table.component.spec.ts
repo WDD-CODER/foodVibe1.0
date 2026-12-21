@@ -16,6 +16,8 @@ import { UserMsgService } from '@services/user-msg.service'
 import { PermissionService } from '@services/permission.service'
 import { ProductDataService } from '@services/product-data.service'
 import { RecipeCostService } from '@services/recipe-cost.service'
+import { TrashService } from '@services/trash.service'
+import { RecipeFormService } from '../../services/recipe-form.service'
 import { By } from '@angular/platform-browser'
 import { IngredientSearchComponent } from '../ingredient-search/ingredient-search.component'
 
@@ -66,6 +68,59 @@ describe('RecipeIngredientsTableComponent', () => {
     host.remove()
   })
 
+  describe('unit dropdown on a phone (plan 976)', () => {
+    const widths = [280, 320, 360, 390, 400, 401, 520, 700]
+    const cssColor = (host: HTMLElement, value: string): string => {
+      const probe = document.createElement('div')
+      host.appendChild(probe)
+      probe.style.borderColor = value
+      probe.style.borderStyle = 'solid'
+      const color = getComputedStyle(probe).borderTopColor
+      probe.remove()
+      return color
+    }
+    const overlaps = (a: DOMRect, b: DOMRect): boolean =>
+      a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1
+
+    for (const width of widths) {
+      it(
+        'at ' + width + ' px the unit box sits inside its row, clear of the amount and the cost, with an outline',
+        () => {
+          const host = fixture.nativeElement as HTMLElement
+          document.body.appendChild(host)
+          host.style.display = 'block'
+          host.style.inlineSize = width + 'px'
+          fixture.detectChanges()
+          const row = host.querySelector<HTMLElement>('.ingredient-grid-row')!.getBoundingClientRect()
+          const trigger = host.querySelector<HTMLElement>('.col-unit .custom-select-trigger')!
+          const box = trigger.getBoundingClientRect()
+          const cost = host.querySelector<HTMLElement>('.col-cost')!.getBoundingClientRect()
+          const qty = host.querySelector<HTMLElement>('.col-quantity')!.getBoundingClientRect()
+
+          expect(box.left).toBeGreaterThanOrEqual(row.left - 1)
+          expect(box.right).toBeLessThanOrEqual(row.right + 1)
+          expect(overlaps(box, cost)).withContext('unit box meets the cost').toBeFalse()
+          expect(overlaps(box, qty)).withContext('unit box meets the amount').toBeFalse()
+
+          trigger.style.transition = 'none'
+          const css = getComputedStyle(trigger)
+          expect(parseFloat(css.borderTopWidth)).toBeGreaterThanOrEqual(1)
+          expect(css.borderTopStyle).toBe('solid')
+          expect(css.borderTopColor).not.toBe('rgba(0, 0, 0, 0)')
+          expect(css.borderTopColor).toBe(cssColor(host, 'var(--border-default)'))
+
+          const input = trigger.querySelector<HTMLInputElement>('input')!
+          input.focus()
+          const focused = getComputedStyle(trigger)
+          expect(focused.borderTopColor).toBe(cssColor(host, 'var(--border-focus)'))
+          expect(focused.boxShadow).not.toBe('none')
+          input.blur()
+          host.remove()
+        }
+      )
+    }
+  })
+
   it('a row re-inserted from outside is rendered without another user action (plan 511)', () => {
     const arr = component.ingredientsFormArray()
     const count = (): number => fixture.nativeElement.querySelectorAll('.col-unit app-custom-select').length
@@ -106,6 +161,18 @@ describe('RecipeIngredientsTableComponent', () => {
     cell.dispatchEvent(ev)
     expect(added).toBe(1)
     expect(ev.defaultPrevented).toBeTrue()
+  })
+
+  it('shows add row first and paste second; the first adds a row (plan 977)', () => {
+    let added = 0
+    component.addIngredient.subscribe(() => added++)
+    const buttons = fixture.nativeElement.querySelectorAll('.ingredients-actions > button') as NodeListOf<HTMLElement>
+    expect(buttons.length).toBe(2)
+    expect(buttons[0].getAttribute('data-testid')).toBe('ing-add-row')
+    expect(buttons[0].textContent).toContain('add_row')
+    expect(buttons[1].classList).toContain('paste-ingredients-btn')
+    buttons[0].click()
+    expect(added).toBe(1)
   })
 
   // Plan 423 - a unit added from a recipe line weighs what the chef typed for THIS product.
@@ -631,7 +698,7 @@ describe('RecipeIngredientsTableComponent', () => {
       )
       setRow('kg', 2)
       const opts = component.getUnitOptions(row())
-      expect(opts.map((o) => o.value)).toEqual(['kg', 'שק', '__add_unit__'])
+      expect(opts.map((o) => o.value)).toEqual(['kg', 'gram', 'שק', '__add_unit__'])
       const sack = opts.find((o) => o.value === 'שק')
       expect(sack?.hint).toContain('אלף')
       expect(sack?.hint).toContain('בית')
@@ -795,6 +862,183 @@ describe('RecipeIngredientsTableComponent', () => {
       component.onItemSelected({ _id: 'A', nameHebrew: 'p', item_type_: 'product' } as never, row())
       expect(row().get('referenceId')?.value).toBe('A')
       expect(toast).not.toHaveBeenCalled()
+    })
+  })
+
+  describe('the yellow triangle names what is missing (plan 928)', () => {
+    const dict: Record<string, string> = {
+      product_warning_missing: 'המוצר חסר: {fields} — לחץ לעריכה',
+      missing_category: 'קטגוריה',
+      missing_supplier: 'ספק'
+    }
+    const supplied = { supplierId: 's1', price: 5 }
+    const products = [
+      { _id: 'nocat', nameHebrew: 'א', baseUnit: 'kg', categories: [], sources: [supplied] },
+      { _id: 'nocatsup', nameHebrew: 'ב', baseUnit: 'kg', categories: [], sources: [] }
+    ] as unknown as Product[]
+    const row = () => component.ingredientsFormArray().at(0) as FormGroup
+
+    beforeEach(() => {
+      spyOn(TestBed.inject(KitchenStateService), 'products_').and.returnValue(products)
+      spyOn(TestBed.inject(TranslationService), 'translate').and.callFake((k) => dict[k ?? ''] ?? k ?? '')
+    })
+
+    it('no category reads the category only', () => {
+      row().patchValue({ referenceId: 'nocat' })
+      expect(component.warningHint(row())).toBe('המוצר חסר: קטגוריה — לחץ לעריכה')
+    })
+
+    it('no category and no supplier reads both', () => {
+      row().patchValue({ referenceId: 'nocatsup' })
+      expect(component.warningHint(row())).toBe('המוצר חסר: קטגוריה, ספק — לחץ לעריכה')
+    })
+  })
+
+  describe('a row starts in the product unit (plan 927)', () => {
+    const products = [
+      {
+        _id: 'tom',
+        nameHebrew: 'עגבניות',
+        baseUnit: 'kg',
+        purchaseOptions: [{ unitSymbol: 'crate', conversionRate: 10, uom: 'kg' }]
+      },
+      { _id: 'chk', nameHebrew: 'עוף', baseUnit: 'kg' },
+      { _id: 'egg', nameHebrew: 'ביצים L', baseUnit: 'unit', purchaseOptions: [{ unitSymbol: 'tray' }] },
+      { _id: 'cnt', nameHebrew: 'לחמניה', baseUnit: 'unit' },
+      {
+        _id: 'sug',
+        nameHebrew: 'סוכר חום',
+        baseUnit: 'kg',
+        purchaseOptions: [{ unitSymbol: 'jarjar', conversionRate: 0.75, uom: 'kg' }]
+      }
+    ] as unknown as Product[]
+    const row = () => component.ingredientsFormArray().at(0) as FormGroup
+    const pick = (id: string) =>
+      component.onItemSelected({ ...products.find((p) => p._id === id)!, item_type_: 'product' } as never, row())
+
+    beforeEach(() => {
+      spyOn(TestBed.inject(KitchenStateService), 'products_').and.returnValue(products)
+      spyOn(TestBed.inject(TranslationService), 'translate').and.callFake((k) =>
+        k === 'ingredient_unit_reset' ? 'bad {unit}' : k === 'crate' || k === 'tray' ? 'x' : (k ?? '')
+      )
+      spyOn(component, 'updateLineCalculations')
+      row().addControl('item_type', fb.control(''))
+    })
+
+    it('tomatoes start in kg with an empty amount and offer gram and the crate', () => {
+      pick('tom')
+      expect(row().get('unit')?.value).toBe('kg')
+      expect(row().get('amount_net')?.value).toBe(0)
+      expect(component.getUnitOptions(row()).map((o) => o.value)).toEqual(['kg', 'gram', 'crate', '__add_unit__'])
+    })
+
+    it('a linked 200 gram row relinked to a kg product stays 200 gram', () => {
+      row().patchValue({ referenceId: 'tom', item_type: 'product', unit: 'gram', amount_net: 200 })
+      ;(component as unknown as { editingNameAtRow_: { set: (v: number) => void } }).editingNameAtRow_.set(0)
+      pick('chk')
+      expect(row().get('unit')?.value).toBe('gram')
+      expect(row().get('amount_net')?.value).toBe(200)
+    })
+
+    it('eggs start in unit', () => {
+      pick('egg')
+      expect(row().get('unit')?.value).toBe('unit')
+    })
+
+    it('a unit the new product cannot read resets the row and says so', () => {
+      const toast = spyOn(TestBed.inject(UserMsgService), 'onSetErrorMsg')
+      row().patchValue({ referenceId: 'tom', item_type: 'product', unit: 'gram', amount_net: 200 })
+      ;(component as unknown as { editingNameAtRow_: { set: (v: number) => void } }).editingNameAtRow_.set(0)
+      pick('cnt')
+      expect(row().get('unit')?.value).toBe('unit')
+      expect(row().get('amount_net')?.value).toBe(0)
+      expect(toast).toHaveBeenCalledWith('bad gram')
+    })
+
+    it('brown sugar hides jarjar, but a saved jarjar row still lists it', () => {
+      pick('sug')
+      expect(component.getUnitOptions(row()).map((o) => o.value)).toEqual(['kg', 'gram', '__add_unit__'])
+      row().patchValue({ unit: 'jarjar' })
+      expect(component.getUnitOptions(row()).map((o) => o.value)).toContain('jarjar')
+    })
+  })
+
+  describe('row of a deleted product (plan 966)', () => {
+    const lemon = { _id: 'lemon', nameHebrew: 'לימון', baseUnit: 'kg' } as unknown as Product
+    let bin: Set<string>
+    let restore: jasmine.Spy
+    let binRead: jasmine.Spy
+
+    const restoreButton = (): HTMLButtonElement | null =>
+      fixture.nativeElement.querySelector('[data-testid="rb-row-restore"]')
+    const row = (): FormGroup => component.ingredientsFormArray().at(0) as FormGroup
+
+    async function settle(): Promise<void> {
+      await fixture.whenStable()
+      fixture.detectChanges()
+    }
+
+    async function loadRow(removedProductId: string | null): Promise<void> {
+      const group = TestBed.inject(RecipeFormService).createIngredientGroup()
+      group.patchValue({ nameHebrew: 'לימון', nameSnapshot: 'לימון', amount_net: 2, unit: 'kg', removedProductId })
+      const array = component.ingredientsFormArray()
+      array.clear()
+      array.push(group)
+      await settle()
+    }
+
+    beforeEach(() => {
+      bin = new Set(['lemon'])
+      const trash = TestBed.inject(TrashService)
+      let live: Product[] = []
+      spyOn(TestBed.inject(KitchenStateService), 'products_').and.callFake((() => live) as never)
+      binRead = spyOn(trash, 'productIdsInTrash').and.callFake(async () => new Set(bin))
+      restore = spyOn(trash, 'restore').and.callFake(async () => {
+        live = [lemon]
+        bin.delete('lemon')
+      })
+      spyOn(TestBed.inject(RecipeCostService), 'getCostForIngredient').and.returnValue(7)
+    })
+
+    it('shows the restore button instead of the «not ready» chip while the product is in the bin', async () => {
+      await loadRow('lemon')
+      expect(restoreButton()?.textContent).toContain('trash_recover')
+      expect(fixture.nativeElement.querySelector('.col-name .c-chip--red')).toBeNull()
+    })
+
+    it('shows only the «not ready» chip once the product left the bin', async () => {
+      bin.clear()
+      await loadRow('lemon')
+      expect(restoreButton()).toBeNull()
+      expect(fixture.nativeElement.querySelector('.col-name .c-chip--red')).not.toBeNull()
+    })
+
+    it('does not read the bin for a plain unlinked line', async () => {
+      await loadRow(null)
+      expect(binRead).not.toHaveBeenCalled()
+      expect(restoreButton()).toBeNull()
+    })
+
+    it('pressing it restores the product and links the row again with a cost', async () => {
+      await loadRow('lemon')
+      restoreButton()!.click()
+      await settle()
+      expect(restore).toHaveBeenCalledWith('products', 'lemon')
+      expect(row().get('referenceId')?.value).toBe('lemon')
+      expect(row().get('removedProductId')?.value).toBeNull()
+      expect(row().get('amount_net')?.value).toBe(2)
+      expect(row().get('total_cost')?.value).toBe(7)
+      expect(restoreButton()).toBeNull()
+    })
+
+    it('a refused restore leaves the row as it was', async () => {
+      restore.and.resolveTo()
+      await loadRow('lemon')
+      restoreButton()!.click()
+      await settle()
+      expect(row().get('referenceId')?.value).toBeNull()
+      expect(row().get('removedProductId')?.value).toBe('lemon')
+      expect(restoreButton()).not.toBeNull()
     })
   })
 })

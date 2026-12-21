@@ -1,4 +1,4 @@
-<section class="rk-card c-glass-panel" [attr.data-testid]="'kind-card-' + kind()">
+<section class="rk-card c-stack c-glass-panel" [attr.data-testid]="'kind-card-' + kind()">
   <header class="c-card-head">
     <h3 class="c-card-head__title">{{ 'fd_kind_' + kind() | translatePipe }}</h3>
     <label class="c-chip c-chip--toggle c-card-head__end">
@@ -16,7 +16,7 @@
   @if (!config().enabled) {
     <p class="rk-summary" data-testid="kind-summary">{{ summary_() }}</p>
   } @else {
-    <fieldset class="rk-body">
+    <fieldset class="rk-body c-stack">
       <ol class="rk-questions">
         @for (q of config().questions; track q.key; let i = $index) {
           <li class="rk-question" data-testid="question-row">
@@ -49,7 +49,7 @@
 
             @if (q.type === 'choice') {
               <div class="rk-options">
-                <div class="rk-chips">
+                <div class="rk-chips c-cluster">
                   @for (o of q.options ?? []; track $index; let oi = $index) {
                     <span class="c-chip c-chip--removable">
                       {{ optionText_(o) }}
@@ -77,13 +77,16 @@
                   (keydown.enter)="$event.preventDefault(); addOption_(i)"
                   (keydown.escape)="setOptionDraft_(q.key, '')"
                 />
+                @if (defaultsHint_(q); as hint) {
+                  <span class="rk-hint" data-testid="default-options">{{ hint }}</span>
+                }
                 @if (showErrors() && isBadChoice_(q)) {
                   <span class="c-field-error" role="alert">{{ 'fd_q_options_min' | translatePipe }}</span>
                 }
               </div>
             }
 
-            <div class="rk-question-actions">
+            <div class="rk-question-actions c-cluster">
               <label class="c-chip c-chip--toggle">
                 <input
                   type="checkbox"
@@ -128,7 +131,7 @@
         }
       </ol>
 
-      <div class="rk-add">
+      <div class="rk-add c-cluster">
         <button
           type="button"
           class="c-btn-ghost"
@@ -241,7 +244,7 @@
           </span>
         </app-form-field>
         <app-form-field label="fd_rule_areas" layout="full">
-          <div class="rk-chips">
+          <div class="rk-chips c-cluster">
             @for (a of config().rules.areas ?? []; track $index; let ai = $index) {
               <span class="c-chip c-chip--removable">
                 {{ a }}

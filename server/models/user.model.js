@@ -4,6 +4,8 @@ const userSchema = new Schema(
   {
     _id: { type: String },
     name: { type: String, required: true, unique: true, trim: true },
+    // Plan 948: the person's real name (optional, up to 60 chars); a label only, never used for lookup or permission.
+    displayName: { type: String, trim: true },
     email: { type: String, required: true, unique: true, lowercase: true, trim: true },
     imgUrl: { type: String, default: '' },
     role: { type: String, enum: ['admin', 'user'], default: 'user' },
@@ -17,6 +19,8 @@ const userSchema = new Schema(
     resetTokenExpiresAt: { type: Number, default: null },
     resetRequestedAt: { type: Number, default: null },
     sessionsValidFrom: { type: Number, default: null },
+    // Plan 952: sessions that signed out, { sid, until }, newest last, last 20 kept. Never sent to the client.
+    revokedSessions: { type: [{ _id: false, sid: String, until: Number }], default: undefined },
     // Master version (server/services/master-version.js) this user was last synced against.
     // POST /refresh skips syncMasterToUser when this already matches the current version.
     lastSyncedMasterVersion: { type: Number, default: 0 },

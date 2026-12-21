@@ -43,13 +43,28 @@ beforeEach(async () => {
 })
 
 describe('signup businessKind', () => {
-  it('stores the type and no modules: the business reads as the default four', async () => {
+  it('stores the type and the tools of that kind (plan 932)', async () => {
     const res = await signup({ businessKind: 'restaurant' })
     expect(res.status).toBe(201)
     const doc = await stored(res.body.user.businessId)
     expect(doc.businessKind).toBe('restaurant')
-    expect('modules' in doc).toBe(false)
-    expect(modulesOf(doc)).toEqual([...DEFAULT_MODULES])
+    expect(doc.modules).toEqual(['frontdesk', 'ai_create', 'dish_analysis', 'monthly_plan'])
+  })
+
+  it('catering, private chef and combined store their lists', async () => {
+    const lists = {
+      catering: ['events', 'event_logistics', 'frontdesk', 'ai_create', 'menu_design', 'monthly_plan'],
+      private_chef: [...DEFAULT_MODULES]
+    }
+    for (const [kind, expected] of Object.entries(lists)) {
+      const res = await signup({ businessKind: kind, email: `${kind}@x.com`, name: kind })
+      expect(res.status).toBe(201)
+      expect((await stored(res.body.user.businessId)).modules).toEqual(expected)
+    }
+    const res = await signup({ businessKind: 'combined', email: 'combined@x.com', name: 'combined' })
+    expect(res.status).toBe(201)
+    const union = new Set([...lists.catering, ...lists.private_chef, 'frontdesk', 'ai_create', 'dish_analysis', 'monthly_plan'])
+    expect(new Set((await stored(res.body.user.businessId)).modules)).toEqual(union)
   })
 
   it('no type stores neither field', async () => {

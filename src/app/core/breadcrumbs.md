@@ -14,8 +14,10 @@ App-wide building blocks: layout components (header, footer, FAB, auth modal, us
 | `utils/event-copy.util.ts` | What a duplicate or a template keeps and resets (plan 832) | OCCURRENCE_FIELDS, KEPT_FIELDS, buildEventCopy, buildTemplateFromEvent, buildEventFromTemplate |
 | `utils/accounting-export.util.ts` | Scanned supplier invoices as balanced journal entries in a generic CSV (plan 865) | buildJournalRows, exportToFile, journalCsv, JOURNAL_COLUMNS |
 | `utils/crew-schedule.util.ts` | An event crew roster against its labour lines, the head-count feed and the per-person WhatsApp schedule (plan 852) | crewByRole, feedLabourFromCrew, crewScheduleText, crewScheduleLink |
+| `utils/unit-key.util.ts` | A unit's key derived from its Hebrew name, no English-key question (plan 930) | deriveUnitKey |
 | `utils/stock-offset.util.ts` | Takes the counted stock off a purchase list: needed, in stock, to order per line (plan 854) | applyStockOffset, nothingToOrder, STOCK_STALE_DAYS |
 | `utils/stock-variance.util.ts` | Expected stock and the difference per product between two stock counts: receipts, waste and sales times recipe through the event engine (plan 867) | computeStockVariance, periodDays |
+| `utils/price-unit.util.spec.ts` | Specs of the shared `@schemas/units/price-unit`: a price converted inside its unit family and the per-kg / per-liter reading (plans 843, 929) | priceInProductUnit, priceForReading |
 | `interceptors/` | HTTP auth header injection; the shared refusal toasts (data 429, 403 `no_permission`, plan 736: the 402 `AI_BUDGET_EXHAUSTED` with the contact email) | authInterceptor |
 | `utils/ai-error.util.ts` | AI refusals the screens read: the monthly cap and (plan 736) the user's own AI allowance — short inline key, toast text with the email | aiCapErrorKey, isAiBudgetExhausted, aiBudgetMessage, AI_BUDGET_CONTACT_EMAIL |
 | `guards/` | Route activation and pending changes | authGuard, pendingChangesGuard |

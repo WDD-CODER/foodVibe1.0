@@ -16,7 +16,7 @@
       ></textarea>
     </app-form-field>
     @if (phone()) {
-      <div class="ask-links">
+      <div class="ask-links c-chip-group">
         <a class="c-btn-ghost" [href]="'tel:' + phone()">{{ 'rq_call' | translatePipe }}</a>
         @if (wa_(); as href) {
           <a class="c-btn-ghost" [href]="href" target="_blank" rel="noopener noreferrer">{{

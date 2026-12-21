@@ -9,6 +9,7 @@ import {
   viewChildren,
   viewChild,
   effect,
+  untracked,
   ChangeDetectorRef,
   DestroyRef,
   ElementRef
@@ -30,7 +31,7 @@ import { QuickEditProductPanelComponent } from 'src/app/shared/quick-edit-produc
 import { QuickEditProductModalService } from '@services/quick-edit-product-modal.service'
 import { ProductDataService } from '@services/product-data.service'
 import type { Product } from '@models/product.model'
-import { getProductValidationStatus } from 'src/app/core/utils/product-validation.util'
+import { getProductMissingFields, getProductValidationStatus } from 'src/app/core/utils/product-validation.util'
 import type { Ingredient } from '@models/ingredient.model'
 import { chooseSupplier } from 'src/app/core/engine/supplier-choice'
 import {
@@ -59,6 +60,7 @@ import {
   type NameMatchOutcome
 } from '@services/product-name-matcher.service'
 import { UserMsgService } from '@services/user-msg.service'
+import { defaultRowUnit, rowUnitsFor } from 'src/app/core/utils/recipe-row-units.util'
 import { findRecipeCycle } from 'src/app/core/utils/recipe-cycle.util'
 import type { Recipe } from '@models/recipe.model'
 import { findProductByName } from 'src/app/core/utils/product-name-error.util'
@@ -67,6 +69,8 @@ import { NumberBoxDirective } from '@directives/number-box.directive'
 import { StepHoldDirective } from 'src/app/shared/counter/step-hold.directive'
 import { DisabledWhyDirective } from 'src/app/shared/tooltip/disabled-why.directive'
 import { PermissionService } from '@services/permission.service'
+import { TrashService } from '@services/trash.service'
+import { LoggingService } from '@services/logging.service'
 import { SupplierPickerComponent } from 'src/app/shared/supplier-picker/supplier-picker.component'
 import { PHONE_QUERY } from '@utils/breakpoints'
 import { TooltipDirective } from 'src/app/shared/tooltip/tooltip.directive'
@@ -130,6 +134,8 @@ export class RecipeIngredientsTableComponent {
   private readonly nameMatcher_ = inject(ProductNameMatcherService)
   private readonly userMsg_ = inject(UserMsgService)
   private readonly permission_ = inject(PermissionService)
+  private readonly trashService_ = inject(TrashService)
+  private readonly logging_ = inject(LoggingService)
   private readonly destroyRef_ = inject(DestroyRef)
   private readonly pastedUnitResolver_ = createUnitWordResolver({
     aliases: UNIT_ALIASES,
@@ -161,7 +167,12 @@ export class RecipeIngredientsTableComponent {
     this.destroyRef_.onDestroy(() => host.removeEventListener('keydown', onEnter, true))
     // OnPush: rows changed from outside (AI patch, history restore) must redraw the table.
     effect((onCleanup) => {
-      const sub = this.ingredientsFormArray().valueChanges.subscribe(() => this.cdr.markForCheck())
+      const array = this.ingredientsFormArray()
+      const sub = array.valueChanges.subscribe(() => {
+        this.cdr.markForCheck()
+        this.checkRemovedRows_(array)
+      })
+      untracked(() => this.checkRemovedRows_(array))
       onCleanup(() => sub.unsubscribe())
     })
     effect(() => {
@@ -169,6 +180,74 @@ export class RecipeIngredientsTableComponent {
       this.kitchenStateService.recipes_()
       this.refreshAllLineCalculations()
     })
+  }
+
+  // Plan 966: rows of a deleted product that is still in the bin offer to restore it.
+
+  /** Ids of the deleted products this user may restore. */
+  private readonly binIds_ = signal<ReadonlySet<string>>(new Set())
+  /** Removed-product ids the bin was already read for, so it is read once and not on every keystroke. */
+  private readonly askedBinIds_ = new Set<string>()
+  private readonly restoringIds_ = new Set<string>()
+
+  private checkRemovedRows_(array: FormArray): void {
+    const fresh = array.controls
+      .map((g) => g.get('removedProductId')?.value as string | null | undefined)
+      .filter((id): id is string => !!id && !this.askedBinIds_.has(id))
+    if (!fresh.length) return
+    fresh.forEach((id) => this.askedBinIds_.add(id))
+    void this.loadBinIds_()
+  }
+
+  private async loadBinIds_(): Promise<void> {
+    try {
+      this.binIds_.set(
+        await this.trashService_.productIdsInTrash((doc) => this.permission_.can('delete', { type: 'products', doc }))
+      )
+    } catch (err) {
+      // No button then; the row stays an ordinary unlinked row.
+      this.logging_.warn({ event: 'recipe.bin_read_failed', message: 'Bin read failed', context: { err } })
+    }
+  }
+
+  /** True for an unlinked row whose deleted product is still in the bin and may be restored by this user. */
+  protected isRemovedRow(group: FormGroup): boolean {
+    const id = group.get('removedProductId')?.value as string | null | undefined
+    return !!id && this.isUnlinkedRow(group) && this.binIds_().has(id)
+  }
+
+  /** Restores the product from the bin and links every row of it again; a refused restore changes nothing. */
+  protected async onRestoreRow(group: FormGroup): Promise<void> {
+    const productId = group.get('removedProductId')?.value as string | null
+    if (!productId || this.restoringIds_.has(productId)) return
+    this.restoringIds_.add(productId)
+    try {
+      await this.trashService_.restore('products', productId)
+      const product = this.kitchenStateService.products_().find((p) => p._id === productId)
+      if (product) this.relinkRows_(product)
+      await this.loadBinIds_()
+    } finally {
+      this.restoringIds_.delete(productId)
+    }
+  }
+
+  private relinkRows_(product: Product): void {
+    // The restore put the line's supplier back on the stored recipe; the row takes it, or a save would drop it.
+    const stored = this.kitchenStateService.recipes_().find((r) => r._id === this.recipeId())
+    for (const row of this.ingredientGroups) {
+      if (!this.isUnlinkedRow(row) || row.get('removedProductId')?.value !== product._id) continue
+      const line = stored?.ingredients.find((i) => i._id === row.get('lineId')?.value)
+      row.patchValue({
+        referenceId: product._id,
+        item_type: 'product',
+        nameHebrew: product.nameHebrew,
+        nameSnapshot: product.nameHebrew,
+        supplierId: line?.supplierId ?? null,
+        removedProductId: null
+      })
+      this.dropRowOptions_(row)
+      this.recalcGroup_(row)
+    }
   }
 
   //INPUT OUTPUT
@@ -627,25 +706,35 @@ export class RecipeIngredientsTableComponent {
     const index = this.ingredientGroups.indexOf(group)
     const isEditingName = this.editingNameAtRow_() === index
     const product = item.item_type_ === 'product' ? (item as Product) : null
-    const hasPurchaseOptions = product?.purchaseOptions?.length
     // Plan 490: an unlinked row that already has an amount (a pasted «200 גרם salt») keeps its amount and unit.
     const keptAmount = Number(group.get('amount_net')?.value) || 0
     const keptUnit = (group.get('unit')?.value as string | null) ?? ''
-    const keepsPasted = isEditingName && !group.get('referenceId')?.value && keptAmount > 0 && !!keptUnit
-    const unit = keepsPasted
-      ? keptUnit
-      : hasPurchaseOptions
-        ? (product!.purchaseOptions![0].unitSymbol ?? product!.baseUnit ?? '')
-        : 'baseUnit' in item
-          ? (item.baseUnit ?? '')
-          : 'yieldUnit' in item
-            ? (item.yieldUnit ?? '')
-            : ''
-    const amount_net = isEditingName
-      ? (group.get('amount_net')?.value ?? (hasPurchaseOptions ? 1 : 0))
-      : hasPurchaseOptions
-        ? 1
-        : 0
+    const hasTyped = isEditingName && keptAmount > 0 && !!keptUnit
+    const keepsPasted = hasTyped && !group.get('referenceId')?.value
+    const ownUnit = product
+      ? defaultRowUnit(product)
+      : 'baseUnit' in item
+        ? (item.baseUnit ?? '')
+        : 'yieldUnit' in item
+          ? (item.yieldUnit ?? '')
+          : ''
+    let unit = ownUnit
+    let amount_net = 0
+    if (keepsPasted) {
+      unit = keptUnit
+      amount_net = keptAmount
+    } else if (hasTyped) {
+      // Plan 927: a relinked row keeps its number and unit when the new product can read the unit.
+      const fits = product
+        ? rowUnitsFor(product, (key) => this.translation_.translate(key) !== key, keptUnit).includes(keptUnit)
+        : true
+      if (fits) {
+        unit = keptUnit
+        amount_net = keptAmount
+      } else {
+        this.userMsg_.onSetErrorMsg(this.translation_.translate('ingredient_unit_reset').replace('{unit}', keptUnit))
+      }
+    }
     this.dropRowOptions_(group)
     group.patchValue({
       nameHebrew: item.nameHebrew,
@@ -654,7 +743,8 @@ export class RecipeIngredientsTableComponent {
       item_type: item.item_type_,
       unit,
       amount_net,
-      supplierId: null
+      supplierId: null,
+      removedProductId: null
     })
 
     if (index !== -1) {
@@ -718,7 +808,8 @@ export class RecipeIngredientsTableComponent {
       item_type: null,
       amount_net: null,
       unit: 'gram',
-      supplierId: null
+      supplierId: null,
+      removedProductId: null
     })
     group.updateValueAndValidity()
     this.ingredientsFormArray().updateValueAndValidity()
@@ -790,6 +881,16 @@ export class RecipeIngredientsTableComponent {
     return getProductValidationStatus(product) === 'incomplete'
   }
 
+  /** Plan 928: the yellow triangle's tooltip — names the product's missing fields; the general hint when none is named. */
+  warningHint(group: FormGroup): string {
+    const refId = group.get('referenceId')?.value as string | null
+    const product = refId ? this.kitchenStateService.products_().find((p) => p._id === refId) : undefined
+    const fields = product ? getProductMissingFields(product) : []
+    if (!fields.length) return this.translation_.translate('product_warning_hint')
+    const names = fields.map((key) => this.translation_.translate(key)).join(', ')
+    return this.translation_.translate('product_warning_missing').replace('{fields}', names)
+  }
+
   /** True when any ingredient row is blocking. Used by recipe-builder to gate save. */
   hasBlockingRows(): boolean {
     return this.ingredientGroups.some((g) => this.isBlockingRow(g))
@@ -858,6 +959,11 @@ export class RecipeIngredientsTableComponent {
       const defaults = new Set(['gram', 'kg', 'unit'])
       if (current) defaults.add(current)
       return Array.from(defaults)
+    }
+
+    if (group.get('item_type')?.value === 'product') {
+      const current = (group.get('unit')?.value as string | null) ?? ''
+      return rowUnitsFor(item as Product, (key) => this.translation_.translate(key) !== key, current)
     }
 
     const units = new Set<string>()

@@ -15,6 +15,7 @@ import { Router } from '@angular/router'
 import { LucideAngularModule } from 'lucide-angular'
 import { VenueDataService } from '@services/venue-data.service'
 import { UserService } from '@services/user.service'
+import { PermissionService } from '@services/permission.service'
 import { UserMsgService } from '@services/user-msg.service'
 import { RequireAuthService } from 'src/app/core/utils/require-auth.util'
 import { LoggingService } from '@services/logging.service'
@@ -71,7 +72,15 @@ export class VenueListComponent implements OnInit, OnDestroy {
   private readonly translation_ = inject(TranslationService)
   private readonly router = inject(Router)
   private readonly heroFab = inject(HeroFabService)
-  protected readonly isLoggedIn = inject(UserService).isLoggedIn
+  private readonly isLoggedIn = inject(UserService).isLoggedIn
+  private readonly permission = inject(PermissionService)
+  /** Plan 918: true for staff, who read the venues but never add, change or delete one. */
+  protected readonly staffLocked_ = computed(() => this.permission.isLockedForStaff('create', { type: 'venues' }))
+  /** Dictionary key explaining why the add, edit and delete controls are locked, or null when they work. */
+  protected readonly writeWhy_ = computed<string | null>(() => {
+    if (!this.isLoggedIn()) return 'sign_in_to_use'
+    return this.staffLocked_() ? 'no_permission' : null
+  })
   private readonly requireAuthService = inject(RequireAuthService)
   private readonly userMsg = inject(UserMsgService)
   private readonly logging = inject(LoggingService)
@@ -131,7 +140,9 @@ export class VenueListComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     void this.venueData.ensureLoaded()
-    this.heroFab.setPageActions([{ labelKey: 'add_venue', icon: 'plus', run: () => this.onAddPlace() }], 'replace')
+    // Staff get no add action on the phone button (plan 918); the list's own button explains why.
+    const add = { labelKey: 'add_venue', icon: 'plus', run: () => this.onAddPlace() }
+    this.heroFab.setPageActions(this.staffLocked_() ? [] : [add], 'replace')
   }
 
   ngOnDestroy(): void {
@@ -236,6 +247,10 @@ export class VenueListComponent implements OnInit, OnDestroy {
   protected async onBulkDeleteSelected(ids: string[]): Promise<void> {
     if (ids.length === 0) return
     if (!this.requireAuthService.requireAuth()) return
+    if (this.staffLocked_()) {
+      this.userMsg.onSetErrorMsg(this.translation_.translate('no_permission'))
+      return
+    }
     const message = this.translation_.translate('confirm_bulk_delete_venues').replace('{n}', String(ids.length))
     if (!(await this.confirmModal.open(message, { variant: 'danger' }))) return
     for (const id of ids) {

@@ -1,3 +1,4 @@
+@use '../field-error-msg' as fe;
 /* Uses engine: .c-modal-overlay, .c-modal-card, .c-modal-body, .c-modal-actions, .c-btn-ghost, .c-btn-primary */
 
 .quick-add-product-modal__title {
@@ -89,6 +90,7 @@
     &:focus {
       border-color: var(--border-focus);
       box-shadow: var(--shadow-focus);
+      outline: none;
     }
   }
 
@@ -130,10 +132,7 @@
 }
 
 .field-error-msg {
-  font-size: 0.75rem;
-  color: var(--color-danger, #e53e3e);
-  margin-top: 2px;
-  display: block;
+  @include fe.field-error-msg;
 }
 
 input.input--error {

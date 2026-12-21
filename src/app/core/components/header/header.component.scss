@@ -86,7 +86,9 @@
 
   lucide-icon {
     opacity: 0.7;
-    transition: opacity 0.18s ease;
+    transition-property: opacity;
+    transition-duration: 0.18s;
+    transition-timing-function: ease;
   }
 
   &:hover {
@@ -348,7 +350,10 @@
     flex-wrap: nowrap;
     gap: 0.5rem;
   }
+}
 
+// ─── TABLET AND DESKTOP (600px – 1439px) — the pills give way, the two ends never do (plan 970) ─────
+@media (min-width: $break-tablet-min) and (max-width: $break-desktop-max) {
   .nav-pills {
     flex: 0 1 auto;
     min-inline-size: 0;
@@ -361,6 +366,13 @@
   .auth-section,
   .brand-section {
     flex: 0 0 auto;
+  }
+}
+
+// Plan 970: on a desktop the pills stay in the middle and the brand at the far end.
+@media (min-width: $break-desktop-min) and (max-width: $break-desktop-max) {
+  .nav-pills {
+    margin-inline: auto;
   }
 }
 
@@ -383,6 +395,41 @@
   }
   .bottom-nav {
     display: none !important;
+  }
+}
+
+// ─── TOUCH SIZES (≤ 1023px) — every top-bar control is at least --tap (plan 970) ─────
+@media (max-width: $break-tablet-max) {
+  // The icon buttons (support, sign out, bell) get theirs in src/styles.scss, beside the engine class.
+  .brand-mark,
+  .nav-pill {
+    min-block-size: var(--tap);
+  }
+
+  .auth-username-btn {
+    justify-content: center;
+    min-inline-size: var(--tap);
+    min-block-size: var(--tap);
+  }
+
+  // One row, so the user chip stays inside the 62px bar.
+  .user-meta {
+    flex-direction: row;
+    align-items: center;
+    gap: var(--space-2);
+  }
+}
+
+// ─── TABLET (600px – 1023px) — the user chip is the avatar and the sign-out icon only (plan 974) ─────
+// The name and the business show in the avatar's tooltip; the business switcher is a control, so it stays.
+@media (min-width: $break-tablet-min) and (max-width: $break-tablet-max) {
+  .auth-username-btn,
+  .business-name {
+    display: none;
+  }
+
+  .user-meta:not(:has(.business-switcher)) {
+    display: none;
   }
 }
 

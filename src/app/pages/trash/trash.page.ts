@@ -20,6 +20,7 @@ import { TranslationService } from '@services/translation.service'
 import { TooltipDirective } from 'src/app/shared/tooltip/tooltip.directive'
 import { ScrollAreaComponent } from 'src/app/shared/scroll-area/scroll-area.component'
 import { DisabledWhyDirective } from 'src/app/shared/tooltip/disabled-why.directive'
+import { RowActionsMenuComponent } from 'src/app/shared/row-actions-menu/row-actions-menu.component'
 import { NameFitDirective } from 'src/app/shared/list-shell/name-fit.directive'
 
 @Component({
@@ -39,7 +40,8 @@ import { NameFitDirective } from 'src/app/shared/list-shell/name-fit.directive'
     ModalShellComponent,
     TooltipDirective,
     ScrollAreaComponent,
-    DisabledWhyDirective
+    DisabledWhyDirective,
+    RowActionsMenuComponent
   ],
   templateUrl: './trash.page.html',
   styleUrl: './trash.page.scss',
@@ -148,7 +150,14 @@ export class TrashPage implements OnInit {
   }
 
   async onRestore(type: TrashType, id: string): Promise<void> {
-    const ok = await this.confirmModal.open('trash_confirm_restore', {
+    // Plan 913: an item that took lines or prices with it says how many come back.
+    const linkCount = this.items()[type].find((item) => item._id === id)?.linkCount ?? 0
+    const linksKey = type === 'products' ? 'trash_confirm_restore_product_kept' : 'trash_confirm_restore_supplier_links'
+    const message =
+      linkCount > 0 && (type === 'products' || type === 'suppliers')
+        ? this.translation_.translate(linksKey).replace('{n}', String(linkCount))
+        : 'trash_confirm_restore'
+    const ok = await this.confirmModal.open(message, {
       saveLabel: 'trash_recover',
       variant: 'warning'
     })

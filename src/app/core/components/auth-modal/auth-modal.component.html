@@ -116,6 +116,26 @@
           </div>
 
           @if (isSignUp) {
+            <!-- Real name (sign-up only, optional; plan 948) -->
+            <div class="c-input-stack">
+              <label for="auth-display-name">{{ 'display_name' | translatePipe }}</label>
+              <input
+                id="auth-display-name"
+                type="text"
+                [(ngModel)]="displayName"
+                (input)="errorKey.set(null)"
+                name="displayName"
+                autocomplete="name"
+                maxlength="60"
+                data-testid="auth-display-name"
+                [class.c-input--invalid]="errorKey() === 'display_name_too_long'"
+                [attr.aria-invalid]="errorKey() === 'display_name_too_long' ? true : null"
+              />
+              @if (errorKey() === 'display_name_too_long') {
+                <p class="auth-error">{{ 'display_name_too_long' | translatePipe }}</p>
+              }
+            </div>
+
             <!-- Business name (sign-up only) -->
             <div class="c-input-stack">
               <label for="auth-business-name">{{ 'business_name' | translatePipe }}</label>

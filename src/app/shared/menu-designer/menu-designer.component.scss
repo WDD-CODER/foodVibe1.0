@@ -50,11 +50,7 @@
 }
 
 .menu-designer__group {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-
-  min-inline-size: 0;
+  --stack-gap: var(--space-4);
 }
 
 /* The fine-tune section: a panel of its own, its opening button as wide as its words. */

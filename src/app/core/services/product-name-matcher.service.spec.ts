@@ -209,4 +209,27 @@ describe('ProductNameMatcherService', () => {
       expect(out.options.get('a')?.map((p) => p._id)).toEqual(['p1', 'p2'])
     })
   })
+
+  describe('own items first (plan 933)', () => {
+    const starter = (_id: string, nameHebrew: string): Product =>
+      ({ ...product(_id, nameHebrew), _masterId: 'm-' + _id }) as Product
+
+    it('an AI pick of a starter product is an option, not a link', async () => {
+      products_.set([starter('s1', 'פילה סלמון טרי'), product('p9', 'סלמון מעושן')])
+      // the list sent to the AI is own-first: 0 = own "סלמון מעושן", 1 = starter "פילה סלמון טרי"
+      gemini.matchProductNames.and.resolveTo([{ i: 0, product: 1 }])
+      const out = await service.matchNamesWithOptions([{ key: 'a', name: 'פילה סלמון' }])
+      expect(out.linked.has('a')).toBeFalse()
+      expect(out.options.get('a')?.[0]._id).toBe('s1')
+    })
+
+    it('an AI pick of an own product stays a link and the candidates start with own products', async () => {
+      products_.set([starter('s1', 'כרוב'), product('p9', 'פילה דג')])
+      gemini.matchProductNames.and.resolveTo([{ i: 0, product: 0 }])
+      const out = await service.matchNamesWithOptions([{ key: 'a', name: 'דג מפולט' }])
+      const [, candidates] = gemini.matchProductNames.calls.mostRecent().args
+      expect(candidates[0].name).toBe('פילה דג')
+      expect(out.linked.get('a')).toEqual({ product: products_()[1], via: 'ai' })
+    })
+  })
 })

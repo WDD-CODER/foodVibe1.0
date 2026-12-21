@@ -322,3 +322,14 @@ Each default is one `### <id>` section with these fields, one `- field: value` l
 - card: menu photo import or invoice import · press show source on what it made · the original image or file opens
 - exceptions: (say where it does not apply)
 - turned on: the Human, 2026-12-06
+
+### deleted-product-keeps-recipe-row
+
+- status: on
+- rule: A product moved to the trash never vanishes from the recipes and dishes that use it: its row keeps the name and amount, has no price, looks like an unlinked ingredient, and offers a restore button while the product is in the trash
+- applies when: destructive-action
+- how: server/utils/delete-links.js unlinks instead of strips, and the recipe ingredients table (src/app/pages/recipe-builder/components/recipe-ingredients-table/) draws the removed product's row as an unlinked row with a restore button
+- check: card
+- card: Recipe builder · delete a product a recipe uses, open the recipe · its row is still there with name and amount, no price, and a restore button
+- exceptions: (say where it does not apply)
+- turned on: the Human, 2026-12-19

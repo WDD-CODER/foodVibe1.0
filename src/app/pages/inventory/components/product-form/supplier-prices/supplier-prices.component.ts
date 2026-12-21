@@ -76,6 +76,9 @@ export class SupplierPricesComponent {
     return moneyLocked ? 'prices_locked_owner_only' : null
   })
 
+  /** Plan 917 (ADR 0038): a staff user is never sent prices; he sees the supplier names without the price boxes. */
+  protected readonly hidePrices_ = computed(() => this.permission.isStaff_())
+
   /** Plan 856: the history of an existing product is money data: owner and consultant only. */
   protected readonly canSeeHistory_ = computed(
     () => !!this.productId() && this.permission.can('editMoney', { type: 'products' })

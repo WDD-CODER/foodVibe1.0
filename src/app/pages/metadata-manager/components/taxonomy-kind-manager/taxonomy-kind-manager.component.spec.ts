@@ -6,6 +6,7 @@ import { TaxonomyKindManagerComponent, type TaxonomyRenameEvent } from './taxono
 import { TranslationService } from '@services/translation.service'
 import { UserService } from '@services/user.service'
 import { ConfirmModalService } from '@services/confirm-modal.service'
+import { TaxonomyStore } from '@services/taxonomy-store.service'
 
 // Plan 468 - the inline rename has Save and Cancel; leaving the field does nothing.
 describe('TaxonomyKindManagerComponent inline rename', () => {
@@ -23,7 +24,8 @@ describe('TaxonomyKindManagerComponent inline rename', () => {
       imports: [TaxonomyKindManagerComponent, LucideAngularModule.pick(TEST_LUCIDE_ICONS)],
       providers: [
         { provide: TranslationService, useValue: { translate: (k: string) => k } },
-        { provide: UserService, useValue: { isLoggedIn: signal(true) } }
+        { provide: UserService, useValue: { isLoggedIn: signal(true) } },
+        { provide: TaxonomyStore, useValue: { canAdd: () => true } }
       ]
     }).compileComponents()
     fixture = TestBed.createComponent(TaxonomyKindManagerComponent)
@@ -71,6 +73,46 @@ describe('TaxonomyKindManagerComponent inline rename', () => {
   })
 })
 
+describe('TaxonomyKindManagerComponent for staff (plan 918)', () => {
+  it('locks the add field and button, says why on locked chips, and Enter adds nothing', async () => {
+    const canAdd = signal(false)
+    await TestBed.configureTestingModule({
+      imports: [TaxonomyKindManagerComponent, LucideAngularModule.pick(TEST_LUCIDE_ICONS)],
+      providers: [
+        { provide: TranslationService, useValue: { translate: (k: string) => k } },
+        { provide: UserService, useValue: { isLoggedIn: signal(true) } },
+        { provide: TaxonomyStore, useValue: { canAdd } }
+      ]
+    }).compileComponents()
+    const fixture = TestBed.createComponent(TaxonomyKindManagerComponent)
+    fixture.componentRef.setInput('items', ['grill'])
+    fixture.componentRef.setInput('titleKey', 'metadata_stations_title')
+    fixture.componentRef.setInput('icon', 'tag')
+    fixture.componentRef.setInput('lockReason', () => 'taxonomy_shared_admin_only')
+    const added: unknown[] = []
+    fixture.componentInstance.added.subscribe((e) => added.push(e))
+    fixture.detectChanges()
+    const host = fixture.nativeElement as HTMLElement
+    const input = host.querySelector<HTMLInputElement>('.input-group input')!
+    const button = host.querySelector<HTMLButtonElement>('.input-group button')!
+
+    expect(input.readOnly).toBeTrue()
+    expect(input.getAttribute('aria-disabled')).toBe('true')
+    expect(button.getAttribute('aria-disabled')).toBe('true')
+    expect(host.querySelector('.is-locked lucide-icon')?.getAttribute('aria-label')).toBe('no_permission')
+    button.click()
+    input.dispatchEvent(new KeyboardEvent('keyup', { key: 'Enter' }))
+    expect(added).toEqual([])
+
+    canAdd.set(true)
+    fixture.detectChanges()
+    expect(input.readOnly).toBeFalse()
+    expect(host.querySelector('.is-locked lucide-icon')?.getAttribute('aria-label')).toBe('taxonomy_shared_admin_only')
+    button.click()
+    expect(added.length).toBe(1)
+  })
+})
+
 describe('TaxonomyKindManagerComponent unsaved text (plan 785)', () => {
   let fixture: ComponentFixture<TaxonomyKindManagerComponent>
   let ask: jasmine.Spy
@@ -82,6 +124,7 @@ describe('TaxonomyKindManagerComponent unsaved text (plan 785)', () => {
       providers: [
         { provide: TranslationService, useValue: { translate: (k: string) => k } },
         { provide: UserService, useValue: { isLoggedIn: signal(true) } },
+        { provide: TaxonomyStore, useValue: { canAdd: () => true } },
         { provide: ConfirmModalService, useValue: { open: ask } }
       ]
     }).compileComponents()

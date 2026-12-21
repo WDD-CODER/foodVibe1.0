@@ -16,7 +16,7 @@ const { requireModule } = require('../middleware/require-module')
 const { checkStoredDoc } = require('../middleware/validate')
 const { dataWriteLimiter } = require('../middleware/write-limit')
 const { scopeFilter } = require('../utils/business-scope')
-const { assertCan, can } = require('../utils/permissions')
+const { assertCan, can, hideMoneyFromStaff } = require('../utils/permissions')
 const { isEventVisible, visibleStagesFor } = require('../utils/event-visibility')
 const { applyStageChange, newNote } = require('../utils/event-stage')
 const {
@@ -36,6 +36,8 @@ router.use(dataWriteLimiter)
 
 const events = () => mongoose.connection.db.collection(TYPE)
 const scopeOf = req => ({ _id: req.params.id, ...scopeFilter(req), ...LIVE })
+/** Plan 917 (ADR 0038): the event as this caller may read it; staff never get its money fields. */
+const forReader = (req, event) => hideMoneyFromStaff(req.user, TYPE, event)
 
 /** Loads the caller's event or sends 404. Plan 477: an event in a stage hidden from this staff member is "not found" too. */
 async function loadEvent(req, res) {
@@ -67,7 +69,7 @@ router.put('/:id/stage', verifyToken, requireModule('events'), async (req, res) 
     const now = Date.now()
     const change = applyStageChange(event, req.body ?? {}, actorOf(req), now)
     if (!change.ok) return res.status(change.status).json({ error: change.error })
-    if (!change.push) return res.json(event)
+    if (!change.push) return res.json(forReader(req, event))
 
     // Plan 446: the planning snapshot is stored / frozen by the stage it enters (same rule as the client's).
     const snapshot = applySnapshotOnStage(event, change.set.stage, req.body?.planSnapshot, now)
@@ -85,7 +87,7 @@ router.put('/:id/stage', verifyToken, requireModule('events'), async (req, res) 
       return still ? res.status(409).json({ error: 'STAGE_CHANGED' }) : res.status(404).json({ error: 'Event not found' })
     }
     req.log.info({ event: 'events.stage.changed', from: event.stage ?? 'inquiry', to: change.set.stage })
-    res.json(result)
+    res.json(forReader(req, result))
   } catch (err) {
     fail(req, res, 'stage', err)
   }
@@ -108,7 +110,7 @@ router.post('/:id/notes', verifyToken, requireModule('events'), async (req, res)
     )
     if (!result) return res.status(404).json({ error: 'Event not found' })
     req.log.info({ event: 'events.note.added' })
-    res.status(201).json(result)
+    res.status(201).json(forReader(req, result))
   } catch (err) {
     fail(req, res, 'note.add', err)
   }
@@ -149,7 +151,7 @@ router.put('/:id/notes/:noteId', verifyToken, requireModule('events'), async (re
     )
     if (!result) return res.status(404).json({ error: 'Event not found' })
     req.log.info({ event: 'events.note.edited' })
-    res.json(result)
+    res.json(forReader(req, result))
   } catch (err) {
     fail(req, res, 'note.edit', err)
   }
@@ -167,7 +169,7 @@ router.delete('/:id/notes/:noteId', verifyToken, requireModule('events'), async 
     )
     if (!result) return res.status(404).json({ error: 'Event not found' })
     req.log.info({ event: 'events.note.deleted' })
-    res.json(result)
+    res.json(forReader(req, result))
   } catch (err) {
     fail(req, res, 'note.delete', err)
   }
@@ -187,7 +189,7 @@ async function writeConditional(req, res, event, update, logEvent, status = 200)
     return still ? res.status(409).json({ error: 'STAGE_CHANGED' }) : res.status(404).json({ error: 'Event not found' })
   }
   req.log.info({ event: logEvent })
-  return res.status(status).json(result)
+  return res.status(status).json(forReader(req, result))
 }
 
 // PUT /api/v1/events/:id/closing  { closing }  amounts: owner (editMoney); arrived, invoice, photos: staff too (markArrival).
@@ -366,7 +368,7 @@ router.put('/:id/loading', verifyToken, requireModule('event_logistics'), async 
     if (typeof key !== 'string' || !key.trim() || typeof loaded !== 'boolean') return res.status(400).json({ error: 'BAD_LOADING' })
     const current = event.siteLogistics?.loaded ?? []
     const has = current.some(r => r.key === key)
-    if (loaded === has) return res.json(event)
+    if (loaded === has) return res.json(forReader(req, event))
     const now = Date.now()
     const { userId, name } = actorOf(req)
     const row = { key, at: now, by: userId, byName: name }
@@ -471,7 +473,7 @@ router.put('/:id/shopping', verifyToken, requireModule('events'), async (req, re
       const { key, taken: on } = body
       if (typeof key !== 'string' || !key.trim() || key.length > 200 || typeof on !== 'boolean') return badShopping(res)
       const has = taken.some(r => r.key === key)
-      if (on === has) return res.json(event)
+      if (on === has) return res.json(forReader(req, event))
       if (on && taken.length >= SHOP_TICKS_MAX) return badShopping(res)
       const row = { key, at: now, by: userId, byName: name }
       next = { ...event.shopping, taken: on ? [...taken, row] : taken.filter(r => r.key !== key) }

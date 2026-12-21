@@ -204,6 +204,31 @@ describe('DashboardOverviewComponent', () => {
     expect(kpiVal.nativeElement.textContent.trim()).toBe('2')
   })
 
+  it('says what the low stock tile counts (plan 945)', () => {
+    fixture.detectChanges()
+    const line = fixture.debugElement.query(By.css('[data-testid="kpi-low-stock"] .c-stat-tile__note'))
+    expect(line.nativeElement.textContent.trim()).toBe('kpi_low_stock_what')
+  })
+
+  it('ends the four tiles on one footer line, with the low stock note (plan 972)', () => {
+    mockLowStock.set([{} as Product])
+    const host = fixture.nativeElement as HTMLElement
+    host.style.display = 'block'
+    host.style.inlineSize = '1200px'
+    document.body.appendChild(host)
+    fixture.detectChanges()
+    // Media queries read the Karma window, not the host: pin the desktop row of four.
+    host.querySelector<HTMLElement>('.kpi-grid')!.style.gridTemplateColumns = 'repeat(4, 1fr)'
+
+    const tiles = Array.from(host.querySelectorAll('article.kpi-tile'), (el) => el.getBoundingClientRect())
+    const feet = Array.from(host.querySelectorAll('.kpi-foot'), (el) => el.getBoundingClientRect())
+    expect(tiles.length).toBe(4)
+    expect(feet.length).toBe(4)
+    for (const foot of feet) expect(Math.abs(foot.top - feet[0].top)).toBeLessThanOrEqual(1)
+    for (const tile of tiles) expect(Math.abs(tile.height - tiles[0].height)).toBeLessThanOrEqual(1)
+    host.remove()
+  })
+
   // --- Activity ---
 
   it('should show empty state when no activity', () => {
@@ -419,12 +444,12 @@ describe('DashboardOverviewComponent', () => {
     const banner = () => fixture.debugElement.query(By.css('app-opening-details-banner'))
     const performance = () => fixture.debugElement.query(By.css('app-business-performance'))
 
-    it('owner without opening details sees the banner instead of the performance area, and is not redirected', () => {
+    it('owner without opening details sees the banner and the performance area together, and is not redirected', () => {
       mockIsOwner.set(true)
       mockBusiness.set({ ...BUSINESS, baseline: undefined })
       fixture.detectChanges()
       expect(banner()).not.toBeNull()
-      expect(performance()).toBeNull()
+      expect(performance()).not.toBeNull()
       expect(mockRouter.navigate).not.toHaveBeenCalled()
     })
 

@@ -1,6 +1,7 @@
 import { formatQty } from '../engine/rounding'
 import { parFor, type ParDay } from './par-level.util'
 import { formatDate, priceAtSupplier, unitLabel } from './supplier-orders.util'
+import { receivingUnitOf } from '@schemas/receiving/receiving-input.schema'
 import type { OnHandRow } from '@schemas/stock/stock-count-input.schema'
 import type { Product, ProductSource } from '@models/product.model'
 import type { PurchaseOrder, PurchaseOrderLine } from '@models/purchase-order.model'
@@ -56,6 +57,8 @@ export interface ReorderItem {
   supplierId: string | null
   /** The quantity to order in the base unit (the chef may have edited it). */
   qty: number
+  /** True when `qty` is the chef's own number, not the suggestion. */
+  typed: boolean
   pack: { count: number; size: number; unit: string } | null
   /** What the line is expected to cost at the card's supplier; null when it has no price there. */
   cost: number | null
@@ -92,12 +95,25 @@ export function reorderSourcesOf(product: Pick<Product, 'sources'>, supplierIds:
   return rows
 }
 
-/** `par - onHand - onOrder` of goods already on the way: the sum of `buyQty` of the product in sent / partly received orders. */
-export function onOrderOf(productId: string, orders: readonly PurchaseOrder[]): number {
+/** What is still expected per order line (in the line's receiving unit), by order id; see `remainingByLine`. */
+export type RemainingByOrder = ReadonlyMap<string, readonly number[]>
+
+/**
+ * Goods already on the way: the sum of `buyQty` of the product in sent / partly received orders. A part-delivered
+ * order counts only the share still expected (`buyQty × remaining ÷ ordered count`, rule R-D21) when `remaining`
+ * has its order: the delivered part is already on the shelf.
+ */
+export function onOrderOf(productId: string, orders: readonly PurchaseOrder[], remaining?: RemainingByOrder): number {
   let sum = 0
   for (const order of orders) {
     if (!ON_ORDER_STATUSES.includes(order.status)) continue
-    for (const line of order.lines) if (line.productId === productId) sum += line.buyQty
+    const left = order.status === 'partially_received' ? remaining?.get(order._id) : undefined
+    order.lines.forEach((line, i) => {
+      if (line.productId !== productId) return
+      const ordered = receivingUnitOf(line).count
+      const rest = left?.[i]
+      sum += rest === undefined || !(ordered > 0) ? line.buyQty : (line.buyQty * Math.min(rest, ordered)) / ordered
+    })
   }
   return roundNoise(sum)
 }
@@ -143,7 +159,8 @@ export function buildReorderSuggestions(
   orders: readonly PurchaseOrder[],
   day: ParDay,
   now: number,
-  supplierIds: ReadonlySet<string>
+  supplierIds: ReadonlySet<string>,
+  remaining?: RemainingByOrder
 ): ReorderSuggestions {
   const counted = new Map(onHand.map((r) => [r.productId, r]))
   const needed: ReorderLine[] = []
@@ -153,7 +170,7 @@ export function buildReorderSuggestions(
     const par = parFor(product.par, day)
     if (!(par > 0)) continue
     const row = counted.get(product._id)
-    const onOrder = onOrderOf(product._id, orders)
+    const onOrder = onOrderOf(product._id, orders, remaining)
     const age = row ? Math.floor((now - row.countedAt) / DAY_MS) : 0
     const line: ReorderLine = {
       productId: product._id,
@@ -189,6 +206,7 @@ export function itemFor(line: ReorderLine, supplierId: string | null, qty: numbe
     line,
     supplierId,
     qty: amount,
+    typed: qty !== null,
     pack: priced?.pack ?? null,
     cost: priced?.cost ?? null,
     name: source?.supplierProductName || line.name

@@ -1,4 +1,4 @@
-<div class="date-field">
+<div class="date-field" (click)="onFieldClick($event)">
   <input
     type="text"
     class="c-input date-field-text"
@@ -20,7 +20,6 @@
     [value]="text_()"
     (input)="onType($event)"
     (change)="onCommit()"
-    (click)="onTextClick()"
   />
   <input
     #picker

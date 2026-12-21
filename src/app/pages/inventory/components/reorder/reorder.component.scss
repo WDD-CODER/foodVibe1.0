@@ -85,6 +85,36 @@
     text-align: end;
   }
 
+  .reorder__box--suggested {
+    color: var(--color-primary);
+    font-style: italic;
+  }
+
+  .reorder__qty {
+    display: inline-grid;
+    position: relative;
+  }
+
+  // The box is wider only while the mark shows. The box is LTR inside the RTL page, so its
+  // inline start is the side the mark sits on (the page's inline end).
+  .reorder__box--typed {
+    inline-size: calc(5.5rem + var(--space-12));
+    padding-inline-start: var(--space-12);
+  }
+
+  .reorder__qty-mark {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: var(--space-1);
+    padding: 0;
+
+    background: none;
+    border: 0;
+    color: var(--color-text-muted);
+    font-size: var(--fs-xs);
+    cursor: pointer;
+  }
+
   .reorder__actions {
     --cluster-gap: var(--space-2) var(--space-3);
 

@@ -24,6 +24,7 @@ const { newNote } = require('../utils/event-stage')
 const tb = require('../services/table-bookings')
 const holds = require('../services/table-holds')
 const { jerusalemEpoch } = require('../generated/schemas/front-desk/local-time')
+const { textOrKey } = require('../utils/fixed-text')
 const {
   REQUEST_STATUSES, DECLINE_REASONS, manualRequestInputSchema, wantedSchema, requestAnswersSchema,
 } = require('../generated/schemas/entities/request.schema')
@@ -124,8 +125,8 @@ async function writeDecision(req, request, action, editedFields, now) {
   await db().collection('decisionLog').insertOne(doc)
 }
 
-/** One line `label: value` per stored answer, cut to the note limit; '' when there are none. */
-const answersSummary = answers => (answers ?? []).map(a => `${a.label}: ${a.value}`).join('\n').slice(0, NOTE_MAX)
+/** One line `label: value` per stored answer, in the dictionary's words, cut to the note limit; '' when there are none. */
+const answersSummary = answers => (answers ?? []).map(a => `${textOrKey(a.label)}: ${textOrKey(a.value)}`).join('\n').slice(0, NOTE_MAX)
 
 /** The event a request becomes (map delta 6): the shared builder plus the answers as the first note. */
 function eventOutcome(request, wanted, ctx) {
@@ -136,6 +137,7 @@ function eventOutcome(request, wanted, ctx) {
     clientName: request.guestName,
     clientPhone: request.guestPhone,
     ...(wanted.date && { eventDate: wanted.date }),
+    ...(wanted.time && { startTime: wanted.time }),
     guestCount: wanted.partySize ?? 0,
     eventType: wanted.eventTypeKey ?? '',
     servingType: '',

@@ -1,10 +1,12 @@
 import {
   cleanFloat,
+  cookAmount,
   formatDecimal1,
   formatMoney,
   formatPct1,
   formatPctInt,
   formatQty,
+  formatWeight,
   roundMoney,
   roundPortions
 } from './rounding'
@@ -42,6 +44,19 @@ describe('rounding', () => {
     expect(roundMoney(93.745)).toBe(93.75)
   })
 
+  it('writes a loss with the minus before the shekel sign (plan 945)', () => {
+    expect(formatMoney(-51.6)).toBe('-₪51.60')
+    expect(formatMoney(-86.42)).toBe('-₪86.42')
+    expect(formatMoney(-0.004)).toBe('₪0.00')
+  })
+
+  it('formatWeight writes kg from 1,000 g and whole grams below (plan 945)', () => {
+    const translate = (key: string) => (key === 'weight_kg_text' ? '{n} ק"ג' : '{n} גרם')
+    expect(formatWeight(1270, translate)).toBe('1.27 ק"ג')
+    expect(formatWeight(1000, translate)).toBe('1 ק"ג')
+    expect(formatWeight(820, translate)).toBe('820 גרם')
+  })
+
   it('formatDecimal1 keeps one decimal and drops a trailing .0', () => {
     expect(formatDecimal1(2.345)).toBe('2.3')
     expect(formatDecimal1(3)).toBe('3')
@@ -55,5 +70,22 @@ describe('rounding', () => {
     expect(cleanFloat(5.2)).toBe(5.2)
     expect(cleanFloat(110.00000000000001, 2)).toBe(110)
     expect(cleanFloat(5.25, 2)).toBe(5.25)
+  })
+})
+
+describe('cookAmount (plan 942)', () => {
+  it('writes kg as whole grams and liter as whole ml', () => {
+    expect(cookAmount(2.4, 'kg')).toEqual({ qty: 2400, unit: 'gram' })
+    expect(cookAmount(0.48, 'kg')).toEqual({ qty: 480, unit: 'gram' })
+    expect(cookAmount(1.7, 'kg')).toEqual({ qty: 1700, unit: 'gram' })
+    expect(cookAmount(1.36, 'kg')).toEqual({ qty: 1360, unit: 'gram' })
+    expect(cookAmount(0.12, 'liter')).toEqual({ qty: 120, unit: 'ml' })
+    expect(cookAmount(0.17, 'liter')).toEqual({ qty: 170, unit: 'ml' })
+  })
+
+  it('leaves other units, and an amount that would round to 0, as they are', () => {
+    expect(cookAmount(2.5, 'unit')).toEqual({ qty: 2.5, unit: 'unit' })
+    expect(cookAmount(1.5, 'tablespoon')).toEqual({ qty: 1.5, unit: 'tablespoon' })
+    expect(cookAmount(0.0002, 'kg')).toEqual({ qty: 0.0002, unit: 'kg' })
   })
 })

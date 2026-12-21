@@ -26,6 +26,7 @@ import { UserMsgService } from '@services/user-msg.service'
 import { waLink } from 'src/app/core/utils/wa-link.util'
 import { parseReason, qualify, type Wanted } from '@schemas/front-desk/qualify'
 import { WANTED_QUESTION_KEYS } from '@schemas/front-desk-templates'
+import { jerusalemDateTime } from '@schemas/front-desk/local-time'
 import type { PublicRequestInput } from '@schemas/public/public-request.schema'
 import { PublicRequestService, type PublicKindView, type PublicProfileView } from './services/public-request.service'
 import { bookingIcs, downloadIcs } from './services/booking-calendar.util'
@@ -99,6 +100,7 @@ export class PublicRequestPage {
   protected readonly name_ = signal('')
   protected readonly phone_ = signal('')
   protected readonly consent_ = signal(false)
+  protected readonly message_ = signal('')
   protected readonly website_ = signal('')
   protected readonly touched_ = signal(false)
   protected readonly isSaving_ = signal(false)
@@ -150,7 +152,7 @@ export class PublicRequestPage {
       .map((q) => ({
         ...q,
         text: this.translation.translate(q.label),
-        choices: (q.options ?? []).map((o) => ({ value: o, label: o }))
+        choices: (q.options ?? []).map((o) => ({ value: o, label: this.translation.translate(o) }))
       }))
   )
   protected readonly isRequired = (key: string): boolean =>
@@ -324,7 +326,7 @@ export class PublicRequestPage {
     if (res.state === 'ready') {
       this.profile_.set(res.profile)
       if (res.profile.kinds.length === 1) this.kind_.set(res.profile.kinds[0].kind)
-      this.party_.set(Math.max(2, this.partyMin_()))
+      this.party_.set(this.withinRules(2))
       this.last_.set(this.readLast())
       this.state_.set(res.profile.kinds.length ? 'ready' : 'unavailable')
       this.unavailableName_.set(res.profile.displayName)
@@ -337,7 +339,12 @@ export class PublicRequestPage {
 
   protected setKind(kind: string): void {
     this.kind_.set(kind)
-    this.party_.set(Math.max(this.party_(), this.partyMin_()))
+    this.party_.set(this.withinRules(this.party_()))
+  }
+
+  /** The server refuses a party above the kind's maximum, so a kind switch or first load never leaves one. */
+  private withinRules(party: number): number {
+    return Math.min(Math.max(party, this.partyMin_()), this.partyMax_() ?? Infinity)
   }
 
   protected answerOf(key: string): string {
@@ -356,8 +363,16 @@ export class PublicRequestPage {
     return this.touched_() && this.isRequired(key) && (value === '' || value === null || value === undefined)
   }
 
+  /** The server's rule (`PAST_DATE`): a day before today in Israel, or today at a time that has passed. */
+  protected isPast(): boolean {
+    const { date, time } = this.wanted_()
+    if (!date) return false
+    const now = jerusalemDateTime(Date.now())
+    return date < now.date || (date === now.date && !!time && time < now.time)
+  }
+
   protected detailsValid(): boolean {
-    if (!this.kind_()) return false
+    if (!this.kind_() || this.isPast()) return false
     if (this.isRequired('date') && !this.date_()) return false
     if (this.tableMode_()) {
       if (!this.date_() || !this.time_()) return false
@@ -392,6 +407,10 @@ export class PublicRequestPage {
     if (this.isSaving_() || !this.contactValid()) return
     const view = this.kindView_()
     if (!view) return
+    if (this.isPast()) {
+      void this.router.navigate([], { relativeTo: this.route, queryParams: { step: 2 } })
+      return
+    }
     const wanted = this.wanted_()
     const answers = this.extraQuestions_()
       .filter((q) => !(q.key in WANTED_QUESTION_KEYS))
@@ -404,6 +423,7 @@ export class PublicRequestPage {
       wanted,
       answers,
       ...(this.tableMode_() && this.area_() && { areaKey: this.area_() }),
+      ...(this.message_().trim() && { message: this.message_().trim() }),
       consentTerms: true,
       ...(this.website_() && { website: this.website_() })
     }
@@ -450,6 +470,13 @@ export class PublicRequestPage {
 
   private reasonText(reason: string): string {
     const { key, params } = parseReason(reason)
+    // A guest thinks in days: from a day up, the notice reads in days, rounded up.
+    const hours = Number(params['hours'])
+    if (key === 'fd_reason_too_soon' && hours >= 24) {
+      const days = Math.ceil(hours / 24)
+      if (days === 1) return this.translation.translate('fd_reason_too_soon_day')
+      return this.translation.translate('fd_reason_too_soon_days').replace('{days}', String(days))
+    }
     let text = this.translation.translate(key)
     for (const [name, value] of Object.entries(params)) {
       const shown =

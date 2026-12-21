@@ -59,7 +59,7 @@ export class UsageReportTabComponent implements OnInit {
 
   // 4. SIGNALS & CONSTANTS
   protected readonly periods = USAGE_PERIODS
-  protected readonly period_ = signal<UsagePeriod>('30')
+  protected readonly period_ = signal<UsagePeriod>('this_month')
   protected readonly report_ = this.service.report_
   protected readonly isLoading_ = this.service.isLoading_
   protected readonly hasError_ = this.service.hasError_

@@ -1,5 +1,6 @@
 import { fakeAsync, flushMicrotasks, TestBed, tick } from '@angular/core/testing'
 import { Injectable } from '@angular/core'
+import { Location } from '@angular/common'
 import { HttpErrorResponse } from '@angular/common/http'
 import { BaseEntityDataService } from './base-entity-data.service'
 import { StorageService } from './async-storage.service'
@@ -77,6 +78,47 @@ describe('BaseEntityDataService load state (plan 779)', () => {
     await service.reloadFromStorage()
     expect(service.loadState_()).toBe('failed')
     expect(service.all_()).toEqual([{ _id: 'a' }])
+  })
+
+  describe('plan 963: forced reload', () => {
+    // Each read waits until the test answers it, in order.
+    const holdReads = () => {
+      const reads: ((rows: Row[]) => void)[] = []
+      storage.query.and.callFake(<T>() => new Promise<T[]>((resolve) => reads.push((rows) => resolve(rows as T[]))))
+      return reads
+    }
+
+    it('waits for the pending load, reads again and holds the second answer', async () => {
+      const reads = holdReads()
+      const first = service.ensureLoaded()
+      const forced = service.reloadFromStorage({ force: true })
+      expect(storage.query).toHaveBeenCalledTimes(1)
+      reads[0]([{ _id: 'old' }])
+      await first
+      await Promise.resolve()
+      expect(storage.query).toHaveBeenCalledTimes(2)
+      expect(service.all_()).toEqual([{ _id: 'old' }])
+      reads[1]([{ _id: 'new' }])
+      await forced
+      expect(service.all_()).toEqual([{ _id: 'new' }])
+    })
+
+    it('without the option returns after the pending load and reads once', async () => {
+      const reads = holdReads()
+      void service.ensureLoaded()
+      const reload = service.reloadFromStorage()
+      reads[0]([{ _id: 'old' }])
+      await reload
+      expect(storage.query).toHaveBeenCalledTimes(1)
+      expect(service.all_()).toEqual([{ _id: 'old' }])
+    })
+
+    it('with nothing pending reads once', async () => {
+      answerRows([{ _id: 'a' }])
+      await service.reloadFromStorage({ force: true })
+      expect(storage.query).toHaveBeenCalledTimes(1)
+      expect(service.all_()).toEqual([{ _id: 'a' }])
+    })
   })
 
   it('a 401 never sets failed', async () => {
@@ -158,5 +200,40 @@ describe('BaseEntityDataService live changes (plan 872)', () => {
     }
     expect(storage.query).not.toHaveBeenCalled()
     expect(storage.get).not.toHaveBeenCalled()
+  })
+})
+
+@Injectable()
+class AutoRowDataService extends BaseEntityDataService<Row> {
+  constructor() {
+    super('auto-rows')
+  }
+}
+
+describe('BaseEntityDataService on the guest booking page (plan 952)', () => {
+  function setup(path: string) {
+    const storage = jasmine.createSpyObj<StorageService>('StorageService', ['query'])
+    storage.query.and.callFake(<T>() => Promise.resolve([] as T[]))
+    TestBed.configureTestingModule({
+      providers: [
+        AutoRowDataService,
+        { provide: StorageService, useValue: storage },
+        { provide: LoggingService, useValue: jasmine.createSpyObj('LoggingService', ['info', 'warn', 'error']) },
+        { provide: Location, useValue: { path: () => path } }
+      ]
+    })
+    return { service: TestBed.inject(AutoRowDataService), storage }
+  }
+
+  it('reads nothing at /book/ until ensureLoaded() is called', async () => {
+    const { service, storage } = setup('/book/rdrep-2-cafe')
+    expect(storage.query).not.toHaveBeenCalled()
+    await service.ensureLoaded()
+    expect(storage.query).toHaveBeenCalledTimes(1)
+  })
+
+  it('reads at once on any other page', () => {
+    const { storage } = setup('/dashboard')
+    expect(storage.query).toHaveBeenCalledTimes(1)
   })
 })

@@ -68,15 +68,22 @@ export class EventCrewPanelComponent {
   private readonly labour_ = signal<LabourLine[]>([])
 
   // 5. COMPUTED
-  /** A staff member sees no crew list (it is a money-class field). */
-  protected readonly hidden_ = computed(() => this.permission_.isStaff_())
+  /** Plan 919: staff see the team block too (names, roles, call times), with every control locked and no pay rate. */
+  protected readonly isStaff_ = this.permission_.isStaff_
   protected readonly canEdit_ = computed(() =>
     this.permission_.can('editMoney', {
       type: 'menuEvents',
       doc: this.eventId() ? { _id: this.eventId() as string } : undefined
     })
   )
-  protected readonly roles_ = computed(() => this.business_.business_()?.settings?.labourRates ?? [])
+  /** The roles: the business's own rates for the owner; for staff the event's labour lines (they never get the rates). */
+  protected readonly roles_ = computed<{ key: string; name: string }[]>(() => {
+    if (!this.isStaff_()) return this.business_.business_()?.settings?.labourRates ?? []
+    const seen = new Map<string, string>()
+    for (const line of this.labour_())
+      if (line.roleKey && !seen.has(line.roleKey)) seen.set(line.roleKey, line.roleName)
+    return [...seen].map(([key, name]) => ({ key, name }))
+  })
   protected readonly roleOptions_ = computed(() => this.roles_().map((r) => ({ value: r.key, label: r.name })))
   protected readonly assignedCount_ = computed(() => this.crew_().filter((m) => m.name.trim()).length)
   protected readonly byRole_ = computed(() => crewByRole(this.crew_(), this.labour_()))
@@ -103,7 +110,9 @@ export class EventCrewPanelComponent {
       .replace('{assigned}', String(assigned))
       .replace('{short}', String(Math.max(0, planned - assigned)))
   })
-  private readonly fed_ = computed(() => feedLabourFromCrew(this.crew_(), this.labour_(), this.roles_()))
+  private readonly fed_ = computed(() =>
+    feedLabourFromCrew(this.crew_(), this.labour_(), this.business_.business_()?.settings?.labourRates ?? [])
+  )
   protected readonly feedWhy_ = computed<string | null>(() => {
     if (!this.canEdit_()) return this.translation_.translate('money_locked_hint')
     return JSON.stringify(this.fed_()) === JSON.stringify(this.labour_())

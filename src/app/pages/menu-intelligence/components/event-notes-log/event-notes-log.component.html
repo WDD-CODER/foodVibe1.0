@@ -1,4 +1,4 @@
-<section class="c-glass-panel notes-log no-print" dir="rtl" [attr.aria-label]="'notes_title' | translatePipe">
+<section class="c-glass-panel c-stack notes-log no-print" dir="rtl" [attr.aria-label]="'notes_title' | translatePipe">
   <h2 class="notes-title">
     <lucide-icon name="message-square" [size]="18"></lucide-icon>
     <span>{{ 'notes_title' | translatePipe }}</span>
@@ -15,7 +15,7 @@
         [placeholder]="'notes_placeholder' | translatePipe"
         [attr.aria-label]="'notes_add' | translatePipe"
       ></textarea>
-      <div class="notes-add-row">
+      <div class="c-cluster notes-add-row">
         <span class="notes-counter" dir="ltr">{{ draft_().length }} / {{ maxLength }}</span>
         <button
           type="button"
@@ -33,7 +33,7 @@
   @if (notes_().length === 0) {
     <app-empty-state [compact]="true" messageKey="notes_empty" />
   } @else {
-    <ul class="notes-list">
+    <ul class="c-stack notes-list">
       @for (note of notes_(); track note._id) {
         <li class="note">
           <div class="note-meta">
@@ -73,7 +73,7 @@
               (keydown.escape)="cancelEdit(); $event.stopPropagation()"
               [attr.aria-label]="'edit' | translatePipe"
             ></textarea>
-            <div class="notes-add-row">
+            <div class="c-cluster notes-add-row">
               <button type="button" class="c-btn-ghost" (click)="cancelEdit()">{{ 'cancel' | translatePipe }}</button>
               <button
                 type="button"

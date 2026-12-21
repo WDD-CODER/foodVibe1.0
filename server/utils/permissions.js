@@ -7,7 +7,7 @@
  * for their own actions instead of inventing role checks. Deny by default.
  */
 
-const { MONEY_FIELDS } = require('../generated/schemas/money-fields')
+const { MONEY_FIELDS, STAFF_HIDDEN_MONEY_FIELDS } = require('../generated/schemas/money-fields')
 const { STAFF_READ_FIELDS } = require('../generated/schemas/staff-fields')
 const { SCHEMA_BY_COLLECTION } = require('../generated/schemas/entities')
 const { MASTER_BUSINESS_ID } = require('./business-scope')
@@ -21,12 +21,15 @@ const OWNER_ONLY_ACTIONS = new Set(['editMoney', 'manageTeam', 'editSettings', '
 /** Plan 631: the two actions a consultant is refused in the business he advises. */
 const CONSULTANT_DENIED = new Set(['manageTeam', 'editSettings'])
 const EVENTS = 'menuEvents'
-/** Plan 512: types only an owner may create, edit or delete (staff read them through `staffProjection`). */
-const OWNER_ONLY_TYPES = new Set(['clients', 'frontDeskProfiles', 'knowledgeItems', 'invoices', 'diagnoses', 'floorPlans', 'menuDishes', 'dishSalesMonths', 'dishSalesAliases', 'monthPlans', 'dishSalesDays', 'eventTemplates', 'stockAreas'])
+/**
+ * Plan 512: types only an owner may create, edit or delete (staff read them through `staffProjection`).
+ * Plan 918: suppliers and venues are business-wide lists. Every taxonomy term is owner-only too, through `editTaxonomy`.
+ */
+const OWNER_ONLY_TYPES = new Set(['clients', 'frontDeskProfiles', 'knowledgeItems', 'invoices', 'diagnoses', 'floorPlans', 'menuDishes', 'dishSalesMonths', 'dishSalesAliases', 'monthPlans', 'dishSalesDays', 'eventTemplates', 'stockAreas', 'suppliers', 'venues'])
 /** Fields every stored document carries; a staff projection never hides them. */
 const BASE_FIELDS = ['_id', 'schemaVersion', 'userId', 'businessId', 'createdBy', 'createdAt', 'updatedAt', 'deletedAt', 'deletedBy']
 
-/** Taxonomy kinds only an owner may add, change or delete. */
+/** The first taxonomy kinds locked for staff (plan 427); since plan 918 the write routes lock every kind. */
 const LOCKED_TAXONOMY_KINDS = ['eventType', 'menuType', 'station', 'dishReturnReason']
 /** Written by the app on every member's behalf (history, activity, translation keys): not checked per creator. */
 const SYSTEM_TYPES = ['VERSION_HISTORY', 'activity_log', 'DICTIONARY_OVERRIDES']
@@ -173,4 +176,98 @@ function moneyFieldsChanged(type, before, after) {
   return (MONEY_FIELDS[type] || []).some(path => moneySignature(before, path) !== moneySignature(after, path))
 }
 
-module.exports = { can, assertCan, staffProjection, OWNER_ONLY_TYPES, stripMoneyFields, moneyFieldsChanged, valuesAt, LOCKED_TAXONOMY_KINDS, SYSTEM_TYPES, ACTIONS, CONSULTANT_DENIED }
+const isPlainObject = v => v !== null && typeof v === 'object' && !Array.isArray(v)
+
+/** Copy of `node` without the value at `steps`; only the objects on the way are copied, the rest is shared. */
+function omitPath(node, steps) {
+  if (!isPlainObject(node) || !steps.length) return node
+  const [{ key, list }, ...rest] = steps
+  if (!(key in node)) return node
+  const copy = { ...node }
+  if (!rest.length) {
+    delete copy[key]
+    return copy
+  }
+  const value = node[key]
+  if (list) copy[key] = Array.isArray(value) ? value.map(row => omitPath(row, rest)) : value
+  else copy[key] = omitPath(value, rest)
+  return copy
+}
+
+/**
+ * Plan 917 (ADR 0038): what a caller may read of `docOrDocs` (one document or an array). The owner, a consultant and
+ * anyone who is not staff get the same value back; staff get a copy without the type's STAFF_HIDDEN_MONEY_FIELDS.
+ */
+function hideMoneyFromStaff(user, type, docOrDocs) {
+  const paths = STAFF_HIDDEN_MONEY_FIELDS[type]
+  if (user?.businessRole !== 'staff' || !paths?.length || docOrDocs == null) return docOrDocs
+  const stepsList = paths.map(parsePath)
+  const hideOne = doc => stepsList.reduce((acc, steps) => omitPath(acc, steps), doc)
+  return Array.isArray(docOrDocs) ? docOrDocs.map(hideOne) : hideOne(docOrDocs)
+}
+
+/** The field that names the same row in the stored and the incoming list; a list not named here matches by `_id`. */
+const RESTORE_ROW_KEYS = { sources: 'supplierId', purchaseOptions: 'unitSymbol', pendingUnits: 'unitSymbol', labour: 'roleKey', suppliers: 'supplierId', ingredients: '_id' }
+
+/** The stored row that matches `row` (index `index` of the incoming list): by the list's key field, else by position. */
+function matchStoredRow(listKey, storedList, row, index) {
+  const field = RESTORE_ROW_KEYS[listKey] || '_id'
+  const id = isPlainObject(row) ? row[field] : undefined
+  if (id !== undefined && id !== null) return storedList.find(s => isPlainObject(s) && s[field] === id)
+  return storedList[index]
+}
+
+/** True when `path` is, or lies inside, a MONEY_FIELDS path of `type`: a change there needs `editMoney`. */
+const isMoneyWritePath = (type, path) =>
+  (MONEY_FIELDS[type] || []).some(m => path === m || path.startsWith(`${m}.`) || path.startsWith(`${m}[]`))
+
+/**
+ * Puts the stored value at `steps` into `incoming` (mutates `incoming`), only where the stored document has one.
+ * A money field (`guarded`) is put back where the form sent nothing, null or 0 (absent, null and 0 are the same to the
+ * money check): any other value stays and the money check refuses it, as before. A cache the form computes without
+ * prices (`pricing`, `planSnapshot`, line costs) is not informed, so the stored value always wins.
+ */
+function restorePath(stored, incoming, steps, guarded) {
+  if (!isPlainObject(stored) || !isPlainObject(incoming) || !steps.length) return
+  const [{ key, list }, ...rest] = steps
+  if (!rest.length) {
+    const sent = incoming[key]
+    const notSent = sent === undefined || sent === null || sent === 0
+    if (stored[key] !== undefined && stored[key] !== null && (!guarded || notSent)) incoming[key] = structuredClone(stored[key])
+    return
+  }
+  const storedChild = stored[key]
+  const incomingChild = incoming[key]
+  if (!list) return restorePath(storedChild, incomingChild, rest, guarded)
+  if (!Array.isArray(storedChild) || !Array.isArray(incomingChild)) return
+  incomingChild.forEach((row, index) => {
+    const storedRow = matchStoredRow(key, storedChild, row, index)
+    restorePath(storedRow, row, rest, guarded)
+    // A whole row is compared as JSON (`labour`, `crew`): keep the stored key order so a restored row reads the same.
+    if (isPlainObject(storedRow) && isPlainObject(row)) incomingChild[index] = inKeyOrder(storedRow, row)
+  })
+}
+
+/** `row` with its keys in `model`'s order first, then its own extra keys. */
+function inKeyOrder(model, row) {
+  const ordered = {}
+  for (const k of Object.keys(model)) if (k in row) ordered[k] = row[k]
+  for (const k of Object.keys(row)) if (!(k in ordered)) ordered[k] = row[k]
+  return ordered
+}
+
+/**
+ * Plan 917: a staff save of a document read without its money (`hideMoneyFromStaff`) gets the hidden values back from
+ * the stored document, so the save keeps the money (and the caches built from it) and is not refused as a money
+ * change. Rows are matched by supplier, unit, role or `_id`, else by position; a value is only copied where the
+ * stored row had one.
+ * Returns a deep copy of `incoming`.
+ */
+function restoreHiddenMoney(type, stored, incoming) {
+  const copy = structuredClone(incoming)
+  if (!isPlainObject(stored) || !isPlainObject(copy)) return copy
+  for (const path of STAFF_HIDDEN_MONEY_FIELDS[type] || []) restorePath(stored, copy, parsePath(path), isMoneyWritePath(type, path))
+  return copy
+}
+
+module.exports = { can, assertCan, staffProjection, OWNER_ONLY_TYPES, stripMoneyFields, moneyFieldsChanged, valuesAt, hideMoneyFromStaff, restoreHiddenMoney, LOCKED_TAXONOMY_KINDS, SYSTEM_TYPES, ACTIONS, CONSULTANT_DENIED }

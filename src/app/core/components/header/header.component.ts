@@ -34,6 +34,7 @@ import { CustomSelectComponent } from '../../../shared/custom-select/custom-sele
 import { NotificationBellComponent } from '../notification-bell/notification-bell.component'
 import { SupportModalComponent } from '../support-modal/support-modal.component'
 import { TooltipDirective } from '../../../shared/tooltip/tooltip.directive'
+import { useIsDesktop } from 'src/app/core/utils/desktop-detection.util'
 import { authGuard } from '../../guards/auth.guard'
 
 /** The top-level pages every signed-in or guest user can open (desktop pills and drawer). */
@@ -46,7 +47,7 @@ const NAV_LINKS = [
 ]
 /** Plan 646: the consultant's tool, shown with the consultant_diag module (the home module while acting). */
 const DIAGNOSIS_LINK = { path: '/diagnosis', key: 'diagnosis', icon: 'stethoscope' }
-/** Plan 725: the restaurant's standing menu, for the owner (or acting consultant) of a business with dish_analysis. */
+/** Plan 725: the restaurant's standing menu, for a signed-in member (plan 919: staff read it) of a business with dish_analysis. */
 const RESTAURANT_MENU_LINK = { path: '/restaurant-menu', key: 'restaurant_menu', icon: 'utensils' }
 /** Only the business owner gets this one (plan 428). */
 const SETTINGS_LINK = { path: '/settings', key: 'settings', icon: 'sliders-vertical' }
@@ -84,6 +85,7 @@ export class HeaderComponent {
   private readonly userMsg = inject(UserMsgService)
   private readonly confirmModal = inject(ConfirmModalService)
   private readonly navRail = viewChild(ScrollRailComponent)
+  private readonly switcher_ = viewChild(CustomSelectComponent)
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef)
 
   isMobileMenuOpen = signal(false)
@@ -120,10 +122,8 @@ export class HeaderComponent {
       ? this.userService.homeModules_().includes('consultant_diag')
       : this.modules.has('consultant_diag')
   )
-  /** Plan 725: owner-only (the owner or an acting consultant) and only with dish analysis switched on. */
-  protected readonly showRestaurantMenu_ = computed(
-    () => this.modules.has('dish_analysis') && this.permission.isOwner_()
-  )
+  /** Plan 725: any signed-in member (plan 919: staff read it, no money) and only with dish analysis switched on. */
+  protected readonly showRestaurantMenu_ = computed(() => this.modules.has('dish_analysis') && this.isLoggedIn())
   protected readonly navLinks_ = computed(() => [
     ...NAV_LINKS.filter(
       (link) =>
@@ -131,10 +131,18 @@ export class HeaderComponent {
     ),
     ...(this.showDiagnosis_() ? [DIAGNOSIS_LINK] : []),
     ...(this.showRestaurantMenu_() ? [RESTAURANT_MENU_LINK] : []),
-    ...(this.isOwner_() ? [SETTINGS_LINK] : []),
+    ...(this.isLoggedIn() ? [SETTINGS_LINK] : []),
     ...(this.isPlatformAdmin_() ? [PLATFORM_LINK] : [])
   ])
   protected readonly business_ = this.businessService.business_
+  protected readonly isDesktop_ = useIsDesktop()
+  // Plan 974: on a tablet the avatar carries who is signed in and the active business (tooltip + accessible name).
+  protected readonly userTipLabel_ = computed(() => {
+    const user = this.user_()
+    const name = user ? user.displayName || user.name : ''
+    const business = this.business_()?.name
+    return business ? `${name}, ${business}` : name
+  })
   // Resets whenever the stored photo URL changes (new user, re-login, profile update).
   protected readonly imgFailed_ = linkedSignal({ source: () => this.user_()?.imgUrl, computation: () => false })
   protected readonly showAvatarImg = computed(() => !!this.user_()?.imgUrl && !this.imgFailed_())
@@ -146,7 +154,7 @@ export class HeaderComponent {
   /** Plan 632: the switcher shows only when the user has another business to enter (or is inside one). */
   protected readonly canSwitch_ = this.access.canSwitch_
   protected readonly activeBusinessId_ = computed(() => this.user_()?.businessId ?? '')
-  /** What the switcher shows; set to the picked value while a switch runs and back on failure. */
+  /** What the switcher shows: the active business until the server has answered a switch. */
   protected readonly selectedBusinessId_ = linkedSignal(() => this.activeBusinessId_())
   protected readonly businessOptions_ = computed(() => {
     const homeId = this.userService.homeBusinessId_()
@@ -193,13 +201,16 @@ export class HeaderComponent {
   protected async switchTo(businessId: string): Promise<void> {
     this.isMobileAvatarOpen.set(false)
     if (businessId === this.activeBusinessId_()) return
-    this.selectedBusinessId_.set(businessId)
+    // The select already shows the picked row by itself: put the active one back until the answer.
+    this.switcher_()?.writeValue(this.activeBusinessId_())
     const target = businessId === this.userService.homeBusinessId_() ? null : businessId
     const ok = await this.userService.switchBusiness(target)
     if (!ok) {
-      this.selectedBusinessId_.set(this.activeBusinessId_())
       this.userMsg.onSetErrorMsg(this.translation.translate('switch_failed'))
+      return
     }
+    this.selectedBusinessId_.set(businessId)
+    this.switcher_()?.writeValue(businessId)
   }
 
   openMobileMenu(): void {

@@ -23,6 +23,8 @@ export interface TrashItem {
   _id: string
   name: string
   deletedAt: number
+  /** Plan 913: how many recipe/dish lines (product) or product prices (supplier) a restore puts back. */
+  linkCount?: number
 }
 
 export interface TrashSection {
@@ -47,7 +49,14 @@ export const TRASH_SECTIONS: readonly TrashSection[] = [
 
 const TYPE_BY_HISTORY: Record<VersionEntityType, TrashType> = { dish: 'dishes', recipe: 'recipes', product: 'products' }
 
-type TrashDoc = { _id: string; deletedAt: number; nameHebrew?: string; name?: string }
+type TrashDoc = {
+  _id: string
+  deletedAt: number
+  nameHebrew?: string
+  name?: string
+  removedFromRecipes?: unknown[]
+  unlinkedFromProducts?: unknown[]
+}
 
 /** The `messageKey` of a 409 refusal body (`{ error, messageKey }`), or null for any other error. */
 function refusalMessageKey(err: unknown): string | null {
@@ -55,6 +64,14 @@ function refusalMessageKey(err: unknown): string | null {
   const key = (err.error as { messageKey?: unknown } | null)?.messageKey
   return typeof key === 'string' && key ? key : null
 }
+
+/** Plan 913: the `eventCount` of a `client_in_use` refusal, for the `{n}` of its message. */
+function refusalEventCount(err: unknown): number {
+  const n = err instanceof HttpErrorResponse ? (err.error as { eventCount?: unknown } | null)?.eventCount : 0
+  return typeof n === 'number' ? n : 0
+}
+
+const linkCountOf = (d: TrashDoc): number => (d.removedFromRecipes ?? d.unlinkedFromProducts ?? []).length
 
 const emptyTrash = (): Record<TrashType, TrashItem[]> => ({
   dishes: [],
@@ -102,11 +119,25 @@ export class TrashService {
         const docs = await this.storage.trash<TrashDoc>(type)
         return [
           type,
-          docs.map((d) => ({ _id: d._id, name: d.nameHebrew ?? d.name ?? '', deletedAt: d.deletedAt }))
+          docs.map((d) => {
+            const linkCount = linkCountOf(d)
+            return {
+              _id: d._id,
+              name: d.nameHebrew ?? d.name ?? '',
+              deletedAt: d.deletedAt,
+              ...(linkCount > 0 && { linkCount })
+            }
+          })
         ] as const
       })
     )
     this.items_.set({ ...emptyTrash(), ...Object.fromEntries(lists) })
+  }
+
+  /** Plan 966: the deleted products still in the bin (a recipe row offers to restore one); `keep` narrows them. */
+  async productIdsInTrash(keep: (doc: object) => boolean = () => true): Promise<ReadonlySet<string>> {
+    const docs = await this.storage.trash<TrashDoc>('products')
+    return new Set(docs.filter(keep).map((d) => d._id))
   }
 
   async restore(type: TrashType, _id: string): Promise<void> {
@@ -124,7 +155,16 @@ export class TrashService {
   }
 
   async dispose(type: TrashType, _id: string): Promise<void> {
-    await this.storage.removePermanently(type, _id)
+    try {
+      await this.storage.removePermanently(type, _id)
+    } catch (err) {
+      // Plan 913: a client that events use is refused; the message names how many events.
+      const key = refusalMessageKey(err)
+      if (!key) throw err
+      this.userMsg.onSetErrorMsg(this.translation.translate(key).replace('{n}', String(refusalEventCount(err))))
+      await this.loadTrash()
+      return
+    }
     this.userMsg.onSetSuccessMsg(this.translation.translate('trash_disposed_msg'))
     await this.loadTrash()
   }
@@ -148,6 +188,11 @@ export class TrashService {
   private async afterRestore(type: TrashType, msgKey: string): Promise<void> {
     const list = this.lists[type]
     if (list.hasLoaded()) await list.reloadFromStorage()
+    // Plan 913: a product restore puts its lines back into recipes and dishes; a supplier restore puts its prices back on products.
+    const changed: TrashType[] = type === 'products' ? ['recipes', 'dishes'] : type === 'suppliers' ? ['products'] : []
+    for (const other of changed) {
+      if (this.lists[other].hasLoaded()) await this.lists[other].reloadFromStorage()
+    }
     this.userMsg.onSetSuccessMsg(this.translation.translate(msgKey))
     await this.loadTrash()
   }

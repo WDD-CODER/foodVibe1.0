@@ -205,7 +205,7 @@
       </button>
       <div class="cv-ph-text">
         <h1 class="cv-ph-title">{{ recipe.nameHebrew }}</h1>
-        <div class="cv-meta">
+        <div class="cv-meta c-cluster">
           <button
             type="button"
             class="cv-chip"
@@ -351,7 +351,11 @@
               }
             </div>
             }
-            <div class="quantity-control-wrap" role="group" [attr.aria-label]="'make_quantity' | translatePipe">
+            <div
+              class="quantity-control-wrap c-cluster"
+              role="group"
+              [attr.aria-label]="'make_quantity' | translatePipe"
+            >
               <app-counter
                 [value]="targetQuantity_()"
                 [min]="isDish_() ? 1 : 0.01"
@@ -370,7 +374,7 @@
                 (addNewChosen)="pendingAddName_.set($event)"
               >
               </app-custom-select>
-              @if (recipe.yieldUnit !== selectedUnit_()) {
+              @if (isScaled_()) {
               <span class="conversion-badge cv-num"> ×{{ scaleFactor_() | number: '1.2-2' }} </span>
               }
             </div>
@@ -484,7 +488,10 @@
                     </span>
                     }
                   </span>
-                  <span class="cv-ing-amt cv-num">{{ getDisplayAmount(i, row) | formatQuantity }}</span>
+                  <span class="cv-ing-amt cv-num"
+                    >{{ isDecimalUnit(getDisplayUnit(i, row)) ? (getDisplayAmount(i, row) | number: '1.0-3') :
+                    (getDisplayAmount(i, row) | formatQuantity) }}</span
+                  >
                   <span class="cv-ing-unit">
                     {{ getDisplayUnit(i, row) | translatePipe }} @if (row.availableUnits.length > 1) {
                     <lucide-icon name="arrow-left-right" [size]="14"></lucide-icon>
@@ -505,7 +512,7 @@
                 <div class="cv-ing-exp" [attr.aria-hidden]="openIngredientIndex_() !== i">
                   <div class="cv-ing-exp-inner">
                     @if (openIngredientIndex_() === i) { @if (settingByIngredientIndex_() !== i) {
-                    <div class="cv-ing-actions">
+                    <div class="cv-ing-actions c-cluster">
                       <app-custom-select
                         class="cv-unit-select"
                         [ngModel]="null"
@@ -520,7 +527,7 @@
                       </button>
                     </div>
                     } @if (settingByIngredientIndex_() === i) {
-                    <div class="cv-scale-form" appNumberBox>
+                    <div class="cv-scale-form c-cluster" appNumberBox>
                       <span class="cv-scale-form-label">
                         <lucide-icon name="scale" [size]="16"></lucide-icon>
                         {{ 'scale_recipe_to_ingredient' | translatePipe }}
@@ -573,7 +580,7 @@
           <i [style.width.%]="stepTotal_() > 0 ? (stepDoneSet_().size / stepTotal_()) * 100 : 0"></i>
         </div>
 
-        <div class="cv-step-body">
+        <div class="cv-step-body c-stack">
           @if (isEditMode_()) {
           <!-- Edit mode: original workflow editor -->
           <app-recipe-workflow

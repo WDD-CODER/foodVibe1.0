@@ -188,7 +188,7 @@ describe('the five new schemas', () => {
   it('exports the enum constants', () => {
     expect(S.FLOOR_TABLE_SHAPES).toEqual(['round', 'square', 'rect'])
     expect(S.WAITLIST_STATUSES).toEqual(['waiting', 'notified', 'seated', 'left', 'expired'])
-    expect(S.CONVERSATION_CHANNELS).toEqual(['sim', 'whatsapp'])
+    expect(S.CONVERSATION_CHANNELS).toEqual(['sim', 'whatsapp', 'web_form'])
     expect(S.CONVERSATION_STATUSES).toEqual(['bot', 'human', 'closed'])
     expect(S.MESSAGE_KINDS).toEqual(['text', 'template', 'button'])
     expect(S.MESSAGE_STATUSES).toEqual(['queued', 'sent', 'delivered', 'read', 'failed'])

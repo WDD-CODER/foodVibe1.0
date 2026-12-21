@@ -1,5 +1,6 @@
 import { signal } from '@angular/core'
 import { ComponentFixture, TestBed } from '@angular/core/testing'
+import { By } from '@angular/platform-browser'
 import { provideRouter, Router } from '@angular/router'
 import { ListChecks, LucideAngularModule } from 'lucide-angular'
 import { TEST_LUCIDE_ICONS } from 'src/testing/test-lucide-icons'
@@ -12,6 +13,8 @@ import { PermissionService } from '@services/permission.service'
 import { PurchaseOrderDataService } from '@services/purchase-order-data.service'
 import { TranslationService } from '@services/translation.service'
 import { UserMsgService } from '@services/user-msg.service'
+import { SupplierPickerComponent } from 'src/app/shared/supplier-picker/supplier-picker.component'
+import { ReceivingService } from 'src/app/pages/receiving/receiving.service'
 import { StockCountService } from '../../services/stock-count.service'
 import { ReorderComponent } from './reorder.component'
 
@@ -57,6 +60,7 @@ describe('ReorderComponent', () => {
   let createOrder: jasmine.Spy
   let updateOrder: jasmine.Spy
   let load: jasmine.Spy
+  let loadReceipts: jasmine.Spy
   let openSpy: jasmine.Spy
   let userMsg: jasmine.SpyObj<UserMsgService>
   const products = signal<Product[]>([])
@@ -66,11 +70,14 @@ describe('ReorderComponent', () => {
   const money = signal(true)
   const counted = (productId: string, baseQuantity: number) => ({ productId, baseQuantity, countedAt: NOW.getTime() })
 
-  async function setup(onHand: unknown[] | 'fail' = []): Promise<void> {
+  async function setup(onHand: unknown[] | 'fail' = [], receipts?: unknown): Promise<void> {
     loadOnHand = jasmine.createSpy('loadOnHand')
     if (onHand === 'fail') loadOnHand.and.rejectWith({ status: 403 })
     else loadOnHand.and.resolveTo(onHand)
     load = jasmine.createSpy('load').and.resolveTo()
+    loadReceipts = jasmine.createSpy('loadReceipts')
+    if (receipts === 'fail') loadReceipts.and.rejectWith(new Error('down'))
+    else loadReceipts.and.resolveTo(receipts ?? { order: {}, receipts: [] })
     createOrder = jasmine.createSpy('create').and.callFake((o: NewPurchaseOrder) => {
       const saved = { ...o, _id: 'po1', updatedAt: 1 } as PurchaseOrder
       orders.update((l) => [...l, saved])
@@ -99,6 +106,7 @@ describe('ReorderComponent', () => {
           }
         },
         { provide: StockCountService, useValue: { loadOnHand } },
+        { provide: ReceivingService, useValue: { loadReceipts } },
         {
           provide: PurchaseOrderDataService,
           useValue: {
@@ -186,6 +194,77 @@ describe('ReorderComponent', () => {
     expect(q('reorder-minimum')).toBeNull()
     await click('reorder-save')
     expect(createOrder.calls.mostRecent().args[0].lines[0].buyQty).toBe(120)
+  })
+
+  describe('suggested and typed quantity (plan 968)', () => {
+    const box = () => q('reorder-qty') as HTMLInputElement
+    async function type(value: string): Promise<void> {
+      box().value = value
+      box().dispatchEvent(new Event('input'))
+      await settle()
+    }
+    function expectSuggested(value: string): void {
+      expect(box().value).toBe(value)
+      expect(box().classList).toContain('reorder__box--suggested')
+      expect(q('reorder-qty-mark')).toBeNull()
+    }
+    function expectTyped(value: string): void {
+      expect(box().value).toBe(value)
+      expect(box().classList).not.toContain('reorder__box--suggested')
+      expect(all('reorder-qty-mark')).toHaveSize(1)
+      expect(q('reorder-qty-mark')?.textContent?.trim()).toBe('reorder_qty_set_by_you')
+    }
+    async function oneLine(): Promise<void> {
+      products.set([product('p1', 'קמח', 's1')])
+      suppliers.set([supplier('s1', 'ירקות כהן')])
+      await setup([counted('p1', 4)])
+    }
+
+    it('shows the suggestion without a mark, then marks a typed number and uses it', async () => {
+      await oneLine()
+      expectSuggested('6')
+      await type('7')
+      expectTyped('7')
+      expect(q('reorder-line-price')?.textContent).toContain('35.00')
+      await click('reorder-save')
+      expect(createOrder.calls.mostRecent().args[0].lines[0].buyQty).toBe(7)
+    })
+
+    it('counts the suggested number typed by hand as typed', async () => {
+      await oneLine()
+      await type('6')
+      expectTyped('6')
+    })
+
+    it('returns to the suggestion when the mark is clicked', async () => {
+      await oneLine()
+      await type('9')
+      await click('reorder-qty-mark')
+      expectSuggested('6')
+    })
+
+    it('restores the suggested 0 in an emptied box of an uncounted product', async () => {
+      products.set([product('p1', 'קמח', 's1')])
+      suppliers.set([supplier('s1', 'ירקות כהן')])
+      await setup([])
+      await type('')
+      await click('reorder-qty-mark')
+      expectSuggested('0')
+    })
+
+    it('drops the mark when another supplier is picked', async () => {
+      const sources = [
+        { supplierId: 's1', price: 5 },
+        { supplierId: 's2', price: 6 }
+      ]
+      products.set([product('p1', 'קמח', 's1', { sources })])
+      suppliers.set([supplier('s1', 'ירקות כהן'), supplier('s2', 'שמנים לוי')])
+      await setup([counted('p1', 4)])
+      await type('9')
+      fixture.debugElement.query(By.directive(SupplierPickerComponent)).componentInstance.picked.emit('s2')
+      await settle()
+      expectSuggested('6')
+    })
   })
 
   it('saves a card as a stock draft', async () => {
@@ -284,6 +363,53 @@ describe('ReorderComponent', () => {
     money.set(false)
     await settle()
     expect(el().querySelector('app-supplier-picker')).toBeNull()
+  })
+
+  describe('part-delivered orders and line prices (plan 935)', () => {
+    const chicken = () =>
+      product('p1', 'חזה עוף', 's1', {
+        par: { base: 25 },
+        sources: [{ supplierId: 's1', price: 36 }]
+      } as Partial<Product>)
+    const partly = {
+      _id: 'po-partial',
+      supplierId: 's1',
+      source: 'stock',
+      status: 'partially_received',
+      eventIds: [],
+      lines: [{ productId: 'p1', name: 'חזה עוף', unit: 'kg', buyQty: 8 }],
+      updatedAt: 1
+    } as unknown as PurchaseOrder
+
+    it('counts only the part still to come and suggests the missing rest (F-072)', async () => {
+      products.set([chicken()])
+      suppliers.set([supplier('s1', 'ירקות כהן')])
+      orders.set([partly])
+      await setup([counted('p1', 11.5)], { order: partly, receipts: [{ lines: [{ lineIndex: 0, receivedQty: 5 }] }] })
+      expect(loadReceipts).toHaveBeenCalledOnceWith('po-partial')
+      expect(q('reorder-on-order')?.textContent).toContain('reorder_on_order: 3')
+      expect((q('reorder-qty') as HTMLInputElement).value).toBe('10.5')
+      expect(q('reorder-line-price')?.textContent).toContain('378.00')
+    })
+
+    it('shows the failed state with a retry when the receipts do not load', async () => {
+      products.set([chicken()])
+      suppliers.set([supplier('s1', 'ירקות כהן')])
+      orders.set([partly])
+      await setup([counted('p1', 11.5)], 'fail')
+      expect(q('reorder-orders-error')).not.toBeNull()
+      expect(q('reorder-retry')).not.toBeNull()
+      expect(all('reorder-line')).toHaveSize(0)
+    })
+
+    it('shows each line price to an owner and none to staff', async () => {
+      twoSuppliers()
+      await setup([counted('p1', 4), counted('p2', 9)])
+      expect(all('reorder-line-price').map((e) => e.textContent?.trim())).toEqual(['₪30.00', '₪5.00'])
+      money.set(false)
+      await settle()
+      expect(all('reorder-line-price')).toHaveSize(0)
+    })
   })
 
   it('a sent order counts as on order, so the line is no longer asked for', async () => {

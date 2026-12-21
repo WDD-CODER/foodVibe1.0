@@ -151,14 +151,14 @@ line per commit: `ok` or `conflict: <what>`. STOP for a go only on a `conflict`.
 
 These are the plan's milestones: a Worker does them in order and ticks each one after it is checked.
 
-- [ ] A1: Move the trash row's actions into the shared row menu — in `trash.page.html` replace the `div.c-list-body-cell.actions-cell` by `app-row-actions-menu` with the classes of the Must Have list, keep every button as it is; add the component to the page's `imports` and delete the `.actions-cell` rule — `src/app/pages/trash/trash.page.html`, `src/app/pages/trash/trash.page.ts`, `src/app/pages/trash/trash.page.scss`
-- [ ] A2: Prove the trash row — add the spec case of the Done-when to `src/app/pages/trash/trash.page.spec.ts`; check the plan 901 and 966 cases still pass (they click buttons by `data-testid`, which stay in the DOM) — `src/app/pages/trash/trash.page.spec.ts`
-- [ ] A3: Close the blank band under the dashboard heading — append `.dashboard-main > :empty { display: none }` after the `.dashboard-main` rule — `src/app/pages/dashboard/components/dashboard-overview/dashboard-overview.component.scss`
-- [ ] A4: Size the events card to its content — `.perf__lists { align-items: start }` — `src/app/pages/dashboard/components/business-performance/business-performance.component.scss`
-- [ ] A5: Spread the prep checklist — change `.fd-card__rows` as the Must Have list says — `src/app/pages/dashboard/components/front-desk-checklist-card/front-desk-checklist-card.component.scss`
-- [ ] A6: Pad and spread the report's front-desk panel — the two rules of the Must Have list, after the `.report__fd` rule — `src/app/pages/report/report.page.scss`
-- [ ] A7: Write the source test — `scripts/test/style-979.test.mjs` (the pattern of plan 973's source test: read the files, match the blocks by braces) with the assertions of the first Done-when line — `scripts/test/style-979.test.mjs`
-- [ ] A8: Run build, lint and the trash spec and write the evidence into Execution Notes — no file
+- [x] A1: Move the trash row's actions into the shared row menu — in `trash.page.html` replace the `div.c-list-body-cell.actions-cell` by `app-row-actions-menu` with the classes of the Must Have list, keep every button as it is; add the component to the page's `imports` and delete the `.actions-cell` rule — `src/app/pages/trash/trash.page.html`, `src/app/pages/trash/trash.page.ts`, `src/app/pages/trash/trash.page.scss`
+- [x] A2: Prove the trash row — add the spec case of the Done-when to `src/app/pages/trash/trash.page.spec.ts`; check the plan 901 and 966 cases still pass (they click buttons by `data-testid`, which stay in the DOM) — `src/app/pages/trash/trash.page.spec.ts`
+- [x] A3: Close the blank band under the dashboard heading — append `.dashboard-main > :empty { display: none }` after the `.dashboard-main` rule — `src/app/pages/dashboard/components/dashboard-overview/dashboard-overview.component.scss`
+- [x] A4: Size the events card to its content — `.perf__lists { align-items: start }` — `src/app/pages/dashboard/components/business-performance/business-performance.component.scss`
+- [x] A5: Spread the prep checklist — change `.fd-card__rows` as the Must Have list says — `src/app/pages/dashboard/components/front-desk-checklist-card/front-desk-checklist-card.component.scss`
+- [x] A6: Pad and spread the report's front-desk panel — the two rules of the Must Have list, after the `.report__fd` rule — `src/app/pages/report/report.page.scss`
+- [x] A7: Write the source test — `scripts/test/style-979.test.mjs` (the pattern of plan 973's source test: read the files, match the blocks by braces) with the assertions of the first Done-when line — `scripts/test/style-979.test.mjs`
+- [x] A8: Run build, lint and the trash spec and write the evidence into Execution Notes — no file
 
 ## Technical Considerations
 - Dependencies: `app-row-actions-menu` is used by ten list screens; this plan only adds one more user. `:empty` ignores comment nodes, and Angular strips whitespace-only text, so an `@if` that renders nothing leaves a matching empty host; if a card host holds a text node, the rule does not match and the card keeps its gap (the card then shows something).
@@ -192,3 +192,5 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - Overlap: open plan 977 edits the row menu's stylesheet and spec; this plan only adds a user of the component. Plan 935 (stock, waste, receiving gaps) is another open plan on other pages.
 - cause note: Caused-by unknown — found by Style QA, not by a card.
 - A3: if the sweep still shows a gap after this rule, look for a host with a text node (a stray `{{ }}` or `@else` text) in the cards named in the Problem table.
+- behaviour: the restore click case confirms through a spied ConfirmModalService.open (the file's stub returns false) and asserts the first row (r1) is restored.
+- evidence: node --test scripts/test/style-979.test.mjs pass 8 fail 0; trash spec TOTAL: 6 SUCCESS; pnpm run build exit 0.

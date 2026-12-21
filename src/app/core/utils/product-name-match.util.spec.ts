@@ -59,8 +59,58 @@ describe('matchProductName', () => {
   })
 })
 
+describe('matchProductName own first (plan 933)', () => {
+  type P = { _id: string; nameHebrew: string; _masterId?: string }
+  const own = (_id: string, nameHebrew: string): P => ({ _id, nameHebrew })
+  const starter = (_id: string, nameHebrew: string): P => ({ _id, nameHebrew, _masterId: 'm-' + _id })
+  const idOf = (r: ReturnType<typeof matchProductName<P>>): string | undefined =>
+    r && r.kind !== 'ambiguous' ? r.product._id : undefined
+
+  it('links the own "חזה עוף" for the printed "חזה עוף טרי" (F-087)', () => {
+    const r = matchProductName('חזה עוף טרי', [starter('s', 'חזה עוף טרי'), own('o', 'חזה עוף')])
+    expect(r?.kind).toBe('variant')
+    expect(idOf(r)).toBe('o')
+  })
+
+  it('an own product beats a starter with an equal name (F-010)', () => {
+    const r = matchProductName('חזה עוף', [starter('s', 'חזה עוף'), own('o', 'חזה עוף')])
+    expect(r?.kind).toBe('exact')
+    expect(idOf(r)).toBe('o')
+  })
+
+  it('still links a starter product when only the starter catalog has the name', () => {
+    const r = matchProductName('עגבניה', [starter('s', 'עגבניה'), own('o', 'חזה עוף')])
+    expect(r?.kind).toBe('exact')
+    expect(idOf(r)).toBe('s')
+  })
+
+  it('two own products inside the starter name are ambiguous, own first', () => {
+    const r = matchProductName('חזה עוף טרי', [starter('s', 'חזה עוף טרי'), own('o1', 'חזה עוף'), own('o2', 'עוף טרי')])
+    expect(r?.kind).toBe('ambiguous')
+    if (r?.kind === 'ambiguous') expect(r.candidates.map((p) => p._id)).toEqual(['o1', 'o2', 's'])
+  })
+})
+
 describe('foldProductName', () => {
   it('gives stem and stem+ה for a plural word', () => {
     expect(foldProductName('ביצים')).toEqual([['בצ', 'בצה']])
+  })
+})
+
+describe('plan 944: abbreviation with a gershayim (F-064)', () => {
+  it('תפו״א matches תפוחי אדמה among other products', () => {
+    const m = matchProductName('תפו״א', mk('תפוחי אדמה', 'עגבניות', 'בצל'))
+    expect(m?.kind).toBe('variant')
+    expect(m && m.kind !== 'ambiguous' ? m.product.nameHebrew : '').toBe('תפוחי אדמה')
+  })
+
+  it('two fits stay ambiguous', () => {
+    const m = matchProductName('תפו״א', mk('תפוחי אדמה', 'תפוזים אדומים', 'בצל'))
+    expect(m?.kind).toBe('ambiguous')
+  })
+
+  it('a name with no gershayim behaves as before', () => {
+    expect(matchProductName('תפוא', mk('תפוחי אדמה', 'בצל'))).toBeNull()
+    expect(hit('עגבניות')).toBe('עגבנייה')
   })
 })

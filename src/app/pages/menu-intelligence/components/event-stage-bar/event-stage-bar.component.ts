@@ -19,6 +19,7 @@ import {
   EVENT_STAGE_ORDER,
   canPickNotClosed,
   needsDateFor,
+  stageAfterDeposit,
   stageLabelKey
 } from 'src/app/core/utils/event-stage-ui.util'
 import { snapshotOnStageChange } from 'src/app/core/engine/plan-snapshot'
@@ -29,7 +30,7 @@ import { PermissionService } from '@services/permission.service'
 import { formatMoney } from 'src/app/core/engine/rounding'
 import { RouterLink } from '@angular/router'
 import { ClientDataService } from '@services/client-data.service'
-import { PlanSnapshotService } from '@services/plan-snapshot.service'
+import { EventSnapshotService } from '../../services/event-snapshot.service'
 import { TranslationService } from '@services/translation.service'
 import { UserMsgService } from '@services/user-msg.service'
 import { DateFieldComponent } from 'src/app/shared/date-field/date-field.component'
@@ -85,7 +86,7 @@ export class EventStageBarComponent {
   private readonly pipeline = inject(EventPipelineService)
   private readonly permission = inject(PermissionService)
   private readonly clientData = inject(ClientDataService)
-  private readonly snapshots = inject(PlanSnapshotService)
+  private readonly snapshots = inject(EventSnapshotService)
   private readonly confirmModal = inject(ConfirmModalService)
   private readonly userMsg = inject(UserMsgService)
   private readonly translation = inject(TranslationService)
@@ -140,7 +141,10 @@ export class EventStageBarComponent {
     ['execution', 'post_production', 'finished'].includes(this.current_())
   )
   protected readonly history_ = computed(() => [...(this.event_()?.stageHistory ?? [])].sort((a, b) => b.at - a.at))
+  /** Plan 917 (ADR 0038): a staff user is never sent the deposit; its link, chip and fields leave the bar. */
+  protected readonly hideMoney_ = computed(() => this.permission.isStaff_())
   protected readonly detailsSummary_ = computed(() => {
+    if (this.hideMoney_()) return ''
     const deposit = this.event_()?.deposit
     const amount = deposit?.amount !== undefined && deposit.amount !== null ? formatMoney(deposit.amount) : ''
     return [amount, deposit?.date].filter(Boolean).join(' · ')
@@ -219,7 +223,7 @@ export class EventStageBarComponent {
     const snapshot =
       snapshotOnStageChange('post_production', event.planSnapshot) === 'none'
         ? undefined
-        : this.snapshots.buildFor(event)
+        : await this.snapshots.build(event)
     const result = await this.pipeline.finish(event._id, snapshot)
     this.isBusy_.set(false)
     if (result.ok) this.userMsg.onSetSuccessMsg(this.translation.translate('stage_changed'))
@@ -263,7 +267,7 @@ export class EventStageBarComponent {
     const amount = value.trim() === '' ? undefined : Number(value)
     if (amount !== undefined && (!Number.isFinite(amount) || amount < 0)) return
     if (amount === event.deposit?.amount) return
-    void this.saveFields(event, { deposit: this.depositWith(event, { amount }) })
+    void this.saveDepositAmount(event, amount)
   }
 
   protected onDepositDateChange(value: string): void {
@@ -290,6 +294,17 @@ export class EventStageBarComponent {
     this.isHistoryOpen_.update((open) => !open)
   }
 
+  /** Plan 938: the deposit is saved first; then a deposit above 0 takes a still-open event to "מקדמה שולמה". */
+  private async saveDepositAmount(event: MenuEvent, amount: number | undefined): Promise<void> {
+    if (!(await this.saveFields(event, { deposit: this.depositWith(event, { amount }) }))) return
+    if (!this.canChangeStage_()) return
+    const latest = this.event_()
+    if (!latest || latest._id !== event._id) return
+    const next = stageAfterDeposit(latest.stage ?? 'inquiry', amount, latest.eventDate)
+    if (next === 'needs_date') return this.showError('stage_needs_date')
+    if (next) await this.move(latest, { stage: next })
+  }
+
   /** True when the user may do `action` on this event (the server decides again). */
   private can(action: 'changeStage' | 'edit' | 'editMoney'): boolean {
     const event = this.event_()
@@ -302,7 +317,7 @@ export class EventStageBarComponent {
     const withSnapshot =
       snapshotOnStageChange(change.stage, event.planSnapshot) === 'none'
         ? change
-        : { ...change, planSnapshot: this.snapshots.buildFor(event) }
+        : { ...change, planSnapshot: await this.snapshots.build(event) }
     const result = await this.pipeline.changeStage(event._id, withSnapshot)
     this.isBusy_.set(false)
     if (!result.ok) return false
@@ -320,12 +335,15 @@ export class EventStageBarComponent {
     return Object.fromEntries(Object.entries(next).filter(([, v]) => v !== undefined))
   }
 
-  private async saveFields(event: MenuEvent, fields: Partial<MenuEvent>): Promise<void> {
+  /** False when the save failed (the user was told). */
+  private async saveFields(event: MenuEvent, fields: Partial<MenuEvent>): Promise<boolean> {
     try {
       await this.eventData.updateMenuEvent({ ...event, ...fields })
+      return true
     } catch (err) {
       // A 403 already got the "no permission" toast from the interceptor.
       if ((err as { status?: number }).status !== 403) this.showError('server_error')
+      return false
     }
   }
 

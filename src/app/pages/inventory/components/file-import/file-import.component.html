@@ -23,6 +23,9 @@
     @if (summary_()) {
       <section class="file-import__panel c-glass-panel c-stack" role="status" data-testid="file-import-summary">
         <p>{{ summaryText_() }}</p>
+        @if (leftOutText_()) {
+          <p class="c-note" data-testid="file-import-left-out">{{ leftOutText_() }}</p>
+        }
         <app-source-file-button [fileId]="sourceFile_()?.id" [name]="sourceFile_()?.name ?? ''" [money]="true" />
         @if (kind_() === 'products') {
           <a class="c-btn-ghost" routerLink="/inventory/quality" data-testid="file-import-quality-link">
@@ -137,6 +140,17 @@
                     />
                   </div>
                 }
+                @if (!hasUnitColumn_()) {
+                  <div class="file-import__supplier c-stack">
+                    <app-custom-select
+                      [ngModel]="fileUnit_()"
+                      (ngModelChange)="fileUnit_.set($event)"
+                      [options]="fileUnitOptions_"
+                      [compact]="true"
+                      data-testid="file-import-file-unit"
+                    />
+                  </div>
+                }
                 @if (hasPriceColumn_()) {
                   <label
                     class="c-chip c-chip--toggle"
@@ -147,10 +161,15 @@
                       type="checkbox"
                       data-testid="file-import-per-pack"
                       [checked]="pricePerPack_()"
-                      (change)="pricePerPack_.set(!pricePerPack_())"
+                      (change)="togglePerPack()"
                     />
                     <span>{{ 'file_import_price_per_pack' | translatePipe }}</span>
                   </label>
+                  @if (pricePerPack_() && pricePerPackDefault_()) {
+                    <p class="c-note" data-testid="file-import-pack-hint">
+                      {{ 'file_import_pack_auto_hint' | translatePipe }}
+                    </p>
+                  }
                 }
               </div>
             }
@@ -192,7 +211,19 @@
               @for (row of shownRows_(); track row.base.index) {
                 <tr data-testid="file-import-row">
                   @for (cell of row.cells; track $index) {
-                    <td>{{ cell }}</td>
+                    <td>
+                      @if (kind_() === 'products' && $index === 1 && row.pickUnit) {
+                        <app-custom-select
+                          [ngModel]="row.unitValue"
+                          (ngModelChange)="setRowUnit(row.base.index, $event)"
+                          [options]="unitOptions_"
+                          [compact]="true"
+                          data-testid="file-import-row-unit"
+                        />
+                      } @else {
+                        {{ cell }}
+                      }
+                    </td>
                   }
                   <td>
                     <span
@@ -204,7 +235,7 @@
                       {{ statusKey_(row.status) | translatePipe }}
                     </span>
                     @for (reason of row.reasons; track reason) {
-                      <span class="file-import__reason">{{ reasonKey_(reason) | translatePipe }}</span>
+                      <span class="file-import__reason">{{ reasonText_(row, reason) }}</span>
                     }
                   </td>
                 </tr>

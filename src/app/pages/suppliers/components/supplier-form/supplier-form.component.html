@@ -76,7 +76,12 @@
       <button type="button" class="c-btn-ghost" (click)="onCancel()">
         {{ 'cancel' | translatePipe }}
       </button>
-      <button type="submit" class="c-btn-primary" [disabled]="isSaving_()">
+      <button
+        type="submit"
+        class="c-btn-primary"
+        [disabled]="isSaving_()"
+        [appDisabledWhy]="readOnly_() ? ('no_permission' | translatePipe) : null"
+      >
         {{ 'save' | translatePipe }}
       </button>
     </div>

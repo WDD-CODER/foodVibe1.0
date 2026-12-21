@@ -122,7 +122,7 @@
           <span class="row-question">{{ item.question }}</span>
           <span class="row-answer">{{ item.answer }}</span>
         </div>
-        <div class="row-chips">
+        <div class="row-chips c-cluster">
           <span class="c-chip--tag c-chip--sm" [class.c-chip--amber]="item.status === 'draft'"
             >{{ 'knowledge_status_' + item.status | translatePipe }}</span
           >
@@ -134,7 +134,7 @@
           }
         </div>
         @if (isOwner_()) {
-        <div class="row-actions">
+        <div class="row-actions c-cluster">
           <button
             type="button"
             class="c-icon-btn"
@@ -204,7 +204,7 @@
           <input type="checkbox" [ngModel]="formPublic_()" (ngModelChange)="formPublic_.set($event)" />
           <span>{{ 'knowledge_visibility_toggle' | translatePipe }}</span>
         </label>
-        <div class="variations">
+        <div class="variations c-cluster">
           <span class="variations-label">{{ 'knowledge_variations' | translatePipe }}</span>
           @for (v of formVariations_(); track $index) {
           <span class="c-chip c-chip--removable">
@@ -242,7 +242,7 @@
     } @if (isImportOpen_()) {
     <app-modal-shell size="md" titleKey="knowledge_import" (dismissed)="closeImport()">
       <div class="c-modal-body knowledge-form">
-        <div class="import-tabs">
+        <div class="import-tabs c-cluster">
           <button
             type="button"
             class="c-chip c-chip--tab"

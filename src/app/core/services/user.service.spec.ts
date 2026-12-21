@@ -276,6 +276,25 @@ describe('UserService (business model)', () => {
       expect(reload).not.toHaveBeenCalled()
     })
 
+    for (const url of ['/dashboard', '/dashboard?tab=metadata']) {
+      it(`switches from ${url} without navigating (plan 943)`, async () => {
+        service._saveUserLocal(HOME)
+        const router = TestBed.inject(Router)
+        spyOnProperty(router, 'url').and.returnValue(url)
+        // A navigation to the open URL resolves false.
+        const navigate = spyOn(router, 'navigate').and.resolveTo(false)
+        const done = service.switchBusiness('b2')
+        await new Promise((r) => setTimeout(r))
+        const req = http.expectOne(SWITCH_URL)
+        expect(req.request.body).toEqual({ businessId: 'b2' })
+        req.flush({ token: 'newtok', user: ACTING })
+        expect(await done).toBeTrue()
+        expect(navigate).not.toHaveBeenCalled()
+        expect(service.getToken()).toBe('newtok')
+        expect(reload).toHaveBeenCalledOnceWith('/dashboard')
+      })
+    }
+
     it('a refresh that answers another business for the same user reloads', () => {
       service._saveUserLocal(HOME)
       service.refreshToken().subscribe()
@@ -361,6 +380,30 @@ describe('UserService (business model)', () => {
     service.logout().subscribe()
     http.match((r) => r.url.endsWith('/auth/logout')).forEach((r) => r.flush(null))
     expect(service.consumeSignOutReason()).toBeNull()
+  })
+
+  it('plan 948: signup posts displayName only when it is given', async () => {
+    service
+      .signup({ name: 'neo', email: 'n@x.com', displayName: 'נועם ברלב' }, 'Password1', 'x', 'v-test')
+      .subscribe({ error: () => undefined })
+    await new Promise((r) => setTimeout(r, 500))
+    const withName = http.expectOne(SIGNUP_URL)
+    expect(withName.request.body.displayName).toBe('נועם ברלב')
+    withName.flush({ error: 'X' }, { status: 400, statusText: 'Bad Request' })
+
+    service.signup({ name: 'neo', email: 'n@x.com' }, 'Password1', 'x', 'v-test').subscribe({ error: () => undefined })
+    await new Promise((r) => setTimeout(r, 500))
+    const without = http.expectOne(SIGNUP_URL)
+    expect('displayName' in without.request.body).toBeFalse()
+    without.flush({ error: 'X' }, { status: 400, statusText: 'Bad Request' })
+
+    service
+      .signup({ name: 'neo', email: 'n@x.com', displayName: '   ' }, 'Password1', 'x', 'v-test')
+      .subscribe({ error: () => undefined })
+    await new Promise((r) => setTimeout(r, 500))
+    const blank = http.expectOne(SIGNUP_URL)
+    expect('displayName' in blank.request.body).toBeFalse()
+    blank.flush({ error: 'X' }, { status: 400, statusText: 'Bad Request' })
   })
 
   it('signup posts businessName', async () => {

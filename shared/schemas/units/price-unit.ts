@@ -23,3 +23,14 @@ export function priceInProductUnit(price: number, fromUnit: string, toUnit: stri
   // A price per `from` unit becomes a price per `to` unit: one `to` holds b.factor / a.factor of `from`.
   return Math.round(((price * b.factor) / a.factor) * 1e6) / 1e6
 }
+
+/**
+ * Plan 929 — the price as a chef reads it: a gram product per kg, an ml product per liter, anything else unchanged.
+ * Display only; stored prices stay per base unit.
+ */
+export function priceForReading(price: number, baseUnit: string): { price: number; unit: string } {
+  const unit = norm(baseUnit)
+  if (unit === 'gram') return { price: Math.round(price * 1000 * 1e6) / 1e6, unit: 'kg' }
+  if (unit === 'ml') return { price: Math.round(price * 1000 * 1e6) / 1e6, unit: 'liter' }
+  return { price, unit: baseUnit }
+}

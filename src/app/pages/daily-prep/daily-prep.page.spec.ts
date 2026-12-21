@@ -300,13 +300,13 @@ describe('DailyPrepPage', () => {
     expect(one('a[href^="/cook/r1"]')?.getAttribute('href')).toBe('/cook/r1?qty=6&unit=kg')
   })
 
-  it('par shows its unit; the shelf box hints the par, is empty and has the unit beside it', async () => {
+  it('par shows its unit; the shelf box is empty with no grey hint of the par, and has the unit beside it', async () => {
     const translate = TestBed.inject(TranslationService).translate as jasmine.Spy
     translate.and.callFake((k: string) => (k === 'daily_prep_par_unit' ? 'par {qty} {unit}' : k))
     await open()
     expect(all('[data-testid="dp-par"]')[0].textContent?.trim()).toBe('par 5 kg')
     const field = all('[data-testid="dp-on-hand"]')[0] as HTMLInputElement
-    expect(field.placeholder).toBe('5')
+    expect(field.placeholder).toBe('')
     expect(field.value).toBe('')
     expect(all('[data-testid="dp-on-hand-unit"]')[0].textContent?.trim()).toBe('kg')
     field.dispatchEvent(new Event('blur'))

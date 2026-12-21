@@ -49,7 +49,7 @@ type Platform = 'wolt' | 'tenbis'
 /** The type chip that shows dishes with no course. */
 export const NO_COURSE = '__none__'
 
-/** Plan 725: the restaurant's standing menu — dishes with price, net price and cost per portion. Owner only. */
+/** Plan 725: the restaurant's standing menu — dishes with price, net price and cost per portion; staff (plan 919) see name and type only. */
 @Component({
   selector: 'app-restaurant-menu-page',
   standalone: true,
@@ -123,9 +123,8 @@ export class RestaurantMenuPage {
   protected readonly loadFailed_ = computed(
     () =>
       this.data.loadFailed_() ||
-      this.productData_.loadFailed_() ||
-      this.recipeData_.loadFailed_() ||
-      this.dishData_.loadFailed_()
+      (!this.isStaff_() &&
+        (this.productData_.loadFailed_() || this.recipeData_.loadFailed_() || this.dishData_.loadFailed_()))
   )
   protected readonly isFormOpen_ = signal(false)
   protected readonly editing_ = signal<MenuDish | null>(null)
@@ -212,9 +211,25 @@ export class RestaurantMenuPage {
       })
   })
 
+  /** Plan 919: staff see the dishes by course, name and type only; no price, cost or profit, no write control. */
+  protected readonly staffColumns: readonly ListColumn[] = [
+    { id: 'name', track: 'minmax(8rem, 2fr)', min: '8rem', phoneMin: '6rem', stay: true },
+    { id: 'type', track: '1fr', min: '6rem', fall: 1 }
+  ]
+
+  protected readonly staffRows_ = computed(() => {
+    const order = this.courseOrder_()
+    const rank = (c?: string) => {
+      const i = c ? order.indexOf(c) : -1
+      return i < 0 ? order.length : i
+    }
+    return this.dishes_()
+      .filter((d) => d.active !== false)
+      .sort((a, b) => rank(a.course) - rank(b.course) || a.name.localeCompare(b.name, 'he'))
+  })
+
   constructor() {
-    if (!this.isStaff_()) void this.load()
-    else this.isLoading_.set(false)
+    void this.load()
     effect(() => this.watchCosts_())
   }
 
@@ -283,7 +298,8 @@ export class RestaurantMenuPage {
     this.isLoading_.set(true)
     // Plan 896: the page loads the catalog itself (its route no longer blocks); the cost watch waits for it, so no
     // dish is costed (or its cost stored) from a catalog that has not arrived.
-    const catalog = [this.productData_, this.recipeData_, this.dishData_]
+    // Plan 919: staff read the dish names only; the costing catalog is not theirs to load.
+    const catalog = this.isStaff_() ? [] : [this.productData_, this.recipeData_, this.dishData_]
     await Promise.all([this.data.load(), ...catalog.map((s) => (s.loadFailed_() ? s.retryLoad() : s.ensureLoaded()))])
     this.isLoading_.set(false)
   }

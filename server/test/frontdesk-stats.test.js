@@ -151,8 +151,21 @@ describe('GET /stats/frontdesk', () => {
     expect(res.body.baseline.messagesPerDay).toEqual({ estimate: 9 })
   })
 
-  it('access: staff 403, owner with another businessId 403, admin with businessId 200, bad range 400', async () => {
-    expect((await get(RANGE, STAFF)).status).toBe(403)
+  it('staff get the counts without revenue or baseline (plan 919); owner unchanged', async () => {
+    await db('requests').insertMany([req('b1', { status: 'approved', kind: 'event', outcome: { type: 'menuEvent', id: 'e1' } })])
+    const st = await get(RANGE, STAFF)
+    expect(st.status).toBe(200)
+    for (const k of ['requests', 'afterHoursPct', 'outcomes', 'medianMinutesToDecision']) expect(st.body).toHaveProperty(k)
+    expect(st.body.eventsFromRequests.count).toBe(1)
+    expect(st.body.eventsFromRequests).not.toHaveProperty('revenue')
+    expect(st.body).not.toHaveProperty('baseline')
+    const ow = await get(RANGE)
+    expect(ow.body.eventsFromRequests).toHaveProperty('revenue')
+    expect(ow.body).toHaveProperty('baseline')
+    expect((await get(`${RANGE}&businessId=b1`, STAFF)).status).toBe(403)
+  })
+
+  it('access: staff with another businessId 403, owner with another businessId 403, admin with businessId 200, bad range 400', async () => {
     expect((await get(`${RANGE}&businessId=b2`, OWNER)).status).toBe(403)
     expect((await get(`${RANGE}&businessId=b2`, ADMIN)).status).toBe(200)
     expect((await get(`${RANGE}&businessId=nope`, ADMIN)).status).toBe(404)

@@ -42,7 +42,7 @@
     }
 
     <div class="stage-links">
-      <div class="client-row">
+      <div class="c-cluster client-row">
         @if (client_()?.name ?? event.clientName; as name) {
           @if (event.clientId) {
             <a class="c-chip c-chip--tag client-chip" [routerLink]="['/clients', event.clientId]">{{ name }}</a>
@@ -63,23 +63,25 @@
           </button>
         }
       </div>
-      <button
-        type="button"
-        class="c-btn-ghost--sm stage-link"
-        [attr.aria-expanded]="isDetailsOpen_()"
-        (click)="toggleDetails()"
-      >
-        <lucide-icon
-          name="chevron-left"
-          [size]="16"
-          class="stage-link-icon"
-          [class.is-open]="isDetailsOpen_()"
-        ></lucide-icon>
-        <span>{{ 'deposit_details' | translatePipe }}</span>
-        @if (detailsSummary_()) {
-          <span class="stage-link-summary">{{ detailsSummary_() }}</span>
-        }
-      </button>
+      @if (!hideMoney_()) {
+        <button
+          type="button"
+          class="c-btn-ghost--sm stage-link"
+          [attr.aria-expanded]="isDetailsOpen_()"
+          (click)="toggleDetails()"
+        >
+          <lucide-icon
+            name="chevron-left"
+            [size]="16"
+            class="stage-link-icon"
+            [class.is-open]="isDetailsOpen_()"
+          ></lucide-icon>
+          <span>{{ 'deposit_details' | translatePipe }}</span>
+          @if (detailsSummary_()) {
+            <span class="stage-link-summary">{{ detailsSummary_() }}</span>
+          }
+        </button>
+      }
       @if (canEditMoney_()) {
         <button
           type="button"
@@ -135,7 +137,7 @@
       </div>
     }
 
-    @if (isDetailsOpen_()) {
+    @if (isDetailsOpen_() && !hideMoney_()) {
       <div class="client-details">
         <div class="c-input-stack">
           <label for="stage-deposit-amount">{{ 'deposit_amount' | translatePipe }}</label>
@@ -166,7 +168,7 @@
     }
 
     @if (isHistoryOpen_()) {
-      <ul class="stage-history">
+      <ul class="c-stack stage-history">
         @for (entry of history_(); track entry.at + entry.stage) {
           <li class="stage-history-row">
             <span class="stage-history-stage">{{ stageLabelKey(entry.stage) | translatePipe }}</span>

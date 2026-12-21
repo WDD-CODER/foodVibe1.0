@@ -2,10 +2,10 @@ import { Component, signal } from '@angular/core'
 import { ComponentFixture, TestBed } from '@angular/core/testing'
 import { By } from '@angular/platform-browser'
 import { LucideAngularModule } from 'lucide-angular'
-import { ScrollRailComponent, normalizedScrollStart, railItems } from './scroll-rail.component'
+import { ScrollRailComponent, normalizedScrollStart, railItems, sliverTrim } from './scroll-rail.component'
 import { TranslationService } from '@services/translation.service'
 import { TEST_LUCIDE_ICONS } from 'src/testing/test-lucide-icons'
-import { TABLET_DOWN_QUERY } from '@utils/breakpoints'
+import { PHONE_QUERY, TABLET_DOWN_QUERY } from '@utils/breakpoints'
 
 @Component({
   standalone: true,
@@ -110,6 +110,22 @@ describe('ScrollRailComponent', () => {
     for (const side of ['prev', 'next'] as const) {
       const a = arrow(side).getBoundingClientRect()
       expect(a.right <= f.left + 1 || a.left >= f.right - 1).toBeTrue()
+    }
+  })
+
+  it('draws the scroll arrows 28px by 28px on a tablet and a computer (plan 974)', () => {
+    if (matchMedia(PHONE_QUERY).matches) {
+      pending('the test window is a phone width, where the arrows are finger-sized')
+      return
+    }
+    fixture.componentInstance.items.set([1, 2, 3, 4, 5, 6, 7, 8])
+    fixture.detectChanges()
+    refresh()
+    fixture.detectChanges()
+    for (const side of ['prev', 'next'] as const) {
+      const box = arrow(side).getBoundingClientRect()
+      expect(Math.round(box.width)).toBe(28)
+      expect(Math.round(box.height)).toBe(28)
     }
   })
 
@@ -371,6 +387,136 @@ describe('ScrollRailComponent', () => {
       for (let i = 0; i < 60 && !centred(); i++) await new Promise((res) => setTimeout(res, 50))
       expect(centred()).toBeTrue()
     })
+  })
+})
+
+@Component({
+  standalone: true,
+  imports: [ScrollRailComponent],
+  template: `
+    <div [attr.dir]="dir()" [style.width.px]="width()">
+      <app-scroll-rail>
+        @for (i of items(); track i) {
+          <a style="display: inline-block; width: 80px; height: 20px">{{ i }}</a>
+        }
+      </app-scroll-rail>
+    </div>
+  `
+})
+class WholeItemsHostComponent {
+  readonly width = signal(330)
+  readonly items = signal([1, 2, 3, 4, 5, 6, 7, 8, 9, 10])
+  readonly dir = signal<'rtl' | 'ltr'>('rtl')
+}
+
+describe('ScrollRailComponent whole items (plan 970)', () => {
+  let fixture: ComponentFixture<WholeItemsHostComponent>
+
+  beforeEach(async () => {
+    const translation = jasmine.createSpyObj<TranslationService>('TranslationService', ['translate'])
+    translation.translate.and.callFake((k: string | undefined) => k ?? '')
+    await TestBed.configureTestingModule({
+      imports: [WholeItemsHostComponent, LucideAngularModule.pick(TEST_LUCIDE_ICONS)],
+      providers: [{ provide: TranslationService, useValue: translation }]
+    }).compileComponents()
+    fixture = TestBed.createComponent(WholeItemsHostComponent)
+    fixture.detectChanges()
+    ;(rail() as unknown as { phone_: { set(v: boolean): void } }).phone_.set(false)
+    settle()
+  })
+
+  const rail = (): ScrollRailComponent =>
+    fixture.debugElement.query(By.directive(ScrollRailComponent)).componentInstance
+  const el = (selector: string): HTMLElement => fixture.debugElement.query(By.css(selector)).nativeElement
+  const trim = (): number => parseFloat(el('.sr-frame').style.marginInlineEnd) || 0
+
+  /** The arrows take room only after a first measure, so measure until the layout stops moving. */
+  function settle(): void {
+    for (let i = 0; i < 3; i++) {
+      rail().update()
+      fixture.detectChanges()
+    }
+  }
+
+  function setWidth(width: number): void {
+    fixture.componentInstance.width.set(width)
+    fixture.detectChanges()
+    settle()
+  }
+
+  /** The visible parts that are slivers at either edge of the row. */
+  function slivers(): number[] {
+    const view = el('.sr-scroller').getBoundingClientRect()
+    return railItems(el('.sr-scroller'))
+      .map((item) => {
+        const box = item.getBoundingClientRect()
+        const visible = Math.min(box.right, view.right) - Math.max(box.left, view.left)
+        return visible < box.width - 1 ? visible : 0
+      })
+      .filter((visible) => visible >= 1 && visible < 16)
+  }
+
+  function scrollTo(edge: 'start' | 'end'): void {
+    const scroller = el('.sr-scroller')
+    scroller.style.scrollSnapType = 'none'
+    const sign = fixture.componentInstance.dir() === 'rtl' ? -1 : 1
+    scroller.scrollLeft = edge === 'start' ? 0 : sign * scroller.scrollWidth
+    settle()
+  }
+
+  for (const dir of ['rtl', 'ltr'] as const) {
+    it(`leaves no sliver in a ${dir} row, at its start and scrolled to its end`, () => {
+      fixture.componentInstance.dir.set(dir)
+      let trimmed = 0
+      // One item and its gap is 88px, so these widths put the edge at every place in an item.
+      for (let width = 330; width <= 420; width += 3) {
+        setWidth(width)
+        scrollTo('start')
+        expect(slivers()).withContext(`${width}px at the start`).toEqual([])
+        if (trim()) trimmed++
+        scrollTo('end')
+        expect(slivers()).withContext(`${width}px at the end`).toEqual([])
+      }
+      expect(trimmed).toBeGreaterThan(0)
+    })
+  }
+
+  it('keeps the same trim over repeated measures and a 1px resize and back', () => {
+    for (let width = 330; width <= 420; width += 3) {
+      setWidth(width)
+      const first = trim()
+      rail().update()
+      rail().update()
+      expect(trim()).withContext(`${width}px measured again`).toBe(first)
+      setWidth(width + 1)
+      const wider = trim()
+      rail().update()
+      expect(trim())
+        .withContext(`${width + 1}px measured again`)
+        .toBe(wider)
+      setWidth(width)
+      expect(trim()).withContext(`${width}px again`).toBe(first)
+    }
+  })
+
+  it('does not trim a row whose items all fit', () => {
+    fixture.componentInstance.items.set([1, 2])
+    fixture.detectChanges()
+    settle()
+    expect(trim()).toBe(0)
+  })
+})
+
+describe('sliverTrim (plan 970)', () => {
+  const spans = [0, 88, 176, 264].map((start) => ({ start, size: 80 }))
+
+  it('takes off the visible part of a sliver', () => {
+    expect(sliverTrim(spans, 186, 344)).toBe(10)
+  })
+
+  it('leaves an item that shows enough, and a row that fits', () => {
+    expect(sliverTrim(spans, 216, 344)).toBe(0)
+    expect(sliverTrim(spans, 344, 344)).toBe(0)
   })
 })
 

@@ -99,6 +99,15 @@ describe('apply with an invoice', () => {
     }
   })
 
+  it('plan 921: the invoice is stored with the VAT rate of the business at that moment, 18 when none', async () => {
+    await apply({ supplierId: 'sup1', rows: threeRows(), invoice: header(threeLines()) })
+    await col('businesses').insertOne({ _id: 'b1', name: 'b1', ownerId: 'own1', createdAt: 1, settings: { vatRatePct: 17 } })
+    const res = await apply({ supplierId: 'sup1', rows: [line('lettuce2', 4)], invoice: header([printed('חסה', 0)]) })
+    expect(res.status).toBe(200)
+    expect((await col('invoices').findOne({ _id: res.body.invoiceId })).vatRatePct).toBe(17)
+    expect((await col('invoices').findOne({ _id: { $ne: res.body.invoiceId } })).vatRatePct).toBe(18)
+  })
+
   it('logs counts only', async () => {
     await apply({ supplierId: 'sup1', rows: threeRows(), invoice: header(threeLines(), { invoiceNumber: 'INV-SECRET-1' }) })
     const applied = logs.byEvent('product_import.applied').at(-1)
@@ -163,6 +172,15 @@ describe('a broken invoice is refused before any write', () => {
     await expectNothingWritten()
   })
 
+  for (const invoiceDate of ['2026-02-30', '2026-13-45', '2026-12-32', '0001-01-01']) {
+    it(`plan 923: the date ${invoiceDate}, which is not a real day`, async () => {
+      const res = await apply({ supplierId: 'sup1', rows: threeRows(), invoice: header(threeLines(), { invoiceDate }) })
+      expect(res.status).toBe(400)
+      expect(res.body).toEqual({ error: 'INVALID_INVOICE' })
+      await expectNothingWritten()
+    })
+  }
+
   it('a tax id that is not 9 digits', async () => {
     const res = await apply({ supplierId: 'sup1', rows: threeRows(), invoice: header(threeLines(), { supplierTaxId: '12345' }) })
     expect(res.status).toBe(400)
@@ -184,6 +202,37 @@ describe('a broken invoice is refused before any write', () => {
     expect(res.status).toBe(400)
     expect(res.body).toEqual({ error: 'UNKNOWN_DRAFT' })
     await expectNothingWritten()
+  })
+})
+
+describe('plan 923: the invoice date', () => {
+  const onlyTomato = () => [line('עגבנייה', 6.49)]
+  const dated = extra => header([printed('עגבניות', 0)], extra)
+
+  for (const invoiceDate of ['2028-02-29', '2026-12-31']) {
+    it(`accepts ${invoiceDate}`, async () => {
+      const res = await apply({ supplierId: 'sup1', rows: onlyTomato(), invoice: dated({ invoiceDate }) })
+      expect(res.status).toBe(200)
+      expect((await col('invoices').findOne({ _id: res.body.invoiceId })).invoiceDate).toBe(invoiceDate)
+    })
+  }
+
+  it('is kept on the price-history row, whose time stays the save time', async () => {
+    const before = Date.now()
+    const res = await apply({ supplierId: 'sup1', rows: onlyTomato(), invoice: dated({ invoiceDate: '2027-01-11' }) })
+    expect(res.status).toBe(200)
+    const history = await col('priceHistory').find({}).toArray()
+    expect(history).toHaveLength(1)
+    expect(history[0].invoiceDate).toBe('2027-01-11')
+    expect(history[0].at).toBeGreaterThanOrEqual(before)
+    expect(history[0].at).toBeLessThanOrEqual(Date.now())
+  })
+
+  it('is absent from the row of an apply with no invoice', async () => {
+    await apply({ supplierId: 'sup1', rows: onlyTomato() })
+    const history = await col('priceHistory').find({}).toArray()
+    expect(history).toHaveLength(1)
+    expect(history[0]).not.toHaveProperty('invoiceDate')
   })
 })
 

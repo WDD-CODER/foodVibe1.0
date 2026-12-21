@@ -4274,6 +4274,68 @@
       "notes": "Plan 895: the row hover reaches every cell inside the carousel hosts; a changed-cost row keeps its own hover tint."
     },
     {
+      "path": "scripts/test/style-973.test.mjs",
+      "tier": "project",
+      "action": "stay",
+      "params": [],
+      "refs": [
+        "src/styles.scss"
+      ],
+      "notes": "Plan 973: chip text on the type scale (--fs-chip); fingertip sizes for the list header, filter panel, pagination, row menu and empty-state button."
+    },
+    {
+      "path": "scripts/test/style-978.test.mjs",
+      "tier": "project",
+      "action": "stay",
+      "params": [],
+      "refs": [
+        "src/styles.scss"
+      ],
+      "notes": "Plan 978: fingertip floor on boxes, buttons and the custom select up to the tablet step."
+    },
+    {
+      "path": "scripts/test/style-979.test.mjs",
+      "tier": "project",
+      "action": "stay",
+      "params": [],
+      "refs": [],
+      "notes": "Plan 979: source test for the plan's style changes."
+    },
+    {
+      "path": "scripts/test/style-980.test.mjs",
+      "tier": "project",
+      "action": "stay",
+      "params": [],
+      "refs": [
+        "src/app/shared/column-carousel/column-carousel.component.scss"
+      ],
+      "notes": "Plan 980: phone time-box tap, slim column header with a touch area, report chip grid, full-width quote panel."
+    },
+    {
+      "path": "scripts/test/debt-981.test.mjs",
+      "tier": "project",
+      "action": "stay",
+      "params": [],
+      "refs": [],
+      "notes": "Plan 981: source test for the shared-pieces debt wave."
+    },
+    {
+      "path": "scripts/test/debt-982.test.mjs",
+      "tier": "project",
+      "action": "stay",
+      "params": [],
+      "refs": [],
+      "notes": "Plan 982: source test for the event menu, recipe and cook pages debt wave."
+    },
+    {
+      "path": "scripts/test/debt-983.test.mjs",
+      "tier": "project",
+      "action": "stay",
+      "params": [],
+      "refs": [],
+      "notes": "Plan 983: source test for the other pages' debt wave."
+    },
+    {
       "path": "scripts/test/breakpoints-no-literals.test.mjs",
       "tier": "project",
       "action": "stay",
@@ -5179,6 +5241,14 @@
       "params": [],
       "refs": [],
       "notes": "FoodVibe ADR (stock is the last count plus later movements; the stockMovements ledger; plan 861)."
+    },
+    {
+      "path": "docs/brain/decisions/0038-staff-never-read-money-fields.md",
+      "tier": "project",
+      "action": "stay",
+      "params": [],
+      "refs": [],
+      "notes": "FoodVibe ADR 0038 (a staff read never carries a money field; STAFF_HIDDEN_MONEY_FIELDS; staff saves keep the stored money; INV-1 amended; plan 917)."
     },
     {
       "path": "scripts/decision-log.mjs",
@@ -7029,6 +7099,14 @@
       "params": [],
       "refs": [],
       "notes": "FoodVibe ADR 0033 (the table engine decides: availability and table assignment are code, one unique index on tableHolds guards a table; INV-7; plan 662)."
+    },
+    {
+      "path": "docs/agent/ui-guard-rules.json",
+      "tier": "project",
+      "action": "stay",
+      "params": [],
+      "refs": [],
+      "notes": "FoodVibe UI guard rules (plan 958)."
     }
   ]
 }

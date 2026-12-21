@@ -1,3 +1,5 @@
+@use '../../core/styles/breakpoints' as *;
+
 :host {
   display: block;
 }
@@ -11,8 +13,9 @@
     z-index: 9999;
   }
 
+  // A host page can make the chip fill its cell by setting --custom-select-chip-inline-size (e.g. 100%).
   &.custom-select-wrap--chip {
-    width: fit-content;
+    inline-size: var(--custom-select-chip-inline-size, fit-content);
     min-width: 0;
   }
 }
@@ -91,6 +94,9 @@
 
   &:focus-within {
     cursor: text;
+    // Plan 976: the typeahead's focus sits on the inner input, so the box shows the same focus look as the button one.
+    border-color: var(--border-focus);
+    box-shadow: var(--shadow-focus);
   }
 
   .custom-select-input {
@@ -119,6 +125,43 @@
   lucide-icon {
     flex-shrink: 0;
     pointer-events: none;
+  }
+}
+
+// Plan 978: a fingertip-sized box up to the tablet step. The typeahead's blocked control is its inner input, so the
+// input takes the floor and the wrapper's own padding goes (the same pattern as the list search box, plan 973).
+@media (max-width: $break-tablet-max) {
+  .custom-select-trigger {
+    min-block-size: var(--tap);
+
+    &.custom-select-trigger--compact,
+    &.custom-select-trigger--chip {
+      min-block-size: var(--tap);
+    }
+  }
+
+  .custom-select-trigger.custom-select-trigger--input {
+    padding-block: 0;
+
+    &.custom-select-trigger--compact,
+    &.custom-select-trigger--chip {
+      padding-block: 0;
+    }
+
+    // One rule for both variants: the chip's input also gets a fingertip-wide floor (the variable below); the
+    // default input keeps a zero floor, as in its base rule.
+    .custom-select-input {
+      align-self: stretch;
+
+      min-block-size: var(--tap);
+      min-inline-size: var(--custom-select-input-min-inline, 0);
+
+      margin-block: 0;
+    }
+
+    &.custom-select-trigger--chip {
+      --custom-select-input-min-inline: var(--tap);
+    }
   }
 }
 

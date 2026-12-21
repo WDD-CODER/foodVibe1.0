@@ -2,7 +2,7 @@
   appColumnCarouselGroup
   [isPanelOpen]="isPanelOpen_()"
   (panelToggle)="togglePanel()"
-  [columns]="columns"
+  [columns]="columns_()"
   [resultCount]="filteredRecipes_().length"
   [resultTotal]="kitchenState.recipes_().length"
 >
@@ -145,17 +145,19 @@
       >
         {{ 'rating' | translatePipe }}
       </div>
-      <div
-        class="col-cost c-grid-header-cell c-sortable-header"
-        *appFallColumn="'cost'; label: 'cost'"
-        (click)="setSort('cost')"
-        (keydown.enter)="setSort('cost')"
-        (keydown.space)="$event.preventDefault(); setSort('cost')"
-        role="button"
-        tabindex="0"
-      >
-        {{ 'cost' | translatePipe }}
-      </div>
+      @if (!hideCost_()) {
+        <div
+          class="col-cost c-grid-header-cell c-sortable-header"
+          *appFallColumn="'cost'; label: 'cost'"
+          (click)="setSort('cost')"
+          (keydown.enter)="setSort('cost')"
+          (keydown.space)="$event.preventDefault(); setSort('cost')"
+          role="button"
+          tabindex="0"
+        >
+          {{ 'cost' | translatePipe }}
+        </div>
+      }
     </app-column-carousel-header>
     <div class="c-col-actions c-grid-header-cell">{{ 'actions' | translatePipe }}</div>
     <div class="col-select c-grid-header-cell" role="columnheader">
@@ -265,7 +267,7 @@
             >
               @if (row.allergens.length) {
                 <div
-                  class="allergen-btn-wrapper"
+                  class="c-stack allergen-btn-wrapper"
                   [class.allergen-expanded-open]="allergenExpand.isExpanded(row.recipe._id)"
                   (appClickOutside)="closeAllergenView($event)"
                 >
@@ -316,18 +318,20 @@
                 (ratingChange)="rowActions.rate(row.recipe, $event)"
               />
             </div>
-            <div
-              class="col-cost c-list-body-cell cost-cell-wrap cell-nowrap"
-              *appFallColumn="'cost'; label: 'cost' | translatePipe"
-              [appTooltip]="costTip"
-              [tooltipOnClick]="true"
-              tooltipPlacement="below"
-            >
-              ₪{{ row.cost | number: '1.2-2' }}
-              <ng-template #costTip
-                >{{ 'price_for' | translatePipe }}&nbsp;{{ getRecipeYieldDescription(row.recipe) }}</ng-template
+            @if (!hideCost_()) {
+              <div
+                class="col-cost c-list-body-cell cost-cell-wrap cell-nowrap"
+                *appFallColumn="'cost'; label: 'cost' | translatePipe"
+                [appTooltip]="costTip"
+                [tooltipOnClick]="true"
+                tooltipPlacement="below"
               >
-            </div>
+                ₪{{ row.cost | number: '1.2-2' }}
+                <ng-template #costTip
+                  >{{ 'price_for' | translatePipe }}&nbsp;{{ getRecipeYieldDescription(row.recipe) }}</ng-template
+                >
+              </div>
+            }
           </app-column-carousel-cell>
           <app-row-actions-menu class="c-col-actions c-list-body-cell">
             <button
@@ -413,7 +417,7 @@
           (picked)="addIngredientProduct($event.option)"
           (escaped)="ingredientSearchQuery_.set('')"
         />
-        <div class="ingredient-chips-wrap">
+        <div class="c-cluster ingredient-chips-wrap">
           @for (p of getSelectedProducts(); track p._id) {
             <button type="button" class="c-chip c-chip--filter" (click)="removeIngredientProduct(p._id)">
               {{ p.nameHebrew }}
@@ -443,7 +447,7 @@
         </button>
         @if (isCategoryExpanded('Date')) {
           <div class="date-filter-options">
-            <div class="date-sort-buttons">
+            <div class="c-chip-group date-sort-buttons">
               <button type="button" class="c-btn-ghost--sm" (click)="setSortDateNewestFirst()">
                 {{ 'sort_newest_first' | translatePipe }}
               </button>

@@ -49,14 +49,15 @@
     cursor: not-allowed;
   }
 
+  // Plan 973: the page's main action is the app's teal, like every other main button.
   &.pill--save {
-    background: var(--paper-edge);
-    color: var(--paper-bg);
-    border-color: var(--paper-edge);
+    background: var(--color-primary);
+    color: var(--color-text-on-primary);
+    border-color: var(--color-primary);
 
     &:hover:not(:disabled) {
-      background: var(--paper-edge-hover);
-      border-color: var(--paper-edge-hover);
+      background: var(--color-primary-hover);
+      border-color: var(--color-primary-hover);
     }
   }
 }

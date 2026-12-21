@@ -102,6 +102,52 @@ describe('ChipSearchDropdownComponent', () => {
     expect(panel.getBoundingClientRect().width).toBeGreaterThan(0)
     root.remove()
   })
+
+  describe('plan 972: the field look of the form around it', () => {
+    let box: HTMLElement
+
+    beforeEach(() => {
+      document.body.appendChild(root)
+      box = root.querySelector('.first .csd-box') as HTMLElement
+      // The border and background transition; read the end state at once.
+      box.style.transition = 'none'
+    })
+
+    afterEach(() => root.remove())
+
+    /** The computed value the browser gives a colour written with the app's tokens. */
+    function resolved(value: string): string {
+      const probe = document.createElement('div')
+      probe.style.color = value
+      root.appendChild(probe)
+      const color = getComputedStyle(probe).color
+      probe.remove()
+      return color
+    }
+
+    it('takes fill, edge and padding from the --field-* variables', () => {
+      root.style.setProperty('--field-fill', 'rgb(241, 245, 249)')
+      root.style.setProperty('--field-edge', 'transparent')
+      root.style.setProperty('--field-pad-block', '0.625rem')
+      const style = getComputedStyle(box)
+      expect(style.backgroundColor).toBe('rgb(241, 245, 249)')
+      expect(style.borderTopColor).toBe('rgba(0, 0, 0, 0)')
+      expect(style.paddingTop).toBe('10px')
+    })
+
+    it('keeps the outlined look with no variables set', () => {
+      const style = getComputedStyle(box)
+      expect(style.backgroundColor).toBe(resolved('var(--bg-glass)'))
+      expect(style.borderTopColor).toBe(resolved('var(--border-default)'))
+    })
+
+    it('shows the focus border while its input has focus', () => {
+      input('.first').focus()
+      fixture.detectChanges()
+      expect(box.matches(':focus-within')).toBeTrue()
+      expect(getComputedStyle(box).borderTopColor).toBe(resolved('var(--border-focus)'))
+    })
+  })
 })
 
 describe('ChipSearchDropdownComponent — add option + keyboard (add-option rule)', () => {

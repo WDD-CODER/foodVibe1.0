@@ -1,4 +1,4 @@
-import type { EventPlan, PrepLine } from '../engine/event-plan.types'
+import type { EventPlan, IngredientLine, PrepLine } from '../engine/event-plan.types'
 import { formatQty } from '../engine/rounding'
 import type { MenuEvent } from '@models/menu-event.model'
 import type { Recipe } from '@models/recipe.model'
@@ -17,6 +17,8 @@ export interface PrepSheetRow {
   unit: string
   /** The dishes that need this row, in menu order. */
   forDishes: string[]
+  /** By-dish product rows: the preparation the product belongs to; absent when it is straight in the dish. */
+  inPrep?: string
   note?: string
   /** Supplier pages only: the purchase unit text, e.g. '2 ארגז'. */
   purchase?: string
@@ -28,7 +30,9 @@ export interface PrepSheetGroup {
   /** 'prep' = by dish (no "for dish" column), 'prep_dish' = category / station, 'supplier' = product pages. */
   columns: 'prep' | 'prep_dish' | 'supplier'
   rows: PrepSheetRow[]
-  /** Set on a by-dish group that has no preps. */
+  /** Set on a by-dish group that lists products: it gets the "in preparation" column. */
+  hasProducts?: boolean
+  /** Set on a by-dish group that has no preps and no products. */
   emptyText?: string
 }
 
@@ -87,9 +91,26 @@ function mergeRows(
     .sort((a, b) => byName(a.name, b.name))
 }
 
+/** One row per product and owner, in recipe order; only a repeat of the same owner (a dish listed twice) is summed. */
+function productRows(lines: IngredientLine[], dishName: (id: string) => string): PrepSheetRow[] {
+  const merged = new Map<string, IngredientLine>()
+  for (const line of lines) {
+    const key = `${line.ownerId}|${line.productId ?? line.name}|${line.unit}`
+    const found = merged.get(key)
+    if (found) found.qty += line.qty
+    else merged.set(key, { ...line })
+  }
+  return [...merged.values()].map((line) => {
+    const shown = formatQty(line.qty, line.unit)
+    const row: PrepSheetRow = { name: line.name, qty: shown.qty, unit: shown.unit, forDishes: [] }
+    if (line.ownerId !== line.dishId) row.inPrep = dishName(line.ownerId)
+    return row
+  })
+}
+
 /**
  * Prep sheet groups of an event plan.
- * - by dish: menu order, a dish without preps keeps its group with `emptyText`
+ * - by dish: menu order, preparation rows then product rows; a dish with neither keeps its group with `emptyText`
  * - by category / station: alphabetical categories, stations in `stationOrder`; "general" last; empty groups dropped.
  * A prep row belongs to the serving dish's station (`PrepLine.station`), never to the prep's own station.
  */
@@ -107,12 +128,18 @@ export function buildPrepSheetGroups(
 
   if (mode === 'by_dish') {
     return dishes.map((dish) => {
-      const rows = mergeRows(
+      const preps = mergeRows(
         plan.prepLines.filter((l) => l.dishId === dish.id),
         dishOrder,
         dishName
       )
+      const products = productRows(
+        (plan.ingredientLines ?? []).filter((l) => l.dishId === dish.id),
+        dishName
+      )
+      const rows = [...preps, ...products]
       const group: PrepSheetGroup = { key: dish.id, title: dish.name, columns: 'prep', rows }
+      if (products.length > 0) group.hasProducts = true
       if (rows.length === 0) group.emptyText = t('prep_sheets_no_preps')
       return group
     })
@@ -182,10 +209,12 @@ export function prepSheetTableRows(group: PrepSheetGroup, t: Translate): (string
   const withDish = group.columns === 'prep_dish'
   const header = [t('prep_sheets_col_prep'), t('prep_sheets_col_qty'), t('prep_sheets_col_unit')]
   if (withDish) header.push(t('prep_sheets_for_dish'))
+  if (group.hasProducts) header.push(t('prep_sheets_col_from'))
   header.push(t('prep_sheets_col_note'))
   const rows = group.rows.map((r) => {
     const cells: (string | number)[] = [r.name, r.qty, unit(r.unit)]
     if (withDish) cells.push(r.forDishes.join(', '))
+    if (group.hasProducts) cells.push(r.inPrep ?? '')
     cells.push(r.note ?? '')
     return cells
   })

@@ -28,6 +28,8 @@ export const logisticsModelAnswerSchema = z.object({
     label: z.string(),
     section: z.string().optional(),
     status: z.string(),
+    // Plan 936: a quantity that is not a number is dropped, never a reason to refuse the whole answer.
+    quantity: z.number().optional().catch(undefined),
     text: z.string().optional()
   })).max(100).optional()
 })

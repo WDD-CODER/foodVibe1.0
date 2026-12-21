@@ -1,4 +1,4 @@
-<div class="diag-menu" dir="rtl">
+<div class="diag-menu c-modal-fields" dir="rtl">
   @let lockWhy = locked() ? ('diag_done_locked' | translatePipe) : null;
   @if (locked()) {
     <p class="diag-menu__locked" role="status" data-testid="diag-locked">{{ 'diag_done_locked' | translatePipe }}</p>

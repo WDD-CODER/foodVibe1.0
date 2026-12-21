@@ -54,6 +54,7 @@ never rewrite or remove an existing entry without escalating).
 src/app/core/components/user-msg/user-msg.component.scss
 src/app/core/components/user-msg/user-msg.component.spec.ts
 scripts/test/style-971.test.mjs
+docs/workflow-kit/manifest.json
 ```
 
 ## Read Scope
@@ -119,10 +120,10 @@ line per commit: `ok` or `conflict: <what>`. STOP for a go only on a `conflict`.
 
 These are the plan's milestones: a Worker does them in order and ticks each one after it is checked.
 
-- [ ] A1: Move the notice off the page header on every width — in `user-msg.component.scss` replace the base `inset-block-start` with `calc(var(--topnav-h) + var(--space-3))`, keep `inset-inline-end: var(--space-4)`; add `@use '../../styles/breakpoints' as *;` at the top and, after the base rules, a `@media (max-width: $break-phone-max)` block that sets `inset-block-start: auto`, `inset-block-end: calc(var(--tabbar-h) + env(safe-area-inset-bottom, 0px) + var(--space-3))`, `inset-inline: var(--space-4)`, `inline-size: auto`, `max-inline-size: none` — `src/app/core/components/user-msg/user-msg.component.scss`
-- [ ] A2: Keep the safe-area at the top for devices with a notch on a tablet — the base rule keeps `env(safe-area-inset-top, 0px)` inside the calc: `calc(env(safe-area-inset-top, 0px) + var(--topnav-h) + var(--space-3))` — `src/app/core/components/user-msg/user-msg.component.scss`
-- [ ] A3: Prove the placement with a source test — `scripts/test/style-971.test.mjs` (the pattern of the existing source-reading style tests under `scripts/test/`: read the scss file, cut the rule bodies with a regex, assert the lines named in Done-when, assert no physical `top|left|right|bottom` property) — `scripts/test/style-971.test.mjs`
-- [ ] A4: Add the spec case for an error notice with an undo button — in `src/app/core/components/user-msg/user-msg.component.spec.ts` set `msgSignal` to `{ txt: 'x', type: 'error', undo: spy }`, check the text, the `.error` class and one `.undo-btn` — `src/app/core/components/user-msg/user-msg.component.spec.ts`
+- [x] A1: Move the notice off the page header on every width — in `user-msg.component.scss` replace the base `inset-block-start` with `calc(var(--topnav-h) + var(--space-3))`, keep `inset-inline-end: var(--space-4)`; add `@use '../../styles/breakpoints' as *;` at the top and, after the base rules, a `@media (max-width: $break-phone-max)` block that sets `inset-block-start: auto`, `inset-block-end: calc(var(--tabbar-h) + env(safe-area-inset-bottom, 0px) + var(--space-3))`, `inset-inline: var(--space-4)`, `inline-size: auto`, `max-inline-size: none` — `src/app/core/components/user-msg/user-msg.component.scss`
+- [x] A2: Keep the safe-area at the top for devices with a notch on a tablet — the base rule keeps `env(safe-area-inset-top, 0px)` inside the calc: `calc(env(safe-area-inset-top, 0px) + var(--topnav-h) + var(--space-3))` — `src/app/core/components/user-msg/user-msg.component.scss`
+- [x] A3: Prove the placement with a source test — `scripts/test/style-971.test.mjs` (the pattern of the existing source-reading style tests under `scripts/test/`: read the scss file, cut the rule bodies with a regex, assert the lines named in Done-when, assert no physical `top|left|right|bottom` property) — `scripts/test/style-971.test.mjs`
+- [x] A4: Add the spec case for an error notice with an undo button — in `src/app/core/components/user-msg/user-msg.component.spec.ts` set `msgSignal` to `{ txt: 'x', type: 'error', undo: spy }`, check the text, the `.error` class and one `.undo-btn` — `src/app/core/components/user-msg/user-msg.component.spec.ts`
 - [ ] A5: Run the Style QA sweep on the two pages and read the result — `node scripts/styleqa/run.mjs --layers=static,sweep --pages=restaurant-menu,dashboard` (when the builder cannot run it because the app is not up, the line stays as the loop's Phase 3 re-check) — no file
 
 ## Technical Considerations
@@ -151,3 +152,10 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - Overlap: no open plan edits `user-msg`. Plan 970 edits `header.component.scss` (the tab bar this notice sits above) but not its height.
 - size: 3 files.
 - cause note: Caused-by unknown — found by Style QA, not by a card.
+- evidence: `node --test scripts/test/style-971.test.mjs` -> exit 0, pass 3, fail 0.
+- evidence: `pnpm exec ng test --watch=false --browsers=ChromeHeadless --include=src/app/core/components/user-msg/user-msg.component.spec.ts` -> TOTAL: 12 SUCCESS; `pnpm run build` -> output written to dist/food-vibe1.0.
+- evidence: `node scripts/styleqa/run.mjs --layers=static,sweep --pages=restaurant-menu,dashboard` -> not run to the end: http://localhost:4200 refused the connection (A5 stays for the Phase 3 re-check).
+- note: the phone block writes `inset-block-start: auto` (A1) only to release the base rule's top anchor; no top offset applies on a phone.
+- resume (question 971-1, answered by the Human): the four server tests in FOCUSED_TESTS were not run; they are left to the gate's test run.
+- evidence (second resume, code at 4b406595): `pnpm run build` -> exit 0; `ng test` on user-msg + app specs -> TOTAL: 20 SUCCESS; `node --test scripts/test/style-971.test.mjs` -> pass 3, fail 0; scope-check (worktree copy), kit-manifest-check, kit-checks -> ok. No hand-off file was present; the plan and the branch diff were used.
+- evidence (resume, code at 22738bc8): `pnpm run build` -> exit 0; `ng test` on user-msg.component.spec.ts + app.component.spec.ts -> TOTAL: 20 SUCCESS; `node --test scripts/test/style-971.test.mjs` -> pass 3, fail 0; styleqa sweep -> exit 1, http://localhost:4200 ECONNREFUSED (A5 stays for the Phase 3 re-check).

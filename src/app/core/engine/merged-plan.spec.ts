@@ -50,6 +50,137 @@ function entry(id: string, p: EventPlan): MergedEntry {
 
 const merge = (entries: MergedEntry[]) => mergePurchases(entries, PRODUCTS, SUPPLIERS)
 
+describe('mergePurchases packs rounded once (plan 930)', () => {
+  const product = (id: string, base: string, price: number, pack: { symbol: string; size: number; price?: number }) =>
+    ({
+      _id: id,
+      baseUnit: base,
+      sources: [{ supplierId: 's1', price }],
+      purchaseOptions: [{ unitSymbol: pack.symbol, conversionRate: pack.size, uom: base, priceOverride: pack.price }]
+    }) as unknown as Product
+  const mergeWith = (p: Product, qtys: number[]) =>
+    mergePurchases(
+      qtys.map((q, i) => entry(`e${i}`, plan([raw({ productId: p._id, unit: p.baseUnit, buyQty: q, netQty: q })]))),
+      new Map([[p._id, p]]),
+      SUPPLIERS
+    ).cards[0].lines
+
+  it('counts 41.25 + 16.5 L of cream as 5 cartons at 1,080, and keeps the shares', () => {
+    const lines = mergeWith(product('c', 'liter', 18, { symbol: 'carton', size: 12, price: 216 }), [41.25, 16.5])
+    expect(lines.length).toBe(1)
+    expect(lines[0].buyQty).toBe(57.75)
+    expect(lines[0].pack?.count).toBe(5)
+    expect(lines[0].purchase?.count).toBe(5)
+    expect(lines[0].lineCost).toBe(1080)
+    expect(lines[0].perEvent.map((s) => s.qty)).toEqual([41.25, 16.5])
+  })
+
+  it('counts 363 + 132 eggs as 17 trays', () => {
+    const lines = mergeWith(product('e', 'unit', 1, { symbol: 'tray', size: 30 }), [363, 132])
+    expect(lines[0].pack?.count).toBe(17)
+    expect(lines[0].lineCost).toBe(510)
+  })
+
+  it('leaves a merged line with no pack unchanged', () => {
+    const lines = mergeWith(
+      {
+        _id: 'p1',
+        baseUnit: 'kg',
+        sources: [{ supplierId: 's1', price: 2 }],
+        purchaseOptions: []
+      } as unknown as Product,
+      [3, 4]
+    )
+    expect(lines[0].pack).toBeUndefined()
+    expect(lines[0].buyQty).toBe(7)
+    expect(lines[0].lineCost).toBe(14)
+  })
+
+  it('still rounds once after the stock offset', () => {
+    const p = product('c', 'liter', 18, { symbol: 'carton', size: 12, price: 216 })
+    const { cards } = mergePurchases(
+      [
+        entry('a', plan([raw({ productId: 'c', unit: 'liter', buyQty: 41.25 })])),
+        entry('b', plan([raw({ productId: 'c', unit: 'liter', buyQty: 16.5 })]))
+      ],
+      new Map([['c', p]]),
+      SUPPLIERS,
+      (k) => k,
+      { onHand: [{ productId: 'c', baseQuantity: 20, countedAt: 1000 }], now: 1000 }
+    )
+    expect(cards[0].lines[0].buyQty).toBe(37.75)
+    expect(cards[0].lines[0].pack?.count).toBe(4)
+  })
+})
+
+describe('mergePurchases money and stock per line (plan 940)', () => {
+  const crate = {
+    _id: 'tom',
+    baseUnit: 'kg',
+    sources: [{ supplierId: 's1', price: 6.545454 }],
+    purchaseOptions: [{ unitSymbol: 'ארגז', conversionRate: 11, uom: 'kg', priceOverride: 72 }]
+  } as unknown as Product
+  const products = new Map<string, Product>([['tom', crate]])
+  const tomato = (qty: number): RawLine =>
+    raw({
+      productId: 'tom',
+      buyQty: qty,
+      netQty: qty,
+      lineCost: (qty / 11) * 72,
+      pack: { unit: 'ארגז', size: 11, count: Math.ceil(qty / 11) } as RawLine['pack'],
+      purchase: { unit: 'ארגז', count: Math.ceil(qty / 11) } as RawLine['purchase']
+    })
+
+  it('merges tomatoes 44 + 22 into 6 crates at 432 and the card total is the sum of its lines', () => {
+    const { cards } = mergePurchases(
+      [
+        entry('a', plan([tomato(44), raw({ productId: 'pot', name: 'תפוא', buyQty: 10, lineCost: 50 })])),
+        entry('b', plan([tomato(22), raw({ productId: 'pot', name: 'תפוא', buyQty: 14, lineCost: 70 })]))
+      ],
+      products,
+      SUPPLIERS
+    )
+    const tom = cards[0].lines.find((l) => l.productId === 'tom')!
+    const pot = cards[0].lines.find((l) => l.productId === 'pot')!
+    expect(tom.buyQty).toBe(66)
+    expect(tom.purchase?.count).toBe(6)
+    expect(tom.lineCost).toBeCloseTo(432, 2)
+    expect(pot.buyQty).toBe(24)
+    expect(pot.lineCost).toBe(120)
+    expect(cards[0].total).toBeCloseTo(552, 2)
+  })
+
+  it('keeps the stock result: covered line costs 0 and shows the real stock; a second line gets what is left', () => {
+    const entries = [
+      entry('a', plan([raw({ productId: 'oil', name: 'שמן', unit: 'l', buyQty: 1.44, lineCost: 20 })])),
+      entry('b', plan([raw({ productId: 'rice', name: 'אורז', buyQty: 3.2, lineCost: 16 })]))
+    ]
+    const { cards } = mergePurchases(entries, PRODUCTS, SUPPLIERS, (k) => k, {
+      onHand: [
+        { productId: 'oil', baseQuantity: 2, countedAt: 1000 },
+        { productId: 'rice', baseQuantity: 5, countedAt: 1000 }
+      ],
+      now: 1000
+    })
+    const oil = cards[0].lines.find((l) => l.productId === 'oil')!
+    expect(oil.stock).toEqual(jasmine.objectContaining({ covered: true, inStock: 2, toOrder: 0 }))
+    expect(oil.lineCost).toBe(0)
+    expect(cards[0].total).toBe(0)
+  })
+
+  it('leaves stock null without a count and the card total moves with the offset', () => {
+    const entries = [entry('a', plan([raw({ buyQty: 10, lineCost: 100 })]))]
+    const without = mergePurchases(entries, PRODUCTS, SUPPLIERS)
+    expect(without.cards[0].lines[0].stock ?? null).toBeNull()
+    expect(without.cards[0].total).toBe(100)
+    const withStock = mergePurchases(entries, PRODUCTS, SUPPLIERS, (k) => k, {
+      onHand: [{ productId: 'p1', baseQuantity: 4, countedAt: 1000 }],
+      now: 1000
+    })
+    expect(withStock.cards[0].total).toBe(60)
+  })
+})
+
 describe('mergePurchases', () => {
   it('takes the counted stock off the merged line once and scales each share (plan 854)', () => {
     const entries = [entry('a', plan([raw({})])), entry('b', plan([raw({})]))]

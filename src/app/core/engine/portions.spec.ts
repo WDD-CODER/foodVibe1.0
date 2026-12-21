@@ -3,8 +3,11 @@ import {
   computePortions,
   defaultCoefficient,
   formatCoefficient,
+  formatCoefficientExact,
   isDefaultCoefficient,
-  isValidCoefficient
+  isMeasuredPreparation,
+  isValidCoefficient,
+  startingSharePerGuest
 } from './portions'
 import { makeRecipe } from './testing/event-plan.fixture'
 
@@ -203,6 +206,43 @@ describe('isValidCoefficient', () => {
   })
 })
 
+describe('plan 915: buffet 1.1 costing', () => {
+  const six = [2.63, 14.13, 22.3, 1.3, 0.4, 6.09]
+
+  it('250 guests, wedding 1.2 x buffet 1.1 -> 1.32 and 330 portions on each of six dishes', () => {
+    const e = event(
+      250,
+      six.map(() => ({ portionsPerDiner: 1 })),
+      snap('חתונה', 1.2),
+      snap('buffet_familycc', 1.1)
+    )
+    const rows = computePortions(e, [])
+    for (let i = 0; i < 6; i++) {
+      expect(rows.get(`s1|${i}`)!.coefficient).toBeCloseTo(1.32, 9)
+      expect(rows.get(`s1|${i}`)!.portions).toBe(330)
+    }
+    const total = six.reduce((sum, c) => sum + c * 330, 0)
+    expect(Math.round(total * 100) / 100).toBe(15460.5)
+  })
+
+  it('30 guests with the same pair -> 40 portions', () => {
+    const r = first(event(30, [{ portionsPerDiner: 1 }], snap('חתונה', 1.2), snap('buffet_familycc', 1.1)))
+    expect(r.portions).toBe(40)
+  })
+
+  it('104 guests, private 1.15 x buffet 1.1 -> 1.265 shown as 1.265 and 132 portions', () => {
+    const r = first(event(104, [{ portionsPerDiner: 1 }], snap('פרטי', 1.15), snap('buffet_familycc', 1.1)))
+    expect(formatCoefficientExact(r.coefficient)).toBe('1.265')
+    expect(r.portions).toBe(132)
+  })
+
+  it('formatCoefficientExact keeps up to 3 decimals without trailing zeros', () => {
+    expect(formatCoefficientExact(1.1)).toBe('1.1')
+    expect(formatCoefficientExact(1.32)).toBe('1.32')
+    expect(formatCoefficientExact(1.1 * 1.15)).toBe('1.265')
+  })
+})
+
 describe('formatCoefficient', () => {
   it('rounds half up to 2 decimals without trailing zeros', () => {
     expect(formatCoefficient(1.265)).toBe('1.27')
@@ -210,5 +250,34 @@ describe('formatCoefficient', () => {
     expect(formatCoefficient(1.1)).toBe('1.1')
     expect(formatCoefficient(1)).toBe('1')
     expect(formatCoefficient(1.1 * 1.15)).toBe('1.27')
+  })
+})
+
+describe('starting share of a preparation (plan 916)', () => {
+  const sauce = makeRecipe({ _id: 's', nameHebrew: 'רוטב', yieldAmount: 5440, yieldUnit: 'gram' })
+  const big = makeRecipe({ _id: 'b', nameHebrew: 'גדול', yieldAmount: 12, yieldUnit: 'kg' })
+  const count = makeRecipe({ _id: 'c', nameHebrew: 'בצק', yieldAmount: 20, yieldUnit: 'unit' })
+  const dish = makeRecipe({ _id: 'd', nameHebrew: 'מנה', yieldAmount: 10, yieldUnit: 'kg', recipeType: 'dish' })
+
+  it('spreads the batch over the guests', () => {
+    expect(startingSharePerGuest('preparation', sauce, 50)).toBe(108.8)
+    expect(startingSharePerGuest('preparation', big, 300)).toBe(0.04)
+  })
+
+  it('is 1 with no guests, for a count preparation and for a dish', () => {
+    expect(startingSharePerGuest('preparation', sauce, 0)).toBe(1)
+    expect(startingSharePerGuest('preparation', count, 50)).toBe(1)
+    expect(startingSharePerGuest('dish', dish, 50)).toBe(1)
+    expect(startingSharePerGuest('preparation', undefined, 50)).toBe(1)
+  })
+
+  it('tells a measured preparation from a dish or a count preparation', () => {
+    for (const unit of ['gram', 'kg', 'liter', 'ml']) {
+      expect(isMeasuredPreparation('preparation', makeRecipe({ _id: 'x', nameHebrew: 'x', yieldUnit: unit }))).toBe(
+        true
+      )
+    }
+    expect(isMeasuredPreparation('preparation', count)).toBe(false)
+    expect(isMeasuredPreparation('dish', dish)).toBe(false)
   })
 })

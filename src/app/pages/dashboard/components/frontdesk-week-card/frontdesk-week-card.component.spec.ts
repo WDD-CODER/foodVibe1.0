@@ -89,9 +89,14 @@ describe('FrontDeskWeekCardComponent', () => {
     expect(fixture.nativeElement.querySelector('[data-testid="frontdesk-week-card"]')).not.toBeNull()
   })
 
-  it('does not load for staff', async () => {
-    const spy = await setup(stats(), stats(), false)
-    expect(spy).not.toHaveBeenCalled()
-    expect(fixture.nativeElement.querySelector('[data-testid="frontdesk-week-card"]')).toBeNull()
+  it('a staff user sees the week sentence from the counts and no ₪ amount (plan 919)', async () => {
+    const staffAnswer = stats({ afterHoursPct: 0, medianMinutesToDecision: null })
+    const { baseline, ...noBaseline } = staffAnswer
+    void baseline
+    const spy = await setup(noBaseline as FrontDeskStats, noBaseline as FrontDeskStats, false)
+    expect(spy).toHaveBeenCalled()
+    expect(fixture.nativeElement.querySelector('[data-testid="frontdesk-week-card"]')).not.toBeNull()
+    expect(text()).toContain('השבוע התקבלו 4 בקשות (0 מחוץ לשעות הפתיחה)')
+    expect(text()).not.toContain('₪')
   })
 })

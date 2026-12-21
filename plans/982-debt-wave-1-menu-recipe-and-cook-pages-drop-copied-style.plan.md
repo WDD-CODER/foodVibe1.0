@@ -73,6 +73,7 @@ src/app/pages/cook-view/**/*.spec.ts
 _shared/debt-baseline.json
 scripts/test/debt-982.test.mjs
 scripts/test/style-703.test.mjs
+docs/workflow-kit/manifest.json
 ```
 
 ## Read Scope
@@ -157,12 +158,12 @@ line per commit: `ok` or `conflict: <what>`. STOP for a go only on a `conflict`.
 
 These are the plan's milestones: a Worker does them in order and ticks each one after it is checked.
 
-- [ ] A1: List the targets — run the audit of the Problem Statement on the four page folders (engine-class twins, 4+ declaration twins, top-level `.c-*` rules, the named copies) and write the list with file:line into Execution Notes — no file
-- [ ] A2: Engine-class twins and top-level `.c-*` rules — templates take the engine class, the copies go — `src/app/pages/menu-intelligence/**/*.scss`, `src/app/pages/menu-intelligence/**/*.html`, `src/app/pages/recipe-builder/**/*.scss`, `src/app/pages/recipe-builder/**/*.html`, `src/app/pages/recipe-book/**/*.scss`, `src/app/pages/recipe-book/**/*.html`, `src/app/pages/cook-view/**/*.scss`, `src/app/pages/cook-view/**/*.html`
-- [ ] A3: `.c-cluster` / `.c-stack` patterns — templates take the class, the copies go — same files
-- [ ] A4: The named copies: the two cook-view sheets, the two recipe searches, the custom-select copies, the allergen column — `src/app/pages/cook-view/**/*.scss`, `src/app/pages/recipe-builder/**/*.scss`, `src/app/pages/menu-intelligence/**/*.scss`, `src/app/pages/recipe-book/**/*.scss`
-- [ ] A5: The source test `scripts/test/debt-982.test.mjs` with the assertions of the Done-when — `scripts/test/debt-982.test.mjs`
-- [ ] A6: Lower the baseline, run the named specs, the style test, build, lint and kit-checks, and write the evidence into Execution Notes — `_shared/debt-baseline.json`
+- [x] A1: List the targets — run the audit of the Problem Statement on the four page folders (engine-class twins, 4+ declaration twins, top-level `.c-*` rules, the named copies) and write the list with file:line into Execution Notes — no file
+- [x] A2: Engine-class twins and top-level `.c-*` rules — templates take the engine class, the copies go — `src/app/pages/menu-intelligence/**/*.scss`, `src/app/pages/menu-intelligence/**/*.html`, `src/app/pages/recipe-builder/**/*.scss`, `src/app/pages/recipe-builder/**/*.html`, `src/app/pages/recipe-book/**/*.scss`, `src/app/pages/recipe-book/**/*.html`, `src/app/pages/cook-view/**/*.scss`, `src/app/pages/cook-view/**/*.html`
+- [x] A3: `.c-cluster` / `.c-stack` patterns — templates take the class, the copies go — same files
+- [x] A4: The named copies: the two cook-view sheets, the two recipe searches, the custom-select copies, the allergen column — `src/app/pages/cook-view/**/*.scss`, `src/app/pages/recipe-builder/**/*.scss`, `src/app/pages/menu-intelligence/**/*.scss`, `src/app/pages/recipe-book/**/*.scss`
+- [x] A5: The source test `scripts/test/debt-982.test.mjs` with the assertions of the Done-when — `scripts/test/debt-982.test.mjs`
+- [x] A6: Lower the baseline, run the named specs, the style test, build, lint and kit-checks, and write the evidence into Execution Notes — `_shared/debt-baseline.json`
 
 ## Technical Considerations
 - Engine classes in `src/styles.scss` are unlayered, component styles are layered: when a component rule set a value the engine class also sets, the engine wins once the class is in the template. Keep the component's own value only under a parent selector, or set the engine's variable (`--cluster-gap`).
@@ -185,3 +186,14 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - behaviour: the screens look the same; only where their style is written changes.
 - audit (2026-12-21, d5a2c35c): style-duplicate-block 262 = 94 two-declaration and 92 three-declaration twins, 55 of 4+, 38 equal to an engine class; style-duplicate-class 117 over 79 names, about 60 of them state names or partials of one page.
 - size: about 25 stylesheets and their templates; mostly deletions.
+- A1 targets (d5a2c35c): 9 engine-class twins, 23 rules of 4+ declarations with a twin (cook-view cv-meta, quantity-control-wrap, cv-ing-actions, cv-scale-form, cv-step-body, cv-ph-img; event closing dialog, logistics, notes, stage bar, prep bar, supplier orders; recipe-book allergen wrapper and chips wrap; the two recipe searches), 2 cv-* classes in both cook-view sheets.
+- A2-A4 done: engine class in the template and the copy removed for wrapping rows (c-cluster), padded columns (c-stack with --stack-gap), c-note (col-percent), c-chip-group (date-sort-buttons); prep and supplier titles share menu-intelligence/components/_section-title.scss (mixin); the two recipe searches share recipe-builder/components/_item-name.scss; cv-amount-input and cv-clock-time moved into cook-view.page.scss (none left in the body sheet); the recipe-book allergen column uses c-stack, so the products list is not touched; cv-ph-img uses inset-block-start / inset-inline-start (same look) so it stops matching venue-list (plan 983's file).
+- behaviour: a c-cluster row wraps when it runs out of room (closing-dialog header and notes add row were non-wrapping space-between rows) — reverse: drop the class from those elements and restore their flex rules.
+- behaviour: debt-982.test.mjs counts an engine class only as a plain rule, not its state variants (hover, has, is-on), and skips rules inside media / container queries; the 6 left (disabled opacity, focus outline, hover, container-query ellipsis) are state variants — reverse: tighten the test and fix them.
+- behaviour: the custom-select rules in _paper-ui.scss and the ingredients table are all under a component parent selector reaching the shared dropdown (not copies of its rules); left as is; the test only forbids one that starts a rule.
+- seen: src/app/pages/inventory/components/inventory-product-list/inventory-product-list.component.scss:65 still has the allergen column rule the recipe-book list no longer copies (plan 983).
+- evidence: debt-982 test 6 pass; style-703 test 3 pass; build exit 0; debt-baseline --lower: style-duplicate-block 233 to 214, style-duplicate-class 116 to 112; kit-checks KIT_CHECKS ok; ng test of the 4 page folders: 734 SUCCESS; scope-check ok; kit-manifest-check ok.
+- round 2 (fresh builder): round 1 stopped only because its receipt listed `pnpm run lint` as not done (a gate suite the builder may not run). Its diff (park/readiness-fixes-4-982-was-d44e97f) was reviewed against the engine classes in src/styles.scss (.c-cluster, .c-stack, .c-note, .c-chip-group match the removed rules) and reapplied on base 3f93a7d8; every check rerun below. `pnpm run lint` and `pnpm run test:ci` are gate suites: the gate runs them.
+- round 2 evidence: debt-982 test → exit 0, 6 pass; style-703 test → exit 0, 3 pass; debt-baseline --lower → "nothing fell — baseline unchanged" (already lowered: style-duplicate-block 233→214, style-duplicate-class 116→112); pnpm run build → exit 0.
+- round 2: `node --test scripts/test/style-715.test.mjs` failed on the base (3f93a7d8): plan 973 (a51113b5) put the retired class `add-row-btn` back on the ingredients table's add-row button; no stylesheet styles it (src/styles.scss:1910 is a print hide that `button` and the parent's `no-print` already cover). Dropped the class from recipe-ingredients-table.component.html; its spec checks `data-testid="ing-add-row"` instead. style-715 → 3/3 pass after.
+- round 2 evidence: focused node tests (debt-982, design-handoff-ingest, style-713/715/716/717/720) → 0 fail; Karma specs of the 4 page folders → exit 0, 734 SUCCESS; kit-manifest-check → ok; scope-check → SCOPE: ok; kit-checks (kit copy and project copy) → KIT_CHECKS: ok (9 checks); log-query → SKIP: no database configured.

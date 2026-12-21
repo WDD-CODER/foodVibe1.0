@@ -176,7 +176,7 @@ async function afterStored(db, conversation, { buttonId, at, messageId }, log) {
 }
 
 async function handleInbound(db, input, { log = logger } = {}) {
-  const { businessId, channel, waId, guestName, text, buttonId, providerMessageId, at, actor } = input;
+  const { businessId, channel, waId, guestName, text, buttonId, providerMessageId, at, actor, clientId, requestId } = input;
   const messages = db.collection('messages');
   const duplicateAnswer = async () => {
     const m = await messages.findOne({ businessId, providerMessageId });
@@ -187,14 +187,19 @@ async function handleInbound(db, input, { log = logger } = {}) {
 
   const transport = channelFor({ channel });
   const test = !transport.real;
-  const { client, created: clientCreated } = await upsertClientByPhone(db, businessId, {
-    name: guestName || waId, phone: waId, source: transport.clientSource, actor: actor ?? defaultActor(),
-  });
-  if (test && clientCreated) {
-    await db.collection('clients').updateOne({ _id: client._id, businessId }, { $set: { tags: ['test'], kinds: ['lead'] } });
+  // Plan 931: a request that already has its client brings `clientId`; no client is looked up or created.
+  let ownerId = clientId;
+  if (!ownerId) {
+    const { client, created: clientCreated } = await upsertClientByPhone(db, businessId, {
+      name: guestName || waId, phone: waId, source: transport.clientSource, actor: actor ?? defaultActor(), forTest: test,
+    });
+    if (test && clientCreated) {
+      await db.collection('clients').updateOne({ _id: client._id, businessId }, { $set: { tags: ['test'], kinds: ['lead'] } });
+    }
+    ownerId = client._id;
   }
   const { conversation, created } = await findOrCreateConversation(db, {
-    businessId, channel, waId, clientId: client._id, at, test,
+    businessId, channel, waId, clientId: ownerId, at, test, requestId,
   });
   const row = {
     _id: newId(), businessId, conversationId: conversation._id, direction: 'in', author: 'guest',

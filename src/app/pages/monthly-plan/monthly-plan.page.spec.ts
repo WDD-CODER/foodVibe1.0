@@ -8,10 +8,15 @@ import { TranslationService } from '@services/translation.service'
 import { UserMsgService } from '@services/user-msg.service'
 import { LoggingService } from '@services/logging.service'
 import { ConfirmModalService } from '@services/confirm-modal.service'
+import { MenuDishCostService } from '@services/menu-dish-cost.service'
+import { MenuDishDataService } from '@services/menu-dish-data.service'
+import { KitchenStateService } from '@services/kitchen-state.service'
 import { MonthlyPlanPage } from './monthly-plan.page'
-import { MonthPlanService } from './services/month-plan.service'
+import { MonthPlanService, type InvoicePurchases, type UnfinishedLine } from './services/month-plan.service'
+import dictionary from '../../../../public/assets/data/dictionary.json'
 import { By } from '@angular/platform-browser'
 import { TooltipDirective } from 'src/app/shared/tooltip/tooltip.directive'
+import { DisabledWhyDirective } from 'src/app/shared/tooltip/disabled-why.directive'
 
 /** The text the shared tooltip on this element carries (what the browser `title` used to hold). */
 function tipOf(fixture: ComponentFixture<unknown>, el: Element | null | undefined): string | null {
@@ -39,6 +44,16 @@ const month = (key: string, over: Partial<MonthPlan> = {}): MonthPlan =>
     purchases: { actual: null },
     ...over
   }) as MonthPlan
+
+const sumOf = (over: Partial<InvoicePurchases> = {}): InvoicePurchases => ({
+  total: 0,
+  invoices: 0,
+  lines: 0,
+  undated: 0,
+  unfinished: 0,
+  unfinishedLines: [],
+  ...over
+})
 
 describe('MonthlyPlanPage (plan 727)', () => {
   let fixture: ComponentFixture<MonthlyPlanPage>
@@ -75,8 +90,36 @@ describe('MonthlyPlanPage (plan 727)', () => {
     await settle()
   }
 
-  async function setup(list: MonthPlan[] | Error): Promise<void> {
-    service = jasmine.createSpyObj('MonthPlanService', ['list', 'get', 'create', 'update'])
+  let recipesLoaded = false
+  let recipesOk = true
+  const ensureRecipesLoaded = jasmine.createSpy('ensureRecipesLoaded').and.callFake(async () => {
+    if (recipesOk) recipesLoaded = true
+    return recipesOk
+  })
+  const COSTS: Record<string, number> = { burger: 16.8, salad: 5.38, pasta: 5.26, schnitzel: 12.55, lemonade: 2.5 }
+
+  /** `words`: the real texts of the keys a test reads; every other key is shown as itself. */
+  async function setup(
+    list: MonthPlan[] | Error,
+    words: Record<string, string> = {},
+    invoices: InvoicePurchases | Error = sumOf()
+  ): Promise<void> {
+    recipesLoaded = false
+    recipesOk = true
+    ensureRecipesLoaded.calls.reset()
+    service = jasmine.createSpyObj('MonthPlanService', [
+      'list',
+      'get',
+      'create',
+      'update',
+      'close',
+      'invoicePurchases',
+      'closeInvoiceLine'
+    ])
+    if (invoices instanceof Error) service.invoicePurchases.and.rejectWith(invoices)
+    else service.invoicePurchases.and.resolveTo(invoices)
+    service.closeInvoiceLine.and.resolveTo()
+    service.close.and.callFake(async (m: string) => month(m, { status: 'closed' }))
     if (list instanceof Error) service.list.and.rejectWith(list)
     else service.list.and.resolveTo(list)
     userMsg = jasmine.createSpyObj('UserMsgService', ['onSetSuccessMsg', 'onSetErrorMsg'])
@@ -87,9 +130,32 @@ describe('MonthlyPlanPage (plan 727)', () => {
       providers: [
         provideRouter([]),
         { provide: MonthPlanService, useValue: service },
-        { provide: TranslationService, useValue: { translate: (k: string) => k } },
+        { provide: TranslationService, useValue: { translate: (k: string) => words[k] ?? k } },
         { provide: UserMsgService, useValue: userMsg },
         { provide: ConfirmModalService, useValue: confirm },
+        { provide: KitchenStateService, useValue: { ensureRecipesLoaded } },
+        {
+          provide: MenuDishDataService,
+          useValue: {
+            load: () => Promise.resolve(),
+            loadFailed_: () => false,
+            allDishes_: () =>
+              Object.keys(COSTS).map((id) => ({
+                _id: id,
+                name: id,
+                costSource: id === 'lemonade' ? 'typed' : 'recipe'
+              }))
+          }
+        },
+        {
+          provide: MenuDishCostService,
+          useValue: {
+            costOf: (dish: { _id: string }) =>
+              dish._id === 'lemonade' || recipesLoaded
+                ? { state: 'costed', costPerPortion: COSTS[dish._id], missing: [] }
+                : { state: 'missing', costPerPortion: null, missing: [] }
+          }
+        },
         { provide: LoggingService, useValue: jasmine.createSpyObj('LoggingService', ['error', 'warn', 'info']) }
       ]
     })
@@ -97,6 +163,162 @@ describe('MonthlyPlanPage (plan 727)', () => {
     fixture = TestBed.createComponent(MonthlyPlanPage)
     await settle()
   }
+
+  describe('plan 926: closing straight from the address bar', () => {
+    it('loads the recipes first, so every dish freezes its real cost', async () => {
+      await setup([month('2026-12')])
+      press('mp-close')
+      await settle()
+      expect(ensureRecipesLoaded).toHaveBeenCalled()
+      const dishes = service.close.calls.mostRecent().args[1] as { menuDishId: string; costPerPortion: number | null }[]
+      expect(dishes.map((d) => [d.menuDishId, d.costPerPortion])).toEqual([
+        ['burger', 16.8],
+        ['salad', 5.38],
+        ['pasta', 5.26],
+        ['schnitzel', 12.55],
+        ['lemonade', 2.5]
+      ])
+    })
+
+    it('refuses the close and freezes nothing when the recipes fail to load', async () => {
+      await setup([month('2026-12')])
+      recipesOk = false
+      press('mp-close')
+      await settle()
+      expect(service.close).not.toHaveBeenCalled()
+      expect(userMsg.onSetErrorMsg).toHaveBeenCalledWith('mp_close_failed')
+    })
+  })
+
+  describe('plan 924: the month tells the truth about its invoices', () => {
+    const { mp_invoices_summary_count, mp_closed_invoices_changed } = dictionary.general
+    const WORDS = { mp_invoices_summary_count, mp_closed_invoices_changed }
+    const rice: UnfinishedLine = {
+      invoiceId: 'inv-88140',
+      invoiceNumber: '88140',
+      supplierName: 'ספק יבש',
+      printedName: 'אורז',
+      amount: 275,
+      line: 3
+    }
+    const before = sumOf({ total: 600, invoices: 5, lines: 4, unfinished: 1, unfinishedLines: [rice] })
+    const after = sumOf({ total: 875, invoices: 5, lines: 5 })
+    const purchasesChip = () => text('mp-purchases-actual-chip')
+    const fill = async () => {
+      press('mp-from-invoices')
+      await settle()
+    }
+
+    it('names the line left out, and closing it fills the purchases box with the new sum, unsaved', async () => {
+      await setup([month('2026-12')], WORDS, before)
+      await fill()
+      expect(purchasesChip()).toContain('₪600.00')
+      expect(text('mp-invoices-line')).toBe('5 חשבוניות · 0 ללא תאריך · שורות לא סגורות: 1')
+      const row = text('mp-unfinished-row')
+      for (const part of ['88140', 'אורז', '₪275.00']) expect(row).toContain(part)
+      const closeButton = fixture.debugElement.query(By.css('[data-testid="mp-unfinished-close"]'))
+      expect(closeButton.injector.get(DisabledWhyDirective).disabledWhyTip()).toBe('mp_unfinished_close_hint')
+
+      service.invoicePurchases.and.resolveTo(after)
+      press('mp-unfinished-close')
+      await settle()
+      expect(service.closeInvoiceLine).toHaveBeenCalledOnceWith('2026-12', 'inv-88140', 3)
+      expect(purchasesChip()).toContain('₪875.00')
+      expect(text('mf-actual-foodCost')).toContain('₪875.00')
+      expect(text('mp-invoices-line')).toContain('שורות לא סגורות: 0')
+      expect(byId('mp-unfinished')).toBeNull()
+      expect(service.update).not.toHaveBeenCalled()
+      expect(byId<HTMLButtonElement>('mp-save')!.disabled).toBeFalse()
+    })
+
+    it('a second press while the line is closing sends nothing more', async () => {
+      await setup([month('2026-12')], WORDS, before)
+      await fill()
+      let done!: () => void
+      service.closeInvoiceLine.and.returnValue(new Promise<void>((resolve) => (done = resolve)))
+      press('mp-unfinished-close')
+      expect(byId('mp-unfinished-close')!.getAttribute('aria-disabled')).toBe('true')
+      press('mp-unfinished-close')
+      press('mp-from-invoices')
+      done()
+      await settle()
+      expect(service.closeInvoiceLine).toHaveBeenCalledTimes(1)
+      expect(service.invoicePurchases).toHaveBeenCalledTimes(2)
+    })
+
+    it('a refused close says so and keeps the line and the sum', async () => {
+      await setup([month('2026-12')], WORDS, before)
+      await fill()
+      service.closeInvoiceLine.and.rejectWith({ status: 0 })
+      press('mp-unfinished-close')
+      await settle()
+      expect(userMsg.onSetErrorMsg).toHaveBeenCalledOnceWith('mp_unfinished_failed')
+      expect(text('mp-unfinished-row')).toContain('88140')
+      expect(byId('mp-unfinished-close')!.getAttribute('aria-disabled')).toBeNull()
+      expect(purchasesChip()).toContain('₪600.00')
+    })
+
+    it('a line with no amount is listed with no button', async () => {
+      const bare = { ...rice, amount: null }
+      await setup([month('2026-12')], WORDS, { ...before, unfinishedLines: [bare] })
+      await fill()
+      expect(text('mp-unfinished-row')).toContain('אורז')
+      expect(byId('mp-unfinished-close')).toBeNull()
+    })
+
+    it('opening another month forgets the lines of the first', async () => {
+      await setup([month('2026-12'), month('2026-11')], WORDS, before)
+      await fill()
+      await (fixture.componentInstance as unknown as { pick(m: string): Promise<void> }).pick('2026-11')
+      await settle()
+      expect(byId('mp-unfinished')).toBeNull()
+    })
+
+    const closed = (source: 'typed' | 'invoices') =>
+      month('2026-12', { status: 'closed', purchases: { actual: 100, source } })
+
+    it('a closed month says that invoices landed in it since, with both sums', async () => {
+      await setup([closed('invoices')], WORDS, sumOf({ total: 300, invoices: 2, lines: 2 }))
+      expect(text('mp-closed-invoices')).toBe(
+        'מאז הסגירה נוספו חשבוניות לחודש: לפי החשבוניות ₪300.00, בחודש הסגור ₪100.00. פתחו מחדש כדי לעדכן.'
+      )
+      expect(purchasesChip()).toContain('₪100.00')
+    })
+
+    it('says nothing when the sums agree, when the reading fails, or when the purchases were typed', async () => {
+      await setup([closed('invoices')], WORDS, sumOf({ total: 100, invoices: 1, lines: 1 }))
+      expect(service.invoicePurchases).toHaveBeenCalledTimes(1)
+      expect(byId('mp-closed-invoices')).toBeNull()
+      TestBed.resetTestingModule()
+      await setup([closed('invoices')], WORDS, new Error('down'))
+      expect(service.invoicePurchases).toHaveBeenCalledTimes(1)
+      expect(byId('mp-closed-invoices')).toBeNull()
+      expect(byId('mp-revenue')).not.toBeNull()
+      TestBed.resetTestingModule()
+      await setup([closed('typed')], WORDS, sumOf({ total: 300, invoices: 2 }))
+      expect(service.invoicePurchases).not.toHaveBeenCalled()
+      expect(byId('mp-closed-invoices')).toBeNull()
+    })
+  })
+
+  describe('plan 924: the month the page opens on', () => {
+    beforeEach(() => {
+      jasmine.clock().install()
+      jasmine.clock().mockDate(new Date('2026-12-16T10:00:00Z'))
+    })
+    afterEach(() => jasmine.clock().uninstall())
+    const openMonth = () => (fixture.componentInstance as unknown as { open_(): MonthPlan | null }).open_()?.month
+
+    it('the current month when it is stored, not the newest', async () => {
+      await setup([month('2027-03'), month('2026-12')])
+      expect(openMonth()).toBe('2026-12')
+    })
+
+    it('the newest month when the current one is not stored', async () => {
+      await setup([month('2027-03'), month('2026-10')])
+      expect(openMonth()).toBe('2027-03')
+    })
+  })
 
   it('shows the empty state with the new month button when there are no months', async () => {
     await setup([])
@@ -302,7 +524,8 @@ describe('MonthlyPlanPage (plan 727)', () => {
     it('the fixed «חלקי» flag carries the lines without an actual and describes itself', async () => {
       await setup([month('2026-11')])
       const flag = byId('mp-flag-fixed-partial')!
-      expect(tipOf(fixture, flag)).toBe('mp_fixed_missing_lines')
+      // Plan 924: it also says that an unused line can be deleted.
+      expect(tipOf(fixture, flag)).toBe('mp_fixed_missing_lines\nmp_fixed_unused_hint')
       expect(el().querySelector('#' + flag.getAttribute('aria-describedby'))!.textContent).toBe(tipOf(fixture, flag))
       press('fc-mode-rough')
       expect(tipOf(fixture, byId('mp-flag-fixed-partial')!)).toBe('mp_missing')

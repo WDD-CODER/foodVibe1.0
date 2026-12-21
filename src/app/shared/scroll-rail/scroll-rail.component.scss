@@ -14,6 +14,14 @@
   --sr-arrow-size: 1.75rem;
 }
 
+// Plan 970: finger-sized arrows on a phone. On a tablet the arrows are 28px by the Human's decision of 2026-12-20
+// (plan 974), a deliberate exception to the 44px rule: the top bar needs the room.
+@media (max-width: $break-phone-max) {
+  :host {
+    --sr-arrow-size: var(--tap);
+  }
+}
+
 .sr-frame {
   position: relative;
   flex: 0 1 auto;
@@ -192,11 +200,6 @@
     visibility: hidden;
     pointer-events: none;
     opacity: 0;
-  }
-
-  &:focus-visible {
-    outline: 2px solid var(--border-focus);
-    outline-offset: 2px;
   }
 }
 

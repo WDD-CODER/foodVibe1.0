@@ -85,7 +85,8 @@ export function applyStockOffset(
       const ageDays = Math.max(0, Math.floor((now - row.countedAt) / DAY_MS))
       const result: StockOffsetResult = {
         needed: line.buyQty,
-        inStock: ignored ? row.baseQuantity : used,
+        // Plan 940: the stock that was there before this line, not the part the line used.
+        inStock: ignored ? row.baseQuantity : available,
         toOrder: ignored ? line.buyQty : toOrder,
         countedAt: row.countedAt,
         ageDays,

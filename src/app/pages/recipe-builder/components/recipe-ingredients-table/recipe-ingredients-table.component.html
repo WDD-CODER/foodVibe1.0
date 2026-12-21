@@ -4,7 +4,7 @@
     <div class="col-name">{{ 'ingredient' | translatePipe }}</div>
     <div class="col-unit">{{ 'unit' | translatePipe }}</div>
     <div class="col-quantity" appNumberBox>{{ 'quantity' | translatePipe }}</div>
-    <div class="col-percent">{{ 'percent' | translatePipe }}</div>
+    <div class="c-note col-percent">{{ 'percent' | translatePipe }}</div>
     <div class="col-cost">{{ 'cost' | translatePipe }}</div>
     <!-- <div class="col-actions">{{ 'actions' | translatePipe }}</div> -->
   </div>
@@ -87,10 +87,21 @@
                   type="button"
                   class="c-chip c-chip--tag c-chip--sm c-chip--amber rb-pulse"
                   (click)="$event.stopPropagation(); onQuickEditBadgeClick(group, $index, 'incomplete')"
-                  [attr.aria-label]="'product_warning_hint' | translatePipe"
-                  [appTooltip]="'product_warning_hint' | translatePipe"
+                  [attr.aria-label]="warningHint(group)"
+                  [appTooltip]="warningHint(group)"
                 >
                   <lucide-icon name="alert-triangle" [size]="14"></lucide-icon>
+                </button>
+              } @else if (isRemovedRow(group)) {
+                <button
+                  type="button"
+                  class="c-chip c-chip--tag c-chip--sm c-chip--teal"
+                  data-testid="rb-row-restore"
+                  (click)="$event.stopPropagation(); onRestoreRow(group)"
+                  [appTooltip]="'ingredient_removed_hint' | translatePipe"
+                >
+                  <lucide-icon name="undo-2" [size]="14"></lucide-icon>
+                  <span>{{ 'trash_recover' | translatePipe }}</span>
                 </button>
               } @else if (isUnlinkedRow(group)) {
                 <button
@@ -192,7 +203,7 @@
           </div>
         </div>
 
-        <div class="col-percent">
+        <div class="c-note col-percent">
           <span class="percent-value">{{ getPercentageDisplay(group) }}</span>
         </div>
 
@@ -245,10 +256,16 @@
   </div>
 
   @if (!ingredientsFormArray().disabled) {
-    <button type="button" class="paste-ingredients-btn c-btn-ghost--sm" (click)="isPasteOpen_.set(true)">
-      <lucide-icon name="clipboard-paste" [size]="16"></lucide-icon>
-      {{ 'paste_ingredients' | translatePipe }}
-    </button>
+    <div class="ingredients-actions no-print">
+      <button type="button" class="c-btn-ghost" data-testid="ing-add-row" (click)="addIngredient.emit()">
+        <lucide-icon name="plus" [size]="18"></lucide-icon>
+        {{ 'add_row' | translatePipe }}
+      </button>
+      <button type="button" class="paste-ingredients-btn c-btn-ghost--sm" (click)="isPasteOpen_.set(true)">
+        <lucide-icon name="clipboard-paste" [size]="16"></lucide-icon>
+        {{ 'paste_ingredients' | translatePipe }}
+      </button>
+    </div>
   }
 
   <app-paste-ingredients-dialog

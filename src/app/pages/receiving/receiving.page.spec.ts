@@ -216,6 +216,13 @@ describe('ReceivingPage (plan 846)', () => {
       }
     })
 
+    it('plan 923: names the Israel delivery day in the credit reference', async () => {
+      await create()
+      const page = fixture.componentInstance as unknown as { creditReference(r: GoodsReceipt): unknown }
+      const late = receipt({ receivedAt: Date.parse('2026-12-16T22:30:00Z') }, {})
+      expect(page.creditReference(late)).toEqual({ kind: 'delivery', date: '2026-12-17' })
+    })
+
     it('opens the popup', async () => {
       data = { order: makeOrder(), receipts: [receipt({}, { rejectedQty: 1, receivedQty: 9, expectedPrice: 5 })] }
       await create()
@@ -240,6 +247,102 @@ describe('ReceivingPage (plan 846)', () => {
       data = { order: makeOrder(), receipts: [receipt({}, { rejectedQty: 1, receivedQty: 9 })] }
       await create()
       expect(button()).toBeNull()
+    })
+  })
+
+  describe('credit and units per line (plan 935, F-042)', () => {
+    type Typing = {
+      setRejected(i: number, v: string): void
+      setReceived(i: number, v: string): void
+      closeOrder_: { set(v: boolean): void }
+    }
+    const order = (): PurchaseOrder => ({
+      ...makeOrder('sent'),
+      lines: [
+        { productId: 'p1', name: 'מלפפונים', unit: 'kg', buyQty: 3, expectedPrice: 18 },
+        { productId: 'p2', name: 'בזיליקום', unit: 'kg', buyQty: 0.5, expectedPrice: 40 }
+      ]
+    })
+    const text = (id: string): string => el().querySelector(`[data-testid="${id}"]`)?.textContent?.trim() ?? ''
+
+    beforeEach(() => {
+      TEXTS['receiving_line_credit'] = 'זיכוי'
+      TEXTS['kg'] = 'ק"ג'
+      TEXTS['receiving_received_with_rejects'] = 'התקבל, חלק נפסל'
+    })
+    afterEach(() => {
+      delete TEXTS['receiving_line_credit']
+      delete TEXTS['kg']
+      delete TEXTS['receiving_received_with_rejects']
+    })
+
+    it('shows each line its own credit, keeps the form total and writes the unit in Hebrew', async () => {
+      data = { order: order(), receipts: [] }
+      await create()
+      const typing = fixture.componentInstance as unknown as Typing
+      typing.setRejected(0, '1')
+      typing.setReceived(1, '0.3')
+      typing.closeOrder_.set(true)
+      fixture.detectChanges()
+      expect(text('rc-line-credit-0')).toBe('זיכוי: ₪6.00')
+      expect(text('rc-line-credit-1')).toBe('זיכוי: ₪16.00')
+      expect(text('rc-credit-preview')).toContain('₪22.00')
+      expect(el().textContent).toContain('3 ק"ג')
+      expect(el().textContent).not.toContain('kg')
+    })
+
+    it('shows a cook no credit', async () => {
+      owner = false
+      data = { order: order(), receipts: [] }
+      await create()
+      const typing = fixture.componentInstance as unknown as Typing
+      typing.setRejected(0, '1')
+      typing.closeOrder_.set(true)
+      fixture.detectChanges()
+      expect(el().querySelector('[data-testid="rc-line-credit-0"]')).toBeNull()
+      expect(el().querySelector('[data-testid="rc-credit-preview"]')).toBeNull()
+    })
+
+    it('does not say received in full on a line whose goods were damaged, and lists the earlier credit per line', async () => {
+      data = {
+        order: { ...order(), status: 'received' },
+        receipts: [
+          {
+            _id: 'r1',
+            receivedAt: Date.UTC(2026, 11, 2),
+            receivedBy: 'me',
+            closedOrder: true,
+            lines: [
+              {
+                lineIndex: 0,
+                name: 'מלפפונים',
+                unit: 'kg',
+                orderedQty: 3,
+                receivedQty: 3,
+                rejectedQty: 1,
+                expectedPrice: 6,
+                outcome: 'damaged'
+              },
+              {
+                lineIndex: 1,
+                name: 'בזיליקום',
+                unit: 'kg',
+                orderedQty: 0.5,
+                receivedQty: 0.5,
+                rejectedQty: 0,
+                expectedPrice: 80,
+                outcome: 'ok'
+              }
+            ]
+          } as unknown as GoodsReceipt
+        ]
+      }
+      await create()
+      expect(text('rc-line-0')).toContain('התקבל, חלק נפסל')
+      expect(text('rc-line-0')).not.toContain('receiving_received_full')
+      expect(text('rc-line-1')).toContain('receiving_received_full')
+      expect(el().querySelectorAll('[data-testid="rc-receipt-line-credit"]').length).toBe(1)
+      expect(text('rc-receipt-line-credit')).toContain('₪6.00')
     })
   })
 

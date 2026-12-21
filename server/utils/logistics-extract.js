@@ -70,11 +70,15 @@ function cleanLogisticsDraft({ questions, model, storedAnswers = [], sections = 
     if (labels.has(lower) || keys.has(label)) continue
     if (!LOGISTICS_DRAFT_STATUSES.includes(x.status)) continue
     labels.add(lower)
+    const quantity = validQuantity(x.quantity) && x.quantity > 0 ? x.quantity : undefined
+    const note = cleanText(x.text)
     adhoc.push(clean({
       label,
       section: x.section && sections.includes(x.section) ? x.section : 'other',
       status: x.status,
-      text: cleanText(x.text) || undefined,
+      quantity,
+      // A note that is only the number would repeat what the quantity box already holds.
+      text: note && !(quantity !== undefined && note === String(quantity)) ? note : undefined,
     }))
   }
 

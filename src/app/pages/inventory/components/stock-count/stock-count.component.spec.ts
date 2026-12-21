@@ -449,7 +449,7 @@ describe('StockCountComponent', () => {
       expect(listed.length).toBe(2)
       expect(listed[0].textContent).toContain('stk_count_status_draft')
       expect(listed[1].textContent).toContain('stk_count_status_final')
-      expect(listed[1].getAttribute('aria-disabled')).toBe('true')
+      expect(listed[1].getAttribute('aria-disabled')).toBeNull()
       listed[0].click()
       await settle()
       expect(btn('stk-tab-sheet').classList).toContain('active')
@@ -743,6 +743,96 @@ describe('StockCountComponent', () => {
       expect(sent.source).toBe('voice')
       expect(sent.draftIds!.length).toBe(20)
       expect(sent.draftIds![0]).toBe('old')
+    })
+  })
+
+  describe('plan 962 — AI rows on top, the waiting ones marked', () => {
+    const child = () =>
+      fixture.debugElement.query(By.directive(StockAiDraftComponent)).componentInstance as StockAiDraftComponent
+    const names = () => rows().map((r) => r.querySelector('.stock-count__name span')!.textContent!.trim())
+    const rowOf = (name: string) => rows()[names().indexOf(name)]
+    const has = (name: string, id: string) => rowOf(name).querySelector(`[data-testid="${id}"]`) !== null
+    const noUnit = { productId: 'b', quantity: 3, unit: null, unitMissing: true }
+    const counted = { productId: 'c', quantity: 2, unit: 'kg' }
+    const emit = async (lines: StockExtractResponse['lines']): Promise<void> => {
+      child().extracted.emit({ answer: { draftId: null, lines, unmatched: [] }, source: 'text' })
+      await settle()
+    }
+    const start = () => setup([product('a', 'אורז'), product('b', 'קמח'), product('c', 'תפוח'), product('d', 'בצל')])
+    const countRice = async (): Promise<void> => {
+      comp().setAmount(product('a', 'אורז'), 1)
+      await settle()
+    }
+    const moveCounted = async (): Promise<void> => {
+      btn('stk-move-counted').click()
+      await settle()
+    }
+
+    it('(1) a line with no unit is first, unchecked, and marked as waiting', async () => {
+      await start()
+      await emit([noUnit])
+      expect(names()[0]).toBe('קמח')
+      expect(chipOf(rows()[0]).checked).toBeFalse()
+      expect(has('קמח', 'stk-ai-needs-action')).toBeTrue()
+      expect(has('קמח', 'stk-ai-tag')).toBeFalse()
+      expect(rows()[0].textContent).toContain('stk_ai_needs_action')
+      expect(rows()[0].classList).toContain('stock-count__row--needs-action')
+    })
+
+    it('(1b) the warning tint of the waiting row shows over the global cell background', async () => {
+      await start()
+      await emit([noUnit])
+      const tint = (name: string) => getComputedStyle(rowOf(name).querySelector('.c-list-body-cell')!).backgroundColor
+      expect(tint('קמח')).not.toBe(tint('אורז'))
+    })
+
+    it('(2) the waiting row is above a counted AI row, which keeps the plain chip', async () => {
+      await start()
+      await emit([counted, noUnit])
+      expect(names().slice(0, 2)).toEqual(['קמח', 'תפוח'])
+      expect(has('תפוח', 'stk-ai-tag')).toBeTrue()
+      expect(has('תפוח', 'stk-ai-needs-action')).toBeFalse()
+      expect(rowOf('תפוח').classList).not.toContain('stock-count__row--needs-action')
+    })
+
+    it('(2b) a later AI answer does not push the waiting row down', async () => {
+      await start()
+      await emit([noUnit])
+      await emit([counted])
+      expect(names().slice(0, 2)).toEqual(['קמח', 'תפוח'])
+    })
+
+    it('(3) «move counted» keeps the AI rows on top, then the rows counted by hand', async () => {
+      await start()
+      await emit([noUnit, counted])
+      await countRice()
+      await moveCounted()
+      expect(names()).toEqual(['קמח', 'תפוח', 'אורז', 'בצל'])
+    })
+
+    it('(4) with only a waiting AI row, the button is enabled and keeps it first', async () => {
+      await start()
+      await emit([noUnit])
+      expect(btn('stk-move-counted').getAttribute('aria-disabled')).not.toBe('true')
+      await moveCounted()
+      expect(names()[0]).toBe('קמח')
+    })
+
+    it('(5) picking a unit takes the waiting mark away and counts the row', async () => {
+      await start()
+      await emit([noUnit])
+      rows()[0].querySelector<HTMLInputElement>('[data-testid="stk-unit-choice"] input[value="kg"]')!.click()
+      await settle()
+      expect(has('קמח', 'stk-ai-needs-action')).toBeFalse()
+      expect(rowOf('קמח').classList).not.toContain('stock-count__row--needs-action')
+      expect(chipOf(rowOf('קמח')).checked).toBeTrue()
+    })
+
+    it('(6) a row the person added by hand has neither mark', async () => {
+      await start()
+      await countRice()
+      expect(has('אורז', 'stk-ai-needs-action')).toBeFalse()
+      expect(has('אורז', 'stk-ai-tag')).toBeFalse()
     })
   })
 
@@ -1366,6 +1456,59 @@ describe('StockCountComponent', () => {
       chips()[0].click()
       await settle()
       expect(el().querySelector('[data-testid="stk-area-no-products"]')).not.toBeNull()
+    })
+
+    it('a finished count opens its lines with each value for an owner, none for staff, and opens no sheet (F-039)', async () => {
+      role = 'owner'
+      history = [
+        {
+          _id: 'p1',
+          status: 'final',
+          countedAt: 1,
+          totalValue: 784,
+          lines: [
+            { productId: 'a', quantity: 3, unit: 'kg', baseQuantity: 3, value: 720 },
+            { productId: 'b', quantity: 2, unit: 'kg', baseQuantity: 2, value: 64 }
+          ]
+        }
+      ]
+      await setup(three())
+      btn('stk-tab-past').click()
+      await settle()
+      expect(el().querySelector('[data-testid="stk-past-lines"]')).toBeNull()
+      el().querySelector<HTMLElement>('[data-testid="stk-past-row"]')!.click()
+      await settle()
+      const lines = Array.from(el().querySelectorAll<HTMLElement>('[data-testid="stk-past-line"]'))
+      expect(lines.length).toBe(2)
+      expect(lines[0].textContent).toContain('₪720.00')
+      expect(lines[1].textContent).toContain('₪64.00')
+      expect(el().querySelector('[data-testid="stk-past-total"]')!.textContent).toContain('₪784.00')
+      expect(btn('stk-tab-past').classList).toContain('active')
+      el().querySelector<HTMLElement>('[data-testid="stk-past-row"]')!.click()
+      await settle()
+      expect(el().querySelector('[data-testid="stk-past-lines"]')).toBeNull()
+      TestBed.resetTestingModule()
+      jasmine.clock().uninstall()
+      role = 'staff'
+      history = [
+        {
+          _id: 'p1',
+          status: 'final',
+          countedAt: 1,
+          lines: [
+            { productId: 'a', quantity: 3, unit: 'kg', baseQuantity: 3 },
+            { productId: 'b', quantity: 2, unit: 'kg', baseQuantity: 2 }
+          ]
+        }
+      ]
+      await setup(three())
+      btn('stk-tab-past').click()
+      await settle()
+      el().querySelector<HTMLElement>('[data-testid="stk-past-row"]')!.click()
+      await settle()
+      expect(el().querySelectorAll('[data-testid="stk-past-line"]').length).toBe(2)
+      expect(el().querySelector('[data-testid="stk-past-line-value"]')).toBeNull()
+      expect(el().textContent).not.toContain('₪')
     })
 
     it('the past-counts row shows the area, and the value to the owner only', async () => {

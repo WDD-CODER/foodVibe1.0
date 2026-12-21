@@ -68,13 +68,22 @@ import { NumberBoxDirective } from '@directives/number-box.directive'
 import { InvoiceHeaderStripComponent } from './invoice-header-strip/invoice-header-strip.component'
 import { PriceImpactPanelComponent, PriceImpactRow } from './price-impact-panel/price-impact-panel.component'
 import { CreditRequestDialogComponent } from 'src/app/shared/credit-request-dialog/credit-request-dialog.component'
+import { buildInvoiceLines } from '@utils/invoice-lines.util'
 import {
+  invoiceQtyInBase,
   priceGap,
   type CreditLine,
   type CreditReference
 } from 'src/app/shared/credit-request-dialog/credit-request.util'
 import { toWhatsAppPhone } from 'src/app/core/utils/supplier-orders.util'
 import { InvoiceBatchComponent } from './invoice-batch/invoice-batch.component'
+
+/** The product with the pack size this save adds to it (the row's own unit), so the invoice quantity reads by it. */
+function withNewUnit_(product: Product, unit: string, amount: number | null | undefined): Product {
+  if (!amount) return product
+  const others = (product.purchaseOptions ?? []).filter((o) => o.unitSymbol !== unit)
+  return { ...product, purchaseOptions: [...others, { unitSymbol: unit, conversionRate: amount }] }
+}
 
 /** Plan 857: what the credit-request strip needs, captured when the save ran. */
 interface CreditGapState {
@@ -93,6 +102,7 @@ import {
   PreviewRow,
   ImportRowStatus,
   invoiceStateFrom,
+  nearSupplierId,
   isIsoDate,
   isVatNetted,
   positiveNumber,
@@ -332,7 +342,10 @@ export class ProductImportComponent {
       }
       if (isCredit) status = 'same'
       const unitText = row.purchaseUnit.trim()
-      const hasUnknownPurchaseUnit = !match && status !== 'matching' && unitText !== '' && !knownUnits.has(unitText)
+      const unknownPack = !match && status !== 'matching' && unitText !== '' && !knownUnits.has(unitText)
+      // Plan 930: an unknown pack name with a quantity is kept on the new product; with no quantity it is not saved.
+      const hasNewPack = unknownPack && (row.purchaseQty ?? 0) > 0
+      const hasUnknownPurchaseUnit = unknownPack && !hasNewPack
       const changePct = status === 'update' ? priceChangePct(oldPrice, rowPrice) : null
       const isRiseAlert = isPriceRiseAlert(changePct, threshold)
       return {
@@ -344,6 +357,7 @@ export class ProductImportComponent {
         isRiseAlert,
         isBigChange: isBigPriceChange(changePct, threshold),
         hasUnknownPurchaseUnit,
+        hasNewPack,
         unitHeld,
         newUnit,
         comparedName,
@@ -536,13 +550,32 @@ export class ProductImportComponent {
   /** Plan 857: rows saved above the same supplier's agreed price (not another supplier's, not held). None without money rights. */
   private gapLines_(): CreditLine[] {
     if (!this.allowed_()) return []
+    // Plan 937: a pasted price list is an agreement, not a bill; only a read invoice can be overcharged.
+    const state = this.invoice_()
+    if (!state) return []
+    const invoiceLines = buildInvoiceLines(
+      this.view_().map(({ row }) => row),
+      state.printed
+    )
     const lines: CreditLine[] = []
-    for (const item of this.view_()) {
+    for (const [index, item] of this.view_().entries()) {
       const { status, match, oldPrice, unitHeld, savePrice, comparedName, row } = item
       if (status !== 'update' || !match || unitHeld || oldPrice === null || savePrice === null) continue
       // The average is nobody's agreed price.
       if (comparedName === null) continue
       if (!priceGap(oldPrice, savePrice)) continue
+      const printed = invoiceLines[index]
+      // With no printed unit the quantity is in the unit the row was read in.
+      const qty =
+        printed?.quantity === undefined
+          ? null
+          : invoiceQtyInBase(
+              printed.quantity,
+              printed.unit ?? row.baseUnit,
+              withNewUnit_(match, row.baseUnit, item.newUnit?.amount),
+              this.unitRegistry_,
+              this.supplierId_()
+            )
       lines.push({
         id: String(row.id),
         kind: 'price',
@@ -550,7 +583,7 @@ export class ProductImportComponent {
         unit: match.baseUnit,
         agreedPrice: oldPrice,
         chargedPrice: savePrice,
-        qty: null
+        qty
       })
     }
     return lines
@@ -588,8 +621,13 @@ export class ProductImportComponent {
   private setInvoiceFrom_(read: InvoiceReadResult, file: File): void {
     const known = this.kitchenState_.suppliers_().some((s) => s._id === read.supplier.supplierId)
     const state = invoiceStateFrom(read, file, known)
-    this.supplierId_.set(state.suggestedSupplierId)
-    this.invoice_.set(state)
+    // Plan 944: a supplier the chef picked stays; otherwise the recognised one, else a unique near-name supplier.
+    const suppliers = this.kitchenState_.suppliers_()
+    const picked = suppliers.some((s) => s._id === this.supplierId_()) ? this.supplierId_() : ''
+    const chosen = picked || state.suggestedSupplierId || nearSupplierId(read.header?.supplierName, suppliers)
+    this.supplierId_.set(chosen)
+    // The strip offers "add this supplier" only while no supplier is chosen.
+    this.invoice_.set(chosen ? { ...state, suggestedSupplierId: chosen } : state)
     this.invoiceDate_.set(isIsoDate(read.header?.invoiceDate) ? read.header.invoiceDate! : '')
     this.invoiceNumber_.set((read.header?.invoiceNumber ?? '').slice(0, 40))
     this.isCreditNote_.set(read.header?.isCreditNote === true)
@@ -624,15 +662,11 @@ export class ProductImportComponent {
     this.isSaving_.set(true)
     try {
       const categoryKeys = await this.resolveCategories_()
-      const vatIncluded = this.invoice_()?.header.vatIncluded
-      const vatSettings = this.business_.business_()?.settings
-      const vatRatePct = vatSettings?.vatRatePct ?? BUSINESS_SETTINGS_DEFAULTS.vatRatePct
-      const dealerType = vatSettings?.dealerType ?? BUSINESS_SETTINGS_DEFAULTS.dealerType
       const rows: ApplyRow[] = this.view_().map(({ row, status, match, targetSupplierId, newUnit }) => ({
         name: match ? match.nameHebrew : row.name.trim(),
         baseUnit: row.baseUnit,
-        // Plan 844: the net price in the row's unit; the server converts the unit and never nets VAT.
-        price: row.price === null ? null : priceToSave(row.price, vatIncluded, vatRatePct, dealerType),
+        // Plan 950: the printed price; the server takes the VAT off (from `invoice.vatIncluded`) and converts the unit.
+        price: row.price,
         category: status === 'new' ? (categoryKeys.get(row.category) ?? null) : null,
         purchaseUnit: status === 'new' && row.purchaseUnit.trim() ? row.purchaseUnit.trim() : null,
         purchaseQty: status === 'new' ? row.purchaseQty : null,
@@ -660,14 +694,15 @@ export class ProductImportComponent {
       }
       const gapState = this.gapState_(this.gapLines_())
       this.clearGap_()
-      const affected = risen.size ? recipesUsingProducts(this.kitchenState_.recipes_(), risen) : []
+      const recipesReady = risen.size ? await this.kitchenState_.ensureRecipesLoaded() : false
+      const affected = recipesReady ? recipesUsingProducts(this.kitchenState_.recipes_(), risen) : []
       const before = new Map(affected.map((recipe) => [recipe._id, this.recipeCost_.computeRecipeCost(recipe)]))
       const noSupplier = supplierId ? [] : this.namesPricedWithoutSupplier_()
       const sourceFileId = invoice ? null : await this.keepPastedList_()
       const result = sourceFileId
         ? await this.importService_.apply(supplierId, rows, invoice, sourceFileId)
         : await this.importService_.apply(supplierId, rows, invoice)
-      if (risen.size) {
+      if (recipesReady) {
         // Plan 834: the menu dishes are read before the suggestions; a failed load only leaves them out.
         if (this.allowed_() && this.menuDishes_.loadState_() === 'idle') await this.menuDishes_.load()
         this.impact_.set(this.impactRows_(affected, before))
@@ -775,7 +810,9 @@ export class ProductImportComponent {
   ): PriceImpactRow[] {
     const rows: PriceImpactRow[] = []
     const menu = this.allowed_() && this.menuDishes_.loadState_() === 'ready' ? this.menuDishes_.allDishes_() : []
-    for (const recipe of affected) {
+    for (const captured of affected) {
+      // Plan 937: the recipe is read again after the save, as the recipe screen reads it.
+      const recipe = this.kitchenState_.recipesById_().get(captured._id) ?? captured
       const was = before.get(recipe._id) ?? 0
       const now = this.recipeCost_.computeRecipeCost(recipe)
       if (roundMoney(now) === roundMoney(was)) continue
@@ -860,6 +897,16 @@ export class ProductImportComponent {
 
   protected setChoice(id: number, choice: 'update' | 'add'): void {
     this.updateRow(id, { supplierChoice: choice })
+  }
+
+  /** Plan 929: a new-product row's unit changed; a present price converts inside the family, else it stays. */
+  protected setRowUnit(id: number, unit: string): void {
+    const current = this.rows_().find((r) => r.id === id)
+    const converted =
+      current?.price != null && current.baseUnit && current.baseUnit !== unit
+        ? priceInProductUnit(current.price, current.baseUnit, unit)
+        : null
+    this.updateRow(id, converted === null ? { baseUnit: unit } : { baseUnit: unit, price: converted })
   }
 
   protected setPrice(id: number, value: string | number | null): void {

@@ -21,6 +21,7 @@ import { TranslatePipe } from 'src/app/core/pipes/translation-pipe.pipe'
 import { DisabledWhyDirective } from 'src/app/shared/tooltip/disabled-why.directive'
 import { BusinessNameFormComponent } from '../business-name-form/business-name-form.component'
 import { BusinessService } from '@services/business.service'
+import { PermissionService } from '@services/permission.service'
 import { LoggingService } from '@services/logging.service'
 import { TranslationService } from '@services/translation.service'
 import { UserMsgService } from '@services/user-msg.service'
@@ -93,6 +94,9 @@ export class BusinessSettingsTabComponent {
   private readonly logging = inject(LoggingService)
   private readonly http = inject(HttpClient)
   private readonly confirmModal = inject(ConfirmModalService)
+  private readonly permission = inject(PermissionService)
+  /** Plan 919: staff see the name and the AI usage only; every number, rate and form is the owner's. */
+  protected readonly isStaff_ = this.permission.isStaff_
 
   // 4. SIGNALS & CONSTANTS
   /** Client ranges are a little stricter than the server schema: one-decimal inputs cannot express open bounds. */

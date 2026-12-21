@@ -113,6 +113,30 @@ describe('RecipeFormService.patchFormFromRecipe ingredient cost', () => {
     service.patchFormFromRecipe(f, recipe('missing'))
     expect((f.get('ingredients') as FormArray).at(0).get('total_cost')?.value).toBe(5)
   })
+
+  // Plan 966 — a line of a deleted product keeps its mark through load and save.
+  const unlinkedRecipe = (extra: Record<string, unknown>): Recipe => ({
+    ...recipe('p1'),
+    ingredients: [{ _id: 'i1', amount: 3, unit: 'kg', calculatedCost: 0, nameSnapshot: 'לימון', ...extra }]
+  })
+
+  it('loads a removed product line with its name and amount and saves it with removedProductId', () => {
+    const f = form()
+    service.patchFormFromRecipe(f, unlinkedRecipe({ removedProductId: 'lemon' }))
+    const row = (f.get('ingredients') as FormArray).at(0)
+    expect(row.get('nameHebrew')?.value).toBe('לימון')
+    expect(row.get('amount_net')?.value).toBe(3)
+    const saved = service.buildRecipeFromForm(f, 'r1', false).ingredients[0] as unknown as Record<string, unknown>
+    expect(saved['removedProductId']).toBe('lemon')
+    expect(saved['referenceId']).toBeUndefined()
+  })
+
+  it('saves a plain unlinked line without removedProductId', () => {
+    const f = form()
+    service.patchFormFromRecipe(f, unlinkedRecipe({}))
+    const saved = service.buildRecipeFromForm(f, 'r1', false).ingredients[0]
+    expect(Object.keys(saved)).not.toContain('removedProductId')
+  })
 })
 
 // Plan 436 — the station chosen in the recipe header is saved and restored.

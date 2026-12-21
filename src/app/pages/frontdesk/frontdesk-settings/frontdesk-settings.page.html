@@ -15,7 +15,7 @@
   } @else if (!profile_()) { @if (!canEdit_()) {
   <app-empty-state messageKey="fd_no_profile_staff" icon="settings" data-testid="no-profile-staff" />
   } @else {
-  <section class="fs-card c-glass-panel" data-testid="type-picker">
+  <section class="fs-card c-stack c-glass-panel" data-testid="type-picker">
     <div class="c-card-head">
       <lucide-icon class="c-card-head__icon" name="settings" [size]="18"></lucide-icon>
       <h2 class="c-card-head__title">{{ 'fd_pick_type' | translatePipe }}</h2>
@@ -62,7 +62,7 @@
         />
       </app-form-field>
     </div>
-    <div class="fs-actions">
+    <div class="fs-actions c-cluster">
       <button
         type="button"
         class="c-btn-primary"
@@ -84,9 +84,9 @@
 
   <!-- Plan 747: no native disabled on the group - each control says why it is locked. -->
   @let lockWhy = !canEdit_() ? ('fd_settings_owner_only' | translatePipe) : null;
-  <fieldset class="fs-fieldset">
+  <fieldset class="fs-fieldset c-stack">
     <!-- Card 1: business and link -->
-    <section class="fs-card c-glass-panel" data-testid="card-business">
+    <section class="fs-card c-stack c-glass-panel" data-testid="card-business">
       <div class="c-card-head">
         <lucide-icon class="c-card-head__icon" name="building-2" [size]="18"></lucide-icon>
         <h2 class="c-card-head__title">{{ 'fd_card_business' | translatePipe }}</h2>
@@ -175,7 +175,7 @@
           />
         </app-form-field>
       </div>
-      <div class="fs-link">
+      <div class="fs-link c-cluster">
         <span class="fs-link-text" dir="ltr" data-testid="public-link">{{ publicLink_() }}</span>
         <button
           type="button"
@@ -216,7 +216,7 @@
     </section>
 
     <!-- Card 2: opening hours -->
-    <section class="fs-card c-glass-panel" data-testid="card-hours">
+    <section class="fs-card c-stack c-glass-panel" data-testid="card-hours">
       <div class="c-card-head">
         <lucide-icon class="c-card-head__icon" name="clock" [size]="18"></lucide-icon>
         <h2 class="c-card-head__title">{{ 'fd_card_hours' | translatePipe }}</h2>
@@ -232,7 +232,7 @@
       </div>
       <div class="fs-closed">
         <h3 class="fs-sub">{{ 'fd_closed_dates' | translatePipe }}</h3>
-        <div class="fs-chips">
+        <div class="fs-chips c-cluster">
           @for (date of d.closedDates; track date) {
           <span class="c-chip c-chip--removable">
             <span dir="ltr">{{ date }}</span>
@@ -248,7 +248,7 @@
           </span>
           }
         </div>
-        <div class="fs-add-date">
+        <div class="fs-add-date c-cluster">
           <app-date-field
             ariaLabelKey="fd_closed_dates"
             [value]="newClosed_()"
@@ -291,7 +291,7 @@
     }
 
     <!-- Card 7: assistant -->
-    <section class="fs-card c-glass-panel" data-testid="card-assistant">
+    <section class="fs-card c-stack c-glass-panel" data-testid="card-assistant">
       <div class="c-card-head">
         <lucide-icon class="c-card-head__icon" name="sparkles" [size]="18"></lucide-icon>
         <h2 class="c-card-head__title">{{ 'fd_card_assistant' | translatePipe }}</h2>
@@ -382,13 +382,33 @@
     </section>
 
     <!-- Card 8: status -->
-    <section class="fs-card c-glass-panel" data-testid="card-status">
+    <section class="fs-card c-stack c-glass-panel" data-testid="card-status">
       <div class="c-card-head">
         <lucide-icon class="c-card-head__icon" name="circle-check" [size]="18"></lucide-icon>
         <h2 class="c-card-head__title">{{ 'fd_card_status' | translatePipe }}</h2>
       </div>
       <p class="fs-level">{{ statusKey_() | translatePipe }}</p>
-      <p class="fs-note">{{ 'fd_status_admin' | translatePipe }}</p>
+      <!-- One tooltip, on the focusable input; the chip (all the user sees) is where it hovers, taps and sits. -->
+      <label
+        #statusChip
+        class="c-chip c-chip--toggle"
+        data-testid="status-switch"
+        (pointerenter)="anchorStatusTip_(statusChip)?.onPointerEnter($event)"
+        (pointerleave)="anchorStatusTip_(statusChip)?.onPointerLeave($event)"
+        (pointerdown)="anchorStatusTip_(statusChip)?.onPressStart()"
+        (pointercancel)="anchorStatusTip_(statusChip)?.onPressCancel()"
+      >
+        <input
+          #statusInput
+          type="checkbox"
+          [checked]="statusOn_()"
+          [appDisabledWhy]="statusWhy_()"
+          [disabledWhyTip]="'fd_status_switch_hint' | translatePipe"
+          (focus)="anchorStatusTip_(statusChip)"
+          (change)="toggleStatus($event)"
+        />
+        <span>{{ 'fd_status_switch_label' | translatePipe }}</span>
+      </label>
     </section>
   </fieldset>
 

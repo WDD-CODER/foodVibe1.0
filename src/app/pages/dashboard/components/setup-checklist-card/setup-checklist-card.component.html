@@ -1,6 +1,6 @@
 @if (visible()) {
   <section
-    class="setup-card c-glass-panel"
+    class="setup-card c-stack c-glass-panel"
     data-testid="setup-card"
     dir="rtl"
     [attr.aria-label]="'setup_card_title' | translatePipe"
@@ -15,7 +15,7 @@
         {{ 'hide' | translatePipe }}
       </button>
     </header>
-    <ul class="setup-card__steps">
+    <ul class="setup-card__steps c-stack">
       @for (step of steps(); track step.key) {
         <li class="setup-step" [class.setup-step--done]="step.done" [attr.data-testid]="'setup-step-' + step.key">
           @if (step.done) {

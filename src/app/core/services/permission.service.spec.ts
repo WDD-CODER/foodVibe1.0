@@ -69,8 +69,33 @@ describe('PermissionService.can', () => {
   describe('staff', () => {
     beforeEach(() => user_.set(STAFF))
 
-    it('creates anything', () => {
+    it('creates his own products and recipes', () => {
       expect(service.can('create', { type: 'products' })).toBeTrue()
+      expect(service.can('create', { type: 'recipes' })).toBeTrue()
+    })
+
+    it('never creates, edits or deletes a supplier, a venue or a term; owner and consultant do (plan 918)', () => {
+      const own = { createdBy: 's1' }
+      for (const type of ['suppliers', 'venues', 'taxonomyTerms']) {
+        for (const action of ['create', 'edit', 'delete'] as const) {
+          user_.set(STAFF)
+          expect(service.can(action, { type, doc: own }))
+            .withContext(`${action} ${type}`)
+            .toBeFalse()
+          expect(service.isLockedForStaff(action, { type, doc: own })).toBeTrue()
+          for (const allowed of [OWNER, CONSULTANT]) {
+            user_.set(allowed)
+            expect(service.can(action, { type, doc: own })).toBeTrue()
+            expect(service.isLockedForStaff(action, { type, doc: own })).toBeFalse()
+          }
+        }
+      }
+    })
+
+    it('a signed-out visitor is not locked as staff (the screens ask him to sign in)', () => {
+      user_.set(null)
+      expect(service.can('create', { type: 'suppliers' })).toBeFalse()
+      expect(service.isLockedForStaff('create', { type: 'suppliers' })).toBeFalse()
     })
 
     it('edits and deletes only what he created', () => {

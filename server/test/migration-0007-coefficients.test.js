@@ -100,6 +100,7 @@ const labels = { buffet_family: 'בופה / משפחתי', cocktail_passed: 'ק�
 describe('pure functions', () => {
   it('seedCoefficient: serving types, event types, anything else is 1', () => {
     expect(M.seedCoefficient('menuType', 'plated_course')).toBe(1)
+    expect(M.seedCoefficient('menuType', 'buffet_familycc')).toBe(1.1)
     expect(M.seedCoefficient('menuType', 'buffet_family')).toBe(1.1)
     expect(M.seedCoefficient('menuType', 'cocktail_passed')).toBe(3)
     expect(M.seedCoefficient('menuType', 'chef_plated_front')).toBe(2)
@@ -112,6 +113,8 @@ describe('pure functions', () => {
   it('termPatch only for an eventType / menuType term without a coefficient', () => {
     expect(M.termPatch({ kind: 'menuType', key: 'buffet_family' })).toEqual({ $set: { coefficient: 1.1 } })
     expect(M.termPatch({ kind: 'menuType', key: 'buffet_family', coefficient: 5 })).toBeNull()
+    expect(M.termPatch({ kind: 'menuType', key: 'buffet_familycc' })).toEqual({ $set: { coefficient: 1.1 } })
+    expect(M.termPatch({ kind: 'menuType', key: 'buffet_familycc', coefficient: 5 })).toBeNull()
     expect(M.termPatch({ kind: 'course', key: 'x' })).toBeNull()
   })
 

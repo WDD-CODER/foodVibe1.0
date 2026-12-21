@@ -48,7 +48,7 @@
       <ng-container *ngTemplateOutlet="readyBackground" />
     }
 
-    <section class="menu-designer__group c-glass-panel" data-section="fine-tune">
+    <section class="c-stack menu-designer__group c-glass-panel" data-section="fine-tune">
       <button
         type="button"
         class="c-chip c-chip--tap"
@@ -62,7 +62,7 @@
       </button>
 
       @if (isFineTuneOpen_()) {
-        <div class="menu-designer__group" data-group="fonts">
+        <div class="c-stack menu-designer__group" data-group="fonts">
           @for (search of fontSearches; track search.slot) {
             <div
               class="menu-designer__field"
@@ -105,7 +105,7 @@
           }
         </div>
 
-        <div class="menu-designer__group menu-designer__colors" data-group="colors">
+        <div class="c-stack menu-designer__group menu-designer__colors" data-group="colors">
           @for (color of colorFields(); track color.key) {
             <app-form-field
               [label]="color.labelKey"
@@ -157,7 +157,7 @@
           />
         </div>
 
-        <div class="menu-designer__group" data-group="logo">
+        <div class="c-stack menu-designer__group" data-group="logo">
           <div class="c-chip-group">
             <input
               #logoFile
@@ -211,7 +211,7 @@
           </div>
         </div>
 
-        <div class="menu-designer__group" data-group="texts">
+        <div class="c-stack menu-designer__group" data-group="texts">
           <app-form-field label="menu_design_business_name" [forId]="uid + '-business-name'">
             <input
               type="text"

@@ -37,6 +37,11 @@ export class StorageService {
     return this.httpAdapter.pushToMaster(entityType, entityId)
   }
 
+  /** Plan 914: keeps a recipe's _id when it becomes a dish (or back). */
+  async convertKind(entityType: 'recipes' | 'dishes', entityId: string): Promise<{ converted: boolean }> {
+    return this.httpAdapter.convertKind(entityType, entityId)
+  }
+
   /** Mirror of pushToMaster for the delete path. */
   async deleteFromMaster(entityType: string, entityId: string): Promise<void> {
     return this.httpAdapter.deleteFromMaster(entityType, entityId)
@@ -63,8 +68,8 @@ export class StorageService {
   }
 
   /** For a Trash type (plan 407) the server soft-deletes: the item lands in Trash. */
-  async remove(entityType: string, entityId: string): Promise<void> {
-    return this.httpAdapter.remove(entityType, entityId)
+  async remove(entityType: string, entityId: string, opts?: { removeFromRecipes?: boolean }): Promise<void> {
+    return this.httpAdapter.remove(entityType, entityId, opts)
   }
 
   /** Removes for good — also out of Trash (plan 407). */

@@ -14,6 +14,16 @@
  * and the supplier's price per base unit becomes price / amount. `invoice.isCreditNote` writes no price and no product.
  * A matching product (same normalized name, same business) only gets its price/supplier updated; a new name is created.
  *
+ * Saving a pasted price list takes four calls, in this order:
+ *   1. POST /ai/parse-price-list     text to rows
+ *   2. POST /ai/match-product-names  names to products
+ *   3. POST /files                   keep the pasted text (its id is `sourceFileId`)
+ *   4. POST /product-import/apply    this route
+ * Plan 950: send row prices as printed. With `invoice.vatIncluded: true` the server takes the VAT off every row price
+ * (the business's vatRatePct, 6 decimals, before any unit conversion; an exempt dealer, `patur`, keeps the gross);
+ * `false`, missing, or no `invoice` stores the price as sent. A caller must not take the VAT off itself as well.
+ * The line-total rule (a unit price far from line total / quantity) is applied by the read step, not here.
+ *
  * Plan 843: a matched row whose unit family differs from the product's base unit and cannot be converted ("unit" against kg)
  * writes nothing: skippedRows reason 'unit_mismatch', invoice line result 'unit_mismatch'. gram/kg and ml/liter rows are converted
  * to the product's unit first. An updated source with a packSize gets packPrice = price x packSize (2 decimals) in the same write.
@@ -54,6 +64,7 @@ const { getBusiness } = require('../services/business')
 const { createPriceChangeAlerts } = require('../services/notifications')
 const { BUSINESS_SETTINGS_DEFAULTS } = require('../generated/schemas/entities')
 const { priceInProductUnit } = require('../generated/schemas/units/price-unit')
+const { netCostOfVat } = require('../generated/schemas/dish-analysis/net-price')
 
 const router = Router()
 
@@ -154,13 +165,23 @@ router.post('/apply', verifyToken, (req, res, next) => {
     const historyQueue = []
     const alertQueue = []
 
+    // Plan 950: the price every step below sees is without VAT when the invoice says its prices include it.
+    let netOf = row => positive(row?.price)
+    if (invoice?.vatIncluded === true) {
+      const { vatRatePct, dealerType } = { ...BUSINESS_SETTINGS_DEFAULTS, ...((await getBusiness(req.user.businessId))?.settings ?? {}) }
+      netOf = row => {
+        const gross = positive(row?.price)
+        return gross === null ? null : positive(netCostOfVat(gross, vatRatePct, dealerType))
+      }
+    }
+
     for (const [index, row] of rows.entries()) {
       const name = typeof row?.name === 'string' ? row.name.trim().replace(/\s+/g, ' ') : ''
       const key = normalizeProductName(name)
-      if (!key) { outcomes[index] = { result: 'invalid', price: positive(row?.price) }; skippedRows.push({ name, reason: 'invalid' }); continue }
-      if (seen.has(key)) { outcomes[index] = { result: 'duplicate', price: positive(row?.price) }; skippedRows.push({ name, reason: 'duplicate' }); continue }
+      if (!key) { outcomes[index] = { result: 'invalid', price: netOf(row) }; skippedRows.push({ name, reason: 'invalid' }); continue }
+      if (seen.has(key)) { outcomes[index] = { result: 'duplicate', price: netOf(row) }; skippedRows.push({ name, reason: 'duplicate' }); continue }
       seen.add(key)
-      let price = positive(row.price)
+      let price = netOf(row)
 
       const match = byName.get(key)
       // Plan 881: a credit note is read for the record only: no price is set or raised and no product is created.
@@ -247,8 +268,9 @@ router.post('/apply', verifyToken, (req, res, next) => {
         nameHebrew: name,
         baseUnit,
         sources: price !== null ? [{ supplierId: sourceKey, price, addedBy: userId, addedAt: now }] : [],
-        purchaseOptions: purchaseUnit && purchaseQty !== null && knownUnits.has(purchaseUnit)
-          ? [{ unitSymbol: purchaseUnit, conversionRate: purchaseQty, uom: baseUnit }]
+        // Plan 930: the pack the row shows is kept, a known unit or not, linked to the import's supplier when there is one.
+        purchaseOptions: purchaseUnit && purchaseQty !== null
+          ? [{ unitSymbol: purchaseUnit, conversionRate: purchaseQty, uom: baseUnit, ...(sourceKey ? { supplierIds: [sourceKey] } : {}) }]
           : [],
         categories: typeof row.category === 'string' && row.category.trim() ? [row.category.trim()] : [],
         yieldFactor: 1,
@@ -291,6 +313,7 @@ router.post('/apply', verifyToken, (req, res, next) => {
           source: invoice ? 'invoice' : 'import',
         }
         if (invoiceId) historyRow.invoiceId = invoiceId
+        if (invoice?.invoiceDate) historyRow.invoiceDate = invoice.invoiceDate
         if (checkStoredDoc('priceHistory', historyRow).ok) historyRows.push(historyRow)
         else historySkipped += 1
       }
@@ -325,6 +348,8 @@ router.post('/apply', verifyToken, (req, res, next) => {
       })
       if (historyOk) {
         try {
+          // Plan 921: the invoice keeps the VAT rate of the day it was saved.
+          const vatRatePct = (await getBusiness(req.user.businessId))?.settings?.vatRatePct ?? BUSINESS_SETTINGS_DEFAULTS.vatRatePct
           const doc = stampNew(req, {
             _id: invoiceId,
             userId,
@@ -338,6 +363,7 @@ router.post('/apply', verifyToken, (req, res, next) => {
             ...(invoice.isCreditNote !== undefined ? { isCreditNote: invoice.isCreditNote } : {}),
             ...(invoice.total !== undefined ? { total: invoice.total } : {}),
             ...(invoice.vatAmount !== undefined ? { vatAmount: invoice.vatAmount } : {}),
+            vatRatePct,
             source: invoice.source,
             ...(invoice.fileId !== undefined ? { fileId: invoice.fileId } : {}),
             ...(invoice.draftId !== undefined ? { draftId: invoice.draftId } : {}),

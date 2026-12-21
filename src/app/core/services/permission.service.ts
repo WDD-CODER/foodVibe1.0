@@ -35,13 +35,19 @@ const OWNER_ONLY_ACTIONS: readonly PermissionAction[] = [
   'editFrontDesk'
 ]
 
+/**
+ * Plan 918: the business-wide lists staff may read but never create, edit or delete (terms of every kind, suppliers,
+ * venues). The other owner-only types of the server's list have screens that lock themselves already.
+ */
+const OWNER_ONLY_TYPES: readonly string[] = ['suppliers', 'venues', 'taxonomyTerms']
+
 /** A consultant may do everything the owner may except the team and the business settings (ADR 0032). */
 export const CONSULTANT_DENIED: readonly PermissionAction[] = ['manageTeam', 'editSettings']
 
 /**
  * Client mirror of the server permission checker (plan 427). It only decides what the UI shows or locks
- * the server stays the one that refuses a write. Owner: everything. Staff: create anything, edit/delete only
- * what they created, never money, team, settings or the locked taxonomy kinds.
+ * the server stays the one that refuses a write. Owner: everything. Staff: create, and edit/delete only what they
+ * created, never money, team, settings or the business-wide lists (`OWNER_ONLY_TYPES`).
  */
 @Injectable({ providedIn: 'root' })
 export class PermissionService {
@@ -67,6 +73,8 @@ export class PermissionService {
     if (action === 'manageRequests') return true
     // Plan 662 (C-REGISTRY-R): any member answers the guests' conversations.
     if (action === 'manageConversations') return true
+    const isWrite = action === 'create' || action === 'edit' || action === 'delete'
+    if (isWrite && ctx.type !== undefined && OWNER_ONLY_TYPES.includes(ctx.type)) return false
     if (action === 'create') return true
 
     const isCreator = !!ctx.doc && !!user._id && (ctx.doc as { createdBy?: string }).createdBy === user._id
@@ -76,6 +84,14 @@ export class PermissionService {
     if (action === 'changeStage') return isCreator
     // addNote, markArrival: any event of the business.
     return true
+  }
+
+  /**
+   * Plan 918: true when a signed-in staff member may not do this, so the control locks with `no_permission`. False for
+   * a signed-out visitor: the screens have their own sign-in reason for him.
+   */
+  isLockedForStaff(action: PermissionAction, ctx: PermissionContext = {}): boolean {
+    return this.isStaff_() && !this.can(action, ctx)
   }
 
   /** True only for a signed-in staff member looking at a recipe or dish someone else created (plan 476): Cook View only. */

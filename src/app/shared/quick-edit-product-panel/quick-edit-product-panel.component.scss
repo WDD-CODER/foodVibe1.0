@@ -1,3 +1,4 @@
+@use '../field-error-msg' as fe;
 /* Layout handled by global .inline-edit-panel engine classes */
 
 /* Highlight border for the focused/problematic field */
@@ -11,10 +12,7 @@
 }
 
 .field-error-msg {
-  font-size: 0.75rem;
-  color: var(--color-danger, #e53e3e);
-  margin-top: 2px;
-  display: block;
+  @include fe.field-error-msg;
 }
 
 /* Error alert */

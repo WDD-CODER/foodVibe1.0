@@ -87,7 +87,16 @@
           (escaped)="clearSearch.emit()"
           (unhandledKeydown)="onSearchKeyUnhandled($event)"
           (tab)="dishSearchTab.emit($event)"
-        />
+        >
+          <ng-template #optionTemplate let-item>
+            <span>{{ item.nameHebrew }}</span>
+            @if (isOwn_(item)) {
+              <span class="c-chip c-chip--tag c-chip--sm c-chip--teal" data-testid="dish-own-mark">{{
+                'own_item_mark' | translatePipe
+              }}</span>
+            }
+          </ng-template>
+        </app-search-combobox>
       </div>
     }
   </div>
@@ -100,9 +109,15 @@
         >
           <span class="dish-field-label">{{ getFieldLabel(fieldKey) }}</span>
           @if (isDishFieldReadOnly(fieldKey) || !isEditingField(fieldKey)) {
-            <span class="dish-field-value">{{
-              fieldKey === 'food_cost_money' ? getAutoFoodCost() : (itemGroup().get(fieldKey)?.value ?? '')
-            }}</span>
+            <span
+              class="dish-field-value"
+              [class.dish-field-value--editable]="!isDishFieldReadOnly(fieldKey)"
+              [appTooltip]="isDishFieldReadOnly(fieldKey) ? null : ('dish_field_edit_hint' | translatePipe)"
+              >{{ fieldKey === 'food_cost_money' ? getAutoFoodCost() : (itemGroup().get(fieldKey)?.value ?? '') }}
+              @if (!isDishFieldReadOnly(fieldKey)) {
+                <lucide-icon class="dish-field-pencil no-print" name="pencil" [size]="12"></lucide-icon>
+              }
+            </span>
           } @else {
             <input
               [id]="'dish-' + sectionIndex() + '-' + itemIndex() + '-' + fieldKey"
@@ -151,7 +166,7 @@
         }
       </div>
       <div class="dish-field read-only">
-        <span class="dish-field-label">{{ 'event_portions' | translatePipe }}:</span>
+        <span class="dish-field-label">{{ quantityLabel() }}:</span>
         <span class="dish-field-value dish-portions-value">{{ portionsText_() }}</span>
       </div>
       @if (isCoefficientInvalid_()) {
@@ -164,8 +179,13 @@
       }
       @if (!isMoneyHidden_()) {
         <div class="dish-field read-only">
-          <span class="dish-field-label">{{ 'dish_food_cost_per_portion' | translatePipe }}</span>
-          <span class="dish-field-value">₪{{ getFoodCostPerPortion() }}</span>
+          @if (measuredUnit()) {
+            <span class="dish-field-label">{{ 'dish_food_cost_per_guest' | translatePipe }}</span>
+            <span class="dish-field-value">₪{{ getFoodCostPerGuest() }}</span>
+          } @else {
+            <span class="dish-field-label">{{ 'dish_food_cost_per_portion' | translatePipe }}</span>
+            <span class="dish-field-value">₪{{ getFoodCostPerPortion() }}</span>
+          }
         </div>
       }
     </app-scroll-rail>

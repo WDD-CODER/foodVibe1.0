@@ -94,6 +94,11 @@ describe('MetadataManagerPageComponent', () => {
     fixture.detectChanges()
   })
 
+  // The owner user above is saved to sessionStorage; clear it so later specs do not start signed in (plan 916).
+  afterEach(() => {
+    TestBed.inject(UserService)._saveUserLocal(null)
+  })
+
   it('should create', () => {
     expect(component).toBeTruthy()
   })
@@ -147,6 +152,71 @@ describe('MetadataManagerPageComponent', () => {
       const host: HTMLElement = fixture.nativeElement
       expect(host.querySelector('#mm-sec-staff-stages')).toBeNull()
       expect(tabLabels()).not.toContain('metadata_staff_stages_title')
+    })
+  })
+
+  describe('staff change no list (plan 918)', () => {
+    const CARDS = [
+      'mm-sec-unit',
+      'mm-sec-category',
+      'mm-sec-allergen',
+      'mm-sec-label',
+      'mm-sec-course',
+      'mm-sec-preparation',
+      'mm-sec-section',
+      'mm-sec-station'
+    ]
+    const host = (): HTMLElement => fixture.nativeElement
+    const all = (selector: string): HTMLElement[] => Array.from(host().querySelectorAll<HTMLElement>(selector))
+    const locked = (el: Element): boolean => el.getAttribute('aria-disabled') === 'true'
+    const setRole = (businessRole: 'owner' | 'staff'): void => {
+      TestBed.inject(UserService)._saveUserLocal({ _id: 'u1', name: 'u', email: 'u@x', businessId: 'b1', businessRole })
+      fixture.detectChanges()
+    }
+    /** Every add field, add button and serving-style tick box of the page. */
+    const controls = (): HTMLElement[] => [
+      ...CARDS.flatMap((id) => all(`#${id} .input-group input, #${id} .input-group button`)),
+      ...all('#mm-sec-menu-type .c-card-head button'),
+      ...all('#mm-sec-coefficients .coef-add input, #mm-sec-coefficients .coef-add button'),
+      ...all('#mm-sec-logistics #logistics-item-text, #mm-sec-logistics .logistics-add-submit'),
+      ...all('.menu-type-row input[type="checkbox"]')
+    ]
+
+    beforeEach(() => mockMenuTypes.set([{ key: 'buffet', fields: ['serving_portions'] }]))
+    afterEach(() => mockMenuTypes.set([]))
+
+    it('every add box, "הוסף" button and serving-style tick box is locked; the lists still show', () => {
+      setRole('staff')
+      // 8 cards x 2, the menu-type button, the event-type row (3), logistics (2), 5 tick boxes.
+      expect(controls().length).toBe(27)
+      expect(controls().filter((el) => !locked(el))).toEqual([])
+      const box = host().querySelector<HTMLInputElement>('.menu-type-row input[type="checkbox"]')!
+      const before = box.checked
+      box.click()
+      expect(box.checked).toBe(before)
+      expect(host().querySelector('#mm-sec-category')?.textContent).toContain('vegetables')
+      expect(all('#mm-sec-category button.c-chip--tap')).toEqual([])
+      expect(host().querySelector('#mm-sec-category .is-locked lucide-icon')?.getAttribute('aria-label')).toBe(
+        'no_permission'
+      )
+    })
+
+    it('Enter in a locked add box opens nothing', () => {
+      setRole('staff')
+      const add = spyOn(component, 'onAddMetadata').and.resolveTo()
+      host()
+        .querySelector('#mm-sec-label .input-group input')!
+        .dispatchEvent(new KeyboardEvent('keyup', { key: 'Enter' }))
+      expect(add).not.toHaveBeenCalled()
+    })
+
+    it('for the owner they all work', () => {
+      setRole('owner')
+      expect(controls().length).toBe(27)
+      expect(controls().filter(locked)).toEqual([])
+      const add = spyOn(component, 'onAddMetadata').and.resolveTo()
+      host().querySelector<HTMLButtonElement>('#mm-sec-course .input-group button')!.click()
+      expect(add).toHaveBeenCalledTimes(1)
     })
   })
 

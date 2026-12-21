@@ -9,7 +9,7 @@
   margin: 0 auto;
   padding: 7px;
   background: var(--paper-sheet);
-  border: 2px solid var(--paper-edge);
+  border: 2px solid var(--paper-border);
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-card);
 }
@@ -18,7 +18,7 @@
   position: relative;
   min-block-size: 320px;
   padding: 28px var(--space-8) var(--space-6);
-  border: 1px solid var(--paper-edge);
+  border: 1px solid var(--paper-gold);
   border-radius: var(--radius-md);
   background: transparent;
 
@@ -399,6 +399,17 @@
   }
 }
 
+/* Plan 938: a course a save refused for having no name. Stronger than a design's section colour. */
+.section-header .section-title-plain.is-missing {
+  color: var(--color-danger);
+}
+
+// The line under the heading sits in the middle, like the heading itself.
+.menu-section .section-header [role='alert'] {
+  inset-inline: 0;
+  margin-inline: auto;
+}
+
 /* Section search dropdown */
 
 .section-search-wrap {
@@ -607,7 +618,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 0;
+  column-gap: 0;
+  row-gap: var(--space-2);
   flex-wrap: wrap;
   margin-block-end: var(--space-1);
   font-family: var(--font-serif);
@@ -627,10 +639,48 @@
   font-size: var(--fs-sm);
   color: var(--paper-brown-mute);
   position: relative;
+  gap: var(--space-1);
+  white-space: nowrap;
 
   &:hover {
     background: color-mix(in srgb, var(--paper-gold) 8%, transparent);
     border-block-end-color: var(--paper-gold-line);
+  }
+}
+
+// Plan 973: the date and both times have one width (the field is the chip's only child that is not a text span).
+.event-meta-line .event-meta-chip > :not(span) {
+  inline-size: 8.5rem;
+}
+
+// Plan 973: on a phone the meta line is a grid, so date, start and serve time share their edges. A time's label sits
+// above its field; the guests and the venue keep a row of their own.
+@media (max-width: $break-phone-max) {
+  .event-meta-line {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+    align-items: end;
+    column-gap: var(--space-2);
+
+    .event-chip-sep {
+      display: none;
+    }
+
+    .event-meta-chip:has(.guest-counter-pill),
+    .event-chip-select {
+      grid-column: 1 / -1;
+      justify-self: center;
+    }
+
+    .event-meta-chip:has(.event-time-label) {
+      flex-direction: column;
+      align-items: stretch;
+      text-align: center;
+    }
+
+    .event-meta-chip > :not(span) {
+      inline-size: 100%;
+    }
   }
 }
 

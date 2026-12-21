@@ -28,6 +28,10 @@ import { getGeminiUsage } from '@utils/gemini-usage.util'
 import { AddSupplierFlowService } from '@services/add-supplier-flow.service'
 import { ProductDataService } from '@services/product-data.service'
 import { SourceFileService } from '@services/source-file.service'
+import { inject } from '@angular/core'
+import { roundMoney } from 'src/app/core/engine/rounding'
+import { SYSTEM_UNITS } from '@schemas/units/to-base'
+import { creditTotal, type CreditLine } from 'src/app/shared/credit-request-dialog/credit-request.util'
 import { ProductImportComponent } from './product-import.component'
 
 const row = (name: string, price: number | null, extra: Partial<ImportRow> = {}): ImportRow => ({
@@ -86,6 +90,9 @@ describe('ProductImportComponent', () => {
   /** Plan 629: the stored settings of the business and the cost the engine stub answers (apply raises it). */
   let storedSettings: Record<string, number> | undefined
   let recipes: Recipe[]
+  /** Plan 926: recipes that only appear once the page has awaited ensureRecipesLoaded (page opened by address). */
+  let lateRecipes: Recipe[] | null
+  let recipesReady: boolean
   let cost: number
   /** Plan 645: the big-change confirm; confirms by default so the older cases save as before. */
   let confirmOpen: jasmine.Spy
@@ -114,6 +121,8 @@ describe('ProductImportComponent', () => {
     menuFails = false
     storedSettings = undefined
     recipes = []
+    lateRecipes = null
+    recipesReady = true
     cost = 10
     matchNames = jasmine.createSpy('matchNames').and.callFake((_items: NameMatchItem[]) => aiAnswer())
     parsePriceList = jasmine.createSpy('parsePriceList').and.returnValue(parsed)
@@ -143,12 +152,20 @@ describe('ProductImportComponent', () => {
           provide: ProductNameMatcherService,
           useValue: { matchExact: (name: string) => matchProductName(name, PRODUCTS), matchNames }
         },
-        { provide: UnitRegistryService, useValue: { allUnitKeys_: signal(['crate']) } },
+        {
+          provide: UnitRegistryService,
+          useValue: { allUnitKeys_: signal(['crate']), getConversion: (key: string) => SYSTEM_UNITS[key] || 1 }
+        },
         {
           provide: KitchenStateService,
           useValue: {
             products_: signal(PRODUCTS),
             recipes_: () => recipes,
+            recipesById_: () => new Map(recipes.map((r) => [r._id, r])),
+            ensureRecipesLoaded: async () => {
+              if (lateRecipes && recipesReady) recipes = lateRecipes
+              return recipesReady
+            },
             suppliers_: signal([
               { _id: 'sup1', nameHebrew: 'ירקן' },
               { _id: 'supA', nameHebrew: 'ווילד בייקרי' },
@@ -157,7 +174,9 @@ describe('ProductImportComponent', () => {
               { _id: 'supD', nameHebrew: 'מחלבת ד' },
               { _id: 'supE', nameHebrew: 'ספק ה' },
               { _id: 'supF', nameHebrew: 'Fresh Mill' },
-              { _id: 'supG', nameHebrew: '  fresh MILL ' }
+              { _id: 'supG', nameHebrew: '  fresh MILL ' },
+              { _id: 'supW', nameHebrew: 'השוק הסיטונאי - פתח תקווה' },
+              { _id: 'supM', nameHebrew: 'בשר הגליל' }
             ])
           }
         },
@@ -175,7 +194,10 @@ describe('ProductImportComponent', () => {
           provide: BusinessService,
           useValue: { business_: () => (storedSettings ? { settings: storedSettings } : { settings: undefined }) }
         },
-        { provide: RecipeCostService, useValue: { computeRecipeCost: () => cost } },
+        {
+          provide: RecipeCostService,
+          useValue: { computeRecipeCost: () => cost }
+        },
         {
           provide: MenuDishDataService,
           useValue: {
@@ -291,6 +313,33 @@ describe('ProductImportComponent', () => {
       expect(text).toContain('₪10.60')
     })
 
+    it('plan 926: recipes not yet in memory are loaded first, so the card lists the real before and after', async () => {
+      await setup(of({ rows: [row('עגבנייה', 6.2)], truncated: false }))
+      lateRecipes = [USER_RECIPE]
+      fixture.componentInstance['supplierId_'].set('sup1')
+      await pasteAndParse()
+      await fixture.componentInstance['saveAll']()
+      fixture.detectChanges()
+      const text = byId('price-impact')?.textContent ?? ''
+      expect(text).toContain('מתכון בדיקה')
+      expect(text).toContain('₪10.00')
+      expect(text).toContain('₪10.60')
+      expect(byId('price-impact-none')).toBeNull()
+    })
+
+    it('plan 926: when the recipes fail to load the prices are saved and no card (no "none" text) is shown', async () => {
+      await setup(of({ rows: [row('עגבנייה', 6.2)], truncated: false }))
+      lateRecipes = [USER_RECIPE]
+      recipesReady = false
+      fixture.componentInstance['supplierId_'].set('sup1')
+      await pasteAndParse()
+      await fixture.componentInstance['saveAll']()
+      fixture.detectChanges()
+      expect(apply).toHaveBeenCalled()
+      expect(byId('price-impact')).toBeNull()
+      expect(byId('price-impact-none')).toBeNull()
+    })
+
     it('shows the panel with its empty line when no recipe uses the product', async () => {
       await setup(of({ rows: [row('עגבנייה', 6.2)], truncated: false }))
       fixture.componentInstance['supplierId_'].set('sup1')
@@ -298,6 +347,88 @@ describe('ProductImportComponent', () => {
       await fixture.componentInstance['saveAll']()
       fixture.detectChanges()
       expect(byId('price-impact-none')).not.toBeNull()
+    })
+
+    /** Plan 937 (F-085): the burger of the finding, costed and priced by the real services from the loaded prices. */
+    async function saveBurger(rows: ImportRow[]): Promise<string> {
+      const product = (id: string, name: string, baseUnit: string, price: number, other?: number) => ({
+        _id: id,
+        nameHebrew: name,
+        baseUnit,
+        sources: [{ supplierId: 'sup1', price }, ...(other === undefined ? [] : [{ supplierId: 'supF', price: other }])]
+      })
+      const seeded = [
+        product('beef', 'בשר בקר', 'kg', 60),
+        product('tom', 'עגבניות', 'kg', 10, 8.8),
+        product('rest', 'שאר', 'unit', 4.98)
+      ] as unknown as Product[]
+      await setup(of({ rows, truncated: false }))
+      const line = (referenceId: string, amount: number, unit: string) => ({
+        type: 'product',
+        referenceId,
+        amount,
+        unit
+      })
+      recipes = [
+        {
+          ...USER_RECIPE,
+          yieldAmount: 1,
+          yieldUnit: 'unit',
+          ingredients: [line('beef', 0.18, 'kg'), line('tom', 0.05, 'kg'), line('rest', 1, 'unit')]
+        } as unknown as Recipe
+      ]
+      menuDishes = [
+        { _id: 'm1', name: 'המבורגר', costSource: 'recipe', recipeId: 'r1', priceWithVat: 60, active: true } as MenuDish
+      ]
+      const kitchen = TestBed.inject(KitchenStateService) as unknown as {
+        products_: { (): Product[]; set(p: Product[]): void }
+        productsById_: () => Map<string, Product>
+      }
+      kitchen.products_.set(seeded)
+      kitchen.productsById_ = () => new Map(kitchen.products_().map((p) => [p._id, p]))
+      TestBed.inject(ProductNameMatcherService).matchExact = (name: string) => matchProductName(name, seeded)
+      const { real, menu } = TestBed.runInInjectionContext(() => {
+        const real = new RecipeCostService()
+        Object.assign(inject(RecipeCostService), {
+          computeRecipeCost: (r: Recipe) => real.computeRecipeCost(r),
+          computeRecipeCostStatus: (r: Recipe) => real.computeRecipeCostStatus(r),
+          getRecipeCostPerUnit: (r: Recipe) => real.getRecipeCostPerUnit(r)
+        })
+        return { real, menu: new MenuDishCostService() }
+      })
+      TestBed.inject(MenuDishCostService).suggestedPrice = (d) => menu.suggestedPrice(d)
+      expect(roundMoney(real.computeRecipeCost(recipes[0]))).toBe(16.25)
+      // The save writes this supplier's new prices, as the reload after apply shows them.
+      apply.and.callFake(async (_supplier: string, saved: { name: string; price: number }[]) => {
+        kitchen.products_.set(
+          kitchen.products_().map((p) => {
+            const next = saved.find((r) => r.name === p.nameHebrew)
+            if (!next) return p
+            const sources = p.sources!.map((s) => (s.supplierId === 'sup1' ? { ...s, price: next.price } : s))
+            return { ...p, sources }
+          })
+        )
+        return { created: 0, updated: saved.length, skipped: 0, skippedRows: [] }
+      })
+      fixture.componentInstance['supplierId_'].set('sup1')
+      await pasteAndParse()
+      await fixture.componentInstance['saveAll']()
+      fixture.detectChanges()
+      return byId('price-impact')?.textContent ?? ''
+    }
+
+    it('plan 937: both new prices saved → before ₪16.25, after ₪16.80, suggestion ₪61.95 (+₪1.95)', async () => {
+      const text = await saveBurger([row('בשר בקר', 63), row('עגבניות', 10.4)])
+      expect(text).toContain('₪16.25')
+      expect(text).toContain('₪16.80')
+      expect(text).toContain('₪61.95')
+      expect(text).toContain('₪1.95')
+    })
+
+    it('plan 937: only the beef price saved → the recipe costs ₪16.79 at that moment, and the card says so', async () => {
+      const text = await saveBurger([row('בשר בקר', 63)])
+      expect(text).toContain('₪16.79')
+      expect(text).toContain('₪61.91')
     })
 
     describe('suggested menu price (plan 834)', () => {
@@ -656,7 +787,7 @@ describe('ProductImportComponent', () => {
       jasmine.clock().install()
       expect(tooltipOf('import-flag-review')).toBe('import_review_price_mismatch')
       expect(tooltipOf('import-flag-duplicate')).toBe('import_flag_duplicate_hint')
-      expect(tooltipOf('import-flag-unknown-unit')).toBe('import_flag_unknown_unit_hint')
+      expect(tooltipOf('import-flag-new-pack')).toBe('import_flag_new_pack_hint')
       expect(tooltipOf('import-flag-rise')).toBe('import_flag_rise_hint')
       expect(tooltipOf('import-status')).toBe('import_flag_new_hint')
       const statuses = all('import-status')
@@ -793,7 +924,7 @@ describe('ProductImportComponent', () => {
     await setup(
       of({
         rows: [
-          row('בצל', 3, { purchaseUnit: 'עוהל', purchaseQty: 1 }),
+          row('בצל', 3, { purchaseUnit: 'עוהל', purchaseQty: null }),
           row('חסה', 2, { purchaseUnit: 'crate', purchaseQty: 10 })
         ],
         truncated: false
@@ -802,6 +933,13 @@ describe('ProductImportComponent', () => {
     await pasteAndParse()
     expect(all('import-flag-unknown-unit').length).toBe(1)
     expect(all('import-row')[0].querySelector('[data-testid="import-flag-unknown-unit"]')).not.toBeNull()
+  })
+
+  it('plan 930: an unknown pack name with a quantity shows the new-pack chip, not the not-saved one', async () => {
+    await setup(of({ rows: [row('שוקולד', 60, { purchaseUnit: 'מארז', purchaseQty: 2 })], truncated: false }))
+    await pasteAndParse()
+    expect(all('import-flag-new-pack').length).toBe(1)
+    expect(all('import-flag-unknown-unit').length).toBe(0)
   })
 
   it('plan 489: a row trashed while the AI step runs never reaches the save request', async () => {
@@ -906,6 +1044,38 @@ describe('ProductImportComponent', () => {
       await fixture.whenStable()
       fixture.detectChanges()
     }
+
+    describe('plan 944: the supplier of a scanned receipt (F-044)', () => {
+      const scan = async (printed: string, picked = ''): Promise<ProductImportComponent> => {
+        await setup(of({ rows: [], truncated: false }))
+        const cmp = fixture.componentInstance
+        if (picked) cmp['supplierId_'].set(picked)
+        readInvoice.and.resolveTo(
+          readResult([row('גזר', 4)], { header: { supplierName: printed }, supplier: { supplierKey: 'name:x' } })
+        )
+        await choosePhoto('import-photo-upload-input')
+        return cmp
+      }
+
+      it('keeps the supplier the chef picked when the read names a shorter, unrecognised one', async () => {
+        const cmp = await scan('השוק הסיטונאי', 'supW')
+        expect(cmp['supplierId_']()).toBe('supW')
+        expect(byId('invoice-strip')?.textContent ?? '').not.toContain('import_supplier_missing_tag')
+        expect(cmp['invoice_']()?.suggestedSupplierId).toBe('supW')
+      })
+
+      it('with no pick, suggests the one supplier whose name starts with the printed name', async () => {
+        expect((await scan('השוק הסיטונאי'))['supplierId_']()).toBe('supW')
+      })
+
+      it('ignores the company suffix and quotes of the printed name', async () => {
+        expect((await scan('בשר הגליל בע״מ'))['supplierId_']()).toBe('supM')
+      })
+
+      it('two suppliers that both start with the printed name suggest none', async () => {
+        expect((await scan('מחלבת'))['supplierId_']()).toBe('')
+      })
+    })
 
     it('shows a camera button (capture) and an upload button (no capture), the upload one takes a PDF too', async () => {
       await setup(of({ rows: [], truncated: false }))
@@ -1290,8 +1460,9 @@ describe('ProductImportComponent', () => {
         fixture.detectChanges()
       }
       const sentPrice = () => (apply.calls.mostRecent().args[1] as { price: number }[])[0].price
+      const sentVatIncluded = () => (apply.calls.mostRecent().args[2] as { vatIncluded?: boolean }).vatIncluded
 
-      it('a VAT-inclusive invoice shows the price without VAT and the note, and saves it', async () => {
+      it('a VAT-inclusive invoice shows the price without VAT and the note, and sends the printed price', async () => {
         await setup(of({ rows: [], truncated: false }))
         await read([row('עגבנייה', 118)], { vatIncluded: true })
         expect(byId('import-vat-net')?.textContent).toContain('100')
@@ -1300,7 +1471,8 @@ describe('ProductImportComponent', () => {
         expect(byId('import-change')?.textContent?.trim()).toBe('+1900.0%')
         await save()
         expect(confirmOpen.calls.mostRecent().args[0]).toContain('100')
-        expect(sentPrice()).toBe(100)
+        expect(sentPrice()).toBe(118)
+        expect(sentVatIncluded()).toBeTrue()
       })
 
       it('a business with dealer type patur is not netted', async () => {
@@ -1318,7 +1490,8 @@ describe('ProductImportComponent', () => {
         await read([row('עגבנייה', 118)], { vatIncluded: true })
         expect(byId('import-vat-net')?.textContent).toContain('100')
         await save()
-        expect(sentPrice()).toBe(100)
+        expect(sentPrice()).toBe(118)
+        expect(sentVatIncluded()).toBeTrue()
       })
 
       it('VAT not stated is not netted', async () => {
@@ -1504,8 +1677,8 @@ describe('ProductImportComponent', () => {
         printed: [{ name: 'עגבנייה', quantity: -5, unit: 'kg', unitPrice: 6.2, lineTotal: -31 }]
       })
       expect(byId('invoice-credit-note')).not.toBeNull()
-      expect(text('invoice-total')).toContain('-193.75')
-      expect(text('invoice-vat-amount')).toContain('-29.55')
+      expect(text('invoice-total')).toContain('-₪193.75')
+      expect(text('invoice-vat-amount')).toContain('-₪29.55')
       expect(text('import-quantity')).toContain('-5')
       expect(byId('import-change')).toBeNull()
       expect(text('import-status')).toBe('import_status_same')
@@ -1546,13 +1719,84 @@ describe('ProductImportComponent', () => {
   })
 
   describe('credit request strip (plan 857)', () => {
-    async function saveWith(rows: ImportRow[], supplier: string, can = true): Promise<void> {
+    /** Plan 937: the screen holds a read invoice (photo) — only then is a price above the agreed one an overcharge. */
+    function holdInvoice(printed: InvoiceReadResult['printed'] = []): void {
+      fixture.componentInstance['invoice_'].set({
+        source: 'photo',
+        header: {},
+        supplierKey: 'name:ירקן',
+        draftId: null,
+        fileId: null,
+        printed,
+        suggestedSupplierId: ''
+      })
+    }
+
+    async function saveWith(rows: ImportRow[], supplier: string, can = true, asInvoice = true): Promise<void> {
       await setup(of({ rows, truncated: false }), can)
       fixture.componentInstance['supplierId_'].set(supplier)
       await pasteAndParse()
+      if (asInvoice) holdInvoice()
       await fixture.componentInstance['saveAll']()
       fixture.detectChanges()
     }
+
+    it('plan 937: a pasted price list above the agreed price is saved with no strip and no credit request', async () => {
+      await saveWith([row('עגבנייה', 10.4)], 'sup1', true, false)
+      expect(apply).toHaveBeenCalledTimes(1)
+      expect(byId('credit-strip')).toBeNull()
+      expect(byId('credit-open')).toBeNull()
+    })
+
+    it('plan 937: the same row read from an invoice shows the strip', async () => {
+      await saveWith([row('עגבנייה', 10.4)], 'sup1')
+      expect(byId('credit-strip')?.textContent).toContain('1 פריטים חויבו מעל המחיר המוסכם')
+    })
+
+    it('plan 937: invoice B opens the credit with the printed quantities, the lines and the total', async () => {
+      const seeded = [
+        { _id: 'b1', nameHebrew: 'עגבניות', baseUnit: 'kg', sources: [{ supplierId: 'sup1', price: 8 }] },
+        { _id: 'b2', nameHebrew: 'תפוחי אדמה', baseUnit: 'kg', sources: [{ supplierId: 'sup1', price: 5 }] },
+        { _id: 'b3', nameHebrew: 'בזיליקום', baseUnit: 'kg', sources: [{ supplierId: 'sup1', price: 80 }] }
+      ] as unknown as Product[]
+      const rows = [row('עגבניות', 8.8), row('תפוחי אדמה', 5.5), row('בזיליקום', 84)]
+      await setup(of({ rows, truncated: false }))
+      ;(TestBed.inject(KitchenStateService).products_ as unknown as { set(p: Product[]): void }).set(seeded)
+      TestBed.inject(ProductNameMatcherService).matchExact = (name: string) => matchProductName(name, seeded)
+      fixture.componentInstance['supplierId_'].set('sup1')
+      await pasteAndParse('עגבניות 8.8')
+      holdInvoice([
+        { name: 'עגבניות', quantity: 20, unit: 'ק"ג', unitPrice: 8.8, lineTotal: 176 },
+        { name: 'תפוחי אדמה', quantity: 25, unit: 'ק"ג', unitPrice: 5.5, lineTotal: 137.5 },
+        { name: 'בזיליקום', quantity: 1, unit: 'ק"ג', unitPrice: 84, lineTotal: 84 }
+      ])
+      const lines = (fixture.componentInstance as unknown as { gapLines_(): CreditLine[] }).gapLines_()
+      expect(lines.map((l) => l.qty)).toEqual([20, 25, 1])
+      expect(creditTotal(lines).total).toBe(32.5)
+    })
+
+    it('plan 937: a quantity with no printed unit is read in the row unit (20 kg of a gram product)', async () => {
+      const seeded = [
+        { _id: 'g1', nameHebrew: 'קמח לבן', baseUnit: 'gram', sources: [{ supplierId: 'sup1', price: 0.05 }] }
+      ] as unknown as Product[]
+      await setup(of({ rows: [row('קמח לבן', 70)], truncated: false }))
+      ;(TestBed.inject(KitchenStateService).products_ as unknown as { set(p: Product[]): void }).set(seeded)
+      TestBed.inject(ProductNameMatcherService).matchExact = (name: string) => matchProductName(name, seeded)
+      fixture.componentInstance['supplierId_'].set('sup1')
+      await pasteAndParse('קמח לבן 70')
+      holdInvoice([{ name: 'קמח לבן', quantity: 20, unit: null, unitPrice: 70, lineTotal: 1400 }])
+      const lines = (fixture.componentInstance as unknown as { gapLines_(): CreditLine[] }).gapLines_()
+      expect(lines.map((l) => l.qty)).toEqual([20000])
+    })
+
+    it('plan 937: a row with no printed quantity keeps the empty box', async () => {
+      await setup(of({ rows: [row('עגבנייה', 6.2)], truncated: false }))
+      fixture.componentInstance['supplierId_'].set('sup1')
+      await pasteAndParse()
+      holdInvoice([{ name: 'עגבנייה', quantity: null, unit: null, unitPrice: 6.2, lineTotal: null }])
+      const lines = (fixture.componentInstance as unknown as { gapLines_(): CreditLine[] }).gapLines_()
+      expect(lines.map((l) => l.qty)).toEqual([null])
+    })
 
     it('shows after a save above its own supplier old price, and the button opens the popup', async () => {
       await saveWith([row('עגבנייה', 6.2)], 'sup1')
@@ -1592,6 +1836,7 @@ describe('ProductImportComponent', () => {
       TestBed.inject(ProductNameMatcherService).matchExact = (name: string) => matchProductName(name, seeded)
       fixture.componentInstance['supplierId_'].set('sup1')
       await pasteAndParse()
+      holdInvoice()
       const comp = fixture.componentInstance as unknown as { gapLines_(): { name: string }[] }
       expect(comp.gapLines_().map((l) => l.name)).toEqual(['מלפפון', 'פלפל אדום'])
       await fixture.componentInstance['saveAll']()
@@ -1633,6 +1878,32 @@ describe('ProductImportComponent', () => {
       expect(comp.gapLines_()).toEqual([])
       fixture.detectChanges()
       expect(byId('credit-strip')).toBeNull()
+    })
+  })
+
+  describe('a new row changes its unit (plan 929)', () => {
+    const turn = async (price: number | null, from: string, to: string): Promise<number | null> => {
+      await setup(of({ rows: [row('טחינה גולמית', price, { baseUnit: from })], truncated: false }))
+      await pasteAndParse('טחינה גולמית')
+      const id = fixture.componentInstance['rows_']()[0].id
+      fixture.componentInstance['setRowUnit'](id, to)
+      return fixture.componentInstance['rows_']()[0].price
+    }
+
+    it('converts the price inside the family', async () => {
+      expect(await turn(0.025, 'gram', 'kg')).toBe(25)
+    })
+
+    it('converts 0.022 a gram to 22 a kg', async () => {
+      expect(await turn(0.022, 'gram', 'kg')).toBe(22)
+    })
+
+    it('keeps the price across families', async () => {
+      expect(await turn(6, 'kg', 'unit')).toBe(6)
+    })
+
+    it('leaves a row with no price without a price', async () => {
+      expect(await turn(null, 'gram', 'kg')).toBeNull()
     })
   })
 })

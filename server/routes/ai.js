@@ -1,6 +1,6 @@
 const { Router } = require('express');
 const mongoose = require('mongoose');
-const { verifyToken, optionalToken, requirePlatformAdmin } = require('../middleware/auth');
+const { verifyToken, requirePlatformAdmin } = require('../middleware/auth');
 const { requireModule } = require('../middleware/require-module')
 const { createRateLimiter, userOrIpKey } = require('../middleware/rate-limit');
 const { badRequest, requireFields } = require('../middleware/validate');
@@ -10,6 +10,7 @@ const { scopeFilter, readScope, MASTER_BUSINESS_ID } = require('../utils/busines
 const { LIVE } = require('../jobs/purge-deleted');
 const { MAX_IMPORT_TEXT, normalizePriceListRows, normalizeReceiptRows } = require('../utils/price-list-import');
 const { todayBlock } = require('../services/frontdesk-prompt');
+const { cleanProductDraft } = require('../utils/ai-product-draft');
 
 // Plan 321 Phase 1 — strict per-user limit on the Gemini-backed AI routes (they cost
 // real money per call). Keyed by `user:<id>` (with an IPv6-safe IP fallback), not by IP,
@@ -102,8 +103,9 @@ const {
   summarizeBudget,
   todayKey,
 } = require('../services/gemini-client');
-const { trackAiOutcome } = require('../services/ai-usage');
+const { trackAiOutcome, aggregateAiUsage } = require('../services/ai-usage');
 const { trackAiAllowance, allowanceOf, businessAllowanceOf, scanAllowanceOf, isRealBusiness } = require('../services/ai-allowance');
+const { jerusalemDate } = require('../middleware/usage');
 
 const router = Router();
 router.use(trackAiOutcome);
@@ -145,11 +147,11 @@ const RAW_LOG_CHARS = 2000;
 
 // ---------------------------------------------------------------------------
 // GET /api/v1/ai/usage
-// Public endpoint — today's dispatched-call count, the chain's daily budget
+// Signed-in only (plan 953) — today's dispatched-call count, the chain's daily budget
 // (budget / used / remaining) and each model's quota state (plan 395). Used by the Angular frontend to show a live usage indicator.
-// Plan 736: with a token it adds `mine: { allowance, used, remaining, unlimited }`, the user's lifetime AI allowance.
+// Plan 736: it also carries `mine: { allowance, used, remaining, unlimited }`, the user's lifetime AI allowance.
 // ---------------------------------------------------------------------------
-router.get('/usage', optionalToken, async (req, res) => {
+router.get('/usage', verifyToken, async (req, res) => {
   const [count, models, mineRaw] = await Promise.all([getUsageCount(), getModelStatus(), myAllowance(req)]);
   const { _scans: scans, ...mine } = mineRaw ?? {};
   res.json({
@@ -158,6 +160,17 @@ router.get('/usage', optionalToken, async (req, res) => {
     ...(scans ? { scans } : {}),
   });
 });
+
+/**
+ * Plan 945: the real regular model calls of one business this Israel month, from the usage log — the number the usage
+ * report shows. Display only: the counter that refuses calls (`aiMonthUsed`) is not read or changed here.
+ */
+async function monthCallsOf(db, businessId) {
+  const today = jerusalemDate(Date.now());
+  const range = { from: `${today.slice(0, 8)}01`, to: today };
+  const { totals } = await aggregateAiUsage(db, { ...range, groupBy: 'month', businessId, kind: 'regular' });
+  return totals.calls - totals.failedCalls;
+}
 
 /** Plan 736: the signed-in user's allowance for GET /usage, or null (no token, or the read failed). */
 async function myAllowance(req) {
@@ -169,7 +182,14 @@ async function myAllowance(req) {
       const business = await mongoose.connection.db.collection('businesses').findOne(
         { _id: req.user.businessId }, { projection: { aiMonthlyCalls: 1, aiMonthPeriod: 1, aiMonthUsed: 1, aiMonthlyScans: 1, aiScanPeriod: 1, aiScanUsed: 1 } });
       // Plan 803: the scans block is kept out of `mine`; the route adds it beside it.
-      if (business) return { ...businessAllowanceOf(business), unlimited, scope: 'business', _scans: scanAllowanceOf(business) };
+      if (business) {
+        const allowance = businessAllowanceOf(business);
+        const used = await monthCallsOf(mongoose.connection.db, req.user.businessId);
+        return {
+          ...allowance, used, remaining: Math.max(0, allowance.allowance - used),
+          unlimited, scope: 'business', _scans: scanAllowanceOf(business),
+        };
+      }
     }
     const user = mongoose.connection.readyState === 1
       ? await mongoose.connection.db.collection('users').findOne(
@@ -1316,6 +1336,7 @@ const PRODUCT_GENERATE_SYSTEM_PROMPT = `You are an intelligent product catalog a
 - baseUnit MUST be one of the 10 canonical English keys listed above — NEVER use Hebrew for baseUnit.
 - categories should be inferred from the product type (e.g. "חלב" → ["מוצרי חלב"], "עוף שלם" → ["עופות"]).
 - allergens must list ONLY allergens the product actually contains, inferred from the name and category.
+- When no existing category fits the product, give a new category that does (e.g. a drink → ["משקאות"]); never pick an unrelated one.
 - yieldFactor is between 0 and 1. Use 1.0 for packaged goods and liquids (no waste). Use 0.75–0.90 for fresh vegetables and fruits.
 - Return ONLY valid JSON. No markdown. No code blocks. No explanation.`;
 
@@ -1409,7 +1430,7 @@ router.post('/generate-product', verifyToken, requireModule('ai_create'), aiLimi
       return res.status(502).json({ error: 'Gemini returned invalid product structure', details: validationErrors });
     }
 
-    return res.json({ product: parsed.value });
+    return res.json({ product: cleanProductDraft(parsed.value, rawText) });
   } catch (err) {
     req.log.error({ err, event: 'ai.generate_product.failed' });
     return res.status(500).json({ error: 'Server error' });
@@ -1972,6 +1993,7 @@ router.post('/save-menu-shot', verifyToken, requireModule('ai_create'), aiLimite
 
 module.exports = router;
 module.exports.appendKnownMetadata = appendKnownMetadata;
+module.exports.PRODUCT_GENERATE_SYSTEM_PROMPT = PRODUCT_GENERATE_SYSTEM_PROMPT;
 module.exports.PRICE_LIST_SYSTEM_PROMPT = PRICE_LIST_SYSTEM_PROMPT;
 // Plan 615: shared with the sub-routers under ./ai/ (read lazily, see the comment above the mounts).
 module.exports.respondFromGeminiFailure = respondFromGeminiFailure;

@@ -13,8 +13,8 @@
     <app-empty-state messageKey="no_permission" icon="lock" data-testid="import-forbidden" />
   } @else {
     @if (summary_(); as summary) {
-      <section class="import-summary c-glass-panel" data-testid="import-summary" role="status">
-        <p class="import-summary__text">{{ summaryText_(summary) }}</p>
+      <section class="import-summary c-stack c-glass-panel" data-testid="import-summary" role="status">
+        <p class="import-summary__text c-card-head__title">{{ summaryText_(summary) }}</p>
         @if (summary.noSupplier; as names) {
           <p class="import-hint" data-testid="import-saved-no-supplier">{{ noSupplierText(names) }}</p>
         }
@@ -58,14 +58,14 @@
     }
 
     @if (!embedded()) {
-      <section class="import-paste c-glass-panel">
+      <section class="import-paste c-stack c-glass-panel">
         <app-pending-units-panel />
       </section>
     }
 
     @if (!embedded() || errorKey_()) {
       <section
-        class="import-paste c-glass-panel"
+        class="import-paste c-stack c-glass-panel"
         data-testid="import-drop-area"
         [class.import-paste--compact]="rows_().length > 0"
         (dragover)="onDragOver($event)"
@@ -196,7 +196,7 @@
         />
       }
 
-      <section class="import-preview c-glass-panel" data-testid="import-preview">
+      <section class="import-preview c-stack c-glass-panel" data-testid="import-preview">
         @if (isFromPhoto_()) {
           <p class="import-hint" role="status" data-testid="import-photo-hint">
             {{ 'import_file_check_hint' | translatePipe }}
@@ -267,7 +267,7 @@
                     } @else {
                       <app-custom-select
                         [ngModel]="item.row.baseUnit"
-                        (ngModelChange)="updateRow(item.row.id, { baseUnit: $event })"
+                        (ngModelChange)="setRowUnit(item.row.id, $event)"
                         [options]="unitOptions_"
                         [compact]="true"
                         data-testid="import-unit"
@@ -325,7 +325,7 @@
                         </label>
                         <app-custom-select
                           [ngModel]="item.row.baseUnit"
-                          (ngModelChange)="updateRow(item.row.id, { baseUnit: $event })"
+                          (ngModelChange)="setRowUnit(item.row.id, $event)"
                           [options]="unitOptions_"
                           [compact]="true"
                           data-testid="import-held-unit"
@@ -471,6 +471,16 @@
                         [appTooltip]="flagReason(item.row)! | translatePipe"
                       >
                         {{ 'import_flag_review' | translatePipe }}
+                      </span>
+                    }
+                    @if (item.hasNewPack) {
+                      <span
+                        class="c-chip amber"
+                        tabindex="0"
+                        data-testid="import-flag-new-pack"
+                        [appTooltip]="'import_flag_new_pack_hint' | translatePipe"
+                      >
+                        {{ 'import_flag_new_pack' | translatePipe }}
                       </span>
                     }
                     @if (item.hasUnknownPurchaseUnit) {

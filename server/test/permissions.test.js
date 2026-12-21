@@ -99,7 +99,9 @@ describe('plan 724: dish analysis types', () => {
     }
   })
   it('a staff read hides every non-base field', () => {
-    expect(staffProjection('menuDishes')).toMatchObject({ name: 0, priceWithVat: 0, typedCost: 0 })
+    const dish = staffProjection('menuDishes')
+    expect(dish).toMatchObject({ priceWithVat: 0, typedCost: 0, costSource: 0, recipeId: 0, productId: 0, productAmount: 0, productUnit: 0, components: 0, costSnapshot: 0 })
+    for (const f of ['name', 'course', 'active', 'note']) expect(dish[f]).toBeUndefined()
     expect(staffProjection('dishSalesMonths')).toMatchObject({ rows: 0, month: 0, frozen: 0 })
     expect(staffProjection('dishSalesAliases')).toMatchObject({ name: 0, nameKey: 0 })
     expect(staffProjection('menuDishes')._id).toBeUndefined()
@@ -107,6 +109,27 @@ describe('plan 724: dish analysis types', () => {
   it('the own return reasons are an owner-only taxonomy kind', () => {
     expect(LOCKED_TAXONOMY_KINDS).toContain('dishReturnReason')
     expect(can(STAFF, 'editTaxonomy', { type: 'taxonomyTerms' })).toEqual({ ok: false, reason: 'OWNER_ONLY' })
+  })
+})
+
+describe('plan 918: suppliers and venues are owner-only', () => {
+  const CONSULTANT = { userId: 'c1', businessId: 'b1', businessRole: 'consultant', homeBusinessId: 'b9', acting: 'consultant' }
+
+  it('staff may not create, edit or delete one, even their own', () => {
+    for (const type of ['suppliers', 'venues']) {
+      expect(can(STAFF, 'create', { type })).toEqual({ ok: false, reason: 'OWNER_ONLY_TYPE' })
+      for (const a of ['edit', 'delete']) expect(can(STAFF, a, { type, doc: mine })).toEqual({ ok: false, reason: 'OWNER_ONLY_TYPE' })
+    }
+  })
+  it('owner and consultant may', () => {
+    for (const type of ['suppliers', 'venues']) {
+      expect(can(CONSULTANT, 'create', { type })).toEqual({ ok: true })
+      expect(can(OWNER, 'create', { type })).toEqual({ ok: true })
+    }
+  })
+  it('editTaxonomy stays OWNER_ONLY for staff; products, recipes and supplier orders stay open', () => {
+    expect(can(STAFF, 'editTaxonomy', { type: 'taxonomyTerms', doc: mine })).toEqual({ ok: false, reason: 'OWNER_ONLY' })
+    for (const type of ['products', 'recipes', 'purchaseOrders']) expect(can(STAFF, 'create', { type })).toEqual({ ok: true })
   })
 })
 
@@ -205,5 +228,111 @@ describe('plan 536 supplier choice is a money field', () => {
   it('a staff-created recipe or event is stored without them', () => {
     expect(stripMoneyFields('recipes', { ingredients: [l('a', { supplierId: 's1' })] })).toEqual({ ingredients: [l('a')] })
     expect(stripMoneyFields('menuEvents', { name: 'x', supplierMoves: [{ productId: 'p', fromSupplierId: 'a', toSupplierId: 'b' }] })).toEqual({ name: 'x' })
+  })
+})
+
+describe('plan 917: staff never read money', () => {
+  const { hideMoneyFromStaff, restoreHiddenMoney } = require('../utils/permissions')
+  const CONSULTANT = { userId: 'c1', businessId: 'b1', businessRole: 'consultant' }
+  const product = {
+    _id: 'p1',
+    nameHebrew: 'עגבניות',
+    sources: [{ supplierId: 's1', price: 8.8, packPrice: 30 }, { supplierId: 's2', price: 10 }],
+    purchaseOptions: [{ unitSymbol: 'box', conversionRate: 10, priceOverride: 70 }],
+    pendingUnits: [{ unitSymbol: 'crate', price: 5, at: 1 }],
+  }
+  const event = {
+    _id: 'e1',
+    name: 'חתונה',
+    guestCount: 120,
+    pricePerGuest: 255,
+    extraCosts: { amount: 4000 },
+    deposit: { amount: 15000 },
+    payments: [{ amount: 1 }],
+    labour: [{ roleKey: 'chef', roleName: 'שף', count: 1, rate: 1200, unit: 'event' }, { roleKey: 'cook', roleName: 'עוזר', count: 3, hours: 8, rate: 65, unit: 'hour' }],
+    crew: [{ id: 'm1', name: 'דני', roleKey: 'chef' }],
+    sections: [{ _id: 'sec', items: [{ _id: 'i1', name: 'סלט', sellPrice: 40, foodCostOverride: 9 }] }],
+    closing: { notes: 'x', suppliers: [{ supplierId: 's1', planned: 300, actualPaid: 280, arrived: true }], actualRevenue: 9 },
+  }
+
+  it('owner, consultant and a caller without a role get the same object back', () => {
+    for (const user of [OWNER, CONSULTANT, undefined, { userId: 'x' }]) {
+      expect(hideMoneyFromStaff(user, 'products', product)).toBe(product)
+      expect(hideMoneyFromStaff(user, 'menuEvents', event)).toBe(event)
+    }
+  })
+
+  it('staff lose the money of nested rows and keep everything else; the stored object is untouched', () => {
+    const before = structuredClone(product)
+    expect(hideMoneyFromStaff(STAFF, 'products', product)).toEqual({
+      _id: 'p1',
+      nameHebrew: 'עגבניות',
+      sources: [{ supplierId: 's1' }, { supplierId: 's2' }],
+      purchaseOptions: [{ unitSymbol: 'box', conversionRate: 10 }],
+      pendingUnits: [{ unitSymbol: 'crate', at: 1 }],
+    })
+    expect(product).toEqual(before)
+    const seen = hideMoneyFromStaff(STAFF, 'menuEvents', event)
+    expect(seen).toEqual({
+      _id: 'e1',
+      name: 'חתונה',
+      guestCount: 120,
+      labour: [{ roleKey: 'chef', roleName: 'שף', count: 1, unit: 'event' }, { roleKey: 'cook', roleName: 'עוזר', count: 3, hours: 8, unit: 'hour' }],
+      crew: [{ id: 'm1', name: 'דני', roleKey: 'chef' }],
+      sections: [{ _id: 'sec', items: [{ _id: 'i1', name: 'סלט' }] }],
+      closing: { notes: 'x', suppliers: [{ supplierId: 's1', arrived: true }] },
+    })
+  })
+
+  it('a list of documents is stripped one by one; a type without money is returned as is', () => {
+    const list = [product, { ...product, _id: 'p2' }]
+    expect(hideMoneyFromStaff(STAFF, 'products', list).map(p => p.sources)).toEqual([
+      [{ supplierId: 's1' }, { supplierId: 's2' }],
+      [{ supplierId: 's1' }, { supplierId: 's2' }],
+    ])
+    const supplier = { _id: 'sup', name: 'ירקות' }
+    expect(hideMoneyFromStaff(STAFF, 'suppliers', supplier)).toBe(supplier)
+  })
+
+  it('a staff save of a product the owner has since priced keeps the prices and is not a money change', () => {
+    const incoming = { nameHebrew: 'עגבניות שרי', sources: [{ supplierId: 's2' }, { supplierId: 's1' }], purchaseOptions: [{ unitSymbol: 'box', conversionRate: 12 }] }
+    const restored = restoreHiddenMoney('products', product, incoming)
+    expect(restored.sources).toEqual([{ supplierId: 's2', price: 10 }, { supplierId: 's1', price: 8.8, packPrice: 30 }])
+    expect(restored.purchaseOptions).toEqual([{ unitSymbol: 'box', conversionRate: 12, priceOverride: 70 }])
+    expect(moneyFieldsChanged('products', product, { ...product, ...restored })).toBe(false)
+    expect(incoming.sources[0].price).toBeUndefined()
+  })
+
+  it('a price the form sends as 0 or null (it never got one) is the stored price again', () => {
+    const restored = restoreHiddenMoney('products', product, { sources: [{ supplierId: 's1', price: 0 }, { supplierId: 's2', price: null }] })
+    expect(restored.sources).toEqual([{ supplierId: 's1', price: 8.8, packPrice: 30 }, { supplierId: 's2', price: 10 }])
+  })
+
+  it('a real new price from staff is left as sent, so the money check still refuses it', () => {
+    const incoming = { sources: [{ supplierId: 's1', price: 9.5 }, { supplierId: 's2' }] }
+    const restored = restoreHiddenMoney('products', product, incoming)
+    expect(restored.sources[0].price).toBe(9.5)
+    expect(moneyFieldsChanged('products', product, { ...product, ...restored })).toBe(true)
+  })
+
+  it('a cache staff computed without prices never replaces the stored one', () => {
+    const stored = { pricing: { foodCost: 9000 }, performanceTags: { foodCostPct: 29.4 }, sections: [{ _id: 's', items: [{ _id: 'i', sellPrice: 40 }] }] }
+    const sent = { pricing: { foodCost: 0 }, performanceTags: { foodCostPct: 0 }, sections: [{ _id: 's', items: [{ _id: 'i', sellPrice: 12 }] }] }
+    expect(restoreHiddenMoney('menuEvents', stored, sent)).toEqual(stored)
+  })
+
+  it('no price is created on a row that never had one', () => {
+    const restored = restoreHiddenMoney('products', product, { sources: [{ supplierId: 's1' }, { supplierId: 's9' }] })
+    expect(restored.sources).toEqual([{ supplierId: 's1', price: 8.8, packPrice: 30 }, { supplierId: 's9' }])
+  })
+
+  it('a staff save of an event keeps the labour rates and the top-level money he never saw', () => {
+    const incoming = hideMoneyFromStaff(STAFF, 'menuEvents', event)
+    const restored = restoreHiddenMoney('menuEvents', event, { ...incoming, name: 'חתונה גדולה' })
+    expect(restored.labour.map(l => l.rate)).toEqual([1200, 65])
+    expect(restored.deposit).toEqual({ amount: 15000 })
+    expect(restored.closing.suppliers[0]).toEqual({ supplierId: 's1', planned: 300, actualPaid: 280, arrived: true })
+    expect(restored.sections[0].items[0].sellPrice).toBe(40)
+    expect(moneyFieldsChanged('menuEvents', event, { ...event, ...restored })).toBe(false)
   })
 })
