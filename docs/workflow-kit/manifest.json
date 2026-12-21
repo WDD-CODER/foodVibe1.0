@@ -4312,6 +4312,14 @@
       "notes": "Plan 980: phone time-box tap, slim column header with a touch area, report chip grid, full-width quote panel."
     },
     {
+      "path": "scripts/test/debt-981.test.mjs",
+      "tier": "project",
+      "action": "stay",
+      "params": [],
+      "refs": [],
+      "notes": "Plan 981: source test for the shared-pieces debt wave."
+    },
+    {
       "path": "scripts/test/breakpoints-no-literals.test.mjs",
       "tier": "project",
       "action": "stay",
