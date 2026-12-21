@@ -42,12 +42,6 @@
             (click)="$event.stopPropagation()"
             (keydown)="sellPriceKeydown.emit($event)"
           />
-          <lucide-icon
-            class="dish-field-pencil"
-            name="pencil"
-            [size]="12"
-            [appTooltip]="'dish_field_edit_hint' | translatePipe"
-          ></lucide-icon>
         </span>
       }
       <button type="button" class="dish-remove no-print" (click)="remove.emit()">
