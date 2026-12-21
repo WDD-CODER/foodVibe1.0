@@ -81,15 +81,29 @@ export class TimeFieldComponent {
     else this.invalid.set(true)
   }
 
-  /** Desktop: a click opens the browser's picker; typing still works. Touch is handled by the overlay. */
+  /** Desktop: a click opens the browser's picker; typing still works. Touch is handled by `onPickerTap`. */
   protected onTextClick(): void {
-    if (this.coarse_() || this.disabled() || this.disabledWhy()) return
+    if (this.coarse_()) return
+    this.openPicker_()
+  }
+
+  /**
+   * Plan 980: a phone opens its clock only when the tap lands on the hidden input's own digits (its start edge), so a
+   * tap anywhere on the covering input opens it here. Without `showPicker` the native overlay stays the fallback.
+   */
+  protected onPickerTap(): void {
+    if (!this.coarse_()) return
+    this.openPicker_()
+  }
+
+  private openPicker_(): void {
+    if (this.disabled() || this.disabledWhy()) return
     const el = this.picker().nativeElement
     if (typeof el.showPicker !== 'function') return
     try {
       el.showPicker()
     } catch {
-      // showPicker throws when the browser refuses: typing still works.
+      // showPicker throws when the browser refuses or the picker is already opening: the field still works.
     }
   }
 

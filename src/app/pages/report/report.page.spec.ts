@@ -196,6 +196,22 @@ describe('ReportPage', () => {
     expect(byId('report-since')).toBeNull()
   })
 
+  it('shows the three month chips and the print chip as one set of four controls (plan 980)', async () => {
+    await setup(report())
+    const controls = el().querySelector('.report__controls')!
+    const chips = Array.from(controls.querySelectorAll('.c-chip'))
+    expect(chips.length).toBe(4)
+    expect(chips.filter((c) => c.matches('label.c-chip--toggle')).length).toBe(3)
+    const print = byId('report-print')!
+    expect(chips).toContain(print)
+    expect(print.matches('button.c-chip.c-chip--tap')).toBeTrue()
+    expect(print.closest('[role="radiogroup"]')).toBeNull()
+    expect(print.querySelector('lucide-icon[name="printer"]')).not.toBeNull()
+    const printSpy = spyOn(fixture.componentInstance, 'print')
+    print.click()
+    expect(printSpy).toHaveBeenCalledTimes(1)
+  })
+
   it('shows the empty state when there is no event at all', async () => {
     await setup(report({ firstEventAt: null }))
     expect(el().querySelector('app-empty-state')).not.toBeNull()

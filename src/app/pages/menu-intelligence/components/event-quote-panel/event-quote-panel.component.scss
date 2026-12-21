@@ -1,6 +1,9 @@
 @layer components.event-quote-panel {
+  // Plan 980: as wide as the other event panels (a host without a width shrank to its content on a phone).
   :host {
     display: block;
+    inline-size: 100%;
+    min-inline-size: 0;
   }
 
   .quote {

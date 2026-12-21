@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 
 // Plan 978: text, date, time and select boxes, icon buttons, primary and ghost buttons, the custom select and the
-// column header arrows have the fingertip floor up to the tablet step; the counter keeps plan 651's size.
+// column header arrows (until plan 980) have the fingertip floor up to the tablet step; the counter keeps plan 651's size.
 const read = (path) => readFileSync(new URL('../../' + path, import.meta.url), 'utf8').replace(/\r\n/g, '\n')
 
 const styles = read('src/styles.scss')
@@ -61,13 +61,8 @@ test('the custom select has the floor on the trigger, its variants and the typea
   assert.match(rule(media, '&.custom-select-trigger--chip .custom-select-input'), /min-inline-size: var\(--tap\);/)
 })
 
-test('the column header arrows are 44px boxes inside a tablet block', () => {
-  const media = TAP_BLOCK(carousel).join('\n')
-  const arrow = rule(media, '.cc-arrow--float')
-  assert.match(arrow, /inline-size: var\(--tap\);/)
-  assert.match(arrow, /block-size: var\(--tap\);/)
-  assert.match(media, /\.cc-fall > ::ng-deep \* \{\s*min-block-size: var\(--tap\);/)
-})
+// Plan 980 removed the column header's 44px lane (the Human: "take it back to what it was"); the arrows' touch area
+// is checked by scripts/test/style-980.test.mjs.
 
 test('the waste chips read the token, not 2.75rem', () => {
   assert.ok(!rule(waste, '.wst-tap').includes('2.75rem'))
