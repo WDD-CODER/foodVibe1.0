@@ -216,8 +216,12 @@ export function focusedChecks({ checks = [], suites = [], changed = [], root, re
  */
 export function deferWholeSuites({ checks = [], suites = [], testCommand = '', buildCommand = '', lintCommand = '', planOwn = [], changed = [], broadFiles = [], runSize = 1 } = {}) {
   if (!(Number(runSize) >= 2)) return { checks, lines: [], deferred: [] }
-  const keep = new Set([buildCommand, lintCommand, ...(planOwn ?? [])].map((c) => String(c).trim()).filter(Boolean))
-  const whole = new Set([String(testCommand).trim(), ...(Array.isArray(suites) ? suites : []).map(entryOf).filter(Boolean).map((e) => e.command)].filter((c) => c && !keep.has(c)))
+  const suiteCommands = new Set([String(testCommand).trim(), ...(Array.isArray(suites) ? suites : []).map(entryOf).filter(Boolean).map((e) => e.command)].filter(Boolean))
+  // A plan's own [auto] item that is exactly a whole suite (`pnpm run test:server passes`) is that suite, not a check of
+  // its own: it runs once, in the final gate, like the others (KIT-FIXES item 12: 82 plan-minutes of test:server).
+  const ownSuites = (planOwn ?? []).map((c) => String(c).trim()).filter((c) => suiteCommands.has(c))
+  const keep = new Set([buildCommand, lintCommand, ...(planOwn ?? [])].map((c) => String(c).trim()).filter((c) => c && !ownSuites.includes(c)))
+  const whole = new Set([...suiteCommands].filter((c) => !keep.has(c)))
   const files = (Array.isArray(changed) ? changed : []).map(norm)
   const broad = (Array.isArray(broadFiles) ? broadFiles : []).filter(Boolean)
   const broadHit = files.find((f) => ALL_SELECT_FILES.includes(f) || (broad.length && picomatch(broad.map(norm), { dot: true })(f)))
@@ -226,5 +230,7 @@ export function deferWholeSuites({ checks = [], suites = [], testCommand = '', b
   const lines = []
   if (broadHit && checks.some(isWhole)) lines.push(`GATE: whole suites — run in this gate: ${broadHit} is a broad file`)
   if (deferred.length) lines.push(`GATE: whole suites — left to the final gate (${runSize} plans in this run)`)
+  const ownLeft = deferred.filter((c) => ownSuites.includes(String(c).trim()))
+  if (ownLeft.length) lines.push(`GATE: the plan's own Done-when names the whole suite ${ownLeft.join(', ')} — its run in the final gate is that item's evidence`)
   return { checks: checks.filter((c) => !deferred.includes(c)), lines, deferred }
 }

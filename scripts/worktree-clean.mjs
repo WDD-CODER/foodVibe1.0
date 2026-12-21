@@ -71,6 +71,26 @@ export function liveRuns(root, now = Date.now()) {
   return out
 }
 
+// A plan the run has not finished with: its folder (packages, install markers, the builder's work) is reused by the
+// next launch, so a sweep between launches never removes it.
+const WAITING_STATES = new Set(['parked', 'env-paused', 'asking', 'held', 'paused', 'building', 'gating'])
+/**
+ * Why plan `nnn`'s builder folder must stay for run `run`, or null: the run is not finished (status.json phase is not
+ * `finished`, its run branch is not merged into origin/<main>) and the plan waits in it (parked, env-paused, asking…).
+ */
+export function parkedInUnfinishedRun(root, run, nnn) {
+  if (!run || !nnn) return null
+  const s = readJson(join(root, '.claude', 'orchestrator-runs', run, 'status.json'))
+  if (!s || s.phase === 'finished') return null
+  // A run left untouched for a week is abandoned: its folders go by the usual rules.
+  if (Date.now() - Date.parse(s.updatedAt ?? 0) > 7 * 24 * 3600_000) return null
+  const p =s.plans?.[nnn] ?? s.plans?.[String(Number(nnn))]
+  if (!p || !WAITING_STATES.has(p.state)) return null
+  const branch = `origin/${RUN_PREFIX}${run}`
+  if (refOk(root, branch) && refOk(root, `origin/${MAIN}`) && ancestor(root, branch, `origin/${MAIN}`)) return null
+  return `plan ${nnn} is ${p.state} in run ${run}, which is not finished: a relaunch reuses this folder and its packages`
+}
+
 /** Every hand-off file's text (.claude/sessions/orch-<run>/handoff-<NNN>.md): a folder it names is never removed. */
 export function handoffTexts(root) {
   const dir = join(root, '.claude', 'sessions')
@@ -120,7 +140,7 @@ export function kitKind(path, { root, repo }) {
   if ((m = /^orch-merge-(.+)$/.exec(rest))) return { kind: 'merge', run: m[1] }
   if ((m = /^orch-review-(.+)-(\d{3,4})-(\d{1,2})$/.exec(rest))) return { kind: 'orch-review', run: m[1] }
   if ((m = /^orch-review-(.+)-(\d{1,4})$/.exec(rest))) return { kind: 'orch-review', run: m[1] }
-  if ((m = /^orch-(.+)-(\d{1,4})$/.exec(rest))) return { kind: 'builder', run: m[1] }
+  if ((m = /^orch-(.+)-(\d{1,4})$/.exec(rest))) return { kind: 'builder', run: m[1], nnn: m[2] }
   const agent = AGENT_KINDS.find((k) => rest.startsWith(`${k}-`))
   return agent ? { kind: agent } : null
 }
@@ -159,6 +179,8 @@ export function judge(wt, kind, { root, live, handoffs, now = Date.now(), youngM
   const name = basename(wt.path)
   if (kind.run && live.has(kind.run)) return { keep: `run ${kind.run} is live` }
   if (handoffs.some((t) => t.includes(wt.path) || t.includes(name))) return { keep: 'a parked plan\'s hand-off names it' }
+  const parked = kind.kind === 'builder' ? parkedInUnfinishedRun(root, kind.run, kind.nnn) : null
+  if (parked) return { keep: parked }
   if (wt.locked) return { keep: 'git has it locked (git worktree unlock it first)' }
   if (!existsSync(wt.path)) return { keep: 'the folder is gone; git worktree prune clears the record' }
   if (wt.branch?.startsWith('park/')) return { keep: `it is on ${wt.branch}` }
@@ -190,6 +212,11 @@ export function judge(wt, kind, { root, live, handoffs, now = Date.now(), youngM
     if (on) return { why: `its commit is on ${on} (branch kept)` }
   }
   if (kind.kind === 'merge') return { keep: `${wt.branch} is not merged into origin/${MAIN} (the run's grade and lessons still use this folder)` }
+  // A parked plan's builder folder its run kept for a relaunch (plan-park.mjs): clean, and its commit is on origin.
+  if (kind.kind === 'builder') {
+    const on = originHolding(root, wt.head || b)
+    if (on) return { why: `its commit is on ${on}; run ${kind.run} no longer needs the folder (branch kept)` }
+  }
   return { keep: `${wt.branch} is not merged` }
 }
 

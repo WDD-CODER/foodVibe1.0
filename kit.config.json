@@ -1,5 +1,9 @@
 {
   "$comment": "FoodVibe's values for the ai-workflow-kit placeholders (see docs/workflow-kit/parameters.md and the kit's kit.config.json for every key). overrides = files FoodVibe keeps different from the kit for good; each one is approved by Dandan and listed in docs/workflow-kit/drift-classification.md. Check: kit-drift.ps1 -Target . (from ../ai-workflow-kit).",
+  "cleanup": {
+    "tempPatterns": ["mongo-mem-*", "karma-*", "fv-zip-*", "fv-ingest-*", "fv-evil-*", "*:ssr", "mat-debug-*.log", "DANS-*.log", "*.cpuprofile", "chrome_chrome_url_fetcher_*"],
+    "tempMaxAgeHours": 24
+  },
   "project": {
     "name": "FoodVibe",
     "repoName": "foodVibe1.0",

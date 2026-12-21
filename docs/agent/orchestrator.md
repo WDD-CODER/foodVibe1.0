@@ -314,7 +314,10 @@ wall minutes, minutes per state, gate passes, the checks left out with the secon
 plan (seconds and tokens per stage from `calls.csv`, fix rounds, escalation, park class: `scripts/lib/run-measure.mjs`,
 the same rows `finish` sends to the kit brain as `planStages`).
 
-**The visual check and new designs** (`scripts/lib/visual-check.mjs`, `scripts/lib/new-design-notice.mjs`). A plan that
+**The visual check and new designs** (`scripts/lib/visual-check.mjs`, `scripts/lib/new-design-notice.mjs`). **The
+per-plan visual check is off** (the Human, 2026-12-20: a plan's gate has no served app and a look per plan costs memory
+and minutes); the style check runs once per run after the final gate (`/orchestrate` step 5). What follows describes the
+check as it ran when on (`PER_PLAN_VISUAL` in `scripts/run-plans.mjs`). A plan that
 changed a page or component template, in a project with a `docs/qa/styleqa-pages.json`, gets one bounded look after its gate
 and review pass. It shoots only the plan's pages (the routes its changed files map to) at every width of `styleqa.widths`,
 runs the measured layer at every width (overflow, off-token values, and at the phone width a tap target under 44 px or more
@@ -433,8 +436,9 @@ can kill a run mid-build). It calls no model and decides nothing a plan's tiers 
   the free-memory rule allows it. A live pid with a stale heartbeat is reported (`STALE-LIVE`), never killed;
   `orchestrator.restarter: "off"` pauses it. The memory rule counts live runs: one per 8 GB of memory (two on 16 GB), and
   `--free-mem` prints `0` at that cap.
-- **Chaining (C12).** `--then "<run> --plans <NNN,…>"` starts the next run (its own supervisor) when this one is `finished`
-  with no plan parked, its branch cut from this run's branch tip on origin; a parked, stopped or refused run starts
+- **Chaining (C12).** `--then "<run> --plans <NNN,…>"` starts the next run (its own supervisor) when this one is `finished`,
+  its branch cut from this run's branch tip on origin; a plan this launch parked is left behind (`SUPERVISOR: --then goes on
+  without parked plan(s) …`; the next run skips a plan that depends on it); a stopped or refused run starts
   nothing and the supervisor says why (`SUPERVISOR: --then not started — …`). Several steps are separated by `;`, and a
   step of just `<NNN,…> [flags]` continues the same run on the same branch (no cut); the later steps ride on the next
   supervisor's own `--then`. A run marked `finished` that is launched again (new plans, or the ones it left) is relaunched
@@ -473,8 +477,9 @@ unguarded. The reviewer gets its read tools and no Bash (its diff and the gate r
 is refused when the review folder holds a `.claude/settings.local.json`.
 `RUN_PLANS_CLAUDE` replaces `claude` (tests pass a fake).
 
-A gate, a merge check and the final gate wait for the PC-wide heavy-job lock when another session's gate or local CI
-holds it (`HEAVY_LOCK: waiting — …` in the console log; `docs/agent/local-ci.md` → One heavy job on this PC at a time).
+A gate, a merge check and the final gate wait for a place in the PC-wide heavy-job lock when every place is held or the
+PC has no room for one more (`HEAVY_LOCK: waiting — …` in the console log; `docs/agent/local-ci.md` → Heavy jobs on
+this PC: counted places; 2 by default, `KIT_HEAVY_JOBS` to change).
 The waiting plan stays in `gate`; builders and reviewers never wait for it.
 
 ## Running beside a Planner session
@@ -533,11 +538,14 @@ question:
 - **Merge folders of finished runs.** Not live, not locked, no uncommitted file, and the run branch is in
   `origin/main` or in another run branch on origin (a program's runs merge into the program's branch days
   before `main`). The local branch is kept; `git worktree add` rebuilds a folder.
-- **Old test leftovers in the OS temp folder.** Only top-level folders whose name matches `cleanup.tempPatterns`
-  (default `[]`: nothing; e.g. `["mongo-mem-*"]`) and in which nothing was written directly for
-  `cleanup.tempMaxAgeHours` (default 24, 1–720). A folder a program holds is one `TEMP_SWEEP:` line.
-- **Build caches of a freed slot.** The folders in `cleanup.slotCaches` (the default is in `kit.config.json`; `[]` =
-  none), only when the slot is detached after its branch merged; a held, validating or unmerged slot keeps its cache.
+- **Old build and test leftovers in the OS temp folder.** Only top-level folders or files whose name matches
+  `cleanup.tempPatterns` (default `[]`: nothing; e.g. `["mongo-mem-*", "karma-*", "*.tmp", "*:ssr"]`, where
+  `<name>:<entry>` matches a folder whose only entry is `<entry>`, such as a frontend build's random-named folder
+  holding only `ssr/`) and in which nothing was written directly for `cleanup.tempMaxAgeHours` (default 24, 1–720).
+  The summary line gives the count and the size; an entry a program holds is one `TEMP_SWEEP:` line.
+- **Build caches of a slot.** The folders in `cleanup.slotCaches` (the default is in `kit.config.json`; `[]` = none):
+  when the slot is detached after its branch merged, and in an idle slot once nothing was written in them for
+  `cleanup.tempMaxAgeHours`; a held, validating or unmerged slot keeps its cache.
 
 A link (junction, symlink) is never followed. The session-start call (`--no-fetch` alone) skips the temp folder: it
 runs under a 10-second limit. Package stores and finished run branches are not cleaned.
@@ -567,11 +575,13 @@ runs under a 10-second limit. Package stores and finished run branches are not c
   PR with no checks) falls back to Claude Code's permission dialog. A push to `main` is not asked (the Planner pushes plan files there); `branch-guard.sh`
   and the pre-push hook limit what a push may carry.
 - No plan's Execution Mode may pre-approve that merge.
-- When the run branch needs `main` merged in (its pull request conflicts), do it after the run ended,
-  in the merge folder, with a named message, never git's default (a detached folder writes `... into HEAD`):
-  `git merge --no-ff -m "Merge origin/main into orch/<run>" origin/main`,
-  then `git push origin HEAD:refs/heads/orch/<run>`. The subject has no `(plan NNN)`, so
-  the merged-plan ledger (State rules) does not count it.
+- When the run branch needs `main` merged in (its pull request conflicts), after the run ended:
+  `node scripts/orch-state.mjs merge-main --run <run>`. It merges in the merge folder with a named subject
+  (`Merge origin/main into orch/<run>`, no `(plan NNN)`, so the merged-plan
+  ledger does not count it) and pushes. The run writes a scope answer into both copies of a plan file, so plan files
+  conflict: each takes `main`'s text with the run's ticks and Execution Notes lines put back; an
+  append-only file keeps both sides' additions. Any other conflict aborts, names the files and leaves the run branch
+  as it was: resolve those by hand in the merge folder, with the same subject.
 
 ## Never
 

@@ -58,7 +58,8 @@ import { readPageMap, baseRoute } from './styleqa/pages.mjs'
 import { breakpointsOf } from './styleqa/breakpoints.mjs'
 import { proposeFor } from './styleqa/layout-draft.mjs'
 import { liteProblems, liteChecks, liteAfterFailure, LITE_FIX_ROUNDS, PROMOTE } from './lib/lite-lane.mjs'
-import { gateCommands, runGate, scopeCheck, scopeMarker, relatedMarker, relatedTests, TREE_PASSES_FILE, treeOf, readTreePasses, recordTreePasses, sameTreeSplit, RECEIPT_REL, deferTimedOut } from './lib/plan-gate.mjs'
+import { gateCommands, runGate, scopeCheck, scopeMarker, relatedMarker, relatedTests, TREE_PASSES_FILE, treeOf, readTreePasses, recordTreePasses, sameTreeSplit, RECEIPT_REL, deferTimedOut, failureKeys, sameBaseFailures, envRerunPlan, mergeGateRows } from './lib/plan-gate.mjs'
+import { withInvRows } from './lib/invariants.mjs'
 import { affectedTests, affectedCommand, usesNodeRunner, releaseTests } from './lib/affected-tests.mjs'
 import { selectGate, entryOf, readCache, writeCache, cacheFileOf, focusedChecks, deferWholeSuites } from './lib/gate-select.mjs'
 import { createLive } from './lib/run-live.mjs'
@@ -67,7 +68,7 @@ import { review, blocking, problemLine } from './lib/plan-review.mjs'
 import { mergePlan, orchState } from './lib/plan-merge.mjs'
 import { runOrder, unitsOf, afterPark, blockedBy, depGate } from './lib/run-order.mjs'
 import { createPool, measureRoom, roomProblem, ROOM_POLL_MS } from './lib/pc-room.mjs'
-import { planBranch, planBranchProblem, runNameProblem, startTier, humanOnlyAsk, ASK_KINDS, askCard, ASK_ID_RE, failingLines, NO_PLAN_FILE_NOTE, parseCalls } from './lib/orch-run.mjs'
+import { mergePlanFile, planBranch, planBranchProblem, runNameProblem, startTier,humanOnlyAsk, ASK_KINDS, askCard, ASK_ID_RE, failingLines, NO_PLAN_FILE_NOTE, parseCalls } from './lib/orch-run.mjs'
 import { readinessAsks } from './lib/readiness-asks.mjs'
 import { splitBuilderChecks, DEFAULT_LIMITS, limitCheck, readState as readBuilderState, writeState as writeBuilderState } from './lib/builder-tests.mjs'
 import { ensureEnv, failingTree, depFolders, retryGit, dropScopeCommitsOnRef, repairWorktree, sleepSync } from './lib/orch-folders.mjs'
@@ -100,7 +101,7 @@ const UI_SEED = String("" ?? '').trim()
 const UI_CATALOG = String("" ?? '').trim()
 const DESIGN_SETTINGS = { enginePrefix: "c-" || '', globalStylesheet: "src/styles.scss" || '', componentFiles: [].concat(["src/app/**/*.component.ts"]).filter(Boolean), tokenPrefixes: ["--color-", "--fs-", "--radius-"].filter(Boolean) }
 // The look and the page recipes a builder reads before UI work (reuse.designDoc, reuse.pageRecipesDoc; '' = none).
-const DESIGN_DOCS = { look: ".interface-design/system.md" || '', recipes: "docs/agent/house-style.md" || '' }
+const DESIGN_DOCS = { look: "" || '', recipes: "" || '' }
 const SERVER_ROOT = 'server/'
 const MERGE_CHECKS_MODE = "build"
 const GATE_TIMEOUT_MIN = Number(45) || 15
@@ -162,6 +163,8 @@ const HOTSPOTS = [
 const APPEND_ONLY = [...HOTSPOTS, "docs/brain/component-families.md" || 'docs/brain/component-families.md', "docs/brain/inventory.md" || 'docs/brain/inventory.md', ...[].concat(["server/db.js","server/app.js","server/constants/collections.js","shared/schemas/entities/index.ts","shared/schemas/money-fields.ts","**/breadcrumbs.md"])].filter(Boolean)
 const UPSTREAM = [].concat([]).filter(Boolean)
 const REVIEW_TIMEOUT_MIN = 10
+// The per-plan visual check (lib/visual-check.mjs) is off; the style check runs once per run (/orchestrate step 5).
+const PER_PLAN_VISUAL = false
 const MAX_CONCURRENCY = 3
 
 // ---- check commands (the same allowlist as the workflow's checkProblem) ------------------------------------------
@@ -180,6 +183,8 @@ export function checkProblem(cmd, scripts = null) {
   if (npm) return scripts && !scripts.includes(npm[1]) ? `${c}: no script ${npm[1]} in package.json` : null
   const w = c.split(/ +/)
   const safe = (ws) => ws.every((x) => SAFE_ARG.test(x) && !x.includes('..'))
+  // The style check needs a served app and runs once per batch, after the final gate, on the run branch: never a plan's check.
+  if (w[0] === 'node' && /^scripts\/styleqa\/(run|probe|sweep|shot)\.m?js$/.test(w[1] ?? '')) return `${c}: the style check runs once per run after the final gate, not as a plan's check — write the look as a [human] or [ui] item`
   if (w[0] === 'node' && /^(tools|scripts)\/[A-Za-z0-9_./-]+\.m?js$/.test(w[1] ?? '') && safe(w.slice(1))) {
     const name = w[1].split('/').pop().toLowerCase().replace(/\.m?js$/, '')
     if (NOT_A_CHECK.has(name)) return `${c}: ${name} changes state or pushes, it is not a check`
@@ -859,6 +864,39 @@ export function resumeKind({ prev, hasPark, hasBuilt, answered = false }) {
   return null
 }
 
+/**
+ * The budget a plan carries into a new launch of the same run, from its status.json entry `prev`: its fix-round count
+ * and its last failure fingerprint, so a stop and a relaunch never hand the plan a fresh budget, and the same failure
+ * after the relaunch counts as the same reason twice. An answered ask (the Human's say) or a merged/skipped plan starts
+ * clean. Returns { round, lastWhy }.
+ */
+export function carriedBudget(prev, { answered = false } = {}) {
+  if (!prev || answered || prev.state === 'merged' || prev.state === 'skipped') return { round: 0, lastWhy: null }
+  return { round: Number(prev.round) || 0, lastWhy: prev.lastFailure?.fp ?? null }
+}
+
+/**
+ * The gate's same-tree cache for `folder` (RC9): { tree, commands } — the commands a gate of this run passed on the
+ * folder's HEAD tree, read from the run's tree-passes file — or null when the folder has uncommitted work (its content
+ * is not that tree) or nothing passed on it.
+ */
+export function gateCacheFor(folder, passesFile) {
+  const st = spawnSync('git', ['status', '--porcelain', '--untracked-files=all'], { cwd: folder, encoding: 'utf8' })
+  if (st.status !== 0) return null
+  const dirty = String(st.stdout ?? '').split(/\r?\n/).filter((l) => l.trim() && !/^\?\? (\.claude\/|\.worktree-)/.test(l))
+  if (dirty.length) return null
+  const tree = treeOf(folder)
+  const commands = tree ? readTreePasses(passesFile)[tree]?.commands ?? [] : []
+  return tree && commands.length ? { tree, commands } : null
+}
+
+/** The plan's entry in this run's status.json, or null. */
+function prevPlanOf(root, run, nnn) {
+  try {
+    return JSON.parse(readFileSync(join(root, '.claude', 'orchestrator-runs', run, 'status.json'), 'utf8')).plans?.[nnn] ?? null
+  } catch { return null }
+}
+
 /** The resume of a plan this run already knew (a relaunch under the same run name): { kind, prev, parkBranch } or null. */
 function resumeOf({ root, run, runBranch, nnn, branch, answered = false }) {
   let prev = null
@@ -965,7 +1003,7 @@ async function main() {
     prevRun = JSON.parse(readFileSync(join(ROOT, '.claude', 'orchestrator-runs', RUN, 'status.json'), 'utf8'))
   } catch { /* a new run */ }
   const finalOnly = !all.length && order.skipped.length > 0 && prevRun !== null && (prevRun.phase !== 'finished' || prevRun.finalGate?.ok === false)
-  const pre = node('orch-preflight.mjs', ['--run', RUN, '--plans', all.length ? all.join(',') : o.plans.join(','), ...(o.db === 'remote' ? ['--db', 'remote'] : [])])
+  const pre = node('orch-preflight.mjs', ['--run', RUN, '--plans', all.length ? all.join(',') : o.plans.join(','), ...(o.db === 'remote' ? ['--db', 'remote'] : []), ...(o.dryRun ? ['--no-start'] : [])])
   const preJson = orchJson(pre.out) ?? { ok: pre.status === 0, problems: [lastLine(pre.out)] }
   for (const line of pre.out.split(/\r?\n/).filter((l) => /^(OK|FAIL|SKIP|WARN|PARK)\b/.test(l.trim()))) say(`PREFLIGHT ${line.trim()}`)
   const notReady = all.filter((n) => !lint[n].ready)
@@ -1116,7 +1154,9 @@ async function main() {
     return { map, settings, routes: map ? await loadRoutes(wt, settings, { codeRoot: ROOT }) : [], breakpoints: breakpointsOf(wt, settings), registry: readRegistryFile(wt), isUi: uiFileMatcher(DESIGN_SETTINGS.componentFiles) }
   }
   const visualRun = async ({ nnn, ctx, l, wt, finalFix }) => {
-    if (finalFix || !visualAgent) return { failure: null }
+    // Off (the Human, 2026-12-20): a plan's gate has no served app, and a look per plan costs 2-3 GB and minutes on a
+    // full PC. The style check runs once per run after the final gate, in the cards slot (/orchestrate step 5).
+    if (!PER_PLAN_VISUAL || finalFix || !visualAgent) return { failure: null }
     const out = join(runDir, `visual-${nnn}`)
     try {
       const files = git(wt, 'diff', '--name-only', `origin/${RUN_BRANCH}...HEAD`).out.split('\n').filter(Boolean)
@@ -1253,6 +1293,15 @@ async function main() {
     const info = state('plan-info', { run: RUN, plan: nnn, 'with-worktree': 'yes', 'from-branch': resume?.kind === 'park' ? resume.parkBranch : undefined })
     if (!info.ok) return { nnn, state: 'parked', reason: `plan-info: ${info.error}` }
     const ctx = { nnn, info, wt: info.wt, tier: l.start.tier, tierReason: l.start.reason, round: 0, escalated: false, findings: [], lastWhy: null, mode: 'first', builderCalls: 0, builderSeconds: 0 }
+    // A relaunch carries the plan's round count and last failure (RC5): the budget is per plan, not per launch.
+    if (!finalFix) {
+      const carried = carriedBudget(prevPlanOf(ROOT, RUN, nnn), { answered: Boolean(answer) })
+      if (carried.round || carried.lastWhy) {
+        ctx.round = carried.round
+        ctx.lastWhy = carried.lastWhy
+        note(`relaunch: fix rounds used so far ${carried.round} of ${MAX_FIX_ROUNDS}${carried.lastWhy ? `; last failure: ${carried.lastWhy.slice(0, 160)}` : ''} — carried from the earlier launch`, nnn)
+      }
+    }
     if (finalFix) {
       // The final gate's fix round: the plan's own tier, the next round of its maxFixRounds, the findings of the failing check.
       ctx.round = finalFix.round
@@ -1485,15 +1534,31 @@ async function main() {
         const sel = selectedChecks(l, wt, RUN, RUN_BRANCH)
         for (const line of sel.lines) { say(`  ${line}`); note(line, nnn) }
         // The seconds-long checks first; one that fails sends the plan back before the slow ones (once per round).
-        const gateOrder = { cheapFirst: true, stopOnCheap: !ctx.bounced }
-        let g = await runGate({ folder: wt, commands: sel.checks, timeoutMin: GATE_TIMEOUT_MIN, onResult, onStart, builtins, beforeRetry, ...gateOrder })
+        // An environment failure stops the gate at once (stopOnEnv); a command that already passed on this exact tree
+        // (a clean folder whose HEAD tree a gate of this run passed it on) is not run again (RC9).
+        const gateOrder = { cheapFirst: true, stopOnCheap: !ctx.bounced, stopOnEnv: true }
+        const cached = gateCacheFor(wt, join(runDir, TREE_PASSES_FILE))
+        let g = await runGate({ folder: wt, commands: sel.checks, timeoutMin: GATE_TIMEOUT_MIN, onResult, onStart, builtins, beforeRetry, cached, ...gateOrder })
+        const hits = g.results.filter((x) => x.cached).map((x) => x.command)
+        if (hits.length) { const line = `GATE: passed before on this tree (${cached.tree.slice(0, 7)}) — not run again: ${hits.join(', ')}`; say(`  ${line}`); note(line, nnn) }
         if (g.status === 'env') {
           setPlan(nnn, { state: 'env-paused', round: ctx.round, reason: `gate env-fail: ${g.failed.join(', ')}` })
+          // A command that failed the same way before and after the environment repair, on this same tree, fails a third
+          // time too: the plan parks at once, with no builder session and no second gate.
+          const { rerun, same } = envRerunPlan(g)
+          if (same.length) {
+            const line = `GATE: environment — ${same.map((x) => `${x.command} failed the same way twice on an unchanged tree ("${x.envLine}")`).join('; ')}; not run a third time, no builder`
+            say(`  ${line}`)
+            note(line, nnn)
+            return park(`environment, the same failure twice: ${same.map((x) => `${x.command} — ${x.envLine}`).join('; ')}`.slice(0, 380))
+          }
           const env = node('orch-preflight.mjs', ['--env-only', '--run', RUN, '--probe-dir', wt, ...g.failed.flatMap((c) => ['--probe', c])])
           if (env.status !== 0) return park(`environment: ${(orchJson(env.out)?.problems ?? [lastLine(env.out)]).join('; ')}`)
-          note(`environment failure (gate env-fail: ${g.failed.join(', ')}); the environment check passed, the gate runs once more without a fix round`, nnn)
+          // Only the commands that ended env-fail run again; the ones that passed keep their result (same tree).
+          note(`environment failure (gate env-fail: ${g.failed.join(', ')}); the environment check passed, only ${rerun.join(', ')} run${rerun.length === 1 ? 's' : ''} once more, without a fix round`, nnn)
           ensureIn(wt, { nnn })
-          g = await runGate({ folder: wt, commands: sel.checks, timeoutMin: GATE_TIMEOUT_MIN, onResult, onStart, builtins, beforeRetry, ...gateOrder })
+          const again = await runGate({ folder: wt, commands: rerun, timeoutMin: GATE_TIMEOUT_MIN, onResult, onStart, builtins, beforeRetry })
+          g = mergeGateRows(g, again, { folder: wt })
           if (g.status === 'env') return park(`environment, again after one retry: gate env-fail: ${g.failed.join(', ')}`)
         }
         // A check that failed on a known environment pattern and passed on its one rerun is a machine stall, not a failure.
@@ -1520,7 +1585,7 @@ async function main() {
         const testCmd = testCommandOf()
         const firstTest = g.status === 'fail' && testCmd ? g.results.find((x) => x.command === testCmd && x.status === 'fail' && !x.timedOut) : null
         if (firstTest) {
-          const again = await runGate({ folder: wt, commands: [testCmd], timeoutMin: GATE_TIMEOUT_MIN, receipt: false, onResult, onStart, beforeRetry, lockLabel: `unit-test retry of plan ${nnn}` })
+          const again = await runGate({ folder: wt, commands: [testCmd], timeoutMin: GATE_TIMEOUT_MIN, receipt: false, exclusive: true, onResult, onStart, beforeRetry, lockLabel: `unit-test retry of plan ${nnn}` })
           const second = again.results[0]
           const line = `GATE: ${testCmd} failed (exit ${firstTest.exit}); run once more alone under the heavy lock: exit ${second?.exit ?? 'none'} (${second?.status ?? again.status})`
           say(`  ${line}`)
@@ -1533,6 +1598,33 @@ async function main() {
             g.exit = g.status === 'pass' ? 0 : g.status === 'env' ? 2 : 1
             try { writeFileSync(join(wt, RECEIPT_REL), `${JSON.stringify({ at: nowIso(), ...g }, null, 2)}\n`) } catch { /* the in-memory receipt still holds it */ }
             if (g.status === 'env') return park(`environment, after the unit-test retry: gate env-fail: ${g.failed.join(', ')}`)
+          } else if (second?.status === 'fail' && second.failures) {
+            // Failed twice: the same command on the run branch tip, without the plan, in the merge folder (between merges).
+            // When the tip fails the same tests, they are not this plan's: no fix round could fix them, so none is spent.
+            const tip = await serial(async () => {
+              if (git(mergeFolder, 'fetch', '--quiet', 'origin').status !== 0) return null
+              if (git(mergeFolder, 'merge', '--quiet', '--ff-only', `origin/${RUN_BRANCH}`).status !== 0) return null
+              ensureIn(mergeFolder, { nnn })
+              const t = await runGate({ folder: mergeFolder, commands: [testCmd], timeoutMin: GATE_TIMEOUT_MIN, receipt: false, exclusive: true, lockLabel: `run-branch tip test for plan ${nnn}`, onResult: (row) => csvRow(nnn, `run-branch tip: ${row.command}`, '-', row.seconds, 0, 0, row.exit) })
+              return { row: t.results[0], sha: git(mergeFolder, 'rev-parse', 'HEAD').out.trim() }
+            })
+            const same = tip?.row?.status === 'fail' && sameBaseFailures(second.failures, tip.row.failures)
+            const verdict = !tip?.row ? 'could not run — the failure counts as this plan\'s'
+              : same ? 'fails the same way — not this plan\'s change; no fix round'
+                : tip.row.status === 'pass' ? 'passes — the failure is this plan\'s' : 'fails on other tests — the failure is this plan\'s'
+            const tipLine = `GATE: ${testCmd} on the run branch tip (${tip?.sha ? tip.sha.slice(0, 7) : 'not run'}): ${verdict}`
+            say(`  ${tipLine}`)
+            note(tipLine, nnn)
+            if (same) {
+              g.results = g.results.map((x) => (x === firstTest ? { ...second, status: 'deferred', baseBroken: true, tail: `${second.tail ?? ''}\nthe run branch tip fails the same tests: not this plan's`.trim() } : x))
+              g.failed = g.failed.filter((c) => c !== testCmd)
+              g.status = g.results.some((x) => x.status === 'fail') ? 'fail' : g.results.some((x) => x.status === 'env-fail') ? 'env' : 'pass'
+              g.exit = g.status === 'pass' ? 0 : g.status === 'env' ? 2 : 1
+              try { writeFileSync(join(wt, RECEIPT_REL), `${JSON.stringify({ at: nowIso(), ...g }, null, 2)}\n`) } catch { /* the in-memory receipt still holds it */ }
+              const names = [...failureKeys(second.failures)]
+              decided({ plan: nnn, kind: 'test already failing on the run branch', what: `${testCmd}: ${names.slice(0, 3).join('; ').slice(0, 240)}${names.length > 3 ? ` (+${names.length - 3})` : ''}`, why: `the run branch tip (${tip.sha.slice(0, 7)}) fails the same tests without this plan; a fix round could not fix them`, undo: 'fix those tests on main; the final gate runs the whole suite again' })
+              if (g.status === 'env') return park(`environment, after the run-branch tip test: gate env-fail: ${g.failed.join(', ')}`)
+            }
           }
         }
         const passedNow = g.results.filter((x) => x.status === 'pass').map((x) => x.command)
@@ -1642,12 +1734,16 @@ async function main() {
         setPlan(nnn, { round: ctx.round, 'round-cause': `round ${ctx.round + 1}: ${String(failure.why).slice(0, 280)}` })
         ctx.findings = failure.findings ?? []
         ctx.mode = 'fix'
+        ctx.fixBase = receipt?.head ?? null
         note(`${failure.check} failed before the slow checks: back to the builder (a bounce, not counted in maxFixRounds); the next gate runs every check`, nnn)
         continue
       }
       // ---- a failure: a fix round, the judgment builder, or a park ----
       const why = String(failure.fingerprint ?? failure.why).trim().slice(0, 240)
-      setPlan(nnn, { round: ctx.round, 'round-cause': `round ${ctx.round + 1}: ${String(failure.why).slice(0, 280)}` })
+      // The head the fix starts from: the fix round runs only the tests of the files it changes after it (RC7).
+      ctx.fixBase = receipt?.head ?? null
+      const failTree = treeOf(wt)
+      setPlan(nnn, { round: ctx.round, 'round-cause': `round ${ctx.round + 1}: ${String(failure.why).slice(0, 280)}`, 'last-failure': why, ...(failTree ? { 'last-failure-tree': failTree } : {}) })
       // The run's own technical questions: the park is recommended, a retry is the other option.
       const evidence = { check: String(failure.check ?? failure.why).slice(0, 200), tail: String(failure.tail ?? failure.why).split(/\r?\n/).slice(-20).join('\n').slice(0, 2000), ...(result?.planChange?.why ? { proposal: String(result.planChange.why).slice(0, 600) } : {}) }
       // A lite plan: its one fix round on the same tier, then a park for the full lane — never the judgment builder (INV-1
@@ -1724,7 +1820,8 @@ async function main() {
     const freed = []
     for (const [n, by] of [...held]) {
       if (!by.has(root)) continue
-      if (!merged) {
+      // onPark "depends-on": a plan held only because it shares files with the root is freed by a park as by a merge.
+      if (!merged && !(!SHARED_BLOCKS && /^shares files with/.test(String(by.get(root) ?? '')))) {
         held.delete(n)
         skip(new Map([[n, by.get(root)]]))
         continue
@@ -1910,17 +2007,61 @@ async function main() {
     note(`ask ${a.ask.id} answered by the ${ans.by}: ${ans.answer}`.slice(0, 400), nnn)
     say(`RUN_PLANS: plan ${nnn} — ask ${a.ask.id} answered by the ${ans.by}: ${ans.answer}`)
     if (/^park:/i.test(ans.answer)) return endAsk(nnn, a, `answered: park (by the ${ans.by})`)
-    const paths = a.ask.kind === 'scope' ? scopePaths(ans.answer) : []
-    if (paths.length) {
-      const s = await serial(() => extendScope({ mergeFolder, runBranch: RUN_BRANCH, planPath: lint[nnn].path, paths, id: a.ask.id, run: RUN, nnn, root: ROOT }))
-      if (!s.ok) return endAsk(nnn, a, `answered, but the scope could not be extended: ${s.error}`)
-      if (s.added.length) note(`scope of plan ${nnn} extended on ${RUN_BRANCH} by the answer to ${a.ask.id}: ${s.added.join(', ')}`, nnn)
-      // B5: the next launch's readiness check reads the plan on main, so the line goes there too (a failure is a note).
-      const m = await serial(() => extendScopeOnMain({ root: ROOT, planPath: lint[nnn].path, paths, id: a.ask.id, run: RUN, nnn }))
-      if (!m.ok) note(`scope line(s) not written to the plan on ${MAIN}: ${m.error}`, nnn)
-      else if (m.added.length) note(`scope of plan ${nnn} extended on ${MAIN} too: ${m.added.join(', ')}`, nnn)
-    }
+    const s = await applyScopeAnswer(nnn, a.ask, ans)
+    if (!s.ok) return endAsk(nnn, a, `answered, but the scope could not be extended: ${s.error}`)
     await settle(await pool.outside(nnn, () => runOne(nnn, { answer: { ...ans, ask: a.ask } })))
+  }
+  /** A scope answer's paths added to the plan's scope on the run branch and on main. Returns { ok, error? }. */
+  const applyScopeAnswer = async (nnn, ask, ans) => {
+    // A decision about the plan's content becomes an amendment in the plan (run branch and main), so the builder and the
+    // review read the answer as part of the plan instead of a contradiction (a "replan needed" park).
+    if (ask.kind !== 'scope' && !mechanicalAnswer(ans.answer)) {
+      const a = { id: ask.id, by: ans.by, question: ask.question, answer: ans.answer }
+      const edit = (t) => withAmendment(t, a)
+      const subject = () => `plan(${nnn}): amendment — the answer to ask ${ask.id} of run ${RUN}`
+      const s = await serial(() => extendScope({ mergeFolder, runBranch: RUN_BRANCH, planPath: lint[nnn].path, paths: [], id: ask.id, run: RUN, nnn, root: ROOT, edit, subject }))
+      // Not written: the plan still resumes with the answer in its task (ANSWER), as before.
+      if (!s.ok) { note(`amendment not written to the plan on ${RUN_BRANCH}: ${s.error}`, nnn); return { ok: true } }
+      if (s.added.length) note(`plan ${nnn}: the answer to ${ask.id} written into the plan on ${RUN_BRANCH} as an amendment`, nnn)
+      const m = await serial(() => extendScopeOnMain({ root: ROOT, planPath: lint[nnn].path, paths: [], id: ask.id, run: RUN, nnn, edit, subject }))
+      if (!m.ok) note(`amendment not written to the plan on ${MAIN}: ${m.error}`, nnn)
+      return { ok: true }
+    }
+    const paths = ask.kind === 'scope' ? scopePaths(ans.answer) : []
+    if (!paths.length) return { ok: true }
+    // The scope lines, plus the Architecture Impact rows of any invariant the new paths touch (item 7), in one commit.
+    let registryText = ''
+    try { registryText = readFileSync(join(ROOT, 'docs', 'brain', 'invariants.md'), 'utf8') } catch { /* no registry: no rows */ }
+    const scopeEdit = (t) => {
+      const a = withScopeLines(t, paths)
+      const b = withInvRows(a.text, { paths, registryText, id: ask.id })
+      return { text: b.text, added: [...a.added, ...b.added.map((r) => r.split(':')[0].replace(/^- /, ''))] }
+    }
+    const s = await serial(() => extendScope({ mergeFolder, runBranch: RUN_BRANCH, planPath: lint[nnn].path, paths, id: ask.id, run: RUN, nnn, root: ROOT, edit: scopeEdit }))
+    if (!s.ok) return { ok: false, error: s.error }
+    if (s.added.length) note(`scope of plan ${nnn} extended on ${RUN_BRANCH} by the answer to ${ask.id}: ${s.added.join(', ')}`, nnn)
+    // B5: the next launch's readiness check reads the plan on main, so the line goes there too (a failure is a note).
+    const m = await serial(() => extendScopeOnMain({ root: ROOT, planPath: lint[nnn].path, paths, id: ask.id, run: RUN, nnn, edit: scopeEdit }))
+    if (!m.ok) note(`scope line(s) not written to the plan on ${MAIN}: ${m.error}`, nnn)
+    else if (m.added.length) note(`scope of plan ${nnn} extended on ${MAIN} too: ${m.added.join(', ')}`, nnn)
+    return { ok: true }
+  }
+  /**
+   * The answer to an ask raised in the final gate's fix round (KIT-FIXES item 6): the advisor's, written at once, or the
+   * Human's within ASK_WAIT_MS (polled). null when none came (or it was refused).
+   */
+  const finalFixAnswer = async (nnn, ask) => {
+    const until = Date.now() + ASK_WAIT_MS
+    let told = false
+    while (!stopReason) {
+      const ans = existsSync(join(runDir, 'asks', `${ask.id}.answer.json`)) ? readAnswer(runDir, ask) : null
+      if (ans?.refused) refusedNote(nnn, { ask }, ans)
+      if (ans && !ans.refused) return ans
+      if (Date.now() >= until) return null
+      if (!told) { note(`ask ${ask.id} raised in the final gate's fix round: the run waits for its answer (up to ${Math.round(ASK_WAIT_MS / 60_000)} min)`, nnn); told = true }
+      await sleep(ASK_POLL_MS)
+    }
+    return null
   }
   /** The run note of a refused answer (readAnswer has moved the file aside, so only this read sees it). */
   const refusedNote = (nnn, a, ans) => note(`ask ${a.ask.id}: an answer by the ${ans.by} was refused: ${ans.why}; the ask stays open`, nnn)
@@ -2111,14 +2252,25 @@ async function main() {
         if (same.line) { say(`  ${same.line}`); note(same.line) }
         commands = same.run
         if (!commands.length) return { ok: true }
-        const g = await runGate({ folder: mergeFolder, commands, timeoutMin: GATE_TIMEOUT_MIN, receipt: false, onStart: (s) => live.gate('final', s), onResult: (row) => csvRow('final', `final gate: ${row.command}`, '-', row.seconds, 0, 0, row.exit), beforeRetry: (command, r) => { ensureIn(mergeFolder, { clean: true, out: r?.out }) } })
+        const g = await runGate({ folder: mergeFolder, commands, timeoutMin: GATE_TIMEOUT_MIN, receipt: false, exclusive: true, onStart: (s) => live.gate('final', s), onResult: (row) => csvRow('final', `final gate: ${row.command}`, '-', row.seconds, 0, 0, row.exit), beforeRetry: (command, r) => { ensureIn(mergeFolder, { clean: true, out: r?.out }) } })
         if (sel) writeCache(cacheFileOf(ROOT, RUN), { keys: sel.keys, passed: g.results.filter((x) => x.status === 'pass').map((x) => x.command), plan: 'final' })
         const bad = g.results.find((x) => x.status !== 'pass')
-        return g.status === 'pass' ? { ok: true } : { ok: false, command: bad?.command ?? '', tail: bad?.tail ?? '' }
+        // The failures (with their stack, which names the test file) go first: the tail alone is the totals line.
+        return g.status === 'pass' ? { ok: true } : { ok: false, command: bad?.command ?? '', tail: [bad?.failures, bad?.tail].filter(Boolean).join('\n'), exit: bad?.exit }
       }
       // { nnn: [files the plan changed] } of every plan merged into the run branch now
       const changedByPlan = () => Object.fromEntries(outcomes.filter((x) => x.state === 'merged' && x.sha).map((x) => [x.nnn, git(mergeFolder, 'diff', '--name-only', '--no-renames', `${x.sha}^1`, x.sha).out.split('\n').map((f) => f.trim()).filter(Boolean)]))
       finalGate = await runFinal()
+      // A failing command runs once more, alone under the heavy lock, before any blame or bisect: a whole suite on a busy PC
+      // fails a test now and then (an installed project: 1 of 5608 failed, the same tree passed 10 min later).
+      if (!finalGate.ok && finalGate.command) {
+        const again = await runGate({ folder: mergeFolder, commands: [finalGate.command], timeoutMin: GATE_TIMEOUT_MIN, receipt: false, exclusive: true, lockLabel: `final-gate retry of run ${RUN}`, onResult: (row) => csvRow('final', `final gate retry: ${row.command}`, '-', row.seconds, 0, 0, row.exit) })
+        const second = again.results[0]
+        const line = `FINAL: ${finalGate.command} failed (exit ${finalGate.exit ?? 1}); run once more alone under the heavy lock: ${second?.status ?? again.status}${second?.status === 'pass' ? ' — a machine stall, the run goes on' : ''}`
+        say(`  ${line}`)
+        note(line)
+        if (second?.status === 'pass') finalGate = { ok: true, stall: finalGate.command }
+      }
       // A failing command whose output names a file that exactly one merged plan changed: that plan gets one fix round in
       // its own folder (its tier, counted against maxFixRounds), a re-merge and a second final gate.
       if (!finalGate.ok) {
@@ -2134,7 +2286,7 @@ async function main() {
           const passesAt = async (sha) => {
             git(mergeFolder, 'checkout', '--quiet', '--force', '--detach', sha)
             ensureIn(mergeFolder, { clean: true })
-            const r = await runGate({ folder: mergeFolder, commands: [finalGate.command], timeoutMin: GATE_TIMEOUT_MIN, receipt: false, onResult: (row) => csvRow('final', `final bisect ${sha.slice(0, 7)}: ${row.command}`, '-', row.seconds, 0, 0, row.exit) })
+            const r = await runGate({ folder: mergeFolder, commands: [finalGate.command], timeoutMin: GATE_TIMEOUT_MIN, receipt: false, exclusive: true, onResult: (row) => csvRow('final', `final bisect ${sha.slice(0, 7)}: ${row.command}`, '-', row.seconds, 0, 0, row.exit) })
             return r.status === 'pass'
           }
           try {
@@ -2155,15 +2307,27 @@ async function main() {
           note(`final gate failed on ${finalGate.command}: plan ${blamed} gets one fix round`, blamed)
           say(`RUN_PLANS: final gate failed on ${finalGate.command} — plan ${blamed} changed the file it names; one fix round for plan ${blamed}`)
           const why = `final gate: ${finalGate.command}`
-          const findings = [{ id: 'final-1', file: finalGate.command, line: 1, rule: 'the final gate fails on the run branch', reasoning: `${String(finalGate.tail).split('\n').slice(-20).join('\n')}\nThe run branch (with the other merged plans) fails this check on a file your plan changed: merge origin/${RUN_BRANCH} into your branch, fix it, rerun the checks.`, severity: 'blocker' }]
+          const findings = [{ id: 'final-1', file: finalGate.command, line: 1, rule: 'the final gate fails on the run branch', reasoning: `${String(finalGate.tail).split('\n').slice(0, 40).join('\n')}\nThe run branch (with the other merged plans) fails this check on a file your plan changed: merge origin/${RUN_BRANCH} into your branch, fix it, rerun the checks.`, severity: 'blocker' }]
+          const finalFix = { round: (Number(prior.round) || 0) + 1, tier: prior.tier === 'judgment' ? 'judgment' : 'build', findings, why }
           let out
           try {
-            out = await runPlan(blamed, { finalFix: { round: (Number(prior.round) || 0) + 1, tier: prior.tier === 'judgment' ? 'judgment' : 'build', findings, why } })
+            out = await runPlan(blamed, { finalFix })
+            // A question the fix round raises gets its answer (the advisor's at once, or the Human's within the ask wait)
+            // and the same fix round goes on with it — at most ASK_MAX times; it no longer ends the run unanswered.
+            for (let n = 0; out.state === 'asking' && out.ask && n < ASK_MAX && !stopReason; n++) {
+              const ans = await finalFixAnswer(blamed, out.ask)
+              if (!ans || /^park:/i.test(ans.answer)) break
+              note(`ask ${out.ask.id} answered by the ${ans.by}: ${ans.answer}`.slice(0, 400), blamed)
+              say(`RUN_PLANS: plan ${blamed} — ask ${out.ask.id} answered by the ${ans.by}: ${ans.answer}; the final gate's fix round goes on`)
+              const s = await applyScopeAnswer(blamed, out.ask, ans)
+              if (!s.ok) break
+              out = await runPlan(blamed, { finalFix, answer: { ...ans, ask: out.ask } })
+            }
           } catch (e) {
             out = { nnn: blamed, state: 'parked', reason: e instanceof RunStop ? `stopped: ${e.message}` : String(e?.message ?? e).slice(0, 300) }
           }
-          // The answers were already waited for: a question the fix round raises parks the plan with its question, as an
-          // unanswered ask does, and the run stops on the final gate as before.
+          // A question still unanswered (or answered park): the plan parks with its question, and the run stops on the
+          // final gate as before.
           if (out.state === 'asking' || out.state === 'held') {
             const id = out.ask?.id ?? 'of the fix round'
             const reason = `${out.reason ?? 'a question'} — ask ${id} not answered: the final gate's fix round ends the run`
@@ -2432,6 +2596,26 @@ function mergeFolderSteps({ root, mergeFolder, runBranch, g, sleep }) {
   return { repair, fastForward, failure }
 }
 
+/**
+ * An answer that settles something the plan text says otherwise (KIT-FIXES item 5: the answer raised a limit to 27 kB,
+ * the plan still said 20 kB, and the plan parked as "replan needed"): written into the plan's Execution Notes as an
+ * amendment that overrides the text above where they differ. Returns { text, added } (added [] when it is there).
+ */
+export function withAmendment(text, { id, by, question, answer, date = new Date().toISOString().slice(0, 10) }) {
+  const flat = (s) => String(s ?? '').replace(/\s+/g, ' ').trim()
+  const line = `- Amendment (ask ${id}, answered by the ${by} ${date}): ${flat(question).slice(0, 300)} → ${flat(answer).slice(0, 600)}. This answer overrides the plan text above where they differ.`
+  const src = String(text).replace(/\r\n/g, '\n')
+  if (src.includes(`- Amendment (ask ${id},`)) return { text: src, added: [] }
+  const m = /^## Execution Notes[^\n]*\n/m.exec(src)
+  if (m) {
+    const at = m.index + m[0].length
+    return { text: `${src.slice(0, at)}\n${line}\n${src.slice(at).replace(/^\n/, '')}`, added: [line] }
+  }
+  return { text: `${src.trimEnd()}\n\n## Execution Notes\n\n${line}\n`, added: [line] }
+}
+/** True for an answer that is one of the run's own mechanical options, not a decision about the plan's content. */
+export const mechanicalAnswer = (answer) => /^(?:approved|park|retry|review again|continue):/i.test(String(answer ?? '').trim())
+
 const SCOPE_PUSH_TRIES = 3
 /**
  * A scope answer's paths, added to the plan's ```scope block on the run branch before the plan resumes: one commit in
@@ -2442,7 +2626,10 @@ const SCOPE_PUSH_TRIES = 3
  * With `root`, a merge folder git no longer lists is made again first (mergeFolderSteps). `exec` and `sleep` are
  * injectable for tests.
  */
-export function extendScope({ mergeFolder, runBranch, planPath, paths, id, run, nnn, root = null, exec = spawnGit, sleep = sleepSync }) {
+export function extendScope({ mergeFolder, runBranch, planPath, paths, id, run, nnn, root = null, exec = spawnGit, sleep = sleepSync, edit = null, subject = null }) {
+  // `edit(text)` → { text, added } and `subject(added)`: another plan change made the same way (an answer amendment).
+  const change = edit ?? ((t) => withScopeLines(t, paths))
+  const message = subject ?? ((added) => `plan(${nnn}): scope + ${added.join(', ')} — the answer to ask ${id} of run ${run}`)
   const git = gitWith(exec)
   const steps = mergeFolderSteps({ root, mergeFolder, runBranch, g: git, sleep })
   let error = ''
@@ -2458,10 +2645,10 @@ export function extendScope({ mergeFolder, runBranch, planPath, paths, id, run, 
     }
     const file = join(mergeFolder, planPath)
     if (!existsSync(file)) return { ok: false, error: `${planPath} is not on ${runBranch}` }
-    const { text, added } = withScopeLines(readFileSync(file, 'utf8'), paths)
+    const { text, added } = change(readFileSync(file, 'utf8'))
     if (!added.length) return { ok: true, added }
     writeFileSync(file, text)
-    for (const step of [['add', '--', planPath], ['commit', '--quiet', '-m', `plan(${nnn}): scope + ${added.join(', ')} — the answer to ask ${id} of run ${run}`]]) {
+    for (const step of [['add', '--', planPath], ['commit', '--quiet', '-m', message(added)]]) {
       const r = git(mergeFolder, ...step)
       if (r.status !== 0) return { ok: false, error: `git ${step[0]}: ${lastLine(r.err || r.out)}` }
     }
@@ -2477,23 +2664,35 @@ export function extendScope({ mergeFolder, runBranch, planPath, paths, id, run, 
 
 /**
  * A plan saved on main after the run branch was cut is copied onto the run branch (one commit through the merge folder)
- * instead of a builder asking for it. { ok, copied } — copied false when the run branch already has it or
- * main does not.
+ * instead of a builder asking for it; a plan main changed after the run branch's copy is refreshed from main (ticks
+ * and notes kept). { ok, copied } — copied false when the run branch's copy is up to date or main has no plan.
  */
 export function copyPlanToRun({ mergeFolder, runBranch, planPath, main = MAIN, nnn, root = null, exec = spawnGit, sleep = sleepSync }) {
   const git = gitWith(exec)
   const steps = mergeFolderSteps({ root, mergeFolder, runBranch, g: git, sleep })
   steps.repair()
   git(mergeFolder, 'fetch', '--quiet', 'origin')
-  if (git(mergeFolder, 'cat-file', '-e', `origin/${runBranch}:${planPath}`).status === 0) return { ok: true, copied: false }
   const onMain = git(mergeFolder, 'show', `origin/${main}:${planPath}`)
   if (onMain.status !== 0) return { ok: true, copied: false }
+  let text = `${onMain.out}\n`
+  let subject = `plan(${nnn}): copied from ${main} — saved after the run branch was cut`
+  const onRun = git(mergeFolder, 'show', `origin/${runBranch}:${planPath}`)
+  if (onRun.status === 0) {
+    // The run branch has the plan: a plan fixed on main since (a later commit there) follows main — main's text with the
+    // run branch's ticks and Execution Notes lines put back (mergePlanFile), as merge-main resolves a plan file.
+    const when = (ref) => Number(git(mergeFolder, 'log', '-1', '--format=%ct', ref, '--', planPath).out) || 0
+    if (when(`origin/${main}`) < when(`origin/${runBranch}`)) return { ok: true, copied: false }
+    const flat = (s) => String(s).replace(/\r\n/g, '\n').trimEnd()
+    text = `${flat(mergePlanFile({ ours: onRun.out, theirs: onMain.out }))}\n`
+    if (flat(text) === flat(onRun.out)) return { ok: true, copied: false }
+    subject = `plan(${nnn}): refreshed from ${main} — changed there after the run branch's copy (ticks and notes kept)`
+  }
   const ff = steps.fastForward()
   if (ff.status !== 0) return { ok: false, error: steps.failure(ff) }
   const file = join(mergeFolder, planPath)
   mkdirSync(dirname(file), { recursive: true })
-  writeFileSync(file, `${onMain.out}\n`)
-  for (const step of [['add', '--', planPath], ['commit', '--quiet', '-m', `plan(${nnn}): copied from ${main} — saved after the run branch was cut`]]) {
+  writeFileSync(file, text)
+  for (const step of [['add', '--', planPath], ['commit', '--quiet', '-m', subject]]) {
     const r = git(mergeFolder, ...step)
     if (r.status !== 0) return { ok: false, error: `git ${step[0]}: ${lastLine(r.err || r.out)}` }
   }
@@ -2511,7 +2710,9 @@ export function copyPlanToRun({ mergeFolder, runBranch, planPath, main = MAIN, n
  * main already holds gets no commit; a push that loses a race is tried again on the new origin. When the checkout of
  * main is the current branch and clean it is fast-forwarded, so the readiness check sees the line. { ok, added }.
  */
-export function extendScopeOnMain({ root, planPath, paths, id, run, nnn, main = MAIN, sleep = sleepSync }) {
+export function extendScopeOnMain({ root, planPath, paths, id, run, nnn, main = MAIN, sleep = sleepSync, edit = null, subject = null }) {
+  const change = edit ?? ((t) => withScopeLines(t, paths))
+  const message = subject ?? ((added) => `plan(${nnn}): scope + ${added.join(', ')} — the answer to ask ${id} of run ${run}`)
   const g = (args, extra = {}) => {
     const r = spawnSync('git', args, { cwd: root, encoding: 'utf8', env: { ...process.env, ...extra.env }, input: extra.input, maxBuffer: 64 * 1024 * 1024 })
     return { status: r.status ?? 1, out: String(r.stdout ?? '').trim(), err: String(r.stderr ?? '').trim() }
@@ -2522,7 +2723,7 @@ export function extendScopeOnMain({ root, planPath, paths, id, run, nnn, main = 
     if (f.status !== 0) return { ok: false, error: `git fetch: ${lastLine(f.err)}` }
     const onMain = g(['show', `origin/${main}:${planPath}`])
     if (onMain.status !== 0) return { ok: true, added: [] }
-    const { text, added } = withScopeLines(`${onMain.out}\n`, paths)
+    const { text, added } = change(`${onMain.out}\n`)
     if (!added.length) return { ok: true, added }
     const blob = g(['hash-object', '-w', '--stdin'], { input: text })
     const index = join(tmpdir(), `orch-main-scope-${process.pid}.index`)
@@ -2535,7 +2736,7 @@ export function extendScopeOnMain({ root, planPath, paths, id, run, nnn, main = 
         if (r.status !== 0) return { ok: false, error: `git ${s[0]}: ${lastLine(r.err)}` }
       }
       const tree = g(['write-tree'], idx)
-      const c = g(['commit-tree', tree.out, '-p', `origin/${main}`, '-m', `plan(${nnn}): scope + ${added.join(', ')} — the answer to ask ${id} of run ${run}`])
+      const c = g(['commit-tree', tree.out, '-p', `origin/${main}`, '-m', message(added)])
       if (tree.status !== 0 || c.status !== 0) return { ok: false, error: `git commit-tree: ${lastLine(c.err || tree.err)}` }
       commit = c.out
     } finally {
@@ -2618,13 +2819,15 @@ export function builderPrompt({ RUN, RUN_BRANCH, ctx, l, LESSONS, builderTests =
   // The slow checks (release-only, or over SLOW_CHECK_SEC in a gate) go to LEFT_TO_GATE: the gate runs them.
   const slow = slowChecks(split.checks, { releaseOnly, rows: gateRows, own: l.own ?? [] })
   const checks = split.checks.filter((c) => !slow.includes(typeof c === 'string' ? c : c?.command))
+  // A fix round (RC7): only the findings, and only the tests of the files the fix touches, once; the gate runs the rest.
+  const fixFocused = ctx.mode === 'fix' && /^[0-9a-f]{40}$/.test(String(ctx.fixBase ?? ''))
   return [
     `Build plan ${ctx.nnn} of orchestrator run ${RUN} (mode: ${ctx.mode}). Follow your instructions (.claude/agents/orch-builder.md) and docs/agent/agent-roles.md.`,
     task({
       PLAN: l.path, BRANCH: ctx.info.branch, WORKTREE: ctx.wt.path, RUN_BRANCH, MODE: ctx.mode, TIER: ctx.tier, ROUND: ctx.round, CHECKS: checks,
       LEFT_TO_GATE: slow.length ? slow : undefined,
       GATE_SUITES: split.suites.length ? split.suites : undefined,
-      FOCUSED_TESTS: split.suites.length ? `node scripts/lib/builder-tests.mjs --base origin/${RUN_BRANCH}` : undefined,
+      FOCUSED_TESTS: fixFocused ? `node scripts/lib/builder-tests.mjs --base ${ctx.fixBase}` : split.suites.length ? `node scripts/lib/builder-tests.mjs --base origin/${RUN_BRANCH}` : undefined,
       FINDINGS: ctx.mode === 'fix' && ctx.findings.length ? ctx.findings : undefined, HANDOFF: ctx.mode === 'handoff' || ctx.mode === 'resume' ? ctx.handoff : undefined, LESSONS: lessons.length ? lessons : undefined,
       ANSWER: ctx.answer ?? undefined,
       // The `layout:` lines (one per breakpoint) of the families the plan's Reuse Check names: how each must look at each width.
@@ -2634,14 +2837,15 @@ export function builderPrompt({ RUN, RUN_BRANCH, ctx, l, LESSONS, builderTests =
     }),
     ctx.answer ? `Your plan's question ${ctx.answer.id} was answered by the ${ctx.answer.by}: follow ANSWER.answer. It settles the stop that raised the question; the plan, its scope and the hard limits still hold.` : '',
     split.suites.length ? 'Never run a GATE_SUITES command (a whole test suite, lint): the shell hook refuses it and the gate runs it whole after you. Run only the tests of your own change (FOCUSED_TESTS lists them); list each GATE_SUITES entry in checksRun as not-run. A command that failed the same way three times is not run a fourth: return status "blocked" with its output.' : '',
-    slow.length ? `Run every CHECKS entry. Do not run the LEFT_TO_GATE checks (slow: release-only, or over ${SLOW_CHECK_SEC} s in a gate): the gate runs them after you; list each in checksRun as not-run.` : '',
+    slow.length && !fixFocused ? `Run every CHECKS entry. Do not run the LEFT_TO_GATE checks (slow: release-only, or over ${SLOW_CHECK_SEC} s in a gate): the gate runs them after you; list each in checksRun as not-run.` : '',
     layout.length ? 'Follow every LAYOUT line: it says how that family must look at that breakpoint (phone, tablet, desktop …); a UI that breaks one is a failed check, not a style choice.' : '',
     design.DESIGN ? `Before you style anything, read DESIGN (${design.DESIGN}): its surfaces, engine classes and dialog rules are the look; where a later section of it overrides an earlier one, the later one holds.` : '',
     design.PAGE_RECIPE ? 'Build each page or panel the plan adds from its PAGE_RECIPE line: use the pieces it lists under "built from" (header, panels with their title row and actions, empty state) and give it every state it lists. A container with no title, content or actions is not a finished piece.' : '',
     ui ? uiSpecTask({ nnn: ctx.nnn, branch: ctx.info.branch, specCommand: UI_SPEC, seedCommand: UI_SEED, ...ui }) : '',
     `HARD LIMITS (the Human's; an open choice that would break one is a blocker, not a default): ${HARD_LIMITS.join(' ')}`,
     `Push with git push -u origin ${ctx.info.branch} — never a bare git push (the branch tracks its own remote branch, never the run branch).`,
-    ctx.mode === 'fix' ? 'Fix exactly the FINDINGS, rerun the checks, commit and push your branch.' : '',
+    fixFocused ? `Fix exactly the FINDINGS and nothing else. Then run only the tests FOCUSED_TESTS lists (the test files of what your fix changed since ${String(ctx.fixBase).slice(0, 7)}), once — not the whole CHECKS list and not the same test again: the gate runs every check after you. Commit and push your branch at once; list the CHECKS you did not run in checksRun as not-run.`
+      : ctx.mode === 'fix' ? 'Fix exactly the FINDINGS, rerun the checks, commit and push your branch.' : '',
     ctx.mode === 'handoff' ? 'You are a fresh builder: the folder is back at the plan branch\'s base. Read the HANDOFF file and the plan, rerun the failing check first, and re-implement the plan from the base.' : '',
     ctx.mode === 'resume' ? 'You continue an attempt that stopped (not for its own code): the branch holds its saved commits and the packages are installed. Read the HANDOFF file and git diff against the run branch, tick the plan\'s sub-tasks they finish, and continue from there.' : '',
     ctx.mode === 'first' && ctx.wt.resumed ? `The branch already has ${ctx.wt.resumed} commit(s) from an earlier attempt, and the packages are installed: read git diff against the run branch, tick the plan's sub-tasks they finish, and continue from there.` : '',

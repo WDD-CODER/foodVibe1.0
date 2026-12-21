@@ -383,7 +383,8 @@ export function collectPage(opts) {
   document.body.appendChild(probe)
   for (const n of names) {
     for (const [kind, prefix] of Object.entries(opts.tokenPrefixes ?? {})) {
-      if (!prefix || !n.startsWith(prefix)) continue
+      // Only the kinds the measure compares; shadow, blur and spacing prefixes are for other checks.
+      if (!prefix || !n.startsWith(prefix) || !tokens[kind]) continue
       const v = getComputedStyle(document.documentElement).getPropertyValue(n).trim()
       if (!v) continue
       if (kind === 'color') {

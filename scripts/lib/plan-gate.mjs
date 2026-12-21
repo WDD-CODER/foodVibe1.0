@@ -83,6 +83,14 @@ export async function relatedTests({ folder, base, pm = 'npm', script = '', time
 export const ENV_FAIL_RE = /\b(EBUSY|EPERM|EACCES|ENOSPC|EADDRINUSE|ECONNRESET|ECONNREFUSED|EAI_AGAIN|ENOTFOUND|EMFILE)\b|socket hang up|getaddrinfo|is not recognized as an internal or external command|command not found|buffering timed out|MongoMemoryServer[^\n]*\bfailed\b|UnableToUnlockLockfileError|Disconnected, because no message in/
 /** The first environment pattern the output names (for the `machine stall` line), or ''. */
 export const envReasonOf = (out) => ENV_FAIL_RE.exec(String(out ?? '').replace(/\r\n/g, '\n').split('\n').slice(-20).join('\n'))?.[0]?.slice(0, 80) ?? ''
+/**
+ * The environment failure's own line (the last of the last 20 lines that names an environment pattern), numbers and
+ * hex ids masked, so two runs that failed the same way compare equal; '' when none.
+ */
+export const envLineOf = (out) => {
+  const line = String(out ?? '').replace(/\r\n/g, '\n').split('\n').slice(-20).filter((l) => ENV_FAIL_RE.test(l)).pop() ?? ''
+  return line.trim().replace(/\b[0-9a-f]{7,}\b/gi, '#').replace(/\d+/g, 'N').slice(0, 200)
+}
 export const RECEIPT_REL = '.claude/gate-receipt.json'
 export const TAIL_LINES = 50
 
@@ -210,6 +218,42 @@ export function runCommand(cmd, cwd, timeoutMs, env = process.env, extra = []) {
   })
 }
 
+// A test runner's failure line: Karma's "<suite> <name> FAILED", node:test's "not ok" / "✖", jest/vitest's "FAIL <file>".
+const FAILURE_START_RE = /(?:\sFAILED\s*$)|^\s*(?:not ok \d+|✖ (?!failing tests)|FAIL\s+\S|● )/
+/**
+ * The failures of a long test output wherever they sit (a whole suite prints thousands of lines, the tail keeps 50): each
+ * failure line with the lines under it (the error and its stack, which name the test file), each failure once, at most
+ * 60 lines. '' when nothing failed.
+ */
+export function failureLines(out, { after = 6, max = 60 } = {}) {
+  const lines = String(out ?? '').replace(/\u001b\[[0-9;]*[A-Za-z]/g, '').replace(/\r\n/g, '\n').split('\n').map((l) => l.trimEnd())
+  const seen = new Set()
+  const kept = []
+  for (let i = 0; i < lines.length && kept.length < max; i++) {
+    if (!FAILURE_START_RE.test(lines[i]) || /^\s*TOTAL:|Executed \d+ of \d+/.test(lines[i])) continue
+    const key = lines[i].trim()
+    if (seen.has(key)) continue
+    seen.add(key)
+    kept.push(lines[i])
+    for (let j = i + 1; j < lines.length && j <= i + after && !FAILURE_START_RE.test(lines[j]) && !/^\s*TOTAL:|Executed \d+ of \d+/.test(lines[j]) && lines[j].trim(); j++) kept.push(lines[j])
+  }
+  return kept.slice(0, max).join('\n')
+}
+/** The failing tests of failureLines() output, one key each: the failure line without its number and its timing. */
+export function failureKeys(failures) {
+  return new Set(String(failures ?? '').split('\n').filter((l) => FAILURE_START_RE.test(l))
+    .map((l) => l.trim().replace(/^not ok \d+\s*-?\s*/, '').replace(/\s*\(\d+(?:\.\d+)?\s*m?s\)\s*$/, '').replace(/\s+/g, ' '))
+    .filter(Boolean))
+}
+/**
+ * A plan's failing tests that also fail on the run branch tip, without the plan: every failing test of the plan's run is a
+ * failing test of the tip's run. False when either names none (nothing to compare) or the plan fails a test the tip passes.
+ */
+export function sameBaseFailures(planFailures, tipFailures) {
+  const plan = failureKeys(planFailures)
+  const tip = failureKeys(tipFailures)
+  return plan.size > 0 && [...plan].every((k) => tip.has(k))
+}
 const tailOf = (s, n = TAIL_LINES) => String(s ?? '').replace(/\r\n/g, '\n').split('\n').map((l) => l.trimEnd()).filter((l) => l.trim()).slice(-n).join('\n')
 /** pass, fail or env-fail for one finished command. */
 function statusOf(r) {
@@ -306,16 +350,19 @@ export function isCheapCheck(command, builtins = {}) {
 export async function runGate(opts) {
   // One heavy job on this PC at a time (lib/heavy-lock.mjs): a gate with any slow check waits its turn; a gate of only
   // seconds-long checks does not. The commands it starts carry KIT_HEAVY_LOCK_HELD, so they never wait for it.
-  const heavy = (opts.commands ?? []).some((c) => !isCheapCheck(c, opts.builtins ?? {}))
+  // A command that passed before on this tree (opts.cached) does not run, so it does not count.
+  const skip = new Set(opts.cached?.tree ? (opts.cached.commands ?? []) : [])
+  const heavy = (opts.commands ?? []).some((c) => !skip.has(c) && !isCheapCheck(c, opts.builtins ?? {}))
   const say = (l) => process.stdout.write(`${l}\n`)
-  const release = heavy ? await holdHeavyLock(opts.lockLabel ?? `gate in ${String(opts.folder).split(/[\\/]/).pop()}`, { say }) : () => {}
+  // `exclusive`: a rerun that must run alone (no other heavy job on the PC while it runs).
+  const release = heavy ? await holdHeavyLock(opts.lockLabel ?? `gate in ${String(opts.folder).split(/[\\/]/).pop()}`, { say, exclusive: Boolean(opts.exclusive) }) : () => {}
   try {
     const held = process.env.KIT_HEAVY_LOCK_HELD
     return await runGateCommands({ ...opts, env: held ? { ...(opts.env ?? process.env), KIT_HEAVY_LOCK_HELD: held } : (opts.env ?? process.env) })
   } finally { release() }
 }
 
-async function runGateCommands({ folder, commands: given, timeoutMin = 15, receipt = true, onResult = null, onStart = null, env = process.env, builtins = {}, beforeRetry = null, cheapFirst = false, stopOnCheap = false }) {
+async function runGateCommands({ folder, commands: given, timeoutMin = 15, receipt = true, onResult = null, onStart = null, env = process.env, builtins = {}, beforeRetry = null, cheapFirst = false, stopOnCheap = false, stopOnEnv = false, cached = null }) {
   const results = []
   const flaky = []
   const stalls = []
@@ -332,11 +379,26 @@ async function runGateCommands({ folder, commands: given, timeoutMin = 15, recei
     const b = await builtins[command]()
     return { exit: b.exit, seconds: Math.round((Date.now() - started) / 100) / 10, out: b.out, timedOut: false, startError: false }
   }
+  // `cached`: { tree, commands } — the commands that already passed on exactly this tree (same folder content): each is
+  // a pass row with no run (RC9). Never a builtin (the scope check is in-process and seconds long).
+  const done = new Set(cached?.tree ? (cached.commands ?? []) : [])
   for (const [i, command] of commands.entries()) {
     if (stopOnCheap && i === cheap.length && results.some((x) => x.status === 'fail')) {
       notRun.push(...commands.slice(i))
       for (const c of notRun) results.push({ command: c, exit: null, seconds: 0, status: 'not-run', tail: '' })
       break
+    }
+    // stopOnEnv: an environment failure that survived its retry stops the gate; the rest would only wait on the same PC.
+    if (stopOnEnv && results.some((x) => x.status === 'env-fail')) {
+      notRun.push(...commands.slice(i))
+      for (const c of commands.slice(i)) results.push({ command: c, exit: null, seconds: 0, status: 'not-run', tail: '' })
+      break
+    }
+    if (done.has(command) && typeof builtins[command] !== 'function') {
+      const row = { command, exit: 0, seconds: 0, status: 'pass', cached: true, tail: `passed before on this tree (${String(cached.tree).slice(0, 7)}): not run again` }
+      results.push(row)
+      if (onResult) onResult(row)
+      continue
     }
     if (onStart) {
       try { onStart({ command, index: i + 1, total: commands.length }) } catch { /* a live view never breaks the gate */ }
@@ -344,6 +406,7 @@ async function runGateCommands({ folder, commands: given, timeoutMin = 15, recei
     let r = await run(command)
     let status = statusOf(r)
     let seconds = r.seconds
+    let envSame = false
     if (status === 'env-fail') {
       // beforeRetry(command, result): the caller repairs the environment (ensure-env), so the retry is not the same failing command.
       if (beforeRetry) await beforeRetry(command, r)
@@ -351,10 +414,12 @@ async function runGateCommands({ folder, commands: given, timeoutMin = 15, recei
       seconds += again.seconds
       const st = statusOf(again)
       if (st === 'pass') { flaky.push(command); stalls.push({ command, reason: envReasonOf(r.out) }) }
+      // The same environment failure after the repair: a third run would fail the same way (the caller stops).
+      envSame = st === 'env-fail' && envLineOf(r.out) === envLineOf(again.out)
       r = again
       status = st
     }
-    const row = { command, exit: r.exit, seconds: Math.round(seconds * 10) / 10, status, ...(r.timedOut ? { timedOut: true } : {}), tail: tailOf(r.out) }
+    const row = { command, exit: r.exit, seconds: Math.round(seconds * 10) / 10, status, ...(envSame ? { envSame: true, envLine: envLineOf(r.out) } : {}), ...(r.timedOut ? { timedOut: true } : {}), tail: tailOf(r.out), ...(status === 'fail' ? { failures: failureLines(r.out) } : {}) }
     if (r.timedOut) row.tail = `${row.tail}\ntimed out after ${timeoutMin} min`.trim()
     results.push(row)
     if (onResult) onResult(row)
@@ -373,6 +438,37 @@ async function runGateCommands({ folder, commands: given, timeoutMin = 15, recei
     } catch { /* a folder that cannot take the file still has the answer */ }
   }
   return out
+}
+
+/**
+ * The environment-failed commands of gate `g` that are worth one more run: those whose retry failed differently from the
+ * first try. A command that failed the same way twice (`envSame`) is not run a third time.
+ * Returns { rerun: [command], same: [row] }.
+ */
+export function envRerunPlan(g) {
+  const env_ = (g.results ?? []).filter((x) => x.status === 'env-fail')
+  // The commands a fail-fast gate did not reach (stopOnEnv) run with them.
+  const notRun = (g.results ?? []).filter((x) => x.status === 'not-run').map((x) => x.command)
+  return { rerun: [...env_.filter((x) => !x.envSame).map((x) => x.command), ...notRun], same: env_.filter((x) => x.envSame) }
+}
+
+/**
+ * Gate `g` with the rows of `again` (a gate that ran only some of its commands) put in place of the same commands' rows;
+ * status, exit, failed, flaky and stalls recomputed. The receipt is rewritten in `folder` when given.
+ */
+export function mergeGateRows(g, again, { folder = null } = {}) {
+  const by = new Map((again.results ?? []).map((x) => [x.command, x]))
+  const results = g.results.map((x) => by.get(x.command) ?? x)
+  const failed = results.filter((x) => x.status === 'fail')
+  const env_ = results.filter((x) => x.status === 'env-fail')
+  const status = failed.length ? 'fail' : env_.length ? 'env' : 'pass'
+  const next = { ...g, results, status, exit: status === 'pass' ? 0 : status === 'env' ? 2 : 1, head: again.head ?? g.head,
+    failed: [...failed, ...env_].map((x) => x.command), flaky: [...(g.flaky ?? []), ...(again.flaky ?? [])], stalls: [...(g.stalls ?? []), ...(again.stalls ?? [])],
+    notRun: results.filter((x) => x.status === 'not-run').map((x) => x.command) }
+  if (folder) {
+    try { writeFileSync(join(folder, RECEIPT_REL), `${JSON.stringify({ at: new Date().toISOString(), ...next }, null, 2)}\n`) } catch { /* the in-memory result still holds it */ }
+  }
+  return next
 }
 
 /**

@@ -34,6 +34,7 @@
  *   leftovers    a --plans plan's feat/NNN-* branch the run branch (else main) does not contain, any park/* branch, and
  *                an occupied slot or builder folder of an earlier run: a WARN `leftover: …` line each
  * --plan-checks runs only the plan checks (with --plans). The JSON line carries parkPlans { NNN: reason } and warnings.
+ * --no-start (a dry run) starts no server: one that does not answer is a WARN saying the run would start it.
  * --env-only runs disk, database, packages, the gate warning, the probes and git longpaths only (the retry check after an environment failure; pass --run too so
  * the merge folder's packages are checked).
  *   probe        --probe "<command>" (repeatable): the precondition of a gate command that ended env-fail, derived from
@@ -85,6 +86,8 @@ const flag = (name) => {
   return i >= 0 ? argv[i + 1] : null
 }
 const envOnly = argv.includes('--env-only')
+// --no-start (run-plans.mjs --dry-run): a server that does not answer is a WARN that the run would start it; nothing starts.
+const noStart = argv.includes('--no-start')
 const run = flag('--run')
 // --db remote: the run asked for the remote database (/orchestrate … remote); never stored, the default is local.
 const DB = flag('--db') === 'remote' ? 'remote' : 'local'
@@ -228,6 +231,7 @@ async function devServer() {
   const port = devPort()
   const url = port ? `http://localhost:${port}/` : null
   if (url && !serverProblem(url, await ask(url))) return ok('dev server')
+  if (noStart) return warn('dev server', `nothing answers on ${url ?? 'its port'} — the run starts it (not started: dry run)`)
   const s = serveMain('fe')
   if (s.ok) return ok('dev server')
   bad('dev server', `${url ? `nothing answered on ${url}; ` : ''}${s.why}`)
@@ -274,6 +278,7 @@ async function backend() {
     if (DB === 'remote') return warn('backend', `a backend already answers on port ${port} and was kept as it is: the run uses the database it was started on, which may be the local one. For the remote database, stop it and relaunch`)
     return ok('backend')
   }
+  if (noStart) return warn('backend', `nothing answers on port ${port ?? '?'} — the run starts the main folder's backend for plan ${needing.join(', ')} (not started: dry run)`)
   const s = serveMain('be')
   if (s.ok) return ok('backend')
   bad('backend', `plan ${needing.join(', ')} has an [auto:main] item and needs the main folder's backend (${DB} database); ${s.why}`)

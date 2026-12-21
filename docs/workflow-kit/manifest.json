@@ -6738,6 +6738,30 @@
       "notes": "Installed by kit-sync (.kit/install.json, kit 3.4.0). Classified project/stay here so the kit-owned list stays as is."
     },
     {
+      "path": "scripts/lib/page-recipe.mjs",
+      "tier": "project",
+      "action": "stay",
+      "params": [],
+      "refs": [],
+      "notes": "Installed by kit-sync (.kit/install.json, kit 3.13.0). Classified project/stay here so the kit-owned list stays as is."
+    },
+    {
+      "path": "scripts/lib/checks/page-recipe.mjs",
+      "tier": "project",
+      "action": "stay",
+      "params": [],
+      "refs": [],
+      "notes": "Installed by kit-sync (.kit/install.json, kit 3.13.0). Classified project/stay here so the kit-owned list stays as is."
+    },
+    {
+      "path": "scripts/lib/ui-guard.mjs",
+      "tier": "project",
+      "action": "stay",
+      "params": [],
+      "refs": [],
+      "notes": "Installed by kit-sync (.kit/install.json, kit 3.13.0). Classified project/stay here so the kit-owned list stays as is."
+    },
+    {
       "path": "scripts/lib/plan-sections.mjs",
       "tier": "project",
       "action": "stay",

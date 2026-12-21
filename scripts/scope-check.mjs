@@ -42,7 +42,8 @@
  *
  * --tags is the save-plan shape lint for Done-when tags (scripts/lib/done-when.mjs): "DONE_WHEN_TAGS: ok" (exit 0)
  * when every Done-when item starts with [auto], [ui] or [human]; else one line per bad item (no tag, an unclosed
- * "[ui", a wrong spelling such as "[UI]") and exit 1.
+ * "[ui", a wrong spelling such as "[UI]") and exit 1. An [auto] command the run may not run (run-plans.mjs
+ * checkProblem: not a package.json script, node tools/… or scripts/…, node --test <files>) is a bad line too.
  *
  * --tests is the save-plan shape lint for test locations (scripts/lib/scope-tests-lint.mjs): when the scope names code
  * and no scope line names a test location it prints "SCOPE_TESTS: warn" and the code lines; "SCOPE_TESTS: ok" when a
@@ -372,7 +373,7 @@ function cmdCausedBy(args) {
 }
 
 // The plan's `Page recipe:` lines name real recipes (scripts/lib/page-recipe.mjs); the gate asks for a line when needed.
-const PAGE_RECIPES_DOC = "docs/agent/house-style.md" || ''
+const PAGE_RECIPES_DOC = "" || ''
 function cmdRecipe(args) {
   if (!args.plan || args.plan === true) fail('--recipe requires --plan=<path>')
   const planPath = normalize(args.plan)
@@ -393,10 +394,27 @@ function cmdRecipe(args) {
   console.log(`RECIPE: ok${ids.length ? ` (${ids.join(', ')})` : ' (no Page recipe line)'}`)
 }
 
-function cmdTags(args) {
+async function cmdTags(args) {
   if (!args.plan || args.plan === true) fail('--tags requires --plan=<path>')
   const planPath = normalize(args.plan)
-  const problems = doneWhenTagProblems(readPlanFile(planPath))
+  const text = readPlanFile(planPath)
+  const problems = doneWhenTagProblems(text)
+  // An [auto] check the run may not run is refused here, at save time, by the run's own rule (run-plans.mjs
+  // checkProblem), not first at the dry run: an npx check maps to the package.json script that runs it.
+  const { autoCommands, checkProblem } = await import('./run-plans.mjs')
+  let scripts = {}
+  try { scripts = JSON.parse(readFileSync(join(repoRoot, 'package.json'), 'utf8')).scripts ?? {} } catch { /* no package.json: no npm scripts */ }
+  const flat = (s) => String(s ?? '').trim().replace(/\s+/g, ' ')
+  for (const c of autoCommands(text)) {
+    let cmd = c
+    if (/^npx /.test(c)) {
+      const name = Object.keys(scripts).find((n) => flat(scripts[n]) === c.replace(/^npx /, '') || flat(scripts[n]) === c)
+      if (!name) { problems.push(`[auto] check the run cannot run: ${c}: no package.json script runs "${c.replace(/^npx /, '')}"`); continue }
+      cmd = `npm run ${name}`
+    }
+    const why = checkProblem(cmd, Object.keys(scripts))
+    if (why) problems.push(`[auto] check the run cannot run: ${why}`)
+  }
   if (problems.length) {
     console.log('DONE_WHEN_TAGS: bad')
     for (const p of problems) console.log(`  ${planPath} ${p}`)
@@ -445,7 +463,7 @@ else if (args.arch) fail('--arch needs --plan=<p> or --diff=<base>')
 else if (args.deps) cmdDeps(args)
 else if (args['caused-by']) cmdCausedBy(args)
 else if (args.recipe) cmdRecipe(args)
-else if (args.tags) cmdTags(args)
+else if (args.tags) await cmdTags(args)
 else if (args.tests) cmdTests(args)
 else if (args.file) cmdFile(args)
 else if (args.diff) cmdDiff(args)

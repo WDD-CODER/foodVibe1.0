@@ -196,8 +196,8 @@ function postStatus(ghFn, repo, sha, state, description) {
 export async function runList(opts) {
   // Free memory first, before the queue: a CI waiting for memory never holds the heavy-job lock other gates wait for.
   await waitForMemory()
-  // One heavy job on this PC at a time (lib/heavy-lock.mjs): local CI waits its turn behind another gate or CI run.
-  const release = await holdHeavyLock(`local CI ${opts.pr ? `PR #${opts.pr}` : opts.tier ?? 'pr'} in ${String(opts.root ?? ROOT).split(/[\\/]/).pop()}`)
+  // Local CI runs alone (lib/heavy-lock.mjs, exclusive): its suites time out beside another gate on a busy PC.
+  const release = await holdHeavyLock(`local CI ${opts.pr ? `PR #${opts.pr}` : opts.tier ?? 'pr'} in ${String(opts.root ?? ROOT).split(/[\\/]/).pop()}`, { exclusive: true })
   try { return await runListCommands(opts) } finally { release() }
 }
 

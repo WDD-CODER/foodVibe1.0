@@ -17,7 +17,7 @@ save-plan:
 - [ ] 0 similarity: node scripts/plan-name-similarity.mjs --name="<Display Name>" → no hits, or Human chose rewrite/new/cancel
 - [ ] 1 number (Planner, save-as-new only): node scripts/next-plan-number.mjs → NNN
 - [ ] 1 ledger (Planner): Atomic Sub-tasks appended to .claude/todo.md via todo-query.mjs append
-- [ ] 2 shape: Read-Write Scope parses, exactly one Status:, Snapshot: present, Depends-on: present (node scripts/scope-check.mjs --deps --plan=<path> → DEPENDS_ON: ok), a fix plan names its cause (node scripts/scope-check.mjs --caused-by --plan=<path> → CAUSED_BY: ok | skipped), every Done-when tagged [auto]/[ui]/[human] (node scripts/scope-check.mjs --tags --plan=<path> → DONE_WHEN_TAGS: ok), every Atomic Sub-task opens with a plain explanatory title
+- [ ] 2 shape: Read-Write Scope parses, exactly one Status:, Snapshot: present, Depends-on: present (node scripts/scope-check.mjs --deps --plan=<path> → DEPENDS_ON: ok), a fix plan names its cause (node scripts/scope-check.mjs --caused-by --plan=<path> → CAUSED_BY: ok | skipped), every Done-when tagged [auto]/[ui]/[human] (node scripts/scope-check.mjs --tags --plan=<path> → DONE_WHEN_TAGS: ok), every Page recipe line names a real recipe and none only says no screen (node scripts/scope-check.mjs --recipe --plan=<path> → RECIPE: ok | skipped), every Atomic Sub-task opens with a plain explanatory title
 - [ ] 2 test location: node scripts/scope-check.mjs --tests --plan=<path> → SCOPE_TESTS: ok | skipped (a warn is shown to the Human, never blocks; bad → write each listed line as a path from the repo root)
 - [ ] 2 arch gate: node scripts/scope-check.mjs --arch --plan=<path> → exit 0
 - [ ] 2 prerequisites (Planner): already true on origin/main, or split into NNN-1

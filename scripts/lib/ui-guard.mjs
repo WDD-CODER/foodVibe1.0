@@ -24,9 +24,9 @@ import { fileURLToPath } from 'node:url'
 const SETTINGS = {
   enginePrefix: "c-" || '',
   globalStylesheet: "src/styles.scss" || '',
-  designDoc: ".interface-design/system.md" || '',
-  pageRecipesDoc: "docs/agent/house-style.md" || '',
-  rulesFile: "docs/agent/ui-guard-rules.json" || '',
+  designDoc: "" || '',
+  pageRecipesDoc: "" || '',
+  rulesFile: "" || '',
 }
 
 const TEMPLATE = /\.(html|vue|svelte)$/i
