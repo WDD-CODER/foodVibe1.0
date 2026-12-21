@@ -1,4 +1,5 @@
 @use '../../../../core/styles/breakpoints' as *;
+@use '../section-title' as st;
 
 // The card lives in the shared popup frame (its own view), so it is reached through :host. These rules sit outside the
 // layer: the engine `.c-modal-card` / `.c-modal-overlay` (styles.scss) are unlayered and would beat a layered rule.
@@ -93,24 +94,8 @@
     display: contents;
   }
 
-  .prep-bar {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-2);
-  }
-
   .prep-bar-title {
-    display: flex;
-    flex: 1;
-    align-items: center;
-    gap: var(--space-2);
-
-    margin: 0;
-
-    font-size: var(--fs-lg);
-    font-weight: var(--fw-bold);
-    color: var(--color-text-main);
+    @include st.section-title;
   }
 
   .prep-tabs {

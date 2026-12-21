@@ -4320,6 +4320,14 @@
       "notes": "Plan 981: source test for the shared-pieces debt wave."
     },
     {
+      "path": "scripts/test/debt-982.test.mjs",
+      "tier": "project",
+      "action": "stay",
+      "params": [],
+      "refs": [],
+      "notes": "Plan 982: source test for the event menu, recipe and cook pages debt wave."
+    },
+    {
       "path": "scripts/test/breakpoints-no-literals.test.mjs",
       "tier": "project",
       "action": "stay",

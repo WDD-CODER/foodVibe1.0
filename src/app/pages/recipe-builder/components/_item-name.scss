@@ -1,0 +1,9 @@
+// The name of a found item in the ingredient and preparation search boxes: one place for its look.
+@mixin item-name {
+  flex: 1;
+  min-inline-size: 0;
+
+  font-size: var(--fs-base);
+  font-weight: var(--fw-medium);
+  color: var(--color-text-secondary);
+}

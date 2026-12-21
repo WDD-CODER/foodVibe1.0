@@ -42,7 +42,7 @@
     }
 
     <div class="stage-links">
-      <div class="client-row">
+      <div class="c-cluster client-row">
         @if (client_()?.name ?? event.clientName; as name) {
           @if (event.clientId) {
             <a class="c-chip c-chip--tag client-chip" [routerLink]="['/clients', event.clientId]">{{ name }}</a>
@@ -168,7 +168,7 @@
     }
 
     @if (isHistoryOpen_()) {
-      <ul class="stage-history">
+      <ul class="c-stack stage-history">
         @for (entry of history_(); track entry.at + entry.stage) {
           <li class="stage-history-row">
             <span class="stage-history-stage">{{ stageLabelKey(entry.stage) | translatePipe }}</span>
