@@ -257,7 +257,7 @@
 
   @if (!ingredientsFormArray().disabled) {
     <div class="ingredients-actions no-print">
-      <button type="button" class="add-row-btn c-btn-ghost" data-testid="ing-add-row" (click)="addIngredient.emit()">
+      <button type="button" class="c-btn-ghost" data-testid="ing-add-row" (click)="addIngredient.emit()">
         <lucide-icon name="plus" [size]="18"></lucide-icon>
         {{ 'add_row' | translatePipe }}
       </button>

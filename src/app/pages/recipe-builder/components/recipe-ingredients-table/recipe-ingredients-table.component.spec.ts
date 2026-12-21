@@ -168,7 +168,7 @@ describe('RecipeIngredientsTableComponent', () => {
     component.addIngredient.subscribe(() => added++)
     const buttons = fixture.nativeElement.querySelectorAll('.ingredients-actions > button') as NodeListOf<HTMLElement>
     expect(buttons.length).toBe(2)
-    expect(buttons[0].classList).toContain('add-row-btn')
+    expect(buttons[0].getAttribute('data-testid')).toBe('ing-add-row')
     expect(buttons[0].textContent).toContain('add_row')
     expect(buttons[1].classList).toContain('paste-ingredients-btn')
     buttons[0].click()
