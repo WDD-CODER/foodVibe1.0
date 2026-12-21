@@ -60,7 +60,7 @@ test('the report controls are a grid of four equal cells; the month chip group l
   assert.match(controls, /grid-template-columns: repeat\(4, minmax\(0, 1fr\)\);/)
   // The guard keeps engine classes out of component stylesheets: the chip group carries the local `report__months`.
   assert.match(block(reportScss, '&__months {'), /display: contents;/)
-  assert.match(reportHtml, /class="c-chip-group report__months" role="radiogroup"/)
+  assert.match(reportHtml, /class="c-chip-group report__months"\s+role="radiogroup"/)
   const control = block(reportScss, '&__control {')
   assert.match(control, /justify-content: center;/)
   assert.match(control, /min-inline-size: 0;/)
