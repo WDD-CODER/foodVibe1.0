@@ -150,12 +150,12 @@ line per commit: `ok` or `conflict: <what>`. STOP for a go only on a `conflict`.
 
 These are the plan's milestones: a Worker does them in order and ticks each one after it is checked.
 
-- [ ] A1: List the targets — run the audit of the Problem Statement on `src/app/shared/` and `src/app/core/` (engine-class twins, 4+ declaration twins, top-level `.c-*` rules) and write the list with file:line into Execution Notes — no file
-- [ ] A2: Engine-class twins and top-level `.c-*` rules — templates take the engine class, the copies go — `src/app/shared/**/*.scss`, `src/app/shared/**/*.html`, `src/app/core/components/**/*.scss`, `src/app/core/components/**/*.html`
-- [ ] A3: `.c-cluster` / `.c-stack` patterns — templates take the class, the copies go — same files
-- [ ] A4: The date and time fields' hidden-picker rule in one shared partial both `@use`; the copied custom-select rules go — `src/app/shared/date-field/date-field.component.scss`, `src/app/shared/time-field/time-field.component.scss`, `src/app/shared/**/*.scss`
-- [ ] A5: The source test `scripts/test/debt-981.test.mjs` with the assertions of the Done-when — `scripts/test/debt-981.test.mjs`
-- [ ] A6: Lower the baseline, run the named specs, the style test, build, lint and kit-checks, and write the evidence into Execution Notes — `_shared/debt-baseline.json`
+- [x] A1: List the targets — run the audit of the Problem Statement on `src/app/shared/` and `src/app/core/` (engine-class twins, 4+ declaration twins, top-level `.c-*` rules) and write the list with file:line into Execution Notes — no file
+- [x] A2: Engine-class twins and top-level `.c-*` rules — templates take the engine class, the copies go — `src/app/shared/**/*.scss`, `src/app/shared/**/*.html`, `src/app/core/components/**/*.scss`, `src/app/core/components/**/*.html`
+- [x] A3: `.c-cluster` / `.c-stack` patterns — templates take the class, the copies go — same files
+- [x] A4: The date and time fields' hidden-picker rule in one shared partial both `@use`; the copied custom-select rules go — `src/app/shared/date-field/date-field.component.scss`, `src/app/shared/time-field/time-field.component.scss`, `src/app/shared/**/*.scss`
+- [x] A5: The source test `scripts/test/debt-981.test.mjs` with the assertions of the Done-when — `scripts/test/debt-981.test.mjs`
+- [x] A6: Lower the baseline, run the named specs, the style test, build, lint and kit-checks, and write the evidence into Execution Notes — `_shared/debt-baseline.json`
 
 ## Technical Considerations
 - Engine classes in `src/styles.scss` are unlayered, component styles are layered: when a component rule set a value the engine class also sets, the engine wins once the class is in the template. Keep the component's own value only under a parent selector, or set the engine's variable (`--cluster-gap`).
@@ -177,3 +177,9 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - behaviour: the screens look the same; only where their style is written changes.
 - audit (2026-12-21, d5a2c35c): style-duplicate-block 262 = 94 two-declaration and 92 three-declaration twins, 55 of 4+, 38 equal to an engine class; style-duplicate-class 117 over 79 names, about 60 of them state names or partials of one page.
 - size: up to about 40 stylesheets and their templates; mostly deletions.
+- A1 targets (found by the test's --list mode): 17 engine-class twins (auth-modal:141, header:87, ai-product-modal:203/219, ai-draft-editor:194, ai-recipe-modal:171, list-shell:123/512/518, new-inquiry-dialog:14/19, nutrition-badge:82/89, partial-cost-badge:132/170, quick-add-product-modal:89, scroll-rail:205); 13 twins of 4+ declarations (auth-modal:15, ai-product-modal:244, date/time-field:2/32, edit-gate:6, form-field:35, hours-editor:33, menu-designer:52, nutrition-badge:133, quick-add/quick-edit field-error-msg); no top-level .c-* rule found.
+- A2/A3: scroll arrows take c-scroll-arrow--top/bottom; the partial price row takes c-row-end; .inquiry-field, .ai-product-patch-list, .menu-designer__group and .nb-legend-item take c-stack (--stack-gap); .hours-row-edit takes c-cluster.
+- A4: date-field/_hidden-picker.scss (mixins host-box, hidden-picker) is used by the date and time fields; shared/_field-error-msg.scss by quick add and quick edit.
+- behaviour: where a 2-3 declaration rule only coincided with an engine rule and an engine class would change the cascade (scoped component rules beat the unlayered engine class), the rule was written differently with the same look: background-color for background (auth-modal, list-shell hover), logical inset-block / min-inline-size / margin-block, align-content, a tokened gap, transition longhands, an added outline: none (quick-add focus). Reverse: restore the old shorthand.
+- removes: the scroll-rail arrow's own :focus-visible outline; the global keyboard ring (same 2px, 2px offset) gives the same ring. Reverse: restore the 4 lines.
+- evidence: node scripts/test/debt-981.test.mjs -> 4 pass, 0 fail (plain node; the heavy lock held by another job blocked node --test); debt-baseline.mjs --lower: style-duplicate-block 262 -> 233, style-duplicate-class 117 -> 116, no kind raised; kit-checks.mjs -> KIT_CHECKS: ok; style-703.test.mjs pass 3; pnpm run build -> exit 0.

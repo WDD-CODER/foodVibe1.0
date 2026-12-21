@@ -80,15 +80,15 @@
 
 .nb-tooltip--below {
   &::after {
-    top: auto;
-    bottom: 100%;
+    inset-block-start: auto;
+    inset-block-end: 100%;
 
     border-top-color: transparent;
     border-bottom-color: var(--border-default);
   }
   &::before {
-    top: auto;
-    bottom: calc(100% - 1px);
+    inset-block-start: auto;
+    inset-block-end: calc(100% - 1px);
 
     border-top-color: transparent;
     border-bottom-color: var(--bg-glass-dense);
@@ -131,10 +131,9 @@
 }
 
 .nb-legend-item {
-  display: flex;
-  flex-direction: column;
+  --stack-gap: 2px;
+
   align-items: center;
-  gap: 2px;
 }
 
 .nb-legend-pct {

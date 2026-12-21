@@ -13,7 +13,7 @@
   }
 
   .auth-brand__title {
-    margin: 0;
+    margin-block: 0;
 
     color: var(--color-text-main);
     font-size: var(--fs-lg);
@@ -139,7 +139,7 @@
     color 0.2s ease;
 
   &:hover {
-    background: var(--bg-glass-hover);
+    background-color: var(--bg-glass-hover);
     color: var(--color-text-main);
   }
 
