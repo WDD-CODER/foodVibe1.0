@@ -40,6 +40,13 @@ jobs:
             exit 1
           fi
           slow="${SLOW_SECONDS:-20}"
+          # The keep-awake ping is off on purpose from 23:00 to 08:00 Israel time, so the server
+          # sleeps then and a cold start (30-60s) is expected: allow it instead of alerting.
+          hour=$(TZ=Asia/Jerusalem date +%H)
+          if [ "$hour" -ge 23 ] || [ "$hour" -lt 8 ]; then
+            slow=90
+            echo "quiet hours (Israel ${hour}:00): cold start allowed, slow limit ${slow}s"
+          fi
           body="$RUNNER_TEMP/health.json"
           for attempt in 1 2 3; do
             out=$(curl --max-time 60 --silent --output "$body" --write-out '%{http_code} %{time_total}' "$LIVE_HEALTH_URL" || true)
@@ -84,6 +91,9 @@ jobs:
           fi
 
   errors:
+    # Runs after health, so a sleeping server is already awake (a cold start is not an "error spike").
+    needs: health
+    if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
     env:
@@ -111,11 +121,16 @@ jobs:
           threshold="${ERROR_THRESHOLD_INPUT:-${ERROR_THRESHOLD_VAR:-10}}"
           base="${LIVE_HEALTH_URL%/api/v1/health}"
           body="$RUNNER_TEMP/errors.json"
-          out=$(curl --max-time 60 --silent --output "$body" --write-out '%{http_code} %{time_total}' \
-            --header "X-Monitor-Token: ${MONITOR_TOKEN}" "${base}/api/v1/monitor/errors?minutes=60" || true)
-          code="${out%% *}"
-          secs="${out##* }"
-          echo "monitor ${code} in ${secs}s"
+          # Retry when the server gives no answer (status 000 = still waking up), like the health check.
+          for attempt in 1 2 3; do
+            out=$(curl --max-time 60 --silent --output "$body" --write-out '%{http_code} %{time_total}' \
+              --header "X-Monitor-Token: ${MONITOR_TOKEN}" "${base}/api/v1/monitor/errors?minutes=60" || true)
+            code="${out%% *}"
+            secs="${out##* }"
+            echo "monitor ${code} in ${secs}s (attempt ${attempt})"
+            [ "$code" != "000" ] && break
+            [ "$attempt" -lt 3 ] && sleep 20
+          done
           if [ "$code" = "401" ]; then
             echo "MONITOR_TOKEN was rejected by the server (401): the secret differs from the Render value"
             echo "detail=monitor token rejected (status 401)" >> "$GITHUB_OUTPUT"
@@ -124,6 +139,10 @@ jobs:
           if [ "$code" = "404" ]; then
             echo "The server has no MONITOR_TOKEN of 32+ characters (404): set it in Render"
             echo "detail=monitor endpoint not enabled (status 404)" >> "$GITHUB_OUTPUT"
+            exit 1
+          fi
+          if [ "$code" = "000" ]; then
+            echo "detail=server did not answer in 3 attempts (asleep or down), not an error count" >> "$GITHUB_OUTPUT"
             exit 1
           fi
           if [ "$code" != "200" ]; then
@@ -186,13 +205,15 @@ jobs:
             exit 1
           fi
           list="$RUNNER_TEMP/releases.json"
-          if ! gh release list --repo "$BACKUP_REPO" --limit 50 --json tagName,createdAt > "$list" 2>/dev/null; then
+          if ! gh release list --repo "$BACKUP_REPO" --limit 50 --json tagName,publishedAt > "$list" 2>/dev/null; then
             echo "could not list the backups"
             echo "detail=could not list the backups" >> "$GITHUB_OUTPUT"
             exit 1
           fi
-          tag=$(jq -r '[.[] | select(.tagName | startswith("daily-"))] | sort_by(.createdAt) | last | .tagName // empty' "$list")
-          created=$(jq -r '[.[] | select(.tagName | startswith("daily-"))] | sort_by(.createdAt) | last | .createdAt // empty' "$list")
+          # publishedAt is when the backup was uploaded. createdAt is the date of the commit the release
+          # points at (the same old commit for every backup), so it made every backup look weeks old.
+          tag=$(jq -r '[.[] | select(.tagName | startswith("daily-"))] | sort_by(.publishedAt) | last | .tagName // empty' "$list")
+          created=$(jq -r '[.[] | select(.tagName | startswith("daily-"))] | sort_by(.publishedAt) | last | .publishedAt // empty' "$list")
           if [ -z "$tag" ]; then
             echo "no daily backup found"
             echo "detail=no daily backup found" >> "$GITHUB_OUTPUT"
