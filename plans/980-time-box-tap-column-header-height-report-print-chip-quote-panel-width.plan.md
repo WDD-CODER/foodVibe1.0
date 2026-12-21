@@ -66,6 +66,7 @@ src/app/pages/menu-intelligence/components/event-quote-panel/event-quote-panel.c
 scripts/test/style-978.test.mjs
 scripts/test/style-980.test.mjs
 docs/workflow-kit/manifest.json
+_shared/debt-baseline.json
 ```
 
 ## Read Scope
