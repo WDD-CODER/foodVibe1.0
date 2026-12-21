@@ -51,15 +51,14 @@
       "files": {}
     },
     "reuse-copy.form-field": {
-      "total": 29,
+      "total": 30,
       "files": {
-        "src/app/pages/inventory/components/product-form/product-form.component.scss": 7,
+        "src/app/pages/inventory/components/product-form/product-form.component.scss": 8,
         "src/app/pages/menu-intelligence/_paper-ui.scss": 5,
         "src/app/pages/menu-intelligence/components/menu-dish-row/menu-dish-row.component.scss": 1,
-        "src/app/pages/platform-dashboard/platform-dashboard.page.scss": 1,
         "src/app/pages/recipe-book/components/recipe-book-list/recipe-book-list.component.scss": 1,
         "src/app/pages/recipe-builder/components/ingredient-search/ingredient-search.component.scss": 1,
-        "src/app/pages/recipe-builder/components/recipe-ingredients-table/recipe-ingredients-table.component.scss": 1,
+        "src/app/pages/recipe-builder/components/recipe-ingredients-table/recipe-ingredients-table.component.scss": 2,
         "src/app/pages/venues/components/venue-form/venue-form.component.scss": 1,
         "src/app/pages/venues/components/venue-list/venue-list.component.scss": 1,
         "src/app/shared/ai-menu-modal/ai-menu-modal.component.scss": 1,
@@ -442,10 +441,11 @@
       }
     },
     "style-duplicate-class": {
-      "total": 117,
+      "total": 118,
       "files": {
         "src/app/core/components/header/header.component.scss": 1,
         "src/app/core/components/hero-fab/hero-fab.component.scss": 1,
+        "src/app/pages/cook-view/cook-view.page.scss": 5,
         "src/app/pages/frontdesk/assistant/components/flow-map/flow-map.component.scss": 1,
         "src/app/pages/inventory/components/product-form/product-form.component.scss": 2,
         "src/app/pages/inventory/components/product-form/supplier-prices/supplier-prices.component.scss": 2,
@@ -455,7 +455,7 @@
         "src/app/pages/menu-intelligence/components/event-closing-dialog/event-closing-dialog.component.scss": 1,
         "src/app/pages/menu-intelligence/components/event-logistics-panel/event-logistics-panel.component.scss": 1,
         "src/app/pages/menu-intelligence/components/event-stage-bar/event-stage-bar.component.scss": 1,
-        "src/app/pages/menu-intelligence/components/menu-export-sheet/menu-export-sheet.component.scss": 1,
+        "src/app/pages/menu-intelligence/components/menu-export-sheet/export-sheet.component.scss": 1,
         "src/app/pages/menu-intelligence/components/pricing-meter/pricing-meter.component.scss": 2,
         "src/app/pages/menu-intelligence/menu-intelligence.page.scss": 3,
         "src/app/pages/metadata-manager/components/ai-model-manager/ai-model-manager.component.scss": 1,
@@ -469,20 +469,20 @@
         "src/app/pages/recipe-builder/components/recipe-ingredients-table/recipe-ingredients-table.component.scss": 3,
         "src/app/pages/recipe-builder/components/recipe-workflow/recipe-workflow.component.scss": 8,
         "src/app/pages/recipe-builder/recipe-builder.page.scss": 2,
-        "src/app/pages/requests/requests.page.scss": 1,
         "src/app/pages/settings/components/business-name-form/business-name-form.component.scss": 1,
         "src/app/pages/suppliers/components/supplier-form/supplier-form.component.scss": 2,
         "src/app/pages/trash/trash.page.scss": 1,
         "src/app/pages/venues/components/venue-form/venue-form.component.scss": 3,
         "src/app/pages/venues/components/venue-list/venue-list.component.scss": 1,
         "src/app/pages/venues/venues.page.scss": 1,
+        "src/app/shared/ai-menu-modal/ai-menu-modal.component.scss": 1,
         "src/app/shared/ai-recipe-modal/ai-draft-editor/ai-draft-editor.component.scss": 1,
         "src/app/shared/ai-recipe-modal/ai-recipe-modal.component.scss": 2,
         "src/app/shared/approve-stamp/approve-stamp.component.scss": 1,
         "src/app/shared/client-picker/client-picker.component.scss": 1,
         "src/app/shared/column-carousel/column-carousel.component.scss": 2,
         "src/app/shared/custom-multi-select/custom-multi-select.component.scss": 1,
-        "src/app/shared/custom-select/custom-select.component.scss": 8,
+        "src/app/shared/custom-select/custom-select.component.scss": 9,
         "src/app/shared/export-preview/export-preview.component.scss": 3,
         "src/app/shared/hours-editor/hours-editor.component.scss": 2,
         "src/app/shared/label-creation-modal/label-creation-modal.component.scss": 2,
@@ -496,8 +496,7 @@
         "src/app/shared/search-combobox/search-combobox.component.scss": 1,
         "src/app/shared/selection-bar/selection-bar.component.scss": 1,
         "src/app/shared/supplier-picker/supplier-picker.component.scss": 2,
-        "src/app/shared/unit-creator/unit-creator.component.scss": 5,
-        "src/app/pages/cook-view/cook-view.page.scss": 5
+        "src/app/shared/unit-creator/unit-creator.component.scss": 5
       }
     },
     "style-local-control": {
