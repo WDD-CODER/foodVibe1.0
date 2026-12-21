@@ -181,4 +181,5 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - size: 13 files, mostly one-line changes.
 - behaviour: report chips use component-local classes `report__months` / `report__chip` (the UI guard refuses `.c-chip*` selectors in a component stylesheet), so the style-980 test checks those instead of `.c-chip-group` — reverse: move the two rules to src/styles.scss.
 - evidence: ng test (time-field 13/13, report 13/13, event-quote-panel 11/11, event-timeline-panel 5/5, column-carousel 8/8) → exit 0; node --test style-710/888/978/979/980 → pass, 0 fail; pnpm run build → exit 0; kit-manifest-check → 0 unclassified (3 pre-existing duplicates); lint:icons on changed files ok.
-- gate suites (pnpm run lint, pnpm run test:ci): not run by the builder.
+- round 2: fixed style-980 radiogroup regex (attribute spans a line); node --test style-978/980 → pass 10, fail 0; pnpm run build → exit 0.
+- gate suites (pnpm run lint, pnpm run test:ci): left to the gate (builder shell refuses them).

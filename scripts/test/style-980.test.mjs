@@ -49,7 +49,7 @@ test('the report controls are a four-column grid and the radiogroup dissolves in
   assert.match(block(reportScss, '&__controls {'), /grid-template-columns: repeat\(4, minmax\(0, 1fr\)\);/)
   assert.match(block(reportScss, '&__months {'), /display: contents;/)
   assert.match(block(reportScss, '&__chip {'), /justify-content: center;/)
-  assert.match(reportHtml, /class="c-chip-group report__months" role="radiogroup"/)
+  assert.match(reportHtml, /class="c-chip-group report__months"\s+role="radiogroup"/)
 })
 
 test('the time field binds a click on the native input', () => {
