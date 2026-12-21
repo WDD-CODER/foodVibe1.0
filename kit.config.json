@@ -141,7 +141,7 @@
     ]
   },
   "security": {
-    "sensitivePaths": "auth|crypto|guard|interceptor|security|payment|migration|schema|\\.env|server\\/routes|package(-lock)?\\.json|\\.github\\/workflows|\\.claude\\/(settings|commands\\/ship)\\."
+    "sensitivePaths": "auth|crypto|guard|interceptor|security|payment|migration|schema|\\.env|server\\/routes|package(-lock)?\\.json|\\.github\\/workflows|\\.claude\\/(settings|commands\\/ship)\\.|_shared\\/debt-baseline\\.json"
   },
   "tools": {
     "browser": "gstack /browse"

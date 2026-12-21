@@ -890,3 +890,27 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 - [ ] A4: Full-width quote panel — the `:host` rule — `src/app/pages/menu-intelligence/components/event-quote-panel/event-quote-panel.component.scss`
 - [ ] A5: Source tests — drop the column-header test from the plan 978 source test, write the plan 980 source test with the assertions of the Done-when — `scripts/test/style-978.test.mjs`, `scripts/test/style-980.test.mjs`
 - [ ] A6: Run the named specs, the style tests, build and lint and write the evidence into Execution Notes — no file
+
+### Plan 981 — Debt wave 1a: the shared pieces and the app frame stop copying style (copied blocks and engine classes out of `shared/` and `core/`) (`plans/981-debt-wave-1-shared-pieces-drop-copied-style.plan.md`)
+- [ ] A1: List the targets — run the audit of the Problem Statement on `src/app/shared/` and `src/app/core/` (engine-class twins, 4+ declaration twins, top-level `.c-*` rules) and write the list with file:line into Execution Notes — no file
+- [ ] A2: Engine-class twins and top-level `.c-*` rules — templates take the engine class, the copies go — `src/app/shared/**/*.scss`, `src/app/shared/**/*.html`, `src/app/core/components/**/*.scss`, `src/app/core/components/**/*.html`
+- [ ] A3: `.c-cluster` / `.c-stack` patterns — templates take the class, the copies go — same files
+- [ ] A4: The date and time fields' hidden-picker rule in one shared partial both `@use`; the copied custom-select rules go — `src/app/shared/date-field/date-field.component.scss`, `src/app/shared/time-field/time-field.component.scss`, `src/app/shared/**/*.scss`
+- [ ] A5: The source test `scripts/test/debt-981.test.mjs` with the assertions of the Done-when — `scripts/test/debt-981.test.mjs`
+- [ ] A6: Lower the baseline, run the named specs, the style test, build, lint and kit-checks, and write the evidence into Execution Notes — `_shared/debt-baseline.json`
+
+### Plan 982 — Debt wave 1b: the event menu, recipe and cook pages stop copying style (copied blocks and engine classes out of `menu-intelligence`, `recipe-builder`, `recipe-book` and `cook-view`) (`plans/982-debt-wave-1-menu-recipe-and-cook-pages-drop-copied-style.plan.md`)
+- [ ] A1: List the targets — run the audit of the Problem Statement on the four page folders (engine-class twins, 4+ declaration twins, top-level `.c-*` rules, the named copies) and write the list with file:line into Execution Notes — no file
+- [ ] A2: Engine-class twins and top-level `.c-*` rules — templates take the engine class, the copies go — `src/app/pages/menu-intelligence/**/*.scss`, `src/app/pages/menu-intelligence/**/*.html`, `src/app/pages/recipe-builder/**/*.scss`, `src/app/pages/recipe-builder/**/*.html`, `src/app/pages/recipe-book/**/*.scss`, `src/app/pages/recipe-book/**/*.html`, `src/app/pages/cook-view/**/*.scss`, `src/app/pages/cook-view/**/*.html`
+- [ ] A3: `.c-cluster` / `.c-stack` patterns — templates take the class, the copies go — same files
+- [ ] A4: The named copies: the two cook-view sheets, the two recipe searches, the custom-select copies, the allergen column — `src/app/pages/cook-view/**/*.scss`, `src/app/pages/recipe-builder/**/*.scss`, `src/app/pages/menu-intelligence/**/*.scss`, `src/app/pages/recipe-book/**/*.scss`
+- [ ] A5: The source test `scripts/test/debt-982.test.mjs` with the assertions of the Done-when — `scripts/test/debt-982.test.mjs`
+- [ ] A6: Lower the baseline, run the named specs, the style test, build, lint and kit-checks, and write the evidence into Execution Notes — `_shared/debt-baseline.json`
+
+### Plan 983 — Debt wave 1c: the other pages stop copying style (dashboard, front desk, inventory, venues, settings, requests, platform and the smaller pages) (`plans/983-debt-wave-1-other-pages-drop-copied-style.plan.md`)
+- [ ] A1: List the targets — run the audit of the Problem Statement on the page folders of the scope (engine-class twins, 4+ declaration twins, top-level `.c-*` rules, the named copies) and write the list with file:line into Execution Notes — no file
+- [ ] A2: Engine-class twins and top-level `.c-*` rules — templates take the engine class, the copies go — `src/app/pages/dashboard/**/*.scss`, `src/app/pages/frontdesk/**/*.scss`, `src/app/pages/inventory/**/*.scss`, `src/app/pages/venues/**/*.scss`, `src/app/pages/requests/**/*.scss`, `src/app/pages/settings/**/*.scss`, `src/app/pages/platform-dashboard/**/*.scss` and the other page folders of the scope, with their templates
+- [ ] A3: `.c-cluster` / `.c-stack` patterns — templates take the class, the copies go — same files
+- [ ] A4: The named copies: the two checklist cards, the three entity forms, the products list's engine-class rules — `src/app/pages/dashboard/**/*.scss`, `src/app/pages/equipment/**/*.scss`, `src/app/pages/inventory/**/*.scss`, `src/app/pages/suppliers/**/*.scss`
+- [ ] A5: The source test `scripts/test/debt-983.test.mjs` with the assertions of the Done-when — `scripts/test/debt-983.test.mjs`
+- [ ] A6: Lower the baseline, run the named specs, the style test, build, lint and kit-checks, and write the evidence into Execution Notes — `_shared/debt-baseline.json`
