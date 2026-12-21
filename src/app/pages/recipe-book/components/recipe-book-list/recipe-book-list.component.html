@@ -267,7 +267,7 @@
             >
               @if (row.allergens.length) {
                 <div
-                  class="allergen-btn-wrapper"
+                  class="c-stack allergen-btn-wrapper"
                   [class.allergen-expanded-open]="allergenExpand.isExpanded(row.recipe._id)"
                   (appClickOutside)="closeAllergenView($event)"
                 >
@@ -417,7 +417,7 @@
           (picked)="addIngredientProduct($event.option)"
           (escaped)="ingredientSearchQuery_.set('')"
         />
-        <div class="ingredient-chips-wrap">
+        <div class="c-cluster ingredient-chips-wrap">
           @for (p of getSelectedProducts(); track p._id) {
             <button type="button" class="c-chip c-chip--filter" (click)="removeIngredientProduct(p._id)">
               {{ p.nameHebrew }}
@@ -447,7 +447,7 @@
         </button>
         @if (isCategoryExpanded('Date')) {
           <div class="date-filter-options">
-            <div class="date-sort-buttons">
+            <div class="c-chip-group date-sort-buttons">
               <button type="button" class="c-btn-ghost--sm" (click)="setSortDateNewestFirst()">
                 {{ 'sort_newest_first' | translatePipe }}
               </button>

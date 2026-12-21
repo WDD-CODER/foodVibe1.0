@@ -1,5 +1,5 @@
 @if (modules.has('event_logistics')) {
-  <section class="c-glass-panel logistics" dir="rtl" [attr.aria-label]="'logistics_title' | translatePipe">
+  <section class="c-glass-panel c-stack logistics" dir="rtl" [attr.aria-label]="'logistics_title' | translatePipe">
     <button
       type="button"
       class="c-chip c-chip--tap logistics-toggle"
@@ -140,7 +140,7 @@
                 </div>
 
                 @if (isNeeded(row)) {
-                  <div class="logistics-detail">
+                  <div class="c-cluster logistics-detail">
                     @if (row.answerType === 'quantity') {
                       <app-counter
                         [value]="row.answer?.quantity ?? 0"
@@ -228,7 +228,7 @@
           </details>
         }
 
-        <div class="logistics-footer">
+        <div class="c-cluster logistics-footer">
           <button
             type="button"
             class="c-chip c-chip--tap"

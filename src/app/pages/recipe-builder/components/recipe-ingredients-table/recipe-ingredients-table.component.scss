@@ -128,11 +128,6 @@ $ingredients-grid-template: max(1.5rem, 24px) minmax(0, 2.5fr) minmax(0, 1fr) mi
   }
 }
 
-.col-percent {
-  color: var(--color-text-muted);
-  font-size: var(--fs-base);
-}
-
 .col-cost {
   font-weight: var(--fw-bold);
   // Plan 821: the darker existing success token for text — --color-success (#10b981) on white is 2.5:1.
