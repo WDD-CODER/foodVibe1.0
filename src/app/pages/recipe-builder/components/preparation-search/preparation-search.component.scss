@@ -1,3 +1,5 @@
+@use '../item-name' as n;
+
 @layer components.preparation-search {
   .search-container {
     position: relative;
@@ -6,11 +8,6 @@
   }
 
   .item-name {
-    flex: 1;
-    min-inline-size: 0;
-
-    font-size: var(--fs-base);
-    font-weight: var(--fw-medium);
-    color: var(--color-text-secondary);
+    @include n.item-name;
   }
 }

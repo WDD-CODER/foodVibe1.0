@@ -1,6 +1,6 @@
 @if (event_(); as event) {
   <app-modal-shell size="fluid" cardClass="closing-card" labelledBy="closing-title" (dismissed)="closed.emit()">
-    <header class="closing-header">
+    <header class="closing-header c-cluster">
       <h3 id="closing-title">{{ 'event_closing_title' | translatePipe }} · {{ event.name }}</h3>
       <div class="header-actions">
         @if (canMoney_() && !locked_()) {
@@ -90,7 +90,7 @@
               </label>
             </div>
 
-            <div class="row-photos">
+            <div class="row-photos c-cluster">
               @for (url of view.row.photos; track url) {
                 <span class="photo">
                   <a
@@ -224,7 +224,7 @@
                     (change)="onPurchaseField(p._id, 'note', $any($event.target).value)"
                   />
                 </div>
-                <div class="row-photos">
+                <div class="row-photos c-cluster">
                   @for (url of p.photos; track url) {
                     <span class="photo">
                       <a

@@ -205,7 +205,7 @@
       </button>
       <div class="cv-ph-text">
         <h1 class="cv-ph-title">{{ recipe.nameHebrew }}</h1>
-        <div class="cv-meta">
+        <div class="cv-meta c-cluster">
           <button
             type="button"
             class="cv-chip"
@@ -351,7 +351,11 @@
               }
             </div>
             }
-            <div class="quantity-control-wrap" role="group" [attr.aria-label]="'make_quantity' | translatePipe">
+            <div
+              class="quantity-control-wrap c-cluster"
+              role="group"
+              [attr.aria-label]="'make_quantity' | translatePipe"
+            >
               <app-counter
                 [value]="targetQuantity_()"
                 [min]="isDish_() ? 1 : 0.01"
@@ -508,7 +512,7 @@
                 <div class="cv-ing-exp" [attr.aria-hidden]="openIngredientIndex_() !== i">
                   <div class="cv-ing-exp-inner">
                     @if (openIngredientIndex_() === i) { @if (settingByIngredientIndex_() !== i) {
-                    <div class="cv-ing-actions">
+                    <div class="cv-ing-actions c-cluster">
                       <app-custom-select
                         class="cv-unit-select"
                         [ngModel]="null"
@@ -523,7 +527,7 @@
                       </button>
                     </div>
                     } @if (settingByIngredientIndex_() === i) {
-                    <div class="cv-scale-form" appNumberBox>
+                    <div class="cv-scale-form c-cluster" appNumberBox>
                       <span class="cv-scale-form-label">
                         <lucide-icon name="scale" [size]="16"></lucide-icon>
                         {{ 'scale_recipe_to_ingredient' | translatePipe }}
@@ -576,7 +580,7 @@
           <i [style.width.%]="stepTotal_() > 0 ? (stepDoneSet_().size / stepTotal_()) * 100 : 0"></i>
         </div>
 
-        <div class="cv-step-body">
+        <div class="cv-step-body c-stack">
           @if (isEditMode_()) {
           <!-- Edit mode: original workflow editor -->
           <app-recipe-workflow

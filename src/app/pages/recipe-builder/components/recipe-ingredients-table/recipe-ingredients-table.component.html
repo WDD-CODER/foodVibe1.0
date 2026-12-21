@@ -4,7 +4,7 @@
     <div class="col-name">{{ 'ingredient' | translatePipe }}</div>
     <div class="col-unit">{{ 'unit' | translatePipe }}</div>
     <div class="col-quantity" appNumberBox>{{ 'quantity' | translatePipe }}</div>
-    <div class="col-percent">{{ 'percent' | translatePipe }}</div>
+    <div class="c-note col-percent">{{ 'percent' | translatePipe }}</div>
     <div class="col-cost">{{ 'cost' | translatePipe }}</div>
     <!-- <div class="col-actions">{{ 'actions' | translatePipe }}</div> -->
   </div>
@@ -203,7 +203,7 @@
           </div>
         </div>
 
-        <div class="col-percent">
+        <div class="c-note col-percent">
           <span class="percent-value">{{ getPercentageDisplay(group) }}</span>
         </div>
 
