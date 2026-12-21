@@ -21,6 +21,7 @@ import { TranslationKeyModalService } from '@services/translation-key-modal.serv
 import { AddSupplierFlowService } from '@services/add-supplier-flow.service'
 import { MasterPushService } from '@services/master-push.service'
 import { ConfirmModalService } from '@services/confirm-modal.service'
+import { PHONE_SMALL_QUERY } from '@utils/breakpoints'
 
 describe('ProductFormComponent', () => {
   let component: ProductFormComponent
@@ -288,7 +289,7 @@ describe('ProductFormComponent', () => {
 
     it('the option tiles are one column on the smallest phones and more above', () => {
       const tiles = el().querySelector<HTMLElement>('.form-section--optional')!
-      if (window.matchMedia('(max-width: 389px)').matches) {
+      if (window.matchMedia(PHONE_SMALL_QUERY).matches) {
         expect(tracks(tiles)).toBe(1)
       } else {
         expect(tracks(tiles)).toBeGreaterThan(1)

@@ -48,7 +48,7 @@ describe('demo files', () => {
     const names = readdirSync(files)
     const readme = readFileSync(join(files, 'README.md'), 'utf8')
     for (const name of names.filter(n => /\.(csv|xlsx)$/.test(n))) assert.ok(readme.includes(`\`${name}\``), `${name} is not in the README`)
-    assert.equal(names.filter(n => /\.(csv|xlsx)$/.test(n)).length, 9)
+    assert.equal(names.filter(n => /\.(csv|xlsx)$/.test(n)).length, 10)
   })
 
   it('price-list-hebrew.csv: name + price found, 12 rows, 2 with no unit', () => {

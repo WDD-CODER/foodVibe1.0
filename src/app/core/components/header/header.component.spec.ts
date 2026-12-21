@@ -731,9 +731,7 @@ describe('HeaderComponent user chip on a tablet (plan 974)', () => {
   /** Stubs only the desktop query, so the page keeps its real phone/tablet answers. */
   const stubDesktop = (desktop: boolean) =>
     spyOn(window, 'matchMedia').and.callFake((q: string) =>
-      q === DESKTOP_QUERY
-        ? ({ ...realMatchMedia('(min-width: 0px)'), matches: desktop, media: q } as MediaQueryList)
-        : realMatchMedia(q)
+      q === DESKTOP_QUERY ? ({ ...realMatchMedia(q), matches: desktop, media: q } as MediaQueryList) : realMatchMedia(q)
     )
 
   const setup = async () => {
