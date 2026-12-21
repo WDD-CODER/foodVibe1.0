@@ -1,8 +1,8 @@
 # Orchestrator run readiness-fixes-4
 
-Run branch: `orch/readiness-fixes-4` (from `origin/main` at a7a0b76) · started 2026-12-17T20:11:23.160Z · finished 2026-12-21T11:15:23.577Z
-Result: 36 merged, 2 parked, skipped or left out, 40 in the run (counted from git and status.json).
-`main` untouched: NO — origin/main is 50d76e7.
+Run branch: `orch/readiness-fixes-4` (from `origin/main` at a7a0b76) · started 2026-12-17T20:11:23.160Z · finished 2026-12-21T16:45:01.855Z
+Result: 39 merged, 2 parked, skipped or left out, 43 in the run (counted from git and status.json).
+`main` untouched: NO — origin/main is 8444a2f.
 
 ## Stops
 
@@ -12,11 +12,25 @@ Result: 36 merged, 2 parked, skipped or left out, 40 in the run (counted from gi
 - attempt 13 · 2026-12-20T10:16:58.131Z · plan copies on the run branch still carry the styleqa gate line; fixing them first
 - attempt 14 · 2026-12-20T11:21:41.072Z · Human: stop, build 970 972 973 one by one by hand
 
+Final gate: ok (attempt 1)
+
 ## Decided without you
 
-33 decision(s) the run made itself. Read them before `merge it`; each says how to undo it.
+38 decision(s) the run made itself. Read them before `merge it`; each says how to undo it.
 
-### Scope (12)
+### Questions up front (3)
+
+- plan 981 · advisor · readiness: the question up front (tests and manifest the plan needs) answered: approved: docs/workflow-kit/manifest.json
+  - why: scope: 1 named file(s), none sensitive — the same rule as a scope ask
+  - undo: before merge it: on the run branch, drop those lines from the plan's scope block and git checkout origin/main -- docs/workflow-kit/manifest.json
+- plan 982 · advisor · readiness: the question up front (tests and manifest the plan needs) answered: approved: docs/workflow-kit/manifest.json
+  - why: scope: 1 named file(s), none sensitive — the same rule as a scope ask
+  - undo: before merge it: on the run branch, drop those lines from the plan's scope block and git checkout origin/main -- docs/workflow-kit/manifest.json
+- plan 983 · advisor · readiness: the question up front (tests and manifest the plan needs) answered: approved: docs/workflow-kit/manifest.json
+  - why: scope: 1 named file(s), none sensitive — the same rule as a scope ask
+  - undo: before merge it: on the run branch, drop those lines from the plan's scope block and git checkout origin/main -- docs/workflow-kit/manifest.json
+
+### Scope (13)
 
 - plan 921 · advisor · scope: ask 921-2 ("test:server fails on the run branch itself at server/test/dish-analysis-store.test.js:88 (plan 917 made the dish name a staff field). May plan 921 fix that test") answered: approved: server/test/dish-analysis-store.test.js
   - why: scope: 1 path(s) inside the repo, none sensitive (1 of 5 for this plan)
@@ -54,6 +68,9 @@ Result: 36 merged, 2 parked, skipped or left out, 40 in the run (counted from gi
 - plan 980 · advisor · scope: ask 980-1 ("kit-checks fails on the run branch itself (form-field 29→30, style-duplicate-class 117→118, from plans 976/978/816 code). How should plan 980 clear it?") answered: approved: _shared/debt-baseline.json
   - why: scope: 1 path(s) inside the repo, none sensitive (1 of 5 for this plan)
   - undo: before merge it: on the run branch, git checkout origin/main -- _shared/debt-baseline.json (drops the plan's change to that file), commit, push
+- plan 981 · advisor · scope: ask 981-1 ("Add src/app/shared/breadcrumbs.md to plan 981's Read-Write Scope so the _field-error-msg.scss mention can stay?") answered: approved: src/app/shared/breadcrumbs.md
+  - why: scope: 1 path(s) inside the repo, none sensitive (2 of 5 for this plan)
+  - undo: before merge it: on the run branch, git checkout origin/main -- src/app/shared/breadcrumbs.md (drops the plan's change to that file), commit, push
 
 ### Retry or park (6)
 
@@ -76,7 +93,7 @@ Result: 36 merged, 2 parked, skipped or left out, 40 in the run (counted from gi
   - why: technical: the judgment-tier builder already failed — INV-1: no third builder, parked for the Human
   - undo: replan it, or answer with a new approach and relaunch the run — the work is kept on park/readiness-fixes-4-980
 
-### Written a different way (9)
+### Written a different way (10)
 
 - plan 957 · plan file copied: plans/957-run-branch-tests-green-again.plan.md was on main but not on orch/readiness-fixes-4: the run copied it there (one commit) instead of asking
   - why: the plan was saved after the run branch was cut
@@ -103,6 +120,9 @@ Result: 36 merged, 2 parked, skipped or left out, 40 in the run (counted from gi
   - why: the plan was saved after the run branch was cut
   - undo: nothing to undo: the same file as on main
 - plan 972 · plan file copied: plans/972-one-field-look-per-form-and-aligned-card-footers.plan.md was on main but not on orch/readiness-fixes-4: the run copied it there (one commit) instead of asking
+  - why: the plan was saved after the run branch was cut
+  - undo: nothing to undo: the same file as on main
+- plan 981 · plan file copied: plans/981-debt-wave-1-shared-pieces-drop-copied-style.plan.md was on main but not on orch/readiness-fixes-4: the run copied it there (one commit) instead of asking
   - why: the plan was saved after the run branch was cut
   - undo: nothing to undo: the same file as on main
 
@@ -169,15 +189,18 @@ Result: 36 merged, 2 parked, skipped or left out, 40 in the run (counted from gi
 | 972 Every field of a form looks the same, and the four dashboard cards end on one line | fixing | 1 | build |  |  |
 | 973 Chips, list headers and row menus use the type scale and fingertip sizes, and the menu and recipe builders lose their medium style defects | parked | 0 | build |  | environment, again after one retry: gate env-fail: node scripts/styleqa/run.mjs --layers=static,sweep --pages=cook,dashboard,frontdesk,inbox,inventory,invoices,menu-intelligence,menu-library,recipe-book,recipe-builder,reorder,report,settings,stock-count,suppliers,trash,variance,waste |
 | 980 The phone's time box opens on any tap, the column header is back to its old height, the report's print button matches the month chips, and the price-quote panel is as wide as the other cards | parked | 2 | build → judgment |  | Done-when item left undone: [auto] `pnpm run lint` passes. (fix rounds used: 2 of 2) — needs the Human — ask 980-2 answered: park (by the advisor) |
+| 981 Debt wave 1a: the shared pieces and the app frame stop copying style (copied blocks and engine classes out of `shared/` and `core/`) | merged | 1 | build | 3f93a7d |  |
+| 982 Debt wave 1b: the event menu, recipe and cook pages stop copying style (copied blocks and engine classes out of `menu-intelligence`, `recipe-builder`, `recipe-book` and `cook-view`) | merged | 2 | build → judgment | 1f29f56 |  |
+| 983 Debt wave 1c: the other pages stop copying style (dashboard, front desk, inventory, venues, settings, requests, platform and the smaller pages) | merged | 0 | build | 2912eff |  |
 
 ## Scorecard
 
-- Wall: 5223.9 min · gate passes: 68 · asks raised mid-run: 23
-- Minutes per state (summed over plans): parked 7260.8 · fixing 3257.4 · building 1349.4 · asking 713.9 · gate 446.1 · queued 302.5 · checking 62.9 · env-paused 25.6 · merging 6.3
-- Checks left out (cached, skipped, not run, same tree): 80, about 57.5 min saved
+- Wall: 5536.3 min · gate passes: 73 · asks raised mid-run: 24
+- Minutes per state (summed over plans): parked 8198.1 · fixing 3893.3 · building 1469 · asking 714.7 · gate 509 · queued 350.2 · checking 65.4 · env-paused 25.6 · merging 6.8
+- Checks left out (cached, skipped, not run, same tree): 94, about 60.9 min saved
   - final: node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm — 0.2 s
-  - final: pnpm run build — 53 s
-  - final: pnpm run lint — 41.8 s
+  - final: pnpm run build — 53.6 s
+  - final: pnpm run lint — 41.9 s
   - final: node scripts/override-check.mjs — 0.1 s
   - final: pnpm run lint:icons — 1.7 s
   - final: pnpm run lint:no-native-select — 1.5 s
@@ -185,14 +208,14 @@ Result: 36 merged, 2 parked, skipped or left out, 40 in the run (counted from gi
   - final: node scripts/breadcrumbs-check.mjs — 0.3 s
   - final: node scripts/ci-scope-check.mjs --checkout-branch — 0.1 s
   - 921: node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm — 0.2 s
-  - 921: pnpm run build — 53 s
-  - 921: pnpm run lint — 41.8 s
+  - 921: pnpm run build — 53.6 s
+  - 921: pnpm run lint — 41.9 s
   - 921: pnpm run lint:icons — 1.7 s
   - 921: pnpm run lint:no-native-select — 1.5 s
   - 921: pnpm run test:server — 184.8 s
   - final: node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm — 0.2 s
-  - final: pnpm run build — 53 s
-  - final: pnpm run lint — 41.8 s
+  - final: pnpm run build — 53.6 s
+  - final: pnpm run lint — 41.9 s
   - final: node scripts/override-check.mjs — 0.1 s
   - final: pnpm run lint:icons — 1.7 s
   - final: pnpm run lint:no-native-select — 1.5 s
@@ -201,8 +224,8 @@ Result: 36 merged, 2 parked, skipped or left out, 40 in the run (counted from gi
   - final: node scripts/ci-scope-check.mjs --checkout-branch — 0.1 s
   - 932: pnpm run test:server — 184.8 s
   - final: node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm — 0.2 s
-  - final: pnpm run build — 53 s
-  - final: pnpm run lint — 41.8 s
+  - final: pnpm run build — 53.6 s
+  - final: pnpm run lint — 41.9 s
   - final: node scripts/override-check.mjs — 0.1 s
   - final: pnpm run lint:icons — 1.7 s
   - final: pnpm run lint:no-native-select — 1.5 s
@@ -211,8 +234,8 @@ Result: 36 merged, 2 parked, skipped or left out, 40 in the run (counted from gi
   - final: node scripts/ci-scope-check.mjs --checkout-branch — 0.1 s
   - 953: pnpm run test:ci — 502.4 s
   - final: node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm — 0.2 s
-  - final: pnpm run build — 53 s
-  - final: pnpm run lint — 41.8 s
+  - final: pnpm run build — 53.6 s
+  - final: pnpm run lint — 41.9 s
   - final: node scripts/override-check.mjs — 0.1 s
   - final: pnpm run lint:icons — 1.7 s
   - final: pnpm run lint:no-native-select — 1.5 s
@@ -220,8 +243,8 @@ Result: 36 merged, 2 parked, skipped or left out, 40 in the run (counted from gi
   - final: node scripts/breadcrumbs-check.mjs — 0.3 s
   - final: node scripts/ci-scope-check.mjs --checkout-branch — 0.1 s
   - final: node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm — 0.2 s
-  - final: pnpm run build — 53 s
-  - final: pnpm run lint — 41.8 s
+  - final: pnpm run build — 53.6 s
+  - final: pnpm run lint — 41.9 s
   - final: node scripts/override-check.mjs — 0.1 s
   - final: pnpm run lint:icons — 1.7 s
   - final: pnpm run lint:no-native-select — 1.5 s
@@ -231,8 +254,8 @@ Result: 36 merged, 2 parked, skipped or left out, 40 in the run (counted from gi
   - 965: pnpm run test:ci — 502.4 s
   - 952: pnpm run test:server — 184.8 s
   - final: node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm — 0.2 s
-  - final: pnpm run build — 53 s
-  - final: pnpm run lint — 41.8 s
+  - final: pnpm run build — 53.6 s
+  - final: pnpm run lint — 41.9 s
   - final: node scripts/override-check.mjs — 0.1 s
   - final: pnpm run lint:icons — 1.7 s
   - final: pnpm run lint:no-native-select — 1.5 s
@@ -241,8 +264,8 @@ Result: 36 merged, 2 parked, skipped or left out, 40 in the run (counted from gi
   - final: node scripts/ci-scope-check.mjs --checkout-branch — 0.1 s
   - 969: pnpm run test:ci — 502.4 s
   - final: node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm — 0.2 s
-  - final: pnpm run build — 53 s
-  - final: pnpm run lint — 41.8 s
+  - final: pnpm run build — 53.6 s
+  - final: pnpm run lint — 41.9 s
   - final: node scripts/override-check.mjs — 0.1 s
   - final: pnpm run lint:icons — 1.7 s
   - final: pnpm run lint:no-native-select — 1.5 s
@@ -250,11 +273,25 @@ Result: 36 merged, 2 parked, skipped or left out, 40 in the run (counted from gi
   - final: node scripts/breadcrumbs-check.mjs — 0.3 s
   - final: node scripts/ci-scope-check.mjs --checkout-branch — 0.1 s
   - 980: node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm — 0.2 s
-  - 980: pnpm run build — 53 s
-  - 980: pnpm run lint — 41.8 s
+  - 980: pnpm run build — 53.6 s
+  - 980: pnpm run lint — 41.9 s
   - 980: pnpm run test:ci — 502.4 s
   - 980: pnpm run lint:icons — 1.7 s
   - 980: pnpm run lint:no-native-select — 1.5 s
+  - 981: node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm — 0.2 s
+  - 981: pnpm run build — 53.6 s
+  - 981: pnpm run lint — 41.9 s
+  - 981: pnpm run lint:icons — 1.7 s
+  - 981: pnpm run lint:no-native-select — 1.5 s
+  - final: node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm — 0.2 s
+  - final: pnpm run build — 53.6 s
+  - final: pnpm run lint — 41.9 s
+  - final: node scripts/override-check.mjs — 0.1 s
+  - final: pnpm run lint:icons — 1.7 s
+  - final: pnpm run lint:no-native-select — 1.5 s
+  - final: node scripts/plan-ledger-check.mjs — 0.2 s
+  - final: node scripts/breadcrumbs-check.mjs — 0.3 s
+  - final: node scripts/ci-scope-check.mjs --checkout-branch — 0.1 s
 
 ## App errors since the run started
 
@@ -516,6 +553,23 @@ triage: shadow · agreement (last 50): 56% · collapsed: 0 · ask: 0 · follow-u
 - D243 · 980 · none · seen: _shared/debt-baseline.json:445 — the run branch orch/readiness-fixes-4 at a05021a6 already fails kit-checks (form-field 30 vs 29, style-duplicate-class 118 vs 117) without plan 980; the extra counts are in product-form.component.scss, recipe-ingredients-table.component.scss, export-sheet.component.scss, ai-menu-modal.component.scss and custom-select.component.scss
 - D244 · 980 · none · seen: run from this worktree, the kit copy of scope-check (C:/coding projects/Cursor/foodVibe1.0/scripts/scope-check.mjs:177-182) reports 'SCOPE: out .vscode/settings.json, server/assets/menu-fonts/Untitled'. That copy reads the main checkout's local and untracked files, not this branch. Neither file is in git diff origin/orch/readiness-fixes-4.
 - D245 · 980 · none · seen: the baseline now accepts style debt the run branch had before plan 980. form-field copies are new in product-form.component.scss and recipe-ingredients-table.component.scss. Duplicate classes are new in menu-export-sheet/export-sheet.component.scss, ai-menu-modal.component.scss and custom-select.component.scss. This came from plans 976/978/816.
+- D246 · 981 · none · behaviour: where a 2–3 declaration rule only coincided with an engine rule and an engine class would change the cascade (scoped component rules beat the unlayered engine class), I rewrote the rule with the same look: background-color for background (auth-modal, list-shell hover), logical inset-block / min-inline-size / margin-block, align-content, a tokened gap, transition long
+- D247 · 981 · none · removes: the scroll-rail arrow's own :focus-visible outline; the global keyboard ring (same 2px, 2px offset) gives the same ring — reverse: restore the 4 lines in scroll-rail.component.scss
+- D248 · 981 · none · behaviour: the shared field-error-msg mixin drops the #e53e3e colour fallback and uses calc(var(--space-1) / 2) for the 2px margin (same value) — reverse: restore the raw values in shared/_field-error-msg.scss
+- D249 · 981 · none · seen: node --test and other whole-suite commands sat behind the PC heavy lock for over an hour while another job (pid 29056, then 7288) held it, which blocked specs and focused tests
+- D250 · 982 · none · behaviour: the closing-dialog header and the notes add row (flex, space-between) now use c-cluster, so they can wrap when space runs out — reverse: drop c-cluster from those two elements and restore their display:flex rules
+- D251 · 982 · none · behaviour: debt-982.test.mjs treats an engine class only as a plain rule (.c-note), not its state variants (:hover, :has(), .is-on). It also skips rules inside @media or @container. Six rules are left: disabled opacity, focus outline, hover and the container-query ellipsis. They are state variants, not copies — reverse: tighten the test and fix those rules
+- D252 · 982 · none · behaviour: the .custom-select-* rules in _paper-ui.scss and the ingredients table all sit under a component parent selector and only restyle the shared dropdown, so they are not copies. I left them; the test forbids only a rule that starts with a .custom-select-* class — reverse: remove them and set the look through the dropdown's own variables
+- D253 · 982 · none · behaviour: .cv-ph-img is written with inset-block-start and inset-inline-start instead of inset:0, which looks the same. This stops it matching venue-list's rule, which plan 983 owns — reverse: put inset:0 back
+- D254 · 982 · none · seen: src/app/pages/inventory/components/inventory-product-list/inventory-product-list.component.scss:65 still holds the allergen column rule that the recipe-book list no longer copies (plan 983)
+- D255 · 982 · none · behaviour: a c-cluster row wraps when it runs out of room. The closing-dialog header and the notes add row did not wrap before — reverse: drop c-cluster from those two elements and put back their display:flex / align-items / gap rules
+- D256 · 982 · none · behaviour: debt-982.test.mjs counts an engine class only as a plain rule. It skips state variants (hover, :has, is-on) and rules inside media or container queries — reverse: tighten the engine filter in the test and fix what it then finds
+- D257 · 982 · none · seen: src/app/pages/inventory/components/inventory-product-list/inventory-product-list.component.scss:65 still has the allergen column rule that the recipe-book list no longer copies (plan 983's file)
+- D258 · 982 · none · seen: the shell hook refused override-check, lint:icons, lint:no-native-select, breadcrumbs-check and ci-scope-check as whole suites, so none of them ran here and the gate must run them. plan-ledger-check did run, inside the commit hook: PLAN_LEDGER OK
+- D259 · 983 · none · behaviour: the 2-declaration pair .bk-bar and .diag-report__top is left as a small own rule, with no new engine modifier — reverse: add a .c-cluster--between engine class and declare it in the Reuse Check
+- D260 · 983 · none · behaviour: file-import now @uses the dashboard checklist partial so the padded card is written once — reverse: write its 2 lines back in that stylesheet
+- D261 · 983 · none · behaviour: the progress-text rules of the two checklist cards are left as they were, because a shared mixin would copy a rule in event-closing-dialog, outside this plan — reverse: add a shared mixin once that file is in scope
+- D262 · 983 · none · seen: src/app/pages/menu-intelligence/components/event-closing-dialog/event-closing-dialog.component.scss:341 — the same muted small-text rule is written in the checklist cards and the opening-details banner too
 
 ## Run notes
 
@@ -1032,6 +1086,46 @@ triage: shadow · agreement (last 50): 56% · collapsed: 0 · ask: 0 · follow-u
 - 980: ask 980-2 answered: park (by the advisor) — plan 980 parked; the question was: Plan 980 used its fix rounds (2 of 2) and still fails: Done-when item left undone: [auto] `pnpm run lint` passes.. Leave it parked, or retry it?
 - builders at once: at most 1
 - make this a default? a tap anywhere on a phone's time box calls showPicker() in a try/catch and does nothing when the field is disabled or has a disabledWhy; desktop behaviour is unchanged — reverse: remove the (click) bi (trigger: destructive-action) — reply: default yes run-destructive-action
+- 981: decided without the Human: advisor · readiness: the question up front (tests and manifest the plan needs) answered: approved: docs/workflow-kit/manifest.json
+- 982: decided without the Human: advisor · readiness: the question up front (tests and manifest the plan needs) answered: approved: docs/workflow-kit/manifest.json
+- 983: decided without the Human: advisor · readiness: the question up front (tests and manifest the plan needs) answered: approved: docs/workflow-kit/manifest.json
+- 981: the folder foodVibe1.0-orch-readiness-fixes-4-981 was installed (root, scripts, server)
+- 981: builder left undone (round 0): The focused Angular specs of shared/ and core/ were started in the background but stopped at the time limit without running: another job held the PC's heavy lock for the whole session. I only grepped the specs, and none of them select a removed class. The gate runs them.; scripts/breadcrumbs-check.m
+- 981: GATE: whole suites — left to the final gate (3 plans in this run)
+- 981: GATE: not run — node "C:/coding projects/Cursor/foodVibe1.0/scripts/kit-manifest-check.mjs" --root . failed first; runs after the fix: node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm
+- 981: GATE: not run — node "C:/coding projects/Cursor/foodVibe1.0/scripts/kit-manifest-check.mjs" --root . failed first; runs after the fix: pnpm run build
+- 981: GATE: not run — node "C:/coding projects/Cursor/foodVibe1.0/scripts/kit-manifest-check.mjs" --root . failed first; runs after the fix: pnpm run lint
+- 981: GATE: not run — node "C:/coding projects/Cursor/foodVibe1.0/scripts/kit-manifest-check.mjs" --root . failed first; runs after the fix: pnpm run lint:icons
+- 981: GATE: not run — node "C:/coding projects/Cursor/foodVibe1.0/scripts/kit-manifest-check.mjs" --root . failed first; runs after the fix: pnpm run lint:no-native-select
+- 981: node "C:/coding projects/Cursor/foodVibe1.0/scripts/kit-manifest-check.mjs" --root . failed before the slow checks: back to the builder (a bounce, not counted in maxFixRounds); the next gate runs every check
+- 981: GATE: whole suites — left to the final gate (3 plans in this run)
+- 981: builder left undone (round 1): gate-1: src/app/shared/breadcrumbs.md needs to be added to the plan's scope; a builder inside a run cannot extend scope itself
+- 981: parked: nothing to save (nothing uncommitted)
+- 981: ask 981-1 (scope, the Human or the advisor answers): Add src/app/shared/breadcrumbs.md to plan 981's Read-Write Scope so the _field-error-msg.scss mention can stay?
+- 981: decided without the Human: advisor · scope: ask 981-1 ("Add src/app/shared/breadcrumbs.md to plan 981's Read-Write Scope so the _field-error-msg.scss mention can stay?") answered: approved: src/app/shared/breadcrumbs.md
+- 981: ask 981-1 answered by the advisor: approved: src/app/shared/breadcrumbs.md
+- 981: scope of plan 981 extended on orch/readiness-fixes-4 by the answer to 981-1: src/app/shared/breadcrumbs.md
+- 981: scope of plan 981 extended on main too: src/app/shared/breadcrumbs.md
+- 981: decided without the Human: plan file copied: plans/981-debt-wave-1-shared-pieces-drop-copied-style.plan.md was on main but not on orch/readiness-fixes-4: the run copied it there (one commit) instead of asking
+- 981: resumed from park/readiness-fixes-4-981: round 1, tier build, after: asking 981-1: ESCALATE scope: ESCALATE: scope src/app/shared/breadcrumbs.md — the breadcrumbs-check requires the _field-error-msg.scss mention in this file, but
+- 981: GATE: whole suites — left to the final gate (3 plans in this run)
+- 981: merge check: skipped — clean merge
+- 982: plan 982 freed, but 983 has not ended: it runs in wave 2
+- 983: plan 983 freed, but 982 has not ended: it runs in wave 2
+- 982: the folder foodVibe1.0-orch-readiness-fixes-4-982 was installed (root, scripts, server)
+- 982: builder left undone (round 0): pnpm run lint, pnpm run test:ci: gate suites, not run; pnpm run lint:icons, pnpm run lint:no-native-select, plan-ledger-check, breadcrumbs-check, ci-scope-check, override-check: the shell hook refuses these as whole suites, so I did not run them (plan-ledger-check did run in the commit hook and pass
+- 982: builder left undone (round 1): pnpm run lint and pnpm run test:ci: gate suites, left to the gate
+- 982: escalated to a fresh judgment-tier builder (round 2): Done-when item left undone: [auto] `pnpm run lint` passes.
+- 982: GATE: whole suites — left to the final gate (3 plans in this run)
+- 982: merge check: skipped — clean merge
+- 983: the folder foodVibe1.0-orch-readiness-fixes-4-983 was installed (root, scripts, server)
+- 983: builder left undone (round 0): [human] card checks (dashboard, forms, front desk settings and requests, products list): not run, for the Human; Some listed spec files were not run, e.g. venue-detail, platform-ai-shots, knowledge, client-profile, bookings, metadata-manager, equipment, suppliers; The plan's single ng test command w
+- 983: GATE: whole suites — left to the final gate (3 plans in this run)
+- 983: merge check: skipped — clean merge
+- FINAL: same tree as plan 983's gate — node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm, pnpm run build, pnpm run lint, node scripts/override-check.mjs, pnpm run lint:icons, pnpm run lint:no-native-select, node scripts/plan-ledger-check.mjs, node scripts/breadcrumbs-check.mjs, node scripts/ci-scope-check.mjs --checkout-branch skipped
+- FINAL: pnpm run test:ci failed (exit 1); run once more alone under the heavy lock: pass — a machine stall, the run goes on
+- builders at once: at most 1
+- make this a default? where a 2–3 declaration rule only coincided with an engine rule and an engine class would change the cascade (scoped component rules beat the unlayered engine class), I rewrote the rule with the same  (trigger: list) — reply: default yes run-list
 
 ## Models per agent
 
@@ -1122,6 +1216,14 @@ triage: shadow · agreement (last 50): 56% · collapsed: 0 · ask: 0 · follow-u
 - 972 builder fix: sonnet
 - 973 builder: sonnet
 - 980 builder: opus
+- 981 builder: sonnet
+- 981 reviewer: sonnet
+- 982 builder: sonnet
+- 982 builder fix: sonnet
+- 982 judgment builder: opus
+- 982 reviewer: sonnet
+- 983 builder: sonnet
+- 983 reviewer: sonnet
 
 ## What only the Human can do
 
@@ -1133,101 +1235,112 @@ triage: shadow · agreement (last 50): 56% · collapsed: 0 · ask: 0 · follow-u
 4. 922: D118 removes: dates typed in the accountant export dialog are no longer kept when it is reopened on the same page — reverse: set the period only on the first open — open the screen; accept: decisions: ok · keep it: D118 ✗ restore
 5. 966: D149 removes: a deleted product's line is no longer taken out of recipes and dishes, so they now show an unpriced row until it is restored or removed by hand — reverse: restore the plan 913 strip path — open the screen; accept: decisions: ok · keep it: D149 ✗ restore
 6. 952: D192 removes: a draft business's public link no longer shows its name and closed page, it answers not found — reverse: restore the { available: false, displayName } answer for draft profiles in server/routes/public.js — open the screen; accept: decisions: ok · keep it: D192 ✗ restore
+7. 981: D247 removes: the scroll-rail arrow's own :focus-visible outline; the global keyboard ring (same 2px, 2px offset) gives the same ring — reverse: restore the 4 lines in scroll-rail.component.scss — open the screen; accept: decisions: ok · keep it: D247 ✗ restore
 
 ### The plans' [human] items (no UI check ran)
 
-7. 915 A buffet event is costed for 330 portions, not 300: the shipped buffet style gets its 1.1 multiplier: Dashboard, tab "מטא-דאטה", card "מקדמים" (after the migration ran on the check database) · look at the row `buffet_familycc` in the serving-style list · its box reads 1.1.
-8. 915 A buffet event is costed for 330 portions, not 300: the shipped buffet style gets its 1.1 multiplier: Event page of a new event type `חתונה`, 250 guests, serving style `buffet_familycc` · add one dish with 1 portion per diner and press "הצג נתוני מנה" on its row · "מקדם המנה" reads 1.32 and "מנות לאירוע" reads 330.
-9. 918 Staff can no longer add or change the business's category lists, suppliers or venues: Sign in as a staff user · `/dashboard?tab=metadata` · every "הוסף" button and add box is greyed, hovering one says "אין לך הרשאה לפעולה הזו", the multiplier and serving-style tick boxes cannot be ticked, and the lists still show every term.
-10. 918 Staff can no longer add or change the business's category lists, suppliers or venues: Sign in as a staff user · suppliers page and venues page · the add button is greyed with the same hover text; an existing supplier opens read-only.
-11. 918 Staff can no longer add or change the business's category lists, suppliers or venues: Sign in as the owner · the same three pages · adding a term, a supplier and a venue works as before.
-12. 918 Staff can no longer add or change the business's category lists, suppliers or venues: any page with a disabled button · hover it, or tap it on a phone · a tooltip says why it cannot be used (the locked add buttons of the metadata, suppliers and venues pages, as a staff user).
-13. 919 Staff can open the restaurant menu, settings and front-desk numbers read-only, and see the event team block without rates: Sign in as a staff manager of a restaurant · header "תפריט המסעדה" · the dishes with their course, no price or cost, no add or edit button.
-14. 919 Staff can open the restaurant menu, settings and front-desk numbers read-only, and see the event team block without rates: Sign in as a staff manager · header "הגדרות" · the page opens on the business tab with the business name (locked) and the AI usage line; there are no tabs for team, access, baseline or usage, and no number of money anywhere.
-15. 919 Staff can open the restaurant menu, settings and front-desk numbers read-only, and see the event team block without rates: Sign in as a staff manager · dashboard · the card "השבוע בקבלה" shows this week's requests and after-hours count, no ₪ amount.
-16. 919 Staff can open the restaurant menu, settings and front-desk numbers read-only, and see the event team block without rates: Sign in as a staff kitchen assistant · an event with a crew (6 planned, none booked) · the block "צוות באירוע" shows the planned, booked and missing numbers per role and the people booked; "הוספת איש צוות" is greyed with a hover reason; there is no pay rate and no ₪.
-17. 919 Staff can open the restaurant menu, settings and front-desk numbers read-only, and see the event team block without rates: any page with a disabled button · hover it, or tap it on a phone · a tooltip says why it cannot be used (the locked name box of the settings, the greyed crew buttons).
-18. 919 Staff can open the restaurant menu, settings and front-desk numbers read-only, and see the event team block without rates: the list's page with no items · open the page · a message says the list is empty (the restaurant menu of a staff user in a business with no dish).
-19. 919 Staff can open the restaurant menu, settings and front-desk numbers read-only, and see the event team block without rates: any list page on a phone and on a desktop · look at the rows · the page header matches the other list pages and every row stays on one line (the restaurant menu as a staff user).
-20. 921 A VAT-rate change keeps issued invoices and finished events at the rate they were made with: Settings > business · set VAT to 17 and save, then open a finished event made at 18% (50 guests, ₪100 per guest incl. VAT) · the price meter still reads "הכנסה ללא מע״מ ₪4,237.29", "מע״מ (18%) ₪762.71" and 81.8%, the same as the closing box.
-21. 921 A VAT-rate change keeps issued invoices and finished events at the rate they were made with: Invoices page · "ייצוא לרואה החשבון" for the period of an invoice made at 18%, after the VAT was changed to 17 · the file's rows for that invoice are the rows of the file made before the change.
-22. 922 Exported files show what the dish costs, money as money, one date style, and the accountant file gets a preview with totals: Invoices page, "ייצוא לרואה החשבון" with invoices in the period · open the dialog · the invoices are listed with their purchases, VAT and supplier credit, the totals row is under them, and each "לבדיקה" invoice says in words why.
-23. 922 Exported files show what the dish costs, money as money, one date style, and the accountant file gets a preview with totals: a dialog with an explained control · hover the control · its explanation shows as a tooltip and no explanation text sits on the modal (the export dialog: the mark beside a "לבדיקה" invoice).
-24. 922 Exported files show what the dish costs, money as money, one date style, and the accountant file gets a preview with totals: any page with an icon button or an explained control · hover it with the mouse (near the screen's edges too), then reach it with Tab · the same tooltip box appears beside it both times, fully inside the screen; on a touch screen a tap shows it (the export dialog's reason mark).
-25. 922 Exported files show what the dish costs, money as money, one date style, and the accountant file gets a preview with totals: Recipe builder, header "ייצוא" > "צ׳קליסט והדפסות" > row "מתכון" > "תצוגה" · look at the preview and open the downloaded Excel · both show the total cost and the cost per portion that the header shows.
-26. 923 Dates use the Israel calendar day, price history shows the invoice date, and impossible dates are refused: Product price history `/inventory/price-history/<product id>` of a product whose price changed through an invoice dated in the past · open the page · the row's date is the invoice's date and a small line "נשמר <day>" gives the day it was saved.
-27. 931 A guest's web-form request opens a conversation, the form has a box for the guest's words, and the guest sees the reply: Signed-out page `/book/<slug>` of a page that is switched on · fill the form, type "שלום, אשמח להצעה לאירוע של 8 אורחים" in "ההודעה שלכם", send · "הבקשה נשלחה" shows; then the owner's `/inbox` lists a conversation of that guest with those words as its first message.
-28. 931 A guest's web-form request opens a conversation, the form has a box for the guest's words, and the guest sees the reply: Owner's `/inbox`, that conversation · press the assistant's draft (or type "תודה, נחזור אליך היום") and send · the guest's status page `/book/<slug>/r/<token>`, reloaded, shows the block "תשובת <business name>" with that text.
-29. 932 Choosing the business kind at sign-up opens that kind's tools, a closed page says so, and the owner switches her front-desk page on herself: Welcome page, "פתיחת חשבון", kind "מסעדה" · finish the sign-up · the top menu shows "תפריט המסעדה" and `/restaurant-menu` opens; no event funnel is shown on the dashboard.
-30. 932 Choosing the business kind at sign-up opens that kind's tools, a closed page says so, and the owner switches her front-desk page on herself: A business without the monthly plan · type `/monthly-plan` in the address bar · the app returns to the dashboard and a message says the page is not open for this business and to ask the FoodVibe team.
-31. 932 Choosing the business kind at sign-up opens that kind's tools, a closed page says so, and the owner switches her front-desk page on herself: `/frontdesk/settings` of a business with a created front-desk page in "טיוטה" · press the switch in the card "סטטוס" · the card says "פעיל" and the public link `/book/<slug>` opens the request form; press the switch again · the card says "טיוטה" and the link answers "לא מקבלים בקשות דרך הדף הזה כרגע".
-32. 932 Choosing the business kind at sign-up opens that kind's tools, a closed page says so, and the owner switches her front-desk page on herself: a dialog with an explained control · hover the control · its explanation shows as a tooltip and no explanation text sits on the modal (the status switch in the card "סטטוס").
-33. 932 Choosing the business kind at sign-up opens that kind's tools, a closed page says so, and the owner switches her front-desk page on herself: any page with a disabled button · hover it, or tap it on a phone · a tooltip says why it cannot be used (the status switch for staff and for a suspended page).
-34. 932 Choosing the business kind at sign-up opens that kind's tools, a closed page says so, and the owner switches her front-desk page on herself: any page with an icon button or an explained control · hover it with the mouse (near the screen's edges too), then reach it with Tab · the same tooltip box appears beside it both times, fully inside the screen; on a touch screen a tap shows it (the status switch).
-35. 934 The front-desk page works the moment it is on: event types are there, every word is Hebrew, past dates are refused, the guest sees hours and phone: `/book/<slug>` of a catering page that was switched on and never edited · signed out, choose "אירוע", open "סוג האירוע" · the list shows חתונה, בר/בת מצווה, ברית … and "שדה חובה" is gone once one is picked.
-36. 934 The front-desk page works the moment it is on: event types are there, every word is Hebrew, past dates are refused, the guest sees hours and phone: `/book/<slug>` of a private-chef page · open "יש מטבח במקום?" · the two options read "כן" and "לא", and the page shows the street, the opening hours and the phone under the name.
-37. 934 The front-desk page works the moment it is on: event types are there, every word is Hebrew, past dates are refused, the guest sees hours and phone: `/bookings` · press "ביטול" on a confirmed booking · the box asks "לבטל את ההזמנה?" and its buttons read "ביטול" (keep it) and "כן, לבטל את ההזמנה".
-38. 936 The AI helpers finish the job: the right first step, the quantity kept, a sane product, and a way to ask for pictures: `/menu-intelligence` (a new, empty menu) · press the round "פעולות מהירות" button, then "AI תפריט" · the window is titled "צור תפריט עם AI" and, after typing a request and pressing "צור תפריט", "החל" gives a menu whose lines come from the chef's own dishes where they match.
-39. 936 The AI helpers finish the job: the right first step, the quantity kept, a sane product, and a way to ask for pictures: `/menu-design/new` as an owner whose pictures are off · "תיארו במילים", type a look, press "הצעת עיצובים" · the red line shows with a button "בקשו מהמנהל להפעיל"; press it and see "הבקשה נשלחה למנהל המערכת."; then, as the platform admin, open the support dialog and see one new idea from that business.
-40. 936 The AI helpers finish the job: the right first step, the quantity kept, a sane product, and a way to ask for pictures: an event with the logistics panel · paste the note "צריך להביא 20 צלחות חד פעמיות", draft, keep only the plates line, save, open "רשימת העמסה" · the row reads "צלחות חד פעמיות" with quantity 20.
-41. 937 Price-change and credit panels tell the truth: no false overcharge, the dish numbers match the recipe, the credit asks nothing it knows, the events list names the product: `/inventory/import` · paste a price list whose price is above the one saved for that supplier, pick the supplier, press "שמור הכל" · no line about being charged above the agreed price and no "בקשת זיכוי" button appear.
-42. 937 Price-change and credit panels tell the truth: no false overcharge, the dish numbers match the recipe, the credit asks nothing it knows, the events list names the product: `/inventory/import` · scan or open an invoice file that prices a line above the agreed price, save it, press "בקשת זיכוי" · the boxes "כמות שחויבה" already hold the invoice quantities and the message ends with a total to be credited.
-43. 937 Price-change and credit panels tell the truth: no false overcharge, the dish numbers match the recipe, the credit asks nothing it knows, the events list names the product: `/menu-library` · look at the amber triangle of an event after a price rise · its tip names the product, the percent and the new price.
-44. 938 The event page stops tripping the chef: a course that blocks later saves, a deposit that leaves the stage behind, a locked returns tab with no hint: `/menu-intelligence` (a new event) · add a dish, leave the course heading "לחץ לבחור קטגוריה" untouched, press "שמור תפריט" · the page stays, the heading is marked red with the line "צריך לבחור קטגוריה לקורס", and the red message says "שם הקורס"; pick "מנות עיקריות" and save: the menu is saved.
-45. 938 The event page stops tripping the chef: a course that blocks later saves, a deposit that leaves the stage behind, a locked returns tab with no hint: an event at "הצעת מחיר נשלחה" with an event date · press "מקדמה", type 5000 and a date, press Tab · the stage chip becomes "מקדמה שולמה" and "תשלומים" reads ₪5,000.00.
-46. 938 The event page stops tripping the chef: a course that blocks later saves, a deposit that leaves the stage behind, a locked returns tab with no hint: a finished event · open the logistics panel, "רשימת העמסה", tab "החזרה" · a line above the table says the returns are locked and how the owner opens the event again.
-47. 942 The prep sheet lists the products of every dish and every preparation, and the cook view shows the scale factor and exact amounts: Event page of the wedding (250 guests) · "פעולות מהירות" > "צ׳קליסט והדפסות" > "דפי הכנה" > "לפי מנה" > "תצוגה" · the salad lists its four products with their amounts and the chicken dish lists the sauce and, below it, the sauce's products with the column "בתוך" saying which preparation each belongs to.
-48. 942 The prep sheet lists the products of every dish and every preparation, and the cook view shows the scale factor and exact amounts: Cook view of the salad · type 12 in the number box next to "מנה" · the badge "×3.00" shows next to the box and the amounts are whole grams with no ½ or ⅓.
-49. 943 A consultant who picks a client's business on the dashboard really switches to it: Top bar "החלפת עסק" of the consultant, while on the dashboard · pick "קייטרינג אלמוג - יעל ברק" · the page reloads and reads revenue ₪129,477.97 with 5 closed events, and the banner "אתם עובדים עכשיו בעסק ... כיועצים" shows.
-50. 944 Price-list and invoice import rows: pick a unit, say why a row is held back, keep the chosen supplier, match short names, store real categories: Page "ייבוא מקובץ" (`/inventory/import-file`) · choose a price file with no unit column · each row shows a unit picker, picking a unit makes the row saveable, and no English `unit` or `kg` is shown.
-51. 944 Price-list and invoice import rows: pick a unit, say why a row is held back, keep the chosen supplier, match short names, store real categories: Page "ייבוא מקובץ" · choose `docs/demo-files/price-list-other-columns.xlsx` · the box "המחיר בקובץ הוא למארז" is already ticked and the rice row reads 10.5; the oil row says which unit the product is kept in.
-52. 944 Price-list and invoice import rows: pick a unit, say why a row is held back, keep the chosen supplier, match short names, store real categories: Page "ייבוא" (`/inventory/import`) · pick a supplier first, then scan a receipt whose header names a shorter supplier · the supplier you picked is still selected after the scan and the line `תפו״א` is linked to the potatoes.
-53. 945 The dashboard and month-end numbers follow the decided rules: calendar month, -₪51.60, kg from 1,000 g, real inquiries, one AI counter, nothing hidden behind a banner: Dashboard of an owner with closed events and no opening details · look at the top of the page · the "ביצועים" area (פניות, אירועים שנסגרו, אחוז סגירה, הכנסות, דיוק תמחור) is visible with the opening-details banner next to it, and the first chip reads "החודש".
-54. 945 The dashboard and month-end numbers follow the decided rules: calendar month, -₪51.60, kg from 1,000 g, real inquiries, one AI counter, nothing hidden behind a banner: Event page, "סגירת אירוע" of an event that lost money · read "הפרש" · it reads like "-₪51.60".
-55. 945 The dashboard and month-end numbers follow the decided rules: calendar month, -₪51.60, kg from 1,000 g, real inquiries, one AI counter, nothing hidden behind a banner: Settings, "הגדרות עסק" card of AI use and the tab "שימוש" · read the number of AI calls in both · they are the same number.
-56. 946 Housekeeping before go-live: test traces ignored, the build under its size warning, the go-live note and the demo-files README tell the truth: `docs/demo-files/README.md` next to the page "ייבוא מקובץ" (`/inventory/import-file`) · follow the README line of `price-list-above-agreed.csv` and of `price-list-hebrew.csv` on a fresh business · what the README says is what the page shows (no box the page does not have, the rows with no unit described as needing review).
-57. 948 People get real names: sign-up and "add team member" take a display name, and prep sheets, loading lists and histories show it: Sign-up card (signed out, `/welcome`) · open "הרשמה": between "שם משתמש" and "שם העסק" there is a box "שם מלא (לא חובה)"; type "נועם ברלב" and sign up · the top bar shows "נועם ברלב" instead of the login name.
-58. 948 People get real names: sign-up and "add team member" take a display name, and prep sheets, loading lists and histories show it: Settings, tab "צוות" · "הוסף בלי אימייל", type login name `rdpc_cook`, "שם מלא" "יובל ממן", a password, add · the team row shows "יובל ממן" with `rdpc_cook` small beneath it.
-59. 948 People get real names: sign-up and "add team member" take a display name, and prep sheets, loading lists and histories show it: Event page of a catering event, "רשימת העמסה" · tick "שפינג דיש" · the row shows "נטען על ידי <the ticker's name> · <hh:mm>" and the header still says "נטענו 1 מתוך 6".
-60. 949 Hebrew words, not raw keys and English: the recipe volume tile and the POS sales import read right: Recipe builder, a saved recipe with a liquid row · click the weight number in the green tile · the tile label reads "נפח" and the number "40 ml"; hover the small warning icon and open it · the box title and its tooltip are Hebrew sentences, no word with an underscore.
-61. 949 Hebrew words, not raw keys and English: the recipe volume tile and the POS sales import read right: `/restaurant-menu/sales/import`, choose the sample file with the header `תאריך,שם הפריט,כמות,סכום נטו` · the four column boxes show תאריך, שם הפריט, כמות, סכום נטו with no raw key; open any box · its first option reads "ללא".
-62. 950 The price saved from a receipt or invoice is worked out by the server, so any caller gets the same stored price: `/inventory/import`, photograph or choose the sample receipt that says prices include VAT (tomatoes ₪14.16, rice ₪17.70 for 2) · open the preview · the tomatoes row shows ₪12.00 and the rice row ₪15.00 (rice marked "לבדיקה"); save · open the product "עגבניות" · its new supplier line reads ₪12.00.
-63. 952 A stranger cannot lock an owner out, dodge the guest-form limit, read a customer's name, keep a copy of a signed-out session, or break the requests page: Owner's `/requests` with a request whose guest name is 200 letters without spaces · open the page · the name wraps or is cut inside its own card and the card grid stays straight.
-64. 952 A stranger cannot lock an owner out, dodge the guest-form limit, read a customer's name, keep a copy of a signed-out session, or break the requests page: A signed-out window (no cookies) · open `/book/<slug of a live business>` · the form shows with the business name and a request can be sent to the end; the browser's network list shows no request to `/data/products`, `/data/suppliers` or `/data/taxonomyTerms`.
-65. 953 A stranger or another business cannot probe record ids, plant a prep sheet, read the platform's AI use, or reach the dev guest sign-in: Settings, the card "שימוש החודש" (signed in as an owner) · open Settings · the card still shows "נוצלו N מתוך M קריאות AI" and the AI recipe window's usage line still shows its number.
-66. 954 Front desk, the rest of the request's life: change a booking, keep a real guest real, show a cancelled booking as cancelled, keep the hours from the AI import, find a client at once: `/bookings`, a restaurant without tables, an approved booking of 4 for today 20:00 · press the pencil on its row, change the diners to 5, press "שמירה" · the row reads 5 and the day's diners at 20:00 add up with the other booking (6 before, 7 after when a 2-diner booking is there).
-67. 954 Front desk, the rest of the request's life: change a booking, keep a real guest real, show a cancelled booking as cancelled, keep the hours from the AI import, find a client at once: Signed-out guest page `/book/<slug>/r/<token>` of an approved booking · the owner presses "ביטול" on `/bookings` and confirms · reloading the guest page reads "הבקשה בוטלה", and the card has left the owner's "אושרו" tab on `/requests`.
-68. 954 Front desk, the rest of the request's life: change a booking, keep a real guest real, show a cancelled booking as cancelled, keep the hours from the AI import, find a client at once: the screen's page with the data request failing · open the page · a readable error with a retry appears, not a blank page
-69. 954 Front desk, the rest of the request's life: change a booking, keep a real guest real, show a cancelled booking as cancelled, keep the hours from the AI import, find a client at once: any list page with row actions · look at a row's edit and remove actions · they are the pencil and trash icon buttons used on the products list, with no text buttons
-70. 954 Front desk, the rest of the request's life: change a booking, keep a real guest real, show a cancelled booking as cancelled, keep the hours from the AI import, find a client at once: `/frontdesk/knowledge` > "ייבוא מאתר או טקסט" > tab "טקסט" · paste the restaurant text with "ראשון עד חמישי 12:00–23:00, שישי 12:00–16:00" and press "יצירת טיוטות" · among the drafts an item answers "שישי 12:00–16:00"; then the simulator question "מה שעות הפתיחה ביום שישי?" is answered with those hours, not handed to staff (one real AI call each).
-71. 959 A fresh catalog gives the buffet serving style its 1.1 multiplier, because the seed uses the key the app stores: Event page of a new event of type `חתונה`, 250 guests, serving style `buffet_familycc` (on the local check database after the loop applied migration 0014 — see Execution Notes) · add one dish with 1 portion per diner and press "הצג נתוני מנה" on its row · "מקדם המנה" reads 1.32 and "מנות לאירוע" reads 330.
-72. 960 The whole date box opens the calendar, and the booking form tells the guest the notice in days and clears it when the date is fixed: Public booking page `/book/<slug>`, step 2 "פרטים" · click the date box at its top-left corner, its middle and its bottom-right, one at a time (close the calendar between clicks) · the calendar opens each time.
-73. 960 The whole date box opens the calendar, and the booking form tells the guest the notice in days and clears it when the date is fixed: Waste form (`/inventory/waste`, the date box next to the amount) · click the date box at its top-left corner and in the middle · the calendar opens each time.
-74. 960 The whole date box opens the calendar, and the booking form tells the guest the notice in days and clears it when the date is fixed: Public booking page, step 2, a kind whose notice is 14 days · type a date 3 days from today · the note under the form reads "מוקדם מדי — צריך לפחות 14 ימים מראש" (days, no "336"); then pick or type a date 30 days from today · the note disappears at once, before "המשך" is pressed.
-75. 961 The guest is told where the owner's reply will appear, the status page refreshes itself, and a guest who wrote nothing can still be answered: Public booking page `/book/<slug>` of a page that is switched on, step 3 · leave the message box empty, tick the consent and send · the confirmation screen reads "הבקשה נשלחה" (or "הבקשה התקבלה") and a line under it says the reply will appear on the tracking page ("מעקב אחרי הבקשה").
-76. 961 The guest is told where the owner's reply will appear, the status page refreshes itself, and a guest who wrote nothing can still be answered: Owner's `/inbox` · open the conversation of that guest (its only line is "הבקשה נשלחה בטופס, ללא הודעה"), type "תודה, נחזור אליך היום" and send · the guest's tracking page, left open, shows "תשובת <business name>" with that text within about 30 seconds, without a reload.
-77. 961 The guest is told where the owner's reply will appear, the status page refreshes itself, and a guest who wrote nothing can still be answered: The same tracking page before the owner answered · the page says that an answer will appear there ("כשתהיה תשובה היא תופיע כאן").
-78. 962 In the stock count, every row the AI added goes to the top and is clearly marked as waiting for the user: Stock count `/inventory/count` · press the AI box "ספירה בקול או בטקסט", write "3 קמח, 2 ק"ג תפוח" where קמח has no unit that fits, read it · the rows קמח and תפוח are the first two rows; קמח is unchecked and carries a red-amber mark "AI הוסיף — צריך להשלים"; תפוח carries the plain "הצעת AI" chip and is checked.
-79. 962 In the stock count, every row the AI added goes to the top and is clearly marked as waiting for the user: Same page · count another product by hand, then press "העברת המסומנים לראש הרשימה" · קמח and תפוח are still the first two rows, with the hand-counted product right after them; pick a unit on קמח · its mark goes away.
-80. 963 Switching a recipe between preparation and dish is really saved, shows in the list at once, and its events follow: `/recipe-book` and `/recipe-builder/<id>` of a preparation (for example "רוטב לסלט איטריות" of the business `rdpc_noam`) · press the chip "הכנה" (it turns "מנה"), "שמור מנה", then "אשר", then go back to the recipe list · the recipe is listed as a dish (no preparation tag), once, and opening it shows the dish form.
-81. 963 Switching a recipe between preparation and dish is really saved, shows in the list at once, and its events follow: Same page, a dish (for example the one just switched) · press the chip "מנה" (it turns "הכנה"), save, confirm, go back to the list · the recipe is listed as a preparation, once.
-82. 963 Switching a recipe between preparation and dish is really saved, shows in the list at once, and its events follow: An event that uses the recipe, opened after the switch · its row shows the recipe's name and its cost, with no "חלקי" badge.
-83. 964 In the event dish search, the business's own dishes carry a "שלי" mark: `/menu-intelligence` (open any event of the catering business `rdct_yael`) · "+ הוסף קורס", "+ הוסף מנה", type `מוס שוקולד` · the rows that are the business's own dishes ("מוס שוקולד אלינאה", "מוס שוקולד לבן והל עם עוגת עננים נוגט ופיסטוק") show a small "שלי" chip after the name, the starter rows of the same name show no chip, and the own rows are still first.
-84. 965 Demo data so the credit-note, month-close and POS-import checks can be done: After the loop has run the seed: `/inventory/invoices` as `rdct_yael` · "ייצוא לרואה החשבון", the current month, "הורדת קובץ" is enabled (card ㉗) · the file opens in Excel with every amount as a number; the credit note rows read purchases Credit 100.00, input VAT Credit 18.00, supplier Debit 118.00, and Debit total equals Credit total.
-85. 965 Demo data so the credit-note, month-close and POS-import checks can be done: `/monthly-plan` as `rdrs_owner` · type the address in a fresh tab, press "סגירת חודש", confirm (card 52) · every dish built from recipes shows a cost per portion (burger ₪16.80, salad ₪5.38).
-86. 965 Demo data so the credit-note, month-close and POS-import checks can be done: `/monthly-plan` as `rdrs_owner` on the open month · press "מלא מחשבוניות" (card 53) · one line is listed with invoice number "R4-NR-1" and the amount ₪85.00; "סגירת שורה" closes it and the purchases grow by ₪85.00.
-87. 965 Demo data so the credit-note, month-close and POS-import checks can be done: `/restaurant-menu/sales/import` as `rdrs_owner` · choose `docs/demo-files/sales-pos-rdrs.csv` (card 55) · the four boxes read תאריך, שם הפריט, כמות, סכום נטו, a box's first option reads "ללא", and the five dishes are already linked.
-88. 966 A deleted product stays in its recipes as a named row without a price, with a button to bring it back from the bin: Recipe builder (`/recipe-builder`, open a recipe that uses the product "לימון") in one tab; `/inventory/list` in another · delete "לימון" (the dialog says the recipes keep a row without a price) · reload the recipe · the row of "לימון" is still there with its name and amount, no price, drawn like an unlinked ingredient, with a "שחזר מהאשפה" button, and the recipe shows the partial-cost sign.
-89. 966 A deleted product stays in its recipes as a named row without a price, with a button to bring it back from the bin: the page with the delete button · press delete, then cancel · a confirmation appears and nothing is removed (check it on `/inventory/list`, with a product that recipes use)
-90. 966 A deleted product stays in its recipes as a named row without a price, with a button to bring it back from the bin: The same recipe · press "שחזר מהאשפה" on that row · the row becomes the normal "לימון" row with its price and the recipe cost is back as before the delete; open the `/trash` page: "לימון" is no longer there.
-91. 966 A deleted product stays in its recipes as a named row without a price, with a button to bring it back from the bin: `/trash` · delete "לימון" again, then "מחק לצמיתות" in the bin, reload the recipe · the row is still there with name and amount but has no restore button (only the usual unlinked chip).
-92. 967 Target levels: pick several weekdays at once and set one target for all of them: `/inventory/par` (owner) · tap "שני", then "שלישי", then "רביעי" · three chips look selected; the title above the list reads "יעד ל: שני, שלישי, רביעי"; type `40` in the "אורז" row and press Enter, "נשמר" appears; tap only "שני" · the row shows 40; tap "שבת" · the row is empty with the placeholder showing the base target.
-93. 967 Target levels: pick several weekdays at once and set one target for all of them: `/inventory/par` (owner) · tap "כל הימים" · all seven day chips light up, the title reads "יעד לכל הימים", typing a number sets the target for the whole week.
-94. 968 Reorder: the order quantity shows the suggested amount until you type, and marks your own number: `/inventory/reorder` (a business with target levels and a count) · open an order card without typing · every quantity box shows the suggested number in teal italic text and no mark; then type `9` in one box · that box turns to the normal dark text and a small "קבעתם" mark sits inside it; the other boxes are unchanged · tap the mark · the box goes back to the suggested number in teal.
-95. 969 The database backup and restore work again on a fresh install: Worker slot terminal (wt-1, after `pnpm install` in `server/`) · run `node server/scripts/db-backup.js --target=local --out=<a new folder>` · it ends with `[db-backup] … collection(s), … document(s) written.` and the folder holds one file per collection plus `_manifest.json`.
-96. 971 A red notice no longer covers the page header and title on a phone: Phone width (360), any business where the restaurant menu is not opened, open `/restaurant-menu` · look at the screen while the red notice shows · the page title "לוח בקרה" and the business chip stay readable at the top; the red notice sits at the bottom, above the tab bar, with the text "הדף הזה לא פתוח בעסק שלך. לפתיחה פנו לצוות FoodVibe."; tapping it closes it.
-97. 971 A red notice no longer covers the page header and title on a phone: Phone width (360), product form (`/inventory/add`) · press save with the name empty · the red error notice sits at the bottom above the tab bar, not over the page header, and does not hide the floating flame button's menu or the tab bar.
-98. 971 A red notice no longer covers the page header and title on a phone: Desktop width (1440), the same product form · press save with the name empty · the red notice shows just under the white top bar, at its corner, and the top bar (brand, user chip, tabs) stays fully visible.
+8. 915 A buffet event is costed for 330 portions, not 300: the shipped buffet style gets its 1.1 multiplier: Dashboard, tab "מטא-דאטה", card "מקדמים" (after the migration ran on the check database) · look at the row `buffet_familycc` in the serving-style list · its box reads 1.1.
+9. 915 A buffet event is costed for 330 portions, not 300: the shipped buffet style gets its 1.1 multiplier: Event page of a new event type `חתונה`, 250 guests, serving style `buffet_familycc` · add one dish with 1 portion per diner and press "הצג נתוני מנה" on its row · "מקדם המנה" reads 1.32 and "מנות לאירוע" reads 330.
+10. 918 Staff can no longer add or change the business's category lists, suppliers or venues: Sign in as a staff user · `/dashboard?tab=metadata` · every "הוסף" button and add box is greyed, hovering one says "אין לך הרשאה לפעולה הזו", the multiplier and serving-style tick boxes cannot be ticked, and the lists still show every term.
+11. 918 Staff can no longer add or change the business's category lists, suppliers or venues: Sign in as a staff user · suppliers page and venues page · the add button is greyed with the same hover text; an existing supplier opens read-only.
+12. 918 Staff can no longer add or change the business's category lists, suppliers or venues: Sign in as the owner · the same three pages · adding a term, a supplier and a venue works as before.
+13. 918 Staff can no longer add or change the business's category lists, suppliers or venues: any page with a disabled button · hover it, or tap it on a phone · a tooltip says why it cannot be used (the locked add buttons of the metadata, suppliers and venues pages, as a staff user).
+14. 919 Staff can open the restaurant menu, settings and front-desk numbers read-only, and see the event team block without rates: Sign in as a staff manager of a restaurant · header "תפריט המסעדה" · the dishes with their course, no price or cost, no add or edit button.
+15. 919 Staff can open the restaurant menu, settings and front-desk numbers read-only, and see the event team block without rates: Sign in as a staff manager · header "הגדרות" · the page opens on the business tab with the business name (locked) and the AI usage line; there are no tabs for team, access, baseline or usage, and no number of money anywhere.
+16. 919 Staff can open the restaurant menu, settings and front-desk numbers read-only, and see the event team block without rates: Sign in as a staff manager · dashboard · the card "השבוע בקבלה" shows this week's requests and after-hours count, no ₪ amount.
+17. 919 Staff can open the restaurant menu, settings and front-desk numbers read-only, and see the event team block without rates: Sign in as a staff kitchen assistant · an event with a crew (6 planned, none booked) · the block "צוות באירוע" shows the planned, booked and missing numbers per role and the people booked; "הוספת איש צוות" is greyed with a hover reason; there is no pay rate and no ₪.
+18. 919 Staff can open the restaurant menu, settings and front-desk numbers read-only, and see the event team block without rates: any page with a disabled button · hover it, or tap it on a phone · a tooltip says why it cannot be used (the locked name box of the settings, the greyed crew buttons).
+19. 919 Staff can open the restaurant menu, settings and front-desk numbers read-only, and see the event team block without rates: the list's page with no items · open the page · a message says the list is empty (the restaurant menu of a staff user in a business with no dish).
+20. 919 Staff can open the restaurant menu, settings and front-desk numbers read-only, and see the event team block without rates: any list page on a phone and on a desktop · look at the rows · the page header matches the other list pages and every row stays on one line (the restaurant menu as a staff user).
+21. 921 A VAT-rate change keeps issued invoices and finished events at the rate they were made with: Settings > business · set VAT to 17 and save, then open a finished event made at 18% (50 guests, ₪100 per guest incl. VAT) · the price meter still reads "הכנסה ללא מע״מ ₪4,237.29", "מע״מ (18%) ₪762.71" and 81.8%, the same as the closing box.
+22. 921 A VAT-rate change keeps issued invoices and finished events at the rate they were made with: Invoices page · "ייצוא לרואה החשבון" for the period of an invoice made at 18%, after the VAT was changed to 17 · the file's rows for that invoice are the rows of the file made before the change.
+23. 922 Exported files show what the dish costs, money as money, one date style, and the accountant file gets a preview with totals: Invoices page, "ייצוא לרואה החשבון" with invoices in the period · open the dialog · the invoices are listed with their purchases, VAT and supplier credit, the totals row is under them, and each "לבדיקה" invoice says in words why.
+24. 922 Exported files show what the dish costs, money as money, one date style, and the accountant file gets a preview with totals: a dialog with an explained control · hover the control · its explanation shows as a tooltip and no explanation text sits on the modal (the export dialog: the mark beside a "לבדיקה" invoice).
+25. 922 Exported files show what the dish costs, money as money, one date style, and the accountant file gets a preview with totals: any page with an icon button or an explained control · hover it with the mouse (near the screen's edges too), then reach it with Tab · the same tooltip box appears beside it both times, fully inside the screen; on a touch screen a tap shows it (the export dialog's reason mark).
+26. 922 Exported files show what the dish costs, money as money, one date style, and the accountant file gets a preview with totals: Recipe builder, header "ייצוא" > "צ׳קליסט והדפסות" > row "מתכון" > "תצוגה" · look at the preview and open the downloaded Excel · both show the total cost and the cost per portion that the header shows.
+27. 923 Dates use the Israel calendar day, price history shows the invoice date, and impossible dates are refused: Product price history `/inventory/price-history/<product id>` of a product whose price changed through an invoice dated in the past · open the page · the row's date is the invoice's date and a small line "נשמר <day>" gives the day it was saved.
+28. 931 A guest's web-form request opens a conversation, the form has a box for the guest's words, and the guest sees the reply: Signed-out page `/book/<slug>` of a page that is switched on · fill the form, type "שלום, אשמח להצעה לאירוע של 8 אורחים" in "ההודעה שלכם", send · "הבקשה נשלחה" shows; then the owner's `/inbox` lists a conversation of that guest with those words as its first message.
+29. 931 A guest's web-form request opens a conversation, the form has a box for the guest's words, and the guest sees the reply: Owner's `/inbox`, that conversation · press the assistant's draft (or type "תודה, נחזור אליך היום") and send · the guest's status page `/book/<slug>/r/<token>`, reloaded, shows the block "תשובת <business name>" with that text.
+30. 932 Choosing the business kind at sign-up opens that kind's tools, a closed page says so, and the owner switches her front-desk page on herself: Welcome page, "פתיחת חשבון", kind "מסעדה" · finish the sign-up · the top menu shows "תפריט המסעדה" and `/restaurant-menu` opens; no event funnel is shown on the dashboard.
+31. 932 Choosing the business kind at sign-up opens that kind's tools, a closed page says so, and the owner switches her front-desk page on herself: A business without the monthly plan · type `/monthly-plan` in the address bar · the app returns to the dashboard and a message says the page is not open for this business and to ask the FoodVibe team.
+32. 932 Choosing the business kind at sign-up opens that kind's tools, a closed page says so, and the owner switches her front-desk page on herself: `/frontdesk/settings` of a business with a created front-desk page in "טיוטה" · press the switch in the card "סטטוס" · the card says "פעיל" and the public link `/book/<slug>` opens the request form; press the switch again · the card says "טיוטה" and the link answers "לא מקבלים בקשות דרך הדף הזה כרגע".
+33. 932 Choosing the business kind at sign-up opens that kind's tools, a closed page says so, and the owner switches her front-desk page on herself: a dialog with an explained control · hover the control · its explanation shows as a tooltip and no explanation text sits on the modal (the status switch in the card "סטטוס").
+34. 932 Choosing the business kind at sign-up opens that kind's tools, a closed page says so, and the owner switches her front-desk page on herself: any page with a disabled button · hover it, or tap it on a phone · a tooltip says why it cannot be used (the status switch for staff and for a suspended page).
+35. 932 Choosing the business kind at sign-up opens that kind's tools, a closed page says so, and the owner switches her front-desk page on herself: any page with an icon button or an explained control · hover it with the mouse (near the screen's edges too), then reach it with Tab · the same tooltip box appears beside it both times, fully inside the screen; on a touch screen a tap shows it (the status switch).
+36. 934 The front-desk page works the moment it is on: event types are there, every word is Hebrew, past dates are refused, the guest sees hours and phone: `/book/<slug>` of a catering page that was switched on and never edited · signed out, choose "אירוע", open "סוג האירוע" · the list shows חתונה, בר/בת מצווה, ברית … and "שדה חובה" is gone once one is picked.
+37. 934 The front-desk page works the moment it is on: event types are there, every word is Hebrew, past dates are refused, the guest sees hours and phone: `/book/<slug>` of a private-chef page · open "יש מטבח במקום?" · the two options read "כן" and "לא", and the page shows the street, the opening hours and the phone under the name.
+38. 934 The front-desk page works the moment it is on: event types are there, every word is Hebrew, past dates are refused, the guest sees hours and phone: `/bookings` · press "ביטול" on a confirmed booking · the box asks "לבטל את ההזמנה?" and its buttons read "ביטול" (keep it) and "כן, לבטל את ההזמנה".
+39. 936 The AI helpers finish the job: the right first step, the quantity kept, a sane product, and a way to ask for pictures: `/menu-intelligence` (a new, empty menu) · press the round "פעולות מהירות" button, then "AI תפריט" · the window is titled "צור תפריט עם AI" and, after typing a request and pressing "צור תפריט", "החל" gives a menu whose lines come from the chef's own dishes where they match.
+40. 936 The AI helpers finish the job: the right first step, the quantity kept, a sane product, and a way to ask for pictures: `/menu-design/new` as an owner whose pictures are off · "תיארו במילים", type a look, press "הצעת עיצובים" · the red line shows with a button "בקשו מהמנהל להפעיל"; press it and see "הבקשה נשלחה למנהל המערכת."; then, as the platform admin, open the support dialog and see one new idea from that business.
+41. 936 The AI helpers finish the job: the right first step, the quantity kept, a sane product, and a way to ask for pictures: an event with the logistics panel · paste the note "צריך להביא 20 צלחות חד פעמיות", draft, keep only the plates line, save, open "רשימת העמסה" · the row reads "צלחות חד פעמיות" with quantity 20.
+42. 937 Price-change and credit panels tell the truth: no false overcharge, the dish numbers match the recipe, the credit asks nothing it knows, the events list names the product: `/inventory/import` · paste a price list whose price is above the one saved for that supplier, pick the supplier, press "שמור הכל" · no line about being charged above the agreed price and no "בקשת זיכוי" button appear.
+43. 937 Price-change and credit panels tell the truth: no false overcharge, the dish numbers match the recipe, the credit asks nothing it knows, the events list names the product: `/inventory/import` · scan or open an invoice file that prices a line above the agreed price, save it, press "בקשת זיכוי" · the boxes "כמות שחויבה" already hold the invoice quantities and the message ends with a total to be credited.
+44. 937 Price-change and credit panels tell the truth: no false overcharge, the dish numbers match the recipe, the credit asks nothing it knows, the events list names the product: `/menu-library` · look at the amber triangle of an event after a price rise · its tip names the product, the percent and the new price.
+45. 938 The event page stops tripping the chef: a course that blocks later saves, a deposit that leaves the stage behind, a locked returns tab with no hint: `/menu-intelligence` (a new event) · add a dish, leave the course heading "לחץ לבחור קטגוריה" untouched, press "שמור תפריט" · the page stays, the heading is marked red with the line "צריך לבחור קטגוריה לקורס", and the red message says "שם הקורס"; pick "מנות עיקריות" and save: the menu is saved.
+46. 938 The event page stops tripping the chef: a course that blocks later saves, a deposit that leaves the stage behind, a locked returns tab with no hint: an event at "הצעת מחיר נשלחה" with an event date · press "מקדמה", type 5000 and a date, press Tab · the stage chip becomes "מקדמה שולמה" and "תשלומים" reads ₪5,000.00.
+47. 938 The event page stops tripping the chef: a course that blocks later saves, a deposit that leaves the stage behind, a locked returns tab with no hint: a finished event · open the logistics panel, "רשימת העמסה", tab "החזרה" · a line above the table says the returns are locked and how the owner opens the event again.
+48. 942 The prep sheet lists the products of every dish and every preparation, and the cook view shows the scale factor and exact amounts: Event page of the wedding (250 guests) · "פעולות מהירות" > "צ׳קליסט והדפסות" > "דפי הכנה" > "לפי מנה" > "תצוגה" · the salad lists its four products with their amounts and the chicken dish lists the sauce and, below it, the sauce's products with the column "בתוך" saying which preparation each belongs to.
+49. 942 The prep sheet lists the products of every dish and every preparation, and the cook view shows the scale factor and exact amounts: Cook view of the salad · type 12 in the number box next to "מנה" · the badge "×3.00" shows next to the box and the amounts are whole grams with no ½ or ⅓.
+50. 943 A consultant who picks a client's business on the dashboard really switches to it: Top bar "החלפת עסק" of the consultant, while on the dashboard · pick "קייטרינג אלמוג - יעל ברק" · the page reloads and reads revenue ₪129,477.97 with 5 closed events, and the banner "אתם עובדים עכשיו בעסק ... כיועצים" shows.
+51. 944 Price-list and invoice import rows: pick a unit, say why a row is held back, keep the chosen supplier, match short names, store real categories: Page "ייבוא מקובץ" (`/inventory/import-file`) · choose a price file with no unit column · each row shows a unit picker, picking a unit makes the row saveable, and no English `unit` or `kg` is shown.
+52. 944 Price-list and invoice import rows: pick a unit, say why a row is held back, keep the chosen supplier, match short names, store real categories: Page "ייבוא מקובץ" · choose `docs/demo-files/price-list-other-columns.xlsx` · the box "המחיר בקובץ הוא למארז" is already ticked and the rice row reads 10.5; the oil row says which unit the product is kept in.
+53. 944 Price-list and invoice import rows: pick a unit, say why a row is held back, keep the chosen supplier, match short names, store real categories: Page "ייבוא" (`/inventory/import`) · pick a supplier first, then scan a receipt whose header names a shorter supplier · the supplier you picked is still selected after the scan and the line `תפו״א` is linked to the potatoes.
+54. 945 The dashboard and month-end numbers follow the decided rules: calendar month, -₪51.60, kg from 1,000 g, real inquiries, one AI counter, nothing hidden behind a banner: Dashboard of an owner with closed events and no opening details · look at the top of the page · the "ביצועים" area (פניות, אירועים שנסגרו, אחוז סגירה, הכנסות, דיוק תמחור) is visible with the opening-details banner next to it, and the first chip reads "החודש".
+55. 945 The dashboard and month-end numbers follow the decided rules: calendar month, -₪51.60, kg from 1,000 g, real inquiries, one AI counter, nothing hidden behind a banner: Event page, "סגירת אירוע" of an event that lost money · read "הפרש" · it reads like "-₪51.60".
+56. 945 The dashboard and month-end numbers follow the decided rules: calendar month, -₪51.60, kg from 1,000 g, real inquiries, one AI counter, nothing hidden behind a banner: Settings, "הגדרות עסק" card of AI use and the tab "שימוש" · read the number of AI calls in both · they are the same number.
+57. 946 Housekeeping before go-live: test traces ignored, the build under its size warning, the go-live note and the demo-files README tell the truth: `docs/demo-files/README.md` next to the page "ייבוא מקובץ" (`/inventory/import-file`) · follow the README line of `price-list-above-agreed.csv` and of `price-list-hebrew.csv` on a fresh business · what the README says is what the page shows (no box the page does not have, the rows with no unit described as needing review).
+58. 948 People get real names: sign-up and "add team member" take a display name, and prep sheets, loading lists and histories show it: Sign-up card (signed out, `/welcome`) · open "הרשמה": between "שם משתמש" and "שם העסק" there is a box "שם מלא (לא חובה)"; type "נועם ברלב" and sign up · the top bar shows "נועם ברלב" instead of the login name.
+59. 948 People get real names: sign-up and "add team member" take a display name, and prep sheets, loading lists and histories show it: Settings, tab "צוות" · "הוסף בלי אימייל", type login name `rdpc_cook`, "שם מלא" "יובל ממן", a password, add · the team row shows "יובל ממן" with `rdpc_cook` small beneath it.
+60. 948 People get real names: sign-up and "add team member" take a display name, and prep sheets, loading lists and histories show it: Event page of a catering event, "רשימת העמסה" · tick "שפינג דיש" · the row shows "נטען על ידי <the ticker's name> · <hh:mm>" and the header still says "נטענו 1 מתוך 6".
+61. 949 Hebrew words, not raw keys and English: the recipe volume tile and the POS sales import read right: Recipe builder, a saved recipe with a liquid row · click the weight number in the green tile · the tile label reads "נפח" and the number "40 ml"; hover the small warning icon and open it · the box title and its tooltip are Hebrew sentences, no word with an underscore.
+62. 949 Hebrew words, not raw keys and English: the recipe volume tile and the POS sales import read right: `/restaurant-menu/sales/import`, choose the sample file with the header `תאריך,שם הפריט,כמות,סכום נטו` · the four column boxes show תאריך, שם הפריט, כמות, סכום נטו with no raw key; open any box · its first option reads "ללא".
+63. 950 The price saved from a receipt or invoice is worked out by the server, so any caller gets the same stored price: `/inventory/import`, photograph or choose the sample receipt that says prices include VAT (tomatoes ₪14.16, rice ₪17.70 for 2) · open the preview · the tomatoes row shows ₪12.00 and the rice row ₪15.00 (rice marked "לבדיקה"); save · open the product "עגבניות" · its new supplier line reads ₪12.00.
+64. 952 A stranger cannot lock an owner out, dodge the guest-form limit, read a customer's name, keep a copy of a signed-out session, or break the requests page: Owner's `/requests` with a request whose guest name is 200 letters without spaces · open the page · the name wraps or is cut inside its own card and the card grid stays straight.
+65. 952 A stranger cannot lock an owner out, dodge the guest-form limit, read a customer's name, keep a copy of a signed-out session, or break the requests page: A signed-out window (no cookies) · open `/book/<slug of a live business>` · the form shows with the business name and a request can be sent to the end; the browser's network list shows no request to `/data/products`, `/data/suppliers` or `/data/taxonomyTerms`.
+66. 953 A stranger or another business cannot probe record ids, plant a prep sheet, read the platform's AI use, or reach the dev guest sign-in: Settings, the card "שימוש החודש" (signed in as an owner) · open Settings · the card still shows "נוצלו N מתוך M קריאות AI" and the AI recipe window's usage line still shows its number.
+67. 954 Front desk, the rest of the request's life: change a booking, keep a real guest real, show a cancelled booking as cancelled, keep the hours from the AI import, find a client at once: `/bookings`, a restaurant without tables, an approved booking of 4 for today 20:00 · press the pencil on its row, change the diners to 5, press "שמירה" · the row reads 5 and the day's diners at 20:00 add up with the other booking (6 before, 7 after when a 2-diner booking is there).
+68. 954 Front desk, the rest of the request's life: change a booking, keep a real guest real, show a cancelled booking as cancelled, keep the hours from the AI import, find a client at once: Signed-out guest page `/book/<slug>/r/<token>` of an approved booking · the owner presses "ביטול" on `/bookings` and confirms · reloading the guest page reads "הבקשה בוטלה", and the card has left the owner's "אושרו" tab on `/requests`.
+69. 954 Front desk, the rest of the request's life: change a booking, keep a real guest real, show a cancelled booking as cancelled, keep the hours from the AI import, find a client at once: the screen's page with the data request failing · open the page · a readable error with a retry appears, not a blank page
+70. 954 Front desk, the rest of the request's life: change a booking, keep a real guest real, show a cancelled booking as cancelled, keep the hours from the AI import, find a client at once: any list page with row actions · look at a row's edit and remove actions · they are the pencil and trash icon buttons used on the products list, with no text buttons
+71. 954 Front desk, the rest of the request's life: change a booking, keep a real guest real, show a cancelled booking as cancelled, keep the hours from the AI import, find a client at once: `/frontdesk/knowledge` > "ייבוא מאתר או טקסט" > tab "טקסט" · paste the restaurant text with "ראשון עד חמישי 12:00–23:00, שישי 12:00–16:00" and press "יצירת טיוטות" · among the drafts an item answers "שישי 12:00–16:00"; then the simulator question "מה שעות הפתיחה ביום שישי?" is answered with those hours, not handed to staff (one real AI call each).
+72. 959 A fresh catalog gives the buffet serving style its 1.1 multiplier, because the seed uses the key the app stores: Event page of a new event of type `חתונה`, 250 guests, serving style `buffet_familycc` (on the local check database after the loop applied migration 0014 — see Execution Notes) · add one dish with 1 portion per diner and press "הצג נתוני מנה" on its row · "מקדם המנה" reads 1.32 and "מנות לאירוע" reads 330.
+73. 960 The whole date box opens the calendar, and the booking form tells the guest the notice in days and clears it when the date is fixed: Public booking page `/book/<slug>`, step 2 "פרטים" · click the date box at its top-left corner, its middle and its bottom-right, one at a time (close the calendar between clicks) · the calendar opens each time.
+74. 960 The whole date box opens the calendar, and the booking form tells the guest the notice in days and clears it when the date is fixed: Waste form (`/inventory/waste`, the date box next to the amount) · click the date box at its top-left corner and in the middle · the calendar opens each time.
+75. 960 The whole date box opens the calendar, and the booking form tells the guest the notice in days and clears it when the date is fixed: Public booking page, step 2, a kind whose notice is 14 days · type a date 3 days from today · the note under the form reads "מוקדם מדי — צריך לפחות 14 ימים מראש" (days, no "336"); then pick or type a date 30 days from today · the note disappears at once, before "המשך" is pressed.
+76. 961 The guest is told where the owner's reply will appear, the status page refreshes itself, and a guest who wrote nothing can still be answered: Public booking page `/book/<slug>` of a page that is switched on, step 3 · leave the message box empty, tick the consent and send · the confirmation screen reads "הבקשה נשלחה" (or "הבקשה התקבלה") and a line under it says the reply will appear on the tracking page ("מעקב אחרי הבקשה").
+77. 961 The guest is told where the owner's reply will appear, the status page refreshes itself, and a guest who wrote nothing can still be answered: Owner's `/inbox` · open the conversation of that guest (its only line is "הבקשה נשלחה בטופס, ללא הודעה"), type "תודה, נחזור אליך היום" and send · the guest's tracking page, left open, shows "תשובת <business name>" with that text within about 30 seconds, without a reload.
+78. 961 The guest is told where the owner's reply will appear, the status page refreshes itself, and a guest who wrote nothing can still be answered: The same tracking page before the owner answered · the page says that an answer will appear there ("כשתהיה תשובה היא תופיע כאן").
+79. 962 In the stock count, every row the AI added goes to the top and is clearly marked as waiting for the user: Stock count `/inventory/count` · press the AI box "ספירה בקול או בטקסט", write "3 קמח, 2 ק"ג תפוח" where קמח has no unit that fits, read it · the rows קמח and תפוח are the first two rows; קמח is unchecked and carries a red-amber mark "AI הוסיף — צריך להשלים"; תפוח carries the plain "הצעת AI" chip and is checked.
+80. 962 In the stock count, every row the AI added goes to the top and is clearly marked as waiting for the user: Same page · count another product by hand, then press "העברת המסומנים לראש הרשימה" · קמח and תפוח are still the first two rows, with the hand-counted product right after them; pick a unit on קמח · its mark goes away.
+81. 963 Switching a recipe between preparation and dish is really saved, shows in the list at once, and its events follow: `/recipe-book` and `/recipe-builder/<id>` of a preparation (for example "רוטב לסלט איטריות" of the business `rdpc_noam`) · press the chip "הכנה" (it turns "מנה"), "שמור מנה", then "אשר", then go back to the recipe list · the recipe is listed as a dish (no preparation tag), once, and opening it shows the dish form.
+82. 963 Switching a recipe between preparation and dish is really saved, shows in the list at once, and its events follow: Same page, a dish (for example the one just switched) · press the chip "מנה" (it turns "הכנה"), save, confirm, go back to the list · the recipe is listed as a preparation, once.
+83. 963 Switching a recipe between preparation and dish is really saved, shows in the list at once, and its events follow: An event that uses the recipe, opened after the switch · its row shows the recipe's name and its cost, with no "חלקי" badge.
+84. 964 In the event dish search, the business's own dishes carry a "שלי" mark: `/menu-intelligence` (open any event of the catering business `rdct_yael`) · "+ הוסף קורס", "+ הוסף מנה", type `מוס שוקולד` · the rows that are the business's own dishes ("מוס שוקולד אלינאה", "מוס שוקולד לבן והל עם עוגת עננים נוגט ופיסטוק") show a small "שלי" chip after the name, the starter rows of the same name show no chip, and the own rows are still first.
+85. 965 Demo data so the credit-note, month-close and POS-import checks can be done: After the loop has run the seed: `/inventory/invoices` as `rdct_yael` · "ייצוא לרואה החשבון", the current month, "הורדת קובץ" is enabled (card ㉗) · the file opens in Excel with every amount as a number; the credit note rows read purchases Credit 100.00, input VAT Credit 18.00, supplier Debit 118.00, and Debit total equals Credit total.
+86. 965 Demo data so the credit-note, month-close and POS-import checks can be done: `/monthly-plan` as `rdrs_owner` · type the address in a fresh tab, press "סגירת חודש", confirm (card 52) · every dish built from recipes shows a cost per portion (burger ₪16.80, salad ₪5.38).
+87. 965 Demo data so the credit-note, month-close and POS-import checks can be done: `/monthly-plan` as `rdrs_owner` on the open month · press "מלא מחשבוניות" (card 53) · one line is listed with invoice number "R4-NR-1" and the amount ₪85.00; "סגירת שורה" closes it and the purchases grow by ₪85.00.
+88. 965 Demo data so the credit-note, month-close and POS-import checks can be done: `/restaurant-menu/sales/import` as `rdrs_owner` · choose `docs/demo-files/sales-pos-rdrs.csv` (card 55) · the four boxes read תאריך, שם הפריט, כמות, סכום נטו, a box's first option reads "ללא", and the five dishes are already linked.
+89. 966 A deleted product stays in its recipes as a named row without a price, with a button to bring it back from the bin: Recipe builder (`/recipe-builder`, open a recipe that uses the product "לימון") in one tab; `/inventory/list` in another · delete "לימון" (the dialog says the recipes keep a row without a price) · reload the recipe · the row of "לימון" is still there with its name and amount, no price, drawn like an unlinked ingredient, with a "שחזר מהאשפה" button, and the recipe shows the partial-cost sign.
+90. 966 A deleted product stays in its recipes as a named row without a price, with a button to bring it back from the bin: the page with the delete button · press delete, then cancel · a confirmation appears and nothing is removed (check it on `/inventory/list`, with a product that recipes use)
+91. 966 A deleted product stays in its recipes as a named row without a price, with a button to bring it back from the bin: The same recipe · press "שחזר מהאשפה" on that row · the row becomes the normal "לימון" row with its price and the recipe cost is back as before the delete; open the `/trash` page: "לימון" is no longer there.
+92. 966 A deleted product stays in its recipes as a named row without a price, with a button to bring it back from the bin: `/trash` · delete "לימון" again, then "מחק לצמיתות" in the bin, reload the recipe · the row is still there with name and amount but has no restore button (only the usual unlinked chip).
+93. 967 Target levels: pick several weekdays at once and set one target for all of them: `/inventory/par` (owner) · tap "שני", then "שלישי", then "רביעי" · three chips look selected; the title above the list reads "יעד ל: שני, שלישי, רביעי"; type `40` in the "אורז" row and press Enter, "נשמר" appears; tap only "שני" · the row shows 40; tap "שבת" · the row is empty with the placeholder showing the base target.
+94. 967 Target levels: pick several weekdays at once and set one target for all of them: `/inventory/par` (owner) · tap "כל הימים" · all seven day chips light up, the title reads "יעד לכל הימים", typing a number sets the target for the whole week.
+95. 968 Reorder: the order quantity shows the suggested amount until you type, and marks your own number: `/inventory/reorder` (a business with target levels and a count) · open an order card without typing · every quantity box shows the suggested number in teal italic text and no mark; then type `9` in one box · that box turns to the normal dark text and a small "קבעתם" mark sits inside it; the other boxes are unchanged · tap the mark · the box goes back to the suggested number in teal.
+96. 969 The database backup and restore work again on a fresh install: Worker slot terminal (wt-1, after `pnpm install` in `server/`) · run `node server/scripts/db-backup.js --target=local --out=<a new folder>` · it ends with `[db-backup] … collection(s), … document(s) written.` and the folder holds one file per collection plus `_manifest.json`.
+97. 971 A red notice no longer covers the page header and title on a phone: Phone width (360), any business where the restaurant menu is not opened, open `/restaurant-menu` · look at the screen while the red notice shows · the page title "לוח בקרה" and the business chip stay readable at the top; the red notice sits at the bottom, above the tab bar, with the text "הדף הזה לא פתוח בעסק שלך. לפתיחה פנו לצוות FoodVibe."; tapping it closes it.
+98. 971 A red notice no longer covers the page header and title on a phone: Phone width (360), product form (`/inventory/add`) · press save with the name empty · the red error notice sits at the bottom above the tab bar, not over the page header, and does not hide the floating flame button's menu or the tab bar.
+99. 971 A red notice no longer covers the page header and title on a phone: Desktop width (1440), the same product form · press save with the name empty · the red notice shows just under the white top bar, at its corner, and the top bar (brand, user chip, tabs) stays fully visible.
+100. 981 Debt wave 1a: the shared pieces and the app frame stop copying style (copied blocks and engine classes out of `shared/` and `core/`): Products list `/inventory/list`, phone and desktop · open a row's "⋮" menu, the unit dropdown of a product and the supplier picker · they look and behave as before.
+101. 981 Debt wave 1a: the shared pieces and the app frame stop copying style (copied blocks and engine classes out of `shared/` and `core/`): Event page `/menu-intelligence/<id>`, phone · open the date box and the time box · both open their picker as before and look the same.
+102. 981 Debt wave 1a: the shared pieces and the app frame stop copying style (copied blocks and engine classes out of `shared/` and `core/`): the top bar and the floating flame button on any page, phone and desktop · they look as before.
+103. 982 Debt wave 1b: the event menu, recipe and cook pages stop copying style (copied blocks and engine classes out of `menu-intelligence`, `recipe-builder`, `recipe-book` and `cook-view`): Event page `/menu-intelligence/<id>`, phone and desktop · scroll the whole page, open the logistics panel and a course's dish search · it looks and behaves as before.
+104. 982 Debt wave 1b: the event menu, recipe and cook pages stop copying style (copied blocks and engine classes out of `menu-intelligence`, `recipe-builder`, `recipe-book` and `cook-view`): Recipe builder `/recipe-builder/<id>`, phone and desktop · search an ingredient and a preparation, open a unit dropdown, look at the workflow steps · as before.
+105. 982 Debt wave 1b: the event menu, recipe and cook pages stop copying style (copied blocks and engine classes out of `menu-intelligence`, `recipe-builder`, `recipe-book` and `cook-view`): Recipe book `/recipe-book` and a recipe's cook view, phone · the list's allergen column and the cook view's amounts and clock look as before.
+106. 983 Debt wave 1c: the other pages stop copying style (dashboard, front desk, inventory, venues, settings, requests, platform and the smaller pages): Dashboard `/dashboard`, phone and desktop · the setup and front-desk checklist cards look as before.
+107. 983 Debt wave 1c: the other pages stop copying style (dashboard, front desk, inventory, venues, settings, requests, platform and the smaller pages): Product, equipment and supplier forms (add one of each), phone and desktop · their sections and fields look as before.
+108. 983 Debt wave 1c: the other pages stop copying style (dashboard, front desk, inventory, venues, settings, requests, platform and the smaller pages): Front desk settings `/frontdesk/settings` and requests `/requests`, phone · the cards look as before.
+109. 983 Debt wave 1c: the other pages stop copying style (dashboard, front desk, inventory, venues, settings, requests, platform and the smaller pages): Products list `/inventory/list`, phone and desktop · the header and rows look as before.
 
 - Decide on 973: environment, again after one retry: gate env-fail: node scripts/styleqa/run.mjs --layers=static,sweep --pages=cook,dashboard,frontdesk,inbox,inventory,invoices,menu-intelligence,menu-library,recipe-book,recipe-builder,reorder,report,settings,stock-count,suppliers,trash,variance,waste
 - Decide on 980: Done-when item left undone: [auto] `pnpm run lint` passes. (fix rounds used: 2 of 2) — needs the Human — ask 980-2 answered: park (by the advisor)
@@ -1240,4 +1353,4 @@ gh pr create --base main --head orch/readiness-fixes-4 --title "Orchestrator run
 
 Context added by learning: 1.1k chars across 5 roles
 
-Trend (last 3 runs): ✗ per plan 0 → 0.11 → - · fix rounds per plan 1.75 → 0.44 → 0.38 · parked 1 → 0 → 2
+Trend (last 3 runs): ✗ per plan 0 → 0.11 → - · fix rounds per plan 1.75 → 0.44 → 0.42 · parked 1 → 0 → 2

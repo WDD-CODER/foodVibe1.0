@@ -7008,6 +7008,579 @@
         "reason": "Done-when item left undone: [auto] `pnpm run lint` passes. (fix rounds used: 2 of 2) — needs the Human"
       },
       "parkBranch": "park/readiness-fixes-4-980"
+    },
+    "981": {
+      "nnn": "981",
+      "title": "Debt wave 1a: the shared pieces and the app frame stop copying style (copied blocks and engine classes out of `shared/` and `core/`)",
+      "branch": "feat/981-debt-wave-1-shared",
+      "state": "merged",
+      "round": 1,
+      "tier": "build",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-21T15:10:24.295Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-21T15:14:32.702Z"
+        }
+      },
+      "humanItems": [
+        "Products list `/inventory/list`, phone and desktop · open a row's \"⋮\" menu, the unit dropdown of a product and the supplier picker · they look and behave as before.",
+        "Event page `/menu-intelligence/<id>`, phone · open the date box and the time box · both open their picker as before and look the same.",
+        "the top bar and the floating flame button on any page, phone and desktop · they look as before."
+      ],
+      "history": [
+        {
+          "at": "2026-12-21T13:03:34.726Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-21T13:03:35.553Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-21T14:08:16.621Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-21T15:01:04.692Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-21T15:01:05.133Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-21T15:01:05.635Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-21T15:06:01.155Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-21T15:08:44.581Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-21T15:08:44.803Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-21T15:08:45.534Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-21T15:09:19.207Z",
+          "state": "parked",
+          "round": 1
+        },
+        {
+          "at": "2026-12-21T15:09:34.798Z",
+          "state": "asking",
+          "round": 1
+        },
+        {
+          "at": "2026-12-21T15:10:23.597Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-21T15:10:24.297Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-21T15:11:16.360Z",
+          "state": "gate",
+          "round": 1
+        },
+        {
+          "at": "2026-12-21T15:14:14.318Z",
+          "state": "checking",
+          "round": 1
+        },
+        {
+          "at": "2026-12-21T15:14:32.705Z",
+          "state": "checking",
+          "round": 1
+        },
+        {
+          "at": "2026-12-21T15:15:06.002Z",
+          "state": "merging",
+          "round": 1
+        },
+        {
+          "at": "2026-12-21T15:15:18.473Z",
+          "state": "merged",
+          "round": 1
+        }
+      ],
+      "earlier": [
+        {
+          "nnn": "981",
+          "title": "Debt wave 1a: the shared pieces and the app frame stop copying style (copied blocks and engine classes out of `shared/` and `core/`)",
+          "branch": "feat/981-debt-wave-1-shared",
+          "state": "asking",
+          "round": 1,
+          "tier": "build",
+          "models": {
+            "builder": {
+              "model": "sonnet",
+              "tier": "build",
+              "at": "2026-12-21T13:03:35.551Z"
+            },
+            "builder fix": {
+              "model": "sonnet",
+              "tier": "build",
+              "at": "2026-12-21T15:08:45.532Z"
+            }
+          },
+          "tiers": [
+            "build"
+          ],
+          "freeDiskGb": 7.3,
+          "sha": "c2cc54f60458943bb9c817f8c9bba6c8970ae997",
+          "calls": [
+            {
+              "stage": "builder",
+              "model": "sonnet",
+              "seconds": 3877,
+              "tokens": {
+                "input": 105778,
+                "output": 2142
+              },
+              "exit": 0
+            },
+            {
+              "stage": "builder fix",
+              "model": "sonnet",
+              "seconds": 292.2,
+              "tokens": {
+                "input": 26892,
+                "output": 643
+              },
+              "exit": 0
+            },
+            {
+              "stage": "builder fix",
+              "model": "sonnet",
+              "seconds": 33.1,
+              "tokens": {
+                "input": 175574,
+                "output": 2397
+              },
+              "exit": 0
+            }
+          ],
+          "roundCauses": [
+            "round 1: gate: node \"C:/coding projects/Cursor/foodVibe1.0/scripts/kit-manifest-check.mjs\" --root ., node scripts/breadcrumbs-check.mjs",
+            "round 1: gate: scope-check (kit copy) --diff=origin/orch/readiness-fixes-4 --plan=plans/981-debt-wave-1-shared-pieces-drop-copied-style.plan.md"
+          ],
+          "lastFailure": {
+            "fp": "gate: scope-check (kit copy) --diff=origin/orch/readiness-fixes-4 --plan=plans/981-debt-wave-1-shared-pieces-drop-copied-style.plan.md :: SCOPE_CHECK: 1 file(s) outside plans/981-debt-wave-1-shared-pieces-drop-copied-style.plan.md's Read-Wr",
+            "tree": "01d143832ddb62ca792dfe14e36cd32c61204f09",
+            "at": "2026-12-21T15:08:44.580Z"
+          },
+          "failureLedger": [
+            {
+              "fp": "gate: scope-check (kit copy) --diff=origin/orch/readiness-fixes-4 --plan=plans/981-debt-wave-1-shared-pieces-drop-copied-style.plan.md :: SCOPE_CHECK: 1 file(s) outside plans/981-debt-wave-1-shared-pieces-drop-copied-style.plan.md's Read-Wr",
+              "tree": "01d143832ddb62ca792dfe14e36cd32c61204f09",
+              "at": "2026-12-21T15:08:44.580Z"
+            }
+          ],
+          "reason": "asking 981-1: ESCALATE scope: ESCALATE: scope src/app/shared/breadcrumbs.md — the breadcrumbs-check requires the _field-error-msg.scss mention in this file, but the plan's Read-Write Scope doesn't cover it.",
+          "park": {
+            "at": "2026-12-21T15:09:23.921Z",
+            "reason": "ESCALATE scope: ESCALATE: scope src/app/shared/breadcrumbs.md — the breadcrumbs-check requires the _field-error-msg.scss mention in this file, but the plan's Read-Write Scope doesn't cover it."
+          },
+          "parkBranch": "park/readiness-fixes-4-981"
+        }
+      ],
+      "escalations": [
+        {
+          "step": "resumed after: asking 981-1: ESCALATE scope: ESCALATE: scope src/app/shared/breadcrumbs.md — the breadcrumbs-check requires the _field-error-msg.scss mention in this",
+          "check": "(not given)"
+        }
+      ],
+      "replan": "no — (not given)",
+      "tiers": [
+        "build"
+      ],
+      "freeDiskGb": 7,
+      "sha": "3f93a7d82a9b2ef9b89ba587defd184225e42660",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 49.2,
+          "tokens": {
+            "input": 87172,
+            "output": 1663
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 29.4,
+          "tokens": {
+            "input": 105034,
+            "output": 2444
+          },
+          "exit": 0
+        }
+      ],
+      "checkedHead": "bc6d0bf9c9551765743a5d370052e7ed75e8c0f2"
+    },
+    "982": {
+      "nnn": "982",
+      "title": "Debt wave 1b: the event menu, recipe and cook pages stop copying style (copied blocks and engine classes out of `menu-intelligence`, `recipe-builder`, `recipe-book` and `cook-view`)",
+      "branch": "feat/982-debt-wave-1-menu",
+      "state": "merged",
+      "round": 2,
+      "tier": "judgment",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-21T15:18:51.940Z"
+        },
+        "builder fix": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-21T15:32:08.373Z"
+        },
+        "judgment builder": {
+          "model": "opus",
+          "tier": "judgment",
+          "at": "2026-12-21T15:33:41.764Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-21T15:44:50.029Z"
+        }
+      },
+      "humanItems": [
+        "Event page `/menu-intelligence/<id>`, phone and desktop · scroll the whole page, open the logistics panel and a course's dish search · it looks and behaves as before.",
+        "Recipe builder `/recipe-builder/<id>`, phone and desktop · search an ingredient and a preparation, open a unit dropdown, look at the workflow steps · as before.",
+        "Recipe book `/recipe-book` and a recipe's cook view, phone · the list's allergen column and the cook view's amounts and clock look as before."
+      ],
+      "history": [
+        {
+          "at": "2026-12-21T15:09:36.104Z",
+          "state": "queued",
+          "round": 0
+        },
+        {
+          "at": "2026-12-21T15:16:36.384Z",
+          "state": "queued",
+          "round": 0
+        },
+        {
+          "at": "2026-12-21T15:18:51.262Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-21T15:18:51.942Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-21T15:32:07.218Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-21T15:32:07.554Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-21T15:32:07.760Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-21T15:32:08.375Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-21T15:33:29.988Z",
+          "state": "gate",
+          "round": 1
+        },
+        {
+          "at": "2026-12-21T15:33:30.294Z",
+          "state": "gate",
+          "round": 1
+        },
+        {
+          "at": "2026-12-21T15:33:41.306Z",
+          "state": "fixing",
+          "round": 2
+        },
+        {
+          "at": "2026-12-21T15:33:41.766Z",
+          "state": "fixing",
+          "round": 2
+        },
+        {
+          "at": "2026-12-21T15:42:02.804Z",
+          "state": "gate",
+          "round": 2
+        },
+        {
+          "at": "2026-12-21T15:44:16.040Z",
+          "state": "checking",
+          "round": 2
+        },
+        {
+          "at": "2026-12-21T15:44:26.835Z",
+          "state": "checking",
+          "round": 2
+        },
+        {
+          "at": "2026-12-21T15:44:50.031Z",
+          "state": "checking",
+          "round": 2
+        },
+        {
+          "at": "2026-12-21T15:45:10.522Z",
+          "state": "merging",
+          "round": 2
+        },
+        {
+          "at": "2026-12-21T15:45:20.005Z",
+          "state": "merged",
+          "round": 2
+        }
+      ],
+      "earlier": [
+        {
+          "nnn": "982",
+          "round": 0,
+          "models": {},
+          "state": "queued",
+          "reason": "waits for 983 to end",
+          "freeDiskGb": 7.1
+        }
+      ],
+      "tiers": [
+        "build",
+        "judgment"
+      ],
+      "freeDiskGb": 6.1,
+      "sha": "1f29f5641a0c57836edff20d98eb009c07488255",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 792.3,
+          "tokens": {
+            "input": 5142502,
+            "output": 44170
+          },
+          "exit": 0
+        },
+        {
+          "stage": "builder fix",
+          "model": "sonnet",
+          "seconds": 78.7,
+          "tokens": {
+            "input": 81097,
+            "output": 1242
+          },
+          "exit": 0
+        },
+        {
+          "stage": "judgment builder",
+          "model": "opus",
+          "seconds": 498.4,
+          "tokens": {
+            "input": 2442858,
+            "output": 16740
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 23,
+          "tokens": {
+            "input": 98348,
+            "output": 2791
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 17.3,
+          "tokens": {
+            "input": 98539,
+            "output": 2227
+          },
+          "exit": 0
+        }
+      ],
+      "lastFailure": {
+        "fp": "Done-when item left undone: [auto] `pnpm run lint` passes. :: pnpm run lint and pnpm run test:ci: gate suites, left to the gate",
+        "tree": "b396a405ba56bcc446dd53a98c930b9e87f15212",
+        "at": "2026-12-21T15:33:30.293Z"
+      },
+      "failureLedger": [
+        {
+          "fp": "Done-when item left undone: [auto] `pnpm run lint` passes. :: pnpm run lint, pnpm run test:ci: gate suites, not run",
+          "tree": "b396a405ba56bcc446dd53a98c930b9e87f15212",
+          "at": "2026-12-21T15:32:07.553Z"
+        },
+        {
+          "fp": "Done-when item left undone: [auto] `pnpm run lint` passes. :: pnpm run lint and pnpm run test:ci: gate suites, left to the gate",
+          "tree": "b396a405ba56bcc446dd53a98c930b9e87f15212",
+          "at": "2026-12-21T15:33:30.293Z"
+        }
+      ],
+      "roundCauses": [
+        "round 1: Done-when item left undone: [auto] `pnpm run lint` passes.",
+        "round 2: Done-when item left undone: [auto] `pnpm run lint` passes."
+      ],
+      "escalations": [
+        {
+          "step": "round 2",
+          "check": "done-when"
+        }
+      ],
+      "replan": "no — the builder gave no planChange",
+      "resetToBase": "3f93a7d82a9b2ef9b89ba587defd184225e42660",
+      "resetFrom": "d44e97ff0012cf767877b08976114b1d68809480",
+      "resetSaved": "park/readiness-fixes-4-982-was-d44e97f",
+      "checkedHead": "4478a09bec9f3e258de2d3e1108e83442ae64b89"
+    },
+    "983": {
+      "nnn": "983",
+      "title": "Debt wave 1c: the other pages stop copying style (dashboard, front desk, inventory, venues, settings, requests, platform and the smaller pages)",
+      "branch": "feat/983-debt-wave-1-other",
+      "state": "merged",
+      "round": 0,
+      "tier": "build",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-21T15:48:02.917Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-21T16:26:52.416Z"
+        }
+      },
+      "humanItems": [
+        "Dashboard `/dashboard`, phone and desktop · the setup and front-desk checklist cards look as before.",
+        "Product, equipment and supplier forms (add one of each), phone and desktop · their sections and fields look as before.",
+        "Front desk settings `/frontdesk/settings` and requests `/requests`, phone · the cards look as before.",
+        "Products list `/inventory/list`, phone and desktop · the header and rows look as before."
+      ],
+      "history": [
+        {
+          "at": "2026-12-21T15:09:36.383Z",
+          "state": "queued",
+          "round": 0
+        },
+        {
+          "at": "2026-12-21T15:16:36.938Z",
+          "state": "queued",
+          "round": 0
+        },
+        {
+          "at": "2026-12-21T15:48:02.430Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-21T15:48:02.918Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-21T16:24:44.248Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-21T16:26:39.804Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-21T16:26:52.418Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-21T16:27:28.304Z",
+          "state": "merging",
+          "round": 0
+        },
+        {
+          "at": "2026-12-21T16:27:39.362Z",
+          "state": "merged",
+          "round": 0
+        }
+      ],
+      "earlier": [
+        {
+          "nnn": "983",
+          "round": 0,
+          "models": {},
+          "state": "queued",
+          "reason": "waits for 982 to end",
+          "freeDiskGb": 7.1
+        }
+      ],
+      "tiers": [
+        "build"
+      ],
+      "freeDiskGb": 4.6,
+      "sha": "2912eff694738a0919902add7ebc4e8c90997559",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 2198.2,
+          "tokens": {
+            "input": 291694,
+            "output": 1722
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 33.1,
+          "tokens": {
+            "input": 471352,
+            "output": 3740
+          },
+          "exit": 0
+        }
+      ],
+      "checkedHead": "58b9b3d8920d9e17269db55291d9254f40f7330a"
     }
   },
   "notes": [
@@ -9529,12 +10102,208 @@
     {
       "at": "2026-12-21T11:15:20.560Z",
       "text": "make this a default? a tap anywhere on a phone's time box calls showPicker() in a try/catch and does nothing when the field is disabled or has a disabledWhy; desktop behaviour is unchanged — reverse: remove the (click) bi (trigger: destructive-action) — reply: default yes run-destructive-action"
+    },
+    {
+      "at": "2026-12-21T13:00:56.034Z",
+      "plan": "981",
+      "text": "decided without the Human: advisor · readiness: the question up front (tests and manifest the plan needs) answered: approved: docs/workflow-kit/manifest.json"
+    },
+    {
+      "at": "2026-12-21T13:00:56.843Z",
+      "plan": "982",
+      "text": "decided without the Human: advisor · readiness: the question up front (tests and manifest the plan needs) answered: approved: docs/workflow-kit/manifest.json"
+    },
+    {
+      "at": "2026-12-21T13:00:57.579Z",
+      "plan": "983",
+      "text": "decided without the Human: advisor · readiness: the question up front (tests and manifest the plan needs) answered: approved: docs/workflow-kit/manifest.json"
+    },
+    {
+      "at": "2026-12-21T13:03:34.427Z",
+      "plan": "981",
+      "text": "the folder foodVibe1.0-orch-readiness-fixes-4-981 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-21T14:08:12.849Z",
+      "plan": "981",
+      "text": "builder left undone (round 0): The focused Angular specs of shared/ and core/ were started in the background but stopped at the time limit without running: another job held the PC's heavy lock for the whole session. I only grepped the specs, and none of them select a removed class. The gate runs them.; scripts/breadcrumbs-check.m"
+    },
+    {
+      "at": "2026-12-21T14:08:19.590Z",
+      "plan": "981",
+      "text": "GATE: whole suites — left to the final gate (3 plans in this run)"
+    },
+    {
+      "at": "2026-12-21T15:01:03.506Z",
+      "plan": "981",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodVibe1.0/scripts/kit-manifest-check.mjs\" --root . failed first; runs after the fix: node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm"
+    },
+    {
+      "at": "2026-12-21T15:01:03.743Z",
+      "plan": "981",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodVibe1.0/scripts/kit-manifest-check.mjs\" --root . failed first; runs after the fix: pnpm run build"
+    },
+    {
+      "at": "2026-12-21T15:01:04.075Z",
+      "plan": "981",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodVibe1.0/scripts/kit-manifest-check.mjs\" --root . failed first; runs after the fix: pnpm run lint"
+    },
+    {
+      "at": "2026-12-21T15:01:04.293Z",
+      "plan": "981",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodVibe1.0/scripts/kit-manifest-check.mjs\" --root . failed first; runs after the fix: pnpm run lint:icons"
+    },
+    {
+      "at": "2026-12-21T15:01:04.501Z",
+      "plan": "981",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodVibe1.0/scripts/kit-manifest-check.mjs\" --root . failed first; runs after the fix: pnpm run lint:no-native-select"
+    },
+    {
+      "at": "2026-12-21T15:01:04.918Z",
+      "plan": "981",
+      "text": "node \"C:/coding projects/Cursor/foodVibe1.0/scripts/kit-manifest-check.mjs\" --root . failed before the slow checks: back to the builder (a bounce, not counted in maxFixRounds); the next gate runs every check"
+    },
+    {
+      "at": "2026-12-21T15:06:03.963Z",
+      "plan": "981",
+      "text": "GATE: whole suites — left to the final gate (3 plans in this run)"
+    },
+    {
+      "at": "2026-12-21T15:09:18.895Z",
+      "plan": "981",
+      "text": "builder left undone (round 1): gate-1: src/app/shared/breadcrumbs.md needs to be added to the plan's scope; a builder inside a run cannot extend scope itself"
+    },
+    {
+      "at": "2026-12-21T15:09:34.561Z",
+      "plan": "981",
+      "text": "parked: nothing to save (nothing uncommitted)"
+    },
+    {
+      "at": "2026-12-21T15:09:35.085Z",
+      "plan": "981",
+      "text": "ask 981-1 (scope, the Human or the advisor answers): Add src/app/shared/breadcrumbs.md to plan 981's Read-Write Scope so the _field-error-msg.scss mention can stay?"
+    },
+    {
+      "at": "2026-12-21T15:09:35.575Z",
+      "plan": "981",
+      "text": "decided without the Human: advisor · scope: ask 981-1 (\"Add src/app/shared/breadcrumbs.md to plan 981's Read-Write Scope so the _field-error-msg.scss mention can stay?\") answered: approved: src/app/shared/breadcrumbs.md"
+    },
+    {
+      "at": "2026-12-21T15:09:36.669Z",
+      "plan": "981",
+      "text": "ask 981-1 answered by the advisor: approved: src/app/shared/breadcrumbs.md"
+    },
+    {
+      "at": "2026-12-21T15:09:49.979Z",
+      "plan": "981",
+      "text": "scope of plan 981 extended on orch/readiness-fixes-4 by the answer to 981-1: src/app/shared/breadcrumbs.md"
+    },
+    {
+      "at": "2026-12-21T15:09:57.182Z",
+      "plan": "981",
+      "text": "scope of plan 981 extended on main too: src/app/shared/breadcrumbs.md"
+    },
+    {
+      "at": "2026-12-21T15:10:11.535Z",
+      "plan": "981",
+      "text": "decided without the Human: plan file copied: plans/981-debt-wave-1-shared-pieces-drop-copied-style.plan.md was on main but not on orch/readiness-fixes-4: the run copied it there (one commit) instead of asking"
+    },
+    {
+      "at": "2026-12-21T15:10:23.274Z",
+      "plan": "981",
+      "text": "resumed from park/readiness-fixes-4-981: round 1, tier build, after: asking 981-1: ESCALATE scope: ESCALATE: scope src/app/shared/breadcrumbs.md — the breadcrumbs-check requires the _field-error-msg.scss mention in this file, but"
+    },
+    {
+      "at": "2026-12-21T15:11:18.903Z",
+      "plan": "981",
+      "text": "GATE: whole suites — left to the final gate (3 plans in this run)"
+    },
+    {
+      "at": "2026-12-21T15:15:17.972Z",
+      "plan": "981",
+      "text": "merge check: skipped — clean merge"
+    },
+    {
+      "at": "2026-12-21T15:16:36.646Z",
+      "plan": "982",
+      "text": "plan 982 freed, but 983 has not ended: it runs in wave 2"
+    },
+    {
+      "at": "2026-12-21T15:16:37.226Z",
+      "plan": "983",
+      "text": "plan 983 freed, but 982 has not ended: it runs in wave 2"
+    },
+    {
+      "at": "2026-12-21T15:18:50.873Z",
+      "plan": "982",
+      "text": "the folder foodVibe1.0-orch-readiness-fixes-4-982 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-21T15:32:04.395Z",
+      "plan": "982",
+      "text": "builder left undone (round 0): pnpm run lint, pnpm run test:ci: gate suites, not run; pnpm run lint:icons, pnpm run lint:no-native-select, plan-ledger-check, breadcrumbs-check, ci-scope-check, override-check: the shell hook refuses these as whole suites, so I did not run them (plan-ledger-check did run in the commit hook and pass"
+    },
+    {
+      "at": "2026-12-21T15:33:27.245Z",
+      "plan": "982",
+      "text": "builder left undone (round 1): pnpm run lint and pnpm run test:ci: gate suites, left to the gate"
+    },
+    {
+      "at": "2026-12-21T15:33:41.128Z",
+      "plan": "982",
+      "text": "escalated to a fresh judgment-tier builder (round 2): Done-when item left undone: [auto] `pnpm run lint` passes."
+    },
+    {
+      "at": "2026-12-21T15:42:03.757Z",
+      "plan": "982",
+      "text": "GATE: whole suites — left to the final gate (3 plans in this run)"
+    },
+    {
+      "at": "2026-12-21T15:45:19.786Z",
+      "plan": "982",
+      "text": "merge check: skipped — clean merge"
+    },
+    {
+      "at": "2026-12-21T15:48:02.191Z",
+      "plan": "983",
+      "text": "the folder foodVibe1.0-orch-readiness-fixes-4-983 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-21T16:24:41.374Z",
+      "plan": "983",
+      "text": "builder left undone (round 0): [human] card checks (dashboard, forms, front desk settings and requests, products list): not run, for the Human; Some listed spec files were not run, e.g. venue-detail, platform-ai-shots, knowledge, client-profile, bookings, metadata-manager, equipment, suppliers; The plan's single ng test command w"
+    },
+    {
+      "at": "2026-12-21T16:24:45.918Z",
+      "plan": "983",
+      "text": "GATE: whole suites — left to the final gate (3 plans in this run)"
+    },
+    {
+      "at": "2026-12-21T16:27:39.163Z",
+      "plan": "983",
+      "text": "merge check: skipped — clean merge"
+    },
+    {
+      "at": "2026-12-21T16:29:09.188Z",
+      "text": "FINAL: same tree as plan 983's gate — node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm, pnpm run build, pnpm run lint, node scripts/override-check.mjs, pnpm run lint:icons, pnpm run lint:no-native-select, node scripts/plan-ledger-check.mjs, node scripts/breadcrumbs-check.mjs, node scripts/ci-scope-check.mjs --checkout-branch skipped"
+    },
+    {
+      "at": "2026-12-21T16:44:59.013Z",
+      "text": "FINAL: pnpm run test:ci failed (exit 1); run once more alone under the heavy lock: pass — a machine stall, the run goes on"
+    },
+    {
+      "at": "2026-12-21T16:44:59.238Z",
+      "text": "builders at once: at most 1"
+    },
+    {
+      "at": "2026-12-21T16:44:59.748Z",
+      "text": "make this a default? where a 2–3 declaration rule only coincided with an engine rule and an engine class would change the cascade (scoped component rules beat the unlayered engine class), I rewrote the rule with the same  (trigger: list) — reply: default yes run-list"
     }
   ],
-  "attempts": 15,
+  "attempts": 16,
   "phase": "finished",
-  "freeDiskGb": 6.2,
-  "updatedAt": "2026-12-21T11:15:23.580Z",
+  "freeDiskGb": 4.6,
+  "updatedAt": "2026-12-21T16:45:01.858Z",
   "stops": [
     {
       "at": "2026-12-17T22:20:43.265Z",
@@ -12747,9 +13516,230 @@
       "confidence": null,
       "rec": "",
       "why": ""
+    },
+    {
+      "id": "D246",
+      "plan": "981",
+      "type": "behaviour",
+      "text": "behaviour: where a 2–3 declaration rule only coincided with an engine rule and an engine class would change the cascade (scoped component rules beat the unlayered engine class), I rewrote the rule with the same look: background-color for background (auth-modal, list-shell hover), logical inset-block / min-inline-size / margin-block, align-content, a tokened gap, transition long",
+      "alsoFrom": [],
+      "attempt": 16,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D247",
+      "plan": "981",
+      "type": "removes",
+      "text": "removes: the scroll-rail arrow's own :focus-visible outline; the global keyboard ring (same 2px, 2px offset) gives the same ring — reverse: restore the 4 lines in scroll-rail.component.scss",
+      "alsoFrom": [],
+      "attempt": 16,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D248",
+      "plan": "981",
+      "type": "behaviour",
+      "text": "behaviour: the shared field-error-msg mixin drops the #e53e3e colour fallback and uses calc(var(--space-1) / 2) for the 2px margin (same value) — reverse: restore the raw values in shared/_field-error-msg.scss",
+      "alsoFrom": [],
+      "attempt": 16,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D249",
+      "plan": "981",
+      "type": "seen",
+      "text": "seen: node --test and other whole-suite commands sat behind the PC heavy lock for over an hour while another job (pid 29056, then 7288) held it, which blocked specs and focused tests",
+      "alsoFrom": [],
+      "attempt": 16,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D250",
+      "plan": "982",
+      "type": "behaviour",
+      "text": "behaviour: the closing-dialog header and the notes add row (flex, space-between) now use c-cluster, so they can wrap when space runs out — reverse: drop c-cluster from those two elements and restore their display:flex rules",
+      "alsoFrom": [],
+      "attempt": 16,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D251",
+      "plan": "982",
+      "type": "behaviour",
+      "text": "behaviour: debt-982.test.mjs treats an engine class only as a plain rule (.c-note), not its state variants (:hover, :has(), .is-on). It also skips rules inside @media or @container. Six rules are left: disabled opacity, focus outline, hover and the container-query ellipsis. They are state variants, not copies — reverse: tighten the test and fix those rules",
+      "alsoFrom": [],
+      "attempt": 16,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D252",
+      "plan": "982",
+      "type": "behaviour",
+      "text": "behaviour: the .custom-select-* rules in _paper-ui.scss and the ingredients table all sit under a component parent selector and only restyle the shared dropdown, so they are not copies. I left them; the test forbids only a rule that starts with a .custom-select-* class — reverse: remove them and set the look through the dropdown's own variables",
+      "alsoFrom": [],
+      "attempt": 16,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D253",
+      "plan": "982",
+      "type": "behaviour",
+      "text": "behaviour: .cv-ph-img is written with inset-block-start and inset-inline-start instead of inset:0, which looks the same. This stops it matching venue-list's rule, which plan 983 owns — reverse: put inset:0 back",
+      "alsoFrom": [],
+      "attempt": 16,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D254",
+      "plan": "982",
+      "type": "seen",
+      "text": "seen: src/app/pages/inventory/components/inventory-product-list/inventory-product-list.component.scss:65 still holds the allergen column rule that the recipe-book list no longer copies (plan 983)",
+      "alsoFrom": [],
+      "attempt": 16,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D255",
+      "plan": "982",
+      "type": "behaviour",
+      "text": "behaviour: a c-cluster row wraps when it runs out of room. The closing-dialog header and the notes add row did not wrap before — reverse: drop c-cluster from those two elements and put back their display:flex / align-items / gap rules",
+      "alsoFrom": [],
+      "attempt": 16,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D256",
+      "plan": "982",
+      "type": "behaviour",
+      "text": "behaviour: debt-982.test.mjs counts an engine class only as a plain rule. It skips state variants (hover, :has, is-on) and rules inside media or container queries — reverse: tighten the engine filter in the test and fix what it then finds",
+      "alsoFrom": [],
+      "attempt": 16,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D257",
+      "plan": "982",
+      "type": "seen",
+      "text": "seen: src/app/pages/inventory/components/inventory-product-list/inventory-product-list.component.scss:65 still has the allergen column rule that the recipe-book list no longer copies (plan 983's file)",
+      "alsoFrom": [],
+      "attempt": 16,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D258",
+      "plan": "982",
+      "type": "seen",
+      "text": "seen: the shell hook refused override-check, lint:icons, lint:no-native-select, breadcrumbs-check and ci-scope-check as whole suites, so none of them ran here and the gate must run them. plan-ledger-check did run, inside the commit hook: PLAN_LEDGER OK",
+      "alsoFrom": [],
+      "attempt": 16,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D259",
+      "plan": "983",
+      "type": "behaviour",
+      "text": "behaviour: the 2-declaration pair .bk-bar and .diag-report__top is left as a small own rule, with no new engine modifier — reverse: add a .c-cluster--between engine class and declare it in the Reuse Check",
+      "alsoFrom": [],
+      "attempt": 16,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D260",
+      "plan": "983",
+      "type": "behaviour",
+      "text": "behaviour: file-import now @uses the dashboard checklist partial so the padded card is written once — reverse: write its 2 lines back in that stylesheet",
+      "alsoFrom": [],
+      "attempt": 16,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D261",
+      "plan": "983",
+      "type": "behaviour",
+      "text": "behaviour: the progress-text rules of the two checklist cards are left as they were, because a shared mixin would copy a rule in event-closing-dialog, outside this plan — reverse: add a shared mixin once that file is in scope",
+      "alsoFrom": [],
+      "attempt": 16,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D262",
+      "plan": "983",
+      "type": "seen",
+      "text": "seen: src/app/pages/menu-intelligence/components/event-closing-dialog/event-closing-dialog.component.scss:341 — the same muted small-text rule is written in the checklist cards and the opening-details banner too",
+      "alsoFrom": [],
+      "attempt": 16,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
     }
   ],
-  "finishedAt": "2026-12-21T11:15:23.577Z",
+  "finishedAt": "2026-12-21T16:45:01.855Z",
   "selfDecided": [
     {
       "plan": "921",
@@ -13047,6 +14037,58 @@
       "undo": "replan it, or answer with a new approach and relaunch the run — the work is kept on park/readiness-fixes-4-980",
       "at": "2026-12-21T11:15:17.694Z",
       "id": "S33"
+    },
+    {
+      "plan": "981",
+      "kind": "advisor · readiness",
+      "what": "the question up front (tests and manifest the plan needs) answered: approved: docs/workflow-kit/manifest.json",
+      "why": "scope: 1 named file(s), none sensitive — the same rule as a scope ask",
+      "undo": "before merge it: on the run branch, drop those lines from the plan's scope block and git checkout origin/main -- docs/workflow-kit/manifest.json",
+      "at": "2026-12-21T13:00:55.646Z",
+      "id": "S34"
+    },
+    {
+      "plan": "982",
+      "kind": "advisor · readiness",
+      "what": "the question up front (tests and manifest the plan needs) answered: approved: docs/workflow-kit/manifest.json",
+      "why": "scope: 1 named file(s), none sensitive — the same rule as a scope ask",
+      "undo": "before merge it: on the run branch, drop those lines from the plan's scope block and git checkout origin/main -- docs/workflow-kit/manifest.json",
+      "at": "2026-12-21T13:00:56.491Z",
+      "id": "S35"
+    },
+    {
+      "plan": "983",
+      "kind": "advisor · readiness",
+      "what": "the question up front (tests and manifest the plan needs) answered: approved: docs/workflow-kit/manifest.json",
+      "why": "scope: 1 named file(s), none sensitive — the same rule as a scope ask",
+      "undo": "before merge it: on the run branch, drop those lines from the plan's scope block and git checkout origin/main -- docs/workflow-kit/manifest.json",
+      "at": "2026-12-21T13:00:57.220Z",
+      "id": "S36"
+    },
+    {
+      "plan": "981",
+      "kind": "advisor · scope",
+      "what": "ask 981-1 (\"Add src/app/shared/breadcrumbs.md to plan 981's Read-Write Scope so the _field-error-msg.scss mention can stay?\") answered: approved: src/app/shared/breadcrumbs.md",
+      "why": "scope: 1 path(s) inside the repo, none sensitive (2 of 5 for this plan)",
+      "undo": "before merge it: on the run branch, git checkout origin/main -- src/app/shared/breadcrumbs.md (drops the plan's change to that file), commit, push",
+      "at": "2026-12-21T15:09:35.352Z",
+      "id": "S37"
+    },
+    {
+      "plan": "981",
+      "kind": "plan file copied",
+      "what": "plans/981-debt-wave-1-shared-pieces-drop-copied-style.plan.md was on main but not on orch/readiness-fixes-4: the run copied it there (one commit) instead of asking",
+      "why": "the plan was saved after the run branch was cut",
+      "undo": "nothing to undo: the same file as on main",
+      "at": "2026-12-21T15:10:11.172Z",
+      "id": "S38"
     }
-  ]
+  ],
+  "finalGate": {
+    "ok": true,
+    "command": null,
+    "at": "2026-12-21T16:45:01.857Z",
+    "attempt": 1,
+    "blamed": []
+  }
 }
