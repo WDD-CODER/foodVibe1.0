@@ -4284,6 +4284,34 @@
       "notes": "Plan 973: chip text on the type scale (--fs-chip); fingertip sizes for the list header, filter panel, pagination, row menu and empty-state button."
     },
     {
+      "path": "scripts/test/style-978.test.mjs",
+      "tier": "project",
+      "action": "stay",
+      "params": [],
+      "refs": [
+        "src/styles.scss"
+      ],
+      "notes": "Plan 978: fingertip floor on boxes, buttons and the custom select up to the tablet step."
+    },
+    {
+      "path": "scripts/test/style-979.test.mjs",
+      "tier": "project",
+      "action": "stay",
+      "params": [],
+      "refs": [],
+      "notes": "Plan 979: source test for the plan's style changes."
+    },
+    {
+      "path": "scripts/test/style-980.test.mjs",
+      "tier": "project",
+      "action": "stay",
+      "params": [],
+      "refs": [
+        "src/app/shared/column-carousel/column-carousel.component.scss"
+      ],
+      "notes": "Plan 980: phone time-box tap, slim column header with a touch area, report chip grid, full-width quote panel."
+    },
+    {
       "path": "scripts/test/breakpoints-no-literals.test.mjs",
       "tier": "project",
       "action": "stay",
@@ -7055,30 +7083,6 @@
       "params": [],
       "refs": [],
       "notes": "FoodVibe UI guard rules (plan 958)."
-    },
-    {
-      "path": "scripts/lib/ui-guard.mjs",
-      "tier": "project",
-      "action": "stay",
-      "params": [],
-      "refs": [],
-      "notes": "UI guard hook logic (plan 958)."
-    },
-    {
-      "path": "scripts/lib/page-recipe.mjs",
-      "tier": "project",
-      "action": "stay",
-      "params": [],
-      "refs": [],
-      "notes": "Page recipe lookup (plan 958)."
-    },
-    {
-      "path": "scripts/lib/checks/page-recipe.mjs",
-      "tier": "project",
-      "action": "stay",
-      "params": [],
-      "refs": [],
-      "notes": "Page recipe check (plan 958)."
     }
   ]
 }
