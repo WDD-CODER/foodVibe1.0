@@ -68,6 +68,7 @@ _shared/debt-baseline.json
 scripts/test/debt-981.test.mjs
 scripts/test/style-703.test.mjs
 docs/workflow-kit/manifest.json
+src/app/shared/breadcrumbs.md
 ```
 
 ## Read Scope
