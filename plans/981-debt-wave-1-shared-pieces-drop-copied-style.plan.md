@@ -67,6 +67,7 @@ src/app/core/components/**/*.spec.ts
 _shared/debt-baseline.json
 scripts/test/debt-981.test.mjs
 scripts/test/style-703.test.mjs
+src/app/shared/breadcrumbs.md
 ```
 
 ## Read Scope
