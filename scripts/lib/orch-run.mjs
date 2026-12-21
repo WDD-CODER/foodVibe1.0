@@ -156,7 +156,8 @@ export function watchLine(status, { nowMs, staleMin }) {
   // The same reason twice in a row for one plan: the run is turning in a circle whatever updatedAt says.
   const seen = new Map()
   for (const n of notes) {
-    if (!n.plan) continue
+    // The gate's own decision lines and the folder line come back at every gate and every round: never a loop.
+    if (!n.plan || /^(?:GATE|FINAL): |^the folder \S+ was installed\b/.test(String(n.text ?? ''))) continue
     const prev = seen.get(String(n.plan))
     if (prev !== undefined && prev === n.text) return { line: `STUCK: plan ${n.plan} · ${stateOf(n.plan)} · same reason twice: ${n.text}`, stuck: true }
     seen.set(String(n.plan), n.text)

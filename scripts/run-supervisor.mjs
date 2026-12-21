@@ -130,12 +130,23 @@ export function cutNextBranch({ root, from, next }) {
   const p = git('push', '--quiet', 'origin', `refs/remotes/origin/${RUN_PREFIX}${from}:refs/heads/${RUN_PREFIX}${next}`)
   return p.status === 0 ? { ok: true, line: `${RUN_PREFIX}${next} cut from origin/${RUN_PREFIX}${from}` } : { ok: false, line: `git push: ${String(p.stderr).trim().split('\n').pop()}` }
 }
-/** C12: why the next run does not start after this one, or null: the run must be finished with no plan parked. */
+/**
+ * C12: why the next run does not start after this one, or null: the run must be finished (a stopped run — its final gate
+ * failed, or it was stopped — starts nothing). A parked plan does not hold the chain: see chainParked.
+ */
 export function chainRefusal(root, run) {
   const st = readJson(statusFile(root, run))
-  if (st?.phase !== 'finished') return `run ${run} is ${st?.phase ?? 'unknown'}, not finished`
-  const parked = Object.entries(st.plans ?? {}).filter(([, p]) => p?.state === 'parked').map(([n]) => n)
-  return parked.length ? `run ${run} parked plan(s) ${parked.join(', ')}` : null
+  return st?.phase !== 'finished' ? `run ${run} is ${st?.phase ?? 'unknown'}, not finished` : null
+}
+/**
+ * The plans this launch (`plans`, its --plans; null = every plan of the run) parked. The chain goes on without them; the
+ * next run skips a plan that depends on one ("depends on parked <NNN>"). An installed project relaunched by hand 5 times
+ * in one run when a park held the chain.
+ */
+export function chainParked(root, run, plans = null) {
+  const st = readJson(statusFile(root, run))
+  const mine = plans ? new Set(plans.map((p) => String(p).trim().replace(/^0+(?=\d)/, ''))) : null
+  return Object.entries(st?.plans ?? {}).filter(([n, p]) => p?.state === 'parked' && (!mine || mine.has(String(n).replace(/^0+(?=\d)/, '')))).map(([n]) => n)
 }
 
 /**
@@ -301,11 +312,13 @@ export async function supervise({ root = ROOT, runArgs, runPlans = process.env.R
     sup.reason = reason
     save()
     log(`SUPERVISOR: ${outcome} — ${reason}`)
-    // C12: the next run starts only after a finished run with no parked plan, and only when the PC can carry it.
+    // C12: the next run starts after a finished run (its parked plans left behind), and only when the PC can carry it.
     if (then) {
       const next = parseThen(then, run)
       const why = next.problem ?? (outcome === 'done' ? chainRefusal(root, run) : `this supervisor ${outcome}: ${reason}`)
       const refusal = why ?? startRefusal({ root, except: run, freeGb: freeMem(), totalGb })
+      const parked = refusal ? [] : chainParked(root, run, String(valueOf(runArgs, 'plans') ?? '').split(',').filter(Boolean))
+      if (parked.length) log(`SUPERVISOR: --then goes on without parked plan(s) ${parked.join(', ')}; a later plan that depends on one is skipped by the run`)
       // The later steps of the chain ride on the next supervisor's own --then.
       const nextArgv = next.rest ? [...(next.argv ?? []), '--then', next.rest] : next.argv
       if (refusal) log(`SUPERVISOR: --then not started — ${refusal}`)

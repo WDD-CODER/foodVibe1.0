@@ -104,6 +104,9 @@ export function globFiles(root, glob) {
 // A changed file's stem this short or this common matches too many tests: it is matched by its whole file name instead
 // (`tools/lib/kit.mjs` → a test that says `kit.mjs`).
 const GENERIC_NAMES = new Set(['index', 'main', 'config', 'package', 'readme', 'changelog', 'kit', 'install', 'lib', 'test', 'tests', 'utils', 'util', 'types'])
+// The workflow's own bookkeeping (the kit manifest, plan files, .kit/ and .claude/ state) is changed by most plans and
+// says nothing about which app tests to run: its name ("manifest") matched server tests about an export's manifest.
+const BOOKKEEPING = /^(?:\.kit\/|\.claude\/|plans\/|docs\/workflow-kit\/manifest\.json$)/
 /**
  * The tests a PR touches, out of `files` (what a release-only `node --test` glob matches): the changed test files, plus
  * every test whose text names a changed non-test, non-Markdown file — by its stem (`core/scripts/free-merged-slots.mjs`
@@ -114,7 +117,7 @@ export function focusedTests({ changed, files, read }) {
   const all = new Set(files)
   const picked = new Set(changed.filter((f) => all.has(f)))
   const names = [...new Set(changed
-    .filter((f) => !all.has(f) && !/\.md$/i.test(f))
+    .filter((f) => !all.has(f) && !/\.md$/i.test(f) && !BOOKKEEPING.test(String(f).replace(/\\/g, '/')))
     .map((f) => {
       const stem = basename(f).replace(/\.[^.]+$/, '').replace(/\.test$/, '')
       return stem.length >= 4 && !GENERIC_NAMES.has(stem.toLowerCase()) ? stem : basename(f)

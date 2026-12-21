@@ -19,6 +19,7 @@ import { readFileSync, writeFileSync, mkdtempSync, rmSync } from 'node:fs'
 import { runGate } from './plan-gate.mjs'
 import { createRequire } from 'node:module'
 import { retryGit, sleepSync } from './orch-folders.mjs'
+import { mergePlanFile } from './orch-run.mjs'
 
 const rawGit = (cwd, ...a) => {
   const r = spawnSync('git', a, { cwd, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 })
@@ -256,4 +257,58 @@ export async function mergePlan({ root, run, nnn, branch, runBranch, mergeFolder
   }
   git(mf, 'fetch', '--quiet', 'origin', runBranch)
   return { merged: true, sha, pinned: v.pinned !== false, ...(checks.length && cleanMerge ? { checkSkipped: 'clean merge' } : {}),...(planFiles.length ? { planFiles } : {}), ...(unionFiles.length ? { unionFiles } : {}), ...(planChange ? { planChange } : {}) }
+}
+
+/**
+ * The main branch merged into a run branch after the run, in its merge folder, and pushed. The runner writes a scope
+ * answer into both copies of a plan file, so such a merge conflicts on plans/*.plan.md: a plan file takes main's text
+ * with the run branch's ticks and Execution Notes lines put back (mergePlanFile); an append-only file keeps both sides'
+ * additions. Any other conflict aborts and leaves the run branch as it was. Answers { merged, sha, planFiles,
+ * unionFiles } or { merged: false, upToDate } or { merged: false, why }.
+ */
+export function mergeMainIntoRun({ mergeFolder: mf, main, runBranch, appendOnly = [] }) {
+  const dirty = git(mf, 'status', '--porcelain').out
+  if (dirty) return { merged: false, why: `the merge folder has uncommitted changes: ${dirty.split('\n').slice(0, 3).join('; ')}` }
+  const f = git(mf, 'fetch', '--quiet', 'origin')
+  if (f.status !== 0) return { merged: false, why: `git fetch origin failed: ${lastLine(f.err)}` }
+  const onBranch = git(mf, 'symbolic-ref', '-q', '--short', 'HEAD').out
+  const to = onBranch === runBranch ? git(mf, 'merge', '--quiet', '--ff-only', `origin/${runBranch}`) : git(mf, 'checkout', '--quiet', '--detach', `origin/${runBranch}`)
+  if (to.status !== 0) return { merged: false, why: `the merge folder cannot move to origin/${runBranch}: ${lastLine(to.err)}` }
+  const before = git(mf, 'rev-parse', 'HEAD').out
+  // A named subject, never git's default (a detached folder writes "... into HEAD"); no "(plan NNN)", so the ledger skips it.
+  const subject = `Merge origin/${main} into ${runBranch}`
+  const m = git(mf, 'merge', '--no-ff', '--no-edit', '-m', subject, `origin/${main}`)
+  const planFiles = []
+  const unionFiles = []
+  if (m.status !== 0) {
+    const conflicted = git(mf, 'diff', '--name-only', '--diff-filter=U').out.split('\n').map((x) => x.trim()).filter(Boolean)
+    const other = conflicted.filter((x) => !isPlanFile(x) && !isAppendOnlyFile(x, appendOnly))
+    const abort = (why) => { git(mf, 'merge', '--abort'); return { merged: false, why } }
+    if (!conflicted.length) return abort(`git merge origin/${main} failed: ${lastLine(m.err || m.out)}`)
+    if (other.length) return abort(`merging origin/${main} into ${runBranch} conflicts: ${other.join(', ')} — resolve it by hand in ${mf}`)
+    // the two sides untrimmed (git() trims): 2 = the run branch (HEAD), 3 = main
+    const side = (stage, x) => spawnSync('git', ['show', `:${stage}:${x}`], { cwd: mf, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 })
+    for (const x of conflicted) {
+      if (isPlanFile(x)) {
+        const run = side(2, x)
+        const mainSide = side(3, x)
+        if (run.status !== 0 || mainSide.status !== 0) return abort(`merging origin/${main} into ${runBranch}: ${x} (its two sides could not be read)`)
+        writeFileSync(join(mf, x), mergePlanFile({ ours: run.stdout, theirs: mainSide.stdout }))
+        if (git(mf, 'add', '--', x).status !== 0) return abort(`merging origin/${main} into ${runBranch}: git add ${x} failed`)
+        planFiles.push(x)
+      } else if (resolveAppendOnly(mf, x, { runStage: 2 })) unionFiles.push(x)
+      else return abort(`merging origin/${main} into ${runBranch}: ${x} could not be merged as an append-only file`)
+    }
+    const c = git(mf, 'commit', '--quiet', '-m', subject)
+    if (c.status !== 0) return abort(`merging origin/${main} into ${runBranch}: the commit failed: ${lastLine(c.err || c.out)}`)
+  }
+  const sha = git(mf, 'rev-parse', 'HEAD').out
+  if (sha === before) return { merged: false, upToDate: true }
+  const p = git(mf, 'push', '--quiet', 'origin', `HEAD:refs/heads/${runBranch}`)
+  if (p.status !== 0) {
+    git(mf, 'reset', '--quiet', '--hard', before)
+    return { merged: false, why: `git push origin ${runBranch} failed: ${lastLine(p.err)}` }
+  }
+  git(mf, 'fetch', '--quiet', 'origin', runBranch)
+  return { merged: true, sha, planFiles, unionFiles }
 }

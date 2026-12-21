@@ -138,8 +138,14 @@ function decide(ask, { paths = [], granted = 0, used = {}, off = false, isSensit
       return park('technical: the judgment-tier builder already failed — INV-1: no third builder, parked for the Human', 'replan it, or answer with a new approach and relaunch the run')
     }
     if ((used.technical ?? 0) >= 1) return park('technical: the advisor already gave this plan its one retry in this run — parked', 'replan it, or answer with a new approach and relaunch the run')
+    // An ask that names its own ways through and recommends one gets that one (946-2 and 968-3 of an installed project's
+    // run waited hours for the Human, who then picked the recommended option).
+    const rec = listed(ask) && Number.isInteger(Number(ask.recommendation)) ? ask.options[Number(ask.recommendation) - 1] : null
+    if (rec && !/^retry:/i.test(String(rec))) {
+      return yes({ option: rec, why: 'technical: the option the ask recommends (once per plan in a run)', undo: /^park:/i.test(String(rec)) ? 'replan it, or answer with another option and relaunch the run' : 'before merge it: read the plan\'s change; a second question on this plan goes to the Human or parks' })
+    }
     const option = pick(ask, 'retry:', 'retry: a fresh judgment-tier builder with the hand-off and this answer')
-    if (!option) return no('the ask lists no retry option')
+    if (!option) return no('the ask lists no retry option and recommends none')
     return yes({ option, why: 'technical: one retry on the judgment tier with the hand-off', undo: 'nothing to undo: the retry is checked by the same gate and review; a second failure parks' })
   }
   if (ask.kind === 'review') {

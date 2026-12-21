@@ -30,7 +30,7 @@ import { fileURLToPath } from 'url'
 import { listSlots } from './lib/slot.mjs'
 import { samePath } from './lib/orch-folders.mjs'
 import { stopSlotServers, stopIdleValidating } from './lib/slot-procs.mjs'
-import { sweepTemp, clearSlotCaches } from './lib/temp-sweep.mjs'
+import { sweepTemp, clearSlotCaches, TEMP_MAX_AGE_HOURS } from './lib/temp-sweep.mjs'
 import { sweep, removeWorktree, workChanges } from './worktree-clean.mjs'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
@@ -222,6 +222,7 @@ function main() {
     }
     if (s.detached || !s.branch) {
       console.log(`wt-${s.slot}: idle — left alone`)
+      for (const l of clearSlotCaches(s.path, { olderThanHours: TEMP_MAX_AGE_HOURS })) console.log(`wt-${s.slot}: idle — ${l}`)
       continue
     }
     const held = live.find((h) => (h.slot && samePath(h.slot, s.path)) || (h.branch && h.branch === s.branch))

@@ -26,6 +26,7 @@
  *                                          facts for the lessons: [--candidates m --refuted n --refuted-rules "a|b" --verify-by "role=m/n/a|b;…"
  *                                          --late-low "a|b" --reappeared "a|b"] [--miss "<what>"] [--round-cause "round 2: <why>"]
  *                                          [--gate-event "<text>"] [--asked "q1 || q2" --ready yes|no]
+ *                                          [--last-failure "<fingerprint>" --last-failure-tree <sha>] (plans[NNN].lastFailure, failureLedger[])
  *                                          [--calls-b64 <base64 JSON list of { stage, model, seconds, input, output, exit }>]
  *   node scripts/orch-state.mjs flake     --run <name> [--plan <NNN>] --command "<cmd>" [--round n] --via rerun|same-commit --where gate|main|final [--sha x]
  *                                          records a check that passed only on a rerun (plans[NNN].flakes[], run-level flakes[])
@@ -58,6 +59,9 @@
  *                                          not consumed yet); the run resumes the plan
  *   node scripts/orch-state.mjs disk       [--min <gb>]                     free disk vs orchestrator.minFreeDiskGb
  *   node scripts/orch-state.mjs clean      --run <name>                     the merge folder has no uncommitted file
+ *   node scripts/orch-state.mjs merge-main --run <name>                     after the run: main merged into the run branch and
+ *                                          pushed; plan files and append-only files resolve themselves, any other
+ *                                          conflict aborts and names the files
  *   node scripts/orch-state.mjs finish     --run <name>                     report on the run branch + local copy
  *                                          (the local copy first, so a report exists whatever the merge folder's state;
  *                                          gives every held slot back)
@@ -87,12 +91,13 @@ import { listSlots } from './lib/slot.mjs'
 import { ensureDeps, idleSlot, claimSlot, releaseSlot, releaseRunSlots, retryGit, isWorktree, branchHolder, samePath, removeFolder, dropScopeCommitsOnRef, repairWorktree, withStartFailure } from './lib/orch-folders.mjs'
 import { removeMergedBuilder, workChanges } from './worktree-clean.mjs'
 import { runProcesses, stopRunProcesses } from './lib/run-procs.mjs'
+import { heavyLockUse } from './lib/heavy-lock.mjs'
 import { agreementStats, stripLegacy, lessonParts, ruleLines, LESSON_ROLES } from './decision-log.mjs'
 import { isLegacy } from './lib/lesson-rules.mjs'
 import { failingLines, planWithoutNotes, triageForce, triageView, decisionsInView, mergePlanFile, decisionType, runNameProblem, PLAN_STATES, planBranch, planBranchProblem, startTier, humanItems, freeGb, formatReport, addedCodeFiles, uiCardProblem, watchLine, planLines, logQueryArgs, runLogRow, updateRunLog, parseRunLog, parseDecisionRows, trendOf, contextBudget, INJECTED_ROLES, askCard, ASK_ID_RE, scorecard, numberSelfDecided } from './lib/orch-run.mjs'
 import { selfDecidedSection } from './lib/ask-advisor.mjs'
 import { measureRun, measureLines } from './lib/run-measure.mjs'
-import { isAppendOnlyFile, resolveAppendOnly } from './lib/plan-merge.mjs'
+import { isAppendOnlyFile, resolveAppendOnly, mergeMainIntoRun } from './lib/plan-merge.mjs'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
 const MAIN = 'main'
@@ -135,7 +140,7 @@ const SENSITIVE_CODE_RE = /auth|permission|password|jwt|session[_-]?id|tokens?\b
 // folder is always this script's own project) or a second positional word stops the command.
 const FLAGS = new Set(['from', 'run', 'started', 'plans', 'plan', 'state', 'round', 'tier', 'sha', 'checked-head','role', 'model', 'effort', 'roles', 'reason', 'card', 'card-status', 'page', 'shots', 'via', 'step', 'check', 'tail', 'tried', 'text', 'min', 'stale-min', 'files', 'cmd', 'id', 'verdict', 'kind', 'confidence', 'rec', 'why', 'forced', 'dup-of', 'command', 'where',
   // facts recorded for the lessons (docs/agent/orchestrator.md "State rules"), and `finish` options
-  'candidates', 'refuted', 'refuted-rules', 'verify-by', 'late-low', 'reappeared', 'miss', 'round-cause', 'gate-event', 'asked', 'ready', 'final-gate', 'final-gate-command', 'final-gate-command-b64', 'final-gate-tail-b64', 'final-gate-plans', 'final-gate-no-plan-file', 'result',
+  'candidates', 'refuted', 'refuted-rules', 'verify-by', 'late-low', 'reappeared', 'miss', 'round-cause', 'gate-event', 'last-failure', 'last-failure-tree', 'asked', 'ready', 'final-gate', 'final-gate-command', 'final-gate-command-b64', 'final-gate-tail-b64', 'final-gate-plans', 'final-gate-no-plan-file', 'result',
   // the hand-off's replan verdict and the builder's receipt
   'replan', 'replan-why', 'not-done', 'failed',
   // `limit`: what a plan reached (orchestrator.limits)
@@ -1178,8 +1183,25 @@ const commands = {
         }
       }
     }
+    // A relaunch from a park (--from-branch) whose plan branch already existed: the saved work (the WIP commit on top of
+    // what the branch had) is put back as uncommitted changes, so the resumed builder sees it (RC8). Only on a clean
+    // folder, when the WIP's parent is in the branch and the WIP itself is not; a conflict leaves the folder as it was.
+    const parkRef = from ? `refs/remotes/origin/${from}` : ''
+    if (parkRef && refExists(parkRef) && !git(wt, 'status', '--porcelain').out
+      && git(wt, 'merge-base', '--is-ancestor', `${parkRef}^`, 'HEAD').status === 0
+      && git(wt, 'merge-base', '--is-ancestor', parkRef, 'HEAD').status !== 0) {
+      const cp = git(wt, 'cherry-pick', '--no-commit', parkRef)
+      if (cp.status === 0) {
+        git(wt, 'reset', '--quiet')
+        lines.push(`put back the saved work of the parked attempt from origin/${from} as uncommitted changes`)
+      } else {
+        git(wt, 'cherry-pick', '--abort')
+        git(wt, 'reset', '--quiet', '--hard')
+        lines.push(`the saved work on origin/${from} does not apply cleanly here; it stays on that branch`)
+      }
+    }
     // Commits the branch already has beyond the run branch: a relaunch or a stopped run continues from them.
-    const ahead = Number(git(wt, 'rev-list', '--count', `${base}..HEAD`).out) || 0
+    const ahead =Number(git(wt, 'rev-list', '--count', `${base}..HEAD`).out) || 0
     // The builder marker, in the worktree's own git dir (never in its files): the scope guard asks about a database write
     // the plan does not list only where this marker names the branch checked out (lib/db-write.mjs).
     const gitDir = git(wt, 'rev-parse', '--absolute-git-dir').out
@@ -1206,6 +1228,28 @@ const commands = {
     if (!head) no(`origin/${branch} not found`)
     if (head !== p.checkedHead) no(`origin/${branch} is at ${head.slice(0, 7)}, not the checked head ${String(p.checkedHead).slice(0, 7)} — the branch changed after its checks`)
     emit({ ok: true, ready: true, branch, head, checkedHead: p.checkedHead, round: p.round ?? 0, tier: p.tier ?? '' }, [`plan ${nnn}: ${branch} at the checked head ${head.slice(0, 7)} — ready to merge on its own`])
+  },
+
+  // The main branch merged into the run branch after the run (its pull request conflicts):
+  //   node scripts/orch-state.mjs merge-main --run <name>
+  // In the merge folder, with a named subject, then pushed. A plan file takes main's text with the run's ticks and
+  // Execution Notes lines put back, an append-only file keeps both sides; any other conflict aborts and names the files.
+  // Refused while the run is running.
+  'merge-main'() {
+    const run = runName()
+    const status = needStatus(run)
+    if (status.phase === 'running' && !deadRunReason(run, status, STALE_MIN)) fail(`run ${run} is running: merge ${MAIN} into its branch after it ends`)
+    const mf = mergeFolder(run)
+    if (!existsSync(mf)) fail(`no merge folder ${mf}`)
+    const rb = runBranch(run)
+    const r = mergeMainIntoRun({ mergeFolder: mf, main: MAIN, runBranch: rb, appendOnly: APPEND_ONLY })
+    if (r.upToDate) emit({ ok: true, merged: false, upToDate: true }, [`${rb} already holds origin/${MAIN}`])
+    if (!r.merged) fail(r.why)
+    emit({ ok: true, merged: true, sha: r.sha, planFiles: r.planFiles, unionFiles: r.unionFiles }, [
+      `merged origin/${MAIN} into ${rb} (${r.sha.slice(0, 7)}) and pushed`,
+      ...r.planFiles.map((x) => `  ${x} conflicted — ${MAIN}'s text kept, the run's ticks and notes put back`),
+      ...r.unionFiles.map((x) => `  ${x} conflicted — an append-only file: both sides' additions kept`),
+    ])
   },
 
   // The merge pin (the script checks, then pushes — one push per merge): after `git merge --no-ff` of the plan branch in the merge folder and
@@ -1299,40 +1343,12 @@ const commands = {
     const slot = USE_SLOTS ? listSlots().find((s) => s.plan === planFile) ?? null : null
     const folder = slot ? slot.path : existsSync(own) ? own : null
     if (!folder) emit({ ok: true, saved: false, why: 'the plan has no folder' }, [`plan ${nnn}: no folder to save`])
-    const changed = git(folder, 'status', '--porcelain').out.split('\n').filter((l) => l && !/^\?\? \.worktree-/.test(l))
-    if (!changed.length) emit({ ok: true, saved: false, why: 'nothing uncommitted' }, [`plan ${nnn}: nothing uncommitted to save`])
-    const branch = `park/${run}-${nnn}`
     fetchOrigin()
-    const head = git(folder, 'rev-parse', 'HEAD').out
-    const local = git(folder, 'rev-parse', '--verify', '--quiet', `refs/heads/${branch}`)
-    const remote = git(folder, 'rev-parse', '--verify', '--quiet', `refs/remotes/origin/${branch}`)
-    const parentSha = local.status === 0 ? local.out : remote.status === 0 ? remote.out : head
-    // A separate index: the folder's own index and branch stay as they are until the commit is safely on origin.
-    const index = join(git(folder, 'rev-parse', '--absolute-git-dir').out || folder, `park-index-${process.pid}`)
-    const gi = (...a) => {
-      const r = spawnSync('git', a, { cwd: folder, encoding: 'utf8', env: { ...process.env, GIT_INDEX_FILE: index } })
-      return { status: r.status ?? 1, out: (r.stdout ?? '').trim(), err: (r.stderr ?? '').trim() }
-    }
-    let commit = ''
-    try {
-      for (const step of [['read-tree', 'HEAD'], ['add', '-A', '--', '.', ':(exclude).worktree-*']]) {
-        const r = gi(...step)
-        if (r.status !== 0) fail(`park-save: git ${step.join(' ')} in ${folder}: ${r.err}`)
-      }
-      const tree = gi('write-tree')
-      if (tree.status !== 0) fail(`park-save: git write-tree in ${folder}: ${tree.err}`)
-      const c = gi('commit-tree', tree.out, '-p', parentSha, '-m', `WIP: park ${run} ${nnn}`, '-m', `The uncommitted work of plan ${nnn} when run ${run} parked it (folder ${folder.replace(/\\/g, '/')}, HEAD ${head.slice(0, 7)}).`)
-      if (c.status !== 0) fail(`park-save: git commit-tree in ${folder}: ${c.err}`)
-      commit = c.out
-    } finally {
-      try {
-        unlinkSync(index)
-      } catch { /* none written */ }
-    }
-    const u = git(folder, 'update-ref', `refs/heads/${branch}`, commit)
-    if (u.status !== 0) fail(`park-save: git update-ref ${branch}: ${u.err}`)
-    const p = git(folder, 'push', '--quiet', 'origin', `${branch}:refs/heads/${branch}`)
-    if (p.status !== 0) emit({ ok: false, saved: true, pushed: false, branch, sha: commit, error: `push of ${branch} failed: ${p.err.split('\n').pop()} — the folder is kept as it was` }, [`plan ${nnn}: saved on ${branch} (${commit.slice(0, 7)}), push failed — folder kept`])
+    const saved = saveWip({ run, nnn, folder, why: 'parked it' })
+    if (!saved.saved && !saved.error) emit({ ok: true, saved: false, why: 'nothing uncommitted' }, [`plan ${nnn}: nothing uncommitted to save`])
+    if (saved.error && !saved.sha) fail(`park-save: ${saved.error}`)
+    const { branch, sha: commit } = saved
+    if (!saved.pushed) emit({ ok: false, saved: true, pushed: false, branch, sha: commit, error: `${saved.error} — the folder is kept as it was` }, [`plan ${nnn}: saved on ${branch} (${commit.slice(0, 7)}), push failed — folder kept`])
     // The work is on origin: clean the folder and give a slot back.
     git(folder, 'reset', '--quiet', '--hard')
     git(folder, 'clean', '-fdq', '--exclude=.worktree-*')
@@ -1532,6 +1548,12 @@ const commands = {
         }
       }
     }
+    // The plan's last failure fingerprint (and the tree it failed on): a relaunch reads it, so "the same reason twice"
+    // and the round budget hold across launches instead of starting again at every launch.
+    if (text('last-failure')) {
+      p.lastFailure = { fp: text('last-failure').slice(0, 240), ...(/^[0-9a-f]{40}$/.test(text('last-failure-tree')) ? { tree: text('last-failure-tree') } : {}), at: nowIso() }
+      p.failureLedger = [...(p.failureLedger ?? []), p.lastFailure].slice(-20)
+    }
     for (const [flag, field] of [['miss', 'misses'], ['round-cause', 'roundCauses'], ['gate-event', 'gateEvents']]) {
       if (text(flag)) p[field] = [...new Set([...(p[field] ?? []), ...text(flag).split(' || ').map((x) => x.trim().slice(0, 300)).filter(Boolean)])]
     }
@@ -1640,11 +1662,16 @@ const commands = {
       'Suspected cause: (a guess) see the output tail; rerun the failing check first',
       `Replan:          ${replan} — ${replanWhy}`,
       ...(args['not-done'] && args['not-done'] !== true ? [`Not done:        ${String(args['not-done'])}`] : []),
-      ...(reset ? [`Reset:           the folder is back at the base ${reset.base.slice(0, 7)}; the discarded attempt is ${reset.from.slice(0, 7)} (git show ${reset.from.slice(0, 7)})`] : []),
+      ...(reset ? [`Reset:           the folder is back at the base ${reset.base.slice(0, 7)}; the earlier attempt ${reset.from.slice(0, 7)} is saved on origin/park/${run}-${nnn}-was-${reset.from.slice(0, 7)}`] : []),
       '',
     ].join('\n'))
     if (reset) {
       const { folder, from, base } = reset
+      // The attempt the reset drops (its commits and any uncommitted file) is pushed first, on its own branch: a reset
+      // never loses work (RC8). A save that fails stops the reset.
+      const kept = saveWip({ run, nnn, folder, why: 'reset the plan to its base', branch: `park/${run}-${nnn}-was-${from.slice(0, 7)}`, parent: from, always: true })
+      if (!kept.pushed) fail(`handoff --reset-base: the attempt ${from.slice(0, 7)} could not be saved on origin before the reset: ${kept.error ?? 'unknown'}`)
+      reset.saved = kept.branch
       for (const step of [['checkout', '--', '.'], ['clean', '-fdq', '--exclude=.worktree-*'], ['reset', '--quiet', '--hard', base]]) {
         const r = git(folder, ...step)
         if (r.status !== 0) fail(`handoff --reset-base: git ${step.join(' ')} in ${folder}: ${r.err}`)
@@ -1666,10 +1693,11 @@ const commands = {
       if (reset) {
         st.plans[nnn].resetToBase = reset.base
         st.plans[nnn].resetFrom = reset.from
+        if (reset.saved) st.plans[nnn].resetSaved = reset.saved
       }
       writeStatus(run, st)
     }
-    emit({ ok: true, path: rel, ...(reset ? { resetToBase: reset.base, resetFrom: reset.from } : {}) }, [`hand-off file ${rel}`, ...(reset ? [`${reset.folder.replace(/\\/g, '/')}: reset to the base ${reset.base.slice(0, 7)} (discarded ${reset.from.slice(0, 7)})`] : [])])
+    emit({ ok: true, path: rel, ...(reset ? { resetToBase: reset.base, resetFrom: reset.from, resetSaved: reset.saved } : {}) }, [`hand-off file ${rel}`, ...(reset ? [`${reset.folder.replace(/\\/g, '/')}: reset to the base ${reset.base.slice(0, 7)} (the attempt ${reset.from.slice(0, 7)} is saved on ${reset.saved})`] : [])])
   },
 
   note() {
@@ -1842,13 +1870,21 @@ const commands = {
     const dead = deadRunReason(run, status, staleMin)
     const closed = dead ? closeRun(run, status, dead) : null
     const w = watchLine(status, { nowMs: Date.now(), staleMin })
+    // The heavy-job places in use on this PC (lib/heavy-lock.mjs), while the run runs: one line under the state line and
+    // `heavy` in the JSON; the state line (RUNNING …) stays as its readers compare it.
+    let heavy = null
+    if (status.phase === 'running' && !closed) {
+      const use = heavyLockUse()
+      heavy = { held: use.held.length, max: use.max }
+    }
+    const shown = heavy ? [w.line, `  heavy jobs on this PC: ${heavy.held}/${heavy.max}`] : [w.line]
     // One line per plan under the run's line: stage, round, tier + model, minutes in that stage, the last calls.csv row.
     const csv = join(runsDir(), run, 'calls.csv')
     const perPlan = planLines(status, { nowMs: Date.now(), calls: existsSync(csv) ? readFileSync(csv, 'utf8') : '' })
     // Then one card per open ask: the plan still asking, no answer file yet.
     const asks = openAsks(run, status)
-    emit({ ok: !w.stuck, stuck: w.stuck, line: w.line, phase: status.phase ?? 'unknown', updatedAt: status.updatedAt ?? null, asks: asks.map((a) => ({ id: a.id, plan: a.plan, kind: a.kind, humanOnly: a.humanOnly })), ...(closed ? { closed: true, brain: closed.brain } : {}) },
-      [w.line, ...(closed ? [...closed.folders, ...closed.asks, ...(closed.brain ? [closed.brain] : [])] : []), ...perPlan, ...asks.flatMap((a) => ['', ...askCard(a, run)])])
+    emit({ ok: !w.stuck, stuck: w.stuck, line: w.line, phase: status.phase ?? 'unknown', updatedAt: status.updatedAt ?? null, asks: asks.map((a) => ({ id: a.id, plan: a.plan, kind: a.kind, humanOnly: a.humanOnly })), ...(heavy ? { heavy } : {}), ...(closed ? { closed: true, brain: closed.brain } : {}) },
+      [...shown, ...(closed ? [...closed.folders, ...closed.asks, ...(closed.brain ? [closed.brain] : [])] : []), ...perPlan, ...asks.flatMap((a) => ['', ...askCard(a, run)])])
   },
 
   // Every running run's open questions, as the cards `watch` prints, for the session's own check and the
@@ -2008,6 +2044,51 @@ function closeRun(run, status, reason) {
 }
 
 /**
+ * A plan folder's work saved on origin before anything resets or leaves it (RC8): its tracked changes and new files
+ * (never an ignored one) as one commit `WIP: <run> <NNN>` on `branch` (default park/<run>-<NNN>, on top of that
+ * branch when an earlier save made it, else on the folder's HEAD), pushed. The folder itself is not touched.
+ * `always`: a clean folder still gets its HEAD pushed to `branch` (the commits a reset would drop).
+ * Returns { saved, pushed, branch, sha, error? }; saved false (no error) when there was nothing to save.
+ */
+function saveWip({ run, nnn, folder, why = 'saved it', branch = `park/${run}-${nnn}`, parent = null, always = false }) {
+  const changed = git(folder, 'status', '--porcelain').out.split('\n').filter((l) => l && !/^\?\? \.worktree-/.test(l))
+  const head = git(folder, 'rev-parse', 'HEAD').out
+  if (!changed.length && !always) return { saved: false, pushed: false, branch }
+  let commit = head
+  if (changed.length) {
+    const local = git(folder, 'rev-parse', '--verify', '--quiet', `refs/heads/${branch}`)
+    const remote = git(folder, 'rev-parse', '--verify', '--quiet', `refs/remotes/origin/${branch}`)
+    const parentSha = parent ?? (local.status === 0 ? local.out : remote.status === 0 ? remote.out : head)
+    // A separate index: the folder's own index and branch stay as they are until the commit is safely on origin.
+    const index = join(git(folder, 'rev-parse', '--absolute-git-dir').out || folder, `park-index-${process.pid}`)
+    const gi = (...a) => {
+      const r = spawnSync('git', a, { cwd: folder, encoding: 'utf8', env: { ...process.env, GIT_INDEX_FILE: index } })
+      return { status: r.status ?? 1, out: (r.stdout ?? '').trim(), err: (r.stderr ?? '').trim() }
+    }
+    try {
+      for (const step of [['read-tree', 'HEAD'], ['add', '-A', '--', '.', ':(exclude).worktree-*']]) {
+        const r = gi(...step)
+        if (r.status !== 0) return { saved: false, pushed: false, branch, error: `git ${step.join(' ')} in ${folder}: ${r.err}` }
+      }
+      const tree = gi('write-tree')
+      if (tree.status !== 0) return { saved: false, pushed: false, branch, error: `git write-tree in ${folder}: ${tree.err}` }
+      const c = gi('commit-tree', tree.out, '-p', parentSha, '-m', `WIP: park ${run} ${nnn}`, '-m', `The uncommitted work of plan ${nnn} when run ${run} ${why} (folder ${folder.replace(/\\/g, '/')}, HEAD ${head.slice(0, 7)}).`)
+      if (c.status !== 0) return { saved: false, pushed: false, branch, error: `git commit-tree in ${folder}: ${c.err}` }
+      commit = c.out
+    } finally {
+      try {
+        unlinkSync(index)
+      } catch { /* none written */ }
+    }
+  }
+  const u = git(folder, 'update-ref', `refs/heads/${branch}`, commit)
+  if (u.status !== 0) return { saved: false, pushed: false, branch, error: `git update-ref ${branch}: ${u.err}` }
+  const p = git(folder, 'push', '--quiet', 'origin', `${branch}:refs/heads/${branch}`)
+  if (p.status !== 0) return { saved: true, pushed: false, branch, sha: commit, error: `push of ${branch} failed: ${p.err.split('\n').pop()}` }
+  return { saved: true, pushed: true, branch, sha: commit }
+}
+
+/**
  * The builder folders of a stopped run's unmerged plans: a clean one is detached (the plan branch stays with its commits and
  * is free for a slot or a relaunch), one with uncommitted work is kept and named. One line per folder.
  */
@@ -2024,7 +2105,11 @@ function freeBuilderFolders(run, status) {
     }
     const work = workChanges(st.out)
     if (work.length) {
-      lines.push(`plan ${p.nnn}: folder ${folder.replace(/\\/g, '/')} kept — uncommitted work: ${work.slice(0, 5).map((l) => l.slice(3)).join(', ')}${work.length > 5 ? ` and ${work.length - 5} more` : ''}`)
+      // The work is saved on origin before the run lets go of it (the folder stays as it is for the relaunch).
+      const s = saveWip({ run, nnn: p.nnn, folder, why: 'stopped' })
+      const where = s.pushed ? `; saved on ${s.branch} (${s.sha.slice(0, 7)}) and pushed` : `; NOT saved on origin: ${s.error ?? 'unknown'}`
+      if (s.pushed) p.parkBranch = s.branch
+      lines.push(`plan ${p.nnn}: folder ${folder.replace(/\\/g, '/')} kept — uncommitted work: ${work.slice(0, 5).map((l) => l.slice(3)).join(', ')}${work.length > 5 ? ` and ${work.length - 5} more` : ''}${where}`)
       continue
     }
     const here = git(folder, 'branch', '--show-current').out
