@@ -75,7 +75,7 @@
   }
 
   .stock-count__past-line--total {
-    font-weight: 600;
+    font-weight: var(--fw-semibold);
   }
 
   .stock-count__past-list--money {

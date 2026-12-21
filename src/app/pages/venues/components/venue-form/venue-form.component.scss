@@ -87,6 +87,12 @@
 
     opacity: 0;
     cursor: pointer;
+
+    // A blocked file box (appDisabledWhy) does not promise a click.
+    &:disabled,
+    &[aria-disabled='true'] {
+      cursor: not-allowed;
+    }
   }
 
   .form-section {

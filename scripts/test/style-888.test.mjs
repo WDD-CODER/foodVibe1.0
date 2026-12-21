@@ -180,7 +180,7 @@ test('the gaps the collapse rule cancels are the parents own gaps', () => {
   has('app/pages/join/join.page.scss', 'gap: var(--space-3);')
   has('app/pages/requests/components/new-request-dialog/new-request-dialog.component.scss', 'gap: var(--space-3);')
   has('app/pages/public-request/public-request.page.scss', '.pb-kinds {\n  display: flex;\n  flex-direction: column;\n  gap: var(--space-3);')
-  has('app/pages/public-request/public-request.page.scss', '.pb-card {\n  display: flex;\n  flex-direction: column;\n  gap: var(--space-4);')
+  has('app/pages/public-request/public-request.page.scss', '.pb-card {\n  --stack-gap: var(--space-4);')
   has('app/pages/public-request/public-request.page.scss', '.pb-fields {\n  display: flex;\n  flex-direction: column;\n  gap: var(--space-4);')
   has('app/pages/restaurant-menu/components/menu-dish-dialog/menu-dish-dialog.component.scss', 'gap: 0.875rem;')
   has('app/pages/settings/components/team-tab/team-tab.component.scss', 'gap: var(--space-3);')
