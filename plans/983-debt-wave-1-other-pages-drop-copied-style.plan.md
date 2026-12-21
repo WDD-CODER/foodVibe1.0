@@ -106,6 +106,7 @@ src/app/pages/welcome/**/*.html
 _shared/debt-baseline.json
 scripts/test/debt-983.test.mjs
 scripts/test/style-703.test.mjs
+docs/workflow-kit/manifest.json
 ```
 
 ## Read Scope
