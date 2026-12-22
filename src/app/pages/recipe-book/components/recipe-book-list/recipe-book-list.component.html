@@ -283,7 +283,16 @@
                     {{ row.allergens.length }}
                   </button>
                   @if (allergenExpand.isExpanded(row.recipe._id)) {
-                    <div class="c-dense-chip-grid">
+                    <!-- The open chips stand where the chip was (it hides): a press on them closes back to the chip. -->
+                    <div
+                      class="c-dense-chip-grid allergen-chips-close"
+                      role="button"
+                      tabindex="0"
+                      [attr.aria-expanded]="true"
+                      (click)="allergenExpand.toggleOne(row.recipe._id)"
+                      (keydown.enter)="allergenExpand.toggleOne(row.recipe._id)"
+                      (keydown.space)="$event.preventDefault(); allergenExpand.toggleOne(row.recipe._id)"
+                    >
                       @for (a of row.allergens; track a) {
                         <span class="c-chip c-chip--tag c-chip--square c-chip--allergen">{{ a | translatePipe }}</span>
                       }
