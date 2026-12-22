@@ -45,7 +45,7 @@ import { parkClass } from './lib/run-measure.mjs'
 import { scopeWithoutHotspots } from './lib/plan-graph.mjs'
 import { readAgent, claudeArgs, runAgent, parseResult, passedModel } from './lib/claude-run.mjs'
 import { isSensitive } from './ship-prep.mjs'
-import { adviseAsk, declineReason, advisorOff, weakenedTest, scopePathProblem, ADVISOR_MAX_PATHS } from './lib/ask-advisor.mjs'
+import { adviseAsk, declineReason, advisorOff, weakenedTest, scopePathProblem, ADVISOR_MAX_PATHS, raisesDebtBaseline, DEBT_FIX_OPTION } from './lib/ask-advisor.mjs'
 import { applyStaged, stagedFiles } from './lib/staged-claude.mjs'
 import { notifyHuman } from './lib/notify.mjs'
 import { visualStep, realVisualDriver, familiesOnPlan, uiFileMatcher, loadRoutes, STAGE as VISUAL_STAGE } from './lib/visual-check.mjs'
@@ -101,7 +101,7 @@ const UI_SEED = String("" ?? '').trim()
 const UI_CATALOG = String("" ?? '').trim()
 const DESIGN_SETTINGS = { enginePrefix: "c-" || '', globalStylesheet: "src/styles.scss" || '', componentFiles: [].concat(["src/app/**/*.component.ts"]).filter(Boolean), tokenPrefixes: ["--color-", "--fs-", "--radius-"].filter(Boolean) }
 // The look and the page recipes a builder reads before UI work (reuse.designDoc, reuse.pageRecipesDoc; '' = none).
-const DESIGN_DOCS = { look: "" || '', recipes: "" || '' }
+const DESIGN_DOCS = { look: ".interface-design/system.md" || '', recipes: "docs/agent/house-style.md" || '' }
 const SERVER_ROOT = 'server/'
 const MERGE_CHECKS_MODE = "build"
 const GATE_TIMEOUT_MIN = Number(45) || 15
@@ -749,6 +749,15 @@ export function askOptions({ kind, options = [], recommendation = null, paths = 
   opts = [rec, ...opts.filter((o) => o !== rec)]
   return { options: opts, recommendation: 1 }
 }
+/**
+ * A scope ask that would raise the debt baseline: the Human's alone (the advisor never answers it), with fixing the
+ * code as the recommended option and the raise still offered. Any other ask is returned as it is.
+ */
+export function guardDebtAsk(q, paths) {
+  if (!raisesDebtBaseline(paths)) return q
+  const rest = (q.options ?? []).filter((o) => o !== DEBT_FIX_OPTION)
+  return { ...q, humanOnly: true, options: [DEBT_FIX_OPTION, ...(rest.length ? rest : [`approved: ${paths.join(', ')}`])], recommendation: 1 }
+}
 /** The project paths an answer text names (`approved: a, b` or bare paths): a token with a `/` or a file extension. */
 export function scopePaths(text) {
   return [...new Set(String(text ?? '').split(/[\s,;`'"()]+/).map((t) => t.replace(/[.:]+$/, '')).filter((t) => !/^[a-z]+:/i.test(t) && !t.includes('..') && /^[\w@.\-*]+(?:\/[\w@.\-*]+)+$|^[\w@\-]+\.[A-Za-z0-9]{1,8}$/.test(t)))]
@@ -1364,7 +1373,9 @@ async function main() {
       const files = info?.branch ? git(ROOT, 'diff', '--name-only', `origin/${RUN_BRANCH}...${info.branch}`).out.split('\n').filter(Boolean).slice(0, 30) : []
       park(reason, { quiet: true })
       const stated = q.stated !== false
-      const o = askOptions({ kind: q.kind, options: q.options ?? [], recommendation: q.recommendation ?? null, paths: q.kind === 'scope' ? scopePaths(`${q.question} ${reason}`) : [] })
+      const askPaths = q.kind === 'scope' ? scopePaths(`${q.question} ${reason}`) : []
+      q = guardDebtAsk(q, askPaths)
+      const o = askOptions({ kind: q.kind, options: q.options ?? [], recommendation: q.recommendation ?? null, paths: askPaths })
       // tier/escalated: the advisor never retries a plan whose judgment-tier builder already failed (INV-1).
       const context = { reason: String(reason).slice(0, 600), at: nowIso(), goal: goalLine(readFileSync(join(ROOT, l.path), 'utf8')), files, tier: ctx.tier, escalated: Boolean(ctx.escalated), ...extra }
       const a = writeAsk(runDir, { nnn, kind: q.kind, humanOnly: q.humanOnly ?? humanOnlyAsk(q.kind, stated), question: q.question, ...o, context })
@@ -2015,7 +2026,7 @@ async function main() {
   const applyScopeAnswer = async (nnn, ask, ans) => {
     // A decision about the plan's content becomes an amendment in the plan (run branch and main), so the builder and the
     // review read the answer as part of the plan instead of a contradiction (a "replan needed" park).
-    if (ask.kind !== 'scope' && !mechanicalAnswer(ans.answer)) {
+    if (amendsPlan(ask, ans)) {
       const a = { id: ask.id, by: ans.by, question: ask.question, answer: ans.answer }
       const edit = (t) => withAmendment(t, a)
       const subject = () => `plan(${nnn}): amendment — the answer to ask ${ask.id} of run ${RUN}`
@@ -2615,6 +2626,13 @@ export function withAmendment(text, { id, by, question, answer, date = new Date(
 }
 /** True for an answer that is one of the run's own mechanical options, not a decision about the plan's content. */
 export const mechanicalAnswer = (answer) => /^(?:approved|park|retry|review again|continue):/i.test(String(answer ?? '').trim())
+/**
+ * True when an answer is written into the plan as an amendment: a decision about the plan's content, given by the
+ * Human. An advisor's answer is an option the builder itself wrote and recommended: as an amendment it would let the
+ * builder change its own plan's criteria (the review reads "this answer overrides the plan text above") with no Human,
+ * so it goes only into the builder's task (ANSWER), as every answer did before.
+ */
+export const amendsPlan = (ask, ans) => ask?.kind !== 'scope' && ans?.by === 'human' && !mechanicalAnswer(ans?.answer)
 
 const SCOPE_PUSH_TRIES = 3
 /**

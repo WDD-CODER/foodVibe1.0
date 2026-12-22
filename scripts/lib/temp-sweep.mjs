@@ -14,7 +14,7 @@ import { readdirSync, lstatSync, rmSync, unlinkSync, rmdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 
-export const TEMP_PATTERNS = []
+export const TEMP_PATTERNS = ["mongo-mem-*","karma-*","fv-zip-*","fv-ingest-*","fv-evil-*","*:ssr","mat-debug-*.log","DANS-*.log","*.cpuprofile","chrome_chrome_url_fetcher_*"]
 export const TEMP_MAX_AGE_HOURS = Number(24) || 24
 export const SLOT_CACHES = [".angular/cache"]
 
