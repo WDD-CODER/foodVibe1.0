@@ -64,6 +64,8 @@
     position: sticky;
     inset-block-end: 0;
     padding: var(--space-3) var(--space-4);
+    // The Human's look for the phone (2026-12-22): the save buttons sit at the bar's start, not its end.
+    place-content: baseline;
     background: var(--bg-glass-strong);
     box-shadow: var(--shadow-card);
   }

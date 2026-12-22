@@ -675,18 +675,21 @@ export class RecipeBookListComponent implements OnInit, OnDestroy {
   }
 
   // UI handlers — expanded chip cells
-  /** Close allergen chips view on outside click — guard header column clicks. */
+  /**
+   * Close allergen chips view on outside click — guard header column clicks. A press on another row's chip (every
+   * other row reports it as "outside") leaves that row to its own toggle, so a second press on an open chip closes it.
+   */
   protected closeAllergenView(clickTarget?: EventTarget | null): void {
     const el = clickTarget instanceof HTMLElement ? clickTarget : null
     if (el?.closest('.table-header .col-allergens')) return
-    this.allergenExpand.closeAll()
+    this.allergenExpand.closeAllExcept(el?.closest<HTMLElement>('.allergen-btn-wrapper')?.dataset['rowId'])
   }
 
-  /** Close labels chips view on outside click — guard header column clicks. */
+  /** Close labels chips view on outside click — guard header column clicks; same row rule as the allergens. */
   protected closeLabelsView(clickTarget?: EventTarget | null): void {
     const el = clickTarget instanceof HTMLElement ? clickTarget : null
     if (el?.closest('.table-header .col-labels')) return
-    this.labelsExpand.closeAll()
+    this.labelsExpand.closeAllExcept(el?.closest<HTMLElement>('.labels-btn-wrapper')?.dataset['rowId'])
   }
 
   private resetExpandedCells(): void {
