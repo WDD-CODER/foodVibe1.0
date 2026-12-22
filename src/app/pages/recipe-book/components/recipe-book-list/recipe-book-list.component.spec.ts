@@ -265,4 +265,41 @@ describe('RecipeBookListComponent', () => {
       expect(open('s1')).toHaveBeenCalledWith(['/recipe-builder', 'r9'])
     })
   })
+
+  describe('an open allergen chip closes on a second press (2026-12-22)', () => {
+    type Cells = {
+      allergenExpand: { toggleOne(id: string): void; isExpanded(id: string): boolean }
+      closeAllergenView(target: EventTarget | null): void
+    }
+    const wrapper = (id: string): HTMLElement => {
+      const el = document.createElement('div')
+      el.className = 'allergen-btn-wrapper'
+      el.dataset['rowId'] = id
+      const button = document.createElement('button')
+      el.appendChild(button)
+      return button
+    }
+
+    it('another row reporting the press as outside leaves the pressed row to its own toggle', () => {
+      const cells = component as unknown as Cells
+      cells.allergenExpand.toggleOne('r1')
+      const press = wrapper('r1')
+      // the pointer-down: every other row's wrapper reports it as an outside press
+      cells.closeAllergenView(press)
+      expect(cells.allergenExpand.isExpanded('r1')).toBeTrue()
+      // the click: the chip's own toggle closes it
+      cells.allergenExpand.toggleOne('r1')
+      expect(cells.allergenExpand.isExpanded('r1')).toBeFalse()
+    })
+
+    it('a press on another row closes the open one, and a press outside every row closes all', () => {
+      const cells = component as unknown as Cells
+      cells.allergenExpand.toggleOne('r1')
+      cells.closeAllergenView(wrapper('r2'))
+      expect(cells.allergenExpand.isExpanded('r1')).toBeFalse()
+      cells.allergenExpand.toggleOne('r1')
+      cells.closeAllergenView(document.body)
+      expect(cells.allergenExpand.isExpanded('r1')).toBeFalse()
+    })
+  })
 })
