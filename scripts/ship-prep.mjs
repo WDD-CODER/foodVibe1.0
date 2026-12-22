@@ -26,7 +26,7 @@ const BASELINE_PATH = join(repoRoot, '.claude', '.ship-baseline')
 // Sensitive paths (a FAST lane is never taken over one). kit.config.json security.sensitivePaths: a regex
 // string replaces this default, a list of globs (`**` any depth, `*` within a folder) is added to it.
 const DEFAULT_SENSITIVE_RE = /auth|crypto|guard|interceptor|security|payment|migration|schema|\.env|server\/routes|package(-lock)?\.json|\.github\/workflows|\.claude\/(settings|commands\/ship)\./
-const SENSITIVE_CFG = "auth|crypto|guard|interceptor|security|payment|migration|schema|\\.env|server\\/routes|package(-lock)?\\.json|\\.github\\/workflows|\\.claude\\/(settings|commands\\/ship)\\."
+const SENSITIVE_CFG = "auth|crypto|guard|interceptor|security|payment|migration|schema|\\.env|server\\/routes|package(-lock)?\\.json|\\.github\\/workflows|\\.claude\\/(settings|commands\\/ship)\\.|_shared\\/debt-baseline\\.json"
 const globRe = (g) => new RegExp(`^${g.split('**').map((part) => part.split('*').map((s) => s.replace(/[.+?^${}()|[\]\\]/g, '\\$&')).join('[^/]*')).join('.*')}$`)
 function sensitiveTests() {
   if (Array.isArray(SENSITIVE_CFG)) return [DEFAULT_SENSITIVE_RE, ...SENSITIVE_CFG.filter(Boolean).map(globRe)]

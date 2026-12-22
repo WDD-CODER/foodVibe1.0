@@ -13,7 +13,7 @@ export const id = 'page-recipe'
 
 const SETTINGS = {
   componentFiles: ["src/app/**/*.component.ts"],
-  pageRecipesDoc: "" || '',
+  pageRecipesDoc: "docs/agent/house-style.md" || '',
 }
 
 const list = (v) => (Array.isArray(v) ? v.filter((x) => typeof x === 'string' && x) : [])

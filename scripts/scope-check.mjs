@@ -373,7 +373,7 @@ function cmdCausedBy(args) {
 }
 
 // The plan's `Page recipe:` lines name real recipes (scripts/lib/page-recipe.mjs); the gate asks for a line when needed.
-const PAGE_RECIPES_DOC = "" || ''
+const PAGE_RECIPES_DOC = "docs/agent/house-style.md" || ''
 function cmdRecipe(args) {
   if (!args.plan || args.plan === true) fail('--recipe requires --plan=<path>')
   const planPath = normalize(args.plan)

@@ -1,10 +1,10 @@
 {
   "kit": {
-    "version": "3.13.0"
+    "version": "3.13.1"
   },
   "source": "github:WDD-CODER/ai-workflow-kit",
-  "ref": "v3.13.0",
-  "commit": "dcc5b1848d3bf90801a51fa1ddd6a334a83e4317",
+  "ref": "v3.13.1",
+  "commit": "12d89ff64e83af989512e24fedd13c3562e45671",
   "packs": [
     "angular",
     "node-express"
@@ -93,7 +93,7 @@
       "source": "core/.claude/commands/end-session.md"
     },
     ".claude/commands/feat.md": {
-      "sha256": "2db82529d67232ca0f3832341e97d74a18938b3456c4daa02b7156fabfca7f6c",
+      "sha256": "a59f7e9fe3204f9f171663434b61e5bcbe048aa34d8c2fb1b7879bb512a6d09b",
       "kind": "managed",
       "source": "core/.claude/commands/feat.md"
     },
@@ -1008,7 +1008,7 @@
       "source": "core/scripts/inventory.mjs"
     },
     "scripts/kit-checks.mjs": {
-      "sha256": "6a2e08fa57df179675081907092288fdd2cbbf8f4da80bffb8081e4cdfe3a78b",
+      "sha256": "f24424941616d60e25970243a1ac8fa763a8c77c6219d19589e81408f64175a7",
       "kind": "managed",
       "source": "core/scripts/kit-checks.mjs"
     },
@@ -1028,7 +1028,7 @@
       "source": "core/scripts/lib/affected-tests.mjs"
     },
     "scripts/lib/ask-advisor.mjs": {
-      "sha256": "48a5bedde83d6736a35bcca39cc9ee51e66dde8ec05d41c164f5b097b18ef042",
+      "sha256": "8a8fb44dd1825f342b20bd1b1cde18f5c920cca2f96b47641619065a9aed0405",
       "kind": "managed",
       "source": "core/scripts/lib/ask-advisor.mjs"
     },
@@ -1058,7 +1058,7 @@
       "source": "core/scripts/lib/checks/inventory-fresh.mjs"
     },
     "scripts/lib/checks/page-recipe.mjs": {
-      "sha256": "80144336740feee34361e643e2711b23acbd447836ca5ecf90f58629bc4db297",
+      "sha256": "0d92c85c621aae7f6216d1f8423c11e1290f824b9109e3d3dbae8cafdbeecd44",
       "kind": "managed",
       "source": "core/scripts/lib/checks/page-recipe.mjs"
     },
@@ -1098,7 +1098,7 @@
       "source": "core/scripts/lib/db-write.mjs"
     },
     "scripts/lib/debt-baseline.mjs": {
-      "sha256": "c389cd1fddea00f29f75b528dc07d2f650a69ab4577c2b57e6c7d4eac188373a",
+      "sha256": "cf17a939c8d3059de1e78b35cb4a1814bfe840e0f8c77856b6ba61ad0c744042",
       "kind": "managed",
       "source": "core/scripts/lib/debt-baseline.mjs"
     },
@@ -1338,7 +1338,7 @@
       "source": "core/scripts/lib/style-local-control.mjs"
     },
     "scripts/lib/temp-sweep.mjs": {
-      "sha256": "5ffce9f96aa5c337df2b4395c1328cc3a6ec661eb800c6d1ba2bebfba5b70b7b",
+      "sha256": "88fc020af086009c36f7c43114fc3c48a318ac795f76853f693de13ea05189be",
       "kind": "managed",
       "source": "core/scripts/lib/temp-sweep.mjs"
     },
@@ -1348,7 +1348,7 @@
       "source": "core/scripts/lib/todo-parse.mjs"
     },
     "scripts/lib/ui-guard.mjs": {
-      "sha256": "25004b138f34ea09ce9d333c2cb199ebd9cc2019203a00e83166cff1c2bb1f09",
+      "sha256": "1fc3bfc68dcd86425443af12500de2841e1b043e6c80b57c797b84c682f3edb3",
       "kind": "managed",
       "source": "core/scripts/lib/ui-guard.mjs"
     },
@@ -1383,7 +1383,7 @@
       "source": "core/scripts/orch-preflight.mjs"
     },
     "scripts/orch-state.mjs": {
-      "sha256": "0ef1bb31863205ac352f97a6e6709faa84d155cd88b2118411602ec72bfe0387",
+      "sha256": "ec84a04c7236b5051ebe903a267da3839d174c9f4f8a6d2bcbd26db7614e653b",
       "kind": "managed",
       "source": "core/scripts/orch-state.mjs"
     },
@@ -1478,7 +1478,7 @@
       "source": "core/scripts/run-asks-hook.mjs"
     },
     "scripts/run-plans.mjs": {
-      "sha256": "e8a99241707ad457a1762888fb9713942209062382eb6437db41a9420b5915c0",
+      "sha256": "e8d88dd5758a3a717a7ab4073c0f33fc28398107248e39e44b514fd38f9cc855",
       "kind": "managed",
       "source": "core/scripts/run-plans.mjs"
     },
@@ -1503,7 +1503,7 @@
       "source": "core/scripts/run-supervisor.mjs"
     },
     "scripts/scope-check.mjs": {
-      "sha256": "1fb0e75ca90e47504454c48c591392ce8846b012d15b8526803f68af2bf5dd8d",
+      "sha256": "fa33173d856c739f38a0cba42f797e4a9a65d9b63618c0a7a37f87c112d3b5d7",
       "kind": "managed",
       "source": "core/scripts/scope-check.mjs"
     },
@@ -1548,7 +1548,7 @@
       "source": "core/scripts/session-startup.sh"
     },
     "scripts/ship-prep.mjs": {
-      "sha256": "f72a4aad566035f8c42b64dfc2529ccb5e41296c3863055a0751cbb0e84e0b19",
+      "sha256": "bc985a61a58b898cd463bf086935f39a5f4758b0a54617faa5e29de4dc92a535",
       "kind": "managed",
       "source": "core/scripts/ship-prep.mjs"
     },
@@ -1688,7 +1688,7 @@
       "base": ".kit/base/.claude/commands/fix.md.base"
     },
     ".claude/references/prd-template.md": {
-      "sha256": "ef3b9efe726701e868f9985111d0f4b9e99d1c391c5a06a32a49b0efb2de5a6a",
+      "sha256": "f12a250cd503a2b21fdb1fdbe0eb12b96da4c1d75f0253818d7b8cce6b41374c",
       "base": ".kit/base/.claude/references/prd-template.md.base"
     },
     ".claude/settings.json": {
@@ -1715,8 +1715,8 @@
       "sha256": "059df6041f98205c531e8fbe04ca23a41191951cfb7b5c158af994cd01a77f52",
       "base": ".kit/base/.claude/skills/techdebt/SKILL.md.base"
     },
-    ".cursor/rules/auth-and-logging-must-use-skill.mdc": "ea769c78d32aff10153c4058042ee49b7f3e8d42099e6e233a4c20117c419cad",
-    ".cursor/rules/security.mdc": "a6cae5ccae91d2e6edc94dd5d7f1bf60c2602de860a21e791cafaf4a25320ec1",
+    ".cursor/rules/auth-and-logging-must-use-skill.mdc": "6573a527a149b02a6df81022c0efaff891439f29e616ff211eac71f89bc14094",
+    ".cursor/rules/security.mdc": "52bb4317bbd7511419daba586877867367b3675504ef4660917529a04bb52ee7",
     ".github/workflows/ci.yml": {
       "sha256": "c269b2b475c5d8b3202c3807e91ed8c4f154733248b268a1174fb9c005b5c3d9",
       "base": ".kit/base/.github/workflows/ci.yml.base"

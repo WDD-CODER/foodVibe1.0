@@ -130,7 +130,7 @@ const GATE_TIMEOUT_MIN = 45
 // built-in list, a list of globs is added to it.
 const DEFAULT_SENSITIVE_RE = /auth|crypto|guard|interceptor|security|permission|payment|migration|secret|\.env|\.github\/workflows/i
 const picomatch = createRequire(import.meta.url)('picomatch') // scripts/node_modules (the scope guard needs it too)
-const SENSITIVE_CFG ="auth|crypto|guard|interceptor|security|payment|migration|schema|\\.env|server\\/routes|package(-lock)?\\.json|\\.github\\/workflows|\\.claude\\/(settings|commands\\/ship)\\."
+const SENSITIVE_CFG ="auth|crypto|guard|interceptor|security|payment|migration|schema|\\.env|server\\/routes|package(-lock)?\\.json|\\.github\\/workflows|\\.claude\\/(settings|commands\\/ship)\\.|_shared\\/debt-baseline\\.json"
 // Added lines that name auth or permission code (the security reviewer runs on them whatever the file path).
 // No word boundary before the stems, so camelCase names (checkAuthToken, hasPermission) match too.
 const SENSITIVE_CODE_RE = /auth|permission|password|jwt|session[_-]?id|tokens?\b|\broles?\b/i

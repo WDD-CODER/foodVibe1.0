@@ -16,6 +16,16 @@ export function advisorOff(planText) {
   return /^\s*(?:[-*]\s*)?Advisor:\s*off\b/im.test(String(planText ?? ''))
 }
 
+/**
+ * The debt ratchet's baseline (paths.debtBaseline; any `debt-baseline.json`). A plan that asks to write it asks to raise
+ * the debt the project allows: across an installed project's runs the advisor granted that 19 times, so the ratchet only
+ * went up. Such an ask is the Human's, and its recommended option is to fix the code instead (DEBT_FIX_OPTION).
+ */
+export const DEBT_BASELINE_RE = /(^|\/)debt-baseline\.json$/i
+export const DEBT_FIX_OPTION = 'retry: do not raise the debt baseline; fix the new debt in the plan\'s own files with the existing shared piece (kit-checks names it)'
+/** True when a scope ask's paths include the debt baseline. */
+export const raisesDebtBaseline = (paths) => (paths ?? []).some((p) => DEBT_BASELINE_RE.test(String(p).replace(/\\/g, '/')))
+
 // Paths the advisor never grants: secrets, dependencies, CI and hooks, migrations, other plans, the Human's decisions.
 const DENY = [
   [/(^|\/)\.env(\.|$)/i, 'an environment file'],
@@ -29,6 +39,7 @@ const DENY = [
   [/(^|\/)\.claude\//i, 'Claude Code configuration (.claude/)'],
   [/^\.kit\//i, 'the kit configuration (.kit/)'],
   [/^docs\/brain\/(invariants\.md|human-decisions\.md|decisions\/)/i, 'an architecture rule or a Human decision'],
+  [DEBT_BASELINE_RE, 'the debt baseline (only the Human raises it)'],
 ]
 /**
  * Why the advisor will not add `path` to a plan's scope, or null when it may. A `*.test.*` / `*.spec.*` file that is
