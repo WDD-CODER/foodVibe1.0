@@ -43,4 +43,7 @@ test('the menu import has two columns from the desktop width', () => {
 
 test('the menu import upload button is as wide as its text', () => {
   assert.match(blocks(menuImport, '.menu-import__pick {')[0], /justify-self: start;/)
+  const name = blocks(menuImport, '.menu-import__pick span {')[0]
+  assert.match(name, /white-space: normal;/)
+  assert.match(name, /overflow-wrap: anywhere;/)
 })
