@@ -182,6 +182,19 @@ describe('InboxPage (plan 677)', () => {
     expect(el().querySelectorAll('.c-list > .c-list-row[data-testid="inbox-row"]').length).toBe(2)
   })
 
+  it('the list frame clips nothing and its corner cells round themselves (plan 1001)', async () => {
+    conversations.set([row('1', 'א'), row('2', 'ב')])
+    await create()
+    const frame = el().querySelector<HTMLElement>('.ibx-frame')!
+    expect(getComputedStyle(frame).overflow).toBe('visible')
+    const cells = frame.querySelectorAll<HTMLElement>('.c-list-body-cell')
+    const radius = getComputedStyle(frame).borderTopLeftRadius
+    expect(getComputedStyle(cells[0]).borderStartStartRadius).toBe(radius)
+    expect(getComputedStyle(cells[1]).borderStartEndRadius).toBe(radius)
+    expect(getComputedStyle(cells[2]).borderEndStartRadius).toBe(radius)
+    expect(getComputedStyle(cells[3]).borderEndEndRadius).toBe(radius)
+  })
+
   it('orders rows unread first, then newest first, with the holder tag of each', async () => {
     conversations.set([
       row('1', 'ישן', { lastMessageAt: NOW - 5000, status: 'human', assignedTo: 'other' }),

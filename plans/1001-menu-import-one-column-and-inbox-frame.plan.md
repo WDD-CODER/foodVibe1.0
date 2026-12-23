@@ -113,9 +113,9 @@ line per commit: `ok` or `conflict: <what>`. STOP for a go only on a `conflict`.
 
 These are the plan's milestones: a Worker does them in order and ticks each one after it is checked.
 
-- [ ] A1: Stack the two menu import cards at every width, as on small screens — menu-import.component.scss
-- [ ] A2: Remove the inbox frame's clipping without letting anything spill out — inbox.page.scss (and a child's own rule if needed)
-- [ ] A3: Cover both with specs — menu-import and inbox specs
+- [x] A1: Stack the two menu import cards at every width, as on small screens — menu-import.component.scss
+- [x] A2: Remove the inbox frame's clipping without letting anything spill out — inbox.page.scss (and a child's own rule if needed)
+- [x] A3: Cover both with specs — menu-import and inbox specs
 
 ## Technical Considerations
 - Project checks: log-query Done-when item present; logical properties; tokens.
@@ -131,3 +131,8 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - behaviour: what the inbox clip was holding in is now held by the child's own rule (filled in by the builder).
 - size: 4–5 files.
 - Caused-by 989: plan 989 kept the two-column desktop layout; the Human reversed it.
+- Found: the clip only rounded the list's four corner cells (their white, hover and selected backgrounds are square) to the panel's `--radius-lg`. It never made a scroll area. Each corner cell now has its own radius (`inbox.page.scss`). The messages still scroll in `app-scroll-area`; the conversation list had no scroll area of its own before this plan and has none now (it scrolls with the page).
+- evidence: `ng test` with the two `--include` specs -> exit 0, TOTAL: 46 SUCCESS.
+- evidence: `pnpm run build` -> exit 0. `log-query --since=plan-start --level=error` -> exit 0, "SKIP: no database configured".
+- evidence: `kit-checks` -> ok (9 checks); override, ledger, breadcrumbs, manifest, icons, native-select checks -> exit 0.
+- BLOCKED: `node --test scripts/test/style-706.test.mjs scripts/test/style-989.test.mjs` -> exit 1 (pass 6, fail 1). `style-989.test.mjs:39` "the menu import has two columns from the desktop width" asserts the block this plan removes; the file is outside the scope. Needed: delete that test (lines 39-42) and the then-unused `menuImport` read only if nothing else uses it (lines 44-49 still do).
