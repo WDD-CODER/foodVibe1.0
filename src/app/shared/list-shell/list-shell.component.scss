@@ -53,6 +53,16 @@
     box-sizing: border-box;
   }
 
+  // Plan 988: a closed panel takes no column gap, so the table card starts on the header's edge.
+  .list-container:has(> .filter-panel.collapsed) {
+    column-gap: 0;
+  }
+
+  // Its (invisible) scroll arrows share the panel's cell and would keep the column an icon wide.
+  .list-container:has(> .filter-panel.collapsed) > .scroll-arrow--panel {
+    display: none;
+  }
+
   .selection-bar-area {
     grid-area: selbar;
     display: flex;
@@ -311,6 +321,11 @@
       border-width: 0;
       overflow: hidden;
 
+      // A zero-width box would still paint its shadow as a line beside the table (plan 988).
+      box-shadow: none;
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+
       .panel-content {
         opacity: 0;
         transform: translateX(8px);
@@ -397,10 +412,6 @@
 
     .scroll-arrow--panel.scroll-arrow--bottom {
       margin-block-end: var(--space-4);
-    }
-
-    .list-container:has(> .filter-panel.collapsed) > .scroll-arrow--panel {
-      display: none;
     }
 
     .list-header {

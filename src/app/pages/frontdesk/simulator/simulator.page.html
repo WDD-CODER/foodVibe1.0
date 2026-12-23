@@ -39,7 +39,7 @@
       </div>
       }
       <div class="sim-side-content" [class.sim-side-content--hidden]="!!guest_() && !sideOpen_()">
-        <h2 class="sim-side-title">{{ 'sim_guests' | translatePipe }}</h2>
+        <h2 class="sim-side-title c-card-head__title">{{ 'sim_guests' | translatePipe }}</h2>
         @if (!listLoaded_()) {
         <app-loader size="medium" />
         } @else if (listFailed_() && guests_().length === 0) {

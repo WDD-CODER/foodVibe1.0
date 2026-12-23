@@ -222,3 +222,82 @@ describe('ListShellComponent — names and controls (plan 899)', () => {
     expect(getComputedStyle(host.querySelector('a[href]')!).color).not.toBe('rgb(0, 0, 238)')
   })
 })
+
+@Component({
+  standalone: true,
+  imports: [ListShellComponent],
+  template: `
+    <div dir="rtl" [style.width.px]="width">
+      <app-list-shell [isPanelOpen]="open" [gridTemplate]="'1fr 1fr'" [mobileGridTemplate]="'1fr 1fr'">
+        <ng-container shell-title>Items</ng-container>
+        <ng-container shell-table-body><div class="c-list-body-cell">row</div></ng-container>
+        <ng-container shell-filters><div>filter</div></ng-container>
+      </app-list-shell>
+    </div>
+  `
+})
+class PanelHostComponent {
+  width = 1200
+  open = false
+}
+
+describe('ListShellComponent — closed filter panel (plan 988)', () => {
+  let root: HTMLElement
+
+  beforeEach(async () => {
+    const translation = jasmine.createSpyObj<TranslationService>('TranslationService', ['translate'])
+    translation.translate.and.callFake((k: string | undefined) => k ?? '')
+    await TestBed.configureTestingModule({
+      imports: [PanelHostComponent, LucideAngularModule.pick(TEST_LUCIDE_ICONS)],
+      providers: [{ provide: TranslationService, useValue: translation }]
+    }).compileComponents()
+  })
+
+  let frame: HTMLIFrameElement
+
+  afterEach(() => frame.remove())
+
+  // The breakpoints read the window's width and the test window is narrower than a desktop, so the list is laid out in
+  // an iframe of the wanted width, with a copy of the page's styles.
+  function create(width: number, open: boolean): void {
+    const fixture = TestBed.createComponent(PanelHostComponent)
+    fixture.componentInstance.width = width
+    fixture.componentInstance.open = open
+    fixture.detectChanges()
+    root = fixture.nativeElement as HTMLElement
+
+    frame = document.body.appendChild(document.createElement('iframe'))
+    frame.style.cssText = `width: ${width}px; height: 800px; border: 0`
+    const doc = frame.contentDocument!
+    const style = doc.head.appendChild(doc.createElement('style'))
+    style.textContent = Array.from(document.styleSheets)
+      .flatMap((sheet) => Array.from(sheet.cssRules, (rule) => rule.cssText))
+      .join('\n')
+    doc.body.style.margin = '0'
+    doc.body.appendChild(root)
+  }
+
+  const find = (selector: string): HTMLElement => root.querySelector<HTMLElement>(selector)!
+  const styleOf = (selector: string): CSSStyleDeclaration => frame.contentWindow!.getComputedStyle(find(selector))
+  const startEdge = (selector: string): number => find(selector).getBoundingClientRect().right
+
+  it('takes no column gap and paints no shadow while closed, so the table starts on the header edge', () => {
+    create(1200, false)
+    expect(styleOf('.list-container').columnGap).toBe('0px')
+    expect(styleOf('.filter-panel').boxShadow).toBe('none')
+    expect(Math.abs(startEdge('.table-area') - startEdge('app-page-header'))).toBeLessThanOrEqual(1)
+  })
+
+  it('keeps the gap and the shadow while open', () => {
+    create(1200, true)
+    // --space-5 is 1.25rem: 20px at a 16px root font, less at the desktop's 14px.
+    const rootFont = parseFloat(frame.contentWindow!.getComputedStyle(frame.contentDocument!.documentElement).fontSize)
+    expect(parseFloat(styleOf('.list-container').columnGap)).toBeCloseTo(1.25 * rootFont, 1)
+    expect(styleOf('.filter-panel').boxShadow).not.toBe('none')
+  })
+
+  it('has the first header item and the table card on one start edge at 343px', () => {
+    create(343, false)
+    expect(Math.abs(startEdge('app-page-header .open-panel-btn') - startEdge('.table-area'))).toBeLessThanOrEqual(1)
+  })
+})
