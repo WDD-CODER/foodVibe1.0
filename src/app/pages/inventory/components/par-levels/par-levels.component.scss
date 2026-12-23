@@ -51,14 +51,6 @@
     text-align: center;
   }
 
-  .par__error {
-    display: flex;
-    align-items: center;
-    gap: var(--space-3);
-
-    color: var(--color-danger, inherit);
-  }
-
   .par__table {
     --list-cols: 2fr 2fr 1.5fr 1fr;
   }

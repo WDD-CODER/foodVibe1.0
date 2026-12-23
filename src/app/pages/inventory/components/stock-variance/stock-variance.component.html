@@ -72,24 +72,19 @@
 
   <ng-container shell-table-body>
     @if (loadState_() === 'failed') {
-      <div class="stock-variance__block stock-variance__state" data-testid="var-failed">
-        <app-empty-state
-          messageKey="load_failed"
-          icon="alert-triangle"
-          ctaLabelKey="stock_variance_retry"
-          (ctaClick)="load()"
-        />
-      </div>
+      <app-empty-state
+        data-testid="var-failed"
+        messageKey="load_failed"
+        icon="alert-triangle"
+        ctaLabelKey="stock_variance_retry"
+        (ctaClick)="load()"
+      />
     } @else if (loadState_() === 'denied') {
-      <div class="stock-variance__block stock-variance__state" data-testid="var-denied">
-        <app-empty-state messageKey="stock_variance_no_access" icon="alert-triangle" />
-      </div>
+      <app-empty-state data-testid="var-denied" messageKey="stock_variance_no_access" icon="alert-triangle" />
     } @else if (loadState_() === 'ready' && counts_().length < 2) {
-      <div class="stock-variance__block stock-variance__state" data-testid="var-empty">
-        <app-empty-state messageKey="stock_variance_need_two" icon="list-checks" />
-      </div>
+      <app-empty-state data-testid="var-empty" messageKey="stock_variance_need_two" icon="list-checks" />
     } @else if (loadState_() === 'loading' || !result_()) {
-      <div class="stock-variance__block stock-variance__state"><app-loader /></div>
+      <app-loader />
     } @else {
       <div class="stock-variance__block c-stack">
         <p class="c-note" data-testid="var-period">{{ periodText_() }}</p>
@@ -173,7 +168,7 @@
           </app-column-carousel-cell>
         </div>
       } @empty {
-        <div class="stock-variance__block stock-variance__state" data-testid="var-nothing">
+        <div class="stock-variance__block" data-testid="var-nothing">
           <app-empty-state messageKey="stock_variance_nothing" icon="list-checks" />
         </div>
       }

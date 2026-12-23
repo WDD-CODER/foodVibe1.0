@@ -24,6 +24,7 @@ describe('ClientListComponent (plan 547)', () => {
   let clients_: WritableSignal<Client[]>
   let owner_: WritableSignal<boolean>
   let userMsg: jasmine.SpyObj<UserMsgService>
+  let loadState_: WritableSignal<string>
 
   type Internals = {
     searchQuery_: WritableSignal<string>
@@ -51,6 +52,7 @@ describe('ClientListComponent (plan 547)', () => {
   function setup(list: Client[], owner = true): void {
     clients_ = signal(list)
     owner_ = signal(owner)
+    loadState_ = signal('ready')
     userMsg = jasmine.createSpyObj<UserMsgService>('UserMsgService', ['onSetSuccessMsg', 'onSetErrorMsg'])
     const translation = jasmine.createSpyObj<TranslationService>('TranslationService', ['translate'])
     translation.translate.and.callFake((k: string | undefined) => k ?? '')
@@ -62,7 +64,7 @@ describe('ClientListComponent (plan 547)', () => {
           provide: ClientDataService,
           useValue: {
             realClients_: computed(() => clients_().filter((c) => !(c.tags ?? []).includes('test'))),
-            loadState_: signal('ready'),
+            loadState_,
             ensureLoaded: () => Promise.resolve()
           }
         },
@@ -184,6 +186,18 @@ describe('ClientListComponent (plan 547)', () => {
     expect(empty).not.toBeNull()
     expect(el().textContent).toContain('clients_no_results')
     expect(el().querySelector('.no-results')).toBeNull()
+  })
+
+  it('plan 987: a load that has not started shows one loader and no empty state', () => {
+    setup([])
+    loadState_.set('idle')
+    fixture.detectChanges()
+    expect(el().querySelectorAll('app-loader').length).toBe(1)
+    expect(el().querySelector('app-empty-state')).toBeNull()
+    loadState_.set('ready')
+    fixture.detectChanges()
+    expect(el().querySelector('app-loader')).toBeNull()
+    expect(el().querySelector('app-empty-state')?.textContent).toContain('clients_empty')
   })
 
   it('a client name links to the profile (plan 551)', () => {

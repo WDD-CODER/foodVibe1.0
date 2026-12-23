@@ -70,22 +70,25 @@
     <div class="par__state" data-testid="par-loading"><app-loader /></div>
   } @else {
     @if (loadState_() === 'count-failed') {
-      <div class="par__error" role="alert" data-testid="par-count-error">
-        <span>{{ 'par_count_error' | translatePipe }}</span>
-        <button type="button" class="c-btn-ghost" data-testid="par-retry" (click)="loadCount()">
-          {{ 'par_retry' | translatePipe }}
-        </button>
-      </div>
+      <app-empty-state
+        role="alert"
+        data-testid="par-count-error"
+        messageKey="par_count_error"
+        icon="alert-triangle"
+        ctaLabelKey="par_retry"
+        [compact]="totalRows_() > 0"
+        (ctaClick)="loadCount()"
+      />
     }
 
-    @if (totalRows_() === 0) {
+    @if (totalRows_() === 0 && loadState_() !== 'count-failed') {
       <div class="par__state" data-testid="par-empty">
         <app-empty-state
           [messageKey]="tab_() === 'products' ? 'par_empty_products' : 'par_empty_preps'"
           icon="list-checks"
         />
       </div>
-    } @else {
+    } @else if (totalRows_() > 0) {
       <div class="c-list par__table" [class.par__table--preps]="tab_() === 'preps'" role="table">
         <div class="c-list-row" role="row">
           <div class="c-grid-header-cell" role="columnheader">{{ 'name' | translatePipe }}</div>

@@ -429,6 +429,15 @@ describe('InboxPage (plan 677)', () => {
     expect(text(el().querySelector('.c-empty-state__msg'))).toBe('עדיין אין שיחות')
   })
 
+  it('plan 987: with no conversation picked the pick message sits in the middle of the thread pane', async () => {
+    await create()
+    const pane = el().querySelector<HTMLElement>('[data-testid="inbox-thread"]')!
+    const message = pane.querySelector<HTMLElement>('app-empty-state')!
+    expect(getComputedStyle(pane).justifyContent).toBe('center')
+    const middle = (e: HTMLElement) => e.getBoundingClientRect().top + e.getBoundingClientRect().height / 2
+    expect(Math.abs(middle(message) - middle(pane))).toBeLessThanOrEqual(2)
+  })
+
   it('shows the error with "נסה שוב" when the first read failed', async () => {
     listFailed.set(true)
     await create()

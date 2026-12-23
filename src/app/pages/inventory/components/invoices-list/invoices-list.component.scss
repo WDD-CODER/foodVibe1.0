@@ -7,14 +7,6 @@
     display: contents;
   }
 
-  .invoices-list__state {
-    grid-column: 1 / -1;
-
-    padding: var(--space-6) var(--space-4);
-
-    text-align: center;
-  }
-
   .invoices-list__muted {
     white-space: nowrap;
     color: var(--color-text-muted);

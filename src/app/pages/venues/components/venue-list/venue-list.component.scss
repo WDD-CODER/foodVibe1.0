@@ -38,19 +38,6 @@
   }
 
   // ─── CARDS — laid out by <app-list-shell layout="cards"> (plan 453) ─────────────────
-  .no-results {
-    grid-column: 1 / -1;
-
-    padding: 2rem 1rem;
-
-    color: var(--color-text-muted);
-    font-size: 0.875rem;
-    text-align: center;
-
-    background: var(--bg-glass-strong);
-    border-block-end: 1px solid var(--border-default);
-  }
-
   .venue-card {
     position: relative;
     display: flex;

@@ -710,6 +710,7 @@
     "days": "ימים",
     "time": "שעות",
     "no_venues_match": "אין מיקומים התואמים",
+    "venues_empty": "עדיין אין מיקומי אירוע",
     "venue_active": "פעיל",
     "venue_inactive": "לא פעיל",
     "venue_photo": "תמונת אתר",

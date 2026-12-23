@@ -20,12 +20,6 @@
     text-align: center;
   }
 
-  .reorder__error {
-    --cluster-gap: var(--space-3);
-
-    color: var(--color-danger, inherit);
-  }
-
   .reorder__list {
     --stack-gap: var(--space-3);
   }
