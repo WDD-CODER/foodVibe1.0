@@ -88,6 +88,8 @@ offer `approved: <path>`; then append the path to the scope block above and retr
 
 - none — no new component, util, pipe, service or `.c-*` class: the behaviour lives inside `app-hero-fab` (no other component hides on scroll; `grep -ri "isScrolling\|hideOnScroll\|scrollIdle" src` finds nothing, so there is no family to join). It reuses the component's existing `isExpanded_` signal and `NavigationEnd` subscription. uses: `--ease-smooth`, `--shadow-glow`, `--shadow-card`, `--shadow-hover`, `$break-phone-max`.
 
+- new: `.is-hidden` — a component-local state class on `.hero-fab-container` (not a `.c-*` engine; no shared hidden-while-scrolling class exists).
+
 ## Adopt Check
 - none — why: no rung-4 row and no package.json change.
 
