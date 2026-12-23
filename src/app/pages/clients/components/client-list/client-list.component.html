@@ -1,5 +1,5 @@
 <app-list-shell
-  [loading]="loadState() === 'loading'"
+  [loading]="loadState() !== 'ready' && loadState() !== 'failed'"
   appColumnCarouselGroup
   [isPanelOpen]="isPanelOpen_()"
   (panelToggle)="togglePanel()"

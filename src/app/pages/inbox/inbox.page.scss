@@ -63,6 +63,11 @@ span:has(> .ibx-time) {
   overflow: hidden;
 }
 
+// A lone message (pick, loading, failed) sits in the middle of the thread pane, as in the list shell (plan 825).
+.ibx-thread:has(> [data-list-message]:only-child) {
+  justify-content: center;
+}
+
 .ibx-thread-head {
   display: flex;
   align-items: center;

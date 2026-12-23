@@ -46,7 +46,9 @@
     />
     }
   </div>
-  } } } @if (askFor_(); as r) {
+  } } } @else {
+  <app-loader size="medium" />
+  } @if (askFor_(); as r) {
   <app-ask-dialog
     [phone]="r.guestPhone"
     (saved)="onAsk($event)"

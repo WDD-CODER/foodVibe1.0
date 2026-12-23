@@ -232,13 +232,34 @@ describe('ParLevelsComponent', () => {
     expect(el().querySelector('app-empty-state')?.textContent).toContain('par_empty_preps')
   })
 
+  const retryButton = () => q('par-count-error')!.querySelector('button')!
+
+  it('plan 987: a failed count read with no rows shows only the error block, and its button reads again', async () => {
+    await setup({ countFails: true })
+    const error = q('par-count-error')!
+    expect(error.tagName).toBe('APP-EMPTY-STATE')
+    expect(error.textContent).toContain('par_count_error')
+    expect(retryButton().textContent?.trim()).toBe('par_retry')
+    expect(error.querySelector('.c-empty-state--compact')).toBeNull()
+    expect(q('par-empty')).toBeNull()
+    loadOnHand.calls.reset()
+    loadOnHand.and.resolveTo([])
+    retryButton().click()
+    await settle()
+    expect(loadOnHand).toHaveBeenCalledTimes(1)
+    expect(q('par-count-error')).toBeNull()
+    expect(q('par-empty')).not.toBeNull()
+  })
+
   it('shows the count error with a retry, targets still show and on hand is a dash', async () => {
     products.set([product('a', 'אורז', { par: { base: 3 } })])
     await setup({ countFails: true })
     expect(q('par-count-error')?.textContent).toContain('par_count_error')
     expect(q('par-on-hand')?.textContent?.trim()).toBe('—')
+    expect(q('par-count-error')!.querySelector('.c-empty-state--compact')).not.toBeNull()
+    expect(all('par-row').length).toBe(1)
     loadOnHand.and.resolveTo([])
-    q('par-retry')!.click()
+    retryButton().click()
     await settle()
     expect(q('par-count-error')).toBeNull()
   })

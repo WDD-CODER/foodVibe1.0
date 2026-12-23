@@ -79,14 +79,8 @@
   </ng-container>
 
   <ng-container shell-cards>
-    @if (loadState() === 'failed' || (loadState() === 'ready' && filteredVenues_().length === 0)) {
-      <div class="no-results">
-        @if (loadState() === 'failed') {
-          <app-empty-state messageKey="load_failed" icon="alert-triangle" ctaLabelKey="retry" (ctaClick)="onRetry()" />
-        } @else {
-          {{ 'no_venues_match' | translatePipe }}
-        }
-      </div>
+    @if (loadState() === 'failed') {
+      <app-empty-state messageKey="load_failed" icon="alert-triangle" ctaLabelKey="retry" (ctaClick)="onRetry()" />
     } @else if (loadState() === 'ready') {
       @for (item of filteredVenues_(); track item._id) {
         <article
@@ -180,7 +174,21 @@
             }
           </div>
         </article>
+      } @empty {
+        @if (totalVenues_() === 0) {
+          <app-empty-state
+            messageKey="venues_empty"
+            icon="map-pin"
+            ctaLabelKey="add_venue"
+            [ctaDisabledWhy]="writeWhy_() ? (writeWhy_()! | translatePipe) : null"
+            (ctaClick)="onAddPlace()"
+          />
+        } @else {
+          <app-empty-state messageKey="no_venues_match" icon="search" />
+        }
       }
+    } @else {
+      <app-loader />
     }
   </ng-container>
 </app-list-shell>

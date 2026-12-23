@@ -326,12 +326,25 @@ describe('ReorderComponent', () => {
   it('a refused on-hand read shows the message and a retry, without suggestions', async () => {
     twoSuppliers()
     await setup('fail')
-    expect(q('reorder-stock-error')).not.toBeNull()
-    expect(q('reorder-stock-retry')).not.toBeNull()
+    const error = q('reorder-stock-error')!
+    expect(error.tagName).toBe('APP-EMPTY-STATE')
+    expect(error.textContent).toContain('reorder_stock_failed')
+    expect(q('reorder-empty')).toBeNull()
+    expect(q('reorder-covered-empty')).toBeNull()
     loadOnHand.and.resolveTo([counted('p1', 4)])
-    await click('reorder-stock-retry')
+    error.querySelector('button')!.click()
+    await settle()
     expect(q('reorder-stock-error')).toBeNull()
     expect((all('reorder-qty')[0] as HTMLInputElement).value).toBe('6')
+  })
+
+  it('plan 987: a failed stock read with no par levels shows the error and no empty state', async () => {
+    products.set([product('p1', 'קמח', 's1', { par: undefined })])
+    suppliers.set([supplier('s1', 'ירקות כהן')])
+    await setup('fail')
+    expect(q('reorder-stock-error')).not.toBeNull()
+    expect(q('reorder-empty')).toBeNull()
+    expect(q('reorder-covered-empty')).toBeNull()
   })
 
   it('shows the empty state with a link to the par screen when no product has a par', async () => {
@@ -397,8 +410,9 @@ describe('ReorderComponent', () => {
       suppliers.set([supplier('s1', 'ירקות כהן')])
       orders.set([partly])
       await setup([counted('p1', 11.5)], 'fail')
-      expect(q('reorder-orders-error')).not.toBeNull()
-      expect(q('reorder-retry')).not.toBeNull()
+      expect(q('reorder-orders-error')?.tagName).toBe('APP-EMPTY-STATE')
+      expect(q('reorder-orders-error')?.textContent).toContain('load_failed')
+      expect(q('reorder-orders-error')?.querySelector('button')).not.toBeNull()
       expect(all('reorder-line')).toHaveSize(0)
     })
 
