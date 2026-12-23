@@ -27,7 +27,7 @@ export class UserMsgService {
 
   private _durationMs(msg: Msg): number {
     if (msg.undo && this._lineUndos.has(msg.undo)) return UNDO_DURATION_MS
-    return msg.type === 'error' ? ERROR_DURATION_MS : SUCCESS_DURATION_MS
+    return msg.type === 'error' || msg.type === 'info' ? ERROR_DURATION_MS : SUCCESS_DURATION_MS
   }
 
   private _showNext(): void {
@@ -49,8 +49,8 @@ export class UserMsgService {
   private _setMsg(msg: Msg): void {
     const current = this._msg_()
 
-    if (msg.type === 'success' || msg.type === 'warning') {
-      if (current && (current.type === 'success' || current.type === 'warning')) {
+    if (msg.type === 'success' || msg.type === 'warning' || msg.type === 'info') {
+      if (current && (current.type === 'success' || current.type === 'warning' || current.type === 'info')) {
         this._msg_.set(msg)
         this._startTimer(this._durationMs(msg))
         return
@@ -115,6 +115,11 @@ export class UserMsgService {
 
   public onSetErrorMsg(txt: string): void {
     this._setMsg({ txt, type: 'error' })
+  }
+
+  /** Plan 986: something the person has to read, where nothing went wrong. */
+  public onSetInfoMsg(txt: string): void {
+    this._setMsg({ txt, type: 'info' })
   }
 
   public onSetWarningMsg(txt: string): void {

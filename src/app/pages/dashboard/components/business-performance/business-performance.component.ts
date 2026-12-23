@@ -174,7 +174,7 @@ export class BusinessPerformanceComponent {
         message: 'Loading the dashboard numbers failed',
         context: { err: String(err) }
       })
-      this.userMsg.onSetErrorMsg(this.t('save_failed'))
+      this.userMsg.onSetErrorMsg(this.t('load_failed'))
     } finally {
       if (id === this.requestId) this.isLoading_.set(false)
     }

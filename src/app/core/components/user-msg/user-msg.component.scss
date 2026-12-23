@@ -69,4 +69,10 @@
     color: var(--color-text-on-primary);
     border-color: var(--border-glass);
   }
+
+  &.info {
+    background: var(--bg-glass-strong);
+    color: var(--color-text-main);
+    border-color: var(--color-info);
+  }
 }

@@ -22,7 +22,7 @@ describe('moduleGuard', () => {
   beforeEach(() => {
     user.set({ _id: 'u1' })
     on = ['events']
-    userMsg = jasmine.createSpyObj<UserMsgService>('UserMsgService', ['onSetErrorMsg'])
+    userMsg = jasmine.createSpyObj<UserMsgService>('UserMsgService', ['onSetErrorMsg', 'onSetInfoMsg'])
     readyPromise = Promise.resolve()
     TestBed.configureTestingModule({
       providers: [
@@ -52,11 +52,13 @@ describe('moduleGuard', () => {
 
   it('says the page is not open, once, when the module is closed (plan 932)', async () => {
     await run(['frontdesk'])
-    expect(userMsg.onSetErrorMsg).toHaveBeenCalledOnceWith('module_closed_page')
+    expect(userMsg.onSetInfoMsg).toHaveBeenCalledOnceWith('module_closed_page')
+    expect(userMsg.onSetErrorMsg).not.toHaveBeenCalled()
   })
 
   it('shows no message when the module is open (plan 932)', async () => {
     await run(['events'])
+    expect(userMsg.onSetInfoMsg).not.toHaveBeenCalled()
     expect(userMsg.onSetErrorMsg).not.toHaveBeenCalled()
   })
 

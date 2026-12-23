@@ -151,6 +151,44 @@ describe('UserMsgService', () => {
     expect(service.msg_()).toBeNull()
   }))
 
+  it('shows an info message and clears it after 4 s, not 2 s (plan 986)', fakeAsync(() => {
+    service.onSetInfoMsg('x')
+    expect(service.msg_()).toEqual({ txt: 'x', type: 'info' })
+    tick(3999)
+    expect(service.msg_()?.txt).toBe('x')
+    tick(1)
+    expect(service.msg_()).toBeNull()
+  }))
+
+  it('a second info replaces the showing one and restarts the timer (plan 986)', fakeAsync(() => {
+    service.onSetInfoMsg('Info 1')
+    tick(3000)
+    service.onSetInfoMsg('Info 2')
+    expect(service.msg_()?.txt).toBe('Info 2')
+    tick(3999)
+    expect(service.msg_()?.txt).toBe('Info 2')
+    tick(1)
+    expect(service.msg_()).toBeNull()
+  }))
+
+  it('an error replaces a showing info (plan 986)', fakeAsync(() => {
+    service.onSetInfoMsg('Info')
+    service.onSetErrorMsg('Error')
+    expect(service.msg_()).toEqual({ txt: 'Error', type: 'error' })
+    tick(4000)
+    expect(service.msg_()).toBeNull()
+  }))
+
+  it('an info arriving while an error shows is queued and shown after it (plan 986)', fakeAsync(() => {
+    service.onSetErrorMsg('Error')
+    service.onSetInfoMsg('Info')
+    expect(service.msg_()?.txt).toBe('Error')
+    tick(4000)
+    expect(service.msg_()).toEqual({ txt: 'Info', type: 'info' })
+    tick(4000)
+    expect(service.msg_()).toBeNull()
+  }))
+
   it('onLineRemoved dismisses its toast when the owner is destroyed', fakeAsync(() => {
     let destroy: () => void = () => undefined
     const owner = { onDestroy: (cb: () => void) => (destroy = cb) } as unknown as DestroyRef
