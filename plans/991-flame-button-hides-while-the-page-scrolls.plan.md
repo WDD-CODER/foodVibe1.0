@@ -88,6 +88,8 @@ offer `approved: <path>`; then append the path to the scope block above and retr
 
 - none — no new component, util, pipe, service or `.c-*` class: the behaviour lives inside `app-hero-fab` (no other component hides on scroll; `grep -ri "isScrolling\|hideOnScroll\|scrollIdle" src` finds nothing, so there is no family to join). It reuses the component's existing `isExpanded_` signal and `NavigationEnd` subscription. uses: `--ease-smooth`, `--shadow-glow`, `--shadow-card`, `--shadow-hover`, `$break-phone-max`.
 
+- new: `.is-hidden` — a component-local state class on `.hero-fab-container` (not a `.c-*` engine; no shared hidden-while-scrolling class exists).
+
 ## Adopt Check
 - none — why: no rung-4 row and no package.json change.
 
@@ -141,12 +143,12 @@ line per commit: `ok` or `conflict: <what>`. STOP for a go only on a `conflict`.
 
 These are the plan's milestones: a Worker does them in order and ticks each one after it is checked.
 
-- [ ] A1: Read before touching — `hero-fab.component.ts/.html/.scss`, the `/** */` doc of `HeroFabService`, and how `<app-hero-fab />` is mounted in `src/app/appRoot/*.html`; confirm in the browser or by reading that the page scrolls on the document (the `.app-content` block does not scroll itself except `[aria-busy='true']`, which is `overflow: clip`) and that list bodies are `.c-scroll-area` blocks, so the one capture listener covers both — no file
-- [ ] A2: Add the hide-while-scrolling state — `hidden_`, `lastTop_`, `timer_`, `RETURN_DELAY_MS`, the capture listener (target is `Document`, or an `Element` outside `.hero-fab-container` whose `scrollTop` changed), the debounce, the "not while `isExpanded_()` or `:focus-visible` inside the container" guards, `onFocusIn()`, `show_()` also from `setRoute`, and the clean-up in `onDestroy` — `src/app/core/components/hero-fab/hero-fab.component.ts`
-- [ ] A3: Bind it in the template — `[class.is-hidden]="hidden_()"` and `(focusin)="onFocusIn()"` on the container `div` — `src/app/core/components/hero-fab/hero-fab.component.html`
-- [ ] A4: Style it — the transition, `.is-hidden`, the `:has(:focus-visible)` override, the reduced-motion block, and the two shadow tokens — `src/app/core/components/hero-fab/hero-fab.component.scss`
-- [ ] A5: Cover it with specs — the nine cases of the Done-when line — `src/app/core/components/hero-fab/hero-fab.component.spec.ts`
-- [ ] A6: Run the static layer and read the result — `node scripts/styleqa/run.mjs --layers=static --pages=dashboard`; write in Execution Notes whether S2-feef0e66 and S2-93983ed8 are gone — no file
+- [x] A1: Read before touching — `hero-fab.component.ts/.html/.scss`, the `/** */` doc of `HeroFabService`, and how `<app-hero-fab />` is mounted in `src/app/appRoot/*.html`; confirm in the browser or by reading that the page scrolls on the document (the `.app-content` block does not scroll itself except `[aria-busy='true']`, which is `overflow: clip`) and that list bodies are `.c-scroll-area` blocks, so the one capture listener covers both — no file
+- [x] A2: Add the hide-while-scrolling state — `hidden_`, `lastTop_`, `timer_`, `RETURN_DELAY_MS`, the capture listener (target is `Document`, or an `Element` outside `.hero-fab-container` whose `scrollTop` changed), the debounce, the "not while `isExpanded_()` or `:focus-visible` inside the container" guards, `onFocusIn()`, `show_()` also from `setRoute`, and the clean-up in `onDestroy` — `src/app/core/components/hero-fab/hero-fab.component.ts`
+- [x] A3: Bind it in the template — `[class.is-hidden]="hidden_()"` and `(focusin)="onFocusIn()"` on the container `div` — `src/app/core/components/hero-fab/hero-fab.component.html`
+- [x] A4: Style it — the transition, `.is-hidden`, the `:has(:focus-visible)` override, the reduced-motion block, and the two shadow tokens — `src/app/core/components/hero-fab/hero-fab.component.scss`
+- [x] A5: Cover it with specs — the nine cases of the Done-when line — `src/app/core/components/hero-fab/hero-fab.component.spec.ts`
+- [x] A6: Run the static layer and read the result — `node scripts/styleqa/run.mjs --layers=static --pages=dashboard`; write in Execution Notes whether S2-feef0e66 and S2-93983ed8 are gone — no file
 
 ## Technical Considerations
 - Dependencies: `app-hero-fab` is on every page except `/welcome`; page-specific actions come from `HeroFabService` (`setPageActions`), which is not changed. Pages that scroll inside their own block (`.c-scroll-area`, list bodies, the menu builder's pane) are covered by the capture listener.
@@ -178,3 +180,7 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - Plan 979 (closed) had accepted the same V6 readings as "by design" (the fixed lane `--fab-lane` above the tab bar) and left "hide it while scrolling" to the Human; the Human chose it on 2026-12-23, so this plan changes that, and the lane stays as it is.
 - Overlap: no open plan touches `app-hero-fab`; plan 821 (merged) made closed actions `visibility: hidden` and plan 970 (merged) did the top bar; neither is undone.
 - cause note: Caused-by unknown — found by Style QA, not by a card; the button has covered content since it was fixed to the corner.
+- A1: read — `app.component.scss` gives `.app-content` `overflow: clip` only when `aria-busy`; the page scrolls on the document, so the one capture listener covers it and `.c-scroll-area` bodies.
+- evidence: `pnpm exec ng test --watch=false --browsers=ChromeHeadless --include=src/app/core/components/hero-fab/hero-fab.component.spec.ts` → exit 0, 21 of 21 SUCCESS.
+- A6: `node scripts/styleqa/run.mjs --layers=static --pages=dashboard` → exit 0; 252 stylesheets read; no `hero-fab` entry in the report, so S2-feef0e66 and S2-93983ed8 are gone.
+- [ui]: the plan has no [ui] item; the five [human] cards are not run.

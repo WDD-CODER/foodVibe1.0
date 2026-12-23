@@ -1,5 +1,11 @@
 @if (!isOnWelcome_()) {
-  <div class="hero-fab-container" [class.above-bar]="isOnMenuIntelligence_()" [class.hide-on-phone]="isOnEntityForm_()">
+  <div
+    class="hero-fab-container"
+    [class.above-bar]="isOnMenuIntelligence_()"
+    [class.hide-on-phone]="isOnEntityForm_()"
+    [class.is-hidden]="hidden_()"
+    (focusin)="onFocusIn()"
+  >
     <div class="fab-actions" [class.expanded]="isExpanded_()">
       @for (action of effectiveActions_(); track action.labelKey + action.icon) {
         <button

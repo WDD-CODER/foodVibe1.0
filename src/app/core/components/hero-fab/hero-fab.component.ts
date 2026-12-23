@@ -1,4 +1,14 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signal } from '@angular/core'
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  ElementRef,
+  NgZone,
+  computed,
+  inject,
+  signal
+} from '@angular/core'
+import { DOCUMENT } from '@angular/common'
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop'
 import { NavigationEnd, Router } from '@angular/router'
 import { filter } from 'rxjs/operators'
@@ -10,6 +20,8 @@ import { HeroFabService } from '@services/hero-fab.service'
 import { ModuleService } from '@services/module.service'
 
 const ENTITY_FORM_ROUTE = /^\/(inventory|inventory\/equipment|suppliers|venues)\/(add|edit\/[^/]+)$/
+/** How long after the last vertical scroll the button comes back (plan 991). */
+const RETURN_DELAY_MS = 400
 
 @Component({
   selector: 'app-hero-fab',
@@ -24,6 +36,9 @@ export class HeroFabComponent {
   private destroyRef = inject(DestroyRef)
   private heroFab_ = inject(HeroFabService)
   private modules_ = inject(ModuleService)
+  private host_ = inject<ElementRef<HTMLElement>>(ElementRef)
+  private zone_ = inject(NgZone)
+  private window_ = inject(DOCUMENT).defaultView
   protected readonly isLoggedIn = inject(UserService).isLoggedIn
 
   readonly isExpanded_ = signal(false)
@@ -31,6 +46,10 @@ export class HeroFabComponent {
   readonly isOnRecipeBuilder_ = signal(false)
   readonly isOnWelcome_ = signal(false)
   protected readonly isOnEntityForm_ = signal(false)
+  /** True while the page, a list or a dialog body scrolls vertically (plan 991). */
+  protected readonly hidden_ = signal(false)
+  private readonly lastTop_ = new WeakMap<Element, number>()
+  private timer_: ReturnType<typeof setTimeout> | null = null
 
   /** Actions to show: page-specific only; empty when no page has registered actions. */
   protected readonly effectiveActions_ = computed(() => {
@@ -49,6 +68,7 @@ export class HeroFabComponent {
       this.isOnRecipeBuilder_.set(url.includes('recipe-builder'))
       this.isOnWelcome_.set(url.startsWith('/welcome'))
       this.isOnEntityForm_.set(ENTITY_FORM_ROUTE.test(url.split(/[?#]/)[0]))
+      this.show_()
     }
     setRoute()
     this.router.events
@@ -57,10 +77,20 @@ export class HeroFabComponent {
         takeUntilDestroyed(this.destroyRef)
       )
       .subscribe(setRoute)
+
+    // Scroll events do not bubble: capturing on window sees the page and every scroll area.
+    const options = { capture: true, passive: true }
+    const onScroll = (event: Event): void => this.onScroll_(event)
+    this.zone_.runOutsideAngular(() => this.window_?.addEventListener('scroll', onScroll, options))
+    this.destroyRef.onDestroy(() => {
+      this.window_?.removeEventListener('scroll', onScroll, options)
+      this.clearTimer_()
+    })
   }
 
   toggle(): void {
     this.isExpanded_.update((v) => !v)
+    if (this.isExpanded_()) this.show_()
   }
 
   collapse(): void {
@@ -75,5 +105,38 @@ export class HeroFabComponent {
   goToRecipeBuilder(): void {
     this.collapse()
     void this.router.navigate(['/recipe-builder'])
+  }
+
+  protected onFocusIn(): void {
+    this.show_()
+  }
+
+  private onScroll_(event: Event): void {
+    if (!this.isVerticalScroll_(event.target)) return
+    // Never hide an open menu or a button that has keyboard focus.
+    if (this.isExpanded_() || this.host_.nativeElement.querySelector(':focus-visible')) return
+
+    if (!this.hidden_()) this.hidden_.set(true)
+    this.clearTimer_()
+    this.timer_ = setTimeout(() => this.show_(), RETURN_DELAY_MS)
+  }
+
+  /** The page itself, or a scroll area outside this component whose scrollTop moved. */
+  private isVerticalScroll_(target: EventTarget | null): boolean {
+    if (target instanceof Document) return true
+    if (!(target instanceof Element) || this.host_.nativeElement.contains(target)) return false
+    if (target.scrollTop === (this.lastTop_.get(target) ?? 0)) return false
+    this.lastTop_.set(target, target.scrollTop)
+    return true
+  }
+
+  private show_(): void {
+    this.clearTimer_()
+    this.hidden_.set(false)
+  }
+
+  private clearTimer_(): void {
+    if (this.timer_ !== null) clearTimeout(this.timer_)
+    this.timer_ = null
   }
 }
