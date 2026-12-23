@@ -40,6 +40,11 @@
     opacity: 0.6;
   }
 
+  .menu-library-sort app-custom-select {
+    flex: 1 1 8rem;
+    min-inline-size: 0;
+  }
+
   .filter-label {
     color: var(--color-text-muted);
     font-size: var(--fs-sm);

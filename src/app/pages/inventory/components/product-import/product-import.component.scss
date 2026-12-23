@@ -110,6 +110,16 @@
     font-size: var(--fs-sm);
   }
 
+  .import-hints {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+  }
+
+  .import-hint {
+    margin: 0;
+  }
+
   .import-change {
     margin-block-start: var(--space-1);
   }

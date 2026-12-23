@@ -52,6 +52,7 @@ import {
   isBrokenHours,
   type HoursDraftRow
 } from 'src/app/core/utils/venue-hours.util'
+import { PageHeaderComponent } from 'src/app/shared/page-header/page-header.component'
 import { DisabledWhyDirective } from 'src/app/shared/tooltip/disabled-why.directive'
 import { PermissionService } from '@services/permission.service'
 
@@ -78,7 +79,8 @@ const ENV_TYPES: EnvironmentType[] = ['professional_kitchen', 'outdoor_field', '
     CustomSelectComponent,
     FormFieldComponent,
     HoursEditorComponent,
-    DateFieldComponent
+    DateFieldComponent,
+    PageHeaderComponent
   ],
   templateUrl: './venue-form.component.html',
   styleUrl: './venue-form.component.scss',

@@ -713,6 +713,7 @@
     "venues_empty": "עדיין אין מיקומי אירוע",
     "venue_active": "פעיל",
     "venue_inactive": "לא פעיל",
+    "venue_status": "סטטוס",
     "venue_photo": "תמונת אתר",
     "venue_manager": "אחראי אתר",
     "associated_menus": "תפריטים משויכים",
