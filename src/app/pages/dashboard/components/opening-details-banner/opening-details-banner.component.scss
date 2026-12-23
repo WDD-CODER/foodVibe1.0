@@ -55,8 +55,20 @@
   gap: var(--space-3);
 
   min-inline-size: 0;
+  padding-block: 0;
+  padding-inline: 0;
+
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
 
   font: inherit;
   text-align: start;
   white-space: normal;
+
+  &:hover {
+    background: transparent;
+    transform: none;
+  }
 }

@@ -186,16 +186,19 @@ export class HttpStorageAdapter {
   /**
    * Lightweight count (plan 301 M3 / 304 M2) — for dashboard stats that don't need
    * the full collection loaded. Mirrors the server's `filter=lowStock|unapproved`.
+   * A reply without a number rejects, so a caller that adds two counts can never show NaN (plan 985).
    */
   async count(entityType: string, filter?: string): Promise<number> {
     if (await this.moduleOff_(entityType)) return 0
     const params = filter ? `?${new URLSearchParams({ filter }).toString()}` : ''
-    const { count } = await firstValueFrom(
-      this.http.get<{ count: number }>(`${this.base}${API.data(entityType)}/count${params}`, {
+    const body = await firstValueFrom(
+      this.http.get<unknown>(`${this.base}${API.data(entityType)}/count${params}`, {
         headers: this.headers(),
         withCredentials: true
       })
     )
+    const count = (body as { count?: unknown } | null)?.count
+    if (typeof count !== 'number' || !Number.isFinite(count)) throw new Error('count reply has no number')
     return count
   }
 
