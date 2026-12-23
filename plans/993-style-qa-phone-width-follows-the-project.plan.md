@@ -52,6 +52,7 @@ scripts/test/styleqa-phone-max.test.mjs
 scripts/test/breakpoints-no-literals.test.mjs
 scripts/test/styleqa-clip.test.mjs
 docs/workflow-kit/manifest.json
+scripts/test/styleqa-colour-token.test.mjs
 ```
 
 ## Read Scope
