@@ -156,3 +156,5 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - Overlap: 991 and 992 do not touch these files. `scripts/test/breakpoints-no-literals.test.mjs` already holds the three other copies of `PHONE_MAX` equal and is not edited.
 - cause note: Caused-by unknown — the 620 was written when the kit's probe was merged with FoodVibe's copy (plans 817, 821); no plan is proven to have caused it.
 - evidence (A1): grep of scripts/styleqa and scripts/test for PHONE_MAX and 620 -> probe.mjs:30, probe.mjs:228, sweep.mjs:15,205,244; the only other 620 is the usage example in run.mjs:4, which stays.
+- evidence (A2-A4): `node --test scripts/test/styleqa-phone-max.test.mjs` -> exit 0, pass 3, fail 0; `node --test scripts/test/breakpoints-no-literals.test.mjs scripts/test/styleqa-clip.test.mjs` -> exit 0, pass 8, fail 0; `node scripts/kit-manifest-check.mjs` -> exit 0, 528 classified, 0 unclassified.
+- evidence (log): `node scripts/log-query.mjs --since=plan-start --level=error` -> exit 0, "SKIP: no database configured".
