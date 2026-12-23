@@ -86,6 +86,13 @@ export function segments(total, viewportHeight, max = MAX_SEGMENTS) {
   return { segments: list, truncated: need > max }
 }
 
+/** A segment cut to the page as it is now (it can shrink after measuring). → clip | null when nothing is left */
+export function clampClip(seg, pageHeight, width) {
+  const h = Math.floor(pageHeight)
+  if (!(h > 0) || !(width > 0) || seg.y >= h) return null
+  return { x: 0, y: seg.y, width, height: Math.max(1, Math.min(seg.height, h - seg.y)) }
+}
+
 /** The project's Playwright and axe, or the names that are missing. → { chromium, AxeBuilder } | { missing: [] } */
 export async function loadDeps(root) {
   const req = createRequire(join(root, 'package.json'))
@@ -250,14 +257,24 @@ export async function sweep(opts) {
               const n = `A1 off: axe could not run (${String(e.message).split('\n')[0]})`
               if (!notes.includes(n)) notes.push(n)
             }
-            const seg = segments(rec.doc.scrollHeight, vp.height)
+            // The page can shrink between measuring and the screenshots: cut each clip to its height now, and a
+            // screenshot that still fails costs that segment only, never the whole sweep.
+            const nowHeight = await pg.evaluate(() => document.documentElement.scrollHeight).catch(() => rec.doc.scrollHeight)
+            const seg = segments(Math.min(rec.doc.scrollHeight, nowHeight), vp.height)
             const shots = []
             const dir = join(outDir, 'screens')
             mkdirSync(dir, { recursive: true })
             for (const [k, s] of seg.segments.entries()) {
+              const clip = clampClip(s, nowHeight, vp.width)
+              if (!clip) continue
               const file = join(dir, `${slugPart(page.slug)}-${slugPart(name)}-${vp.width}-${k + 1}.png`)
-              await pg.screenshot({ path: file, fullPage: true, clip: { x: 0, y: s.y, width: vp.width, height: s.height } })
-              shots.push(relative(root, file).replace(/\\/g, '/'))
+              try {
+                await pg.screenshot({ path: file, fullPage: true, clip })
+                shots.push(relative(root, file).replace(/\\/g, '/'))
+              } catch (e) {
+                const n = `screenshot skipped: ${page.slug} ${name} ${vp.width}px segment ${k + 1} (${String(e.message).split('\n')[0]})`
+                if (!notes.includes(n)) notes.push(n)
+              }
             }
             if (seg.truncated) truncated.push(`${page.slug} ${name} ${vp.width}`)
             for (const f of mine) findings.push({ ...f, screenshots: shots })
