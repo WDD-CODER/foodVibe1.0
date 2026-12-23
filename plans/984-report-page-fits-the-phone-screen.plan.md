@@ -72,7 +72,7 @@ offer `approved: <path>`; then append the path to the scope block above and retr
 
 ## Reuse Check
 
-- none — no new component, util, pipe, service or `.c-*` class (the page-local `.finding` rule styles the existing `finding` class; no similar class found): the table gets one page-local wrapper class `report__table-wrap` (the same pattern as `.diag-report__wrap`), and the cards get a rule on the existing local class `finding`. uses: `.c-glass-panel`, `.c-table`, `.c-table--compact`, `--space-1`, `--space-4`, `--space-5`, `--bg-glass-strong`.
+- new class `.finding` (page-local rule on the existing `finding` class in the template; nothing similar found) — no new component, util, pipe, service or `.c-*` class: the table gets one page-local wrapper class `report__table-wrap` (the same pattern as `.diag-report__wrap`), and the cards get a rule on the existing local class `finding`. uses: `.c-glass-panel`, `.c-table`, `.c-table--compact`, `--space-1`, `--space-4`, `--space-5`, `--bg-glass-strong`.
 
 ## Adopt Check
 - none — why: no rung-4 row and no package.json change.
