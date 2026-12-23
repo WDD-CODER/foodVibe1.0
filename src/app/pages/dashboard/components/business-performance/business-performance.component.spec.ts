@@ -269,7 +269,7 @@ describe('BusinessPerformanceComponent', () => {
   it('reports a failed load with a log entry and a message', async () => {
     await setup(new Error('boom'))
     expect(logging.error).toHaveBeenCalled()
-    expect(userMsg.onSetErrorMsg).toHaveBeenCalledWith('save_failed')
+    expect(userMsg.onSetErrorMsg).toHaveBeenCalledWith('load_failed')
   })
 
   it('does not ask the server when nobody is signed in', async () => {

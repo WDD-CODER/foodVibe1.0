@@ -148,13 +148,13 @@ line per commit: `ok` or `conflict: <what>`. STOP for a go only on a `conflict`.
 
 These are the plan's milestones: a Worker does them in order and ticks each one after it is checked.
 
-- [ ] A1: Add the `info` kind to the service — in `user-msg.service.ts` add `onSetInfoMsg`, include `'info'` in the success/warning branch of `_setMsg` (both the `msg.type` test and the `current.type` test), and return `ERROR_DURATION_MS` from `_durationMs` for `info` — `src/app/core/services/user-msg.service.ts`
-- [ ] A2: Cover the service with four cases (4 s, replace, error interrupts info, info queued behind error) — `src/app/core/services/user-msg.service.spec.ts`
-- [ ] A3: Give the box its light look — add `&.info { background: var(--bg-glass-strong); color: var(--color-text-main); border-color: var(--color-info); }` after `&.warning` — `src/app/core/components/user-msg/user-msg.component.scss`
-- [ ] A4: Cover the look and the unchanged place with real-style cases (see Done-when) — `src/app/core/components/user-msg/user-msg.component.spec.ts`
-- [ ] A5: Use the info kind in the guard and update its spec (`jasmine.createSpyObj` gets `onSetInfoMsg`; the "says the page is not open, once" case expects it; the "shows no message when the module is open" case checks both spies) — `src/app/core/guards/module.guard.ts`, `src/app/core/guards/module.guard.spec.ts`
-- [ ] A6: Say "load failed" for a failed dashboard read — change `this.t('save_failed')` to `this.t('load_failed')` at the failed-read `catch`, and the spec's expectation — `src/app/pages/dashboard/components/business-performance/business-performance.component.ts`, `src/app/pages/dashboard/components/business-performance/business-performance.component.spec.ts`
-- [ ] A7: Read the other users of the box and leave them — `onSetErrorMsg` stays for real errors (e.g. `onSetWarningMsg` in `require-auth.util.ts`); one line in Execution Notes naming any other message the builder finds that is information in the error colour (not changed here) — no file
+- [x] A1: Add the `info` kind to the service — in `user-msg.service.ts` add `onSetInfoMsg`, include `'info'` in the success/warning branch of `_setMsg` (both the `msg.type` test and the `current.type` test), and return `ERROR_DURATION_MS` from `_durationMs` for `info` — `src/app/core/services/user-msg.service.ts`
+- [x] A2: Cover the service with four cases (4 s, replace, error interrupts info, info queued behind error) — `src/app/core/services/user-msg.service.spec.ts`
+- [x] A3: Give the box its light look — add `&.info { background: var(--bg-glass-strong); color: var(--color-text-main); border-color: var(--color-info); }` after `&.warning` — `src/app/core/components/user-msg/user-msg.component.scss`
+- [x] A4: Cover the look and the unchanged place with real-style cases (see Done-when) — `src/app/core/components/user-msg/user-msg.component.spec.ts`
+- [x] A5: Use the info kind in the guard and update its spec (`jasmine.createSpyObj` gets `onSetInfoMsg`; the "says the page is not open, once" case expects it; the "shows no message when the module is open" case checks both spies) — `src/app/core/guards/module.guard.ts`, `src/app/core/guards/module.guard.spec.ts`
+- [x] A6: Say "load failed" for a failed dashboard read — change `this.t('save_failed')` to `this.t('load_failed')` at the failed-read `catch`, and the spec's expectation — `src/app/pages/dashboard/components/business-performance/business-performance.component.ts`, `src/app/pages/dashboard/components/business-performance/business-performance.component.spec.ts`
+- [x] A7: Read the other users of the box and leave them — `onSetErrorMsg` stays for real errors (e.g. `onSetWarningMsg` in `require-auth.util.ts`); one line in Execution Notes naming any other message the builder finds that is information in the error colour (not changed here) — no file
 
 ## Technical Considerations
 - Dependencies: `UserMsgService` (`providedIn: 'root'`), `app-user-msg` in the app root, `moduleGuard` on 25 routes in `app.routes.ts`. `Msg.type` is a plain `string` (`src/app/core/models/msg.model.ts`), so no model change; the template binds `[ngClass]="msg.type"`.
@@ -186,3 +186,6 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - Overlap: merged plans 971 and 975 touched `user-msg.component.scss`; 971 is reverted and nothing of it is in the file now (the file ends at `&.warning`). Plan 987 does not touch these files.
 - cause note: Caused-by 932 for the red closed-page notice (plan 932, commit `967170d0`, chose `onSetErrorMsg`); the wrong "save failed" text of the failed read comes from plan 447 (`e2df3b09`), named here because `Caused-by` takes one number.
 - Style QA note: platform's two findings are the dashboard's failed-read notice seen after `/platform` redirects a non-admin to `/dashboard`; `/platform` itself raises no message.
+- A7: `inbox.page.ts:377` (`ibx_closed_meanwhile`, "closed meanwhile") is information shown in the error colour; not changed here.
+- evidence: `ng test --include=…user-msg.service.spec.ts` → exit 0, 17 SUCCESS; `…user-msg.component.spec.ts` → exit 0, 16 SUCCESS; `…module.guard.spec.ts` → exit 0, 7 SUCCESS; `…business-performance.component.spec.ts` → exit 0, 24 SUCCESS.
+- evidence: `pnpm run build` → exit 0; `node scripts/log-query.mjs --since=plan-start --level=error` → exit 0, "SKIP: no database configured" (no entries).
