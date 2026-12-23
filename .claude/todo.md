@@ -561,3 +561,43 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 - [ ] A3: Public request page — `copyLink()` catch → `copy_failed`; `addToCalendar()` else → `calendar_add_failed`; add three spec cases to the `table mode (plan 670)` group using its `tableProfile()` and `toContact()` helpers (the page's `UserMsgService` is the spy object from `TestBed.inject(UserMsgService)`; a booking whose `date` is not a date, e.g. `'not-a-date'`, makes `bookingIcs` return `null`; pick a value the page renders without throwing) — `src/app/pages/public-request/public-request.page.ts`, `src/app/pages/public-request/public-request.page.spec.ts`
 - [ ] A4: Public request status page — `cancel()` and `cancelBooking()` last `else` → `pb_cancel_failed` and the two `confirm.open` calls get their `saveLabel`; `addToCalendar()` else → `calendar_add_failed`; update the two existing `toHaveBeenCalledWith('pb_cancel_confirm')` / `('pb_cancel_booking_confirm')` expectations to include the options object; add the cases: failed cancel (`{ ok: false, code: 'FAILED' }`) for both, failed arrival confirm still `pb_send_failed`, invalid-date calendar — `src/app/pages/public-request/public-request-status/public-request-status.page.ts`, `src/app/pages/public-request/public-request-status/public-request-status.page.spec.ts`
 - [ ] A5: Check no wrong key is left — search the three page files for `save_failed` on a copy or calendar path and `pb_send_failed` on a cancel path (`grep -n "save_failed\|pb_send_failed" <the three .ts files>`); the only hits left are the saves in `frontdesk-settings.page.ts` and `confirmArrival`; write the list in Execution Notes — no file
+
+### Plan 998 — Remove the redundant page headers on the dashboard, its settings tab and the waste page
+
+- [ ] A1: Drop the title and subtitle from the dashboard overview, keeping a hidden heading for screen readers — src/app/pages/dashboard/components/dashboard-overview/*
+- [ ] A2: Drop the settings tab's header and delete the dashboard header component it was the only user of — dashboard.page.html/.ts, components/dashboard-header/, breadcrumbs and inventory lines
+- [ ] A3: Drop the waste page's title so the waste card is the first thing on the page — src/app/pages/inventory/components/waste/*
+- [ ] A4: Cover the three pages with specs that find no page header and one hidden heading — the three spec files
+
+### Plan 999 — The day schedule prints the whole day instead of a blank page
+
+- [ ] A1: Let the day schedule page show through the global print rule that hides every page — src/styles.scss (append a block)
+- [ ] A2: Make the printed list run in full, starting at the top of the sheet, without rows split in two — src/app/pages/day-schedule/day-schedule.page.scss
+- [ ] A3: Add a test that guards the print block so the page can't go blank again — scripts/test/day-schedule-print.test.mjs
+
+### Plan 1000 — Small phones keep less empty space under lists, and lists lose the line under their header
+
+- [ ] A1: Add a separate bottom-space value so small phones get less empty space without moving popups — src/styles.scss (append), breakpoint per the Critical Question
+- [ ] A2: Make the page padding and the list card height use the new value — src/app/appRoot/app.component.scss, src/app/shared/list-shell/list-shell.component.scss
+- [ ] A3: Remove the line under the list header and keep the gap below it even — src/app/shared/list-shell/list-shell.component.scss
+- [ ] A4: Cover the line, the new space and the unchanged popup rule with specs — list-shell and viewport-placement specs
+
+### Plan 1001 — The menu import page is one column at every width, and the inbox frame stops clipping
+
+- [ ] A1: Stack the two menu import cards at every width, as on small screens — menu-import.component.scss
+- [ ] A2: Remove the inbox frame's clipping without letting anything spill out — inbox.page.scss (and a child's own rule if needed)
+- [ ] A3: Cover both with specs — menu-import and inbox specs
+
+### Plan 1002 — The menu design editor works on a phone: the sample menu fills the width
+
+- [ ] A1: Find out why the sample menu fills half its card and scrolls inside itself on a phone — read and measure, write the cause in Execution Notes — no file
+- [ ] A2: Make the sample menu scale to its card's final width every time — src/app/shared/menu-preview/*
+- [ ] A3: Let the whole sample page show on phones and tablets instead of a small scrolling box — src/app/shared/menu-designer/menu-designer.component.scss
+- [ ] A4: Keep the menu page inside the preview from overflowing sideways, if that was part of the cause — shared/schemas/menu-design/menu-template.ts, server/test/menu-design-template.test.js
+- [ ] A5: Cover the scale, the full width and the no-inner-scroll rule with specs — menu-preview and menu-designer specs
+
+### Plan 1003 — Success messages close by themselves after a few seconds
+
+- [ ] A1: Prove with timed specs that every kind of message closes by itself, and fix any that doesn't — user-msg.service.ts and its spec
+- [ ] A2: Shorten the undo toast after a removal to the agreed time — user-msg.service.ts
+- [ ] A3: Check the message box leaves the screen when its message ends — src/app/core/components/user-msg/user-msg.component.spec.ts
