@@ -78,6 +78,7 @@ src/app/pages/inventory/components/product-import/product-import.component.spec.
 src/app/pages/menu-library/components/menu-library-list/menu-library-list.component.html
 src/app/pages/menu-library/components/menu-library-list/menu-library-list.component.scss
 src/app/pages/menu-library/components/menu-library-list/menu-library-list.component.spec.ts
+src/app/pages/dashboard/dashboard.page.spec.ts
 ```
 
 ## Read Scope
