@@ -113,7 +113,7 @@ line per commit: `ok` or `conflict: <what>`. STOP for a go only on a `conflict`.
 - [ ] `app.component.scss`: the phone padding becomes `calc(var(--page-end-bar) + var(--fab-lane))`.
 - [ ] `list-shell.component.scss`: the two phone height formulas read `var(--page-end-bar)`; `.list-header` loses `border-block-end`, and the gap between the header and the card stays one even step at every width (fix the tablet `margin-block-end` and its comment).
 - [ ] `viewport-placement.util.ts` is not changed; its spec gets the guard case (3).
-- [ ] The small-phone breakpoint follows the Critical Question's answer (the existing `$break-phone-small-max`, or that step moved to 390 px in the three places the breakpoints test keeps equal).
+- [ ] The small-phone step moves to 390 px (Critical Question): `$break-phone-small-max: 390px` in `src/app/core/styles/_breakpoints.scss`, in the declaration at the top of `src/styles.scss`, and in `src/app/core/utils/breakpoints.ts`; the breakpoints test keeps the three equal. Changing that one existing value in the `src/styles.scss` hotspot is approved by this plan (no escalation needed); update the comment's "small phone up to 389px, phone 390–599px" to "up to 390px, phone 391–599px".
 
 ### Should Have (P1)
 - none
@@ -144,9 +144,10 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - The round button's lane on bigger phones.
 
 ## Critical Questions
-- Q: Which phones get the smaller space? A: open — Planner recommends **≤ 390 px**, so 390 px-wide phones (most current iPhones) are included: the project's small-phone step (`$break-phone-small-max`, now 389 px) moves to 390 px, which also moves the two existing small-phone rules (product form, stock count) by 1 px. The other choice is to keep the step at ≤ 389 px, which leaves 390 px phones unchanged.
+- Q: Which phones get the smaller space? A: decided by Planner (recommended; the Human did not pick, 2026-12-23 — change it before the run if wrong): **≤ 390 px**, so 390 px-wide phones (most current iPhones) are included: the project's small-phone step (`$break-phone-small-max`, now 389 px) moves to 390 px, which also moves the two existing small-phone rules (product form, stock count) by 1 px. The other choice is to keep the step at ≤ 389 px, which leaves 390 px phones unchanged.
 
 ## Execution Notes
 - behaviour: popups keep reading the real bar height; only the page's end space and the list card height use the smaller value.
 - behaviour: the gap that the line split in two becomes one even gap.
+- behaviour: the small-phone step moves from 389 px to 390 px (`$break-phone-small-max` in `_breakpoints.scss`, the top of `src/styles.scss` and `breakpoints.ts`), so 390 px phones get the smaller space; Planner's recommendation, not yet confirmed by the Human.
 - size: about 7 files.

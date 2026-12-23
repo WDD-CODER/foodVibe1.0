@@ -51,6 +51,19 @@ src/app/core/components/user-msg/user-msg.component.ts
 src/app/core/components/user-msg/user-msg.component.html
 src/app/core/components/user-msg/user-msg.component.scss
 src/app/core/components/user-msg/user-msg.component.spec.ts
+src/app/core/components/terms-gate/terms-gate.component.spec.ts
+src/app/core/services/access.service.spec.ts
+src/app/core/services/add-supplier-flow.service.spec.ts
+src/app/core/services/client-data.service.spec.ts
+src/app/core/services/event-pipeline.service.spec.ts
+src/app/core/services/global-error.handler.spec.ts
+src/app/core/services/kitchen-state.service.spec.ts
+src/app/core/services/master-push.service.spec.ts
+src/app/core/services/metadata-registry.service.spec.ts
+src/app/core/services/preparation-registry.service.spec.ts
+src/app/core/services/source-file.service.spec.ts
+src/app/core/services/trash.service.spec.ts
+src/app/core/services/unit-registry.service.spec.ts
 ```
 
 ## Read Scope
@@ -134,8 +147,10 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - The toast's look and place, and the wording of messages (plans 995, 997).
 
 ## Critical Questions
-- Q: Which message stayed? If it was the green message with "בטל" after removing a line or an item, it stays 30 s on purpose (plan 511). How long should it stay? A: open — Planner recommends 8 s: enough to tap "בטל", short enough not to sit on the page. The other choices are 5 s, or keeping 30 s and fixing only a stuck path if the specs find one.
+- Q: Which message stayed? If it was the green message with "בטל" after removing a line or an item, it stays 30 s on purpose (plan 511). How long should it stay? A: decided by the Human (2026-12-23): 8 s. `UNDO_DURATION_MS` becomes 8000.
 
 ## Execution Notes
 - behaviour: every success message has a timer; none waits for a tap to close.
+- The Human approved (2026-12-23) adding the 13 specs that name `UserMsgService` to the scope (readiness ask).
+- The line-removal undo toast stays 8 s (was 30 s, plan 511), by the Human's answer of 2026-12-23.
 - size: 3–4 files.
