@@ -290,6 +290,7 @@
         <span class="filter-label">{{ 'sort' | translatePipe }}</span>
         <div class="c-cluster menu-library-sort">
           <app-custom-select
+            class="menu-library-sort__select"
             [ngModel]="sortBy_()"
             (ngModelChange)="sortBy_.set($event)"
             [options]="sortBySelectOptions_"

@@ -110,10 +110,9 @@
     font-size: var(--fs-sm);
   }
 
+  /* the column itself is .c-stack; only the closer gap is local */
   .import-hints {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-1);
+    --stack-gap: var(--space-1);
   }
 
   .import-hint {

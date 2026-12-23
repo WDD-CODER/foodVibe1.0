@@ -99,6 +99,11 @@ offer `approved: <path>`; then append the path to the scope block above and retr
 
 - none — no new component, util, pipe, service or `.c-*` class: the status chip goes into the existing `app-form-field` (family `form-field`, `docs/brain/component-families.md`); the venue form's header is the existing `app-page-header` `showBack` / `back` (family `list-page`, recipe `recipe-form`, the same use as plan 990 gives the supplier form); the sort row is the existing `.c-cluster`; the file-import buttons stack with local `flex` rules on the existing buttons. uses: `app-form-field`, `app-page-header`, `.c-chip-group`, `.c-chip--toggle`, `.c-cluster`, `.c-btn-ghost`, `--space-1`, `--space-2`, `--space-3`, `$break-phone-max`.
 
+- new: `.file-import__actions` — page-local hook on the existing `.c-cluster` for the phone button stack; no engine class for it.
+- new: `.import-hints` — page-local gap override on the existing `.c-stack`.
+- new: `.menu-library-sort` — page-local name of the existing `.c-cluster` sort row.
+- new: `.menu-library-sort__select` — flex placement of the select in that row; its look is untouched.
+
 ## Adopt Check
 - none — why: no rung-4 row and no package.json change.
 
@@ -216,4 +221,5 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - evidence: `ng test` on the 23 other specs FOCUSED_TESTS lists -> 343 SUCCESS; `vitest run` on its 11 server tests -> 324 passed; `node --test` on style-704 / style-712 -> no failure.
 - evidence: `pnpm run build` -> built to `dist/food-vibe1.0`.
 - note: the file-import width spec draws the component in an iframe, because the stack rule is a media query and only a frame has its own viewport width.
+- note: two rules differ from the P0 text so `kit-checks` passes without a debt raise: the sort select is placed by `.menu-library-sort__select` (not an `app-custom-select` selector), and the hints column is `.c-stack` with `.import-hints { --stack-gap: var(--space-1) }`.
 - note: A8 not done — no running app in the builder folder; the venue-form spec covers title and no back arrow when embedded, the look and "ביטול" on `/dashboard` are the Human's card.
