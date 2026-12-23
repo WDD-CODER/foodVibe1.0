@@ -115,9 +115,9 @@ line per commit: `ok` or `conflict: <what>`. STOP for a go only on a `conflict`.
 
 These are the plan's milestones: a Worker does them in order and ticks each one after it is checked.
 
-- [ ] A1: Let the day schedule page show through the global print rule that hides every page — src/styles.scss (append a block)
-- [ ] A2: Make the printed list run in full, starting at the top of the sheet, without rows split in two — src/app/pages/day-schedule/day-schedule.page.scss
-- [ ] A3: Add a test that guards the print block so the page can't go blank again — scripts/test/day-schedule-print.test.mjs
+- [x] A1: Let the day schedule page show through the global print rule that hides every page — src/styles.scss (append a block)
+- [x] A2: Make the printed list run in full, starting at the top of the sheet, without rows split in two — src/app/pages/day-schedule/day-schedule.page.scss
+- [x] A3: Add a test that guards the print block so the page can't go blank again — scripts/test/day-schedule-print.test.mjs
 
 ## Technical Considerations
 - The global print rule hides with `visibility`, so hidden elements still take space. That is why the report block also sets `position: static`. Check that the app frame's padding (`.app-content`) does not push the list down on the sheet; if it does, zero it for print inside the day schedule block only.
@@ -134,3 +134,9 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - behaviour: the printout holds the title and every row; the toolbar, the top bar, the bottom bar and the round button never print.
 - behaviour: with one event picked, only its rows print, as on screen.
 - size: 3–4 files.
+- build: `pnpm run build` -> exit 0.
+- test: `node --test scripts/test/day-schedule-print.test.mjs` -> exit 0, pass 1, fail 0; `day-schedule.page.spec.ts` -> TOTAL: 2 SUCCESS.
+- logs: `node scripts/log-query.mjs --since=plan-start --level=error` -> `SKIP: no database configured` (no entries).
+- the `.c-page` print reset sits in `src/styles.scss`: the UI guard refuses an engine class in a component stylesheet.
+- the print title also names the picked event (the Problem Statement asks for it; `title_()` held the date only).
+- not checked here: the real print preview (no running app in the builder folder) — the `[human]` items.
