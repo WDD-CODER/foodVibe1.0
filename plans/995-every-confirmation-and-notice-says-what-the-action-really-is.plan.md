@@ -93,6 +93,10 @@ src/app/pages/frontdesk/frontdesk-settings/components/request-kind-card/request-
 src/app/pages/frontdesk/frontdesk-settings/components/request-kind-card/request-kind-card.component.spec.ts
 src/app/pages/frontdesk/frontdesk-onboarding/frontdesk-onboarding.page.ts
 src/app/pages/frontdesk/frontdesk-onboarding/frontdesk-onboarding.page.spec.ts
+src/app/core/services/master-push.service.spec.ts
+src/app/pages/frontdesk/frontdesk-onboarding/front-desk-onboarding.component.spec.ts
+src/app/pages/metadata-manager/metadata-manager.page.component.spec.ts
+src/app/pages/settings/settings.page.spec.ts
 ```
 
 ## Read Scope
