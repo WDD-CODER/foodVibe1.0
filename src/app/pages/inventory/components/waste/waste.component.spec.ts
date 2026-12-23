@@ -372,4 +372,17 @@ describe('WasteComponent', () => {
     expect(loadOnHand).not.toHaveBeenCalled()
     expect(el('waste-stock-line')).toBeNull()
   })
+
+  it('plan 990: the station chips sit as close to their label as the note input does', async () => {
+    await setup()
+    const chip = el('waste-station')!
+    const group = chip.closest<HTMLElement>('.c-chip-group')!
+    expect(getComputedStyle(group).paddingBlockStart).toBe('0px')
+    const note = fixture.nativeElement.querySelector('#waste-note') as HTMLElement
+    const labelBottom = (inner: HTMLElement): number =>
+      inner.closest('app-form-field')!.querySelector('label')!.getBoundingClientRect().bottom
+    const chipGap = chip.getBoundingClientRect().top - labelBottom(group)
+    const noteGap = note.getBoundingClientRect().top - labelBottom(note)
+    expect(Math.abs(chipGap - noteGap)).toBeLessThanOrEqual(1)
+  })
 })

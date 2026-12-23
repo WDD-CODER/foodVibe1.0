@@ -168,4 +168,20 @@ describe('CustomMultiSelectComponent', () => {
     document.body.removeEventListener('pointerdown', stop)
     expect(fixture.nativeElement.querySelector('app-scrollable-dropdown')).toBeNull()
   })
+
+  it('the titled variant has no frame of its own: only the trigger is bordered (plan 990)', () => {
+    fixture.componentRef.setInput('triggerTitle', 'labels')
+    fixture.componentRef.setInput('clearable', true)
+    fixture.detectChanges()
+    const root = fixture.nativeElement as HTMLElement
+    const wrap = root.querySelector<HTMLElement>('.custom-multi-select-wrap--titled')!
+    expect(getComputedStyle(wrap).borderTopWidth).toBe('0px')
+    expect(getComputedStyle(wrap).paddingTop).toBe('0px')
+    const trigger = wrap.querySelector<HTMLElement>('.custom-multi-select-trigger')!
+    expect(getComputedStyle(trigger).borderTopWidth).toBe('1px')
+    let cleared = 0
+    component.cleared.subscribe(() => cleared++)
+    wrap.querySelector<HTMLButtonElement>('.custom-multi-select-legend-clear')!.click()
+    expect(cleared).toBe(1)
+  })
 })

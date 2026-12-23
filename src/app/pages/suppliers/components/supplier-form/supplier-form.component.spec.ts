@@ -58,3 +58,33 @@ describe('SupplierFormComponent by role (plan 918)', () => {
     expect(saveWhy).toBeNull()
   })
 })
+
+describe('SupplierFormComponent page header (plan 990)', () => {
+  it('has one title and a back arrow to the supplier list', () => {
+    const data = { supplier: null }
+    const returnTo = jasmine.createSpyObj<ReturnToService>('ReturnToService', ['goBack'])
+    returnTo.goBack.and.resolveTo()
+    TestBed.configureTestingModule({
+      imports: [SupplierFormComponent, LucideAngularModule.pick(TEST_LUCIDE_ICONS)],
+      providers: [
+        { provide: SupplierDataService, useValue: { allSuppliers_: signal([SUPPLIER]) } },
+        { provide: ActivatedRoute, useValue: { data: of(data), snapshot: { data } } },
+        { provide: Router, useValue: jasmine.createSpyObj('Router', ['navigate']) },
+        { provide: ReturnToService, useValue: returnTo },
+        { provide: UserService, useValue: { isLoggedIn: signal(true), user_: signal({ businessRole: 'owner' }) } },
+        { provide: UserMsgService, useValue: jasmine.createSpyObj('UserMsgService', ['onSetErrorMsg']) },
+        { provide: RequireAuthService, useValue: { requireAuth: () => true } },
+        { provide: TranslationService, useValue: { translate: (k?: string) => k ?? '' } }
+      ]
+    })
+    const fixture = TestBed.createComponent(SupplierFormComponent)
+    fixture.detectChanges()
+    const el = fixture.nativeElement as HTMLElement
+    expect(el.querySelectorAll('h1').length).toBe(1)
+    const back = el.querySelectorAll<HTMLButtonElement>('.ph-back')
+    expect(back.length).toBe(1)
+    expect(back[0].getAttribute('aria-label')).toBe('supplier_list')
+    back[0].click()
+    expect(returnTo.goBack).toHaveBeenCalledOnceWith(TestBed.inject(ActivatedRoute), '/suppliers/list')
+  })
+})
