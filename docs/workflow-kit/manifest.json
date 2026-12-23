@@ -4264,6 +4264,16 @@
       "notes": "Unit tests for the Style QA screenshot clip cut to a page that shrank after measuring (FoodVibe override of sweep.mjs)."
     },
     {
+      "path": "scripts/test/styleqa-phone-max.test.mjs",
+      "tier": "project",
+      "action": "stay",
+      "params": [],
+      "refs": [
+        "scripts/styleqa/probe.mjs"
+      ],
+      "notes": "Keeps the Style QA phone width equal to the project's $break-phone-max (FoodVibe override of probe.mjs)."
+    },
+    {
       "path": "scripts/test/style-888.test.mjs",
       "tier": "project",
       "action": "stay",

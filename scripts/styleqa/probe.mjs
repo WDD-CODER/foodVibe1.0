@@ -27,7 +27,8 @@ export const MIN_TAP = 24
 export const MIN_PRIMARY_TAP = 44
 export const PHONE_TAP = 44
 export const MAX_ROW_ACTIONS = 2
-export const PHONE_MAX = 620
+// The project's phone limit: $break-phone-max in src/app/core/styles/_breakpoints.scss (tablet from 600). scripts/test/styleqa-phone-max.test.mjs keeps the two equal.
+export const PHONE_MAX = 599
 const TOL = 1
 
 const w = (r) => r.right - r.left
