@@ -41,7 +41,11 @@
         {{ 'day_schedule_print' | translatePipe }}
       </button>
     </div>
-    <h2 class="day-print-title">{{ title_() }}</h2>
+    <h2 class="day-print-title">
+      {{ title_() }} @if (eventId_()) {
+      <span>· {{ filteredName_() }}</span>
+      }
+    </h2>
 
     @if (rows_().length === 0) {
     <app-empty-state messageKey="calendar_no_events_day" icon="calendar-days" />

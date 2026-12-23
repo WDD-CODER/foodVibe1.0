@@ -4324,6 +4324,16 @@
       "notes": "Plan 978: fingertip floor on boxes, buttons and the custom select up to the tablet step."
     },
     {
+      "path": "scripts/test/day-schedule-print.test.mjs",
+      "tier": "project",
+      "action": "stay",
+      "params": [],
+      "refs": [
+        "src/styles.scss"
+      ],
+      "notes": "Plan 999: the day schedule shows through the global print rule."
+    },
+    {
       "path": "scripts/test/style-979.test.mjs",
       "tier": "project",
       "action": "stay",
