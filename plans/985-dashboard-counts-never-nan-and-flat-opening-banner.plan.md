@@ -56,6 +56,7 @@ src/app/core/services/http-storage.adapter.ts
 src/app/core/services/http-storage.adapter.spec.ts
 src/app/pages/dashboard/components/opening-details-banner/opening-details-banner.component.scss
 src/app/pages/dashboard/components/opening-details-banner/opening-details-banner.component.spec.ts
+src/app/core/services/async-storage.service.spec.ts
 ```
 
 ## Read Scope
