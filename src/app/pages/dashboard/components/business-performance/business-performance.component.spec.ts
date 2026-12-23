@@ -116,6 +116,29 @@ describe('BusinessPerformanceComponent', () => {
     expect(el().querySelectorAll('.c-stat-tile--hero').length).toBe(1)
   })
 
+  it('lines up the titles and numbers of the four small cards (plan 989)', async () => {
+    await setup(stats())
+    const host = el()
+    host.style.display = 'block'
+    host.style.inlineSize = '1200px'
+    document.body.appendChild(host)
+    // Media queries read the Karma window, not the host: pin the desktop row of six tracks.
+    host.querySelector<HTMLElement>('.perf__cards')!.style.gridTemplateColumns = 'repeat(6, minmax(0, 1fr))'
+
+    const small = Array.from(host.querySelectorAll('.c-stat-tile:not(.c-stat-tile--hero)'))
+    expect(small.length).toBe(4)
+    for (const selector of ['.c-stat-tile__label', '.c-stat-tile__value']) {
+      const tops = small.map((card) => card.querySelector(selector)!.getBoundingClientRect().top)
+      for (const top of tops)
+        expect(Math.abs(top - tops[0]))
+          .withContext(selector)
+          .toBeLessThanOrEqual(1)
+    }
+    for (const card of small) expect(getComputedStyle(card).alignContent).toBe('start')
+    expect(getComputedStyle(byId('stat-revenue')!).alignContent).toBe('space-between')
+    host.remove()
+  })
+
   it('writes a rise against the opening baseline with a plus', async () => {
     await setup(stats())
     expect(changeOf('inquiries')).toBe('+67% מול לפני')

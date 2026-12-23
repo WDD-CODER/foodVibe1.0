@@ -102,6 +102,7 @@ offer `approved: <path>`; then append the path to the scope block above and retr
 ## Reuse Check
 
 - none — no new component, util, pipe, service or `.c-*` class: the fixes add declarations to the existing engine blocks (`.c-stat-tile`, `.c-stat-tile__label`, `.c-stat-tile__value`, `.c-stat-tile__note`) and to existing component rules. uses: `.c-stat-tile`, `.c-glass-panel`, `.c-btn-ghost`, `--space-*`, `--shadow-glass`, `$break-tablet-min`, `$break-desktop-min`.
+- `.menu-import__pick` — the menu-import template's existing class on its `.c-btn-ghost` upload label gets its first style rule (placement only, no `.c-*` class).
 
 ## Adopt Check
 - none — why: no rung-4 row and no package.json change.
@@ -168,12 +169,12 @@ line per commit: `ok` or `conflict: <what>`. STOP for a go only on a `conflict`.
 
 These are the plan's milestones: a Worker does them in order and ticks each one after it is checked.
 
-- [ ] A1: Take the browser margins off the stat tile and stop its rows spreading — in `src/styles.scss` add the declarations of Must Have 1 inside the four existing engine blocks; add the dashboard-overview and business-performance spec cases (keep the plan-972 footer case green; `/report` and the platform totals also use `.c-stat-tile__label/__value`, look at `/report` once) — `src/styles.scss`, `src/app/pages/dashboard/components/dashboard-overview/dashboard-overview.component.spec.ts`, `src/app/pages/dashboard/components/business-performance/business-performance.component.spec.ts`
-- [ ] A3: Tighten the welcome cards and show one logo — margins and the brand rule as in Must Have 3; add the spec case (card margins) — `src/app/pages/welcome/welcome.page.scss`, `src/app/pages/welcome/welcome.page.spec.ts`
-- [ ] A4: Size the filter panel to its content — the two declarations in `.filter-panel`; add the spec case (four chips: short panel; overflow: panel height equals the table area's) — `src/app/shared/list-shell/list-shell.component.scss`, `src/app/shared/list-shell/list-shell.component.spec.ts`
-- [ ] A5: Narrow the simulator page to its content — `.sim` width; add the spec case — `src/app/pages/frontdesk/simulator/simulator.page.scss`, `src/app/pages/frontdesk/simulator/simulator.page.spec.ts`
-- [ ] A6: Put the two menu-import cards side by side on a desktop — grid rule, queue panel minimum height, upload label alignment — `src/app/pages/recipe-book/components/menu-import/menu-import.component.scss`
-- [ ] A7: Write the style test and classify it — `scripts/test/style-989.test.mjs` as in Done-when; add its entry as project/stay beside the `style-973` entry — `scripts/test/style-989.test.mjs`, `docs/workflow-kit/manifest.json`
+- [x] A1: Take the browser margins off the stat tile and stop its rows spreading — in `src/styles.scss` add the declarations of Must Have 1 inside the four existing engine blocks; add the dashboard-overview and business-performance spec cases (keep the plan-972 footer case green; `/report` and the platform totals also use `.c-stat-tile__label/__value`, look at `/report` once) — `src/styles.scss`, `src/app/pages/dashboard/components/dashboard-overview/dashboard-overview.component.spec.ts`, `src/app/pages/dashboard/components/business-performance/business-performance.component.spec.ts`
+- [x] A3: Tighten the welcome cards and show one logo — margins and the brand rule as in Must Have 3; add the spec case (card margins) — `src/app/pages/welcome/welcome.page.scss`, `src/app/pages/welcome/welcome.page.spec.ts`
+- [x] A4: Size the filter panel to its content — the two declarations in `.filter-panel`; add the spec case (four chips: short panel; overflow: panel height equals the table area's) — `src/app/shared/list-shell/list-shell.component.scss`, `src/app/shared/list-shell/list-shell.component.spec.ts`
+- [x] A5: Narrow the simulator page to its content — `.sim` width; add the spec case — `src/app/pages/frontdesk/simulator/simulator.page.scss`, `src/app/pages/frontdesk/simulator/simulator.page.spec.ts`
+- [x] A6: Put the two menu-import cards side by side on a desktop — grid rule, queue panel minimum height, upload label alignment — `src/app/pages/recipe-book/components/menu-import/menu-import.component.scss`
+- [x] A7: Write the style test and classify it — `scripts/test/style-989.test.mjs` as in Done-when; add its entry as project/stay beside the `style-973` entry — `scripts/test/style-989.test.mjs`, `docs/workflow-kit/manifest.json`
 - [ ] A8: Look once at the equipment list at 360 px (long name, end of the list) and at `/report` at 1440 px; write in Execution Notes whether anything faint or pink is left and how the report tiles look — no file
 
 ## Technical Considerations
@@ -205,3 +206,8 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - size: 15 files.
 - Overlap: depends on 988 (list-shell stylesheet and spec, simulator stylesheet and spec, menu-import template). Plan 972's dashboard-overview spec is extended, its stylesheet and template untouched.
 - cause note: Caused-by unknown — found by Style QA, not by a card.
+- Build (orch-builder): the stat-tile declarations are appended as new rules at the end of `src/styles.scss`, not typed inside the existing blocks: `scripts/test/style-720.test.mjs` freezes everything above the plan 720 marker (it failed with the in-block edit, passes with the appended rules). The appended set also gives `.c-stat-tile--hero` `align-content: space-between`, because the unlayered `start` would otherwise beat the layered `.perf__lead`.
+- `.menu-import__pick span` has `white-space: normal; overflow-wrap: anywhere` instead of the planned `max-inline-size: 100%` on the button: the page-frame debt check counts any numeric max width in a page stylesheet (55 → 56), and the debt baseline is not raised. The rule sits on the name span because the engine's `nowrap` on `.c-btn-ghost` is unlayered (review finding rev-1).
+- A8 not done: the builder's folder has no running app or QA login, so the equipment list at 360 px and `/report` at 1440 px were not looked at. The equipment [human] card covers the first.
+- Evidence: `ng test --include=…` per file → dashboard-overview 34, business-performance 25, welcome 10, list-shell 17, simulator 27, breakpoints 3, menu-fonts-link 8, stock-count 96, platform-ai-shots 4, menu-import 22, scrollable-dropdown 6, all SUCCESS; `vitest run test/menu-design-template.test.js` → 25 passed; `pnpm run build` → exit 0.
+- seen: `scripts/test/style-979.test.mjs:45` fails on the run branch's `report.page.scss` (it has `minmax(min(100%, 18rem), 1fr)`, the test expects `minmax(18rem, 1fr)`); this plan touches neither file.

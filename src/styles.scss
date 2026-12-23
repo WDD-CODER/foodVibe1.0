@@ -3911,3 +3911,26 @@ app-client-form .c-input-stack,
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* Plan 989: a stat tile's title, number and note have no browser margins, and a tile taller than its content keeps its
+   rows at the top (added at the end: the part above the plan 720 marker is frozen). The hero still spreads over its
+   height, or this unlayered rule would beat .perf__lead. */
+.c-stat-tile {
+  align-content: start;
+}
+
+.c-stat-tile--hero {
+  align-content: space-between;
+}
+
+.c-stat-tile__label {
+  margin: 0;
+}
+
+.c-stat-tile__value {
+  margin: 0;
+}
+
+.c-stat-tile__note {
+  margin: 0;
+}

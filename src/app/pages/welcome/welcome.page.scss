@@ -19,6 +19,11 @@
     display: flex;
     align-items: center;
     gap: var(--space-3);
+
+    // Plan 989: from the tablet width up the top bar shows the brand.
+    @media (min-width: $break-tablet-min) {
+      display: none;
+    }
   }
 
   .welcome__name {
@@ -82,10 +87,12 @@
     }
 
     h2 {
+      margin: 0;
       font-size: var(--fs-lg);
     }
 
     p {
+      margin: 0;
       color: var(--color-text-secondary);
     }
   }

@@ -291,6 +291,9 @@
     grid-area: panel;
     display: flex;
     flex-direction: column;
+    // Plan 989: as tall as its filters, never taller than the table's row (it scrolls inside then).
+    align-self: start;
+    max-block-size: 100%;
 
     width: $panel-width-expanded;
     min-width: $panel-width-expanded;

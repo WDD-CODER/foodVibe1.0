@@ -229,6 +229,28 @@ describe('DashboardOverviewComponent', () => {
     host.remove()
   })
 
+  it('keeps the tile title and number together, without browser margins (plan 989)', () => {
+    const host = fixture.nativeElement as HTMLElement
+    host.style.display = 'block'
+    host.style.inlineSize = '360px'
+    document.body.appendChild(host)
+    fixture.detectChanges()
+    host.querySelector<HTMLElement>('.kpi-grid')!.style.gridTemplateColumns = '1fr'
+
+    const tiles = Array.from(host.querySelectorAll('article.kpi-tile'))
+    expect(tiles.length).toBe(4)
+    for (const tile of tiles) {
+      const top = tile.querySelector('.c-stat-tile__top')!
+      const value = tile.querySelector('.c-stat-tile__value')!
+      for (const part of [tile.querySelector('.c-stat-tile__label')!, value]) {
+        expect(getComputedStyle(part).marginBlockStart).toBe('0px')
+        expect(getComputedStyle(part).marginBlockEnd).toBe('0px')
+      }
+      expect(value.getBoundingClientRect().top - top.getBoundingClientRect().bottom).toBeLessThanOrEqual(8)
+    }
+    host.remove()
+  })
+
   // --- Activity ---
 
   it('should show empty state when no activity', () => {

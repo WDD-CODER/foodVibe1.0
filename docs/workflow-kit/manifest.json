@@ -4294,6 +4294,16 @@
       "notes": "Plan 973: chip text on the type scale (--fs-chip); fingertip sizes for the list header, filter panel, pagination, row menu and empty-state button."
     },
     {
+      "path": "scripts/test/style-989.test.mjs",
+      "tier": "project",
+      "action": "stay",
+      "params": [],
+      "refs": [
+        "src/styles.scss"
+      ],
+      "notes": "Plan 989: stat tiles without browser margins, one welcome logo per width, two menu-import columns on a desktop."
+    },
+    {
       "path": "scripts/test/style-978.test.mjs",
       "tier": "project",
       "action": "stay",

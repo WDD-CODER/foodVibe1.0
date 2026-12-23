@@ -301,3 +301,78 @@ describe('ListShellComponent — closed filter panel (plan 988)', () => {
     expect(Math.abs(startEdge('app-page-header .open-panel-btn') - startEdge('.table-area'))).toBeLessThanOrEqual(1)
   })
 })
+
+@Component({
+  standalone: true,
+  imports: [ListShellComponent],
+  template: `
+    <div style="width: 1200px">
+      <app-list-shell [isPanelOpen]="true" [gridTemplate]="'1fr 1fr'" [mobileGridTemplate]="'1fr 1fr'">
+        <ng-container shell-title>Items</ng-container>
+        <ng-container shell-table-body>
+          @for (i of rows; track i) {
+            <div class="c-list-body-cell" style="height: 60px">{{ i }}</div>
+          }
+        </ng-container>
+        <ng-container shell-filters>
+          @for (i of chips; track i) {
+            <div style="height: 30px">chip</div>
+          }
+        </ng-container>
+      </app-list-shell>
+    </div>
+  `
+})
+class SizedPanelHostComponent {
+  readonly rows = Array.from({ length: 60 }, (_, i) => i)
+  chips = [1, 2, 3, 4]
+}
+
+describe('ListShellComponent — filter panel height (plan 989)', () => {
+  let frame: HTMLIFrameElement
+  let root: HTMLElement
+
+  beforeEach(async () => {
+    const translation = jasmine.createSpyObj<TranslationService>('TranslationService', ['translate'])
+    translation.translate.and.callFake((k: string | undefined) => k ?? '')
+    await TestBed.configureTestingModule({
+      imports: [SizedPanelHostComponent, LucideAngularModule.pick(TEST_LUCIDE_ICONS)],
+      providers: [{ provide: TranslationService, useValue: translation }]
+    }).compileComponents()
+  })
+
+  afterEach(() => frame.remove())
+
+  // Laid out in a desktop-wide iframe, as in the plan 988 cases above.
+  function create(chips: number): void {
+    const fixture = TestBed.createComponent(SizedPanelHostComponent)
+    fixture.componentInstance.chips = Array.from({ length: chips }, (_, i) => i)
+    fixture.detectChanges()
+    root = fixture.nativeElement as HTMLElement
+
+    frame = document.body.appendChild(document.createElement('iframe'))
+    frame.style.cssText = 'width: 1200px; height: 800px; border: 0'
+    const doc = frame.contentDocument!
+    const style = doc.head.appendChild(doc.createElement('style'))
+    style.textContent = Array.from(document.styleSheets)
+      .flatMap((sheet) => Array.from(sheet.cssRules, (rule) => rule.cssText))
+      .join('\n')
+    doc.body.style.margin = '0'
+    doc.body.appendChild(root)
+  }
+
+  const height = (selector: string): number => root.querySelector(selector)!.getBoundingClientRect().height
+
+  it('is only as tall as a few filters', () => {
+    create(4)
+    expect(height('.filter-panel')).toBeLessThanOrEqual(height('.panel-content') + 2)
+    expect(height('.filter-panel')).toBeLessThan(height('.table-area'))
+  })
+
+  it('stops at the table area and scrolls inside when the filters overflow', () => {
+    create(60)
+    expect(Math.abs(height('.filter-panel') - height('.table-area'))).toBeLessThanOrEqual(1)
+    const panel = root.querySelector('.filter-panel')!
+    expect(panel.scrollHeight).toBeGreaterThan(panel.clientHeight)
+  })
+})

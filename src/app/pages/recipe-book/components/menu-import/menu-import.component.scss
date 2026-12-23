@@ -39,6 +39,17 @@
     resize: vertical;
   }
 
+  .menu-import__pick {
+    justify-self: start;
+  }
+
+  // A long file name wraps, so the button never gets wider than its card. Set on the name itself: the engine's
+  // nowrap on the button is unlayered and would beat a rule here on the button.
+  .menu-import__pick span {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
   .menu-import__file {
     display: none;
   }
@@ -101,6 +112,22 @@
     margin-block: 0;
     padding-inline: 0;
     list-style-type: none;
+  }
+
+  // Plan 989: the two step cards side by side; their content stays at the top of the stretched card.
+  @media (min-width: $break-desktop-min) {
+    .menu-import {
+      grid-template-columns: minmax(0, 24rem) minmax(0, 1fr);
+      align-items: stretch;
+    }
+
+    .menu-import__panel {
+      align-content: start;
+    }
+
+    .menu-import__panel:last-child {
+      min-block-size: 22rem;
+    }
   }
 
   @media (max-width: $break-phone-max) {

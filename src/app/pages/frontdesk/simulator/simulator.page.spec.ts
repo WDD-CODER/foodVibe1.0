@@ -196,6 +196,15 @@ describe('SimulatorPage (plan 678)', () => {
     expect(byId('sim-text')).not.toBeNull()
   })
 
+  it('is as wide as its two columns, not wider (plan 989)', async () => {
+    await create()
+    const page = el().querySelector('.sim')!
+    document.body.appendChild(el())
+    const rootFont = parseFloat(getComputedStyle(document.documentElement).fontSize)
+    expect(parseFloat(getComputedStyle(page).maxInlineSize)).toBeCloseTo(46 * rootFont, 1)
+    el().remove()
+  })
+
   it('gives the guests title the card-title look, bigger than body text (plan 988)', async () => {
     await create()
     document.body.appendChild(el())
