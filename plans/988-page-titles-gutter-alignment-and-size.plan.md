@@ -76,6 +76,7 @@ src/app/pages/recipe-book/components/menu-import/menu-import.component.spec.ts
 src/app/pages/frontdesk/simulator/simulator.page.html
 src/app/pages/frontdesk/simulator/simulator.page.scss
 src/app/pages/frontdesk/simulator/simulator.page.spec.ts
+docs/workflow-kit/manifest.json
 ```
 
 ## Read Scope
