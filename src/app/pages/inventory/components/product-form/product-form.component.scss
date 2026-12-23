@@ -62,7 +62,8 @@
       overflow: visible;
 
       // Fix 3: primary color background matching .c-btn-primary accent
-      &.border-top {
+      // Plan 990: tinted only when it holds a unit row; with none it is a plain button on the page
+      &.border-top:has(> .scaling-box) {
         background: var(--color-primary-soft);
         border-radius: var(--radius-md);
         padding: var(--space-5);
@@ -285,6 +286,8 @@
       background: var(--bg-muted);
       transition: background 0.2s;
       flex-direction: row-reverse; // icon to the left of text in RTL
+      justify-content: center;
+      text-align: center;
       flex: 1 1 auto;
       min-block-size: 4rem;
       text-wrap: balance;
@@ -294,7 +297,7 @@
       }
 
       lucide-icon {
-        margin-inline-end: auto;
+        flex-shrink: 0;
       }
 
       &--btn {
@@ -494,7 +497,7 @@
     grid-template-columns: 1fr;
   }
 
-  .form-container .form-section.form-section--purchase.border-top {
+  .form-container .form-section.form-section--purchase.border-top:has(> .scaling-box) {
     padding: var(--space-3);
   }
 

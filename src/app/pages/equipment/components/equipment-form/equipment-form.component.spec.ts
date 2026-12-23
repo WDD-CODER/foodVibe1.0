@@ -182,4 +182,18 @@ describe('EquipmentFormComponent unsaved work (plan 498)', () => {
       expect((fixture.nativeElement as HTMLElement).querySelector('#perGuests')).toBeNull()
     })
   })
+
+  it('plan 990: the consumable toggle sits in the form rhythm, with no padding of its own', () => {
+    setup(null)
+    const el = fixture.nativeElement as HTMLElement
+    const field = (inner: string): DOMRect =>
+      el.querySelector(inner)!.closest('app-form-field')!.getBoundingClientRect()
+    const group = el.querySelector<HTMLElement>('.c-chip-group')!
+    const style = getComputedStyle(group)
+    expect(style.paddingBlockStart).toBe('0px')
+    expect(style.paddingBlockEnd).toBe('0px')
+    const fieldGap = field('#category').top - field('#nameHebrew').bottom
+    const chipGap = group.getBoundingClientRect().top - field('#ownedQuantity').bottom
+    expect(Math.abs(chipGap - fieldGap)).toBeLessThanOrEqual(1)
+  })
 })

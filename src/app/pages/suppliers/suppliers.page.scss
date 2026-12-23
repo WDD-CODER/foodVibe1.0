@@ -13,14 +13,4 @@
       padding-block-end: calc(3.5rem + env(safe-area-inset-bottom, 0px));
     }
   }
-
-  .suppliers-nav {
-    display: flex;
-    gap: var(--space-3);
-    align-items: center;
-    justify-content: center;
-
-    padding-block: var(--space-3);
-    margin-block-end: var(--space-5);
-  }
 }

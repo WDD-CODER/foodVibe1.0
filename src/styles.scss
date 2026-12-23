@@ -3934,3 +3934,9 @@ app-client-form .c-input-stack,
 .c-stat-tile__note {
   margin: 0;
 }
+
+/* Plan 990: in a form the column gap sets the rhythm; the 1 rem of the filter-panel toggle group is not added on top. */
+app-form-field .c-chip-group:has(> .c-chip--toggle),
+.c-form-page .c-chip-group:has(> .c-chip--toggle) {
+  padding-block: 0;
+}

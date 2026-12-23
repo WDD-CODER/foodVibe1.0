@@ -1,5 +1,5 @@
 <div class="c-form-page supplier-form-container" dir="rtl">
-  <app-page-header>
+  <app-page-header [showBack]="true" backLabelKey="supplier_list" (back)="onCancel()">
     @if (isEditMode_()) {
       <ng-container header-title
         >{{ 'edit' | translatePipe }}: {{ supplierForm_.get('nameHebrew')?.value }}</ng-container

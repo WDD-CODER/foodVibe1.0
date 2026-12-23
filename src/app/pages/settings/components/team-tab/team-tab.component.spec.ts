@@ -239,4 +239,13 @@ describe('TeamTabComponent', () => {
     expect(cmp['resetErrorKey_']()).toBe('server_error')
     expect(cmp['resetId_']()).toBe('s1')
   })
+
+  it('plan 990: the two invite buttons do not touch and may wrap', () => {
+    const rect = (id: string): DOMRect => el().querySelector(`[data-testid="${id}"]`)!.getBoundingClientRect()
+    const invite = rect('team-invite-open')
+    const add = rect('team-add-open')
+    const gap = Math.max(add.left - invite.right, invite.left - add.right)
+    expect(gap).toBeGreaterThanOrEqual(8)
+    expect(getComputedStyle(el().querySelector('.team-actions')!).flexWrap).toBe('wrap')
+  })
 })
