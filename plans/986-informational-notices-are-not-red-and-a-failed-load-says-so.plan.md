@@ -92,7 +92,7 @@ offer `approved: <path>`; then append the path to the scope block above and retr
 
 ## Reuse Check
 
-- none — no new component, util, pipe, service or `.c-*` class: the message box (family `feedback`, `docs/brain/component-families.md`) gets one more kind, `info`, beside `success`, `warning` and `error`, and one more public method on the existing `UserMsgService`. uses: `--bg-glass-strong`, `--color-info`, `--color-text-main`, `--color-danger`, `--border-glass`.
+- `.info` — family: feedback — rung: 2 — why: no new component, util, pipe, service or `.c-*` class: the message box (family `feedback`, `docs/brain/component-families.md`) gets one more kind, `info`, beside `success`, `warning` and `error`, and one more public method on the existing `UserMsgService` — uses: `--bg-glass-strong`, `--color-info`, `--color-text-main`, `--color-danger`, `--border-glass`.
 
 ## Adopt Check
 - none — why: no rung-4 row and no package.json change.
