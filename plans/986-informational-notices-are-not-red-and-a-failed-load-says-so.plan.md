@@ -61,6 +61,19 @@ src/app/core/guards/module.guard.ts
 src/app/core/guards/module.guard.spec.ts
 src/app/pages/dashboard/components/business-performance/business-performance.component.ts
 src/app/pages/dashboard/components/business-performance/business-performance.component.spec.ts
+src/app/core/components/terms-gate/terms-gate.component.spec.ts
+src/app/core/services/access.service.spec.ts
+src/app/core/services/add-supplier-flow.service.spec.ts
+src/app/core/services/client-data.service.spec.ts
+src/app/core/services/event-pipeline.service.spec.ts
+src/app/core/services/global-error.handler.spec.ts
+src/app/core/services/kitchen-state.service.spec.ts
+src/app/core/services/master-push.service.spec.ts
+src/app/core/services/metadata-registry.service.spec.ts
+src/app/core/services/preparation-registry.service.spec.ts
+src/app/core/services/source-file.service.spec.ts
+src/app/core/services/trash.service.spec.ts
+src/app/core/services/unit-registry.service.spec.ts
 ```
 
 ## Read Scope
