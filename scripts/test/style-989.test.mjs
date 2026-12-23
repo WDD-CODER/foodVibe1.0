@@ -2,7 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 
-// Plan 989: stat tiles hold their content closely, the welcome brand shows once, and the menu import uses its width.
+// Plan 989: stat tiles hold their content closely, the welcome brand shows once, and the menu import button fits its text.
 const read = (path) => readFileSync(new URL('../../' + path, import.meta.url), 'utf8').replace(/\r\n/g, '\n')
 
 const styles = read('src/styles.scss')
@@ -34,11 +34,6 @@ test('the stat tile parts have no browser margins and the tile keeps its rows at
 
 test('the welcome hero brand is hidden from the tablet width up', () => {
   assert.match(blocks(welcome, '.welcome__brand {')[0], /@media \(min-width: \$break-tablet-min\) \{\s*display: none;/)
-})
-
-test('the menu import has two columns from the desktop width', () => {
-  const media = blocks(menuImport, '@media (min-width: $break-desktop-min)')
-  assert.ok(media.some((b) => /grid-template-columns: minmax\(0, 24rem\) minmax\(0, 1fr\);/.test(b)))
 })
 
 test('the menu import upload button is as wide as its text', () => {

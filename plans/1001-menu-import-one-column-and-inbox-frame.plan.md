@@ -136,4 +136,4 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - evidence: `ng test` with the two `--include` specs -> exit 0, TOTAL: 46 SUCCESS.
 - evidence: `pnpm run build` -> exit 0. `log-query --since=plan-start --level=error` -> exit 0, "SKIP: no database configured".
 - evidence: `kit-checks` -> ok (9 checks); override, ledger, breadcrumbs, manifest, icons, native-select checks -> exit 0.
-- BLOCKED: `node --test scripts/test/style-706.test.mjs scripts/test/style-989.test.mjs` -> exit 1 (pass 6, fail 1). `style-989.test.mjs:39` "the menu import has two columns from the desktop width" asserts the block this plan removes; the file is outside the scope. Needed: delete that test (lines 39-42) and the then-unused `menuImport` read only if nothing else uses it (lines 44-49 still do).
+- approved: scripts/test/style-989.test.mjs (advisor, ask 1001-1): removed the two-column test; `node --test scripts/test/style-706.test.mjs scripts/test/style-989.test.mjs` -> exit 0, pass 6, fail 0.
