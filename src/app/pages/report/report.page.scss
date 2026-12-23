@@ -76,10 +76,29 @@
     gap: var(--space-3);
   }
 
+  &__table-wrap {
+    overflow-x: auto;
+    min-inline-size: 0;
+    scrollbar-width: thin;
+  }
+
   &__findings {
     display: flex;
     flex-direction: column;
     gap: var(--space-2);
+
+    .finding {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-1);
+      min-inline-size: 0;
+      padding: var(--space-4);
+      overflow-wrap: anywhere;
+
+      p {
+        margin: 0;
+      }
+    }
   }
 }
 
@@ -174,6 +193,10 @@
       break-inside: avoid;
     }
 
+    &__table-wrap {
+      overflow: visible;
+    }
+
     &__tiles {
       grid-template-columns: repeat(4, 1fr);
       gap: 1.5mm;
@@ -212,7 +235,7 @@
 
 .report__fd {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
   gap: var(--space-3) var(--space-5);
   margin: 0;
 }
@@ -221,10 +244,11 @@
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
+  min-inline-size: 0;
   gap: var(--space-3);
 
   dt {
-    min-inline-size: 12rem;
+    min-inline-size: min(12rem, 100%);
     color: var(--color-text-muted);
     font-size: var(--fs-sm);
   }

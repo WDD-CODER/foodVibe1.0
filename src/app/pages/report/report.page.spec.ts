@@ -217,4 +217,51 @@ describe('ReportPage', () => {
     expect(el().querySelector('app-empty-state')).not.toBeNull()
     expect(byId('report-since')).toBeNull()
   })
+
+  describe('at 360 px', () => {
+    let host: HTMLDivElement
+
+    async function setup360(): Promise<void> {
+      const months = ['2026-01', '2026-02', '2026-03', '2026-04', '2026-05', '2026-06']
+      const series = Object.fromEntries(
+        KEYS.map((k) => [k, months.map((month) => ({ month, ...ok(4) }))])
+      ) as BusinessReport['series']
+      await setup(report({ series }))
+      host = document.createElement('div')
+      host.setAttribute('dir', 'rtl')
+      host.style.inlineSize = '360px'
+      document.body.appendChild(host)
+      host.appendChild(el())
+      fixture.detectChanges()
+    }
+
+    afterEach(() => host?.remove())
+
+    it('does not scroll sideways and keeps every panel inside the host', async () => {
+      await setup360()
+      expect(host.scrollWidth).toBeLessThanOrEqual(host.clientWidth)
+      const h = host.getBoundingClientRect()
+      for (const sel of ['.report__since', '.report__trend', '.report__frontdesk', '.report__findings']) {
+        const r = (el().querySelector(sel) as HTMLElement).getBoundingClientRect()
+        expect(r.left).toBeGreaterThanOrEqual(h.left - 1, sel)
+        expect(r.right).toBeLessThanOrEqual(h.right + 1, sel)
+      }
+    })
+
+    it('scrolls the trend table inside its own wrapper', async () => {
+      await setup360()
+      const wrap = byId('report-trend-scroll') as HTMLElement
+      expect(wrap).not.toBeNull()
+      expect(wrap.scrollWidth).toBeGreaterThan(wrap.clientWidth)
+      expect(getComputedStyle(wrap).overflowX).toBe('auto')
+    })
+
+    it('fits the reception block and pads the check cards', async () => {
+      await setup360()
+      const fd = el().querySelector('.report__fd') as HTMLElement
+      expect(fd.scrollWidth).toBeLessThanOrEqual(fd.clientWidth)
+      const card = el().querySelector('.finding') as HTMLElement
+      expect(parseFloat(getComputedStyle(card).paddingInlineStart)).toBeGreaterThanOrEqual(16)
+    })
+  })
 })
