@@ -49,6 +49,8 @@ never rewrite or remove an existing entry without escalating).
 ```scope
 scripts/styleqa/probe.mjs
 scripts/test/styleqa-phone-max.test.mjs
+scripts/test/breakpoints-no-literals.test.mjs
+scripts/test/styleqa-clip.test.mjs
 docs/workflow-kit/manifest.json
 ```
 
