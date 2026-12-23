@@ -37,7 +37,7 @@
 
     <section class="file-import__panel c-glass-panel c-stack">
       <h2 class="file-import__title">{{ 'file_import_panel_file' | translatePipe }}</h2>
-      <div class="c-cluster">
+      <div class="c-cluster file-import__actions">
         <input
           #fileInput
           type="file"
@@ -90,13 +90,7 @@
           data-testid="file-import-read-error"
         />
       } @else if (!table_()) {
-        <app-empty-state
-          messageKey="file_import_empty"
-          icon="file-text"
-          ctaLabelKey="file_import_template"
-          (ctaClick)="downloadTemplate()"
-          data-testid="file-import-empty"
-        />
+        <app-empty-state messageKey="file_import_empty" icon="file-text" data-testid="file-import-empty" />
       } @else if (table_()!.rows.length === 0) {
         <app-empty-state messageKey="file_import_no_rows" icon="file-text" data-testid="file-import-no-rows" />
       }

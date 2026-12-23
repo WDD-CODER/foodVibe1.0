@@ -288,21 +288,25 @@
       </div>
       <div class="c-filter-category">
         <span class="filter-label">{{ 'sort' | translatePipe }}</span>
-        <app-custom-select
-          [ngModel]="sortBy_()"
-          (ngModelChange)="sortBy_.set($event)"
-          [options]="sortBySelectOptions_"
-          placeholder="sort"
-          [typeToFilter]="true"
-        />
-        <button
-          type="button"
-          class="c-btn-ghost--sm"
-          (click)="toggleSortOrder()"
-          [attr.aria-label]="getSortOrderLabel() | translatePipe"
-        >
-          {{ getSortOrderLabel() | translatePipe }}
-        </button>
+        <div class="c-cluster menu-library-sort">
+          <app-custom-select
+            class="menu-library-sort__select"
+            [ngModel]="sortBy_()"
+            (ngModelChange)="sortBy_.set($event)"
+            [options]="sortBySelectOptions_"
+            placeholder="sort"
+            [typeToFilter]="true"
+          />
+          <button
+            type="button"
+            class="c-btn-ghost"
+            data-testid="menu-sort-order"
+            (click)="toggleSortOrder()"
+            [attr.aria-label]="getSortOrderLabel() | translatePipe"
+          >
+            {{ getSortOrderLabel() | translatePipe }}
+          </button>
+        </div>
       </div>
     </div>
   </ng-container>

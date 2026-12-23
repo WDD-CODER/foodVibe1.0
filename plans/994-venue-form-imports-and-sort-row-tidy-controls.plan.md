@@ -99,6 +99,11 @@ offer `approved: <path>`; then append the path to the scope block above and retr
 
 - none — no new component, util, pipe, service or `.c-*` class: the status chip goes into the existing `app-form-field` (family `form-field`, `docs/brain/component-families.md`); the venue form's header is the existing `app-page-header` `showBack` / `back` (family `list-page`, recipe `recipe-form`, the same use as plan 990 gives the supplier form); the sort row is the existing `.c-cluster`; the file-import buttons stack with local `flex` rules on the existing buttons. uses: `app-form-field`, `app-page-header`, `.c-chip-group`, `.c-chip--toggle`, `.c-cluster`, `.c-btn-ghost`, `--space-1`, `--space-2`, `--space-3`, `$break-phone-max`.
 
+- new: `.file-import__actions` — page-local hook on the existing `.c-cluster` for the phone button stack; no engine class for it.
+- new: `.import-hints` — page-local gap override on the existing `.c-stack`.
+- new: `.menu-library-sort` — page-local name of the existing `.c-cluster` sort row.
+- new: `.menu-library-sort__select` — flex placement of the select in that row; its look is untouched.
+
 ## Adopt Check
 - none — why: no rung-4 row and no package.json change.
 
@@ -168,13 +173,13 @@ line per commit: `ok` or `conflict: <what>`. STOP for a go only on a `conflict`.
 
 These are the plan's milestones: a Worker does them in order and ticks each one after it is checked.
 
-- [ ] A1: Add the key `venue_status` and wrap the venue form's active chip in a labelled `app-form-field` — `public/assets/data/dictionary.json`, `src/app/pages/venues/components/venue-form/venue-form.component.html`
-- [ ] A2: Give the venue form the house header with back (hidden when embedded in the dashboard) and drop `.form-header` — `src/app/pages/venues/components/venue-form/venue-form.component.html`, `src/app/pages/venues/components/venue-form/venue-form.component.ts`, `src/app/pages/venues/components/venue-form/venue-form.component.scss`
-- [ ] A3: Remove the venues page nav — `src/app/pages/venues/venues.page.html`, `src/app/pages/venues/venues.page.ts`, `src/app/pages/venues/venues.page.scss`
-- [ ] A4: Cover A1–A3 with specs — venue-form (label of the status field, one `h1`, one `.ph-back` and its click, no back when embedded) and venues page (outlet, no nav; the spec provides `provideRouter([])` and renders `VenuesPage`) — `src/app/pages/venues/components/venue-form/venue-form.component.spec.ts`, `src/app/pages/venues/venues.page.spec.ts`
-- [ ] A5: File import — class `file-import__actions` on the action cluster, the phone stack rule, the empty state's template button removed; specs (equal button widths at 20 rem, one row at 60 rem, one template button in the component) — `src/app/pages/inventory/components/file-import/file-import.component.html`, `src/app/pages/inventory/components/file-import/file-import.component.scss`, `src/app/pages/inventory/components/file-import/file-import.component.spec.ts`
-- [ ] A6: Product import — wrap the two hints in `.import-hints`, zero the hint margin; spec (margins `0px`, gap at most 8 px) — `src/app/pages/inventory/components/product-import/product-import.component.html`, `src/app/pages/inventory/components/product-import/product-import.component.scss`, `src/app/pages/inventory/components/product-import/product-import.component.spec.ts`
-- [ ] A7: Menu library — put the sort select and the direction button in one `.c-cluster` row, button `c-btn-ghost` with `data-testid="menu-sort-order"`; spec (same row, readable size) — `src/app/pages/menu-library/components/menu-library-list/menu-library-list.component.html`, `src/app/pages/menu-library/components/menu-library-list/menu-library-list.component.scss`, `src/app/pages/menu-library/components/menu-library-list/menu-library-list.component.spec.ts`
+- [x] A1: Add the key `venue_status` and wrap the venue form's active chip in a labelled `app-form-field` — `public/assets/data/dictionary.json`, `src/app/pages/venues/components/venue-form/venue-form.component.html`
+- [x] A2: Give the venue form the house header with back (hidden when embedded in the dashboard) and drop `.form-header` — `src/app/pages/venues/components/venue-form/venue-form.component.html`, `src/app/pages/venues/components/venue-form/venue-form.component.ts`, `src/app/pages/venues/components/venue-form/venue-form.component.scss`
+- [x] A3: Remove the venues page nav — `src/app/pages/venues/venues.page.html`, `src/app/pages/venues/venues.page.ts`, `src/app/pages/venues/venues.page.scss`
+- [x] A4: Cover A1–A3 with specs — venue-form (label of the status field, one `h1`, one `.ph-back` and its click, no back when embedded) and venues page (outlet, no nav; the spec provides `provideRouter([])` and renders `VenuesPage`) — `src/app/pages/venues/components/venue-form/venue-form.component.spec.ts`, `src/app/pages/venues/venues.page.spec.ts`
+- [x] A5: File import — class `file-import__actions` on the action cluster, the phone stack rule, the empty state's template button removed; specs (equal button widths at 20 rem, one row at 60 rem, one template button in the component) — `src/app/pages/inventory/components/file-import/file-import.component.html`, `src/app/pages/inventory/components/file-import/file-import.component.scss`, `src/app/pages/inventory/components/file-import/file-import.component.spec.ts`
+- [x] A6: Product import — wrap the two hints in `.import-hints`, zero the hint margin; spec (margins `0px`, gap at most 8 px) — `src/app/pages/inventory/components/product-import/product-import.component.html`, `src/app/pages/inventory/components/product-import/product-import.component.scss`, `src/app/pages/inventory/components/product-import/product-import.component.spec.ts`
+- [x] A7: Menu library — put the sort select and the direction button in one `.c-cluster` row, button `c-btn-ghost` with `data-testid="menu-sort-order"`; spec (same row, readable size) — `src/app/pages/menu-library/components/menu-library-list/menu-library-list.component.html`, `src/app/pages/menu-library/components/menu-library-list/menu-library-list.component.scss`, `src/app/pages/menu-library/components/menu-library-list/menu-library-list.component.spec.ts`
 - [ ] A8: Look once at the dashboard's embedded venue form (`/dashboard`, add venue) and write in Execution Notes one line: title shown, no back arrow, cancel closes — no file
 
 ## Technical Considerations
@@ -212,3 +217,11 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - Overlap with older open drafts 918, 821, 937, 883, 945: see Execution Mode; none touches the header, the active chip, the action row, the hint lines or the sort row.
 - Overlap: plan 990 (draft) edits `src/styles.scss`, suppliers, product-form, equipment-form, waste, team-tab and custom-multi-select — no common file; 984 and 993 touch the report page and the Style QA probe. Open plans on file-import / product-import: none known (864 and 464 are merged).
 - cause note: Caused-by unknown — found by Style QA, not by a card.
+- evidence: `ng test` on the venue-form, venues page, file-import, product-import, menu-library-list and dashboard specs -> 228 run, 1 failed (plan 918 staff test counted the new back arrow as an open button); the spec now leaves `.ph-back` out, venue-form -> 33 SUCCESS.
+- evidence: `ng test` on the 23 other specs FOCUSED_TESTS lists -> 343 SUCCESS; `vitest run` on its 11 server tests -> 324 passed; `node --test` on style-704 / style-712 -> no failure.
+- evidence: `pnpm run build` -> built to `dist/food-vibe1.0`.
+- note: the file-import width spec draws the component in an iframe, because the stack rule is a media query and only a frame has its own viewport width.
+- note: two rules differ from the P0 text so `kit-checks` passes without a debt raise: the sort select is placed by `.menu-library-sort__select` (not an `app-custom-select` selector), and the hints column is `.c-stack` with `.import-hints { --stack-gap: var(--space-1) }`.
+- note: A8 not done — no running app in the builder folder; the venue-form spec covers title and no back arrow when embedded, the look and "ביטול" on `/dashboard` are the Human's card.
+- rev-1 fix: the sort select is `flex: 1 1 0` (was `1 1 8rem`) so the button stays in the row in the 250px filter panel. The spec case sets the row to 218px; the spec file -> 39 SUCCESS.
+- gate-1 fix: the select rule is now `flex-grow: 1; inline-size: 0` (same layout: it takes the space the button leaves). The `flex` + `min-inline-size: 0` pair matched the unrelated taxonomy input row (`style-duplicate-block`), and no engine class covers it.

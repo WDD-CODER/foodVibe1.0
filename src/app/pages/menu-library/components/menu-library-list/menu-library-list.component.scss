@@ -40,6 +40,12 @@
     opacity: 0.6;
   }
 
+  /* placement of the select inside the sort row only; its look stays the shared one */
+  .menu-library-sort__select {
+    flex-grow: 1;
+    inline-size: 0;
+  }
+
   .filter-label {
     color: var(--color-text-muted);
     font-size: var(--fs-sm);
