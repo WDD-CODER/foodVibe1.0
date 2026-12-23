@@ -41,7 +41,8 @@
 
   .menu-import__pick {
     justify-self: start;
-    max-inline-size: 100%;
+    // A long file name wraps, so the button never gets wider than its card.
+    overflow-wrap: anywhere;
   }
 
   .menu-import__file {
