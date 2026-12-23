@@ -42,6 +42,7 @@ src/app/pages/recipe-book/components/menu-import/menu-import.component.spec.ts
 src/app/pages/inbox/inbox.page.scss
 src/app/pages/inbox/inbox.page.spec.ts
 src/app/pages/inbox/components/**/*.scss
+scripts/test/style-989.test.mjs
 ```
 
 ## Read Scope
