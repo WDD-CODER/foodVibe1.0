@@ -223,3 +223,4 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - note: the file-import width spec draws the component in an iframe, because the stack rule is a media query and only a frame has its own viewport width.
 - note: two rules differ from the P0 text so `kit-checks` passes without a debt raise: the sort select is placed by `.menu-library-sort__select` (not an `app-custom-select` selector), and the hints column is `.c-stack` with `.import-hints { --stack-gap: var(--space-1) }`.
 - note: A8 not done — no running app in the builder folder; the venue-form spec covers title and no back arrow when embedded, the look and "ביטול" on `/dashboard` are the Human's card.
+- rev-1 fix: the sort select is `flex: 1 1 0` (was `1 1 8rem`) so the button stays in the row in the 250px filter panel. The spec case sets the row to 218px; the spec file -> 39 SUCCESS.

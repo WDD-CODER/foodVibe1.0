@@ -121,6 +121,8 @@ describe('MenuLibraryListComponent stage filter', () => {
     const host = fixture.nativeElement as HTMLElement
     const button = host.querySelector<HTMLElement>('[data-testid="menu-sort-order"]')!
     const select = button.parentElement!.querySelector<HTMLElement>('app-custom-select')!
+    // the 250px desktop filter panel minus its 1rem side padding
+    button.parentElement!.style.inlineSize = '218px'
     const middle = (el: HTMLElement): number => {
       const box = el.getBoundingClientRect()
       return box.top + box.height / 2
