@@ -4254,6 +4254,16 @@
       "notes": "Unit tests for the Style QA sign-in wrapper (bearer header on API requests only)."
     },
     {
+      "path": "scripts/test/styleqa-clip.test.mjs",
+      "tier": "project",
+      "action": "stay",
+      "params": [],
+      "refs": [
+        "scripts/styleqa/sweep.mjs"
+      ],
+      "notes": "Unit tests for the Style QA screenshot clip cut to a page that shrank after measuring (FoodVibe override of sweep.mjs)."
+    },
+    {
       "path": "scripts/test/style-888.test.mjs",
       "tier": "project",
       "action": "stay",
