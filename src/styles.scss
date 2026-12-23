@@ -3940,3 +3940,37 @@ app-form-field .c-chip-group:has(> .c-chip--toggle),
 .c-form-page .c-chip-group:has(> .c-chip--toggle) {
   padding-block: 0;
 }
+
+/* Plan 999: the day schedule prints its title and full list (the global print rule hides everything else). The app
+   frame around it takes no room, so the title sits at the top of the first sheet and a long day flows on. */
+@media print {
+  app-day-schedule-page,
+  app-day-schedule-page * {
+    visibility: visible;
+  }
+
+  app-day-schedule-page {
+    position: static;
+    background: #fff;
+  }
+
+  app-day-schedule-page .c-page {
+    display: block;
+
+    padding: 0;
+  }
+
+  body:has(app-day-schedule-page) :is(app-header, app-tab-chips, app-acting-banner, app-hero-fab, app-user-msg) {
+    display: none !important;
+  }
+
+  body:has(app-day-schedule-page) :is(app-server-waking-banner, app-update-banner) {
+    display: none !important;
+  }
+
+  body:has(app-day-schedule-page) .app-content {
+    display: block;
+
+    padding: 0;
+  }
+}

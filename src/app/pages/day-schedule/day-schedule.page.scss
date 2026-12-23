@@ -93,7 +93,19 @@
 
   .day {
     padding: 0;
+    border: 0;
     box-shadow: none;
     background: transparent;
+    backdrop-filter: none;
+  }
+
+  /* A plain block list, so a long day breaks between rows onto the next sheet. */
+  .day-list {
+    display: block;
+  }
+
+  .day-event {
+    color: inherit;
+    text-decoration: none;
   }
 }
