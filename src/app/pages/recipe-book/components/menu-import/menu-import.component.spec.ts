@@ -123,6 +123,13 @@ describe('MenuImportComponent', () => {
     await fixture.whenStable()
   })
 
+  it('sits in the page frame, header and panels together (plan 988)', () => {
+    const frame = (fixture.nativeElement as HTMLElement).firstElementChild as HTMLElement
+    expect(frame.classList).toContain('c-page')
+    expect(frame.querySelector('app-page-header')).not.toBeNull()
+    expect(frame.querySelector('.menu-import')).not.toBeNull()
+  })
+
   it('reads the menu into untouched rows; a name already in the book starts unticked and marked', async () => {
     kitchen.recipes_.set([{ _id: 'r1', nameHebrew: 'מנה 2' } as Recipe])
     await setup()

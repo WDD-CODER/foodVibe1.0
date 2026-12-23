@@ -50,6 +50,20 @@ class CrowdedHostComponent {
   readonly actions = ['designs', 'balances', 'units', 'inquiry', 'template']
 }
 
+@Component({
+  standalone: true,
+  imports: [PageHeaderComponent],
+  template: `
+    <div class="narrow" style="width: 343px">
+      <app-page-header titleKey="suppliers" />
+    </div>
+    <div class="column" style="width: 630px">
+      <app-page-header titleKey="suppliers" />
+    </div>
+  `
+})
+class NarrowHostComponent {}
+
 describe('PageHeaderComponent', () => {
   let fixture: ComponentFixture<HostComponent>
 
@@ -57,7 +71,7 @@ describe('PageHeaderComponent', () => {
     const translation = jasmine.createSpyObj<TranslationService>('TranslationService', ['translate'])
     translation.translate.and.callFake((k: string | undefined) => (k ? `t:${k}` : ''))
     await TestBed.configureTestingModule({
-      imports: [HostComponent, CrowdedHostComponent, LucideAngularModule.pick(TEST_LUCIDE_ICONS)],
+      imports: [HostComponent, CrowdedHostComponent, NarrowHostComponent, LucideAngularModule.pick(TEST_LUCIDE_ICONS)],
       providers: [provideRouter([]), { provide: TranslationService, useValue: translation }]
     }).compileComponents()
     fixture = TestBed.createComponent(HostComponent)
@@ -116,6 +130,22 @@ describe('PageHeaderComponent', () => {
     }
     const title = root.querySelector('h1')!
     expect(title.scrollHeight).toBeLessThanOrEqual(title.clientHeight)
+    root.remove()
+  })
+
+  it('keeps the title at --fs-xl in a narrow header (plan 988)', () => {
+    const narrow = TestBed.createComponent(NarrowHostComponent)
+    document.body.appendChild(narrow.nativeElement)
+    narrow.detectChanges()
+    const root = narrow.nativeElement as HTMLElement
+    for (const selector of ['.narrow', '.column']) {
+      const host = root.querySelector<HTMLElement>(`${selector} app-page-header`)!
+      // A probe resolves the token to pixels, the way the title's own font-size is computed.
+      const probe = host.appendChild(document.createElement('span'))
+      probe.style.fontSize = 'var(--fs-xl)'
+      const title = host.querySelector('.ph-title')!
+      expect(getComputedStyle(title).fontSize).withContext(selector).toBe(getComputedStyle(probe).fontSize)
+    }
     root.remove()
   })
 
