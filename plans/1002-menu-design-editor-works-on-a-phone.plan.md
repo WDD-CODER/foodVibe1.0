@@ -135,11 +135,11 @@ line per commit: `ok` or `conflict: <what>`. STOP for a go only on a `conflict`.
 
 These are the plan's milestones: a Worker does them in order and ticks each one after it is checked.
 
-- [ ] A1: Find out why the sample menu fills half its card and scrolls inside itself on a phone — read and measure, write the cause in Execution Notes — no file
-- [ ] A2: Make the sample menu scale to its card's final width every time — src/app/shared/menu-preview/*
-- [ ] A3: Let the whole sample page show on phones and tablets instead of a small scrolling box — src/app/shared/menu-designer/menu-designer.component.scss
-- [ ] A4: Keep the menu page inside the preview from overflowing sideways, if that was part of the cause — shared/schemas/menu-design/menu-template.ts, server/test/menu-design-template.test.js
-- [ ] A5: Cover the scale, the full width and the no-inner-scroll rule with specs — menu-preview and menu-designer specs
+- [x] A1: Find out why the sample menu fills half its card and scrolls inside itself on a phone — read and measure, write the cause in Execution Notes — no file
+- [x] A2: Make the sample menu scale to its card's final width every time — src/app/shared/menu-preview/*
+- [x] A3: Let the whole sample page show on phones and tablets instead of a small scrolling box — src/app/shared/menu-designer/menu-designer.component.scss
+- [x] A4: Keep the menu page inside the preview from overflowing sideways, if that was part of the cause — shared/schemas/menu-design/menu-template.ts, server/test/menu-design-template.test.js
+- [x] A5: Cover the scale, the full width and the no-inner-scroll rule with specs — menu-preview and menu-designer specs
 
 ## Technical Considerations
 - The renderer is shared with the server's menu picture (plan 773). Any change to the document's page width must keep the server's picture tests green (`pnpm run test:server` runs in the final gate).
@@ -156,3 +156,10 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - behaviour: below 1024 px the sample menu is a whole page scaled to the card width, and the page scrolls; at 1024 px and up nothing changes.
 - size: 5–8 files.
 - cause note: Caused-by unknown — the Human found it on card ㊸ (plan 985 asked for one look at this page). It is not known whether a plan of this run caused it; the builder notes whether `origin/main` shows the same.
+
+### Builder notes (plan 1002)
+- cause, check 1 (document wider than A4): no. Chrome 159 headless, 375px (plain and phone emulation), bases classic and modern, sample menu: host width 328, scale 0.4131, iframe document 794 x 1123 (scrollWidth 794, scrollHeight 1123, .md-page 793.7), frame drawn 328 x 463.9. A4: renderer not changed, so its conditional Done-when line does not apply.
+- cause, check 2 (scale measured too early): not reproduced; the ResizeObserver follows a 160 -> 328 change. A next-frame measure was added as the plan's P0 asks.
+- cause, check 3 (second scroll frame): yes. `.menu-designer__preview` had `max-block-size: 60vh` plus its own scroll; now neither below 1024px.
+- NOT reproduced: the half-width drawing with scroll bars inside the frame (card 43). No check above explains it; the Human's phone card decides. Unproven guess: the browser's device emulation drawing a sandboxed frame at the wrong pixel ratio.
+- origin/main: `git diff origin/main HEAD` over menu-preview, menu-designer, menu-design schemas and pages was empty before this plan, so main has the same code.

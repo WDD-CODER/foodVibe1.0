@@ -66,8 +66,13 @@ export class MenuPreviewComponent {
       if (width > 0) this.scale_.set(width / A4_WIDTH_PX)
     }
     fit(element.clientWidth)
+    // The first render can come before the layout settles: measure once more on the next frame.
+    const frame = requestAnimationFrame(() => fit(element.clientWidth))
     const observer = new ResizeObserver((entries) => fit(entries[0].contentRect.width))
     observer.observe(element)
-    this.destroyRef.onDestroy(() => observer.disconnect())
+    this.destroyRef.onDestroy(() => {
+      cancelAnimationFrame(frame)
+      observer.disconnect()
+    })
   }
 }
