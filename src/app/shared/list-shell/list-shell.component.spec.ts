@@ -272,7 +272,14 @@ describe('ListShellComponent — closed filter panel (plan 988)', () => {
     const doc = frame.contentDocument!
     const style = doc.head.appendChild(doc.createElement('style'))
     style.textContent = Array.from(document.styleSheets)
-      .flatMap((sheet) => Array.from(sheet.cssRules, (rule) => rule.cssText))
+      .flatMap((sheet) => {
+        // A cross-origin sheet (a web font another spec added) cannot be read, and its rules are not needed here.
+        try {
+          return Array.from(sheet.cssRules, (rule) => rule.cssText)
+        } catch {
+          return []
+        }
+      })
       .join('\n')
     doc.body.style.margin = '0'
     doc.body.appendChild(root)
@@ -356,7 +363,14 @@ describe('ListShellComponent — filter panel height (plan 989)', () => {
     const doc = frame.contentDocument!
     const style = doc.head.appendChild(doc.createElement('style'))
     style.textContent = Array.from(document.styleSheets)
-      .flatMap((sheet) => Array.from(sheet.cssRules, (rule) => rule.cssText))
+      .flatMap((sheet) => {
+        // A cross-origin sheet (a web font another spec added) cannot be read, and its rules are not needed here.
+        try {
+          return Array.from(sheet.cssRules, (rule) => rule.cssText)
+        } catch {
+          return []
+        }
+      })
       .join('\n')
     doc.body.style.margin = '0'
     doc.body.appendChild(root)
@@ -463,7 +477,14 @@ describe('ListShellComponent — header line and bottom space (plan 1000)', () =
     const doc = frame.contentDocument!
     const style = doc.head.appendChild(doc.createElement('style'))
     style.textContent = Array.from(document.styleSheets)
-      .flatMap((sheet) => Array.from(sheet.cssRules, (rule) => rule.cssText))
+      .flatMap((sheet) => {
+        // A cross-origin sheet (a web font another spec added) cannot be read, and its rules are not needed here.
+        try {
+          return Array.from(sheet.cssRules, (rule) => rule.cssText)
+        } catch {
+          return []
+        }
+      })
       .join('\n')
     doc.body.style.margin = '0'
     for (const [name, value] of Object.entries(vars)) doc.documentElement.style.setProperty(name, value)

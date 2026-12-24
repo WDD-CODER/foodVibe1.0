@@ -133,7 +133,14 @@ describe('FileImportComponent', () => {
     const inner = frame.contentDocument!
     const style = inner.createElement('style')
     style.textContent = Array.from(document.styleSheets)
-      .flatMap((sheet) => Array.from(sheet.cssRules).map((rule) => rule.cssText))
+      .flatMap((sheet) => {
+        // A cross-origin sheet (a web font another spec added) cannot be read, and its rules are not needed here.
+        try {
+          return Array.from(sheet.cssRules).map((rule) => rule.cssText)
+        } catch {
+          return []
+        }
+      })
       .join('\n')
     inner.head.appendChild(style)
     inner.body.style.margin = '0'
