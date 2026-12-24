@@ -75,6 +75,7 @@ src/app/shared/column-carousel/column-carousel.component.scss
 src/app/shared/search-combobox/search-combobox.component.scss
 src/app/shared/search-combobox/search-combobox.component.spec.ts
 src/app/pages/menu-library/components/menu-library-list/menu-library-list.component.scss
+scripts/test/style-980.test.mjs
 ```
 
 ## Read Scope
