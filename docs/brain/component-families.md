@@ -496,6 +496,7 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - `FrontDeskBadgeService` (`front-desk-badge.service.ts`): app-wide count signal for the front desk badge (plan 552).
 - OpenBalanceBadgeService (count and total of events that owe money, for the header): `open-balance-badge.service.ts`; the rule is `openBalanceEvents` (plan 880).
 - `LayoutModeService` (`layout-mode.service.ts`): root signal `bare_` from the deepest route's `data.bare`; the shell hides header, tabs and quick-add on the public pages (plan 555).
+- `OperatorChatService` (`operator-chat.service.ts`): the operator assistant's conversation and its pending confirm card; survives leaving `/assistant`, lost on reload (plan 1007).
 - Known copies: none.
 
 ### taxonomy — categories, units, labels, kinds
@@ -573,10 +574,10 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - Plan 938: `pruneUnnamedEmptySections` in `src/app/pages/menu-intelligence/menu-form.util.ts` — drops a course with no name and no dish before the save check.
 - Plan 936: `server/utils/ai-product-draft.js` (`cleanProductDraft`) — the code check on a product the model drafted from a text request (counted pack → `unit`; minimum stock and shelf life only when asked for); `menuAiModeFor` in `src/app/pages/menu-intelligence/menu-form.util.ts` picks the create or edit AI menu window.
 - Plan 914: `server/utils/recipe-convert.js` (`convertRecipeKind`) — a preparation becomes a dish (or back) with the same `_id`, and the business's saved events follow in the same request; used only by `PUT /data/:type/:id/convert` and, from the screen, `KitchenStateService.writeRecipe`.
-- Plan 913: `server/utils/delete-links.js` (`unlinkProductFromRecipes`, `relinkProductLines`, `unlinkSupplierRemembering`, `relinkSupplier`) — what a product or supplier delete takes away (recipe and dish lines, supplier prices) is written on the deleted document (`removedFromRecipes`, `unlinkedFromProducts`) and the restore from the bin puts it back; used only by the delete and restore routes of `routes/generic.js`. Plan 966: a product delete keeps each recipe or dish line, unlinked (`removedProductId`), and the restore links it again.
+- Plan 913: `server/utils/delete-links.js` (`unlinkProductFromRecipes`, `relinkProductLines`, `unlinkSupplierRemembering`, `relinkSupplier`) — what a product or supplier delete takes away (recipe and dish lines, supplier prices) is written on the deleted document (`removedFromRecipes`, `unlinkedFromProducts`) and the restore from the bin puts it back; used only by the delete and restore routes of `server/routes/generic.js`. Plan 966: a product delete keeps each recipe or dish line, unlinked (`removedProductId`), and the restore links it again.
 - Plan 966: unlinkProductFromRecipes and relinkProductLines (replace stripProductFromRecipes and restoreProductLines in server/utils/delete-links.js) — a product delete unlinks the recipe and dish lines and the restore links them again.
 - Plan 897: `recipe-supplier-split.util.ts` (`supplierIdOfProduct`, `groupRowsBySupplier`) in `src/app/core/utils/` — a recipe's shopping rows grouped by supplier (the menu's order rule: the supplier chosen on the ingredient, else the cheapest), «no supplier» last, pure.
-- Plan 890: reviewReason (server field) and importFlagReason() — why a price-list row needs review, mapped to a dictionary key (`product-import/invoice-import.util.ts`).
+- Plan 890: reviewReason (server field) and importFlagReason() — why a price-list row needs review, mapped to a dictionary key (`src/app/pages/inventory/components/product-import/invoice-import.util.ts`).
 - Plan 894: `server/utils/order-text.js` (`orderQtyText`) — a quantity written into a server text (supplier mail): the `formatQty` rule with Hebrew unit names, pinned to it by `server/test/order-text.test.js`.
 - Plan 893: `cookLinkParams(line)` in `src/app/core/utils/daily-prep-lines.util.ts` — the daily-prep recipe link's query params (`qty` = the amount to make, `unit`), none when there is nothing to make.
 - Plan 892: `stock-area.util.ts` (`moveProduct, withProducts, withoutProduct`) in `src/app/pages/inventory/components/stock-count/` — move one, add several and remove one id of a storage area's product list, pure.
@@ -744,7 +745,7 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 ### production-units-page — merged work lists over several events
 
 - Status: new (plan 850)
-- Use: `ProductionUnitsPage` (`src/app/pages/production-units/`), routes `/production-units` and `/production-units/:id`: pick events, save them as a unit, one merged purchase list per supplier and one merged prep list with the split per event; its layout classes `.pu-panel`, `.pu-fields`, `.pu-field`, `.pu-events`, `.pu-units`, `.pu-lines`, `.pu-diffs`, `.pu-event`, `.pu-event-name`, `.pu-event-meta`, `.pu-unit-meta`, `.pu-line-split`, `.pu-missing`, `.pu-group`, `.pu-actions`, `.pu-unit`, `.pu-unit-name`, `.pu-chips`, `.pu-tabs`, `.pu-card-head`, `.pu-card-spacer`, `.pu-line`, `.pu-line-qty`, `.pu-manual`, `.pu-back` are layout only. The numbers come from `core/engine/merged-plan.ts` (family event-plan).
+- Use: `ProductionUnitsPage` (`src/app/pages/production-units/`), routes `/production-units` and `/production-units/:id`: pick events, save them as a unit, one merged purchase list per supplier and one merged prep list with the split per event; its layout classes `.pu-panel`, `.pu-fields`, `.pu-field`, `.pu-events`, `.pu-units`, `.pu-lines`, `.pu-diffs`, `.pu-event`, `.pu-event-name`, `.pu-event-meta`, `.pu-unit-meta`, `.pu-line-split`, `.pu-missing`, `.pu-group`, `.pu-actions`, `.pu-unit`, `.pu-unit-name`, `.pu-chips`, `.pu-tabs`, `.pu-card-head`, `.pu-card-spacer`, `.pu-line`, `.pu-line-qty`, `.pu-manual`, `.pu-back` are layout only. The numbers come from `src/app/core/engine/merged-plan.ts` (family event-plan).
 - When: a screen that works on several events at once.
 - Known copies: none.
 
@@ -929,6 +930,7 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - Classes: `.ct`, `.ct-row`, `.ct-bubble`, `.ct-meta`, `.ct-status` (the component's own stylesheet; no `.c-*` class added).
 - When: any screen that draws a guest conversation (the inbox, the simulator of plan 678) — never a second bubble list.
 - Second user: the simulator (`src/app/pages/frontdesk/simulator/`, plan 678) draws it with `perspective` `'guest'` and `buttonsEnabled` true.
+- third user: `src/app/pages/assistant/`, plan 1007: user lines inbound, assistant lines outbound with author `ai`
 - Inbox pieces (plan 682, page-local, `src/app/pages/inbox/components/`): `app-suggestion-bar` (a drafted reply with send / edit / dismiss, or the ask button) and `app-fix-answer-dialog` (`app-modal-shell`; the right answer and the issue type of a wrong assistant message).
 - Known copies: none.
 
@@ -1649,15 +1651,15 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 ### price-history — the price changes of one product (plan 856)
 
 - Status: stable — plan 856
-- Use: server `routes/price-history.js` (`GET /api/v1/price-history?productId=`, `editMoney` on products, newest first, 200 rows); browser `PriceHistoryService.getRows` and the screen `app-price-history` at `/inventory/price-history/:id` (direct links). Plan 904: `app-price-history` also takes `productId` (wins over the route `:id`) and `embedded` (no page header or back link, the product name as a line); the history button in `app-supplier-prices` opens it that way in `app-modal-shell` (`topLayer`, the form card is a containing block) over the product form, as `import-preview-embedded` does for the import.
+- Use: server `server/routes/price-history.js` (`GET /api/v1/price-history?productId=`, `editMoney` on products, newest first, 200 rows); browser `PriceHistoryService.getRows` and the screen `app-price-history` at `/inventory/price-history/:id` (direct links). Plan 904: `app-price-history` also takes `productId` (wins over the route `:id`) and `embedded` (no page header or back link, the product name as a line); the history button in `app-supplier-prices` opens it that way in `app-modal-shell` (`topLayer`, the form card is a containing block) over the product form, as `import-preview-embedded` does for the import.
 - Pieces: server/routes/price-history.js, src/app/pages/inventory/components/price-history/, src/app/pages/inventory/components/product-form/supplier-prices/.
 - When: any screen or report that shows how a product's price moved; read the `priceHistory` rows through this route, never a second query of the collection from the browser.
-- Known copies: none (`routes/diag.js` reads the same collection for volatility, a different question).
+- Known copies: none (`server/routes/diag.js` reads the same collection for volatility, a different question).
 
 ### event-quote — the client price quote of an event (plan 829)
 
 - Status: stable — plan 829
-- Use: server `services/event-quote.js` (`buildQuote`, `renderQuoteHtml`, `quoteEmail`) and `routes/event-quotes.js` (`ownerRouter` at `/api/v1/events/:id/quotes`, `pageRouter` at `/q`); browser `EventQuoteService` and `app-event-quote-panel` on the event page.
+- Use: server `server/services/event-quote.js` (`buildQuote`, `renderQuoteHtml`, `quoteEmail`) and `server/routes/event-quotes.js` (`ownerRouter` at `/api/v1/events/:id/quotes`, `pageRouter` at `/q`); browser `EventQuoteService` and `app-event-quote-panel` on the event page.
 - Pieces: shared/schemas/entities/event-quote.schema.ts, server/services/event-quote.js, server/routes/event-quotes.js, src/app/core/services/event-quote.service.ts, src/app/pages/menu-intelligence/components/event-quote-panel/.
 - When: anything a client receives that shows an event's price (a quote, a later invoice or approval page) — build on the numbered immutable snapshot and its token page; never copy a cost field into it.
 - Known copies: none.
@@ -1671,7 +1673,7 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 ### goods-receiving — what arrived against a purchase order (plan 846)
 
 - Status: stable — plan 846
-- Use: server `routes/receiving.js` at `/api/v1/receiving`; browser `ReceivingPage` (`/receiving/:orderId`) and `ReceivingService`; the outcome rule `deriveLineOutcome` and `remainingByLine` are plain functions shared by both.
+- Use: server `server/routes/receiving.js` at `/api/v1/receiving`; browser `ReceivingPage` (`/receiving/:orderId`) and `ReceivingService`; the outcome rule `deriveLineOutcome` and `remainingByLine` are plain functions shared by both.
 - Pieces: shared/schemas/entities/goods-receipt.schema.ts, shared/schemas/receiving/receiving-input.schema.ts, server/routes/receiving.js, src/app/pages/receiving/.
 - When: anything that records or reads a delivery against an order (stock ledger, invoice matching) — read the `goodsReceipts` collection and its stored `baseQuantity`; never recompute outcomes in a second place.
 - Known copies: none.
@@ -1679,7 +1681,7 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 ### file-import — customer data from a CSV or Excel file (plan 849)
 
 - Status: stable — plan 849
-- Use: browser `FileImportComponent` (`/inventory/import-file`, `src/app/pages/inventory/components/file-import/`) with the pure reader in `src/app/core/utils/import-file.util.ts` (`readImportFile`, `guessColumns`, `cleanProductRows`, `priceListCsv`, `suppliersCsv`, `templateCsv`) and `CustomerImportService`; server `routes/customer-import.js` at `/api/v1/customer-import/{suppliers,clients}`. Products still save through `ProductImportService.apply`.
+- Use: browser `FileImportComponent` (`/inventory/import-file`, `src/app/pages/inventory/components/file-import/`) with the pure reader in `src/app/core/utils/import-file.util.ts` (`readImportFile`, `guessColumns`, `cleanProductRows`, `priceListCsv`, `suppliersCsv`, `templateCsv`) and `CustomerImportService`; server `server/routes/customer-import.js` at `/api/v1/customer-import/{suppliers,clients}`. Products still save through `ProductImportService.apply`.
 - Pieces: server/routes/customer-import.js, src/app/core/utils/import-file.util.ts, src/app/pages/inventory/services/customer-import.service.ts, src/app/pages/inventory/components/file-import/.
 - When: any bulk entry of a customer's own spreadsheet (a later recipes-from-a-sheet import) — read the file with `readImportFile` and guess columns with `guessColumns`; never write a second CSV reader.
 - Known copies: none.
@@ -1687,13 +1689,13 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 ### sales-import — daily dish sales from a POS file (plan 864)
 
 - Status: stable — plan 864
-- Use: browser `SalesImportComponent` (`/restaurant-menu/sales/import`, `src/app/pages/restaurant-menu/dish-sales/import/`) with the pure functions in `src/app/core/utils/sales-import.util.ts` (`guessSalesColumns`, `parseSalesDate`, `parseSalesNumber`, `buildSalesLines`, `applyLinks`, `buildDays`, `splitIntoBatches`) and `DishSalesDayService`; server `routes/sales-days.js` at `/api/v1/sales-days` (`/import`, `/`, `/month-totals`).
+- Use: browser `SalesImportComponent` (`/restaurant-menu/sales/import`, `src/app/pages/restaurant-menu/dish-sales/import/`) with the pure functions in `src/app/core/utils/sales-import.util.ts` (`guessSalesColumns`, `parseSalesDate`, `parseSalesNumber`, `buildSalesLines`, `applyLinks`, `buildDays`, `splitIntoBatches`) and `DishSalesDayService`; server `server/routes/sales-days.js` at `/api/v1/sales-days` (`/import`, `/`, `/month-totals`).
 - Pieces: shared/schemas/entities/dish-sales-day.schema.ts, server/routes/sales-days.js, src/app/core/utils/sales-import.util.ts, src/app/pages/restaurant-menu/dish-sales/dish-sales-day.service.ts, src/app/pages/restaurant-menu/dish-sales/import/.
 - When: anything that reads or writes sales per day (theoretical stock, menu engineering, month close) — read the `dishSalesDays` collection; the file is read with `readImportFile` of plan 849, never a second reader.
 ### pilot-demo-builder — the pilot demo builder (plan 876)
 
 - Status: stable — plan 876
-- Use: `server/scripts/lib/demo-pilot-data.js` · `buildPilotDemo` (fixed string ids `<prefix>pilot_*`, every date relative to `now`), called by both `server/scripts/seed-pilot-demo.js` and the QA seed through `server/scripts/lib/demo-qa-extras.js`; it follows `lib/demo-data.js`.
+- Use: `server/scripts/lib/demo-pilot-data.js` · `buildPilotDemo` (fixed string ids `<prefix>pilot_*`, every date relative to `now`), called by both `server/scripts/seed-pilot-demo.js` and the QA seed through `server/scripts/lib/demo-qa-extras.js`; it follows `server/scripts/lib/demo-data.js`.
 - When: a pilot card needs real-looking data (invoices, months, sales, orders, par levels) — add it to this builder, never a second one.
 - Known copies: none.
 

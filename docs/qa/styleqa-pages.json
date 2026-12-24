@@ -601,6 +601,18 @@
       ],
       "auth": true,
       "idType": "/api/v1/data/purchaseOrders?limit=1"
+    },
+    {
+      "slug": "assistant",
+      "aliases": [
+        "העוזר",
+        "operator"
+      ],
+      "title": "העוזר",
+      "routes": [
+        "/assistant"
+      ],
+      "auth": true
     }
   ],
   "excluded": [
