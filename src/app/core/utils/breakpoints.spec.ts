@@ -20,8 +20,8 @@ function stylesPx(name: string): number {
 }
 
 describe('breakpoints (plans 656, 874)', () => {
-  it('holds the five steps: 390, 599, 1023, 1439 and from 1440', () => {
-    expect([PHONE_SMALL_MAX, PHONE_MAX, TABLET_MAX, DESKTOP_MAX]).toEqual([390, 599, 1023, 1439])
+  it('holds the five steps: 389, 599, 1023, 1439 and from 1440', () => {
+    expect([PHONE_SMALL_MAX, PHONE_MAX, TABLET_MAX, DESKTOP_MAX]).toEqual([389, 599, 1023, 1439])
     expect(window.matchMedia(DESKTOP_QUERY).media).toContain('1024px')
     expect(window.matchMedia(LARGE_QUERY).media).toContain('1440px')
   })

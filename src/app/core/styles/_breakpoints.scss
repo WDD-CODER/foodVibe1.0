@@ -1,8 +1,8 @@
-// The one breakpoint set (default `one-breakpoint-set`, plans 656 and 874), five steps: small phone up to 390px,
-// phone 391–599px, tablet 600–1023px, desktop 1024–1439px, large screen from 1440px. Component styles `@use` this
+// The one breakpoint set (default `one-breakpoint-set`, plans 656 and 874), five steps: small phone up to 389px,
+// phone 390–599px, tablet 600–1023px, desktop 1024–1439px, large screen from 1440px. Component styles `@use` this
 // file; src/styles.scss declares the same names at its top and src/app/core/utils/breakpoints.ts holds them for the
 // browser code. scripts/test/breakpoints-no-literals.test.mjs keeps the three equal. Never type a width in an @media.
-$break-phone-small-max: 390px;
+$break-phone-small-max: 389px;
 $break-phone-max: 599px;
 $break-tablet-min: 600px;
 $break-tablet-max: 1023px;
