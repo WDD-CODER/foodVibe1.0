@@ -219,6 +219,44 @@ describe('FrontdeskSettingsPage (plan 553)', () => {
     expect(el().querySelector('app-hours-editor')?.hasAttribute('inert')).toBeFalse()
   })
 
+  describe('failures and confirms say their action (plan 997)', () => {
+    const click = async (id: string) => {
+      ;(el().querySelector(`[data-testid="${id}"]`) as HTMLButtonElement).click()
+      await settle()
+    }
+    const stubClipboard = (writeText: () => Promise<void>) =>
+      Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true })
+    afterEach(() => delete (navigator as unknown as { clipboard?: unknown }).clipboard)
+
+    it('a refused copy says the copy failed', async () => {
+      await setup(profile())
+      stubClipboard(() => Promise.reject(new Error('denied')))
+      await click('copy-link')
+      expect(userMsg.onSetErrorMsg).toHaveBeenCalledOnceWith('copy_failed')
+    })
+
+    it('an accepted copy says the link was copied', async () => {
+      await setup(profile())
+      stubClipboard(() => Promise.resolve())
+      await click('copy-link')
+      expect(userMsg.onSetSuccessMsg).toHaveBeenCalledOnceWith('fd_link_copied')
+      expect(userMsg.onSetErrorMsg).not.toHaveBeenCalled()
+    })
+
+    it('discard names its action; declined keeps the edit, accepted removes it', async () => {
+      await setup(profile())
+      cmp().patch({ displayName: 'שם חדש' })
+      await settle()
+      confirmOpen.and.resolveTo(false)
+      await click('discard')
+      expect(confirmOpen).toHaveBeenCalledOnceWith('fd_discard_confirm', { saveLabel: 'undo_changes' })
+      expect(cmp().hasRealChanges()).toBeTrue()
+      confirmOpen.and.resolveTo(true)
+      await click('discard')
+      expect(cmp().hasRealChanges()).toBeFalse()
+    })
+  })
+
   describe('table service (plan 667)', () => {
     const withService = (): FrontDeskProfile =>
       ({ ...profile(), tableService: { confirmMode: 'auto', holdMinutes: 20 } }) as unknown as FrontDeskProfile

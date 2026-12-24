@@ -294,7 +294,7 @@ export class FrontdeskSettingsPage {
       await navigator.clipboard.writeText(this.publicLink_())
       this.userMsg.onSetSuccessMsg(this.translation.translate('fd_link_copied'))
     } catch {
-      this.userMsg.onSetErrorMsg(this.translation.translate('save_failed'))
+      this.userMsg.onSetErrorMsg(this.translation.translate('copy_failed'))
     }
   }
 
@@ -486,7 +486,7 @@ export class FrontdeskSettingsPage {
 
   protected async discard(): Promise<void> {
     const p = this.profile_()
-    if (!p || !(await this.confirm.open('fd_discard_confirm'))) return
+    if (!p || !(await this.confirm.open('fd_discard_confirm', { saveLabel: 'undo_changes' }))) return
     this.resetDraft(p)
   }
 }
