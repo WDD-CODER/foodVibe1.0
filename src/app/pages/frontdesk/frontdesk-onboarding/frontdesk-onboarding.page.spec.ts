@@ -69,6 +69,28 @@ describe('FrontDeskOnboardingComponent shared pieces (plan 708)', () => {
     expect(el().querySelectorAll('app-loader').length).toBe(1)
   })
 
+  it('plan 995: a failed test send says it was not sent; a failed save still says save', async () => {
+    await setup(() => Promise.resolve())
+    await settle()
+    const errorMsg = TestBed.inject(UserMsgService).onSetErrorMsg as jasmine.Spy
+    spyOn(TestBed.inject(RequestDataService), 'createManual').and.rejectWith(new Error('down'))
+    spyOn(TestBed.inject(BusinessService), 'saveFrontDeskIntake').and.rejectWith(new Error('down'))
+    Object.assign(fixture.componentInstance, {
+      profile_: signal({ phone: '', requestKinds: { event: { rules: { minPartySize: 2 } } } }),
+      testKind_: () => 'event',
+      type_: () => 'catering',
+      canEdit_: () => true,
+      hoursBroken_: () => false
+    })
+    const page = fixture.componentInstance as unknown as { sendTestRequest(): Promise<void>; save(): Promise<void> }
+
+    await page.sendTestRequest()
+    expect(errorMsg.calls.allArgs()).toEqual([['pb_send_failed']])
+    errorMsg.calls.reset()
+    await page.save()
+    expect(errorMsg.calls.allArgs()).toEqual([['onboarding_save_failed']])
+  })
+
   it('draws closed dates as removable chips and removes one', async () => {
     await setup(() => Promise.resolve())
     await settle()

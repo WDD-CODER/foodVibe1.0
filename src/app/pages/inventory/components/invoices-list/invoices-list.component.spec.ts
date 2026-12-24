@@ -227,6 +227,16 @@ describe('InvoicesListComponent', () => {
       expect(byId('export-done')).not.toBeNull()
     })
 
+    it('plan 995: a failed journal download says the export failed', async () => {
+      await setup([priced('a')])
+      spyOn(URL, 'createObjectURL').and.throwError('blocked')
+      byId('invoices-export')!.click()
+      fixture.detectChanges()
+      byId('export-download')!.click()
+      fixture.detectChanges()
+      expect(onSetErrorMsg).toHaveBeenCalledOnceWith('export_failed')
+    })
+
     it('opens on this month when an invoice is dated in it (plan 922)', async () => {
       await setup([priced('a'), invoice('now', { invoiceDate: `${currentMonthKey()}-01` })])
       byId('invoices-export')!.click()

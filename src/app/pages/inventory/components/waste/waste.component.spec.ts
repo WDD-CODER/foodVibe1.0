@@ -183,6 +183,15 @@ describe('WasteComponent', () => {
     expect(el('waste-unit')).not.toBeNull()
   })
 
+  it('plan 995: a failed cancel says the cancel failed, not the save', async () => {
+    await setup('owner', [stored('a')])
+    confirm.and.resolveTo(true)
+    service.void.and.rejectWith(new Error('down'))
+    el('waste-cancel')!.click()
+    await settle()
+    expect(error).toHaveBeenCalledOnceWith('waste_cancel_failed')
+  })
+
   it('shows the owner the cost of each row and the total', async () => {
     await setup('owner', [stored('a'), stored('b', 'u2')])
     expect(el('waste-cost-total')!.textContent).toContain('₪14.00')

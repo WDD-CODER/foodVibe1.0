@@ -187,7 +187,13 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
       const refusal = readServerRefusal(err)
       const isWrite = ['POST', 'PUT', 'PATCH', 'DELETE'].includes(req.method)
       if (refusal && isWrite) {
-        injector.get(UserMsgService).onSetErrorMsg(saveRefusalMessage(refusal, injector.get(TranslationService)))
+        const translation = injector.get(TranslationService)
+        // Plan 995: a refused delete says the delete failed, never "save".
+        const text =
+          req.method === 'DELETE'
+            ? translation.translate('delete_error_generic')
+            : saveRefusalMessage(refusal, translation)
+        injector.get(UserMsgService).onSetErrorMsg(text)
         const requestId = err.headers?.get('X-Request-Id') ?? undefined
         logging.error({
           event: 'save.refused',

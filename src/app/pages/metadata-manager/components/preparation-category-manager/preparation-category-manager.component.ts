@@ -116,11 +116,11 @@ export class PreparationCategoryManagerComponent implements OnInit {
 
     const label = this.translation.translate(key)
     const confirmMsg = `${this.translation.translate('metadata_confirm_remove_category')} "${label}"`
-    const confirmed = await this.confirmModal.open(confirmMsg, { variant: 'warning' })
+    const confirmed = await this.confirmModal.open(confirmMsg, { variant: 'warning', saveLabel: 'remove' })
     if (!confirmed) return
 
     await this.prepRegistry.deleteCategory(key)
-    this.userMsg.onSetSuccessMsg(this.translation.translate('metadata_updated_success'))
+    this.userMsg.onSetSuccessMsg(this.translation.translate('metadata_delete_success'))
   }
 
   /** Shared terms are read-only except for an admin (Plan 321 Phase 3); own terms are always editable. */

@@ -388,7 +388,7 @@ export class WasteComponent implements OnInit {
       if (entry.kind === 'product') void this.showStockLeft_(entry)
     } catch (err) {
       this.logging_.error({ event: 'waste.void_error', message: 'Failed to cancel waste', context: { err } })
-      this.userMsg_.onSetErrorMsg(this.translation_.translate('waste_save_failed'))
+      this.userMsg_.onSetErrorMsg(this.translation_.translate('waste_cancel_failed'))
     }
   }
 
