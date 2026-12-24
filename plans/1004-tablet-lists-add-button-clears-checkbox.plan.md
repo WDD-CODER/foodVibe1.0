@@ -142,7 +142,7 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - Any change to popups' placement.
 
 ## Critical Questions
-- Q: How should the 600–820px range get the lane? Options: (1, recommended) do it inside the existing tablet step (600–1023px). Every tablet width keeps the lane, there's no new breakpoint, and `one-breakpoint-set` stays at five steps. (2) Add a sixth step, 600–820px, as the Human wrote. That changes the `one-breakpoint-set` default through the product-defaults skill, plus `_breakpoints.scss`, `breakpoints.ts`, the `$break-*` names in `src/styles.scss` and `breakpoints-no-literals.test.mjs`, and 821–1023px stays as today. A: open — the Human answers before the run.
+- Q: How should the 600–820px range get the lane? Options: (1, recommended) do it inside the existing tablet step (600–1023px). Every tablet width keeps the lane, there's no new breakpoint, and `one-breakpoint-set` stays at five steps. (2) Add a sixth step, 600–820px, as the Human wrote. That changes the `one-breakpoint-set` default through the product-defaults skill, plus `_breakpoints.scss`, `breakpoints.ts`, the `$break-*` names in `src/styles.scss` and `breakpoints-no-literals.test.mjs`, and 821–1023px stays as today. A: (1) inside the existing tablet step 600–1023px, no new breakpoint (the Human, 2026-12-24).
 
 ## Execution Notes
 - Base: written against run branch `orch/style-fixes-1` (plan 1000's `--page-end-bar`), which merges to main before this plan runs.
