@@ -2,11 +2,10 @@
 
 One row per orchestrator run, written by `node scripts/orch-state.mjs finish` from the run's `status.json` — never by hand. `orch-readiness` reads the last three rows (a reason that parked a plan in two of them is asked about before the run starts), and the run report ends with a trend line from them (`node scripts/orch-state.mjs trend`). The `✗` columns of a run are filled by the next `finish`, from `decision-log.md` (a log row belongs to the run whose plan list holds its plan number); the newest run's stay `-` until then. The table keeps the 20 newest rows; older ones are rolled into one `Earlier (N runs): …` line above it.
 
-Earlier (158 runs): plans 396 · merged 365 · parked 27 · fix rounds 157 · escalations 93 · gate fails 63 · ✗ 17 · checker misses 3 — per run: plans 2.51 · parked 0.17 · fix rounds 0.99 · ✗ per plan 0.04
+Earlier (159 runs): plans 410 · merged 365 · parked 28 · fix rounds 157 · escalations 94 · gate fails 64 · ✗ 20 · checker misses 6 — per run: plans 2.58 · parked 0.18 · fix rounds 0.99 · ✗ per plan 0.05
 
 | Date | Run | Plans | Merged | Parked | Parked reasons | Fix rounds | Escalations | Gate fails | Final gate | ✗ | Checker misses | ✗ per plan | Merged plans | Caused by |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 2026-12-05 | pilot-w2cat | 843,844,845,846,847,848,849,850,851,852,853,854,855,856 | 0 | 1 | other | 0 | 1 | 1 | - | 3 | 3 | 0.21 | - | - |
 | 2026-12-06 | pilot-demo | 876 | 1 | 0 | - | 0 | 0 | 0 | ok | 0 | 0 | 0 | 876 | - |
 | 2026-12-07 | pilot-fix1 | 877 | 1 | 0 | - | 1 | 0 | 0 | ok | 0 | 0 | 0 | 877 | - |
 | 2026-12-07 | pilot-fix2b | 885 | 1 | 0 | - | 0 | 1 | 0 | ok | 1 | 1 | 1 | 885 | - |
@@ -25,4 +24,5 @@ Earlier (158 runs): plans 396 · merged 365 · parked 27 · fix rounds 157 · es
 | 2026-12-12 | pilot-w3 | 857,858,859,860,861,862,863,864,865,866,867,868,869,874,875,881,882,884,886,888,889,890,891,892,893,894,895,896,897 | 26 | 2 | fix-rounds | 21 | 13 | 8 | ok | 0 | 0 | 0 | 857,858,859,860,861,862,863,864,865,866,867,868,869,875,881,882,884,886,889,890,891,892,893,894,895,896 | 791,872,797,881,536,805,863,626,882,885,883,884,363,364,851,852,847 |
 | 2026-12-15 | style-w3 | 898,899,900,901 | 2 | 1 | fix-rounds | 7 | 3 | 4 | ok | 0 | 0 | 0 | 898,900 | - |
 | 2026-12-17 | readiness-fixes | 913,914,916,925,926,927,928,929,930 | 9 | 0 | - | 4 | 1 | 3 | ok | 1 | 1 | 0.11 | 913,914,916,925,926,927,928,929,930 | - |
-| 2026-12-21 | readiness-fixes-4 | 915,918,919,921,922,923,931,932,934,936,937,938,942,943,944,945,946,948,949,950,952,953,954,957,959,960,961,962,963,964,965,966,967,968,969,970,971,972,973,980,981,982,983 | 39 | 2 | environment,fix-rounds | 18 | 13 | 0 | ok | - | - | - | 915,918,919,921,922,923,931,932,934,936,937,938,942,943,944,945,946,948,949,950,952,953,954,957,959,960,961,962,963,964,965,966,967,968,969,971,981,982,983 | 917,915,914,933,931 |
+| 2026-12-21 | readiness-fixes-4 | 915,918,919,921,922,923,931,932,934,936,937,938,942,943,944,945,946,948,949,950,952,953,954,957,959,960,961,962,963,964,965,966,967,968,969,970,971,972,973,980,981,982,983 | 39 | 2 | environment,fix-rounds | 18 | 13 | 0 | ok | 1 | 1 | 0.02 | 915,918,919,921,922,923,931,932,934,936,937,938,942,943,944,945,946,948,949,950,952,953,954,957,959,960,961,962,963,964,965,966,967,968,969,971,981,982,983 | 917,915,914,933,931 |
+| 2026-12-24 | style-fixes-1 | 1000,1001,1002,1003,984,985,986,987,988,989,990,991,992,993,994,995,996,997,998,999 | 20 | 0 | - | 3 | 1 | 1 | failed | - | - | - | 1000,1001,1002,1003,984,985,986,987,988,989,990,991,992,993,994,995,996,997,998,999 | 932,989 |

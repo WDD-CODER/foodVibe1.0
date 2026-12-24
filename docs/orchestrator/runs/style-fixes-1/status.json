@@ -1,0 +1,3879 @@
+{
+  "run": "style-fixes-1",
+  "branch": "orch/style-fixes-1",
+  "base": "main",
+  "startedAt": "2026-12-23T14:47:43.979Z",
+  "mainShaAtStart": "ecd14120df977acf740b1e6abfb05a2ade9849f0",
+  "plans": {
+    "984": {
+      "nnn": "984",
+      "title": "The report page fits a phone screen: the monthly table scrolls inside its panel and no panel runs past the edge",
+      "branch": "feat/984-report-page-fits-the",
+      "state": "merged",
+      "round": 0,
+      "tier": "build",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-23T14:51:28.582Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-23T15:17:04.836Z"
+        }
+      },
+      "humanItems": [
+        "Report (`/report`), 360 px · open the page as the business owner and scroll down the whole page, then try to drag it sideways · the page does not move sideways; the tiles, the \"מגמה חודשית\" panel, the \"קבלה ופניות\" panel and the \"כדאי לבדוק\" cards all have the same gap from both screen edges.",
+        "Report (`/report`), 360 px · in the \"מגמה חודשית\" panel swipe the table sideways · the table moves inside its panel and the row names stay readable at the start; choose \"12 חודשים\" above and swipe again · the same, with more months.",
+        "Report (`/report`), 360 px · look at the \"קבלה ופניות\" panel and the \"כדאי לבדוק\" cards · every label and its number are fully visible, and the text of each check card has space from the card's edge.",
+        "Report (`/report`), 1440 px · look at the same three blocks and press \"הדפסה\" (print preview) · nothing looks different from before except the check cards now have an inner gap; the printed page still fits on one A4 sheet."
+      ],
+      "history": [
+        {
+          "at": "2026-12-23T14:51:27.907Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-23T14:51:28.585Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-23T15:09:21.546Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-23T15:16:34.425Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-23T15:17:04.840Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-23T15:22:17.686Z",
+          "state": "merging",
+          "round": 0
+        },
+        {
+          "at": "2026-12-23T15:22:36.827Z",
+          "state": "merged",
+          "round": 0
+        }
+      ],
+      "tiers": [
+        "build"
+      ],
+      "freeDiskGb": 12.5,
+      "sha": "9e07031244ba5b10637f7406708c8943e7d29643",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 1068.3,
+          "tokens": {
+            "input": 906805,
+            "output": 11526
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 300.8,
+          "tokens": {
+            "input": 32337,
+            "output": 1287
+          },
+          "exit": 0
+        }
+      ],
+      "checkedHead": "7957ca48ae6aa4a09415fce7bc3fae41392bfa75"
+    },
+    "985": {
+      "nnn": "985",
+      "title": "The recipe counts never read NaN, the opening-details banner is one flat card, and the menu design editor findings are explained",
+      "branch": "feat/985-dashboard-counts-never-nan",
+      "state": "merged",
+      "round": 0,
+      "tier": "build",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-23T14:53:49.061Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-23T15:16:21.885Z"
+        }
+      },
+      "humanItems": [
+        "Dashboard (`/dashboard`), 360 px and 1440 px · as the business owner with the opening details not yet answered, look at the card \"חסרים פרטי פתיחה של העסק\" · the icon, the title, the line \"מלאו כמה מספרים על העסק לפני foodCo כדי שנשווה אותם לביצועים שלכם.\" sit directly on the card with no second white box around them; the buttons \"מלא פרטי פתיחה\" and \"דלג\" are unchanged; click the title line · Settings opens on the opening details as before.",
+        "Dashboard (`/dashboard`), 360 px · look at the four number cards \"סה\"כ מוצרים\", \"סה\"כ מתכונים/מנות\", \"מלאי נמוך\", \"מתכונים/מנות לא מאושרים\" · each shows a number (0 or more), never the letters NaN.",
+        "Menu design editor (`/menu-design/new`), 360 px and 1440 px · SETUP: the business must have the \"עיצוב תפריט\" module on (platform admin → the business's modules); without it the page sends you to the dashboard with the red notice \"הדף הזה לא פתוח בעסק שלך. לפתיחה פנו לצוות FoodVibe.\", which is correct · the page title is \"עיצוב חדש\", the field \"שם העיצוב\" is there with the menu designer below it, and the buttons \"ביטול\" and \"שמירה\" are at the bottom; look at it once for anything that looks broken and report it as a new finding."
+      ],
+      "history": [
+        {
+          "at": "2026-12-23T14:53:48.351Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-23T14:53:49.064Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-23T15:09:10.614Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-23T15:15:48.735Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-23T15:16:21.888Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-23T15:17:16.260Z",
+          "state": "merging",
+          "round": 0
+        },
+        {
+          "at": "2026-12-23T15:17:41.356Z",
+          "state": "merged",
+          "round": 0
+        }
+      ],
+      "tiers": [
+        "build"
+      ],
+      "freeDiskGb": 11.3,
+      "sha": "6dd615f251cd87e2809765284452efe274c793b6",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 913.9,
+          "tokens": {
+            "input": 633705,
+            "output": 11636
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 43.1,
+          "tokens": {
+            "input": 32522,
+            "output": 1468
+          },
+          "exit": 0
+        }
+      ],
+      "checkedHead": "607182fe542ba8ca8e2eaf71597adc759980eb54"
+    },
+    "986": {
+      "nnn": "986",
+      "title": "A \"this page is not open\" notice is a calm notice, not a red error, and a failed load no longer says \"saving failed\"",
+      "branch": "feat/986-informational-notices-are-not",
+      "state": "merged",
+      "round": 0,
+      "tier": "build",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-23T15:30:03.822Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-23T16:12:23.181Z"
+        }
+      },
+      "humanItems": [
+        "Dish sales (`/restaurant-menu/sales`), 360 px and 1440 px, a business where the dish-analysis module is closed · open the address · you land on the dashboard \"לוח בקרה\" and a light notice with the text \"הדף הזה לא פתוח בעסק שלך. לפתיחה פנו לצוות FoodVibe.\" shows at the top corner for about four seconds, white with a thin blue edge and dark text — not a red block; tapping it closes it.",
+        "Same check on `/frontdesk/floor-plan` (tables module closed) and `/menu-design` (menu design closed) · the same light notice on each.",
+        "Menu design (`/menu-design`), 1440 px, module closed · read the two lines of the notice · the closing full stop of each line sits at the left end of the line (\".FoodVibe\" at the left end of line two); answer `done` if so, which closes V4-5ea0397e as a false reading.",
+        "Product form add (`/inventory/add`), 360 px · press save with the name empty · the error notice is still red with white text, at the same top place as before this plan."
+      ],
+      "history": [
+        {
+          "at": "2026-12-23T15:30:02.130Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-23T15:30:03.827Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-23T16:04:23.367Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-23T16:11:43.572Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-23T16:12:23.185Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-23T16:13:10.644Z",
+          "state": "merging",
+          "round": 0
+        },
+        {
+          "at": "2026-12-23T16:13:30.918Z",
+          "state": "merged",
+          "round": 0
+        }
+      ],
+      "tiers": [
+        "build"
+      ],
+      "freeDiskGb": 15,
+      "sha": "237cb0aa51639425a1a63c25f2c09f0223085232",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 2052.8,
+          "tokens": {
+            "input": 1988243,
+            "output": 22078
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 36.1,
+          "tokens": {
+            "input": 163883,
+            "output": 2772
+          },
+          "exit": 0
+        }
+      ],
+      "checkedHead": "cc4b1a8dde2245ac67bd198b23924ca0d1fd8c27"
+    },
+    "987": {
+      "nnn": "987",
+      "title": "A list or page that has nothing to show says so: no blank areas, one state at a time, messages centred",
+      "branch": "feat/987-lists-never-blank-one",
+      "state": "merged",
+      "round": 0,
+      "tier": "build",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-23T15:51:43.090Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-23T16:36:51.718Z"
+        }
+      },
+      "humanItems": [
+        "Clients (`/clients`), 360 px and 1440 px (SETUP: a business with no clients) — the list's page with no items · open the page · a message says the list is empty: under the column headers the people icon and \"עדיין אין לקוחות\" show in the middle of the white area, with a button \"הוסף לקוח חדש\" for an owner; never a blank white area.",
+        "Invoices (`/inventory/invoices`), 360 px and 1440 px, no invoices · open the page · the file icon and \"עדיין אין חשבוניות. חשבונית נשמרת כאן אחרי ייבוא מתמונה או מ-PDF\" show in the middle of the area with a button \"סרוק חשבונית\" for an owner.",
+        "Venues (`/venues`), 360 px and 1440 px, no venues · open the page · a map-pin icon and \"עדיין אין מיקומי אירוע\" with a button \"הוסף מיקום\"; no empty white bar. Type something in the search box when there are venues and nothing matches · \"אין מיקומים התואמים\" shows with a search icon and no add button.",
+        "Requests (`/requests`), 360 px and 1440 px, no requests · open the page · under the tabs \"ממתינות / אושרו / נדחו\" the text \"אין בקשות ממתינות\" shows (not a blank area); while it loads the loader shows.",
+        "Par levels (`/inventory/par`), 1440 px (SETUP: sign in as a user whose role cannot read stock counts — a refused read counts as failed) — the screen's page with the data request failing · open the page · a readable error with a retry appears, not a blank page: one block with a warning icon, \"לא ניתן לטעון את ספירת המלאי\" and a button \"נסו שוב\"; the text \"אין מוצרים להצגה\" is not shown beside it.",
+        "Reorder (`/inventory/reorder`), 1440 px (same setup) — the screen's page with the data request failing · open the page · a readable error with a retry appears, not a blank page: \"המלאי לא נטען\" with \"נסה שוב\"; neither \"עדיין לא הוגדרו רמות מלאי\" nor \"הכול מכוסה — אין מה להזמין היום\" shows.",
+        "Variance (`/inventory/variance`), 360 px, the read failing (same setup) · open the page · the warning icon, \"לא הצלחנו לטעון את הנתונים. בדקו את החיבור ונסו שוב.\" and \"נסה שוב\" sit in the middle of the white card, not at its top edge.",
+        "Venues (`/venues`), 1440 px, a venue-less business and a role that may not add (SETUP: a staff user) · the empty state \"עדיין אין מיקומי אירוע\" shows; hover or tap the disabled \"הוסף מיקום\" button · a tooltip says why it cannot be used (any page with a disabled button · hover it, or tap it on a phone · a tooltip says why it cannot be used).",
+        "Clients (`/clients`) and Requests (`/requests`), 360 px (SETUP: throttle the network in the browser, or reload fast) — any list or panel while it loads · watch the loader · it sits in the middle of the loading area, not at its edge or in a small box of its own.",
+        "Inbox (`/inbox`), 1440 px, no conversation picked · look at the large white panel on the left · the speech icon and \"בחרו שיחה מהרשימה\" sit in the middle of the panel."
+      ],
+      "history": [
+        {
+          "at": "2026-12-23T15:51:42.285Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-23T15:51:43.093Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-23T16:33:30.213Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-23T16:36:37.484Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-23T16:36:51.720Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-23T16:38:10.586Z",
+          "state": "merging",
+          "round": 0
+        },
+        {
+          "at": "2026-12-23T16:38:22.024Z",
+          "state": "merged",
+          "round": 0
+        }
+      ],
+      "tiers": [
+        "build"
+      ],
+      "freeDiskGb": 14.4,
+      "sha": "e9aa5fb2176278b7ecdc556c62d468dadba48f4a",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 2502.7,
+          "tokens": {
+            "input": 5775552,
+            "output": 30294
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 74.4,
+          "tokens": {
+            "input": 570979,
+            "output": 7358
+          },
+          "exit": 0
+        }
+      ],
+      "checkedHead": "0b852c1c771aa534037e6c9fc0017f3a70dbf374"
+    },
+    "988": {
+      "nnn": "988",
+      "title": "Every page title sits inside the page gutter, on the content edge, and clearly bigger than the titles below it",
+      "branch": "feat/988-page-titles-gutter-alignment",
+      "state": "merged",
+      "round": 0,
+      "tier": "build",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-23T16:42:33.023Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-23T17:21:53.107Z"
+        }
+      },
+      "humanItems": [
+        "Day schedule (`/day-schedule`), 360 px · open the page · the title \"לוח יום\" has a clear gap from the right screen edge, in line with the cards below it, and is not touching the tab card above.",
+        "Events calendar (`/events-calendar`), 360 px · open the page · the title \"יומן אירועים\" has the same gap from the right edge; the first letter is not cut.",
+        "Menu import (`/recipe-book/import`), 1440 px and 360 px · open the page · the title \"ייבוא מתפריט\" and its round back button have a visible gap (about 24 px) under the top bar, and the two cards start in line with the title.",
+        "Waste (`/inventory/waste`), 1440 px · look at the title \"פסולת\" and the card title \"רישום פסולת\" · the page title is clearly bigger than the card title.",
+        "Dashboard (`/dashboard`), 360 px · look at the title \"לוח בקרה\" and the section title \"ביצועים\" · the page title is bigger and bolder than the section title (answer `not yet` if they still look alike: the section title would then drop a step in a follow-up).",
+        "Inventory (`/inventory`), 1440 px · look at the title \"רשימת מוצרים\" and the table card below it · the title ends on the same right edge as the table card, with no faint vertical line beyond the table; at 360 px the filter button, the search box and the table card share one right edge.",
+        "Front desk simulator (`/frontdesk/simulator`), 1440 px, signed in as the owner · look at \"אורחי בדיקה\" above the empty state · it reads as a card title (bigger and bolder than the lines of text under it)."
+      ],
+      "history": [
+        {
+          "at": "2026-12-23T16:42:31.751Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-23T16:42:33.026Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-23T17:16:43.451Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-23T17:20:43.242Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-23T17:21:12.125Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-23T17:21:53.110Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-23T17:22:35.551Z",
+          "state": "merging",
+          "round": 0
+        },
+        {
+          "at": "2026-12-23T17:22:47.733Z",
+          "state": "merged",
+          "round": 0
+        }
+      ],
+      "tiers": [
+        "build"
+      ],
+      "freeDiskGb": 15.2,
+      "sha": "d9d28b1c478f3e5b83e50c4360733684594d5aca",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 2045.8,
+          "tokens": {
+            "input": 2753488,
+            "output": 33266
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 40.6,
+          "tokens": {
+            "input": 407106,
+            "output": 3816
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 37.6,
+          "tokens": {
+            "input": 318019,
+            "output": 5075
+          },
+          "exit": 0
+        }
+      ],
+      "checkedHead": "e78f8ef83be30c358dcad5f12d05f132150243eb"
+    },
+    "989": {
+      "nnn": "989",
+      "title": "Cards and panels hold their content closely: no box in a box, no stretched gaps, no panel taller than what it holds",
+      "branch": "feat/989-cards-and-panels-sized",
+      "state": "merged",
+      "round": 1,
+      "tier": "build",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-23T18:27:41.151Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-23T19:02:00.976Z"
+        },
+        "builder fix": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-23T18:57:03.173Z"
+        }
+      },
+      "humanItems": [
+        "Dashboard (`/dashboard`), 1440 px · look at the five cards under \"ביצועים\" (the green one and \"אירועים שנסגרו\", \"פניות\", \"דיוק תחמור\", \"ימי שימוש בשבוע\") · each title is at the same height, each number is directly under its title, and the numbers are at the same height in all four white cards.",
+        "Dashboard (`/dashboard`), 360 px · scroll to the four white cards \"סה\"כ מוצרים\", \"סה\"כ מתכונים/מנות\", \"מלאי נמוך\", \"מתכונים ממתינים\" · title and number are close together, then the dashed line and the buttons; no big empty band.",
+        "Welcome (`/welcome`, signed out), 1440 px and 768 px · look at the top of the page · the foodCo logo shows once (in the top bar), not again above the headline; at 360 px it shows once (above the headline).",
+        "Welcome (`/welcome`), 360 px · look at the three cards \"המשרד\", \"המטבח\", \"השולחן\" · icon, title and text sit close together, with no large gap under the title.",
+        "Venues (`/venues`), 1440 px, with the filters open · the white filter panel on the right is only as tall as its four chips, not the whole page.",
+        "Front desk simulator (`/frontdesk/simulator`), 1440 px, as the owner · the guests column and the phone-shaped chat panel sit side by side in one block in the middle of the page, with no large empty area on one side.",
+        "Menu import (`/recipe-book/import`), 1440 px · the two cards \"התפריט\" and \"המנות והטיוטות\" sit side by side; the upload button \"בחרו תמונת תפריט\" is as wide as its text, not stretched across the whole card; the page does not look half empty.",
+        "Equipment (`/inventory/equipment`), 360 px · look at a long item name (for example \"בקטים לחיצים למיונז וקטשופ\") and scroll the list to its end · the long name shows on two smaller lines in the same dark colour as the other names; below the last row nothing faint or pink is left over (answer `failed: <number>` if it is, with a photo, and the plan adds a fix)."
+      ],
+      "history": [
+        {
+          "at": "2026-12-23T18:27:40.486Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-23T18:27:41.153Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-23T18:53:52.507Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-23T18:56:00.695Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-23T18:56:12.465Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-23T18:57:02.291Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-23T18:57:02.564Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-23T18:57:03.175Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-23T18:59:38.229Z",
+          "state": "gate",
+          "round": 1
+        },
+        {
+          "at": "2026-12-23T19:01:49.375Z",
+          "state": "checking",
+          "round": 1
+        },
+        {
+          "at": "2026-12-23T19:02:00.979Z",
+          "state": "checking",
+          "round": 1
+        },
+        {
+          "at": "2026-12-23T19:03:00.285Z",
+          "state": "merging",
+          "round": 1
+        },
+        {
+          "at": "2026-12-23T19:03:10.663Z",
+          "state": "merged",
+          "round": 1
+        }
+      ],
+      "tiers": [
+        "build"
+      ],
+      "freeDiskGb": 14.2,
+      "sha": "f9024b1cd355072b166913b4cad9c557b2ff9fa2",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 1567.7,
+          "tokens": {
+            "input": 4606682,
+            "output": 37404
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 46.8,
+          "tokens": {
+            "input": 397263,
+            "output": 6155
+          },
+          "exit": 0
+        },
+        {
+          "stage": "builder fix",
+          "model": "sonnet",
+          "seconds": 151.3,
+          "tokens": {
+            "input": 347169,
+            "output": 8345
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 55.6,
+          "tokens": {
+            "input": 565146,
+            "output": 6899
+          },
+          "exit": 0
+        }
+      ],
+      "lastFailure": {
+        "fp": "review: src/app/pages/recipe-book/components/menu-import/menu-import.component.scss|P0",
+        "tree": "fd7d112ca06421b6cd2e94499ae6db3e4a68566e",
+        "at": "2026-12-23T18:57:02.288Z"
+      },
+      "failureLedger": [
+        {
+          "fp": "review: src/app/pages/recipe-book/components/menu-import/menu-import.component.scss|P0",
+          "tree": "fd7d112ca06421b6cd2e94499ae6db3e4a68566e",
+          "at": "2026-12-23T18:57:02.288Z"
+        }
+      ],
+      "roundCauses": [
+        "round 1: review STOP: major src/app/pages/recipe-book/components/menu-import/menu-import.component.scss:45 P0: the upload button has no width limit, so a long file name overflows the card"
+      ],
+      "checkedHead": "c3fea533eb4fe93f9fdb248723f6a2014e4a654c"
+    },
+    "990": {
+      "nnn": "990",
+      "title": "Forms and the controls inside them keep one rhythm: even gaps, no empty boxes, no frame inside a frame, buttons that do not touch",
+      "branch": "feat/990-forms-and-in-form",
+      "state": "merged",
+      "round": 0,
+      "tier": "build",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-23T19:06:12.573Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-23T19:39:30.523Z"
+        }
+      },
+      "humanItems": [
+        "Equipment form, add (`/inventory/equipment/add`), 1440 px · look at the gaps between \"שם\", \"קטגוריה\", \"כמות בבעלות\", the small chip \"פריט מתכלה\" and the title \"כלל סקלה\" · the chip sits as far from the quantity box as the boxes sit from each other, and the chip \"הפעל סקלה\" sits close under the grey hint line, not alone in a wide band.",
+        "Waste (`/inventory/waste`), 1440 px · look at the labels \"מה נזרק\", \"כמות\", \"סיבה\", \"עמדה\", \"תאריך\" and the controls under them · every label has the same small gap above its control, including \"עמדה\" with its chips.",
+        "Settings, team tab (`/settings?tab=team`), 1440 px and 360 px · look at the two buttons \"הזמן באימייל\" and \"הוסף בלי אימייל\" · there is a visible gap of a few millimetres between them; at 360 px they either sit side by side with the gap or stack, never touching.",
+        "Product form, add (`/inventory/add`), 1440 px · look under the base-unit box · there is a line and the white button \"הוסף יחידת רכש\" on the page itself, no pale teal box around it; press the button · the pale teal box appears around the new unit row; delete the row with the trash icon · the box is gone again.",
+        "Product form, add (`/inventory/add`), 1440 px · look at the five tiles \"ספק\", \"אלרגנים\", \"לוגיקת פחת וניצולת\", \"רמת מלאי מינימלית\", \"ימי תוקף ברירת מחדל\" · each tile shows its small icon right next to its text, centred, the same way in all five; the same at 360 px.",
+        "Supplier form, add (`/suppliers/add`), 1440 px and 360 px · look at the top of the page · there is no pale teal pill \"הוסף ספק\" and no ghost button above the card; the card's own header shows the title \"הוסף ספק\" with a small back arrow before it; press the arrow · the list of suppliers opens. Open a supplier from the list with its edit button · the same header with the title \"עריכה: <name>\" and the back arrow; the delivery-day chips under \"ימי משלוח\" sit close under their title.",
+        "Recipe builder (`/recipe-builder`), 1440 px and 360 px · look at the labels box next to the course and station selects · one plain box with the word \"תוויות\" (and, once a label is chosen, the small link \"נקה הכל\"); no teal frame around it."
+      ],
+      "history": [
+        {
+          "at": "2026-12-23T19:06:12.020Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-23T19:06:12.574Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-23T19:35:10.678Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-23T19:39:09.791Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-23T19:39:30.527Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-23T19:40:26.950Z",
+          "state": "merging",
+          "round": 0
+        },
+        {
+          "at": "2026-12-23T19:40:44.890Z",
+          "state": "merged",
+          "round": 0
+        }
+      ],
+      "tiers": [
+        "build"
+      ],
+      "freeDiskGb": 14.4,
+      "sha": "584eac8ff40fef0c8a5296ba03d1bf06fd14efca",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 1733.6,
+          "tokens": {
+            "input": 3217085,
+            "output": 32850
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 50.3,
+          "tokens": {
+            "input": 364836,
+            "output": 4987
+          },
+          "exit": 0
+        }
+      ],
+      "checkedHead": "cb23685dfdf0ea887431e0eca799b8ce7ab3bba3"
+    },
+    "991": {
+      "nnn": "991",
+      "title": "The round flame button steps out of the way while the page scrolls and comes back when it stops",
+      "branch": "feat/991-flame-button-hides-while",
+      "state": "merged",
+      "round": 0,
+      "tier": "build",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-23T17:28:44.531Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-23T17:41:04.486Z"
+        }
+      },
+      "humanItems": [
+        "Menu library (`/menu-library`), phone width 360 px, signed in with several event menus · slowly drag the list up and down with your finger or mouse wheel · the round flame button fades out while the list moves and fades back about half a second after you let go; stop with a row's three-dot menu (⋮) at the left edge and the button over it, scroll a little · the button is gone while you scroll and you can press the ⋮ of that row.",
+        "Requests (`/requests`), phone width 375 px · scroll down the cards · the flame button hides while the page moves and returns after you stop; the date on each card is readable while you scroll.",
+        "Any list page, phone width 360 px · press the flame button once · the menu opens (a pill reading \"בונה מתכונים\" appears above the button, plus any page action) and scrolling the page does not hide the button; press it again to close, scroll · it hides again.",
+        "Any page, computer, keyboard only · scroll with the arrow keys, then press Tab until the focus ring lands on the round flame button · the button is visible with its focus ring; press Space or Enter · its menu opens.",
+        "Any page, with the system setting \"reduce motion\" on · scroll · the button disappears and returns with no fade or slide."
+      ],
+      "history": [
+        {
+          "at": "2026-12-23T17:28:42.497Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-23T17:28:44.535Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-23T17:38:38.516Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-23T17:40:52.316Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-23T17:41:04.488Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-23T17:41:38.542Z",
+          "state": "merging",
+          "round": 0
+        },
+        {
+          "at": "2026-12-23T17:41:49.271Z",
+          "state": "merged",
+          "round": 0
+        }
+      ],
+      "tiers": [
+        "build"
+      ],
+      "freeDiskGb": 16.9,
+      "sha": "18db8e85eaa5fdedbd3ce27a5f60170efddd3484",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 590.1,
+          "tokens": {
+            "input": 1154842,
+            "output": 22080
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 30.3,
+          "tokens": {
+            "input": 202542,
+            "output": 3441
+          },
+          "exit": 0
+        }
+      ],
+      "checkedHead": "90fa79ee18de08f23f5e74b2e83240204fe947e9"
+    },
+    "992": {
+      "nnn": "992",
+      "title": "Tab rows end on whole tabs after a jump, finger-wide chips and buttons, scroll arrows that stay out of the way, and a search box you can hit",
+      "branch": "feat/992-shared-list-pieces-whole",
+      "state": "merged",
+      "round": 1,
+      "tier": "build",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-24T06:15:38.814Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-24T06:19:49.849Z"
+        }
+      },
+      "humanItems": [
+        "Recipe book (`/recipe-book`), tablet width 768 px, reload the page · look at the white top bar's row of page names (the one with the round arrows at its ends) · it starts with the current page \"ספר מתכונים\" in view and the pill at the row's far end is either whole or not shown, never a thin edge of a pill; press the round arrow beside it and look again · the same.",
+        "any page with a row of chips or tabs, on a computer · look at the row and press its arrow · the row sits in a visible rounded container as wide as its chips, a round arrow shows outside it at the end that has more, and pressing it moves the row one step",
+        "Par levels (`/inventory/par`), phone width 360 px · look at the row of day chips under \"כמויות יעד ליום\" (\"כל הימים\", then \"א\", \"ב\", \"ג\", \"ד\", \"ה\") · every chip is at least as wide as it is tall (a fingertip), the single-letter chips are not narrow pills, and the row still swipes.",
+        "Inventory list (`/inventory/list`), phone width 360 px · look at the page-number arrows above the list · each is a comfortable round-cornered square, as wide as it is tall; scroll the list down and up · the small \"more\" chevron fades in at the bottom while there is more to scroll and out at the end, as before.",
+        "Menu library (`/menu-library`), phone width 360 px · look at each row's second line (the date, and the \"יתרה\" balance chip where there is one) · the date is whole or ends in \"…\", and the balance chip is whole; nothing runs under the row's right or left edge.",
+        "Recipe book (`/recipe-book`), phone width 360 px · look at the column title \"דירוג\" and press it · it is as tall as a fingertip (about the height of the filter chips above), and the list sorts by rating.",
+        "Recipe builder (`/recipe-builder`), phone width 360 px · press the very top edge and the very bottom edge of the ingredient search box (\"חפש מוצר או מתכון\") · the cursor appears in it both times; the box is not taller than before."
+      ],
+      "history": [
+        {
+          "at": "2026-12-24T00:22:23.622Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-24T00:22:24.184Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-24T00:53:10.071Z",
+          "state": "parked",
+          "round": 0
+        },
+        {
+          "at": "2026-12-24T00:53:26.771Z",
+          "state": "asking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-24T06:05:31.100Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-24T06:05:31.944Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-24T06:11:41.158Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-24T06:11:55.731Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-24T06:11:56.125Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-24T06:11:56.682Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-24T06:12:20.488Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-24T06:14:10.088Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-24T06:14:10.306Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-24T06:14:10.860Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-24T06:14:54.660Z",
+          "state": "parked",
+          "round": 1
+        },
+        {
+          "at": "2026-12-24T06:15:09.812Z",
+          "state": "asking",
+          "round": 1
+        },
+        {
+          "at": "2026-12-24T06:15:38.350Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-24T06:15:38.815Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-24T06:17:45.134Z",
+          "state": "gate",
+          "round": 1
+        },
+        {
+          "at": "2026-12-24T06:19:39.261Z",
+          "state": "checking",
+          "round": 1
+        },
+        {
+          "at": "2026-12-24T06:19:49.850Z",
+          "state": "checking",
+          "round": 1
+        },
+        {
+          "at": "2026-12-24T06:20:18.686Z",
+          "state": "merging",
+          "round": 1
+        },
+        {
+          "at": "2026-12-24T06:20:28.148Z",
+          "state": "merged",
+          "round": 1
+        }
+      ],
+      "earlier": [
+        {
+          "nnn": "992",
+          "title": "Tab rows end on whole tabs after a jump, finger-wide chips and buttons, scroll arrows that stay out of the way, and a search box you can hit",
+          "branch": "feat/992-shared-list-pieces-whole",
+          "state": "asking",
+          "round": 0,
+          "tier": "build",
+          "models": {
+            "builder": {
+              "model": "sonnet",
+              "tier": "build",
+              "at": "2026-12-24T00:22:24.182Z"
+            }
+          },
+          "tiers": [
+            "build"
+          ],
+          "freeDiskGb": 12.7,
+          "reason": "asking 992-1: replan needed: A5 conflicts with plan 980: with its `@media (max-width: $break-tablet-max)` rule in column-carousel.component.scss, `node --test scripts/test/style-980.test.mjs` exits 1 ('no tap floor on the fallen header'); without it the test exits 0.",
+          "calls": [
+            {
+              "stage": "builder",
+              "model": "sonnet",
+              "seconds": 1845.4,
+              "tokens": {
+                "input": 2408373,
+                "output": 35781
+              },
+              "exit": 0
+            }
+          ],
+          "park": {
+            "at": "2026-12-24T00:53:15.702Z",
+            "reason": "replan needed: A5 conflicts with plan 980: with its `@media (max-width: $break-tablet-max)` rule in column-carousel.component.scss, `node --test scripts/test/style-980.test.mjs` exits 1 ('no tap floor on the fallen header'); without it the test exits 0."
+          },
+          "parkBranch": "park/style-fixes-1-992"
+        },
+        {
+          "nnn": "992",
+          "title": "Tab rows end on whole tabs after a jump, finger-wide chips and buttons, scroll arrows that stay out of the way, and a search box you can hit",
+          "branch": "feat/992-shared-list-pieces-whole",
+          "state": "asking",
+          "round": 1,
+          "tier": "build",
+          "models": {
+            "builder": {
+              "model": "sonnet",
+              "tier": "build",
+              "at": "2026-12-24T06:05:31.941Z"
+            },
+            "builder fix": {
+              "model": "sonnet",
+              "tier": "build",
+              "at": "2026-12-24T06:14:10.859Z"
+            }
+          },
+          "escalations": [
+            {
+              "step": "resumed after: asking 992-1: replan needed: A5 conflicts with plan 980: with its `@media (max-width: $break-tablet-max)` rule in column-carousel.component.scss, `nod",
+              "check": "(not given)"
+            }
+          ],
+          "replan": "no — (not given)",
+          "tiers": [
+            "build"
+          ],
+          "freeDiskGb": 12.5,
+          "sha": "3cb8c5039828a1c066823ce5d9415f86b49d5686",
+          "calls": [
+            {
+              "stage": "builder",
+              "model": "sonnet",
+              "seconds": 365.8,
+              "tokens": {
+                "input": 785030,
+                "output": 9013
+              },
+              "exit": 0
+            },
+            {
+              "stage": "builder fix",
+              "model": "sonnet",
+              "seconds": 20.6,
+              "tokens": {
+                "input": 135355,
+                "output": 1412
+              },
+              "exit": 0
+            },
+            {
+              "stage": "builder fix",
+              "model": "sonnet",
+              "seconds": 43.4,
+              "tokens": {
+                "input": 332517,
+                "output": 3798
+              },
+              "exit": 0
+            }
+          ],
+          "roundCauses": [
+            "round 1: gate: scope-check (kit copy) --diff=origin/orch/style-fixes-1 --plan=plans/992-shared-list-pieces-whole-tabs-touch-sizes-and-quiet-arrows.plan.md"
+          ],
+          "lastFailure": {
+            "fp": "gate: scope-check (kit copy) --diff=origin/orch/style-fixes-1 --plan=plans/992-shared-list-pieces-whole-tabs-touch-sizes-and-quiet-arrows.plan.md :: SCOPE_CHECK: 1 file(s) outside plans/992-shared-list-pieces-whole-tabs-touch-sizes-and-quie",
+            "tree": "cc95ad2b931226b126fbdd529ce7ceb75b36aa88",
+            "at": "2026-12-24T06:14:10.086Z"
+          },
+          "failureLedger": [
+            {
+              "fp": "gate: scope-check (kit copy) --diff=origin/orch/style-fixes-1 --plan=plans/992-shared-list-pieces-whole-tabs-touch-sizes-and-quiet-arrows.plan.md :: SCOPE_CHECK: 1 file(s) outside plans/992-shared-list-pieces-whole-tabs-touch-sizes-and-quie",
+              "tree": "cc95ad2b931226b126fbdd529ce7ceb75b36aa88",
+              "at": "2026-12-24T06:14:10.086Z"
+            }
+          ],
+          "reason": "asking 992-2: ESCALATE scope: ESCALATE: scope scripts/test/style-980.test.mjs — scope-check --diff reads test-location lines from the plan as origin/orch/style-fixes-1 holds it (scripts/scope-check.mjs, cmdDiff), so the line I added to the branch's plan doesn't clear SCOPE: test-out. Add the line to the run branch's copy of plan",
+          "park": {
+            "at": "2026-12-24T06:14:59.119Z",
+            "reason": "ESCALATE scope: ESCALATE: scope scripts/test/style-980.test.mjs — scope-check --diff reads test-location lines from the plan as origin/orch/style-fixes-1 holds it (scripts/scope-check.mjs, cmdDiff), so the line I added to the branch's plan doesn't clear SCOPE: test-out. Add the line to the run branch's copy of plan"
+          },
+          "parkBranch": "park/style-fixes-1-992"
+        }
+      ],
+      "tiers": [
+        "build"
+      ],
+      "freeDiskGb": 12.2,
+      "sha": "9c05f1002ef3cf1fc9f8097534c3362b8b78a27d",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 122.9,
+          "tokens": {
+            "input": 223624,
+            "output": 3695
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 25.5,
+          "tokens": {
+            "input": 48054,
+            "output": 3427
+          },
+          "exit": 0
+        }
+      ],
+      "checkedHead": "1ff22ff3e8e9a55eefd5373c6a075676ec8c7201"
+    },
+    "993": {
+      "nnn": "993",
+      "title": "Style QA judges a 600 px screen as the tablet it is in this project, not as a phone",
+      "branch": "feat/993-style-qa-phone-width",
+      "state": "merged",
+      "round": 0,
+      "tier": "build",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-23T21:30:48.220Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-23T21:44:36.963Z"
+        }
+      },
+      "humanItems": [],
+      "history": [
+        {
+          "at": "2026-12-23T19:46:06.915Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-23T19:46:07.926Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-23T21:30:47.638Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-23T21:30:48.222Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-23T21:41:55.155Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-23T21:44:25.501Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-23T21:44:36.965Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-23T21:44:57.595Z",
+          "state": "merging",
+          "round": 0
+        },
+        {
+          "at": "2026-12-23T21:45:07.723Z",
+          "state": "merged",
+          "round": 0
+        }
+      ],
+      "earlier": [
+        {
+          "nnn": "993",
+          "title": "Style QA judges a 600 px screen as the tablet it is in this project, not as a phone",
+          "branch": "feat/993-style-qa-phone-width",
+          "state": "building",
+          "round": 0,
+          "tier": "build",
+          "models": {
+            "builder": {
+              "model": "sonnet",
+              "tier": "build",
+              "at": "2026-12-23T19:46:07.923Z"
+            }
+          },
+          "tiers": [
+            "build"
+          ],
+          "freeDiskGb": 17
+        }
+      ],
+      "tiers": [
+        "build"
+      ],
+      "freeDiskGb": 14.5,
+      "sha": "bae5f387749b217a25bb434a9adeb5018b4ddcb6",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 663.6,
+          "tokens": {
+            "input": 1050835,
+            "output": 17281
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 16.7,
+          "tokens": {
+            "input": 103393,
+            "output": 1468
+          },
+          "exit": 0
+        }
+      ],
+      "checkedHead": "86af5ce3d4b855df6daa084e7ad12975244b38d2"
+    },
+    "994": {
+      "nnn": "994",
+      "title": "The venue form, the two import pages and the menu-library sort row keep tidy controls: a labelled status chip, one header, buttons that stack evenly, one template button, close hint lines, a sort button beside its select",
+      "branch": "feat/994-venue-form-imports-and",
+      "state": "merged",
+      "round": 1,
+      "tier": "build",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-23T17:44:59.265Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-23T18:23:35.606Z"
+        },
+        "builder fix": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-23T18:14:40.303Z"
+        }
+      },
+      "humanItems": [
+        "Venue form, add (`/venues/add`), 360 px and 1440 px · look at the top of the page and the first fields · there is no pale teal pill \"הוסף מיקום\" and no ghost button \"מיקומי אירוע\" above the card; the card's own header shows the title \"הוסף מיקום\" with a small back arrow before it; under the photo box a field labelled \"סטטוס\" holds the chip \"פעיל\", in line with \"שם\" and \"סוג סביבה\" below it; press the chip · it turns plain (unticked), press again · it turns teal.",
+        "Venue form, edit (`/venues/edit/:id`, open any venue from `/venues/list` with its edit button), 1440 px · the header shows \"עריכה: <name>\" and the back arrow; press the arrow · the list of venues opens (or the page you came from).",
+        "Dashboard (`/dashboard`), 1440 px, owner account · open the venues tab and press its add button (the embedded form) · the form opens with its title and no back arrow; press \"ביטול\" · it closes.",
+        "File import (`/inventory/import-file`), 360 px, kind \"מוצרים\" · look at the three buttons \"בחירת קובץ\", \"הורדת תבנית\", \"הורדת מחירים\" · they sit one under the other, all the same width; below them the grey empty-state text \"עוד לא נבחר קובץ\" has no teal button \"הורדת תבנית\"; the one ghost \"הורדת תבנית\" in the row still downloads the template. At 1440 px the three sit in one row.",
+        "Product import (`/inventory/import`), 1440 px · look under the buttons \"צלם קבלה\", \"העלה תמונה או PDF\" and \"נתח\" · the two grey notes sit close together as one block, not far apart.",
+        "Menu library (`/menu-library`), 1440 px, open the filter panel · under \"מיון\" the select and the direction button sit side by side in one row, the button at the same height as the select; press it · the order flips and its text changes."
+      ],
+      "history": [
+        {
+          "at": "2026-12-23T17:44:58.647Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-23T17:44:59.266Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-23T18:06:33.921Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-23T18:08:42.628Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-23T18:08:54.526Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-23T18:10:09.818Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-23T18:10:10.094Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-23T18:10:10.660Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-23T18:14:23.051Z",
+          "state": "gate",
+          "round": 1
+        },
+        {
+          "at": "2026-12-23T18:14:39.028Z",
+          "state": "gate",
+          "round": 1
+        },
+        {
+          "at": "2026-12-23T18:14:39.705Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-23T18:14:40.305Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-23T18:21:17.246Z",
+          "state": "gate",
+          "round": 1
+        },
+        {
+          "at": "2026-12-23T18:23:23.826Z",
+          "state": "checking",
+          "round": 1
+        },
+        {
+          "at": "2026-12-23T18:23:35.608Z",
+          "state": "checking",
+          "round": 1
+        },
+        {
+          "at": "2026-12-23T18:24:31.623Z",
+          "state": "merging",
+          "round": 1
+        },
+        {
+          "at": "2026-12-23T18:24:42.023Z",
+          "state": "merged",
+          "round": 1
+        }
+      ],
+      "tiers": [
+        "build"
+      ],
+      "freeDiskGb": 15,
+      "sha": "00df7fbcb57604806b6b93f13edb38ccfd22fe4b",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 1290.9,
+          "tokens": {
+            "input": 5053711,
+            "output": 40986
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 71.9,
+          "tokens": {
+            "input": 688303,
+            "output": 9380
+          },
+          "exit": 0
+        },
+        {
+          "stage": "builder fix",
+          "model": "sonnet",
+          "seconds": 248.5,
+          "tokens": {
+            "input": 277356,
+            "output": 5151
+          },
+          "exit": 0
+        },
+        {
+          "stage": "builder fix",
+          "model": "sonnet",
+          "seconds": 393.3,
+          "tokens": {
+            "input": 567705,
+            "output": 10053
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 52.1,
+          "tokens": {
+            "input": 418936,
+            "output": 6438
+          },
+          "exit": 0
+        }
+      ],
+      "lastFailure": {
+        "fp": "review: src/app/pages/menu-library/components/menu-library-list/menu-library-list.component.html|P0",
+        "tree": "1ca113ae852bb46528c3594ffc2b5ae8a50f4375",
+        "at": "2026-12-23T18:10:09.813Z"
+      },
+      "failureLedger": [
+        {
+          "fp": "review: src/app/pages/menu-library/components/menu-library-list/menu-library-list.component.html|P0",
+          "tree": "1ca113ae852bb46528c3594ffc2b5ae8a50f4375",
+          "at": "2026-12-23T18:10:09.813Z"
+        }
+      ],
+      "roundCauses": [
+        "round 1: review STOP: major src/app/pages/menu-library/components/menu-library-list/menu-library-list.component.html:291 P0: the sort select and direction button wrap onto two rows in the desktop filter panel",
+        "round 2: gate: node \"C:/coding projects/Cursor/foodVibe1.0/scripts/kit-checks.mjs\" --base origin/orch/style-fixes-1 --plan plans/994-venue-form-imports-and-sort-row-tidy-controls.plan.md"
+      ],
+      "checkedHead": "bfe8501d25129ba5a4d2d06ded4bed059102a266"
+    },
+    "995": {
+      "nnn": "995",
+      "title": "Every confirmation and notice says what the action really is: a delete says delete, a failed load says it could not load, a save says saved",
+      "branch": "feat/995-every-confirmation-and-notice",
+      "state": "merged",
+      "round": 0,
+      "tier": "build",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-24T00:55:20.315Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-24T01:18:17.781Z"
+        }
+      },
+      "humanItems": [
+        "Equipment list (`/inventory/equipment`), 1440 px, the page with the delete button · press delete, then cancel · a confirmation appears and nothing is removed; the question reads \"האם למחוק את פריט הציוד \"…\"?\" and the red button reads \"מחיקה\" (before this plan it read \"שמור\"). The delete is the trash icon at the end of a row, the cancel is \"ביטול\".",
+        "Metadata cards (`/dashboard?tab=metadata`), 1440 px, card \"תחנות עבודה\" · type a new station name, add it, then press its remove icon · the dialog asks \"למחוק את התחנה \"…\"\", its button reads \"מחיקה\" (before: \"שמור\"); confirm · the notice reads \"המחיקה בוצעה בהצלחה\" (before: \"עודכן בהצלחה\").",
+        "Same card, save check · rename any station · the dialog button still reads \"שמור\" and after confirming the notice reads \"עודכן בהצלחה\" (a save keeps its save wording).",
+        "Daily prep (`/daily-prep`), 1440 px, today's sheet showing, then the API stopped · press \"מחיקת הדף\" and confirm with \"מחיקת הדף\" · the notice reads \"שגיאה בעת המחיקה\" (before: \"לא ניתן לשמור את הדף\"); restart the API afterwards.",
+        "Platform (`/platform`), 1440 px, signed in as the platform admin, card \"שימוש ב-AI החודש\" showing its table, then the API stopped · click one business row of that table to open its breakdown · the notice reads \"לא הצלחנו לטעון את הנתונים. בדקו את החיבור ונסו שוב.\" (before: \"השמירה נכשלה\"); restart the API afterwards."
+      ],
+      "history": [
+        {
+          "at": "2026-12-24T00:55:19.665Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-24T00:55:20.317Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-24T01:16:24.855Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-24T01:18:07.346Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-24T01:18:17.783Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-24T01:19:15.781Z",
+          "state": "merging",
+          "round": 0
+        },
+        {
+          "at": "2026-12-24T01:19:25.725Z",
+          "state": "merged",
+          "round": 0
+        }
+      ],
+      "tiers": [
+        "build"
+      ],
+      "freeDiskGb": 10.9,
+      "sha": "9084f7df9136af24aca548709b4af2e1dac005cf",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 1261.2,
+          "tokens": {
+            "input": 4798979,
+            "output": 44063
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 54.6,
+          "tokens": {
+            "input": 833339,
+            "output": 6766
+          },
+          "exit": 0
+        }
+      ],
+      "checkedHead": "14613119e729838bd49100139f40fedd98317035"
+    },
+    "996": {
+      "nnn": "996",
+      "title": "Style QA stops three false readings, reports a redirect, answers the empty state with real replies, and sees the pages that start switched off",
+      "branch": "feat/996-style-qa-false-readings",
+      "state": "merged",
+      "round": 0,
+      "tier": "build",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-24T01:29:37.094Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-24T01:49:21.142Z"
+        }
+      },
+      "humanItems": [
+        "The Human's own computer, a PowerShell window in the main folder, with the local database running · type `node scripts/qa/styleqa-seed-modules.mjs --target=local` and press Enter · it ends with a line starting `would set modules:` and listing `menu_design`, `tables`, `dish_analysis`, `monthly_plan`, `consultant_diag` (fewer if some are already on), and says \"dry run, nothing written\" · type the same command with ` --write` added · it prints `set modules:` with the same list · type the dry-run command again · it prints `already on`. No password or user name is printed in any of the three.",
+        "Menu design editor (`/menu-design/new`), 1440 px, signed in as the QA user in the Human's local app after the `--write` above · the page opens on the title \"עיצוב חדש\" and the field \"שם העיצוב\", and does not send you to the dashboard with the red notice \"הדף הזה לא פתוח בעסק שלך. לפתיחה פנו לצוות FoodVibe.\"."
+      ],
+      "history": [
+        {
+          "at": "2026-12-24T01:22:01.473Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-24T01:22:01.947Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-24T01:27:00.922Z",
+          "state": "parked",
+          "round": 0
+        },
+        {
+          "at": "2026-12-24T01:27:14.463Z",
+          "state": "asking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-24T01:29:36.581Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-24T01:29:37.096Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-24T01:46:58.791Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-24T01:49:11.293Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-24T01:49:21.144Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-24T01:50:02.396Z",
+          "state": "merging",
+          "round": 0
+        },
+        {
+          "at": "2026-12-24T01:50:11.855Z",
+          "state": "merged",
+          "round": 0
+        }
+      ],
+      "earlier": [
+        {
+          "nnn": "996",
+          "title": "Style QA stops three false readings, reports a redirect, answers the empty state with real replies, and sees the pages that start switched off",
+          "branch": "feat/996-style-qa-false-readings",
+          "state": "asking",
+          "round": 0,
+          "tier": "build",
+          "models": {
+            "builder": {
+              "model": "sonnet",
+              "tier": "build",
+              "at": "2026-12-24T01:22:01.946Z"
+            }
+          },
+          "tiers": [
+            "build"
+          ],
+          "freeDiskGb": 12.6,
+          "reason": "asking 996-1: replan needed: `node --test ... scripts/test/breakpoints-no-literals.test.mjs` exits 1 (22 pass, 1 fail) on src/app/pages/recipe-book/components/menu-import/menu-import.component.spec.ts:139, a file outside this plan's scope (added by commit cb96ce50, plan 1001).",
+          "calls": [
+            {
+              "stage": "builder",
+              "model": "sonnet",
+              "seconds": 298.6,
+              "tokens": {
+                "input": 1833315,
+                "output": 41729
+              },
+              "exit": 0
+            }
+          ],
+          "park": {
+            "at": "2026-12-24T01:27:04.947Z",
+            "reason": "replan needed: `node --test ... scripts/test/breakpoints-no-literals.test.mjs` exits 1 (22 pass, 1 fail) on src/app/pages/recipe-book/components/menu-import/menu-import.component.spec.ts:139, a file outside this plan's scope (added by commit cb96ce50, plan 1001)."
+          },
+          "parkBranch": "park/style-fixes-1-996"
+        }
+      ],
+      "escalations": [
+        {
+          "step": "resumed after: asking 996-1: replan needed: `node --test ... scripts/test/breakpoints-no-literals.test.mjs` exits 1 (22 pass, 1 fail) on src/app/pages/recipe-book/co",
+          "check": "(not given)"
+        }
+      ],
+      "replan": "no — (not given)",
+      "tiers": [
+        "build"
+      ],
+      "freeDiskGb": 10.3,
+      "sha": "2914ace25d011aa107b001305978cb2ec1101f99",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 1038.3,
+          "tokens": {
+            "input": 997633,
+            "output": 11914
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 37.9,
+          "tokens": {
+            "input": 385368,
+            "output": 5287
+          },
+          "exit": 0
+        }
+      ],
+      "checkedHead": "f7209e679bfec752f74192c98f936db94056542a"
+    },
+    "997": {
+      "nnn": "997",
+      "title": "On the front-desk settings page and the two public booking pages, a failed copy, a failed calendar add and a failed cancel say so, and the discard and cancel confirms name their action",
+      "branch": "feat/997-copy-calendar-and-cancel",
+      "state": "merged",
+      "round": 0,
+      "tier": "build",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-24T01:52:48.003Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-24T02:02:53.073Z"
+        }
+      },
+      "humanItems": [
+        "the page with the delete button · press delete, then cancel · a confirmation appears and nothing is removed (here: the front-desk settings discard dialog and the guest status page cancel dialog — press \"ביטול\" and nothing is discarded or cancelled).",
+        "Front-desk settings (`/frontdesk/settings`), 1440 px, signed in as the owner · change the business name box, then press \"ביטול שינויים\" at the bottom · a dialog asks \"לבטל את כל השינויים מאז השמירה האחרונה?\" and its two buttons read \"ביטול\" and \"בטל שינויים\" (before: \"שמור\" / \"אשר\"); press \"ביטול\" · the dialog closes and your edit is still in the box; press \"ביטול שינויים\" again and then \"בטל שינויים\" · the box shows the saved name again.",
+        "A guest's request page (`/book/<slug>/r/<token>`, 390 px; to get the link, open `/book/<slug>` — the slug is in the link shown on `/frontdesk/settings` — send a request with the box checked and press \"מעקב אחרי הבקשה\"), the page showing \"ממתינה לאישור\", then the API stopped · press \"ביטול הבקשה\" on the page · the dialog asks \"לבטל את הבקשה?\" and its buttons read \"ביטול\" and \"ביטול הבקשה\" (before: \"שמור\" / \"אשר\"); press \"ביטול הבקשה\" in the dialog · the notice reads \"הביטול לא הצליח — נסו שוב\" (before: \"הבקשה לא נשלחה — נסו שוב\") and the page still says \"ממתינה לאישור\"; restart the API afterwards."
+      ],
+      "history": [
+        {
+          "at": "2026-12-24T01:52:47.416Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-24T01:52:48.005Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-24T02:01:02.985Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-24T02:02:43.113Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-24T02:02:53.075Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-24T02:03:19.793Z",
+          "state": "merging",
+          "round": 0
+        },
+        {
+          "at": "2026-12-24T02:03:29.712Z",
+          "state": "merged",
+          "round": 0
+        }
+      ],
+      "tiers": [
+        "build"
+      ],
+      "freeDiskGb": 11.7,
+      "sha": "d8c80773c2bca4127c474cd1a0799426e242141d",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 491.8,
+          "tokens": {
+            "input": 1648584,
+            "output": 20030
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 23.6,
+          "tokens": {
+            "input": 164814,
+            "output": 3316
+          },
+          "exit": 0
+        }
+      ],
+      "checkedHead": "caee47df9d6b7a09da7abe0b45f7a6bd2bbd92ba"
+    },
+    "998": {
+      "nnn": "998",
+      "title": "Remove the redundant page headers on the dashboard, its settings tab and the waste page",
+      "branch": "feat/998-remove-redundant-page-headers",
+      "state": "merged",
+      "round": 0,
+      "tier": "build",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-24T02:06:13.281Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-24T02:16:54.461Z"
+        }
+      },
+      "humanItems": [
+        "Dashboard (`/dashboard`), 360 px and 1440 px · open the page · there is no \"לוח בקרה\" title and no subtitle line; the page starts with its first card, with the usual gap under the top bar.",
+        "Dashboard settings tab (`/dashboard?tab=metadata`), 360 px and 1440 px · open the tab · there is no title above the section chips (phone) or the first card (computer); the chips and cards start at the usual gap under the top bar.",
+        "Waste (`/inventory/waste`), 360 px and 1440 px · open the page · there is no \"פסולת\" title; the card \"רישום פסולת\" is the first thing on the page, with the usual gap under the top bar."
+      ],
+      "history": [
+        {
+          "at": "2026-12-24T02:06:12.784Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-24T02:06:13.282Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-24T02:15:03.328Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-24T02:16:44.681Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-24T02:16:54.463Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-24T02:17:41.577Z",
+          "state": "merging",
+          "round": 0
+        },
+        {
+          "at": "2026-12-24T02:17:50.687Z",
+          "state": "merged",
+          "round": 0
+        }
+      ],
+      "tiers": [
+        "build"
+      ],
+      "freeDiskGb": 12.3,
+      "sha": "3dcc5ecb45896e3dd4031f0036ef60a65fc35ae8",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 527,
+          "tokens": {
+            "input": 2149905,
+            "output": 23471
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 43.9,
+          "tokens": {
+            "input": 249131,
+            "output": 4975
+          },
+          "exit": 0
+        }
+      ],
+      "checkedHead": "ac2120cf9377be79d5b255ca8e44212e75f39cc6"
+    },
+    "999": {
+      "nnn": "999",
+      "title": "The day schedule prints the whole day instead of a blank page",
+      "branch": "feat/999-day-schedule-prints-the",
+      "state": "merged",
+      "round": 0,
+      "tier": "build",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-23T21:47:57.782Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-23T23:20:21.544Z"
+        }
+      },
+      "humanItems": [
+        "Day schedule (`/day-schedule`), 1440 px, a day with several event steps (use the arrows to find one) · press the chip \"הדפסה\" (printer icon) · the print preview shows the day's title and every row (time, step, event name, notes); no toolbar, no top bar, no round button; a long day goes on to a second sheet.",
+        "Day schedule (`/day-schedule`), 1440 px · pick one event so the \"all events\" chip appears, then press print · the preview shows the title with that event and only its rows.",
+        "Report (`/report`), 1440 px · press \"הדפסה\" · the report still prints as before, on one A4 sheet."
+      ],
+      "history": [
+        {
+          "at": "2026-12-23T21:47:57.282Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-23T21:47:57.785Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-23T22:21:38.840Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-23T23:20:08.212Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-23T23:20:21.546Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-23T23:21:02.333Z",
+          "state": "merging",
+          "round": 0
+        },
+        {
+          "at": "2026-12-23T23:21:12.415Z",
+          "state": "merged",
+          "round": 0
+        }
+      ],
+      "tiers": [
+        "build"
+      ],
+      "freeDiskGb": 14.6,
+      "sha": "f62ce16731c584169bd268575077ecd7697d6040",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 2016.9,
+          "tokens": {
+            "input": 94734,
+            "output": 2034
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 36.3,
+          "tokens": {
+            "input": 183431,
+            "output": 3158
+          },
+          "exit": 0
+        }
+      ],
+      "checkedHead": "707b2bd264e028b402776a3437c05ec12c67a8c8"
+    },
+    "1000": {
+      "nnn": "1000",
+      "title": "Small phones keep less empty space under lists, and lists lose the line under their header",
+      "branch": "feat/1000-small-phone-list-bottom",
+      "state": "merged",
+      "round": 0,
+      "tier": "build",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-24T06:23:41.717Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-24T06:30:58.957Z"
+        }
+      },
+      "humanItems": [
+        "Inventory (`/inventory`), small phone width (the width agreed in the Critical Question) · scroll to the end of the list · the list card ends a little above the round button's lane, about 2 cm less empty space under it than before; at 414 px wide the space is as before.",
+        "Any list page (`/suppliers`, `/inventory`, `/clients`), 360 px and 1440 px · look between the search/filter row and the list card · there is no thin line; the gap between them looks even, not doubled.",
+        "Recipe builder (`/recipe-builder`), small phone width · open a dropdown near the bottom of the screen (for example the unit select of the last ingredient row) · it opens upwards or stays fully above the bottom bar, never under it."
+      ],
+      "history": [
+        {
+          "at": "2026-12-24T01:20:20.245Z",
+          "state": "queued",
+          "round": 0
+        },
+        {
+          "at": "2026-12-24T06:23:41.238Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-24T06:23:41.718Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-24T06:28:56.098Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-24T06:30:48.995Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-24T06:30:58.959Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-24T06:31:15.476Z",
+          "state": "merging",
+          "round": 0
+        },
+        {
+          "at": "2026-12-24T06:31:24.832Z",
+          "state": "merged",
+          "round": 0
+        }
+      ],
+      "earlier": [
+        {
+          "nnn": "1000",
+          "round": 0,
+          "models": {},
+          "state": "queued",
+          "reason": "waits on the answer to ask 992-1",
+          "freeDiskGb": 12.7
+        }
+      ],
+      "tiers": [
+        "build"
+      ],
+      "freeDiskGb": 14.7,
+      "sha": "99a97bba9f94dd85995a2276e1bcbb96087c645b",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 310.9,
+          "tokens": {
+            "input": 666580,
+            "output": 12268
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 13.2,
+          "tokens": {
+            "input": 32648,
+            "output": 1742
+          },
+          "exit": 0
+        }
+      ],
+      "checkedHead": "a4e0d273436dce98035bfe262b520607c34dc39f"
+    },
+    "1001": {
+      "nnn": "1001",
+      "title": "The menu import page is one column at every width, and the inbox frame stops clipping",
+      "branch": "feat/1001-menu-import-one-column",
+      "state": "merged",
+      "round": 0,
+      "tier": "build",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-23T23:57:54.818Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-24T00:05:12.403Z"
+        }
+      },
+      "humanItems": [
+        "Menu import (`/recipe-book/import`), 1440 px · open the page · the card \"התפריט\" is on top and \"המנות והטיוטות\" below it, both the full width of the page; the same at 768 px and 360 px.",
+        "Inbox (`/inbox`), 1440 px and 360 px · open a conversation with many messages and scroll the list and the conversation · nothing sticks out of the frame's rounded corners, and the conversation list and the messages still scroll inside their own areas."
+      ],
+      "history": [
+        {
+          "at": "2026-12-23T23:24:25.671Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-23T23:24:26.424Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-23T23:55:13.792Z",
+          "state": "parked",
+          "round": 0
+        },
+        {
+          "at": "2026-12-23T23:55:15.630Z",
+          "state": "asking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-23T23:57:54.212Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-23T23:57:54.820Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-24T00:02:06.757Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-24T00:04:54.922Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-24T00:05:12.405Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-24T00:05:43.057Z",
+          "state": "merging",
+          "round": 0
+        },
+        {
+          "at": "2026-12-24T00:05:55.046Z",
+          "state": "merged",
+          "round": 0
+        }
+      ],
+      "earlier": [
+        {
+          "nnn": "1001",
+          "title": "The menu import page is one column at every width, and the inbox frame stops clipping",
+          "branch": "feat/1001-menu-import-one-column",
+          "state": "asking",
+          "round": 0,
+          "tier": "build",
+          "models": {
+            "builder": {
+              "model": "sonnet",
+              "tier": "build",
+              "at": "2026-12-23T23:24:26.421Z"
+            }
+          },
+          "tiers": [
+            "build"
+          ],
+          "freeDiskGb": 15.4,
+          "reason": "asking 1001-1: replan needed: ESCALATE: scope. `node --test scripts/test/style-706.test.mjs scripts/test/style-989.test.mjs` exits 1 (pass 6, fail 1) because style-989.test.mjs:39 'the menu import has two columns from the desktop width' asserts the block this plan removes, and that file is outside the Read-Write Scope.",
+          "calls": [
+            {
+              "stage": "builder",
+              "model": "sonnet",
+              "seconds": 1846.9,
+              "tokens": {
+                "input": 2653804,
+                "output": 20941
+              },
+              "exit": 0
+            }
+          ]
+        }
+      ],
+      "tiers": [
+        "build"
+      ],
+      "freeDiskGb": 14.7,
+      "sha": "05bd84f2ce8d924c723d5970336438ecbe76dc3f",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 247.5,
+          "tokens": {
+            "input": 350539,
+            "output": 5741
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 26.1,
+          "tokens": {
+            "input": 169378,
+            "output": 3403
+          },
+          "exit": 0
+        }
+      ],
+      "checkedHead": "5f85021797e67340bb117bf172def732b74b3f5b"
+    },
+    "1002": {
+      "nnn": "1002",
+      "title": "The menu design editor works on a phone: the sample menu fills the width",
+      "branch": "feat/1002-menu-design-editor-works",
+      "state": "merged",
+      "round": 0,
+      "tier": "build",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-23T23:57:25.932Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-24T00:18:32.848Z"
+        }
+      },
+      "humanItems": [
+        "Menu design editor (`/menu-design/new`), 375 px (SETUP: the business has the \"עיצוב תפריט\" module on) · open the page · the sample menu is one whole page across the full width of its card, the title \"תפריט\" and the dish names are whole, there are no small scroll bars inside it, and the AI and font settings follow right under it with no big empty white area.",
+        "Same page at 768 px · the same: one whole page across the card's width.",
+        "Same page at 1440 px · the settings on one side and the sample menu on the other, as before.",
+        "Same page at 375 px · change the font or a colour in the settings · the sample menu updates and stays the full width."
+      ],
+      "history": [
+        {
+          "at": "2026-12-23T23:57:25.344Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-23T23:57:25.934Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-24T00:16:19.743Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-24T00:18:21.276Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-24T00:18:32.850Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-24T00:19:20.369Z",
+          "state": "merging",
+          "round": 0
+        },
+        {
+          "at": "2026-12-24T00:19:30.803Z",
+          "state": "merged",
+          "round": 0
+        }
+      ],
+      "tiers": [
+        "build"
+      ],
+      "freeDiskGb": 15.4,
+      "sha": "56bded5b30c321b4934b7cd05cbecf76e4941dc8",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 1130.3,
+          "tokens": {
+            "input": 3298052,
+            "output": 31208
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 43.9,
+          "tokens": {
+            "input": 193701,
+            "output": 6378
+          },
+          "exit": 0
+        }
+      ],
+      "checkedHead": "9731578ac00ce252e85fd4be9ff2065a459b2b0b"
+    },
+    "1003": {
+      "nnn": "1003",
+      "title": "Success messages close by themselves after a few seconds",
+      "branch": "feat/1003-success-messages-close-by",
+      "state": "merged",
+      "round": 0,
+      "tier": "build",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-24T01:29:08.573Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-24T01:39:04.156Z"
+        }
+      },
+      "humanItems": [
+        "Supplier form (`/suppliers/add`), 1440 px · fill a name and press \"שמירה\" · the green message appears and closes by itself after about 2 seconds.",
+        "Recipe builder (`/recipe-builder`), 1440 px, a recipe with two ingredient lines · remove one line with its trash icon · the green message with \"בטל\" appears and closes by itself after the agreed time; press \"בטל\" on the next one before it closes · the line comes back."
+      ],
+      "history": [
+        {
+          "at": "2026-12-24T01:29:08.055Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-24T01:29:08.574Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-24T01:36:32.814Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-24T01:38:51.400Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-24T01:39:04.159Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-24T01:39:38.204Z",
+          "state": "merging",
+          "round": 0
+        },
+        {
+          "at": "2026-12-24T01:39:49.611Z",
+          "state": "merged",
+          "round": 0
+        }
+      ],
+      "tiers": [
+        "build"
+      ],
+      "freeDiskGb": 10.7,
+      "sha": "1f518b3f9e90db60b91ace34624ebd8d8978d48e",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 439.2,
+          "tokens": {
+            "input": 768406,
+            "output": 14955
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 28.7,
+          "tokens": {
+            "input": 166835,
+            "output": 2946
+          },
+          "exit": 0
+        }
+      ],
+      "checkedHead": "9c0fedf1fbdd251ba0638c628d8fe9cde9914a1a"
+    }
+  },
+  "notes": [
+    {
+      "at": "2026-12-23T14:49:09.373Z",
+      "plan": "985",
+      "text": "decided without the Human: advisor · readiness: the question up front (tests and manifest the plan needs) answered: approved: src/app/core/services/async-storage.service.spec.ts"
+    },
+    {
+      "at": "2026-12-23T14:49:09.930Z",
+      "plan": "988",
+      "text": "decided without the Human: advisor · readiness: the question up front (tests and manifest the plan needs) answered: approved: docs/workflow-kit/manifest.json"
+    },
+    {
+      "at": "2026-12-23T14:49:10.385Z",
+      "plan": "994",
+      "text": "decided without the Human: advisor · readiness: the question up front (tests and manifest the plan needs) answered: approved: src/app/pages/dashboard/dashboard.page.spec.ts"
+    },
+    {
+      "at": "2026-12-23T14:49:10.815Z",
+      "plan": "993",
+      "text": "decided without the Human: advisor · readiness: the question up front (tests and manifest the plan needs) answered: approved: scripts/test/styleqa-colour-token.test.mjs"
+    },
+    {
+      "at": "2026-12-23T14:49:11.320Z",
+      "plan": "995",
+      "text": "decided without the Human: advisor · readiness: the question up front (tests and manifest the plan needs) answered: approved: src/app/core/services/master-push.service.spec.ts, src/app/pages/frontdesk/frontdesk-onboarding/front-desk-onboarding.component.spec.ts, src/app/pages/metadata-manager/metadata-manager.page.component.spec.ts, src/app/pages/settings/settings.page.spec.ts"
+    },
+    {
+      "at": "2026-12-23T14:51:27.723Z",
+      "plan": "984",
+      "text": "the folder foodVibe1.0-orch-style-fixes-1-984 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-23T14:53:48.106Z",
+      "plan": "985",
+      "text": "the folder foodVibe1.0-orch-style-fixes-1-985 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-23T15:09:03.358Z",
+      "plan": "985",
+      "text": "builder left undone (round 0): [human] cards: banner look at 360/1440, number cards show no NaN, menu design editor with the module on (not ticked, for the Human)"
+    },
+    {
+      "at": "2026-12-23T15:09:16.590Z",
+      "plan": "985",
+      "text": "GATE: whole suites — left to the final gate (14 plans in this run)"
+    },
+    {
+      "at": "2026-12-23T15:09:27.808Z",
+      "plan": "984",
+      "text": "GATE: whole suites — left to the final gate (14 plans in this run)"
+    },
+    {
+      "at": "2026-12-23T15:17:40.590Z",
+      "plan": "985",
+      "text": "merge check: skipped — clean merge"
+    },
+    {
+      "at": "2026-12-23T15:22:36.420Z",
+      "plan": "984",
+      "text": "merge check: skipped — clean merge"
+    },
+    {
+      "at": "2026-12-23T15:30:01.520Z",
+      "plan": "986",
+      "text": "the folder foodVibe1.0-orch-style-fixes-1-986 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-23T15:30:12.858Z",
+      "plan": "987",
+      "text": "waited for room: CPU 100 % busy, needs under 70 %"
+    },
+    {
+      "at": "2026-12-23T15:51:41.962Z",
+      "plan": "987",
+      "text": "the folder foodVibe1.0-orch-style-fixes-1-987 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-23T16:04:17.323Z",
+      "plan": "986",
+      "text": "builder left undone (round 0): FOCUSED_TESTS: apart from the four target specs and the two node style tests, the listed spec files were not run one by one (more than 100 files, most only because they name UserMsgService). The spec type-check passes, and module.guard.spec.ts is the only spec that names moduleGuard or module_closed"
+    },
+    {
+      "at": "2026-12-23T16:04:28.891Z",
+      "plan": "986",
+      "text": "GATE: whole suites — left to the final gate (14 plans in this run)"
+    },
+    {
+      "at": "2026-12-23T16:13:30.444Z",
+      "plan": "986",
+      "text": "merge check: skipped — clean merge"
+    },
+    {
+      "at": "2026-12-23T16:33:32.136Z",
+      "plan": "987",
+      "text": "GATE: whole suites — left to the final gate (14 plans in this run)"
+    },
+    {
+      "at": "2026-12-23T16:38:21.776Z",
+      "plan": "987",
+      "text": "merge check: skipped — clean merge"
+    },
+    {
+      "at": "2026-12-23T16:42:31.316Z",
+      "plan": "988",
+      "text": "the folder foodVibe1.0-orch-style-fixes-1-988 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-23T17:16:39.245Z",
+      "plan": "988",
+      "text": "builder left undone (round 0): The one-off look at suppliers and menu-library at 360px (plan Technical Considerations): no running app or QA login here; the crowded-header spec passes; pnpm run lint and pnpm run test:ci: left to the gate"
+    },
+    {
+      "at": "2026-12-23T17:16:46.564Z",
+      "plan": "988",
+      "text": "GATE: whole suites — left to the final gate (14 plans in this run)"
+    },
+    {
+      "at": "2026-12-23T17:22:47.426Z",
+      "plan": "988",
+      "text": "merge check: skipped — clean merge"
+    },
+    {
+      "at": "2026-12-23T17:28:42.123Z",
+      "plan": "991",
+      "text": "the folder foodVibe1.0-orch-style-fixes-1-991 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-23T17:38:34.968Z",
+      "plan": "991",
+      "text": "builder left undone (round 0): The five [human] cards are not run; they are for the Human"
+    },
+    {
+      "at": "2026-12-23T17:38:41.230Z",
+      "plan": "991",
+      "text": "GATE: whole suites — left to the final gate (14 plans in this run)"
+    },
+    {
+      "at": "2026-12-23T17:41:49.035Z",
+      "plan": "991",
+      "text": "merge check: skipped — clean merge"
+    },
+    {
+      "at": "2026-12-23T17:44:58.294Z",
+      "plan": "994",
+      "text": "the folder foodVibe1.0-orch-style-fixes-1-994 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-23T18:06:30.390Z",
+      "plan": "994",
+      "text": "builder left undone (round 0): A8: not done — no running app in the builder folder. The venue-form spec covers the title and the missing back arrow when embedded; the look and 'ביטול' on /dashboard are for the Human; e2e-qa/sweep.spec.ts, e2e/ui/751-4.spec.ts and e2e/ui/896-1.spec.ts (listed by FOCUSED_TESTS): not run, they need"
+    },
+    {
+      "at": "2026-12-23T18:06:36.238Z",
+      "plan": "994",
+      "text": "GATE: whole suites — left to the final gate (14 plans in this run)"
+    },
+    {
+      "at": "2026-12-23T18:14:19.418Z",
+      "plan": "994",
+      "text": "builder left undone (round 1): 1440px look of the sort row in the running app: not checked here, it stays on the Human's card"
+    },
+    {
+      "at": "2026-12-23T18:14:25.445Z",
+      "plan": "994",
+      "text": "GATE: whole suites — left to the final gate (14 plans in this run)"
+    },
+    {
+      "at": "2026-12-23T18:14:37.829Z",
+      "plan": "994",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodVibe1.0/scripts/kit-checks.mjs\" --base origin/orch/style-fixes-1 --plan plans/994-venue-form-imports-and-sort-row-tidy-controls.plan.md failed first; runs after the fix: node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm"
+    },
+    {
+      "at": "2026-12-23T18:14:38.037Z",
+      "plan": "994",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodVibe1.0/scripts/kit-checks.mjs\" --base origin/orch/style-fixes-1 --plan plans/994-venue-form-imports-and-sort-row-tidy-controls.plan.md failed first; runs after the fix: pnpm run build"
+    },
+    {
+      "at": "2026-12-23T18:14:38.276Z",
+      "plan": "994",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodVibe1.0/scripts/kit-checks.mjs\" --base origin/orch/style-fixes-1 --plan plans/994-venue-form-imports-and-sort-row-tidy-controls.plan.md failed first; runs after the fix: pnpm run lint"
+    },
+    {
+      "at": "2026-12-23T18:14:38.516Z",
+      "plan": "994",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodVibe1.0/scripts/kit-checks.mjs\" --base origin/orch/style-fixes-1 --plan plans/994-venue-form-imports-and-sort-row-tidy-controls.plan.md failed first; runs after the fix: pnpm run lint:icons"
+    },
+    {
+      "at": "2026-12-23T18:14:38.760Z",
+      "plan": "994",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodVibe1.0/scripts/kit-checks.mjs\" --base origin/orch/style-fixes-1 --plan plans/994-venue-form-imports-and-sort-row-tidy-controls.plan.md failed first; runs after the fix: pnpm run lint:no-native-select"
+    },
+    {
+      "at": "2026-12-23T18:14:39.358Z",
+      "plan": "994",
+      "text": "node \"C:/coding projects/Cursor/foodVibe1.0/scripts/kit-checks.mjs\" --base origin/orch/style-fixes-1 --plan plans/994-venue-form-imports-and-sort-row-tidy-controls.plan.md failed before the slow checks: back to the builder (a bounce, not counted in maxFixRounds); the next gate runs every check"
+    },
+    {
+      "at": "2026-12-23T18:21:19.030Z",
+      "plan": "994",
+      "text": "GATE: whole suites — left to the final gate (14 plans in this run)"
+    },
+    {
+      "at": "2026-12-23T18:24:41.819Z",
+      "plan": "994",
+      "text": "merge check: skipped — clean merge"
+    },
+    {
+      "at": "2026-12-23T18:27:40.260Z",
+      "plan": "989",
+      "text": "the folder foodVibe1.0-orch-style-fixes-1-989 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-23T18:53:49.073Z",
+      "plan": "989",
+      "text": "builder left undone (round 0): A8: not looked at. This folder has no running app or QA login, so the equipment list at 360 px and /report at 1440 px are unchecked. The equipment [human] card covers the first; /report has no card."
+    },
+    {
+      "at": "2026-12-23T18:53:55.127Z",
+      "plan": "989",
+      "text": "GATE: whole suites — left to the final gate (14 plans in this run)"
+    },
+    {
+      "at": "2026-12-23T18:59:34.703Z",
+      "plan": "989",
+      "text": "builder left undone (round 1): Browser check of the wrapping at 360 px and 1440 px: not run, because the branch guard refused the inline script and a scratch file was outside the plan scope"
+    },
+    {
+      "at": "2026-12-23T18:59:40.977Z",
+      "plan": "989",
+      "text": "GATE: whole suites — left to the final gate (14 plans in this run)"
+    },
+    {
+      "at": "2026-12-23T19:03:10.430Z",
+      "plan": "989",
+      "text": "merge check: skipped — clean merge"
+    },
+    {
+      "at": "2026-12-23T19:03:12.172Z",
+      "plan": "989",
+      "text": "decided without the Human: design: new engine class .c-stat-tile (nearest family: none) — picture: (no picture: no catalog page set)"
+    },
+    {
+      "at": "2026-12-23T19:03:12.571Z",
+      "plan": "989",
+      "text": "decided without the Human: design: new engine class .c-stat-tile--hero (nearest family: none) — picture: (no picture: no catalog page set)"
+    },
+    {
+      "at": "2026-12-23T19:03:12.969Z",
+      "plan": "989",
+      "text": "decided without the Human: design: [design:form-field] new engine class .c-stat-tile__label (nearest family: form-field) — picture: (no picture: no catalog page set)"
+    },
+    {
+      "at": "2026-12-23T19:03:13.355Z",
+      "plan": "989",
+      "text": "decided without the Human: design: [design:date-words] new engine class .c-stat-tile__value (nearest family: date-words) — picture: (no picture: no catalog page set)"
+    },
+    {
+      "at": "2026-12-23T19:03:13.867Z",
+      "plan": "989",
+      "text": "decided without the Human: design: [design:voice-note] new engine class .c-stat-tile__note (nearest family: voice-note) — picture: (no picture: no catalog page set)"
+    },
+    {
+      "at": "2026-12-23T19:03:14.087Z",
+      "plan": "989",
+      "text": "new design pieces of plan 989 not shown: no ui.catalogRoute is set and the plan has no page of its own to render them on"
+    },
+    {
+      "at": "2026-12-23T19:06:11.796Z",
+      "plan": "990",
+      "text": "the folder foodVibe1.0-orch-style-fixes-1-990 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-23T19:35:16.876Z",
+      "plan": "990",
+      "text": "GATE: whole suites — left to the final gate (14 plans in this run)"
+    },
+    {
+      "at": "2026-12-23T19:40:44.509Z",
+      "plan": "990",
+      "text": "merge check: skipped — clean merge"
+    },
+    {
+      "at": "2026-12-23T19:40:47.226Z",
+      "plan": "990",
+      "text": "decided without the Human: design: [design:chip] new engine class .c-chip-group (nearest family: chip) — picture: (no picture: no catalog page set)"
+    },
+    {
+      "at": "2026-12-23T19:40:48.062Z",
+      "plan": "990",
+      "text": "decided without the Human: design: [design:chip] new engine class .c-chip--toggle (nearest family: chip) — picture: (no picture: no catalog page set)"
+    },
+    {
+      "at": "2026-12-23T19:40:48.944Z",
+      "plan": "990",
+      "text": "decided without the Human: design: [design:page-frame] new engine class .c-form-page (nearest family: page-frame) — picture: (no picture: no catalog page set)"
+    },
+    {
+      "at": "2026-12-23T19:40:49.285Z",
+      "plan": "990",
+      "text": "new design pieces of plan 990 not shown: no ui.catalogRoute is set and the plan has no page of its own to render them on"
+    },
+    {
+      "at": "2026-12-23T19:46:06.458Z",
+      "plan": "993",
+      "text": "the folder foodVibe1.0-orch-style-fixes-1-993 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-23T20:43:43.064Z",
+      "text": "stop: plan 993: folder C:/coding projects/Cursor/foodVibe1.0-orch-style-fixes-1-993 kept — uncommitted work: .worktree-ct.log, .worktree-ledger.log, .worktree-n1.log, .worktree-n2.log, .worktree-n3.log and 9 more; NOT saved on origin: unknown"
+    },
+    {
+      "at": "2026-12-23T21:41:55.698Z",
+      "plan": "993",
+      "text": "GATE: skip pnpm run test:ci — no change under src/**, public/**, shared/**, angular.json, tsconfig*.json, karma.conf.*"
+    },
+    {
+      "at": "2026-12-23T21:45:07.495Z",
+      "plan": "993",
+      "text": "merge check: skipped — clean merge"
+    },
+    {
+      "at": "2026-12-23T21:46:23.696Z",
+      "plan": "999",
+      "text": "decided without the Human: plan file copied: plans/999-day-schedule-prints-the-whole-day.plan.md was on main but not on orch/style-fixes-1: the run copied it there (one commit) instead of asking"
+    },
+    {
+      "at": "2026-12-23T21:47:57.036Z",
+      "plan": "999",
+      "text": "the folder foodVibe1.0-orch-style-fixes-1-999 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-23T22:21:34.958Z",
+      "plan": "999",
+      "text": "builder left undone (round 0): server/test/menu-design-template.test.js (listed by FOCUSED_TESTS): not run under vitest; the background command was stopped at its time limit while waiting on the heavy lock held by a local CI release in ai-workflow-kit; e2e/ui/821-2.spec.ts (listed by FOCUSED_TESTS): not run, there is no running a"
+    },
+    {
+      "at": "2026-12-23T22:21:41.526Z",
+      "plan": "999",
+      "text": "GATE: whole suites — left to the final gate (11 plans in this run)"
+    },
+    {
+      "at": "2026-12-23T23:21:12.157Z",
+      "plan": "999",
+      "text": "merge check: skipped — clean merge"
+    },
+    {
+      "at": "2026-12-23T23:21:13.168Z",
+      "plan": "999",
+      "text": "decided without the Human: design: [design:page-frame] new engine class .c-page (nearest family: page-frame) — picture: (no picture: no catalog page set)"
+    },
+    {
+      "at": "2026-12-23T23:21:13.422Z",
+      "plan": "999",
+      "text": "new design pieces of plan 999 not shown: no ui.catalogRoute is set and the plan has no page of its own to render them on"
+    },
+    {
+      "at": "2026-12-23T23:22:40.923Z",
+      "plan": "1001",
+      "text": "decided without the Human: plan file copied: plans/1001-menu-import-one-column-and-inbox-frame.plan.md was on main but not on orch/style-fixes-1: the run copied it there (one commit) instead of asking"
+    },
+    {
+      "at": "2026-12-23T23:24:25.409Z",
+      "plan": "1001",
+      "text": "the folder foodVibe1.0-orch-style-fixes-1-1001 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-23T23:55:13.507Z",
+      "plan": "1001",
+      "text": "builder left undone (round 0): scripts/test/style-989.test.mjs: the old two-column test still fails; the file is outside the scope"
+    },
+    {
+      "at": "2026-12-23T23:55:15.850Z",
+      "plan": "1001",
+      "text": "ask 1001-1 (scope, the Human or the advisor answers): May the builder edit scripts/test/style-989.test.mjs to remove the old test that requires two columns on menu import?"
+    },
+    {
+      "at": "2026-12-23T23:55:16.295Z",
+      "plan": "1001",
+      "text": "decided without the Human: advisor · scope: ask 1001-1 (\"May the builder edit scripts/test/style-989.test.mjs to remove the old test that requires two columns on menu import?\") answered: approved: scripts/test/style-989.test.mjs"
+    },
+    {
+      "at": "2026-12-23T23:55:33.608Z",
+      "plan": "1002",
+      "text": "decided without the Human: plan file copied: plans/1002-menu-design-editor-works-on-a-phone.plan.md was on main but not on orch/style-fixes-1: the run copied it there (one commit) instead of asking"
+    },
+    {
+      "at": "2026-12-23T23:57:25.128Z",
+      "plan": "1002",
+      "text": "the folder foodVibe1.0-orch-style-fixes-1-1002 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-23T23:57:26.785Z",
+      "plan": "1001",
+      "text": "ask 1001-1 answered by the advisor: approved: scripts/test/style-989.test.mjs"
+    },
+    {
+      "at": "2026-12-23T23:57:38.757Z",
+      "plan": "1001",
+      "text": "scope of plan 1001 extended on orch/style-fixes-1 by the answer to 1001-1: scripts/test/style-989.test.mjs"
+    },
+    {
+      "at": "2026-12-23T23:57:45.965Z",
+      "plan": "1001",
+      "text": "scope of plan 1001 extended on main too: scripts/test/style-989.test.mjs"
+    },
+    {
+      "at": "2026-12-24T00:02:02.695Z",
+      "plan": "1001",
+      "text": "builder left undone (round 0): [human] menu import check at 1440, 768 and 360 px: for the Human; [human] inbox check at 1440 and 360 px: for the Human"
+    },
+    {
+      "at": "2026-12-24T00:02:09.613Z",
+      "plan": "1001",
+      "text": "GATE: whole suites — left to the final gate (11 plans in this run)"
+    },
+    {
+      "at": "2026-12-24T00:05:54.774Z",
+      "plan": "1001",
+      "text": "merge check: skipped — clean merge"
+    },
+    {
+      "at": "2026-12-24T00:05:55.931Z",
+      "plan": "1001",
+      "text": "decided without the Human: test changed — fewer checks?: scripts/test/style-989.test.mjs: 7 → 6 checks"
+    },
+    {
+      "at": "2026-12-24T00:16:16.391Z",
+      "plan": "1002",
+      "text": "builder left undone (round 0): The cause of the half-width drawing with scroll bars inside the frame was not found or reproduced. My unproven guess is that browser device emulation draws the sandboxed frame at the wrong pixel ratio.; The four [human] card checks are for the Human; pnpm run lint and pnpm run test:ci: left to the g"
+    },
+    {
+      "at": "2026-12-24T00:16:21.815Z",
+      "plan": "1002",
+      "text": "GATE: whole suites — left to the final gate (11 plans in this run)"
+    },
+    {
+      "at": "2026-12-24T00:19:30.530Z",
+      "plan": "1002",
+      "text": "merge check: skipped — clean merge"
+    },
+    {
+      "at": "2026-12-24T00:22:23.404Z",
+      "plan": "992",
+      "text": "the folder foodVibe1.0-orch-style-fixes-1-992 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-24T00:53:09.799Z",
+      "plan": "992",
+      "text": "builder left undone (round 0): A5: fallen sort header 44px, waiting on the question above; A1: not measured, no running app; built from the plan's Problem Statement table; A9: style sweep not run, no running app"
+    },
+    {
+      "at": "2026-12-24T00:53:26.554Z",
+      "plan": "992",
+      "text": "parked: nothing to save (nothing uncommitted)"
+    },
+    {
+      "at": "2026-12-24T00:53:27.092Z",
+      "plan": "992",
+      "text": "ask 992-1 (design, only the Human answers): Plan 992 wants the phone's sort title (for example 'דירוג') to be 44px to tap, but in plan 980 you asked for the column header to be its old height: which should it be?"
+    },
+    {
+      "at": "2026-12-24T00:55:19.450Z",
+      "plan": "995",
+      "text": "the folder foodVibe1.0-orch-style-fixes-1-995 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-24T01:16:26.512Z",
+      "plan": "995",
+      "text": "GATE: whole suites — left to the final gate (11 plans in this run)"
+    },
+    {
+      "at": "2026-12-24T01:19:25.550Z",
+      "plan": "995",
+      "text": "merge check: skipped — clean merge"
+    },
+    {
+      "at": "2026-12-24T01:20:20.427Z",
+      "text": "plan 992 asks 992-1 — 1000 wait on the answer; the rest go on"
+    },
+    {
+      "at": "2026-12-24T01:22:01.198Z",
+      "plan": "996",
+      "text": "the folder foodVibe1.0-orch-style-fixes-1-996 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-24T01:27:00.689Z",
+      "plan": "996",
+      "text": "builder left undone (round 0): A7: the tests and log query were run and noted, but one neighbouring test fails for the out-of-scope reason above; [human] items (the seed command on the local database, the menu design editor at 1440 px): left for the Human; App and server specs listed by FOCUSED_TESTS were not run: none of those I"
+    },
+    {
+      "at": "2026-12-24T01:27:14.195Z",
+      "plan": "996",
+      "text": "parked: nothing to save (nothing uncommitted)"
+    },
+    {
+      "at": "2026-12-24T01:27:14.825Z",
+      "plan": "996",
+      "text": "ask 996-1 (scope, the Human or the advisor answers): May plan 996 edit menu-import.component.spec.ts so line 139 uses DESKTOP_QUERY from core/utils/breakpoints instead of the typed '(min-width: 1024px)'?"
+    },
+    {
+      "at": "2026-12-24T01:27:15.400Z",
+      "plan": "996",
+      "text": "decided without the Human: advisor · scope: ask 996-1 (\"May plan 996 edit menu-import.component.spec.ts so line 139 uses DESKTOP_QUERY from core/utils/breakpoints instead of the typed '(min-width: 1024px)'?\") answered: approved: src/app/pages/recipe-book/components/menu-import/menu-import.component.spec.ts"
+    },
+    {
+      "at": "2026-12-24T01:27:27.287Z",
+      "plan": "1003",
+      "text": "decided without the Human: plan file copied: plans/1003-success-messages-close-by-themselves.plan.md was on main but not on orch/style-fixes-1: the run copied it there (one commit) instead of asking"
+    },
+    {
+      "at": "2026-12-24T01:29:07.797Z",
+      "plan": "1003",
+      "text": "the folder foodVibe1.0-orch-style-fixes-1-1003 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-24T01:29:09.404Z",
+      "plan": "996",
+      "text": "ask 996-1 answered by the advisor: approved: src/app/pages/recipe-book/components/menu-import/menu-import.component.spec.ts"
+    },
+    {
+      "at": "2026-12-24T01:29:20.455Z",
+      "plan": "996",
+      "text": "scope of plan 996 extended on orch/style-fixes-1 by the answer to 996-1: src/app/pages/recipe-book/components/menu-import/menu-import.component.spec.ts"
+    },
+    {
+      "at": "2026-12-24T01:29:26.631Z",
+      "plan": "996",
+      "text": "scope of plan 996 extended on main too: src/app/pages/recipe-book/components/menu-import/menu-import.component.spec.ts"
+    },
+    {
+      "at": "2026-12-24T01:29:36.402Z",
+      "plan": "996",
+      "text": "resumed from park/style-fixes-1-996: round 0, tier build, after: asking 996-1: replan needed: `node --test ... scripts/test/breakpoints-no-literals.test.mjs` exits 1 (22 pass, 1 fail) on src/app/pages/recipe-book/components/m"
+    },
+    {
+      "at": "2026-12-24T01:36:27.934Z",
+      "plan": "1003",
+      "text": "builder left undone (round 0): The other spec files printed by FOCUSED_TESTS (every spec that names UserMsgService, over 100 files) were not run. The searches I made showed only user-msg.service.spec.ts creating the real service to test its timing; the gate's test:ci covers the rest.; The two [human] Done-when items (supplier for"
+    },
+    {
+      "at": "2026-12-24T01:36:35.135Z",
+      "plan": "1003",
+      "text": "GATE: whole suites — left to the final gate (11 plans in this run)"
+    },
+    {
+      "at": "2026-12-24T01:39:49.421Z",
+      "plan": "1003",
+      "text": "merge check: skipped — clean merge"
+    },
+    {
+      "at": "2026-12-24T01:46:55.571Z",
+      "plan": "996",
+      "text": "builder left undone (round 0): [human] run the seed script (dry run, --write, dry run) on the local database; [human] open /menu-design/new as the QA user after --write; e2e specs listed by FOCUSED_TESTS (e2e-qa/sweep.spec.ts, e2e/ui/821-1, 821-2, 899-1): not run, this folder has no running app"
+    },
+    {
+      "at": "2026-12-24T01:47:00.798Z",
+      "plan": "996",
+      "text": "GATE: whole suites — left to the final gate (11 plans in this run)"
+    },
+    {
+      "at": "2026-12-24T01:50:11.676Z",
+      "plan": "996",
+      "text": "merge check: skipped — clean merge"
+    },
+    {
+      "at": "2026-12-24T01:52:47.180Z",
+      "plan": "997",
+      "text": "the folder foodVibe1.0-orch-style-fixes-1-997 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-24T02:01:04.124Z",
+      "plan": "997",
+      "text": "GATE: whole suites — left to the final gate (11 plans in this run)"
+    },
+    {
+      "at": "2026-12-24T02:03:29.453Z",
+      "plan": "997",
+      "text": "merge check: skipped — clean merge"
+    },
+    {
+      "at": "2026-12-24T02:04:33.425Z",
+      "plan": "998",
+      "text": "decided without the Human: plan file copied: plans/998-remove-redundant-page-headers.plan.md was on main but not on orch/style-fixes-1: the run copied it there (one commit) instead of asking"
+    },
+    {
+      "at": "2026-12-24T02:06:12.513Z",
+      "plan": "998",
+      "text": "the folder foodVibe1.0-orch-style-fixes-1-998 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-24T02:15:04.923Z",
+      "plan": "998",
+      "text": "GATE: whole suites — left to the final gate (11 plans in this run)"
+    },
+    {
+      "at": "2026-12-24T02:17:50.522Z",
+      "plan": "998",
+      "text": "merge check: skipped — clean merge"
+    },
+    {
+      "at": "2026-12-24T05:18:46.750Z",
+      "plan": "992",
+      "text": "ask 992-1 still open after 180 min — still waiting"
+    },
+    {
+      "at": "2026-12-24T06:05:17.837Z",
+      "plan": "992",
+      "text": "ask 992-1 answered by the human: approved: scripts/test/style-980.test.mjs: make the title 44px to tap, with a negative margin so the header stays the same height, and update the plan 980 test to match"
+    },
+    {
+      "at": "2026-12-24T06:05:30.491Z",
+      "plan": "992",
+      "text": "resumed from park/style-fixes-1-992: round 0, tier build, after: asking 992-1: replan needed: A5 conflicts with plan 980: with its `@media (max-width: $break-tablet-max)` rule in column-carousel.component.scss, `node --test s"
+    },
+    {
+      "at": "2026-12-24T06:11:37.961Z",
+      "plan": "992",
+      "text": "builder left undone (round 0): A1: not measured, no running app; A9: style sweep not run, no running app; The [human] cards: not run by the builder"
+    },
+    {
+      "at": "2026-12-24T06:11:43.265Z",
+      "plan": "992",
+      "text": "GATE: whole suites — left to the final gate (11 plans in this run)"
+    },
+    {
+      "at": "2026-12-24T06:11:54.691Z",
+      "plan": "992",
+      "text": "GATE: not run — scope-check (kit copy) --diff=origin/orch/style-fixes-1 --plan=plans/992-shared-list-pieces-whole-tabs-touch-sizes-and-quiet-arrows.plan.md failed first; runs after the fix: node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm"
+    },
+    {
+      "at": "2026-12-24T06:11:54.944Z",
+      "plan": "992",
+      "text": "GATE: not run — scope-check (kit copy) --diff=origin/orch/style-fixes-1 --plan=plans/992-shared-list-pieces-whole-tabs-touch-sizes-and-quiet-arrows.plan.md failed first; runs after the fix: pnpm run build"
+    },
+    {
+      "at": "2026-12-24T06:11:55.165Z",
+      "plan": "992",
+      "text": "GATE: not run — scope-check (kit copy) --diff=origin/orch/style-fixes-1 --plan=plans/992-shared-list-pieces-whole-tabs-touch-sizes-and-quiet-arrows.plan.md failed first; runs after the fix: pnpm run lint"
+    },
+    {
+      "at": "2026-12-24T06:11:55.358Z",
+      "plan": "992",
+      "text": "GATE: not run — scope-check (kit copy) --diff=origin/orch/style-fixes-1 --plan=plans/992-shared-list-pieces-whole-tabs-touch-sizes-and-quiet-arrows.plan.md failed first; runs after the fix: pnpm run lint:icons"
+    },
+    {
+      "at": "2026-12-24T06:11:55.543Z",
+      "plan": "992",
+      "text": "GATE: not run — scope-check (kit copy) --diff=origin/orch/style-fixes-1 --plan=plans/992-shared-list-pieces-whole-tabs-touch-sizes-and-quiet-arrows.plan.md failed first; runs after the fix: pnpm run lint:no-native-select"
+    },
+    {
+      "at": "2026-12-24T06:11:55.919Z",
+      "plan": "992",
+      "text": "scope-check (kit copy) --diff=origin/orch/style-fixes-1 --plan=plans/992-shared-list-pieces-whole-tabs-touch-sizes-and-quiet-arrows.plan.md failed before the slow checks: back to the builder (a bounce, not counted in maxFixRounds); the next gate runs every check"
+    },
+    {
+      "at": "2026-12-24T06:12:22.529Z",
+      "plan": "992",
+      "text": "GATE: whole suites — left to the final gate (11 plans in this run)"
+    },
+    {
+      "at": "2026-12-24T06:14:09.746Z",
+      "plan": "992",
+      "text": "GATE: passed before on this tree (cc95ad2) — not run again: node \"C:/coding projects/Cursor/foodVibe1.0/scripts/kit-manifest-check.mjs\" --root ., node \"C:/coding projects/Cursor/foodVibe1.0/scripts/kit-checks.mjs\" --base origin/orch/style-fixes-1 --plan plans/992-shared-list-pieces-whole-tabs-touch-sizes-and-quiet-arrows.plan.md, node scripts/override-check.mjs, node scripts/plan-ledger-check.mjs,"
+    },
+    {
+      "at": "2026-12-24T06:14:54.424Z",
+      "plan": "992",
+      "text": "builder left undone (round 1): The scope-check gate item stays red until the run branch's plan 992 lists scripts/test/style-980.test.mjs"
+    },
+    {
+      "at": "2026-12-24T06:15:09.617Z",
+      "plan": "992",
+      "text": "parked: nothing to save (nothing uncommitted)"
+    },
+    {
+      "at": "2026-12-24T06:15:10.072Z",
+      "plan": "992",
+      "text": "ask 992-2 (scope, the Human or the advisor answers): Add scripts/test/style-980.test.mjs to plan 992's scope block on origin/orch/style-fixes-1, because the scope check reads test lines from the base plan?"
+    },
+    {
+      "at": "2026-12-24T06:15:10.573Z",
+      "plan": "992",
+      "text": "decided without the Human: advisor · scope: ask 992-2 (\"Add scripts/test/style-980.test.mjs to plan 992's scope block on origin/orch/style-fixes-1, because the scope check reads test lines from the base plan?\") answered: approved: scripts/test/style-980.test.mjs"
+    },
+    {
+      "at": "2026-12-24T06:15:11.249Z",
+      "plan": "992",
+      "text": "ask 992-2 answered by the advisor: approved: scripts/test/style-980.test.mjs"
+    },
+    {
+      "at": "2026-12-24T06:15:22.438Z",
+      "plan": "992",
+      "text": "scope of plan 992 extended on orch/style-fixes-1 by the answer to 992-2: scripts/test/style-980.test.mjs"
+    },
+    {
+      "at": "2026-12-24T06:15:28.848Z",
+      "plan": "992",
+      "text": "scope of plan 992 extended on main too: scripts/test/style-980.test.mjs"
+    },
+    {
+      "at": "2026-12-24T06:15:38.148Z",
+      "plan": "992",
+      "text": "resumed from park/style-fixes-1-992: round 1, tier build, after: asking 992-2: ESCALATE scope: ESCALATE: scope scripts/test/style-980.test.mjs — scope-check --diff reads test-location lines from the plan as origin/orch/style-"
+    },
+    {
+      "at": "2026-12-24T06:17:41.949Z",
+      "plan": "992",
+      "text": "builder left undone (round 1): A1: reproduce before touching code: needs a running app; A9: Style QA sweep: needs a running app"
+    },
+    {
+      "at": "2026-12-24T06:17:47.366Z",
+      "plan": "992",
+      "text": "GATE: whole suites — left to the final gate (11 plans in this run)"
+    },
+    {
+      "at": "2026-12-24T06:20:27.898Z",
+      "plan": "992",
+      "text": "merge check: skipped — clean merge"
+    },
+    {
+      "at": "2026-12-24T06:20:29.315Z",
+      "plan": "992",
+      "text": "decided without the Human: design: [design:chip] new engine class .c-chip--tab (nearest family: chip) — picture: (no picture: no catalog page set)"
+    },
+    {
+      "at": "2026-12-24T06:20:29.811Z",
+      "plan": "992",
+      "text": "decided without the Human: design: new engine class .c-pagination-controls (nearest family: none) — picture: (no picture: no catalog page set)"
+    },
+    {
+      "at": "2026-12-24T06:20:30.218Z",
+      "plan": "992",
+      "text": "decided without the Human: design: new engine class .c-btn-ghost--sm (nearest family: none) — picture: (no picture: no catalog page set)"
+    },
+    {
+      "at": "2026-12-24T06:20:30.406Z",
+      "plan": "992",
+      "text": "new design pieces of plan 992 not shown: no ui.catalogRoute is set and the plan has no page of its own to render them on"
+    },
+    {
+      "at": "2026-12-24T06:21:55.626Z",
+      "plan": "1000",
+      "text": "decided without the Human: plan file copied: plans/1000-small-phone-list-bottom-space-and-no-header-line.plan.md was on main but not on orch/style-fixes-1: the run copied it there (one commit) instead of asking"
+    },
+    {
+      "at": "2026-12-24T06:23:41.024Z",
+      "plan": "1000",
+      "text": "the folder foodVibe1.0-orch-style-fixes-1-1000 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-24T06:28:58.280Z",
+      "plan": "1000",
+      "text": "GATE: whole suites — left to the final gate (11 plans in this run)"
+    },
+    {
+      "at": "2026-12-24T06:31:24.637Z",
+      "plan": "1000",
+      "text": "merge check: skipped — clean merge"
+    },
+    {
+      "at": "2026-12-24T06:32:27.545Z",
+      "text": "the folder foodVibe1.0-orch-merge-style-fixes-1 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-24T06:32:27.882Z",
+      "text": "FINAL: same tree as plan 1000's gate — node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm, pnpm run build, pnpm run lint, node scripts/override-check.mjs, pnpm run lint:icons, pnpm run lint:no-native-select, node scripts/plan-ledger-check.mjs, node scripts/breadcrumbs-check.mjs, node scripts/ci-scope-check.mjs --checkout-branch skipped"
+    },
+    {
+      "at": "2026-12-24T06:50:17.638Z",
+      "text": "FINAL: pnpm run test:ci failed (exit 1); run once more alone under the heavy lock: fail"
+    },
+    {
+      "at": "2026-12-24T06:59:07.927Z",
+      "text": "builders at once: at most 2"
+    },
+    {
+      "at": "2026-12-24T06:59:08.323Z",
+      "text": "make this a default? from the next run, Style QA applies its phone-only checks (P1, P2 and L6 'no scroll-snap') at 599 px and below only, so findings seen only at 600 px drop out of the report — reverse: set PHONE_MAX bac (trigger: destructive-action) — reply: default yes run-destructive-action"
+    },
+    {
+      "at": "2026-12-24T06:59:08.516Z",
+      "text": "make this a default? the inbox list's corner cells are now rounded by their own rule instead of the frame clipping them, so the look stays the same — reverse: restore `.ibx-frame { overflow: clip; }` and drop the four cor (trigger: list) — reply: default yes run-list"
+    }
+  ],
+  "attempts": 2,
+  "phase": "stopped",
+  "freeDiskGb": 14.7,
+  "updatedAt": "2026-12-24T06:59:10.719Z",
+  "selfDecided": [
+    {
+      "plan": "985",
+      "kind": "advisor · readiness",
+      "what": "the question up front (tests and manifest the plan needs) answered: approved: src/app/core/services/async-storage.service.spec.ts",
+      "why": "scope: 1 named file(s), none sensitive — the same rule as a scope ask",
+      "undo": "before merge it: on the run branch, drop those lines from the plan's scope block and git checkout origin/main -- src/app/core/services/async-storage.service.spec.ts",
+      "at": "2026-12-23T14:49:08.996Z",
+      "id": "S1"
+    },
+    {
+      "plan": "988",
+      "kind": "advisor · readiness",
+      "what": "the question up front (tests and manifest the plan needs) answered: approved: docs/workflow-kit/manifest.json",
+      "why": "scope: 1 named file(s), none sensitive — the same rule as a scope ask",
+      "undo": "before merge it: on the run branch, drop those lines from the plan's scope block and git checkout origin/main -- docs/workflow-kit/manifest.json",
+      "at": "2026-12-23T14:49:09.696Z",
+      "id": "S2"
+    },
+    {
+      "plan": "994",
+      "kind": "advisor · readiness",
+      "what": "the question up front (tests and manifest the plan needs) answered: approved: src/app/pages/dashboard/dashboard.page.spec.ts",
+      "why": "scope: 1 named file(s), none sensitive — the same rule as a scope ask",
+      "undo": "before merge it: on the run branch, drop those lines from the plan's scope block and git checkout origin/main -- src/app/pages/dashboard/dashboard.page.spec.ts",
+      "at": "2026-12-23T14:49:10.150Z",
+      "id": "S3"
+    },
+    {
+      "plan": "993",
+      "kind": "advisor · readiness",
+      "what": "the question up front (tests and manifest the plan needs) answered: approved: scripts/test/styleqa-colour-token.test.mjs",
+      "why": "scope: 1 named file(s), none sensitive — the same rule as a scope ask",
+      "undo": "before merge it: on the run branch, drop those lines from the plan's scope block and git checkout origin/main -- scripts/test/styleqa-colour-token.test.mjs",
+      "at": "2026-12-23T14:49:10.597Z",
+      "id": "S4"
+    },
+    {
+      "plan": "995",
+      "kind": "advisor · readiness",
+      "what": "the question up front (tests and manifest the plan needs) answered: approved: src/app/core/services/master-push.service.spec.ts, src/app/pages/frontdesk/frontdesk-onboarding/front-desk-onboarding.component.spec.ts, src/app/pages/metadata-manager/metadata-manager.page.component.spec.ts, src/app/pages/settings/settings.page.spec.ts",
+      "why": "scope: 4 named file(s), none sensitive — the same rule as a scope ask",
+      "undo": "before merge it: on the run branch, drop those lines from the plan's scope block and git checkout origin/main -- src/app/core/services/master-push.service.spec.ts src/app/pages/frontdesk/frontdesk-onboarding/front-desk-onboarding.component.spec.ts src/app/pages/metadata-manager/metadata-manager.page.component.spec.ts src/app/pages/settings/settings.page.spec.ts",
+      "at": "2026-12-23T14:49:11.025Z",
+      "id": "S5"
+    },
+    {
+      "plan": "989",
+      "kind": "design",
+      "what": "new engine class .c-stat-tile (nearest family: none) — picture: (no picture: no catalog page set)",
+      "why": "the plan added a design piece; no ui.catalogRoute is set, so no picture was taken",
+      "undo": "",
+      "at": "2026-12-23T19:03:11.945Z",
+      "id": "S6"
+    },
+    {
+      "plan": "989",
+      "kind": "design",
+      "what": "new engine class .c-stat-tile--hero (nearest family: none) — picture: (no picture: no catalog page set)",
+      "why": "the plan added a design piece; no ui.catalogRoute is set, so no picture was taken",
+      "undo": "",
+      "at": "2026-12-23T19:03:12.373Z",
+      "id": "S7"
+    },
+    {
+      "plan": "989",
+      "kind": "design",
+      "what": "[design:form-field] new engine class .c-stat-tile__label (nearest family: form-field) — picture: (no picture: no catalog page set)",
+      "why": "the plan added a design piece; no ui.catalogRoute is set, so no picture was taken",
+      "undo": "",
+      "at": "2026-12-23T19:03:12.764Z",
+      "id": "S8"
+    },
+    {
+      "plan": "989",
+      "kind": "design",
+      "what": "[design:date-words] new engine class .c-stat-tile__value (nearest family: date-words) — picture: (no picture: no catalog page set)",
+      "why": "the plan added a design piece; no ui.catalogRoute is set, so no picture was taken",
+      "undo": "",
+      "at": "2026-12-23T19:03:13.163Z",
+      "id": "S9"
+    },
+    {
+      "plan": "989",
+      "kind": "design",
+      "what": "[design:voice-note] new engine class .c-stat-tile__note (nearest family: voice-note) — picture: (no picture: no catalog page set)",
+      "why": "the plan added a design piece; no ui.catalogRoute is set, so no picture was taken",
+      "undo": "",
+      "at": "2026-12-23T19:03:13.544Z",
+      "id": "S10"
+    },
+    {
+      "plan": "990",
+      "kind": "design",
+      "what": "[design:chip] new engine class .c-chip-group (nearest family: chip) — picture: (no picture: no catalog page set)",
+      "why": "the plan added a design piece; no ui.catalogRoute is set, so no picture was taken",
+      "undo": "",
+      "at": "2026-12-23T19:40:46.856Z",
+      "id": "S11"
+    },
+    {
+      "plan": "990",
+      "kind": "design",
+      "what": "[design:chip] new engine class .c-chip--toggle (nearest family: chip) — picture: (no picture: no catalog page set)",
+      "why": "the plan added a design piece; no ui.catalogRoute is set, so no picture was taken",
+      "undo": "",
+      "at": "2026-12-23T19:40:47.679Z",
+      "id": "S12"
+    },
+    {
+      "plan": "990",
+      "kind": "design",
+      "what": "[design:page-frame] new engine class .c-form-page (nearest family: page-frame) — picture: (no picture: no catalog page set)",
+      "why": "the plan added a design piece; no ui.catalogRoute is set, so no picture was taken",
+      "undo": "",
+      "at": "2026-12-23T19:40:48.391Z",
+      "id": "S13"
+    },
+    {
+      "plan": "999",
+      "kind": "plan file copied",
+      "what": "plans/999-day-schedule-prints-the-whole-day.plan.md was on main but not on orch/style-fixes-1: the run copied it there (one commit) instead of asking",
+      "why": "the plan was saved after the run branch was cut",
+      "undo": "nothing to undo: the same file as on main",
+      "at": "2026-12-23T21:46:23.423Z",
+      "id": "S14"
+    },
+    {
+      "plan": "999",
+      "kind": "design",
+      "what": "[design:page-frame] new engine class .c-page (nearest family: page-frame) — picture: (no picture: no catalog page set)",
+      "why": "the plan added a design piece; no ui.catalogRoute is set, so no picture was taken",
+      "undo": "",
+      "at": "2026-12-23T23:21:12.917Z",
+      "id": "S15"
+    },
+    {
+      "plan": "1001",
+      "kind": "plan file copied",
+      "what": "plans/1001-menu-import-one-column-and-inbox-frame.plan.md was on main but not on orch/style-fixes-1: the run copied it there (one commit) instead of asking",
+      "why": "the plan was saved after the run branch was cut",
+      "undo": "nothing to undo: the same file as on main",
+      "at": "2026-12-23T23:22:40.683Z",
+      "id": "S16"
+    },
+    {
+      "plan": "1001",
+      "kind": "advisor · scope",
+      "what": "ask 1001-1 (\"May the builder edit scripts/test/style-989.test.mjs to remove the old test that requires two columns on menu import?\") answered: approved: scripts/test/style-989.test.mjs",
+      "why": "scope: 1 path(s) inside the repo, none sensitive (1 of 5 for this plan)",
+      "undo": "before merge it: on the run branch, git checkout origin/main -- scripts/test/style-989.test.mjs (drops the plan's change to that file), commit, push",
+      "at": "2026-12-23T23:55:16.075Z",
+      "id": "S17"
+    },
+    {
+      "plan": "1002",
+      "kind": "plan file copied",
+      "what": "plans/1002-menu-design-editor-works-on-a-phone.plan.md was on main but not on orch/style-fixes-1: the run copied it there (one commit) instead of asking",
+      "why": "the plan was saved after the run branch was cut",
+      "undo": "nothing to undo: the same file as on main",
+      "at": "2026-12-23T23:55:33.350Z",
+      "id": "S18"
+    },
+    {
+      "plan": "1001",
+      "kind": "test changed — fewer checks?",
+      "what": "scripts/test/style-989.test.mjs: 7 → 6 checks",
+      "why": "an existing test the plan changed now checks less; it may be right (an old check removed on purpose) or a test bent to pass",
+      "undo": "read the diff: git diff 05bd84f2^1 05bd84f2 -- scripts/test/style-989.test.mjs",
+      "at": "2026-12-24T00:05:55.564Z",
+      "id": "S19"
+    },
+    {
+      "plan": "996",
+      "kind": "advisor · scope",
+      "what": "ask 996-1 (\"May plan 996 edit menu-import.component.spec.ts so line 139 uses DESKTOP_QUERY from core/utils/breakpoints instead of the typed '(min-width: 1024px)'?\") answered: approved: src/app/pages/recipe-book/components/menu-import/menu-import.component.spec.ts",
+      "why": "scope: 1 path(s) inside the repo, none sensitive (1 of 5 for this plan)",
+      "undo": "before merge it: on the run branch, git checkout origin/main -- src/app/pages/recipe-book/components/menu-import/menu-import.component.spec.ts (drops the plan's change to that file), commit, push",
+      "at": "2026-12-24T01:27:15.171Z",
+      "id": "S20"
+    },
+    {
+      "plan": "1003",
+      "kind": "plan file copied",
+      "what": "plans/1003-success-messages-close-by-themselves.plan.md was on main but not on orch/style-fixes-1: the run copied it there (one commit) instead of asking",
+      "why": "the plan was saved after the run branch was cut",
+      "undo": "nothing to undo: the same file as on main",
+      "at": "2026-12-24T01:27:27.120Z",
+      "id": "S21"
+    },
+    {
+      "plan": "998",
+      "kind": "plan file copied",
+      "what": "plans/998-remove-redundant-page-headers.plan.md was on main but not on orch/style-fixes-1: the run copied it there (one commit) instead of asking",
+      "why": "the plan was saved after the run branch was cut",
+      "undo": "nothing to undo: the same file as on main",
+      "at": "2026-12-24T02:04:33.266Z",
+      "id": "S22"
+    },
+    {
+      "plan": "992",
+      "kind": "advisor · scope",
+      "what": "ask 992-2 (\"Add scripts/test/style-980.test.mjs to plan 992's scope block on origin/orch/style-fixes-1, because the scope check reads test lines from the base plan?\") answered: approved: scripts/test/style-980.test.mjs",
+      "why": "scope: 1 path(s) inside the repo, none sensitive (1 of 5 for this plan)",
+      "undo": "before merge it: on the run branch, git checkout origin/main -- scripts/test/style-980.test.mjs (drops the plan's change to that file), commit, push",
+      "at": "2026-12-24T06:15:10.306Z",
+      "id": "S23"
+    },
+    {
+      "plan": "992",
+      "kind": "design",
+      "what": "[design:chip] new engine class .c-chip--tab (nearest family: chip) — picture: (no picture: no catalog page set)",
+      "why": "the plan added a design piece; no ui.catalogRoute is set, so no picture was taken",
+      "undo": "",
+      "at": "2026-12-24T06:20:29.038Z",
+      "id": "S24"
+    },
+    {
+      "plan": "992",
+      "kind": "design",
+      "what": "new engine class .c-pagination-controls (nearest family: none) — picture: (no picture: no catalog page set)",
+      "why": "the plan added a design piece; no ui.catalogRoute is set, so no picture was taken",
+      "undo": "",
+      "at": "2026-12-24T06:20:29.543Z",
+      "id": "S25"
+    },
+    {
+      "plan": "992",
+      "kind": "design",
+      "what": "new engine class .c-btn-ghost--sm (nearest family: none) — picture: (no picture: no catalog page set)",
+      "why": "the plan added a design piece; no ui.catalogRoute is set, so no picture was taken",
+      "undo": "",
+      "at": "2026-12-24T06:20:30.017Z",
+      "id": "S26"
+    },
+    {
+      "plan": "1000",
+      "kind": "plan file copied",
+      "what": "plans/1000-small-phone-list-bottom-space-and-no-header-line.plan.md was on main but not on orch/style-fixes-1: the run copied it there (one commit) instead of asking",
+      "why": "the plan was saved after the run branch was cut",
+      "undo": "nothing to undo: the same file as on main",
+      "at": "2026-12-24T06:21:55.441Z",
+      "id": "S27"
+    }
+  ],
+  "stops": [
+    {
+      "at": "2026-12-23T20:43:41.959Z",
+      "reason": "Human: stop, resume with new fix plans in the next run",
+      "attempt": 1
+    },
+    {
+      "at": "2026-12-24T06:58:59.325Z",
+      "reason": "final gate failed: pnpm run test:ci — TOTAL: 4 FAILED, 6009 SUCCESS / Chrome Headless 159.0.0.0 (Windows 10) monthlyPlanGuard (plan 727) sends the owner to the dashboard when the module is off FAILED / Chrome Headless 159.0.0.0 (Windows 10) StockCountComponent plan 763 — two-line rows only on a narrow phone at 390px each row is one line: the name beside the controls FAILED / Chrome Headless 159.0.0.0 (Windows 10) diagnosisGuard at home, the module guard decides FAILED / Chrome  — no plan in this run changed the failing files — may be this machine (try the same command on the run's base commit)",
+      "attempt": 2
+    }
+  ],
+  "stopReason": "final gate failed: pnpm run test:ci — TOTAL: 4 FAILED, 6009 SUCCESS / Chrome Headless 159.0.0.0 (Windows 10) monthlyPlanGuard (plan 727) sends the owner to the dashboard when the module is off FAILED / Chrome Headless 159.0.0.0 (Windows 10) StockCountComponent plan 763 — two-line rows only on a narrow phone at 390px each row is one line: the name beside the controls FAILED / Chrome Headless 159.0.0.0 (Windows 10) diagnosisGuard at home, the module guard decides FAILED / Chrome  — no plan in this run changed the failing files — may be this machine (try the same command on the run's base commit)",
+  "decisions": [
+    {
+      "id": "D1",
+      "plan": "993",
+      "type": "behaviour",
+      "text": "behaviour: from the next run, Style QA applies its phone-only checks (P1, P2 and L6 'no scroll-snap') at 599 px and below only, so findings seen only at 600 px drop out of the report — reverse: set PHONE_MAX back to 620 and remove scripts/test/styleqa-phone-max.test.mjs",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D2",
+      "plan": "999",
+      "type": "seen",
+      "text": "seen: scripts/test/style-703.test.mjs:26 fails because src/styles.scss defines .c-stat-tile twice (the plan 989 block repeats it); this plan adds no .c-stat-tile rule",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D3",
+      "plan": "999",
+      "type": "seen",
+      "text": "seen: scripts/test/style-979.test.mjs:51 fails: the .report__fd grid rule no longer matches repeat(auto-fill, minmax(18rem, 1fr)); this plan does not touch the report page",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D4",
+      "plan": "1001",
+      "type": "seen",
+      "text": "seen: /inbox, plan 1001's second [human] card expects the conversation list to scroll inside its own area, but `.ibx-list` in src/app/pages/inbox/inbox.page.scss has no scroll area, before or after this change; a long list scrolls with the page",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D5",
+      "plan": "1001",
+      "type": "behaviour",
+      "text": "behaviour: the inbox list's corner cells are now rounded by their own rule instead of the frame clipping them, so the look stays the same — reverse: restore `.ibx-frame { overflow: clip; }` and drop the four corner rules",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D6",
+      "plan": "1001",
+      "type": "seen",
+      "text": "seen: src/app/pages/inbox/inbox.page.html:46 — the conversation list has no scroll area of its own and scrolls with the page, although the plan's second [human] card expects it to scroll inside its own area",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D7",
+      "plan": "1001",
+      "type": "seen",
+      "text": "seen: C:/coding projects/Cursor/foodVibe1.0/scripts/scope-check.mjs:80 — the main-checkout copy takes its repo root from its own location, so run against a worktree it checks the main checkout and reports 'SCOPE: out' for files this branch never touched",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D8",
+      "plan": "1002",
+      "type": "seen",
+      "text": "seen: C:/coding projects/Cursor/foodVibe1.0/scripts/scope-check.mjs, run from this worktree as the CHECKS kit copy, lists files this branch does not change (.vscode/settings.json, server/assets/menu-fonts/Untitled, other plan files); it appears to read the main folder instead of the worktree",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D9",
+      "plan": "992",
+      "type": "behaviour",
+      "text": "behaviour: after the rail nudges a jumped-to row it turns scroll snap off, because the snap pulled the row straight back; snap returns on the next swipe, wheel, arrow press, drag or jump — reverse: drop the scrollSnapType line in settle_() (the nudge is then undone on phone and tablet)",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D10",
+      "plan": "992",
+      "type": "behaviour",
+      "text": "behaviour: when hiding a cut item would only cut another one, the rail shows enough of the item instead, so a nudge can go slightly past the sliver's visible part — reverse: keep only the hiding positions in settleShift()",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D11",
+      "plan": "992",
+      "type": "behaviour",
+      "text": "behaviour: left out the plan's max-inline-size: 100% on .name-meta, which does nothing beside inline-size: 100% and counted as new page-frame debt — reverse: add the line back and accept the debt",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D12",
+      "plan": "992",
+      "type": "seen",
+      "text": "seen: scripts/test/style-703.test.mjs:22 fails because .c-stat-tile appears twice in src/styles.scss",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D13",
+      "plan": "992",
+      "type": "seen",
+      "text": "seen: scripts/test/style-979.test.mjs:45 fails because it expects the old minmax(18rem, 1fr) in the report stylesheet",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D14",
+      "plan": "995",
+      "type": "seen",
+      "text": "seen: C:/coding projects/Cursor/foodVibe1.0/scripts/scope-check.mjs:128 — it runs git in its own repo root, so calling the main folder's copy from a worktree reports the main folder's files as out of scope",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D15",
+      "plan": "995",
+      "type": "seen",
+      "text": "seen: src/app/core/services/menu-export.service.spec.ts and src/app/pages/inventory/components/file-import/file-import.component.spec.ts (the plan 994 phone layout case) — each had a test fail in a combined run of many specs, and both files pass when run alone",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D16",
+      "plan": "996",
+      "type": "seen",
+      "text": "seen: src/app/pages/recipe-book/components/menu-import/menu-import.component.spec.ts:139 types a 1024px media width, so scripts/test/breakpoints-no-literals.test.mjs fails on the run branch itself",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D17",
+      "plan": "996",
+      "type": "seen",
+      "text": "seen: docs/agent/house-style.md:226 still says a redirected page is measured with no warning, which is no longer true after this plan",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D18",
+      "plan": "1003",
+      "type": "seen",
+      "text": "seen: docs/agent/house-style.md:158 still says an undo message stays 30 s; a line-removal undo now stays 8 s. The file is outside this plan's scope.",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D19",
+      "plan": "1003",
+      "type": "seen",
+      "text": "seen: src/app/core/services/user-msg.service.ts:111 — if a line is removed while an error is showing and the page is then closed, the queued undo message still appears later (it closes after 8 s), and its undo acts on a closed page.",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D20",
+      "plan": "996",
+      "type": "seen",
+      "text": "seen: C:/coding projects/Cursor/foodVibe1.0/scripts/scope-check.mjs:128 — the main folder's copy runs git in its own repository, not the current worktree. Run from a worktree, it reported the main folder's files as out of scope, so I used the worktree's scripts/scope-check.mjs instead.",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D21",
+      "plan": "997",
+      "type": "behaviour",
+      "text": "behaviour: the discard and two cancel confirms name their action but stay in the default style, not red, as the plan says — reverse: add variant 'danger' to the confirm.open calls",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D22",
+      "plan": "997",
+      "type": "seen",
+      "text": "seen: C:/coding projects/Cursor/foodVibe1.0/scripts/scope-check.mjs:80 — it takes the repo root from the script's own folder, so the 'kit copy' run from a worktree checks the main checkout and reports false out-of-scope files",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D23",
+      "plan": "998",
+      "type": "seen",
+      "text": "seen: scripts/test/style-979.test.mjs:45 fails: it expects `minmax(18rem, 1fr)`, but the front-desk panel style now has `minmax(min(100%, 18rem), 1fr)`",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D24",
+      "plan": "992",
+      "type": "behaviour",
+      "text": "behaviour: the fallen sort header is 44px to tap up to 1023px, and its margin gives back the extra height — reverse: remove the @media block in .cc-box--header .cc-fall and restore the plan 980 test",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D25",
+      "plan": "992",
+      "type": "behaviour",
+      "text": "behaviour: after a nudge the rail does not snap until the person next moves it — reverse: drop the scrollSnapType line in settle_()",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D26",
+      "plan": "992",
+      "type": "seen",
+      "text": "seen: scripts/test/style-703.test.mjs:22 fails (.c-stat-tile defined twice in src/styles.scss), not from this plan",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D27",
+      "plan": "992",
+      "type": "seen",
+      "text": "seen: scripts/test/style-979.test.mjs:45 fails (expects the old minmax(18rem, 1fr)), not from this plan",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D28",
+      "plan": "992",
+      "type": "behaviour",
+      "text": "behaviour: the fallen sort header title is 44px to tap on phone and tablet, and a negative margin keeps the header the same height (the Human's answer to 992-1) — reverse: delete the nested @media block in column-carousel.component.scss and restore the plan 980 test assertion",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D29",
+      "plan": "992",
+      "type": "behaviour",
+      "text": "behaviour: after a nudge the rail does not snap until the person next moves it — reverse: drop the scrollSnapType line in settle_()",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D30",
+      "plan": "992",
+      "type": "seen",
+      "text": "seen: scripts/test/style-703.test.mjs:22 fails because .c-stat-tile is defined twice in src/styles.scss, not from this plan",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D31",
+      "plan": "992",
+      "type": "seen",
+      "text": "seen: scripts/test/style-979.test.mjs:45 fails because it expects the old minmax(18rem, 1fr) in the report stylesheet, not from this plan",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D32",
+      "plan": "1000",
+      "type": "behaviour",
+      "text": "behaviour: the tablet .list-header margin-block-end went from 1rem to 0, so the header's own 1rem padding is the single gap between the search row and the card — reverse: restore margin-block-end: 1rem",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D33",
+      "plan": "1000",
+      "type": "behaviour",
+      "text": "behaviour: edited src/app/core/utils/breakpoints.spec.ts (389 to 390), which sits beside breakpoints.ts and so is in scope — reverse: revert it together with the step change",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D34",
+      "plan": "1000",
+      "type": "seen",
+      "text": "seen: src/app/pages/inventory/components/product-form/product-form.component.scss:586 — a comment still says the small-phone step is 389 px; the file is out of scope, so I left it",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    }
+  ],
+  "finishedAt": "2026-12-24T06:59:10.714Z",
+  "finalGate": {
+    "ok": false,
+    "command": "pnpm run test:ci",
+    "at": "2026-12-24T06:59:10.719Z",
+    "attempt": 1,
+    "blamed": [],
+    "failing": [
+      "TOTAL: 4 FAILED, 6009 SUCCESS",
+      "Chrome Headless 159.0.0.0 (Windows 10) monthlyPlanGuard (plan 727) sends the owner to the dashboard when the module is off FAILED",
+      "Chrome Headless 159.0.0.0 (Windows 10) StockCountComponent plan 763 — two-line rows only on a narrow phone at 390px each row is one line: the name beside the controls FAILED",
+      "Chrome Headless 159.0.0.0 (Windows 10) diagnosisGuard at home, the module guard decides FAILED",
+      "Chrome Headless 159.0.0.0 (Windows 10) FileImportComponent plan 994: a phone stacks the three actions at one width, a wide screen keeps one row FAILED",
+      "6001 of 6015 (4 FAILED) (skipped 2) (0 secs / 4 mins 52.163 secs)"
+    ],
+    "noPlanFile": true
+  }
+}
