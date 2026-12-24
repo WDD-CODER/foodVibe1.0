@@ -482,3 +482,23 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 - [ ] A7: Open the API call
 - [ ] A8: Prove the whole path with the real app
 - [ ] A9: Record the new files and the switch
+
+### Plan 1007 — The operator assistant gets a chat page, with a confirm card for changes it proposes
+- [ ] A1: Give the chat answer and the confirm step one shape
+- [ ] A2: Let the app call the assistant's two routes
+- [ ] A3: Keep the conversation in one root service
+- [ ] A4: Add the words
+- [ ] A5: Build the chat page
+- [ ] A6: Open the route and add the page to the style check
+- [ ] A7: Prove the page in a real browser with stubbed answers
+- [ ] A8: Record the new pieces
+
+### Plan 1008 — The operator assistant adds and changes a supplier or a client after the member confirms
+- [ ] A1: Define what the assistant may write and how it asks
+- [ ] A2: Give the confirm step its own way to write, apart from the read caller
+- [ ] A3: Teach the assistant to prepare a change
+- [ ] A4: Tell the model about the new tools and the new rules
+- [ ] A5: Let the turn carry a proposal
+- [ ] A6: Write only after the member confirms
+- [ ] A7: Prove it with fake callers and with the real app
+- [ ] A8: Record the new pieces
