@@ -89,10 +89,11 @@ append the path to the scope block above and retry.
 
 ## Reuse Check
 
-- none — this plan only changes server code
+- operator assistant server modules (operator-api, operator-tools, operator-prompt, operator-turn) — family: none — rung: 4 — why: no registry family lets a model read through the app's own API as the signed-in member; assistant-turn is the guest-facing assistant
 
 ## Adopt Check
 
+- operator assistant server modules (operator-api, operator-tools, operator-prompt, operator-turn) — candidate: ai — considered: @hashbrownai/angular, @copilotkit/angular — verdict: build — why: the packages looked at below bypass the model chain, ledger and caps, or need Angular 22
 - none — why: no rung-4 row and no package.json in scope; the turn is built on the existing `callGemini` (decided in chat 2026-12-24: Vercel AI SDK `ai@7.1.20` would bypass the model chain, the usage ledger and the caps of `server/services/gemini-client.js`; `@hashbrownai/angular@0.10.0` and `@copilotkit/angular@0.7.0` need Angular 22, the repo is on 19.2)
 
 ## Defaults
@@ -199,5 +200,6 @@ Symbols this plan relies on: `callGemini` and `responseText` (`server/services/g
 - Every `server/test/` file of `builder-tests.mjs`, one at a time → 76 pass, 0 fail.
 - The 5 `scripts/test/` files of that list, `node --test` → 44 pass, 0 fail; its 3 `src/` specs, `ng test --include` → 62 success.
 - `pnpm run test:server`, `test:ci`, `lint`: the gate runs them.
+- `kit-checks` → exit 1, one finding `reuse-registry-missing-piece`: the four new modules are declared rung 4, which needs a family heading in `docs/brain/component-families.md` (outside the scope). Asked: `approved: docs/brain/component-families.md`.
 - `get_item` also answers `not_found` when the API's 200 body is not a document (an id spelled `count`, `search` or `trash` reaches a list route).
 - The 6,000-character cut drops rows of `items` only, as A4 says; a long `get_item` document is passed whole.
