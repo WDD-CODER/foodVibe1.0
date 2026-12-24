@@ -124,6 +124,7 @@ router.use('/stock', require('./ai/stock'));
 router.use('/frontdesk', require('./ai/frontdesk'));
 router.use('/menu-design', require('./ai/menu-design'));
 router.use('/menu-import', require('./ai/menu-import'));
+router.use('/operator', require('./ai/operator'));
 
 /** Plan 580: usage context for callGemini; `ids` lets the outcome tracker mark refused answers. */
 function usageOf(req) {
