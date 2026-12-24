@@ -16,8 +16,8 @@
  * An element record: { i, parent, tag, selector, component, rect: { left, top, right, bottom }, display, position,
  * flexDirection, overflowX, overflowY, scrollWidth, clientWidth, scrollHeight, clientHeight, textOverflow, hasText,
  * borderStyle, appearance, backgroundColor, color, borderColor, fontSize, borderRadius, scrollSnapType, interactive,
- * primary, hit }. `parent` is the index of the parent record or -1. `hit` is { w, h } of an interactive element's
- * absolute ::before / ::after hit area, or null.
+ * primary, hit, tab }. `parent` is the index of the parent record or -1. `hit` is { w, h } of an interactive element's
+ * absolute ::before / ::after hit area, or null. `tab` is true inside a tab row (opts.tabRow of collectPage).
  *
  * Node built-ins only; no placeholders (tools import it).
  */
@@ -30,6 +30,8 @@ export const MAX_ROW_ACTIONS = 2
 // The project's phone limit: $break-phone-max in src/app/core/styles/_breakpoints.scss (tablet from 600). scripts/test/styleqa-phone-max.test.mjs keeps the two equal.
 export const PHONE_MAX = 599
 const TOL = 1
+// A row of tabs is one control, so P2 does not count its buttons as actions (plan 996).
+export const TAB_ROW_SELECTOR = '[role=tablist], [role=tab], .c-chip--tab'
 
 const w = (r) => r.right - r.left
 const h = (r) => r.bottom - r.top
@@ -310,10 +312,11 @@ function phoneLayout(rec, _direction, out) {
   const rows = new Map()
   for (const e of rec.elements) {
     if (!visible(e) || !e.interactive) continue
-    const [W, H] = [w(e.rect), h(e.rect)]
+    // The same tap area G5 reads: the box or its hit area, whichever is larger.
+    const [W, H] = [Math.max(w(e.rect), e.hit?.w ?? 0), Math.max(h(e.rect), e.hit?.h ?? 0)]
     // A target already under 24px is G5's: one finding per target.
     if ((W < PHONE_TAP || H < PHONE_TAP) && W >= MIN_TAP && H >= MIN_TAP) out.push(finding('P1', e, 'size', `tap target ${Math.round(W)}×${Math.round(H)}px is under ${PHONE_TAP}px at the phone width`))
-    if (e.tag === 'button') {
+    if (e.tag === 'button' && e.tab !== true) {
       const key = `${e.parent}|${Math.round(e.rect.top / 8)}`
       if (!rows.has(key)) rows.set(key, [])
       rows.get(key).push(e)
@@ -343,6 +346,29 @@ export function measure(rec, opts = {}) {
   g5(rec, direction, out, opts)
   if (opts.phone) phoneLayout(rec, direction, out)
   return { findings: out, rails, notes }
+}
+
+/**
+ * Runs INSIDE the page, before collectPage. Self-contained. Finishes the running CSS transitions, so a colour is read as
+ * one of its two ends and never half-way; other animations (spinners) are not touched. Returns how many it finished.
+ */
+export async function settleTransitions() {
+  let finished = 0
+  if (typeof document.getAnimations !== 'function') return finished
+  for (let pass = 0; pass < 3; pass++) {
+    // The style flush starts the transitions that are only pending.
+    document.body.getBoundingClientRect()
+    const running = document.getAnimations().filter((a) => typeof a.transitionProperty === 'string')
+    if (!running.length) break
+    for (const a of running) {
+      try {
+        a.finish()
+        finished++
+      } catch { /* a transition that cannot be finished is read as it is */ }
+    }
+    await new Promise((r) => setTimeout(r, 0))
+  }
+  return finished
 }
 
 /**
@@ -423,6 +449,7 @@ export function collectPage(opts) {
       interactive,
       primary: interactive && (e.matches('[type=submit],.primary,[class*=primary],[data-primary]') || false),
       hit,
+      tab: !!(opts.tabRow && e.closest(opts.tabRow)),
     })
   }
   // Re-index parents to positions in `elements` (hidden elements were dropped).

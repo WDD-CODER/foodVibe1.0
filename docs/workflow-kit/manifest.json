@@ -4274,6 +4274,56 @@
       "notes": "Keeps the Style QA phone width equal to the project's $break-phone-max (FoodVibe override of probe.mjs)."
     },
     {
+      "path": "scripts/qa/styleqa-seed-modules.mjs",
+      "tier": "project",
+      "action": "stay",
+      "params": [],
+      "refs": [
+        "scripts/qa/lib/qa-login.mjs"
+      ],
+      "notes": "FoodVibe Style QA: switches on the off-by-default modules of the QA business in the local database."
+    },
+    {
+      "path": "scripts/test/styleqa-modules.test.mjs",
+      "tier": "project",
+      "action": "stay",
+      "params": [],
+      "refs": [
+        "scripts/qa/styleqa-seed-modules.mjs"
+      ],
+      "notes": "Unit tests for the Style QA module seed; keeps its module list equal to the off-by-default modules."
+    },
+    {
+      "path": "scripts/test/styleqa-redirect-note.test.mjs",
+      "tier": "project",
+      "action": "stay",
+      "params": [],
+      "refs": [
+        "scripts/styleqa/sweep.mjs"
+      ],
+      "notes": "Unit tests for the Style QA redirect note (FoodVibe override of sweep.mjs)."
+    },
+    {
+      "path": "scripts/test/styleqa-empty-replies.test.mjs",
+      "tier": "project",
+      "action": "stay",
+      "params": [],
+      "refs": [
+        "scripts/styleqa/sweep.mjs"
+      ],
+      "notes": "Unit tests for the Style QA empty-state reply shapes (FoodVibe override of sweep.mjs)."
+    },
+    {
+      "path": "scripts/test/styleqa-false-readings.test.mjs",
+      "tier": "project",
+      "action": "stay",
+      "params": [],
+      "refs": [
+        "scripts/styleqa/probe.mjs"
+      ],
+      "notes": "Unit tests for three Style QA false readings: tab rows, hit areas, running transitions (FoodVibe override of probe.mjs)."
+    },
+    {
       "path": "scripts/test/style-888.test.mjs",
       "tier": "project",
       "action": "stay",

@@ -148,12 +148,12 @@ line per commit: `ok` or `conflict: <what>`. STOP for a go only on a `conflict`.
 
 These are the plan's milestones: a Worker does them in order and ticks each one after it is checked.
 
-- [ ] A1: Read before changing — `grep -n "PHONE_MAX\|phoneLayout\|collectPage" scripts/styleqa/*.mjs` (plan 993 has already set `PHONE_MAX = 599`); confirm `docs/qa/styleqa-pages.json` has no route the app redirects (`grep -n "redirectTo" src/app/app.routes.ts` against the map; the Problem Statement lists the sources); `grep -n "route.fulfill\|guardDecision" scripts/styleqa/*.mjs` to confirm `shot.mjs` is the only other user of `installGuard` and passes `{ empty: false }`; write the findings in Execution Notes — no file
-- [ ] A2: Write the four tests first and watch them fail on today's code (`styleqa-false-readings` on P2/P1/`settleTransitions`, `styleqa-empty-replies` on `emptyReply`, `styleqa-redirect-note` on `redirectNote`, `styleqa-modules` on the missing script) — `scripts/test/styleqa-false-readings.test.mjs`, `scripts/test/styleqa-empty-replies.test.mjs`, `scripts/test/styleqa-redirect-note.test.mjs`, `scripts/test/styleqa-modules.test.mjs`
-- [ ] A3: P1 counts the hit area, P2 skips tab rows, `tab` in the element record, `TAB_ROW_SELECTOR`, `settleTransitions` — `scripts/styleqa/probe.mjs`
-- [ ] A4: `redirectNote` and the skip in `sweep()`; `emptyReply`, `guardDecision` and `installGuard`; call `settleTransitions` and pass `tabRow` to `collectPage`; update the `import` line in the header comment — `scripts/styleqa/sweep.mjs`
-- [ ] A5: The seed script — `scripts/qa/styleqa-seed-modules.mjs` as in the Must Have list; keep `main()` unreachable on import so the test can import the pure parts
-- [ ] A6: Classify the five new files — add the manifest entries, run `node scripts/kit-manifest-check.mjs` — `docs/workflow-kit/manifest.json`
+- [x] A1: Read before changing — `grep -n "PHONE_MAX\|phoneLayout\|collectPage" scripts/styleqa/*.mjs` (plan 993 has already set `PHONE_MAX = 599`); confirm `docs/qa/styleqa-pages.json` has no route the app redirects (`grep -n "redirectTo" src/app/app.routes.ts` against the map; the Problem Statement lists the sources); `grep -n "route.fulfill\|guardDecision" scripts/styleqa/*.mjs` to confirm `shot.mjs` is the only other user of `installGuard` and passes `{ empty: false }`; write the findings in Execution Notes — no file
+- [x] A2: Write the four tests first and watch them fail on today's code (`styleqa-false-readings` on P2/P1/`settleTransitions`, `styleqa-empty-replies` on `emptyReply`, `styleqa-redirect-note` on `redirectNote`, `styleqa-modules` on the missing script) — `scripts/test/styleqa-false-readings.test.mjs`, `scripts/test/styleqa-empty-replies.test.mjs`, `scripts/test/styleqa-redirect-note.test.mjs`, `scripts/test/styleqa-modules.test.mjs`
+- [x] A3: P1 counts the hit area, P2 skips tab rows, `tab` in the element record, `TAB_ROW_SELECTOR`, `settleTransitions` — `scripts/styleqa/probe.mjs`
+- [x] A4: `redirectNote` and the skip in `sweep()`; `emptyReply`, `guardDecision` and `installGuard`; call `settleTransitions` and pass `tabRow` to `collectPage`; update the `import` line in the header comment — `scripts/styleqa/sweep.mjs`
+- [x] A5: The seed script — `scripts/qa/styleqa-seed-modules.mjs` as in the Must Have list; keep `main()` unreachable on import so the test can import the pure parts
+- [x] A6: Classify the five new files — add the manifest entries, run `node scripts/kit-manifest-check.mjs` — `docs/workflow-kit/manifest.json`
 - [ ] A7: Run the four new tests, the five neighbouring tests and the log query; write in Execution Notes whether the browser case of `scripts/test/styleqa-false-readings.test.mjs` ran or skipped (and why) — no file
 
 ## Technical Considerations
@@ -195,3 +195,8 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - size: 8 files (5 new).
 - Overlap: 993 (same file `probe.mjs`, and the manifest) runs first; 989 (manifest) runs before 993. Plans 984–992 and 994 touch app files only.
 - cause note: Caused-by unknown — the gaps date from the first Style QA sweep (plans 817, 821) and the module guard (plans 620, 765, 932); no plan is proven to have caused them.
+- A1: `PHONE_MAX = 599` already set by 993; no route in `docs/qa/styleqa-pages.json` is one the app redirects (`/command-center` is only in its excluded list); `shot.mjs` is the only other user of `installGuard` and passes `{ empty: false }`.
+- A2: the four new tests failed on the unchanged code (missing exports, missing script), then `node --test` over the four -> exit 0, pass 19, fail 0. The browser case of `styleqa-false-readings` ran (Chromium installed), it did not skip.
+- A6: `node scripts/kit-manifest-check.mjs` -> exit 0, `534 classified, 0 unclassified`.
+- A7 (open): `node --test` over the five neighbouring tests -> exit 1, pass 22, fail 1; `scripts/test/code-qa-findings.test.mjs` -> exit 0; `node scripts/log-query.mjs --since=plan-start --level=error` -> exit 0, `SKIP: no database configured`.
+- blocker: `breakpoints-no-literals` fails on `src/app/pages/recipe-book/components/menu-import/menu-import.component.spec.ts:139` (`window.matchMedia('(min-width: 1024px)')`, added on the run branch by plan 1001, commit cb96ce50). The file is outside this scope. Fix: import `DESKTOP_QUERY` from `../../../../core/utils/breakpoints` and pass it to `matchMedia`.
