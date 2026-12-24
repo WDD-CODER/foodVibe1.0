@@ -164,7 +164,10 @@ describe('AssistantPage (plan 1007)', () => {
     expect(chat.cancel).toHaveBeenCalledTimes(2)
     isConfirming.set(true)
     fixture.detectChanges()
-    expect((q('op-confirm') as HTMLButtonElement).disabled).toBeTrue()
+    // Disabled the house way: aria-disabled, a reason, and the press is swallowed.
+    expect(q('op-confirm')!.getAttribute('aria-disabled')).toBe('true')
+    q('op-confirm')!.click()
+    expect(chat.confirm).toHaveBeenCalledTimes(1)
   })
 
   it('the error line has retry and the switch button', () => {
@@ -182,6 +185,7 @@ describe('AssistantPage (plan 1007)', () => {
   })
 
   it('not switched on hides the box', () => {
+    expect(q('op-input')).not.toBeNull()
     isUnavailable.set(true)
     fixture.detectChanges()
     expect(q('op-unavailable')).not.toBeNull()

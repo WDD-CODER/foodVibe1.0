@@ -29,7 +29,7 @@
     @if (chat.errorKey(); as key) {
     <div class="op-error" role="alert" data-testid="op-error">
       <lucide-icon name="circle-x" [size]="18"></lucide-icon>
-      <span class="op-error__text">{{ key | translatePipe }}</span>
+      <span>{{ key | translatePipe }}</span>
       @if (chat.canRetry()) {
       <button type="button" class="c-btn-ghost c-btn-ghost--sm" data-testid="op-retry" (click)="retry()">
         {{ 'retry' | translatePipe }}
@@ -45,7 +45,7 @@
     <form class="op-form" (submit)="submit($event)">
       <textarea
         #box
-        class="c-input op-input"
+        class="c-input"
         data-testid="op-input"
         dir="auto"
         rows="2"
@@ -99,7 +99,7 @@
         type="button"
         class="c-btn-ghost"
         data-testid="op-cancel"
-        [disabled]="chat.isConfirming()"
+        [appDisabledWhy]="chat.isConfirming() ? ('why_busy' | translatePipe) : null"
         (click)="chat.cancel()"
       >
         {{ 'op_cancel' | translatePipe }}
@@ -109,7 +109,7 @@
         type="button"
         class="c-btn-primary"
         data-testid="op-confirm"
-        [disabled]="chat.isConfirming()"
+        [appDisabledWhy]="chat.isConfirming() ? ('why_busy' | translatePipe) : null"
         (click)="chat.confirm()"
       >
         @if (chat.isConfirming()) {

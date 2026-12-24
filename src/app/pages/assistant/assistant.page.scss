@@ -22,27 +22,19 @@
   font-size: var(--fs-base);
 }
 
-.op-error__text {
-  min-inline-size: 0;
-}
-
 /* The box stays at the bottom of the screen (above the phone's tab bar) while the page moves under it. */
 .op-form {
   position: sticky;
   inset-block-end: var(--page-end-bar, var(--space-0));
 
-  display: flex;
-  align-items: flex-end;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
   gap: var(--space-2);
 
   padding-block-start: var(--space-3);
   border-block-start: 1px solid var(--border-default);
   background: var(--bg-glass-strong);
-}
-
-.op-input {
-  flex: 1;
-  min-inline-size: 0;
 }
 
 .op-card {
@@ -74,9 +66,8 @@
 }
 
 .op-card__field,
-.op-card__note {
+.op-card__before {
   color: var(--color-text-muted);
-  font-size: var(--fs-sm);
 }
 
 .op-card__value {
@@ -90,10 +81,10 @@
   white-space: pre-wrap;
 }
 
-.op-card__before {
-  color: var(--color-text-muted);
-}
-
 .op-card__note {
   margin: 0;
+
+  color: var(--color-text-muted);
+  font-size: var(--fs-xs);
+  line-height: 1.5;
 }
