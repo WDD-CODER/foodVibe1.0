@@ -3,8 +3,8 @@ import { Msg } from '../models/msg.model'
 
 const SUCCESS_DURATION_MS = 2000
 const ERROR_DURATION_MS = 4000
-/** Plan 511: a line-removal undo toast stays long enough to change one's mind. */
-const UNDO_DURATION_MS = 30000
+/** A line-removal undo toast outlasts a plain success, to leave time to change one's mind (plans 511, 1003). */
+const UNDO_DURATION_MS = 8000
 
 @Injectable({
   providedIn: 'root'
