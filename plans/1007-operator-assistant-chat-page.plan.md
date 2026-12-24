@@ -82,6 +82,11 @@ src/app/pages/breadcrumbs.md
 src/app/core/services/breadcrumbs.md
 docs/brain/component-families.md
 docs/brain/inventory.md
+src/app/core/guards/pending-changes-routes.spec.ts
+src/app/core/services/product-name-matcher.service.spec.ts
+src/app/pages/frontdesk/assistant/assistant-settings.data.spec.ts
+docs/workflow-kit/manifest.json
+_shared/debt-baseline.json
 ```
 
 ## Read Scope
