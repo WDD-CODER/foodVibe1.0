@@ -135,9 +135,9 @@ line per commit: `ok` or `conflict: <what>`. STOP for a go only on a `conflict`.
 
 These are the plan's milestones: a Worker does them in order and ticks each one after it is checked.
 
-- [ ] A1: Prove with timed specs that every kind of message closes by itself, and fix any that doesn't — user-msg.service.ts and its spec
-- [ ] A2: Shorten the undo toast after a removal to the agreed time — user-msg.service.ts
-- [ ] A3: Check the message box leaves the screen when its message ends — src/app/core/components/user-msg/user-msg.component.spec.ts
+- [x] A1: Prove with timed specs that every kind of message closes by itself, and fix any that doesn't — user-msg.service.ts and its spec
+- [x] A2: Shorten the undo toast after a removal to the agreed time — user-msg.service.ts
+- [x] A3: Check the message box leaves the screen when its message ends — src/app/core/components/user-msg/user-msg.component.spec.ts
 
 ## Technical Considerations
 - The 32 `onLineRemoved` callers are not changed; only the duration constant is.
@@ -154,3 +154,8 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - The Human approved (2026-12-23) adding the 13 specs that name `UserMsgService` to the scope (readiness ask).
 - The line-removal undo toast stays 8 s (was 30 s, plan 511), by the Human's answer of 2026-12-23.
 - size: 3–4 files.
+- A1: the fake-timer specs found no stuck path; no timer logic changed.
+- A2: `UNDO_DURATION_MS` 30000 -> 8000.
+- evidence: `pnpm exec ng test --watch=false --browsers=ChromeHeadless --include=<service spec> --include=<component spec>` -> exit 0, TOTAL: 47 SUCCESS.
+- evidence: `pnpm run build` -> exit 0.
+- seen: `docs/agent/house-style.md:158` still says an undo stays 30 s (outside this scope).

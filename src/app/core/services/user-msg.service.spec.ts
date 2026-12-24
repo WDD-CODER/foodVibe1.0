@@ -1,5 +1,5 @@
 import { DestroyRef } from '@angular/core'
-import { TestBed, fakeAsync, flushMicrotasks, tick } from '@angular/core/testing'
+import { TestBed, discardPeriodicTasks, fakeAsync, flush, flushMicrotasks, tick } from '@angular/core/testing'
 import { provideHttpClient } from '@angular/common/http'
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing'
 import { UserMsgService } from './user-msg.service'
@@ -126,12 +126,12 @@ describe('UserMsgService', () => {
     expect(msg?.txt).toBe('Row removed')
     msg?.undo?.()
     expect(restored).toBe(1)
-    tick(30000)
+    tick(8000)
   }))
 
-  it('an undo toast stays 30 000 ms; a plain success toast still goes after 2 000 ms (plan 511)', fakeAsync(() => {
+  it('an undo toast stays 8 000 ms; a plain success toast still goes after 2 000 ms (plan 1003)', fakeAsync(() => {
     service.onLineRemoved('Row removed', () => undefined)
-    tick(29999)
+    tick(7999)
     expect(service.msg_()?.txt).toBe('Row removed')
     tick(1)
     expect(service.msg_()).toBeNull()
@@ -188,6 +188,109 @@ describe('UserMsgService', () => {
     tick(4000)
     expect(service.msg_()).toBeNull()
   }))
+
+  describe('every message closes by itself (plan 1003)', () => {
+    /** The message is still shown 1 ms before `ms`, gone at `ms`, and no timer is left behind. */
+    const closesAfter = (ms: number): void => {
+      const txt = service.msg_()?.txt
+      expect(txt).toBeDefined()
+      tick(ms - 1)
+      expect(service.msg_()?.txt).toBe(txt)
+      tick(1)
+      expect(service.msg_()).toBeNull()
+      expect(flush()).toBe(0)
+      discardPeriodicTasks()
+    }
+
+    it('a success alone', fakeAsync(() => {
+      service.onSetSuccessMsg('Saved')
+      closesAfter(2000)
+    }))
+
+    const earlier: [string, () => void][] = [
+      ['success', () => service.onSetSuccessMsg('Earlier')],
+      ['warning', () => service.onSetWarningMsg('Earlier')],
+      ['info', () => service.onSetInfoMsg('Earlier')],
+      ['line-removal toast', () => service.onLineRemoved('Earlier', () => undefined)]
+    ]
+    for (const [name, show] of earlier) {
+      it(`a success replacing a ${name}`, fakeAsync(() => {
+        show()
+        tick(1000)
+        service.onSetSuccessMsg('Saved')
+        expect(service.msg_()?.txt).toBe('Saved')
+        closesAfter(2000)
+      }))
+    }
+
+    it('a success that waits behind an error', fakeAsync(() => {
+      service.onSetErrorMsg('Error')
+      service.onSetSuccessMsg('Saved')
+      tick(4000)
+      expect(service.msg_()?.txt).toBe('Saved')
+      closesAfter(2000)
+    }))
+
+    it('several queued messages, each after its own duration', fakeAsync(() => {
+      service.onSetErrorMsg('Error 1')
+      service.onSetErrorMsg('Error 2')
+      service.onSetSuccessMsg('Saved')
+      service.onLineRemoved('Row removed', () => undefined)
+      tick(4000)
+      expect(service.msg_()?.txt).toBe('Error 2')
+      tick(4000)
+      expect(service.msg_()?.txt).toBe('Saved')
+      tick(2000)
+      expect(service.msg_()?.txt).toBe('Row removed')
+      closesAfter(8000)
+    }))
+
+    it('CloseMsg with a queue shows the next one, which closes on its own duration', fakeAsync(() => {
+      service.onSetErrorMsg('Error')
+      service.onSetSuccessMsg('Saved')
+      tick(1000)
+      service.CloseMsg()
+      expect(service.msg_()?.txt).toBe('Saved')
+      closesAfter(2000)
+    }))
+
+    it('CloseMsg with nothing queued leaves no timer', fakeAsync(() => {
+      service.onSetSuccessMsg('Saved')
+      service.CloseMsg()
+      expect(service.msg_()).toBeNull()
+      expect(flush()).toBe(0)
+    }))
+
+    it('a toast whose owner is destroyed goes at once and leaves no timer', fakeAsync(() => {
+      let destroy: () => void = () => undefined
+      const owner = { onDestroy: (cb: () => void) => (destroy = cb) } as unknown as DestroyRef
+      service.onLineRemoved('Row removed', () => undefined, owner)
+      destroy()
+      expect(service.msg_()).toBeNull()
+      expect(flush()).toBe(0)
+    }))
+
+    it('a toast still queued when its owner is destroyed closes by itself too', fakeAsync(() => {
+      let destroy: () => void = () => undefined
+      const owner = { onDestroy: (cb: () => void) => (destroy = cb) } as unknown as DestroyRef
+      service.onSetErrorMsg('Error')
+      service.onLineRemoved('Row removed', () => undefined, owner)
+      destroy()
+      tick(4000)
+      expect(service.msg_()?.txt).toBe('Row removed')
+      closesAfter(8000)
+    }))
+
+    it('a success with an undo that is not a line removal goes after 2 s', fakeAsync(() => {
+      service.onSetSuccessMsgWithUndo('Undo me', () => undefined)
+      closesAfter(2000)
+    }))
+
+    it('a line-removal toast goes after 8 s', fakeAsync(() => {
+      service.onLineRemoved('Row removed', () => undefined)
+      closesAfter(8000)
+    }))
+  })
 
   it('onLineRemoved dismisses its toast when the owner is destroyed', fakeAsync(() => {
     let destroy: () => void = () => undefined
