@@ -29,7 +29,7 @@ test('the stat tile parts have no browser margins and the tile keeps its rows at
   for (const name of ['__label', '__value', '__note']) {
     assert.ok(blocks(styles, `\n.c-stat-tile${name} {`).some((b) => b.includes('margin: 0;')), name)
   }
-  assert.ok(blocks(styles, '\n.c-stat-tile {').some((b) => b.includes('align-content: start;')))
+  assert.ok(blocks(styles, '\n:where(.c-stat-tile) {').some((b) => b.includes('align-content: start;')))
 })
 
 test('the welcome hero brand is hidden from the tablet width up', () => {

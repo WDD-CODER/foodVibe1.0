@@ -2798,14 +2798,6 @@ input[type='number']::-webkit-outer-spin-button {
   :root {
     --bottom-bar-h: calc(3.5rem + env(safe-area-inset-bottom, 0px));
     --fab-lane: 4.75rem;
-    --page-end-bar: var(--bottom-bar-h);
-  }
-}
-
-// Small phone: the page and the list card keep less space under them. Popups still read --bottom-bar-h.
-@media (max-width: $break-phone-small-max) {
-  :root {
-    --page-end-bar: calc(1.5rem + env(safe-area-inset-bottom, 0px));
   }
 }
 
@@ -3923,11 +3915,11 @@ app-client-form .c-input-stack,
 /* Plan 989: a stat tile's title, number and note have no browser margins, and a tile taller than its content keeps its
    rows at the top (added at the end: the part above the plan 720 marker is frozen). The hero still spreads over its
    height, or this unlayered rule would beat .perf__lead. */
-.c-stat-tile {
+:where(.c-stat-tile) {
   align-content: start;
 }
 
-.c-stat-tile--hero {
+:where(.c-stat-tile--hero) {
   align-content: space-between;
 }
 
@@ -3945,7 +3937,7 @@ app-client-form .c-input-stack,
 
 /* Plan 990: in a form the column gap sets the rhythm; the 1 rem of the filter-panel toggle group is not added on top. */
 app-form-field .c-chip-group:has(> .c-chip--toggle),
-.c-form-page .c-chip-group:has(> .c-chip--toggle) {
+:is(.c-form-page) .c-chip-group:has(> .c-chip--toggle) {
   padding-block: 0;
 }
 
@@ -3988,5 +3980,19 @@ app-form-field .c-chip-group:has(> .c-chip--toggle),
   .c-chip--tab,
   .c-pagination-controls .c-btn-ghost--sm {
     min-inline-size: var(--tap);
+  }
+}
+
+/* Plan 1000: the space under a page and its list card (added at the end: the part above the plan 720 marker is
+   frozen). On a phone it is the bottom bar; a small phone keeps less. Popups still read --bottom-bar-h. */
+@media (max-width: $break-phone-max) {
+  :root {
+    --page-end-bar: var(--bottom-bar-h);
+  }
+}
+
+@media (max-width: $break-phone-small-max) {
+  :root {
+    --page-end-bar: calc(1.5rem + env(safe-area-inset-bottom, 0px));
   }
 }
