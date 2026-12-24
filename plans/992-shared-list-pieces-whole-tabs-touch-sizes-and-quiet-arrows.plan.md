@@ -75,6 +75,7 @@ src/app/shared/column-carousel/column-carousel.component.scss
 src/app/shared/search-combobox/search-combobox.component.scss
 src/app/shared/search-combobox/search-combobox.component.spec.ts
 src/app/pages/menu-library/components/menu-library-list/menu-library-list.component.scss
+scripts/test/style-980.test.mjs
 ```
 
 ## Read Scope
@@ -159,7 +160,7 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - [x] A2: Rest the rail on whole items after a jump — add and export `settleShift`, add `settle_()`, call it from `centerChild` (instant now, `scrollend` for a smooth jump) — `src/app/shared/scroll-rail/scroll-rail.component.ts`
 - [x] A3: Floors for one-letter tab chips and pagination arrows — append the `$break-tablet-max` block of the Must Have list under a `/* Plan 992: … */` comment — `src/styles.scss`
 - [x] A4: Hidden list arrows take no room — `visibility` on `.scroll-arrow` and on its four shown selectors — `src/app/shared/list-shell/list-shell.component.scss`
-- [ ] A5: Fallen sort headers 44 px tall on touch widths — nested `@media` on the measured-mode header rule — `src/app/shared/column-carousel/column-carousel.component.scss`
+- [x] A5: Fallen sort headers 44 px tall on touch widths — nested `@media` on the measured-mode header rule — `src/app/shared/column-carousel/column-carousel.component.scss`
 - [x] A6: Make the search box's input a 44 px target and put its fonts on the scale — `src/app/shared/search-combobox/search-combobox.component.scss`
 - [x] A7: Keep a menu-library row's date line inside its cell — per the A1 measurement — `src/app/pages/menu-library/components/menu-library-list/menu-library-list.component.scss`
 - [x] A8: Cover it with specs — the rail's `settleShift` and `centerChild` cases and the chip width case, the list shell's arrow-visibility and pagination-width cases, the combobox's input-height and font cases — `src/app/shared/scroll-rail/scroll-rail.component.spec.ts`, `src/app/shared/list-shell/list-shell.component.spec.ts`, `src/app/shared/search-combobox/search-combobox.component.spec.ts`

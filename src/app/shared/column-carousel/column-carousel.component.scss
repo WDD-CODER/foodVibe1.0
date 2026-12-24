@@ -276,6 +276,12 @@
     // Plan 821: a fallen sort header is a 24px-tall tap target; its one or two lines stay centred in it.
     min-block-size: 24px;
     -webkit-box-pack: center;
+
+    // Plan 992: on a phone and tablet the title is 44px to tap; the negative margin gives back the 20px it adds, so the header keeps its height.
+    @media (max-width: $break-tablet-max) {
+      min-block-size: var(--tap);
+      margin-block: calc((24px - var(--tap)) / 2);
+    }
   }
 }
 
