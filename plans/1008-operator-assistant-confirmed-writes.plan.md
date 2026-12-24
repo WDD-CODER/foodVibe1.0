@@ -79,6 +79,7 @@ server/test/operator-route.test.js
 server/breadcrumbs.md
 docs/brain/component-families.md
 docs/brain/inventory.md
+docs/workflow-kit/manifest.json
 ```
 
 ## Read Scope
