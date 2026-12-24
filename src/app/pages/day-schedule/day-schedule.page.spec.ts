@@ -60,4 +60,29 @@ describe('DaySchedulePage', () => {
     expect(title?.textContent).toContain('2026')
     expect(title?.textContent).toContain('Gala')
   })
+
+  it('shows no print button in the toolbar (plan 1005)', async () => {
+    await TestBed.configureTestingModule({
+      imports: [DaySchedulePage, LucideAngularModule.pick(TEST_LUCIDE_ICONS)],
+      providers: [
+        provideRouter([]),
+        {
+          provide: MenuEventDataService,
+          useValue: {
+            loadState_: signal('ready'),
+            allMenuEvents_: signal([]),
+            ensureLoaded: () => Promise.resolve()
+          }
+        },
+        { provide: TranslationService, useValue: { translate: (k: string) => k } }
+      ]
+    }).compileComponents()
+    const fixture = TestBed.createComponent(DaySchedulePage)
+    fixture.detectChanges()
+
+    const toolbar = (fixture.nativeElement as HTMLElement).querySelector('.day-toolbar')
+    expect(toolbar).not.toBeNull()
+    expect(toolbar?.querySelector('lucide-icon[name="printer"]')).toBeNull()
+    expect(toolbar?.textContent).not.toContain('day_schedule_print')
+  })
 })

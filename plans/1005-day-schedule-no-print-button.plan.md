@@ -117,9 +117,9 @@ line per commit: `ok` or `conflict: <what>`. STOP for a go only on a `conflict`.
 
 These are the plan's milestones: a Worker does them in order and ticks each one after it is checked.
 
-- [ ] A1: Take the redundant print button off the day schedule toolbar — day-schedule.page.html, day-schedule.page.ts, day-schedule.page.scss
-- [ ] A2: Drop the print button's text from the dictionary now that nothing uses it — public/assets/data/dictionary.json (key day_schedule_print)
-- [ ] A3: Add a test that the toolbar shows no print button — src/app/pages/day-schedule/day-schedule.page.spec.ts
+- [x] A1: Take the redundant print button off the day schedule toolbar — day-schedule.page.html, day-schedule.page.ts, day-schedule.page.scss
+- [x] A2: Drop the print button's text from the dictionary now that nothing uses it — public/assets/data/dictionary.json (key day_schedule_print)
+- [x] A3: Add a test that the toolbar shows no print button — src/app/pages/day-schedule/day-schedule.page.spec.ts
 
 ## Technical Considerations
 - Before removing `day_schedule_print`, grep `src/` and `public/` once more; keep the key if any other use appeared.
@@ -136,3 +136,11 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - Base: written against run branch `orch/style-fixes-1` (plan 999 added the print view), which merges to main before this plan runs.
 - behaviour: only the button goes; plan 999's print rules stay, so Ctrl+P still prints a clean day sheet. Reverse: remove the `app-day-schedule-page` print block in `src/styles.scss` and `scripts/test/day-schedule-print.test.mjs`.
 - size: 4–5 files.
+
+### Build evidence (builder, 2026-12-24)
+- `ng test --include .../day-schedule.page.spec.ts` -> exit 0, TOTAL: 3 SUCCESS (new case: no printer icon, no day_schedule_print text).
+- The other focused Angular specs, one file at a time -> all SUCCESS; the 10 server specs with vitest -> all passed.
+- `node --test scripts/test/day-schedule-print.test.mjs` -> pass 1, fail 0. `pnpm run build` -> built (CommonJS warnings only).
+- `lint:icons` -> 0 violations; `lint:no-native-select` -> exit 0 (both run as `pnpm run <name> -- <spec>`, the form the shell hook printed).
+- `day-schedule.page.scss` unchanged: no rule placed the chip. `Printer` stays registered in app.config.ts (used elsewhere).
+- e2e specs listed by FOCUSED_TESTS (sweep, 751-4, 896-1) not run: no running app in the builder folder.

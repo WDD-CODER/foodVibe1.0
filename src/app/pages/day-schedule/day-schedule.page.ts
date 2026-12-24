@@ -127,10 +127,6 @@ export class DaySchedulePage {
     this.go_({ event: null })
   }
 
-  protected print_(): void {
-    window.print()
-  }
-
   protected retry_(): void {
     void this.data.retryLoad()
   }

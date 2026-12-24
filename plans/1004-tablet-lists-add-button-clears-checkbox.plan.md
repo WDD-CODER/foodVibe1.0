@@ -128,9 +128,9 @@ line per commit: `ok` or `conflict: <what>`. STOP for a go only on a `conflict`.
 
 These are the plan's milestones: a Worker does them in order and ticks each one after it is checked.
 
-- [ ] A1: Keep a lane for the round add button on tablet widths so list rows end above it — src/styles.scss (phone bottom-chrome block), src/app/core/styles/_breakpoints.scss only if option 2
-- [ ] A2: Make the list card and the page padding use that lane on tablets too — src/app/shared/list-shell/list-shell.component.scss, src/app/appRoot/app.component.scss
-- [ ] A3: Add tests that prove the tablet lane is kept and phone and desktop are unchanged — src/app/shared/list-shell/list-shell.component.spec.ts, src/app/appRoot/app.component.spec.ts, scripts/test/breakpoints-no-literals.test.mjs if option 2
+- [x] A1: Keep a lane for the round add button on tablet widths so list rows end above it — src/styles.scss (phone bottom-chrome block), src/app/core/styles/_breakpoints.scss only if option 2
+- [x] A2: Make the list card and the page padding use that lane on tablets too — src/app/shared/list-shell/list-shell.component.scss, src/app/appRoot/app.component.scss
+- [x] A3: Add tests that prove the tablet lane is kept and phone and desktop are unchanged — src/app/shared/list-shell/list-shell.component.spec.ts, src/app/appRoot/app.component.spec.ts, scripts/test/breakpoints-no-literals.test.mjs if option 2
 
 ## Technical Considerations
 - Popups place themselves above `--bottom-bar-h` (`viewport-placement.util`); plan 1000 kept that variable for popups. Leave `--bottom-bar-h` as it is on a tablet (no bar), and only add the lane.
@@ -148,3 +148,7 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - Base: written against run branch `orch/style-fixes-1` (plan 1000's `--page-end-bar`), which merges to main before this plan runs.
 - behaviour: the tablet lane is the same size as the phone lane (option 1); the tablet gets no bottom tab bar.
 - size: 4–6 files.
+- Step 0: c269ec24 ok · 45d5518e ok · a4e0d273 ok · 83937019 ok · d718c2f3 ok · 9edde6f3 ok · e78f8ef8 ok (the lane variables and the list-shell rules this plan reads are present).
+- On a tablet the lane comes off `.list-container`'s height, not `.table-area`'s: there the card fills a fixed-height grid row, so sizing the card itself would cut its last rows. The phone rules are unchanged.
+- The tablet variables are added at the end of `src/styles.scss` (the part above the plan 720 marker is frozen). `hero-fab.component.scss` needed no change: 0.75rem inset + 3.5rem button fits in the 4.75rem lane.
+- `pnpm exec ng test … --include list-shell.component.spec.ts --include app.component.spec.ts` → exit 0, TOTAL: 40 SUCCESS.
