@@ -3,7 +3,7 @@
  * axe (A1) and takes bounded screenshots. Read-only against the server: a request guard aborts every request that is
  * not a GET, so a step that clicks the wrong thing still writes nothing.
  *
- *   import { sweep, loadDeps, blockedStepProblems, guardDecision, segments, signInPath, INSTALL_LINE } from './sweep.mjs'
+ *   import { sweep, loadDeps, blockedStepProblems, guardDecision, emptyReply, redirectNote, segments, signInPath, INSTALL_LINE } from './sweep.mjs'
  *
  * `@playwright/test` and `@axe-core/playwright` come from the project's own node_modules (resolved from its root); the
  * kit never adds them to a package.json. No placeholders (tools import it); node built-ins only besides those two.
@@ -12,7 +12,7 @@ import { createRequire } from 'module'
 import { join, resolve, isAbsolute, relative } from 'path'
 import { pathToFileURL } from 'url'
 import { mkdirSync } from 'fs'
-import { collectPage, measure, tokenSets, PHONE_MAX } from './probe.mjs'
+import { collectPage, measure, settleTransitions, tokenSets, PHONE_MAX, TAB_ROW_SELECTOR } from './probe.mjs'
 import { sweepStatesOf, tabStates, baseRoute } from './pages.mjs'
 
 export const INSTALL_LINE = 'npm i --no-save @playwright/test @axe-core/playwright && npx playwright install chromium'
@@ -50,20 +50,55 @@ export function blockedStepProblems(pages, settings) {
   return out
 }
 
-const ID_SEGMENT = /^(\d+|[0-9a-f]{8}-[0-9a-f-]{27,}|[0-9a-f]{24})$/i
+const zeroCard = () => ({ value: 0, monthly: 0, baseline: null, changePct: null })
+const PERIOD_DAYS = { month: 30, 90: 90, all: 0 }
+
+/** The zeroed reply of GET /stats/business (`BusinessStats`, src/app/core/models/business-stats.model.ts). */
+function emptyStats(asked) {
+  const period = Object.hasOwn(PERIOD_DAYS, asked ?? '') ? asked : 'month'
+  return {
+    period,
+    periodDays: PERIOD_DAYS[period],
+    hasBaseline: false,
+    cards: {
+      inquiries: zeroCard(),
+      closed: { ...zeroCard(), notClosed: 0, closeRatePct: null },
+      revenue: zeroCard(),
+      accuracy: { finishedCount: 0, avgAccuracyPts: null, avgActualProfitPct: null, baselineEstProfitPct: null, vsBaselinePts: null },
+      usage: { activeDays: 0, perWeek: 0 },
+    },
+    funnel: [],
+    upcoming: [],
+  }
+}
 
 /**
- * What the request guard does with a request: 'abort' (anything that is not a GET), 'empty' (a list request while the
- * `empty` state runs: a GET fetch/xhr to the API origin whose last path segment is not an id) or 'continue'.
+ * The `empty` state's stand-in body for an API request, or null when its shape is unknown (the real server answers it):
+ * a generic list, its search and trash, its count, and the business stats.
+ */
+export function emptyReply(url, apiOrigin) {
+  let u
+  try {
+    u = new URL(url)
+    if (u.origin !== new URL(apiOrigin).origin) return null
+  } catch {
+    return null
+  }
+  const path = u.pathname.replace(/^\/api\/v\d+(?=\/)/, '')
+  if (path === '/stats/business') return emptyStats(u.searchParams.get('period'))
+  const list = /^\/data\/[^/]+(?:\/(count|search|trash))?$/.exec(path)
+  if (!list) return null
+  return list[1] === 'count' ? { count: 0 } : []
+}
+
+/**
+ * What the request guard does with a request: 'abort' (anything that is not a GET), 'empty' (while the `empty` state
+ * runs: a GET fetch/xhr that `emptyReply` has a body for) or 'continue'.
  */
 export function guardDecision(req, { empty = false, apiOrigin = '' } = {}) {
   if (String(req.method).toUpperCase() !== 'GET') return 'abort'
   if (!empty || !apiOrigin || !['fetch', 'xhr'].includes(req.resourceType)) return 'continue'
-  let u
-  try { u = new URL(req.url) } catch { return 'continue' }
-  if (u.origin !== new URL(apiOrigin).origin) return 'continue'
-  const last = u.pathname.split('/').filter(Boolean).at(-1) ?? ''
-  return ID_SEGMENT.test(last) ? 'continue' : 'empty'
+  return emptyReply(req.url, apiOrigin) === null ? 'continue' : 'empty'
 }
 
 /** Installs the guard on a browser context. `state` is { empty: boolean }, changed by the caller per page state. */
@@ -72,7 +107,7 @@ export async function installGuard(context, state, apiOrigin) {
     const r = route.request()
     const d = guardDecision({ method: r.method(), url: r.url(), resourceType: r.resourceType() }, { empty: state.empty, apiOrigin })
     if (d === 'abort') return route.abort('blockedbyclient')
-    if (d === 'empty') return route.fulfill({ status: 200, contentType: 'application/json', body: '[]' })
+    if (d === 'empty') return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(emptyReply(r.url(), apiOrigin)) })
     return route.continue()
   })
 }
@@ -131,6 +166,28 @@ async function recordId(context, page, apiOrigin) {
   } catch {
     return null
   }
+}
+
+/**
+ * '' when the page stayed on the route's path (query, hash, a trailing slash and percent-encoding aside), else
+ * `opened <route>, landed on <path>` (the full URL for another origin). An unreadable URL gives ''.
+ */
+export function redirectNote(route, finalUrl, app) {
+  const path = (u) => {
+    let p = u.pathname
+    try { p = decodeURIComponent(p) } catch { /* keep it encoded */ }
+    return p.length > 1 ? p.replace(/\/$/, '') : p
+  }
+  let from
+  let to
+  try {
+    from = new URL(route, app)
+    to = new URL(finalUrl)
+  } catch {
+    return ''
+  }
+  if (to.origin !== from.origin) return `opened ${path(from)}, landed on ${to.href}`
+  return path(from) === path(to) ? '' : `opened ${path(from)}, landed on ${path(to)}`
 }
 
 const widthKey = (v) => `${v.width}x${v.height}`
@@ -237,8 +294,17 @@ export async function sweep(opts) {
               throw new SweepFailed(`${page.slug} ${route} did not open at ${vp.width}px (${String(e.message).split('\n')[0]})`)
             }
             await waitLoaded(pg, settings.loaderText ?? [])
+            // A guard, a lost session or an unknown route lands elsewhere: that page is not this route, so it is not
+            // measured or screenshotted (the `finally` closes it).
+            const redirected = redirectNote(route, pg.url(), app)
+            if (redirected) {
+              const n = `redirect: ${page.slug} ${redirected}`
+              if (!notes.includes(n)) notes.push(n)
+              continue
+            }
             if (declared.has(name)) await runSteps(pg, declared.get(name).steps)
-            const rec = await pg.evaluate(collectPage, { tokenPrefixes: settings.tokenPrefixes })
+            await pg.evaluate(settleTransitions)
+            const rec = await pg.evaluate(collectPage, { tokenPrefixes: settings.tokenPrefixes, tabRow: TAB_ROW_SELECTOR })
             // FoodVibe (plan 817): tokenSets puts hex and alpha colours in the form the page reports them in.
             const tokens = tokensOn ? tokenSets(rec.tokens) : null
             const m = measure(rec, { direction: settings.uiDirection, oneRow: !!page.oneRow, touch: vp.width <= PHONE_MAX, phone: vp.width <= PHONE_MAX, tokens })
