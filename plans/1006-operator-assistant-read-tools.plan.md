@@ -62,11 +62,7 @@ server/test/operator-route.test.js
 server/test/ai-usage.test.js
 server/breadcrumbs.md
 server/.env.example
-server/test/ai-known-metadata.test.js
-server/test/ai-product-draft.test.js
-server/test/modules-registry.test.js
-server/test/price-list-prompt.test.js
-docs/workflow-kit/manifest.json
+docs/brain/component-families.md
 ```
 
 ## Read Scope
