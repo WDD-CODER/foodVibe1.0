@@ -104,12 +104,12 @@ export class StationManagerComponent {
     if (!this.requireSignIn()) return
 
     const confirmMsg = `${this.translation.translate('metadata_confirm_remove_station')} "${key}"`
-    const confirmed = await this.confirmModal.open(confirmMsg, { variant: 'warning' })
+    const confirmed = await this.confirmModal.open(confirmMsg, { variant: 'warning', saveLabel: 'delete' })
     if (!confirmed) return
 
     try {
       await this.stationRegistry.removeStation(key)
-      this.userMsg.onSetSuccessMsg(this.translation.translate('metadata_updated_success'))
+      this.userMsg.onSetSuccessMsg(this.translation.translate('metadata_delete_success'))
     } catch (err) {
       this.reportError('remove', err)
     }

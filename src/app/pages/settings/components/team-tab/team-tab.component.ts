@@ -110,7 +110,7 @@ export class TeamTabComponent implements OnInit {
   async cancelInvite(invite: TeamInvite): Promise<void> {
     const confirmed = await this.confirmModal.open(this.translation.translate('team_invite_cancel_confirm'), {
       variant: 'danger',
-      title: 'team_invite_cancel'
+      saveLabel: 'team_invite_cancel'
     })
     if (confirmed) await this.teamService.cancelInvite(invite._id)
   }

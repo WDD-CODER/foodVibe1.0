@@ -281,7 +281,8 @@ export class EventQuotePanelComponent {
     const id = this.eventId()
     if (!id) return
     const ok = await this.confirm_.open(this.translation_.translate('event_quote_withdraw_confirm'), {
-      variant: 'danger'
+      variant: 'danger',
+      saveLabel: 'event_quote_withdraw'
     })
     if (!ok) return
     try {

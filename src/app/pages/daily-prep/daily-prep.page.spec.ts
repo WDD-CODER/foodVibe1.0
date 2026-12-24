@@ -316,6 +316,15 @@ describe('DailyPrepPage', () => {
     expect(service.setOnHand).not.toHaveBeenCalled()
   })
 
+  it('plan 995: a failed delete says the delete failed', async () => {
+    confirm.open.and.resolveTo(true)
+    service.remove.and.rejectWith(new Error('down'))
+    await open()
+    one('[data-testid="dp-delete"]')!.click()
+    await settle()
+    expect(userMsg.onSetErrorMsg).toHaveBeenCalledOnceWith('delete_error_generic')
+  })
+
   it('delete asks first; cancel removes nothing; the button is hidden without the right', async () => {
     confirm.open.and.resolveTo(false)
     await open()

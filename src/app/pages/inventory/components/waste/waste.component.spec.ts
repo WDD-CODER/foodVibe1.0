@@ -129,6 +129,18 @@ describe('WasteComponent', () => {
     await settle()
   }
 
+  it('draws no page header: the waste card comes first, under one hidden heading (plan 998)', async () => {
+    await setup()
+    const host = fixture.nativeElement as HTMLElement
+    expect(host.querySelector('app-page-header')).toBeNull()
+    const headings = host.querySelectorAll('h1')
+    expect(headings.length).toBe(1)
+    expect(headings[0].classList).toContain('visually-hidden')
+    expect(headings[0].textContent?.trim()).toBe('waste_title')
+    const blocks = Array.from(host.querySelector('.c-page')!.children)
+    expect(blocks.find((block) => !block.classList.contains('visually-hidden'))).toBe(el('waste-form')!)
+  })
+
   it('starts empty with the save button blocked and a reason for it', async () => {
     await setup()
     const save = el('waste-save')!
@@ -181,6 +193,15 @@ describe('WasteComponent', () => {
     expect(error).toHaveBeenCalledOnceWith('waste_save_failed')
     expect(amount().value()).toBe(2)
     expect(el('waste-unit')).not.toBeNull()
+  })
+
+  it('plan 995: a failed cancel says the cancel failed, not the save', async () => {
+    await setup('owner', [stored('a')])
+    confirm.and.resolveTo(true)
+    service.void.and.rejectWith(new Error('down'))
+    el('waste-cancel')!.click()
+    await settle()
+    expect(error).toHaveBeenCalledOnceWith('waste_cancel_failed')
   })
 
   it('shows the owner the cost of each row and the total', async () => {

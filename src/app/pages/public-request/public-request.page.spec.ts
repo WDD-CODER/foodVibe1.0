@@ -581,6 +581,52 @@ describe('PublicRequestPage (plan 555)', () => {
       expect(el().querySelector('[data-testid="pb-reply-hint"]')?.textContent).toContain('pb_done_reply_hint')
     })
 
+    describe('failures say their action (plan 997)', () => {
+      const userMsg = () => TestBed.inject(UserMsgService) as jasmine.SpyObj<UserMsgService>
+      const click = async (id: string) => {
+        ;(el().querySelector(`[data-testid="${id}"]`) as HTMLButtonElement).click()
+        await settle()
+      }
+      const stubClipboard = (writeText: () => Promise<void>) =>
+        Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true })
+      afterEach(() => delete (navigator as unknown as { clipboard?: unknown }).clipboard)
+
+      async function confirmedBooking(date = '2030-01-01'): Promise<void> {
+        await setup(tableProfile())
+        api.send.and.resolveTo({
+          ok: true,
+          reference: 'ABCD1234',
+          token: 'T'.repeat(32),
+          confirmed: true,
+          booking: { date, time: '20:00', partySize: 2 }
+        })
+        await toContact()
+        await cmp().submit()
+        await settle()
+      }
+
+      it('a refused copy says the copy failed', async () => {
+        await confirmedBooking()
+        stubClipboard(() => Promise.reject(new Error('denied')))
+        await click('pb-copy')
+        expect(userMsg().onSetErrorMsg).toHaveBeenCalledOnceWith('copy_failed')
+      })
+
+      it('an accepted copy says the link was copied', async () => {
+        await confirmedBooking()
+        stubClipboard(() => Promise.resolve())
+        await click('pb-copy')
+        expect(userMsg().onSetSuccessMsg).toHaveBeenCalledOnceWith('fd_link_copied')
+        expect(userMsg().onSetErrorMsg).not.toHaveBeenCalled()
+      })
+
+      it('a calendar file that cannot be built says the calendar add failed', async () => {
+        await confirmedBooking('not-a-date')
+        await click('pb-calendar')
+        expect(userMsg().onSetErrorMsg).toHaveBeenCalledOnceWith('calendar_add_failed')
+      })
+    })
+
     it('confirmed: false shows the waiting title and no calendar button', async () => {
       await setup(tableProfile())
       api.send.and.resolveTo({ ok: true, reference: 'ABCD1234', token: 'T'.repeat(32), confirmed: false })

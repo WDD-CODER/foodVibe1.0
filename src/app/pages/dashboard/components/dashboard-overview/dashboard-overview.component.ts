@@ -22,7 +22,6 @@ import {
 } from '@services/activity-log.service'
 import { ScrollIndicatorsDirective } from '@directives/scroll-indicators.directive'
 import { ActivityValuePipe } from 'src/app/core/pipes/activity-value.pipe'
-import { PageHeaderComponent } from 'src/app/shared/page-header/page-header.component'
 import type { DashboardTab } from '../../dashboard.page'
 import { SetupChecklistCardComponent } from '../setup-checklist-card/setup-checklist-card.component'
 import { FrontDeskWeekCardComponent } from '../frontdesk-week-card/frontdesk-week-card.component'
@@ -62,7 +61,6 @@ const ACTION_TONES: Record<ActivityAction, string> = {
     DisabledWhyDirective,
     ActivityValuePipe,
     ScrollIndicatorsDirective,
-    PageHeaderComponent,
     EmptyStateComponent,
     SetupChecklistCardComponent,
     FrontDeskChecklistCardComponent,
