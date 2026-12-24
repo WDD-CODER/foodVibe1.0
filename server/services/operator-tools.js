@@ -179,4 +179,4 @@ function declarations() {
   return TOOLS.map(({ name, description, parameters }) => ({ name, description, parameters }));
 }
 
-module.exports = { TOOLS, runTool, declarations };
+module.exports = { TOOLS, runTool, declarations, readList, apiError };
