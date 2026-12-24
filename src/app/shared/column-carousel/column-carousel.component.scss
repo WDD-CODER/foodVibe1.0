@@ -280,7 +280,7 @@
     // Plan 992: on a phone and tablet the title is 44px to tap; the negative margin gives back the 20px it adds, so the header keeps its height.
     @media (max-width: $break-tablet-max) {
       min-block-size: var(--tap);
-      margin-block: calc((24px - var(--tap)) / 2);
+      margin-block: calc((var(--space-6) - var(--tap)) / 2);
     }
   }
 }

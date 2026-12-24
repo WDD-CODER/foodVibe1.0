@@ -34,7 +34,7 @@ test('the column header has no plan 978 lane; the fallen header is 44px to tap w
   assert.ok(!carousel.includes('padding-block-end: var(--tap)'))
   assert.ok(!/\.cc-fall > ::ng-deep \* \{\s*min-block-size: var\(--tap\)/.test(carousel))
   const fall = block(carousel, '.cc-box--header .cc-fall > ::ng-deep * {')
-  assert.ok(/@media \(max-width: \$break-tablet-max\) \{\s*min-block-size: var\(--tap\);\s*margin-block: calc\(\(24px - var\(--tap\)\) \/ 2\);/.test(fall))
+  assert.ok(/@media \(max-width: \$break-tablet-max\) \{\s*min-block-size: var\(--tap\);\s*margin-block: calc\(\(var\(--space-6\) - var\(--tap\)\) \/ 2\);/.test(fall))
 })
 
 test('the floating arrow keeps its size and gets a negative-inset touch area', () => {
