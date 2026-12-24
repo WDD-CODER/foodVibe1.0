@@ -1,6 +1,6 @@
 # Plan 997 — On the front-desk settings page and the two public booking pages, a failed copy, a failed calendar add and a failed cancel say so, and the discard and cancel confirms name their action
 
-Status: draft
+Status: done
 Track: fix
 Depends-on: 995
 Caused-by: unknown

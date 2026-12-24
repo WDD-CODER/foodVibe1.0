@@ -1,6 +1,6 @@
 # Plan 984 — The report page fits a phone screen: the monthly table scrolls inside its panel and no panel runs past the edge
 
-Status: draft
+Status: done
 Track: fix
 Depends-on: none
 Caused-by: unknown

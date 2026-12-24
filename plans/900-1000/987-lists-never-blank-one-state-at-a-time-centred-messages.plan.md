@@ -1,6 +1,6 @@
 # Plan 987 — A list or page that has nothing to show says so: no blank areas, one state at a time, messages centred
 
-Status: draft
+Status: done
 Track: fix
 Depends-on: none
 Caused-by: unknown

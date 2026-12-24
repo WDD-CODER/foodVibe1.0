@@ -1,6 +1,6 @@
 # Plan 998 — Remove the redundant page headers on the dashboard, its settings tab and the waste page
 
-Status: draft
+Status: done
 Track: fix
 Depends-on: 995
 Caused-by: unknown
