@@ -17,7 +17,7 @@ import { ReturnToService } from '@services/return-to.service'
 import { SourceFileService } from '@services/source-file.service'
 import { TranslationService } from '@services/translation.service'
 import { UnitRegistryService } from '@services/unit-registry.service'
-import { DESKTOP_QUERY } from '../../../../core/utils/breakpoints'
+import { DESKTOP_QUERY } from '@utils/breakpoints'
 import { MenuImportComponent } from './menu-import.component'
 
 type Row = {
