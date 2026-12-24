@@ -92,3 +92,49 @@ export type OperatorProposal = z.infer<typeof operatorProposalSchema>;
 export type OperatorTurnResponse = z.infer<typeof operatorTurnResponseSchema>;
 export type OperatorConfirmResponse = z.infer<typeof operatorConfirmResponseSchema>;
 export type OperatorConfirmError = (typeof OPERATOR_CONFIRM_ERRORS)[number];
+
+// Plan 1008: what the assistant may propose to write, and the arguments of its two propose tools.
+
+export const OPERATOR_WRITE_TYPES = ['suppliers', 'clients'] as const;
+
+const textValue = (max: number) => z.string().trim().min(1).max(max);
+const supplierEmailValue = textValue(200).regex(/^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/);
+const clientPhoneValue = z.string().trim().regex(/^[0-9+\-\s()]{7,20}$/);
+
+const supplierWriteShape = {
+  nameHebrew: textValue(200),
+  contactPerson: textValue(100).optional(),
+  phone: textValue(30).optional(),
+  phone2: textValue(30).optional(),
+  email: supplierEmailValue.optional(),
+};
+
+const clientWriteShape = {
+  name: textValue(200),
+  phone: clientPhoneValue,
+  email: textValue(200).optional(),
+  notes: textValue(500).optional(),
+};
+
+export const OPERATOR_CREATE_FIELDS = {
+  suppliers: z.strictObject(supplierWriteShape),
+  clients: z.strictObject(clientWriteShape),
+};
+
+const hasAField = (fields: object) => Object.keys(fields).length > 0;
+
+export const OPERATOR_UPDATE_FIELDS = {
+  suppliers: z.strictObject(supplierWriteShape).partial().refine(hasAField, { message: 'at least one field' }),
+  clients: z.strictObject(clientWriteShape).partial().refine(hasAField, { message: 'at least one field' }),
+};
+
+export const proposeCreateArgsSchema = z.strictObject({
+  type: z.enum(OPERATOR_WRITE_TYPES),
+  fields: z.record(z.string(), z.unknown()),
+});
+
+export const proposeUpdateArgsSchema = z.strictObject({
+  type: z.enum(OPERATOR_WRITE_TYPES),
+  id: z.string().min(1).max(64),
+  fields: z.record(z.string(), z.unknown()),
+});
