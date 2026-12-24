@@ -206,3 +206,5 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - behaviour: after a nudge the rail does not snap until the person next moves it — reverse: drop the `scrollSnapType` line in `settle_()` (the nudge is then undone on phone and tablet).
 - seen: `scripts/test/style-703.test.mjs:22` fails (`.c-stat-tile` defined twice in `src/styles.scss`), not from this plan.
 - seen: `scripts/test/style-979.test.mjs:45` fails (expects the old `minmax(18rem, 1fr)` in the report stylesheet), not from this plan.
+- A7: `max-inline-size: 100%` left out: with `inline-size: 100%` it does nothing, and it counts as new page-frame debt in `kit-checks.mjs`.
+- `scope-check.mjs` run from the main checkout reads the main checkout (exit 1 on its dirty files); the worktree copy -> exit 0, SCOPE: ok.
