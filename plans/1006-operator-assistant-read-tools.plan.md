@@ -199,3 +199,4 @@ Symbols this plan relies on: `callGemini` and `responseText` (`server/services/g
 - `kit-checks` → exit 1, one finding `reuse-registry-missing-piece`: the four new modules are declared rung 4, which needs a family heading in `docs/brain/component-families.md` (outside the scope). Asked: `approved: docs/brain/component-families.md`.
 - `get_item` also answers `not_found` when the API's 200 body is not a document (an id spelled `count`, `search` or `trash` reaches a list route).
 - The 6,000-character cut drops rows of `items` only, as A4 says; a long `get_item` document is passed whole.
+- Retry after answer 1006-1 (`approved: docs/brain/component-families.md`): added the `operator-assistant` family heading there; this closes the `kit-checks` finding above.

@@ -1738,3 +1738,11 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - Pieces: src/app/core/utils/breakpoints.ts, src/app/core/styles/_breakpoints.scss.
 - When: any rule or code that changes with the screen width — use these names; never a typed width and never a second set.
 - Known copies: the same Sass names at the top of `src/styles.scss`, held equal by `scripts/test/breakpoints-no-literals.test.mjs`.
+
+### operator-assistant — `createApiCaller`, `runTool`, `buildOperatorBody`, `runOperatorTurn` (plan 1006)
+
+- Status: stable — server only
+- Use: the signed-in member's assistant, `POST /api/v1/ai/operator/turn`. It reads the business's data only through the server's own API with the caller's token (`server/services/operator-api.js`, operator-api, GET only). The tools are the registry in `server/services/operator-tools.js` (operator-tools), the model request is `server/services/operator-prompt.js` (operator-prompt), the turn is `server/services/operator-turn.js` (operator-turn); the one model call is `askOperatorModel` in `server/routes/ai/operator.js`.
+- Pieces: createApiCaller, defaultBaseUrl, TOOLS, runTool, declarations, OPERATOR_SYSTEM_PROMPT, buildOperatorBody, runOperatorTurn.
+- When: a model reads business data for a member — add a tool to the registry; never a second turn loop or a database query in a tool. The guest-facing assistant is assistant-turn.
+- Known copies: none.
