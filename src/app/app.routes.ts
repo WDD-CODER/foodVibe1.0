@@ -524,6 +524,8 @@ export const routes: Routes = [
     canActivate: [authGuard],
     canDeactivate: [pendingChangesGuard],
   },
+  // Plan 1007: the operator assistant's chat page. No link to it exists yet (it comes with the module key).
+  { path: 'assistant', canActivate: [authGuard], loadComponent: () => import('./pages/assistant/assistant.page').then(m => m.AssistantPage) },
   // Plan 535: dev-only catalog; empty in production, remote and gh-pages builds.
   ...devCatalogRoutes(environment.localDev),
   // Plan 555: the public request pages. `bare` hides the app header, tabs and quick-add button; no guard, no resolver.

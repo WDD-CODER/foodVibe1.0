@@ -496,6 +496,7 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - `FrontDeskBadgeService` (`front-desk-badge.service.ts`): app-wide count signal for the front desk badge (plan 552).
 - OpenBalanceBadgeService (count and total of events that owe money, for the header): `open-balance-badge.service.ts`; the rule is `openBalanceEvents` (plan 880).
 - `LayoutModeService` (`layout-mode.service.ts`): root signal `bare_` from the deepest route's `data.bare`; the shell hides header, tabs and quick-add on the public pages (plan 555).
+- `OperatorChatService` (`operator-chat.service.ts`): the operator assistant's conversation and its pending confirm card; survives leaving `/assistant`, lost on reload (plan 1007).
 - Known copies: none.
 
 ### taxonomy — categories, units, labels, kinds
@@ -929,6 +930,7 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - Classes: `.ct`, `.ct-row`, `.ct-bubble`, `.ct-meta`, `.ct-status` (the component's own stylesheet; no `.c-*` class added).
 - When: any screen that draws a guest conversation (the inbox, the simulator of plan 678) — never a second bubble list.
 - Second user: the simulator (`src/app/pages/frontdesk/simulator/`, plan 678) draws it with `perspective` `'guest'` and `buttonsEnabled` true.
+- third user: `src/app/pages/assistant/`, plan 1007: user lines inbound, assistant lines outbound with author `ai`
 - Inbox pieces (plan 682, page-local, `src/app/pages/inbox/components/`): `app-suggestion-bar` (a drafted reply with send / edit / dismiss, or the ask button) and `app-fix-answer-dialog` (`app-modal-shell`; the right answer and the issue type of a wrong assistant message).
 - Known copies: none.
 
