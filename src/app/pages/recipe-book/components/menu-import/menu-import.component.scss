@@ -114,22 +114,6 @@
     list-style-type: none;
   }
 
-  // Plan 989: the two step cards side by side; their content stays at the top of the stretched card.
-  @media (min-width: $break-desktop-min) {
-    .menu-import {
-      grid-template-columns: minmax(0, 24rem) minmax(0, 1fr);
-      align-items: stretch;
-    }
-
-    .menu-import__panel {
-      align-content: start;
-    }
-
-    .menu-import__panel:last-child {
-      min-block-size: 22rem;
-    }
-  }
-
   @media (max-width: $break-phone-max) {
     .menu-import__panel {
       padding: var(--space-3);

@@ -130,6 +130,20 @@ describe('MenuImportComponent', () => {
     expect(frame.querySelector('.menu-import')).not.toBeNull()
   })
 
+  it('stacks the two cards in one column on a desktop-wide page (plan 1001)', () => {
+    // Media queries read the viewport, so the Karma frame itself is made wide.
+    const frame = window.frameElement as HTMLElement
+    const before = frame.style.width
+    frame.style.width = '1440px'
+    try {
+      expect(window.matchMedia('(min-width: 1024px)').matches).toBeTrue()
+      const grid = (fixture.nativeElement as HTMLElement).querySelector('.menu-import') as HTMLElement
+      expect(getComputedStyle(grid).gridTemplateColumns.split(' ').length).toBe(1)
+    } finally {
+      frame.style.width = before
+    }
+  })
+
   it('reads the menu into untouched rows; a name already in the book starts unticked and marked', async () => {
     kitchen.recipes_.set([{ _id: 'r1', nameHebrew: 'מנה 2' } as Recipe])
     await setup()
