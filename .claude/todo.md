@@ -458,15 +458,10 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 - [x] A7: Menu library — put the sort select and the direction button in one `.c-cluster` row, button `c-btn-ghost` with `data-testid="menu-sort-order"`; spec (same row, readable size) — `src/app/pages/menu-library/components/menu-library-list/menu-library-list.component.html`, `src/app/pages/menu-library/components/menu-library-list/menu-library-list.component.scss`, `src/app/pages/menu-library/components/menu-library-list/menu-library-list.component.spec.ts`
 - [ ] A8: Look once at the dashboard's embedded venue form (`/dashboard`, add venue) and write in Execution Notes one line: title shown, no back arrow, cancel closes — no file
 
-### Plan 1004 — Tablet lists: the round add button never covers a row checkbox
-- [ ] A1: Keep a lane for the round add button on tablet widths so list rows end above it — src/styles.scss (phone bottom-chrome block), src/app/core/styles/_breakpoints.scss only if option 2
-- [ ] A2: Make the list card and the page padding use that lane on tablets too — src/app/shared/list-shell/list-shell.component.scss, src/app/appRoot/app.component.scss
-- [ ] A3: Add tests that prove the tablet lane is kept and phone and desktop are unchanged — src/app/shared/list-shell/list-shell.component.spec.ts, src/app/appRoot/app.component.spec.ts, scripts/test/breakpoints-no-literals.test.mjs if option 2
-
 ### Plan 1005 — Day schedule: remove the print button the Human finds redundant
-- [ ] A1: Take the redundant print button off the day schedule toolbar — day-schedule.page.html, day-schedule.page.ts, day-schedule.page.scss
-- [ ] A2: Drop the print button's text from the dictionary now that nothing uses it — public/assets/data/dictionary.json (key day_schedule_print)
-- [ ] A3: Add a test that the toolbar shows no print button — src/app/pages/day-schedule/day-schedule.page.spec.ts
+- [x] A1: Take the redundant print button off the day schedule toolbar — day-schedule.page.html, day-schedule.page.ts, day-schedule.page.scss
+- [x] A2: Drop the print button's text from the dictionary now that nothing uses it — public/assets/data/dictionary.json (key day_schedule_print)
+- [x] A3: Add a test that the toolbar shows no print button — src/app/pages/day-schedule/day-schedule.page.spec.ts
 
 ### Open after run style-fixes-1 (merged in #811, 1ac52137, 2026-12-24)
 - [ ] Run plans 1004 + 1005: `/orchestrate 1004,1005 <run name>` (dry run said WOULD START: yes; 1004 answered: tablet step, no new breakpoint)
