@@ -1,6 +1,6 @@
 # Plan 991 — The round flame button steps out of the way while the page scrolls and comes back when it stops
 
-Status: draft
+Status: done
 Track: fix
 Depends-on: none
 Caused-by: unknown

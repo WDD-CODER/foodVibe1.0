@@ -1,6 +1,6 @@
 # Plan 999 — The day schedule prints the whole day instead of a blank page
 
-Status: draft
+Status: done
 Track: fix
 Depends-on: none
 Caused-by: unknown

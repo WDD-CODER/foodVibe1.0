@@ -1,6 +1,6 @@
 # Plan 988 — Every page title sits inside the page gutter, on the content edge, and clearly bigger than the titles below it
 
-Status: draft
+Status: done
 Track: fix
 Depends-on: none
 Caused-by: unknown

@@ -1,6 +1,6 @@
 # Plan 985 — The recipe counts never read NaN, the opening-details banner is one flat card, and the menu design editor findings are explained
 
-Status: draft
+Status: done
 Track: fix
 Depends-on: none
 Caused-by: unknown

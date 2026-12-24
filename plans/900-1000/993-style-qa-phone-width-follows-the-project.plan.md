@@ -1,6 +1,6 @@
 # Plan 993 — Style QA judges a 600 px screen as the tablet it is in this project, not as a phone
 
-Status: draft
+Status: done
 Track: fix
 Depends-on: 989
 Caused-by: unknown

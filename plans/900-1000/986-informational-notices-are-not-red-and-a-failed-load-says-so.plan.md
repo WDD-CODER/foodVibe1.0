@@ -1,6 +1,6 @@
 # Plan 986 — A "this page is not open" notice is a calm notice, not a red error, and a failed load no longer says "saving failed"
 
-Status: draft
+Status: done
 Track: fix
 Depends-on: none
 Caused-by: 932

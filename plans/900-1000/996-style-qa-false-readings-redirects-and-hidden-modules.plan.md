@@ -1,6 +1,6 @@
 # Plan 996 — Style QA stops three false readings, reports a redirect, answers the empty state with real replies, and sees the pages that start switched off
 
-Status: draft
+Status: done
 Track: fix
 Depends-on: 993
 Caused-by: unknown

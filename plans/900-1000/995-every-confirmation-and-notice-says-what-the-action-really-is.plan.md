@@ -1,6 +1,6 @@
 # Plan 995 — Every confirmation and notice says what the action really is: a delete says delete, a failed load says it could not load, a save says saved
 
-Status: draft
+Status: done
 Track: fix
 Depends-on: 987, 990
 Caused-by: unknown

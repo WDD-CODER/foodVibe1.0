@@ -1,6 +1,6 @@
 # Plan 990 — Forms and the controls inside them keep one rhythm: even gaps, no empty boxes, no frame inside a frame, buttons that do not touch
 
-Status: draft
+Status: done
 Track: fix
 Depends-on: 989
 Caused-by: unknown

@@ -1,6 +1,6 @@
 # Plan 992 — Tab rows end on whole tabs after a jump, finger-wide chips and buttons, scroll arrows that stay out of the way, and a search box you can hit
 
-Status: draft
+Status: done
 Track: fix
 Depends-on: 989, 990, 994
 Caused-by: unknown
