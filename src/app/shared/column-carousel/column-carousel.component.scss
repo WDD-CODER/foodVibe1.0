@@ -277,8 +277,8 @@
     min-block-size: 24px;
     -webkit-box-pack: center;
 
-    // Plan 992: on a phone and tablet the title is 44px to tap; the negative margin gives back the 20px it adds, so the header keeps its height.
-    @media (max-width: $break-tablet-max) {
+    // Plan 992: on a phone the title is 44px to tap (tablet keeps the plan 821 header, the Human 2026-12-24); the negative margin gives back the 20px it adds, so the header keeps its height.
+    @media (max-width: $break-phone-max) {
       min-block-size: var(--tap);
       margin-block: calc((var(--space-6) - var(--tap)) / 2);
     }
