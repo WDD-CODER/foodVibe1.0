@@ -471,3 +471,14 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 - [ ] Kit: `next-plan-number.mjs` ignores 4-digit plan numbers (suggested 1000 when 1000–1003 existed); run-panel discovery lesson already sent to the kit brain
 - [ ] Inbox: the conversation list scrolls with the page, not inside its own area (seen by run D4/D6, older than plan 1001)
 - [ ] Stop wt-1's servers (served orch/style-fixes-1) and remove ../foodVibe1.0-orch-merge-style-fixes-1 once the grade above is done
+
+### Plan 1006 — The operator assistant answers questions about the kitchen's own data (server only)
+- [ ] A1: Give the request and the tool arguments one shape
+- [ ] A2: Add the feature key so every call is metered
+- [ ] A3: Let a tool call the app's own API as the caller
+- [ ] A4: Build the tool registry and the three reading tools
+- [ ] A5: Write the model request
+- [ ] A6: Run a turn
+- [ ] A7: Open the API call
+- [ ] A8: Prove the whole path with the real app
+- [ ] A9: Record the new files and the switch
