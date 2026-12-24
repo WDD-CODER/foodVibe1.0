@@ -17,6 +17,13 @@
     }
   }
 
+  // Plan 1004: a tablet's page ends above the round button's lane, so its last line scrolls clear of the button.
+  @media screen and (min-width: $break-tablet-min) and (max-width: $break-tablet-max) {
+    .app-content {
+      padding-block-end: calc(var(--page-end-bar) + var(--fab-lane));
+    }
+  }
+
   @media screen and (min-width: $break-large-min) {
     .app-content {
       inline-size: 100%;

@@ -420,6 +420,14 @@
     }
   }
 
+  // Plan 1004: a tablet's card ends above the round button's lane, so no row or checkbox is ever under it. The
+  // height comes off the container, not the card: the card fills what is left and its rows scroll inside it.
+  @media (min-width: $break-tablet-min) and (max-width: $break-tablet-max) {
+    .list-container {
+      height: calc(100dvh - var(--list-shell-chrome-h) - var(--page-end-bar) - var(--fab-lane));
+    }
+  }
+
   // ─── PHONE (≤599px) — the page scrolls (app header, list header, filters scroll
   // away). The table card is the last element and is exactly one screen tall, so once the
   // user reaches it, it fills the screen with rounded edges and the rows scroll inside it. ──
