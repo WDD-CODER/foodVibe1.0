@@ -86,6 +86,16 @@ describe('UserMsg', () => {
     expect(fixture.debugElement.query(By.css('p')).nativeElement.textContent).toContain('Reactive Update')
   })
 
+  it('takes the box out of the DOM when the message becomes null (plan 1003)', () => {
+    msgSignal.set({ txt: 'Saved', type: 'success' })
+    fixture.detectChanges()
+    expect(fixture.nativeElement.querySelector('.user-msg')).not.toBeNull()
+
+    msgSignal.set(null)
+    fixture.detectChanges()
+    expect(fixture.nativeElement.querySelector('.user-msg')).toBeNull()
+  })
+
   describe('the undo button (plan 785)', () => {
     const button = (): HTMLButtonElement => fixture.nativeElement.querySelector('.undo-btn')
 
