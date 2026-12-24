@@ -519,8 +519,12 @@
     color: var(--color-text-muted);
 
     opacity: 0;
+    // Plan 992: hidden, not only clear, so two arrows in a collapsed strip never overlap.
+    visibility: hidden;
     pointer-events: none;
-    transition: opacity 0.2s var(--ease-smooth);
+    transition:
+      opacity 0.2s var(--ease-smooth),
+      visibility 0s linear 0.2s;
   }
 
   .scroll-arrow--table {
@@ -547,6 +551,10 @@
   .list-container:has(> .filter-panel.can-scroll-up:not(.collapsed)) > .scroll-arrow--panel.scroll-arrow--top,
   .list-container:has(> .filter-panel.can-scroll-down:not(.collapsed)) > .scroll-arrow--panel.scroll-arrow--bottom {
     opacity: 0.8;
+    visibility: visible;
+    transition:
+      opacity 0.2s var(--ease-smooth),
+      visibility 0s;
   }
 
   // ─── EMPTY STATE — fill full table-body height, single background ────────

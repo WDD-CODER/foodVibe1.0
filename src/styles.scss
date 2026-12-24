@@ -3974,3 +3974,11 @@ app-form-field .c-chip-group:has(> .c-chip--toggle),
     padding: 0;
   }
 }
+
+/* Plan 992: a one-letter tab chip and the arrow-only pagination button are a fingertip wide too. */
+@media (max-width: $break-tablet-max) {
+  .c-chip--tab,
+  .c-pagination-controls .c-btn-ghost--sm {
+    min-inline-size: var(--tap);
+  }
+}

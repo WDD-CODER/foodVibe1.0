@@ -2,7 +2,7 @@ import { Component, signal } from '@angular/core'
 import { ComponentFixture, TestBed } from '@angular/core/testing'
 import { By } from '@angular/platform-browser'
 import { LucideAngularModule } from 'lucide-angular'
-import { ScrollRailComponent, normalizedScrollStart, railItems, sliverTrim } from './scroll-rail.component'
+import { ScrollRailComponent, normalizedScrollStart, railItems, settleShift, sliverTrim } from './scroll-rail.component'
 import { TranslationService } from '@services/translation.service'
 import { TEST_LUCIDE_ICONS } from 'src/testing/test-lucide-icons'
 import { PHONE_QUERY, TABLET_DOWN_QUERY } from '@utils/breakpoints'
@@ -499,6 +499,36 @@ describe('ScrollRailComponent whole items (plan 970)', () => {
     }
   })
 
+  for (const dir of ['rtl', 'ltr'] as const) {
+    it(`rests a ${dir} row on whole items after a jump (plan 992)`, () => {
+      fixture.componentInstance.dir.set(dir)
+      for (let width = 330; width <= 420; width += 3) {
+        setWidth(width)
+        for (const index of [0, 2, 4, 6, 9]) {
+          rail().centerChild(railItems(el('.sr-scroller'))[index] as HTMLElement, { instant: true })
+          rail().update()
+          expect(slivers())
+            .withContext(`${width}px, item ${index + 1}`)
+            .toEqual([])
+        }
+      }
+    })
+  }
+
+  it('makes a one-letter tab chip at least 44px by 44px (plan 992)', () => {
+    if (!matchMedia(TABLET_DOWN_QUERY).matches) {
+      pending('the test window is wider than a tablet')
+      return
+    }
+    const chip = document.body.appendChild(document.createElement('button'))
+    chip.className = 'c-chip c-chip--tab'
+    chip.textContent = 'א'
+    const box = chip.getBoundingClientRect()
+    chip.remove()
+    expect(box.width).toBeGreaterThanOrEqual(44)
+    expect(box.height).toBeGreaterThanOrEqual(44)
+  })
+
   it('does not trim a row whose items all fit', () => {
     fixture.componentInstance.items.set([1, 2])
     fixture.detectChanges()
@@ -517,6 +547,37 @@ describe('sliverTrim (plan 970)', () => {
   it('leaves an item that shows enough, and a row that fits', () => {
     expect(sliverTrim(spans, 216, 344)).toBe(0)
     expect(sliverTrim(spans, 344, 344)).toBe(0)
+  })
+})
+
+describe('settleShift (plan 992)', () => {
+  const spans = Array.from({ length: 10 }, (_, i) => ({ start: i * 80, size: 80 }))
+
+  function slivers(position: number): number[] {
+    return spans
+      .flatMap(({ start, size }) => [position + 330 - start, start + size - position])
+      .filter((visible) => visible >= 1 && visible < 16)
+  }
+
+  it('moves off a sliver at either edge, from any place in the row, and never past an end', () => {
+    for (let position = 3; position < 467; position++) {
+      const to = position + settleShift(spans, 330, 800, position)
+      expect(slivers(to)).withContext(`from ${position}`).toEqual([])
+      expect(to).toBeGreaterThanOrEqual(0)
+      expect(to).toBeLessThanOrEqual(470)
+    }
+  })
+
+  it('hides the sliver by its visible part', () => {
+    // 10px of the first item at the inline start.
+    expect(settleShift(spans, 360, 800, 70)).toBe(10)
+  })
+
+  it('returns 0 when nothing is cut, and at the start and the end of the row', () => {
+    // The fifth item centred: 45px of an item shows at each edge.
+    expect(settleShift(spans, 330, 800, 195)).toBe(0)
+    expect(settleShift(spans, 330, 800, 0)).toBe(0)
+    expect(settleShift(spans, 330, 800, 470)).toBe(0)
   })
 })
 
