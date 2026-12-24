@@ -234,5 +234,6 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - kit-checks -> `KIT_CHECKS: ok (9 checks)`; the Reuse Check rows now name the service file and the page's classes.
 - Card buttons use `[appDisabledWhy]` (key `why_busy`) while a save runs, not `[disabled]` (default disabled-explains-why).
 - `[ui]` 1007-1 and 1007-2: written, not run.
+- `node scripts/reuse-lint.mjs --check-registry` -> exit 1 on the run branch's registry too (11 short paths); wrote them in full in `docs/brain/component-families.md` -> exit 0, `REUSE: registry ok (164 families, 500 paths)`.
 - behaviour: while a confirm is being saved, cancel does nothing (the save cannot be called back) — reverse: drop the `isConfirming` test in `cancel()`.
 - behaviour: a reply over 4,000 characters shows in full and is cut to 4,000 only in the history sent back — reverse: send it uncut.
