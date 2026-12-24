@@ -467,3 +467,15 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 - [ ] A1: Take the redundant print button off the day schedule toolbar — day-schedule.page.html, day-schedule.page.ts, day-schedule.page.scss
 - [ ] A2: Drop the print button's text from the dictionary now that nothing uses it — public/assets/data/dictionary.json (key day_schedule_print)
 - [ ] A3: Add a test that the toolbar shows no print button — src/app/pages/day-schedule/day-schedule.page.spec.ts
+
+### Open after run style-fixes-1 (merged in #811, 1ac52137, 2026-12-24)
+- [ ] Run plans 1004 + 1005: `/orchestrate 1004,1005 <run name>` (dry run said WOULD START: yes; 1004 answered: tablet step, no new breakpoint)
+- [ ] Card 18 [human] (plan 992): /recipe-book at tablet width — the top bar's page-name row ends on a whole pill or none, also after pressing its round arrow
+- [ ] Cards 31–32 [human] (plan 996): in C:\coding projects\Cursor\foodVibe1.0 run `node scripts/qa/styleqa-seed-modules.mjs --target=local`, then with `--write`, then again (expect "already on"); then /menu-design/new opens for the QA user
+- [ ] Cards 37–40 [human] (plans 995, 997), API stopped: /daily-prep delete says "שגיאה בעת המחיקה"; /platform AI-usage row says "לא הצלחנו לטעון את הנתונים…"; guest request page cancel dialog buttons "ביטול" / "ביטול הבקשה" and failed cancel says "הביטול לא הצליח — נסו שוב"
+- [ ] Grade the run's exception list (27 items, 15 shown): `node scripts/decision-log.mjs grade --list .claude/orchestrator-runs/style-fixes-1/exception-list.json --run style-fixes-1 --no-reply --dir ../foodVibe1.0-orch-merge-style-fixes-1` unless the Human replies first; log the card replies with `decision-log.mjs cards`
+- [ ] Style QA follow-up drafts (report in the #811 description): scroll rail 1px sliver (32 pages, L6), app-counter tap targets (P1), rating stars tap size, column-carousel header tap targets, menu-intelligence 32 new findings
+- [ ] Sync kit v3.14.0 (released 2026-12-24) in ../foodVibe1.0-kitsync, merge the sync PR on the Human's `merge #N`
+- [ ] Kit: `next-plan-number.mjs` ignores 4-digit plan numbers (suggested 1000 when 1000–1003 existed); run-panel discovery lesson already sent to the kit brain
+- [ ] Inbox: the conversation list scrolls with the page, not inside its own area (seen by run D4/D6, older than plan 1001)
+- [ ] Stop wt-1's servers (served orch/style-fixes-1) and remove ../foodVibe1.0-orch-merge-style-fixes-1 once the grade above is done
