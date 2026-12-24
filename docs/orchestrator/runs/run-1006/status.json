@@ -1,0 +1,386 @@
+{
+  "run": "run-1006",
+  "branch": "orch/run-1006",
+  "base": "main",
+  "startedAt": "2026-12-24T16:53:22.506Z",
+  "mainShaAtStart": "15d4b2676e135c217c93f5acaa5e33de3522d68c",
+  "plans": {
+    "1006": {
+      "nnn": "1006",
+      "title": "The operator assistant answers questions about the kitchen's own data (server only)",
+      "branch": "feat/1006-operator-assistant-read-tools",
+      "state": "merged",
+      "round": 0,
+      "tier": "build",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-24T17:27:22.831Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-24T17:51:51.612Z"
+        }
+      },
+      "humanItems": [],
+      "history": [
+        {
+          "at": "2026-12-24T16:55:14.861Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-24T16:55:15.406Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-24T17:24:24.924Z",
+          "state": "parked",
+          "round": 0
+        },
+        {
+          "at": "2026-12-24T17:24:27.699Z",
+          "state": "asking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-24T17:27:22.068Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-24T17:27:22.838Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-24T17:30:57.452Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-24T17:51:37.140Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-24T17:51:51.614Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-24T17:52:47.326Z",
+          "state": "merging",
+          "round": 0
+        },
+        {
+          "at": "2026-12-24T17:52:57.486Z",
+          "state": "merged",
+          "round": 0
+        }
+      ],
+      "earlier": [
+        {
+          "nnn": "1006",
+          "title": "The operator assistant answers questions about the kitchen's own data (server only)",
+          "branch": "feat/1006-operator-assistant-read-tools",
+          "state": "asking",
+          "round": 0,
+          "tier": "build",
+          "models": {
+            "builder": {
+              "model": "sonnet",
+              "tier": "build",
+              "at": "2026-12-24T16:55:15.404Z"
+            }
+          },
+          "tiers": [
+            "build"
+          ],
+          "freeDiskGb": 15.2,
+          "reason": "asking 1006-1: replan needed: node kit-checks.mjs --base origin/orch/run-1006 --plan <plan> -> exit 1, reuse-registry-missing-piece: the rung-4 row for operator-api, operator-tools, operator-prompt and operator-turn needs a new family heading in docs/brain/component-families.md, which the Read-Write Scope does not include.",
+          "calls": [
+            {
+              "stage": "builder",
+              "model": "sonnet",
+              "seconds": 1749.1,
+              "tokens": {
+                "input": 4943784,
+                "output": 47891
+              },
+              "exit": 0
+            }
+          ]
+        }
+      ],
+      "tiers": [
+        "build"
+      ],
+      "freeDiskGb": 14.1,
+      "sha": "3e5c7b71bd1adbbd31780a5c85c5eea361d48f76",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 210.9,
+          "tokens": {
+            "input": 884637,
+            "output": 12769
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 52.4,
+          "tokens": {
+            "input": 651189,
+            "output": 7357
+          },
+          "exit": 0
+        }
+      ],
+      "checkedHead": "9fe106aa1454879153438cf1eb993312ae2f3af4"
+    }
+  },
+  "notes": [
+    {
+      "at": "2026-12-24T16:53:36.538Z",
+      "plan": "1006",
+      "text": "decided without the Human: advisor · readiness: the question up front (tests and manifest the plan needs) answered: approved: server/test/ai-known-metadata.test.js, server/test/ai-product-draft.test.js, server/test/modules-registry.test.js, server/test/price-list-prompt.test.js, docs/workflow-kit/manifest.json"
+    },
+    {
+      "at": "2026-12-24T16:55:14.644Z",
+      "plan": "1006",
+      "text": "the folder foodVibe1.0-orch-run-1006-1006 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-24T17:24:24.668Z",
+      "plan": "1006",
+      "text": "builder left undone (round 0): Family heading in docs/brain/component-families.md: outside the scope, so kit-checks still fails; [auto] pnpm run test:server as a whole suite: left to the gate"
+    },
+    {
+      "at": "2026-12-24T17:24:27.962Z",
+      "plan": "1006",
+      "text": "ask 1006-1 (scope, the Human or the advisor answers): May the builder add one family heading for the new operator modules to docs/brain/component-families.md?"
+    },
+    {
+      "at": "2026-12-24T17:24:28.214Z",
+      "plan": "1006",
+      "text": "ask 1006-1: advisor declined: more than 5 paths already added to this plan"
+    },
+    {
+      "at": "2026-12-24T17:26:28.863Z",
+      "plan": "1006",
+      "text": "ask 1006-1 answered by the human: approved: docs/brain/component-families.md"
+    },
+    {
+      "at": "2026-12-24T17:26:42.191Z",
+      "plan": "1006",
+      "text": "scope of plan 1006 extended on orch/run-1006 by the answer to 1006-1: docs/brain/component-families.md"
+    },
+    {
+      "at": "2026-12-24T17:26:50.309Z",
+      "plan": "1006",
+      "text": "scope of plan 1006 extended on main too: docs/brain/component-families.md"
+    },
+    {
+      "at": "2026-12-24T17:27:12.480Z",
+      "plan": "1006",
+      "text": "decided without the Human: plan file copied: plans/1006-operator-assistant-read-tools.plan.md was on main but not on orch/run-1006: the run copied it there (one commit) instead of asking"
+    },
+    {
+      "at": "2026-12-24T17:52:57.306Z",
+      "plan": "1006",
+      "text": "merge check: skipped — clean merge"
+    },
+    {
+      "at": "2026-12-24T17:52:58.056Z",
+      "plan": "1006",
+      "text": "decided without the Human: design: [design:operator-assistant] new family operator-assistant (nearest family: assistant-failure) — picture: (no picture: no catalog page set)"
+    },
+    {
+      "at": "2026-12-24T17:52:58.252Z",
+      "plan": "1006",
+      "text": "new design pieces of plan 1006 not shown: no ui.catalogRoute is set and the plan has no page of its own to render them on"
+    },
+    {
+      "at": "2026-12-24T17:54:45.987Z",
+      "text": "the folder foodVibe1.0-orch-merge-run-1006 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-24T17:54:46.250Z",
+      "text": "FINAL: same tree as plan 1006's gate — node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm, pnpm run build, pnpm run lint, pnpm run test:ci, node scripts/override-check.mjs, pnpm run lint:icons, pnpm run lint:no-native-select, node scripts/plan-ledger-check.mjs, node scripts/breadcrumbs-check.mjs, node scripts/ci-scope-check.mjs --checkout-branch"
+    },
+    {
+      "at": "2026-12-24T17:54:47.104Z",
+      "text": "builders at once: at most 1"
+    },
+    {
+      "at": "2026-12-24T17:54:47.521Z",
+      "text": "make this a default? get_item answers not_found when the API's 200 answer is not a document, for example an id spelled 'trash' or 'count' that reaches a list route — reverse: drop that check in getItem (trigger: list) — reply: default yes run-list"
+    }
+  ],
+  "attempts": 1,
+  "phase": "finished",
+  "freeDiskGb": 14.1,
+  "updatedAt": "2026-12-24T17:54:49.549Z",
+  "selfDecided": [
+    {
+      "plan": "1006",
+      "kind": "advisor · readiness",
+      "what": "the question up front (tests and manifest the plan needs) answered: approved: server/test/ai-known-metadata.test.js, server/test/ai-product-draft.test.js, server/test/modules-registry.test.js, server/test/price-list-prompt.test.js, docs/workflow-kit/manifest.json",
+      "why": "scope: 5 named file(s), none sensitive — the same rule as a scope ask",
+      "undo": "before merge it: on the run branch, drop those lines from the plan's scope block and git checkout origin/main -- server/test/ai-known-metadata.test.js server/test/ai-product-draft.test.js server/test/modules-registry.test.js server/test/price-list-prompt.test.js docs/workflow-kit/manifest.json",
+      "at": "2026-12-24T16:53:36.245Z",
+      "id": "S1"
+    },
+    {
+      "plan": "1006",
+      "kind": "plan file copied",
+      "what": "plans/1006-operator-assistant-read-tools.plan.md was on main but not on orch/run-1006: the run copied it there (one commit) instead of asking",
+      "why": "the plan was saved after the run branch was cut",
+      "undo": "nothing to undo: the same file as on main",
+      "at": "2026-12-24T17:27:11.365Z",
+      "id": "S2"
+    },
+    {
+      "plan": "1006",
+      "kind": "design",
+      "what": "[design:operator-assistant] new family operator-assistant (nearest family: assistant-failure) — picture: (no picture: no catalog page set)",
+      "why": "the plan added a design piece; no ui.catalogRoute is set, so no picture was taken",
+      "undo": "",
+      "at": "2026-12-24T17:52:57.868Z",
+      "id": "S3"
+    }
+  ],
+  "decisions": [
+    {
+      "id": "D1",
+      "plan": "1006",
+      "type": "behaviour",
+      "text": "behaviour: the 6,000-character cut drops rows of find_items only, so a long get_item document is passed whole (A4 cuts `items` only) — reverse: add a size cut for `item` in capResult in server/services/operator-tools.js",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D2",
+      "plan": "1006",
+      "type": "behaviour",
+      "text": "behaviour: get_item answers not_found when the API's 200 answer is not a document, for example an id spelled 'trash' or 'count' that reaches a list route — reverse: drop that check in getItem",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D3",
+      "plan": "1006",
+      "type": "seen",
+      "text": "seen: C:/coding projects/Cursor/foodVibe1.0/scripts/scope-check.mjs:128 — run from a worktree it reads the main folder, so it reported the main folder's .vscode/settings.json and server/assets/menu-fonts/Untitled as out of scope; the worktree copy says SCOPE: ok",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D4",
+      "plan": "1006",
+      "type": "seen",
+      "text": "seen: the BUILDER_SHELL hook refuses override-check, lint:icons, lint:no-native-select, plan-ledger-check and ci-scope-check as 'a whole suite' although they are listed CHECKS; I ran them in the form the hook suggests (`-- <test file>`); ci-scope-check answers 'skipped (branch \"\" is not feat/NNN-*)' and log-query answers 'SKIP: no database configured', so those two passes check",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D5",
+      "plan": "1006",
+      "type": "behaviour",
+      "text": "behaviour: get_item answers not_found when the API's 200 body is not a document (an id such as `count`, `search` or `trash` reaches a list route) — reverse: drop that check in server/services/operator-tools.js",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D6",
+      "plan": "1006",
+      "type": "behaviour",
+      "text": "behaviour: the 6,000-character cut drops rows of `items` only, so a long get_item document is passed whole — reverse: add a size cut for `item` in server/services/operator-tools.js",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D7",
+      "plan": "1006",
+      "type": "seen",
+      "text": "seen: docs/brain/component-families.md:1660 — `reuse-lint --check-registry` reports missing paths at lines 1660, 1674, 1682, 1690 and 1696 (for example services/event-quote.js and lib/demo-data.js); these entries are not from this plan",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D8",
+      "plan": "1006",
+      "type": "seen",
+      "text": "seen: C:/coding projects/Cursor/foodVibe1.0/scripts/scope-check.mjs:80 — run from a worktree by its main-checkout path, it checks the main checkout, so local edits there fail a plan's scope check",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D9",
+      "plan": "1006",
+      "type": "seen",
+      "text": "seen: the builder shell hook refuses direct calls to CHECKS entries such as `node scripts/override-check.mjs` and `pnpm run lint:icons` as whole suites (steps: run either one from a builder worktree)",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    }
+  ],
+  "finishedAt": "2026-12-24T17:54:49.546Z",
+  "finalGate": {
+    "ok": true,
+    "command": null,
+    "at": "2026-12-24T17:54:49.548Z",
+    "attempt": 1,
+    "blamed": []
+  }
+}
