@@ -458,13 +458,10 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 - [x] A7: Menu library — put the sort select and the direction button in one `.c-cluster` row, button `c-btn-ghost` with `data-testid="menu-sort-order"`; spec (same row, readable size) — `src/app/pages/menu-library/components/menu-library-list/menu-library-list.component.html`, `src/app/pages/menu-library/components/menu-library-list/menu-library-list.component.scss`, `src/app/pages/menu-library/components/menu-library-list/menu-library-list.component.spec.ts`
 - [ ] A8: Look once at the dashboard's embedded venue form (`/dashboard`, add venue) and write in Execution Notes one line: title shown, no back arrow, cancel closes — no file
 
-### Plan 1005 — Day schedule: remove the print button the Human finds redundant
-- [x] A1: Take the redundant print button off the day schedule toolbar — day-schedule.page.html, day-schedule.page.ts, day-schedule.page.scss
-- [x] A2: Drop the print button's text from the dictionary now that nothing uses it — public/assets/data/dictionary.json (key day_schedule_print)
-- [x] A3: Add a test that the toolbar shows no print button — src/app/pages/day-schedule/day-schedule.page.spec.ts
+### Open after run run-1004 (plans 1004 + 1005, merged in #813, ae2f93ec, 2026-12-24; 7 cards done)
+- [ ] Style QA follow-up drafts (report in the #813 description): day-schedule phone toolbar has 3 action buttons (P2-fac247ab); day-schedule title gutter / edge (V6-c837f6f2, V3-5182a4d1); scroll-rail 1px sliver also at day-schedule 1024 px (L6-db28c0ea, same as the #811 group)
 
 ### Open after run style-fixes-1 (merged in #811, 1ac52137, 2026-12-24)
-- [ ] Run plans 1004 + 1005: `/orchestrate 1004,1005 <run name>` (dry run said WOULD START: yes; 1004 answered: tablet step, no new breakpoint)
 - [ ] Card 18 [human] (plan 992): /recipe-book at tablet width — the top bar's page-name row ends on a whole pill or none, also after pressing its round arrow
 - [ ] Cards 31–32 [human] (plan 996): in C:\coding projects\Cursor\foodVibe1.0 run `node scripts/qa/styleqa-seed-modules.mjs --target=local`, then with `--write`, then again (expect "already on"); then /menu-design/new opens for the QA user
 - [ ] Cards 37–40 [human] (plans 995, 997), API stopped: /daily-prep delete says "שגיאה בעת המחיקה"; /platform AI-usage row says "לא הצלחנו לטעון את הנתונים…"; guest request page cancel dialog buttons "ביטול" / "ביטול הבקשה" and failed cancel says "הביטול לא הצליח — נסו שוב"
