@@ -1,0 +1,290 @@
+{
+  "run": "run-1004",
+  "branch": "orch/run-1004",
+  "base": "main",
+  "startedAt": "2026-12-24T11:50:43.125Z",
+  "mainShaAtStart": "548b120edf016e2d47d50493aa1acb1899165401",
+  "plans": {
+    "1004": {
+      "nnn": "1004",
+      "title": "Tablet lists: the round add button never covers a row checkbox",
+      "branch": "feat/1004-tablet-lists-add-button",
+      "state": "merged",
+      "round": 0,
+      "tier": "build",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-24T11:52:54.007Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-24T12:09:14.425Z"
+        }
+      },
+      "humanItems": [
+        "Inventory (`/inventory`), 600 px wide · scroll to the last row · its checkbox sits fully above or beside the round add button and a tap on it ticks the row; the button covers no part of it.",
+        "Same page at 768 px and at 820 px · the same: the last row's checkbox is fully tappable, not under the button.",
+        "Suppliers (`/suppliers`), 600, 768 and 820 px · scroll to the last row · its checkbox is fully tappable beside the button.",
+        "Inventory (`/inventory`), 1440 px · scroll to the end · the list looks as before (no new empty band under it).",
+        "Inventory (`/inventory`), 360 px · the list's end space is as after plan 1000 (unchanged)."
+      ],
+      "history": [
+        {
+          "at": "2026-12-24T11:52:53.197Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-24T11:52:54.009Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-24T12:06:45.702Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-24T12:09:02.910Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-24T12:09:14.427Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-24T12:09:53.614Z",
+          "state": "merging",
+          "round": 0
+        },
+        {
+          "at": "2026-12-24T12:10:03.960Z",
+          "state": "merged",
+          "round": 0
+        }
+      ],
+      "tiers": [
+        "build"
+      ],
+      "freeDiskGb": 10.5,
+      "sha": "4af092f30152e815488807925462e22a6ff30350",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 828.6,
+          "tokens": {
+            "input": 852310,
+            "output": 18252
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 35.6,
+          "tokens": {
+            "input": 154497,
+            "output": 3759
+          },
+          "exit": 0
+        }
+      ],
+      "checkedHead": "8f05841d8ff74d4b61a4f8effe241eacc5ded629"
+    },
+    "1005": {
+      "nnn": "1005",
+      "title": "Day schedule: remove the print button the Human finds redundant",
+      "branch": "feat/1005-day-schedule-no-print",
+      "state": "merged",
+      "round": 0,
+      "tier": "build",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-24T12:13:28.353Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-24T12:48:25.379Z"
+        }
+      },
+      "humanItems": [
+        "Day schedule (`/day-schedule`), 1440 px and 360 px · look at the toolbar · there is no \"הדפס\" chip and no printer icon; the date arrows and the event chips are as before, with no gap left where the chip was.",
+        "Report (`/report`), 1440 px · press \"הדפסה\" · the report still prints on one A4 sheet, as before."
+      ],
+      "history": [
+        {
+          "at": "2026-12-24T12:13:27.585Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-24T12:13:28.355Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-24T12:46:09.338Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-24T12:48:11.139Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-24T12:48:25.382Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-24T12:48:57.347Z",
+          "state": "merging",
+          "round": 0
+        },
+        {
+          "at": "2026-12-24T12:49:07.472Z",
+          "state": "merged",
+          "round": 0
+        }
+      ],
+      "tiers": [
+        "build"
+      ],
+      "freeDiskGb": 14.5,
+      "sha": "af13f442129e1f038336903dff200dc3811b7177",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 1957.8,
+          "tokens": {
+            "input": 918477,
+            "output": 15462
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 28.4,
+          "tokens": {
+            "input": 88572,
+            "output": 2183
+          },
+          "exit": 0
+        }
+      ],
+      "checkedHead": "2c8d7a4abccbfbb32bffab2e624c3672f216a6ca"
+    }
+  },
+  "notes": [
+    {
+      "at": "2026-12-24T11:52:52.982Z",
+      "plan": "1004",
+      "text": "the folder foodVibe1.0-orch-run-1004-1004 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-24T12:06:47.850Z",
+      "plan": "1004",
+      "text": "GATE: whole suites — left to the final gate (2 plans in this run)"
+    },
+    {
+      "at": "2026-12-24T12:10:03.743Z",
+      "plan": "1004",
+      "text": "merge check: skipped — clean merge"
+    },
+    {
+      "at": "2026-12-24T12:13:27.308Z",
+      "plan": "1005",
+      "text": "the folder foodVibe1.0-orch-run-1004-1005 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-24T12:46:06.347Z",
+      "plan": "1005",
+      "text": "builder left undone (round 0): e2e specs listed by FOCUSED_TESTS (e2e-qa/sweep.spec.ts, e2e/ui/751-4.spec.ts, e2e/ui/896-1.spec.ts): not run, because the builder folder has no running app or QA login; the two [human] Done-when items (toolbar at 1440 px and 360 px; report prints on one A4 sheet): left for the Human"
+    },
+    {
+      "at": "2026-12-24T12:46:11.549Z",
+      "plan": "1005",
+      "text": "GATE: whole suites — left to the final gate (2 plans in this run)"
+    },
+    {
+      "at": "2026-12-24T12:49:07.291Z",
+      "plan": "1005",
+      "text": "merge check: skipped — clean merge"
+    },
+    {
+      "at": "2026-12-24T12:51:01.462Z",
+      "text": "the folder foodVibe1.0-orch-merge-run-1004 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-24T12:51:01.808Z",
+      "text": "FINAL: same tree as plan 1005's gate — node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm, pnpm run build, pnpm run lint, node scripts/override-check.mjs, pnpm run lint:icons, pnpm run lint:no-native-select, node scripts/plan-ledger-check.mjs, node scripts/breadcrumbs-check.mjs, node scripts/ci-scope-check.mjs --checkout-branch skipped"
+    },
+    {
+      "at": "2026-12-24T13:03:00.167Z",
+      "text": "builders at once: at most 1"
+    }
+  ],
+  "attempts": 1,
+  "phase": "finished",
+  "freeDiskGb": 14.5,
+  "updatedAt": "2026-12-24T13:03:02.978Z",
+  "decisions": [
+    {
+      "id": "D1",
+      "plan": "1005",
+      "type": "seen",
+      "text": "seen: the builder shell hook refuses several CHECKS entries as 'a whole suite' (lint:icons, override-check, plan-ledger-check, breadcrumbs-check, ci-scope-check). To reproduce, run `node scripts/override-check.mjs` in a builder folder; I ran them in the `-- <spec file>` form the hook printed.",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D2",
+      "plan": "1005",
+      "type": "seen",
+      "text": "seen: C:/coding projects/Cursor/foodVibe1.0/scripts/scope-check.mjs:80 takes the repo root from its own location, so the main-folder copy checks the main folder. From this worktree it reported 'SCOPE: out' for .vscode/settings.json and server/assets/menu-fonts/Untitled, which are not in this branch; the worktree copy reports ok.",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D3",
+      "plan": "1005",
+      "type": "seen",
+      "text": "seen: scripts/ci-scope-check.mjs:49 skips with 'branch \"\" is not feat/NNN-*' when the CHECKS command is run without --branch or HEAD_REF, so that check verifies nothing in a builder run.",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    }
+  ],
+  "finishedAt": "2026-12-24T13:03:02.975Z",
+  "finalGate": {
+    "ok": true,
+    "command": null,
+    "at": "2026-12-24T13:03:02.977Z",
+    "attempt": 1,
+    "blamed": []
+  }
+}
