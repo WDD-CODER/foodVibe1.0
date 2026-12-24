@@ -603,7 +603,7 @@
       "idType": "/api/v1/data/purchaseOrders?limit=1"
     },
     {
-      "slug": "assistant",
+      "slug": "operator-assistant",
       "aliases": [
         "העוזר",
         "operator"
