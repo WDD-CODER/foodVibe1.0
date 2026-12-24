@@ -148,6 +148,16 @@ describe('DashboardOverviewComponent', () => {
     // Note: detectChanges() is called per-test so mock state is set before first render
   })
 
+  it('draws no page header, only one hidden heading (plan 998)', () => {
+    fixture.detectChanges()
+    const host = fixture.nativeElement as HTMLElement
+    expect(host.querySelector('app-page-header')).toBeNull()
+    const headings = host.querySelectorAll('h1')
+    expect(headings.length).toBe(1)
+    expect(headings[0].classList).toContain('visually-hidden')
+    expect(headings[0].textContent?.trim()).toBe('dashboard')
+  })
+
   // --- Lifecycle ---
 
   it('should create', () => {

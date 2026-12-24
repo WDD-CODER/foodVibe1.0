@@ -151,6 +151,20 @@ describe('DashboardPage', () => {
     expect(fixture.debugElement.query(By.css('[data-testid="dashboard-tab-overview"]'))).not.toBeNull()
   })
 
+  it('draws no header on the metadata tab, only one hidden heading (plan 998)', () => {
+    queryParamsSubject.next({ tab: 'metadata' })
+    fixture.detectChanges()
+    const host = fixture.nativeElement as HTMLElement
+    expect(host.querySelector('app-page-header')).toBeNull()
+    // Nothing else stands above the metadata manager: the deleted dashboard header included.
+    const layout = host.querySelector('[data-testid="dashboard-tab-metadata"]')!
+    expect(Array.from(layout.children, (el) => el.tagName.toLowerCase())).toEqual(['h1', 'app-metadata-manager'])
+    const headings = host.querySelectorAll('h1')
+    expect(headings.length).toBe(1)
+    expect(headings[0].classList).toContain('visually-hidden')
+    expect(headings[0].textContent?.trim()).toBe('metadata_manager')
+  })
+
   it('should render metadata layout when tab = metadata', () => {
     queryParamsSubject.next({ tab: 'metadata' })
     fixture.detectChanges()
