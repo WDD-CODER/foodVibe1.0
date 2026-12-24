@@ -125,7 +125,7 @@ export class PublicRequestStatusPage {
   }
 
   protected async cancel(): Promise<void> {
-    if (this.isCancelling_() || !(await this.confirm.open('pb_cancel_confirm'))) return
+    if (this.isCancelling_() || !(await this.confirm.open('pb_cancel_confirm', { saveLabel: 'pb_cancel' }))) return
     this.isCancelling_.set(true)
     const res = await this.api.cancel(this.slug, this.token)
     this.isCancelling_.set(false)
@@ -136,7 +136,7 @@ export class PublicRequestStatusPage {
     } else if (res.code === 'NOT_FOUND') {
       this.state_.set('not_found')
     } else {
-      this.userMsg.onSetErrorMsg(this.translation.translate('pb_send_failed'))
+      this.userMsg.onSetErrorMsg(this.translation.translate('pb_cancel_failed'))
     }
   }
 
@@ -156,7 +156,11 @@ export class PublicRequestStatusPage {
   }
 
   protected async cancelBooking(): Promise<void> {
-    if (this.isCancelling_() || !(await this.confirm.open('pb_cancel_booking_confirm'))) return
+    if (
+      this.isCancelling_() ||
+      !(await this.confirm.open('pb_cancel_booking_confirm', { saveLabel: 'pb_cancel_booking' }))
+    )
+      return
     this.isCancelling_.set(true)
     const res = await this.api.cancel(this.slug, this.token)
     this.isCancelling_.set(false)
@@ -167,7 +171,7 @@ export class PublicRequestStatusPage {
     } else if (res.code === 'NOT_FOUND') {
       this.state_.set('not_found')
     } else {
-      this.userMsg.onSetErrorMsg(this.translation.translate('pb_send_failed'))
+      this.userMsg.onSetErrorMsg(this.translation.translate('pb_cancel_failed'))
     }
   }
 
@@ -182,7 +186,7 @@ export class PublicRequestStatusPage {
       minutes: DEFAULT_MINUTES
     })
     if (text) downloadIcs(text)
-    else this.userMsg.onSetErrorMsg(this.translation.translate('save_failed'))
+    else this.userMsg.onSetErrorMsg(this.translation.translate('calendar_add_failed'))
   }
 
   /** The timer runs outside the zone so it never keeps the app (or a spec's `whenStable`) unstable. */

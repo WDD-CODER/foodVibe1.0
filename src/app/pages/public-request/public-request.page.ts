@@ -316,7 +316,7 @@ export class PublicRequestPage {
       location: this.profile_()?.address
     })
     if (text) downloadIcs(text)
-    else this.userMsg.onSetErrorMsg(this.translation.translate('save_failed'))
+    else this.userMsg.onSetErrorMsg(this.translation.translate('calendar_add_failed'))
   }
 
   protected async load(): Promise<void> {
@@ -464,7 +464,7 @@ export class PublicRequestPage {
       await navigator.clipboard.writeText(this.fullStatusLink_())
       this.userMsg.onSetSuccessMsg(this.translation.translate('fd_link_copied'))
     } catch {
-      this.userMsg.onSetErrorMsg(this.translation.translate('save_failed'))
+      this.userMsg.onSetErrorMsg(this.translation.translate('copy_failed'))
     }
   }
 

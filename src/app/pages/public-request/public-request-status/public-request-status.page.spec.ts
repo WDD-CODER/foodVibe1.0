@@ -95,7 +95,7 @@ describe('PublicRequestStatusPage (plan 555)', () => {
     await setup({ ok: true, status: status() })
     ;(el().querySelector('[data-testid="pb-cancel"]') as HTMLButtonElement).click()
     await settle()
-    expect(confirm.open).toHaveBeenCalledWith('pb_cancel_confirm')
+    expect(confirm.open).toHaveBeenCalledWith('pb_cancel_confirm', { saveLabel: 'pb_cancel' })
     expect(api.cancel).toHaveBeenCalledTimes(1)
     expect(el().querySelector('[data-testid="pb-status-text"]')?.textContent).toContain('pb_status_cancelled')
     expect(el().querySelector('[data-testid="pb-cancel"]')).toBeNull()
@@ -153,7 +153,7 @@ describe('PublicRequestStatusPage (plan 555)', () => {
       await setup({ ok: true, status: booked({ guestConfirmed: false, canCancel: true }) })
       ;(el().querySelector('[data-testid="pb-cancel-booking"]') as HTMLButtonElement).click()
       await settle()
-      expect(confirm.open).toHaveBeenCalledWith('pb_cancel_booking_confirm')
+      expect(confirm.open).toHaveBeenCalledWith('pb_cancel_booking_confirm', { saveLabel: 'pb_cancel_booking' })
       expect(api.cancel).toHaveBeenCalledTimes(1)
       expect(el().querySelector('[data-testid="pb-status-text"]')?.textContent).toContain('pb_status_cancelled')
     })
@@ -179,6 +179,46 @@ describe('PublicRequestStatusPage (plan 555)', () => {
       expect(el().querySelector('[data-testid="pb-cancel-booking"]')).toBeNull()
       expect(el().querySelector('[data-testid="pb-cancel-too-late"]')).toBeNull()
       expect(el().querySelector('[data-testid="pb-arrival-confirmed"]')).toBeNull()
+    })
+  })
+
+  describe('failures say their action (plan 997)', () => {
+    const booked = (date = '2030-01-01') =>
+      status({
+        status: 'approved',
+        booking: { date, time: '19:00', partySize: 4, status: 'confirmed', guestConfirmed: false, canCancel: true }
+      })
+    const userMsg = () => TestBed.inject(UserMsgService) as jasmine.SpyObj<UserMsgService>
+    const click = async (id: string) => {
+      ;(el().querySelector(`[data-testid="${id}"]`) as HTMLButtonElement).click()
+      await settle()
+    }
+
+    it('a failed request cancel says the cancel failed', async () => {
+      await setup({ ok: true, status: status() })
+      api.cancel.and.resolveTo({ ok: false, code: 'FAILED' })
+      await click('pb-cancel')
+      expect(userMsg().onSetErrorMsg).toHaveBeenCalledOnceWith('pb_cancel_failed')
+    })
+
+    it('a failed booking cancel says the cancel failed', async () => {
+      await setup({ ok: true, status: booked() })
+      api.cancel.and.resolveTo({ ok: false, code: 'FAILED' })
+      await click('pb-cancel-booking')
+      expect(userMsg().onSetErrorMsg).toHaveBeenCalledOnceWith('pb_cancel_failed')
+    })
+
+    it('a failed arrival confirm still says it was not sent', async () => {
+      await setup({ ok: true, status: booked() })
+      api.confirm.and.resolveTo({ ok: false, code: 'FAILED' })
+      await click('pb-confirm')
+      expect(userMsg().onSetErrorMsg).toHaveBeenCalledOnceWith('pb_send_failed')
+    })
+
+    it('a calendar file that cannot be built says the calendar add failed', async () => {
+      await setup({ ok: true, status: booked('not-a-date') })
+      await click('pb-calendar')
+      expect(userMsg().onSetErrorMsg).toHaveBeenCalledOnceWith('calendar_add_failed')
     })
   })
 
