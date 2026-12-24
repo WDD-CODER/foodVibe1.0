@@ -17,6 +17,7 @@ import { ReturnToService } from '@services/return-to.service'
 import { SourceFileService } from '@services/source-file.service'
 import { TranslationService } from '@services/translation.service'
 import { UnitRegistryService } from '@services/unit-registry.service'
+import { DESKTOP_QUERY } from '../../../../core/utils/breakpoints'
 import { MenuImportComponent } from './menu-import.component'
 
 type Row = {
@@ -136,7 +137,7 @@ describe('MenuImportComponent', () => {
     const before = frame.style.width
     frame.style.width = '1440px'
     try {
-      expect(window.matchMedia('(min-width: 1024px)').matches).toBeTrue()
+      expect(window.matchMedia(DESKTOP_QUERY).matches).toBeTrue()
       const grid = (fixture.nativeElement as HTMLElement).querySelector('.menu-import') as HTMLElement
       expect(getComputedStyle(grid).gridTemplateColumns.split(' ').length).toBe(1)
     } finally {
