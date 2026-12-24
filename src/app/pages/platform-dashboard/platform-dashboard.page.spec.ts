@@ -503,6 +503,36 @@ describe('PlatformDashboardPage', () => {
       expect(download).toHaveBeenCalledOnceWith({ groupBy: 'month', kind: 'scan' })
     })
 
+    it('plan 995: a failed read says load, a failed download says export, a failed toggle says save', async () => {
+      await setup([row('a')], [aiRow('b1', { label: 'Alpha' })])
+      const errorMsg = TestBed.inject(UserMsgService).onSetErrorMsg as jasmine.Spy
+      const admin = TestBed.inject(PlatformAdminService)
+      const page = fixture.componentInstance as unknown as {
+        loadAiUsage(): Promise<void>
+        toggleAiDrill(id: string): Promise<void>
+        exportAiCsv(): Promise<void>
+        exportFrontDeskCsv(): Promise<void>
+        toggleInternal(r: BusinessRow, e: Event): Promise<void>
+      }
+      const shown = async (act: () => Promise<void>): Promise<unknown> => {
+        errorMsg.calls.reset()
+        await act()
+        return errorMsg.calls.allArgs()
+      }
+
+      getAiUsage.and.rejectWith(new Error('down'))
+      expect(await shown(() => page.loadAiUsage())).toEqual([['load_failed']])
+      expect(await shown(() => page.toggleAiDrill('b1'))).toEqual([['load_failed']])
+      ;(admin.downloadAiUsageCsv as jasmine.Spy).and.rejectWith(new Error('down'))
+      expect(await shown(() => page.exportAiCsv())).toEqual([['export_failed']])
+      downloadFrontDeskCsv.and.rejectWith(new Error('down'))
+      expect(await shown(() => page.exportFrontDeskCsv())).toEqual([['export_failed']])
+      downloadFrontDeskCsv.and.resolveTo()
+      ;(admin.setInternal as jasmine.Spy).and.rejectWith(new Error('down'))
+      const event = { target: { checked: true } } as unknown as Event
+      expect(await shown(() => page.toggleInternal(row('a'), event))).toEqual([['save_failed']])
+    })
+
     it('shows the empty state when there are no calls', async () => {
       await setup([row('a')], [])
       const host = fixture.nativeElement as HTMLElement

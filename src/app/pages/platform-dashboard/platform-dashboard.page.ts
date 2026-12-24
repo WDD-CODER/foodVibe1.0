@@ -285,7 +285,7 @@ export class PlatformDashboardPage implements OnInit {
         message: 'Downloading the front desk CSV failed',
         context: { err: String(err) }
       })
-      this.userMsg.onSetErrorMsg(this.translation.translate('save_failed'))
+      this.userMsg.onSetErrorMsg(this.translation.translate('export_failed'))
     }
   }
 
@@ -298,7 +298,7 @@ export class PlatformDashboardPage implements OnInit {
         message: 'Loading the AI usage table failed',
         context: { err: String(err) }
       })
-      this.userMsg.onSetErrorMsg(this.translation.translate('save_failed'))
+      this.userMsg.onSetErrorMsg(this.translation.translate('load_failed'))
     } finally {
       this.aiLoading_.set(false)
     }
@@ -319,7 +319,7 @@ export class PlatformDashboardPage implements OnInit {
         message: 'Loading the AI usage breakdown failed',
         context: { err: String(err) }
       })
-      this.userMsg.onSetErrorMsg(this.translation.translate('save_failed'))
+      this.userMsg.onSetErrorMsg(this.translation.translate('load_failed'))
     }
   }
 
@@ -341,7 +341,7 @@ export class PlatformDashboardPage implements OnInit {
         message: 'Downloading the AI usage CSV failed',
         context: { err: String(err) }
       })
-      this.userMsg.onSetErrorMsg(this.translation.translate('save_failed'))
+      this.userMsg.onSetErrorMsg(this.translation.translate('export_failed'))
     }
   }
 

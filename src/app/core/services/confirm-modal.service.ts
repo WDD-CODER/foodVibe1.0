@@ -117,9 +117,10 @@ export class ConfirmModalService {
   private resolveSaveLabel(options?: ConfirmModalOptions): string {
     if (options?.saveLabel) return options.saveLabel
     const title = options?.title
-    if (!title) return 'save'
-    if (title.startsWith('approve_')) return `save_approved_${title.slice(8)}`
-    if (title.startsWith('add_')) return `save_${title.slice(4)}`
-    return 'save'
+    if (title?.startsWith('approve_')) return `save_approved_${title.slice(8)}`
+    if (title?.startsWith('add_')) return `save_${title.slice(4)}`
+    if (title?.startsWith('save')) return 'save'
+    if (title === 'remove' || title?.endsWith('_remove')) return 'remove'
+    return options?.variant === 'danger' ? 'delete' : 'confirm'
   }
 }

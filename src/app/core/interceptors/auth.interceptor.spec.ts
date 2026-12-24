@@ -322,6 +322,25 @@ describe('authInterceptor — 403 no_permission (plan 428)', () => {
     expect(error).toHaveBeenCalledWith(jasmine.objectContaining({ event: 'http.error' }))
   })
 
+  it('plan 995: a refused DELETE says the delete failed, once, and still logs save.refused', () => {
+    http.delete('/api/v1/data/products/x').subscribe({ error: () => undefined })
+    backend
+      .expectOne('/api/v1/data/products/x')
+      .flush({ error: 'Bad filter' }, { status: 400, statusText: 'Bad Request' })
+    expect(errorMsg).toHaveBeenCalledOnceWith('T:delete_error_generic')
+    expect(error).toHaveBeenCalledOnceWith(jasmine.objectContaining({ event: 'save.refused' }))
+  })
+
+  for (const method of ['POST', 'PUT']) {
+    it(`plan 995: a refused ${method} keeps the save-refused text`, () => {
+      http.request(method, '/api/v1/data/products', { body: {} }).subscribe({ error: () => undefined })
+      backend
+        .expectOne('/api/v1/data/products')
+        .flush({ error: 'Bad filter' }, { status: 400, statusText: 'Bad Request' })
+      expect(errorMsg).toHaveBeenCalledOnceWith(jasmine.stringContaining('save_refused_'))
+    })
+  }
+
   it('plan 540: a GET 400 shows no toast', () => {
     http.get('/api/v1/data/products?x=1').subscribe({ error: () => undefined })
     backend

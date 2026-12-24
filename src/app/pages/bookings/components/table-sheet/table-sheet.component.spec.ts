@@ -212,7 +212,7 @@ describe('TableSheetComponent (plan 686)', () => {
     confirmOpen.and.resolveTo(false)
     click('tsh-cancel')
     tick()
-    expect(confirmOpen).toHaveBeenCalledWith('bk_cancel_confirm')
+    expect(confirmOpen).toHaveBeenCalledWith('bk_cancel_confirm', { saveLabel: 'bk_cancel_yes' })
     expect(setStatus).not.toHaveBeenCalled()
     expect(out.closed).not.toHaveBeenCalled()
     confirmOpen.and.resolveTo(true)

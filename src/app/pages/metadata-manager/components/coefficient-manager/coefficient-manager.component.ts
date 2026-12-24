@@ -189,11 +189,11 @@ export class CoefficientManagerComponent {
   // Delete
   async onDeleteEventType(term: TaxonomyTermOf<'eventType'>): Promise<void> {
     const message = `${this.translation_.translate('confirm_delete')} "${this.translation_.translate(term.key)}"`
-    if (!(await this.confirmModal_.open(message, { variant: 'warning' }))) return
+    if (!(await this.confirmModal_.open(message, { variant: 'warning', saveLabel: 'delete' }))) return
     try {
       await this.taxonomy_.removeByKey('eventType', term.key)
       this.dropDraft(this.rowId('eventType', term))
-      this.userMsg_.onSetSuccessMsg(this.translation_.translate('metadata_updated_success'))
+      this.userMsg_.onSetSuccessMsg(this.translation_.translate('metadata_delete_success'))
     } catch (err) {
       this.reportError('remove', err)
     }

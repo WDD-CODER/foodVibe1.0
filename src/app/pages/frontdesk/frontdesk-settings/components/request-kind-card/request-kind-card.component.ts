@@ -202,7 +202,7 @@ export class RequestKindCardComponent {
   }
 
   protected async remove_(index: number): Promise<void> {
-    if (!(await this.confirm.open('fd_q_remove_confirm'))) return
+    if (!(await this.confirm.open('fd_q_remove_confirm', { saveLabel: 'remove' }))) return
     this.config.update((c) => ({ ...c, questions: c.questions.filter((_, i) => i !== index) }))
   }
 

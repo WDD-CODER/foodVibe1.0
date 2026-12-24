@@ -62,8 +62,10 @@ describe('RequestKindCardComponent (plan 553)', () => {
   it('removes a question only after the confirm says yes', async () => {
     setup({ ...emptyKindConfig(), enabled: true, questions: [q('a'), q('b')] })
     confirmAnswer = false
+    const ask = spyOn(TestBed.inject(ConfirmModalService), 'open').and.callThrough()
     ;(el().querySelector('[data-testid="remove-question"]') as HTMLButtonElement).click()
     await fixture.whenStable()
+    expect(ask).toHaveBeenCalledOnceWith('fd_q_remove_confirm', { saveLabel: 'remove' })
     expect(cfg().questions.length).toBe(2)
     confirmAnswer = true
     ;(el().querySelector('[data-testid="remove-question"]') as HTMLButtonElement).click()

@@ -297,6 +297,15 @@ describe('PrepDayPage', () => {
     expect(service.load.calls.count()).toBe(calls + 1)
   })
 
+  it('plan 995: a failed delete says the delete failed', async () => {
+    await open()
+    confirm.open.and.resolveTo(true)
+    service.remove.and.rejectWith(new Error('down'))
+    el().querySelector<HTMLElement>('[data-testid="pd-delete"]')!.click()
+    await harness.fixture.whenStable()
+    expect(userMsg.onSetErrorMsg).toHaveBeenCalledOnceWith('delete_error_generic')
+  })
+
   it('delete asks first; cancel removes nothing, confirm removes the sheet; hidden without the right', async () => {
     await open()
     confirm.open.and.resolveTo(false)
