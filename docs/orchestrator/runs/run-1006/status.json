@@ -143,6 +143,187 @@
         }
       ],
       "checkedHead": "9fe106aa1454879153438cf1eb993312ae2f3af4"
+    },
+    "1007": {
+      "nnn": "1007",
+      "title": "The operator assistant gets a chat page, with a confirm card for changes it proposes",
+      "branch": "feat/1007-operator-assistant-chat-page",
+      "state": "merged",
+      "round": 0,
+      "tier": "build",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-24T18:46:25.708Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-24T19:12:12.745Z"
+        }
+      },
+      "humanItems": [
+        "Assistant page (`/assistant`), 360 px and 1440 px, nothing typed yet · open the page · the title \"העוזר\" and the line \"שואלים בעברית פשוטה, והעוזר מחפש באפליקציה\"; in the middle a small robot icon with the message \"שאלו אותי אם יש לכם מוצר, מה יש במתכון, מי הספק או אילו אירועים מתקרבים\"; at the bottom a box \"מה תרצו לדעת?\" and a send button.",
+        "any page with a disabled button · hover it, or tap it on a phone · a tooltip says why it cannot be used — on `/assistant` with the box empty: hover the send button · a tooltip \"כתבו הודעה קודם\" shows.",
+        "a page with a blocked button · at phone width tap it, then tap elsewhere or scroll; on a desktop click it, then hover it · phone: the tooltip shows and then hides; desktop: a click shows nothing and hover shows it — on `/assistant` with the box empty, the send button is the blocked button.",
+        "Assistant page (`/assistant`), dev server with the AI key, 1440 px · type \"יש לי עגבניות?\" and press Enter · your line sits at one side; while you wait the dots \"העוזר כותב…\" show, then a bubble tagged \"העוזר\" answers from your real products (or says nothing was found); the box is empty again and ready to type. A small tick under the assistant's bubble is expected.",
+        "Assistant page (`/assistant`), 360 px · send two or three questions until the thread is longer than the screen · the thread scrolls inside its own area with the arrows (no browser scroll bar), the newest message is in view, the box stays at the bottom of the screen, and nothing scrolls sideways."
+      ],
+      "history": [
+        {
+          "at": "2026-12-24T18:46:24.902Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-24T18:46:25.710Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-24T19:09:44.916Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-24T19:12:02.344Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-24T19:12:12.747Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-24T19:13:22.778Z",
+          "state": "merging",
+          "round": 0
+        },
+        {
+          "at": "2026-12-24T19:13:33.124Z",
+          "state": "merged",
+          "round": 0
+        }
+      ],
+      "tiers": [
+        "build"
+      ],
+      "freeDiskGb": 13.9,
+      "sha": "1cb09fbea2e91a16fc0f7c1826da25ad577f2ada",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 1395.8,
+          "tokens": {
+            "input": 212604,
+            "output": 2264
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 66.5,
+          "tokens": {
+            "input": 516296,
+            "output": 9035
+          },
+          "exit": 0
+        }
+      ],
+      "checkedHead": "c9528b55a922ca44f9d96e6e21fc0b8860515453"
+    },
+    "1008": {
+      "nnn": "1008",
+      "title": "The operator assistant adds and changes a supplier or a client after the member confirms",
+      "branch": "feat/1008-operator-assistant-confirmed-writes",
+      "state": "merged",
+      "round": 0,
+      "tier": "build",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-24T19:16:11.130Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-24T19:27:16.972Z"
+        }
+      },
+      "humanItems": [
+        "Assistant page (`/assistant`), dev server with the AI key, owner account, 1440 px · type \"תוסיף ספק בשם ירקות הגליל, טלפון 050-1234567\" and press Enter · a short answer says a card is ready, and a card \"להוסיף ספק?\" shows two rows, \"שם\" with \"ירקות הגליל\" and \"טלפון\" with the number; open `/suppliers/list` in another tab · the supplier is not there yet; press \"אישור\" on the card · the card goes, a line \"נוסף: ירקות הגליל\" appears in the thread, and after a refresh the supplier is in the list.",
+        "Assistant page (`/assistant`), same setup · type \"תוסיף לקוח בשם דנה כהן\" (no phone) · the assistant asks for the phone and shows no card; then type \"הטלפון שלה 052-7654321\" · a card \"להוסיף לקוח?\" shows the name and the phone; press \"ביטול\" · the line \"בוטל. שום דבר לא נשמר.\" appears and `/clients` has no new client.",
+        "Assistant page (`/assistant`), same setup · type \"תשנה את הטלפון של ירקות הגליל ל-052-7654321\" · a card \"לעדכן ספק?\" shows the \"טלפון\" row with the old number crossed out and the new one; press \"אישור\" · the line \"עודכן: ירקות הגליל\" appears and the supplier's page shows the new phone.",
+        "Assistant page (`/assistant`), same setup · type \"מחק את הספק ירקות הגליל\" and then \"תשנה את המחיר של עגבניות ל-5\" · the assistant says it cannot do each one, in one sentence, and no card appears."
+      ],
+      "history": [
+        {
+          "at": "2026-12-24T19:16:10.508Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-24T19:16:11.131Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-24T19:24:47.202Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-24T19:27:06.288Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-24T19:27:16.974Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-24T19:28:20.717Z",
+          "state": "merging",
+          "round": 0
+        },
+        {
+          "at": "2026-12-24T19:28:30.098Z",
+          "state": "merged",
+          "round": 0
+        }
+      ],
+      "tiers": [
+        "build"
+      ],
+      "freeDiskGb": 14.8,
+      "sha": "83ccd8116c4b70fe62f01b0901e81bde085a699b",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 512.9,
+          "tokens": {
+            "input": 2650877,
+            "output": 57727
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 60.2,
+          "tokens": {
+            "input": 631083,
+            "output": 8422
+          },
+          "exit": 0
+        }
+      ],
+      "checkedHead": "1d0628f412b3c38e397daa4d335fd610277080cf"
     }
   },
   "notes": [
@@ -221,12 +402,65 @@
     {
       "at": "2026-12-24T17:54:47.521Z",
       "text": "make this a default? get_item answers not_found when the API's 200 answer is not a document, for example an id spelled 'trash' or 'count' that reaches a list route — reverse: drop that check in getItem (trigger: list) — reply: default yes run-list"
+    },
+    {
+      "at": "2026-12-24T18:46:24.593Z",
+      "plan": "1007",
+      "text": "the folder foodVibe1.0-orch-run-1006-1007 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-24T19:09:41.691Z",
+      "plan": "1007",
+      "text": "builder left undone (round 0): [ui] 1007-1: written, not run; [ui] 1007-2: written, not run; ng build (Done-when): not run here, left to the gate with pnpm run build"
+    },
+    {
+      "at": "2026-12-24T19:09:47.560Z",
+      "plan": "1007",
+      "text": "GATE: whole suites — left to the final gate (2 plans in this run)"
+    },
+    {
+      "at": "2026-12-24T19:09:47.754Z",
+      "plan": "1007",
+      "text": "GATE: the plan's own Done-when names the whole suite pnpm run test:server — its run in the final gate is that item's evidence"
+    },
+    {
+      "at": "2026-12-24T19:13:32.952Z",
+      "plan": "1007",
+      "text": "merge check: skipped — clean merge"
+    },
+    {
+      "at": "2026-12-24T19:16:10.279Z",
+      "plan": "1008",
+      "text": "the folder foodVibe1.0-orch-run-1006-1008 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-24T19:24:49.803Z",
+      "plan": "1008",
+      "text": "GATE: whole suites — left to the final gate (2 plans in this run)"
+    },
+    {
+      "at": "2026-12-24T19:24:49.992Z",
+      "plan": "1008",
+      "text": "GATE: the plan's own Done-when names the whole suite pnpm run test:server — its run in the final gate is that item's evidence"
+    },
+    {
+      "at": "2026-12-24T19:28:29.910Z",
+      "plan": "1008",
+      "text": "merge check: skipped — clean merge"
+    },
+    {
+      "at": "2026-12-24T19:29:22.512Z",
+      "text": "FINAL: same tree as plan 1008's gate — node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm, pnpm run build, pnpm run lint, node scripts/override-check.mjs, pnpm run lint:icons, pnpm run lint:no-native-select, node scripts/plan-ledger-check.mjs, node scripts/breadcrumbs-check.mjs, node scripts/ci-scope-check.mjs --checkout-branch skipped"
+    },
+    {
+      "at": "2026-12-24T19:55:35.116Z",
+      "text": "builders at once: at most 1"
     }
   ],
-  "attempts": 1,
+  "attempts": 2,
   "phase": "finished",
-  "freeDiskGb": 14.1,
-  "updatedAt": "2026-12-24T17:54:49.549Z",
+  "freeDiskGb": 14.8,
+  "updatedAt": "2026-12-24T19:55:37.932Z",
   "selfDecided": [
     {
       "plan": "1006",
@@ -373,13 +607,65 @@
       "confidence": null,
       "rec": "",
       "why": ""
+    },
+    {
+      "id": "D10",
+      "plan": "1007",
+      "type": "behaviour",
+      "text": "behaviour: while a confirmed change is being saved, cancel and Escape do nothing, because the save cannot be called back — reverse: remove the isConfirming test in OperatorChatService.cancel()",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D11",
+      "plan": "1007",
+      "type": "behaviour",
+      "text": "behaviour: a reply over 4,000 characters shows in full and is cut to 4,000 only in the history sent with the next turn, so the server does not refuse it — reverse: send the text uncut in turn_()",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D12",
+      "plan": "1008",
+      "type": "behaviour",
+      "text": "behaviour: a client's changed phone that another client already has gets no card (already_exists), as the Must Have 'before a card' line says; A3 names only the supplier rename check — reverse: limit findDuplicate on updates to suppliers in server/services/operator-write-tools.js",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D13",
+      "plan": "1008",
+      "type": "seen",
+      "text": "seen: C:/coding projects/Cursor/foodVibe1.0/scripts/scope-check.mjs:80 takes the repo root from its own folder, so running the main folder's copy from a worktree checks the main folder and reports a false 'SCOPE: out'",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
     }
   ],
-  "finishedAt": "2026-12-24T17:54:49.546Z",
+  "finishedAt": "2026-12-24T19:55:37.930Z",
   "finalGate": {
     "ok": true,
     "command": null,
-    "at": "2026-12-24T17:54:49.548Z",
+    "at": "2026-12-24T19:55:37.932Z",
     "attempt": 1,
     "blamed": []
   }

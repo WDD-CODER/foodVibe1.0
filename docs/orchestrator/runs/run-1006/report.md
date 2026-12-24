@@ -1,8 +1,8 @@
 # Orchestrator run run-1006
 
-Run branch: `orch/run-1006` (from `origin/main` at 15d4b26) · started 2026-12-24T16:53:22.506Z · finished 2026-12-24T17:54:49.546Z
-Result: 1 merged, 0 parked, skipped or left out, 1 in the run (counted from git and status.json).
-`main` untouched: yes (4 plan/todo file(s) changed on main) — origin/main is 5a887fa.
+Run branch: `orch/run-1006` (from `origin/main` at 15d4b26) · started 2026-12-24T16:53:22.506Z · finished 2026-12-24T19:55:37.930Z
+Result: 3 merged, 0 parked, skipped or left out, 3 in the run (counted from git and status.json).
+`main` untouched: yes (4 plan/todo file(s) changed on main) — origin/main is 7e947b9.
 
 Final gate: ok (attempt 1)
 
@@ -32,12 +32,23 @@ Final gate: ok (attempt 1)
 | Plan | State | Rounds | Builder tier | Merge | Why |
 | --- | --- | --- | --- | --- | --- |
 | 1006 The operator assistant answers questions about the kitchen's own data (server only) | merged | 0 | build | 3e5c7b7 |  |
+| 1007 The operator assistant gets a chat page, with a confirm card for changes it proposes | merged | 0 | build | 1cb09fb |  |
+| 1008 The operator assistant adds and changes a supplier or a client after the member confirms | merged | 0 | build | 83ccd81 |  |
 
 ## Scorecard
 
-- Wall: 59.6 min · gate passes: 1 · asks raised mid-run: 1
-- Minutes per state (summed over plans): building 32.8 · gate 20.7 · asking 2.9 · checking 1.2 · merging 0.2 · parked 0
-- Checks left out (cached, skipped, not run, same tree): 0, about 0 min saved
+- Wall: 155.1 min · gate passes: 3 · asks raised mid-run: 1
+- Minutes per state (summed over plans): building 64.7 · gate 25.3 · checking 3.8 · asking 2.9 · merging 0.5 · parked 0
+- Checks left out (cached, skipped, not run, same tree): 9, about 2 min saved
+  - final: node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm — 0.2 s
+  - final: pnpm run build — 74.7 s
+  - final: pnpm run lint — 40.7 s
+  - final: node scripts/override-check.mjs — 0.1 s
+  - final: pnpm run lint:icons — 1.7 s
+  - final: pnpm run lint:no-native-select — 1.5 s
+  - final: node scripts/plan-ledger-check.mjs — 0.2 s
+  - final: node scripts/breadcrumbs-check.mjs — 0.2 s
+  - final: node scripts/ci-scope-check.mjs --checkout-branch — 0.1 s
 
 ## App errors since the run started
 
@@ -63,6 +74,10 @@ triage: shadow · agreement (last 50): 56% · collapsed: 0 · ask: 0 · follow-u
 - D7 · 1006 · none · seen: docs/brain/component-families.md:1660 — `reuse-lint --check-registry` reports missing paths at lines 1660, 1674, 1682, 1690 and 1696 (for example services/event-quote.js and lib/demo-data.js); these entries are not from this plan
 - D8 · 1006 · none · seen: C:/coding projects/Cursor/foodVibe1.0/scripts/scope-check.mjs:80 — run from a worktree by its main-checkout path, it checks the main checkout, so local edits there fail a plan's scope check
 - D9 · 1006 · none · seen: the builder shell hook refuses direct calls to CHECKS entries such as `node scripts/override-check.mjs` and `pnpm run lint:icons` as whole suites (steps: run either one from a builder worktree)
+- D10 · 1007 · none · behaviour: while a confirmed change is being saved, cancel and Escape do nothing, because the save cannot be called back — reverse: remove the isConfirming test in OperatorChatService.cancel()
+- D11 · 1007 · none · behaviour: a reply over 4,000 characters shows in full and is cut to 4,000 only in the history sent with the next turn, so the server does not refuse it — reverse: send the text uncut in turn_()
+- D12 · 1008 · none · behaviour: a client's changed phone that another client already has gets no card (already_exists), as the Must Have 'before a card' line says; A3 names only the supplier rename check — reverse: limit findDuplicate on updates to suppliers in server/services/operator-write-tools.js
+- D13 · 1008 · none · seen: C:/coding projects/Cursor/foodVibe1.0/scripts/scope-check.mjs:80 takes the repo root from its own folder, so running the main folder's copy from a worktree checks the main folder and reports a false 'SCOPE: out'
 
 ## Run notes
 
@@ -82,15 +97,40 @@ triage: shadow · agreement (last 50): 56% · collapsed: 0 · ask: 0 · follow-u
 - FINAL: same tree as plan 1006's gate — node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm, pnpm run build, pnpm run lint, pnpm run test:ci, node scripts/override-check.mjs, pnpm run lint:icons, pnpm run lint:no-native-select, node scripts/plan-ledger-check.mjs, node scripts/breadcrumbs-check.mjs, node scripts/ci-scope-check.mjs --checkout-branch
 - builders at once: at most 1
 - make this a default? get_item answers not_found when the API's 200 answer is not a document, for example an id spelled 'trash' or 'count' that reaches a list route — reverse: drop that check in getItem (trigger: list) — reply: default yes run-list
+- 1007: the folder foodVibe1.0-orch-run-1006-1007 was installed (root, scripts, server)
+- 1007: builder left undone (round 0): [ui] 1007-1: written, not run; [ui] 1007-2: written, not run; ng build (Done-when): not run here, left to the gate with pnpm run build
+- 1007: GATE: whole suites — left to the final gate (2 plans in this run)
+- 1007: GATE: the plan's own Done-when names the whole suite pnpm run test:server — its run in the final gate is that item's evidence
+- 1007: merge check: skipped — clean merge
+- 1008: the folder foodVibe1.0-orch-run-1006-1008 was installed (root, scripts, server)
+- 1008: GATE: whole suites — left to the final gate (2 plans in this run)
+- 1008: GATE: the plan's own Done-when names the whole suite pnpm run test:server — its run in the final gate is that item's evidence
+- 1008: merge check: skipped — clean merge
+- FINAL: same tree as plan 1008's gate — node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm, pnpm run build, pnpm run lint, node scripts/override-check.mjs, pnpm run lint:icons, pnpm run lint:no-native-select, node scripts/plan-ledger-check.mjs, node scripts/breadcrumbs-check.mjs, node scripts/ci-scope-check.mjs --checkout-branch skipped
+- builders at once: at most 1
 
 ## Models per agent
 
 - 1006 builder: sonnet
 - 1006 reviewer: sonnet
+- 1007 builder: sonnet
+- 1007 reviewer: sonnet
+- 1008 builder: sonnet
+- 1008 reviewer: sonnet
 
 ## What only the Human can do
 
-- nothing to validate
+### The plans' [human] items (no UI check ran)
+
+1. 1007 The operator assistant gets a chat page, with a confirm card for changes it proposes: Assistant page (`/assistant`), 360 px and 1440 px, nothing typed yet · open the page · the title "העוזר" and the line "שואלים בעברית פשוטה, והעוזר מחפש באפליקציה"; in the middle a small robot icon with the message "שאלו אותי אם יש לכם מוצר, מה יש במתכון, מי הספק או אילו אירועים מתקרבים"; at the bottom a box "מה תרצו לדעת?" and a send button.
+2. 1007 The operator assistant gets a chat page, with a confirm card for changes it proposes: any page with a disabled button · hover it, or tap it on a phone · a tooltip says why it cannot be used — on `/assistant` with the box empty: hover the send button · a tooltip "כתבו הודעה קודם" shows.
+3. 1007 The operator assistant gets a chat page, with a confirm card for changes it proposes: a page with a blocked button · at phone width tap it, then tap elsewhere or scroll; on a desktop click it, then hover it · phone: the tooltip shows and then hides; desktop: a click shows nothing and hover shows it — on `/assistant` with the box empty, the send button is the blocked button.
+4. 1007 The operator assistant gets a chat page, with a confirm card for changes it proposes: Assistant page (`/assistant`), dev server with the AI key, 1440 px · type "יש לי עגבניות?" and press Enter · your line sits at one side; while you wait the dots "העוזר כותב…" show, then a bubble tagged "העוזר" answers from your real products (or says nothing was found); the box is empty again and ready to type. A small tick under the assistant's bubble is expected.
+5. 1007 The operator assistant gets a chat page, with a confirm card for changes it proposes: Assistant page (`/assistant`), 360 px · send two or three questions until the thread is longer than the screen · the thread scrolls inside its own area with the arrows (no browser scroll bar), the newest message is in view, the box stays at the bottom of the screen, and nothing scrolls sideways.
+6. 1008 The operator assistant adds and changes a supplier or a client after the member confirms: Assistant page (`/assistant`), dev server with the AI key, owner account, 1440 px · type "תוסיף ספק בשם ירקות הגליל, טלפון 050-1234567" and press Enter · a short answer says a card is ready, and a card "להוסיף ספק?" shows two rows, "שם" with "ירקות הגליל" and "טלפון" with the number; open `/suppliers/list` in another tab · the supplier is not there yet; press "אישור" on the card · the card goes, a line "נוסף: ירקות הגליל" appears in the thread, and after a refresh the supplier is in the list.
+7. 1008 The operator assistant adds and changes a supplier or a client after the member confirms: Assistant page (`/assistant`), same setup · type "תוסיף לקוח בשם דנה כהן" (no phone) · the assistant asks for the phone and shows no card; then type "הטלפון שלה 052-7654321" · a card "להוסיף לקוח?" shows the name and the phone; press "ביטול" · the line "בוטל. שום דבר לא נשמר." appears and `/clients` has no new client.
+8. 1008 The operator assistant adds and changes a supplier or a client after the member confirms: Assistant page (`/assistant`), same setup · type "תשנה את הטלפון של ירקות הגליל ל-052-7654321" · a card "לעדכן ספק?" shows the "טלפון" row with the old number crossed out and the new one; press "אישור" · the line "עודכן: ירקות הגליל" appears and the supplier's page shows the new phone.
+9. 1008 The operator assistant adds and changes a supplier or a client after the member confirms: Assistant page (`/assistant`), same setup · type "מחק את הספק ירקות הגליל" and then "תשנה את המחיר של עגבניות ל-5" · the assistant says it cannot do each one, in one sentence, and no card appears.
 
 - Review and merge the run branch (PowerShell, one line each):
 
