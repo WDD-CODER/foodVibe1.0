@@ -148,6 +148,16 @@ describe('DashboardOverviewComponent', () => {
     // Note: detectChanges() is called per-test so mock state is set before first render
   })
 
+  it('draws no page header, only one hidden heading (plan 998)', () => {
+    fixture.detectChanges()
+    const host = fixture.nativeElement as HTMLElement
+    expect(host.querySelector('app-page-header')).toBeNull()
+    const headings = host.querySelectorAll('h1')
+    expect(headings.length).toBe(1)
+    expect(headings[0].classList).toContain('visually-hidden')
+    expect(headings[0].textContent?.trim()).toBe('dashboard')
+  })
+
   // --- Lifecycle ---
 
   it('should create', () => {
@@ -226,6 +236,28 @@ describe('DashboardOverviewComponent', () => {
     expect(feet.length).toBe(4)
     for (const foot of feet) expect(Math.abs(foot.top - feet[0].top)).toBeLessThanOrEqual(1)
     for (const tile of tiles) expect(Math.abs(tile.height - tiles[0].height)).toBeLessThanOrEqual(1)
+    host.remove()
+  })
+
+  it('keeps the tile title and number together, without browser margins (plan 989)', () => {
+    const host = fixture.nativeElement as HTMLElement
+    host.style.display = 'block'
+    host.style.inlineSize = '360px'
+    document.body.appendChild(host)
+    fixture.detectChanges()
+    host.querySelector<HTMLElement>('.kpi-grid')!.style.gridTemplateColumns = '1fr'
+
+    const tiles = Array.from(host.querySelectorAll('article.kpi-tile'))
+    expect(tiles.length).toBe(4)
+    for (const tile of tiles) {
+      const top = tile.querySelector('.c-stat-tile__top')!
+      const value = tile.querySelector('.c-stat-tile__value')!
+      for (const part of [tile.querySelector('.c-stat-tile__label')!, value]) {
+        expect(getComputedStyle(part).marginBlockStart).toBe('0px')
+        expect(getComputedStyle(part).marginBlockEnd).toBe('0px')
+      }
+      expect(value.getBoundingClientRect().top - top.getBoundingClientRect().bottom).toBeLessThanOrEqual(8)
+    }
     host.remove()
   })
 

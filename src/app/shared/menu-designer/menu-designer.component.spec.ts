@@ -80,6 +80,44 @@ describe('MenuDesignerComponent', () => {
     }).compileComponents()
   })
 
+  // A media query reads the window's width, which a test cannot resize: the drawn designer and the page's styles are
+  // copied into a frame of the wanted width, and its computed styles are read there.
+  const previewStyleAt = (width: number): { overflowX: string; overflowY: string; maxBlockSize: string } => {
+    const viewport = document.createElement('iframe')
+    viewport.style.width = `${width}px`
+    viewport.style.height = '700px'
+    document.body.appendChild(viewport)
+    const inner = viewport.contentDocument as Document
+    // The rules as text, not the <link> itself: a copied link would load too late to be read here.
+    const sheet = inner.createElement('style')
+    sheet.textContent = Array.from(document.styleSheets)
+      // Another origin's sheet (the web fonts) does not let its rules be read, and none of them matter here.
+      .filter((styleSheet) => !styleSheet.href || styleSheet.href.startsWith(location.origin))
+      .flatMap((styleSheet) => Array.from(styleSheet.cssRules, (rule) => rule.cssText))
+      .join('\n')
+    inner.head.appendChild(sheet)
+    inner.body.appendChild(fixture.nativeElement.cloneNode(true))
+    const preview = inner.querySelector('.menu-designer__preview') as HTMLElement
+    const { overflowX, overflowY, maxBlockSize } = (viewport.contentWindow as Window).getComputedStyle(preview)
+    viewport.remove()
+    return { overflowX, overflowY, maxBlockSize }
+  }
+
+  it('shows the whole sample page below the desktop width: no cap and no scroll of its own', () => {
+    create()
+    for (const width of [360, 768, 1023]) {
+      const style = previewStyleAt(width)
+      expect(style).toEqual({ overflowX: 'visible', overflowY: 'visible', maxBlockSize: 'none' })
+    }
+  })
+
+  it('keeps the capped, scrolling preview on a computer', () => {
+    create()
+    const style = previewStyleAt(1440)
+    expect(style.overflowY).toBe('auto')
+    expect(style.maxBlockSize).not.toBe('none')
+  })
+
   it('shows only the sample menu, the AI box and a closed fine-tune section', () => {
     create()
     expect(frame().srcdoc).toContain('תפריט ערב')

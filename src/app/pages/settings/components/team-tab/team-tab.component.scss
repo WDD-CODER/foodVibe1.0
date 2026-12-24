@@ -17,7 +17,10 @@
 
   .team-actions {
     display: flex;
+    flex-wrap: wrap;
     justify-content: center;
+    align-items: center;
+    gap: var(--space-2);
   }
 
   .team-form {

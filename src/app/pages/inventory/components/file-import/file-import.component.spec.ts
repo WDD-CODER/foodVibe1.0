@@ -124,6 +124,51 @@ describe('FileImportComponent', () => {
     expect(text('file-import-found')).toBe('')
   })
 
+  it('plan 994: a phone stacks the three actions at one width, a wide screen keeps one row', async () => {
+    await setup()
+    // The stack rule is a media query, so the component is drawn in a frame: the frame's width is its viewport.
+    const frame = document.createElement('iframe')
+    frame.style.border = '0'
+    document.body.appendChild(frame)
+    const inner = frame.contentDocument!
+    const style = inner.createElement('style')
+    style.textContent = Array.from(document.styleSheets)
+      .flatMap((sheet) => {
+        // A cross-origin sheet (a web font another spec added) cannot be read, and its rules are not needed here.
+        try {
+          return Array.from(sheet.cssRules).map((rule) => rule.cssText)
+        } catch {
+          return []
+        }
+      })
+      .join('\n')
+    inner.head.appendChild(style)
+    inner.body.style.margin = '0'
+    inner.body.appendChild(fixture.nativeElement)
+    const boxes = (): DOMRect[] =>
+      ['choose', 'template', 'export-prices'].map((id) =>
+        inner.querySelector(`[data-testid="file-import-${id}"]`)!.getBoundingClientRect()
+      )
+
+    frame.style.inlineSize = '20rem'
+    const narrow = boxes()
+    expect(Math.abs(narrow[1].width - narrow[0].width)).toBeLessThanOrEqual(1)
+    expect(Math.abs(narrow[2].width - narrow[0].width)).toBeLessThanOrEqual(1)
+    expect(new Set(narrow.map((box) => Math.round(box.top))).size).toBe(3)
+
+    frame.style.inlineSize = '60rem'
+    expect(new Set(boxes().map((box) => Math.round(box.top))).size).toBe(1)
+    frame.remove()
+  })
+
+  it('plan 994: the empty state has no button, so the template download shows once', async () => {
+    await setup()
+    const host = fixture.nativeElement as HTMLElement
+    expect(host.querySelector('[data-testid="file-import-empty"] button')).toBeNull()
+    expect(host.querySelectorAll('[data-testid="file-import-template"]').length).toBe(1)
+    expect(host.textContent!.split('file_import_template').length - 1).toBe(1)
+  })
+
   it('guesses the columns, counts new, changed and same rows and enables save', async () => {
     await setup()
     await choose('שם,יחידה,מחיר\nקמח,kg,5\nשמן,liter,10\nעגבניה,kg,3\n,kg,2\n')

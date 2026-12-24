@@ -71,6 +71,17 @@ describe('OpeningDetailsBannerComponent', () => {
     expect(userMsg.onSetErrorMsg).toHaveBeenCalledOnceWith('save_failed')
   })
 
+  it('the message button is flat and the panel keeps its own border and shadow (plan 985)', () => {
+    setup()
+    const main = getComputedStyle(button('opening-banner-main'))
+    expect(main.backgroundColor).toBe('rgba(0, 0, 0, 0)')
+    expect(main.borderTopWidth).toBe('0px')
+    expect(main.boxShadow).toBe('none')
+    const panel = getComputedStyle(el().querySelector('.c-glass-panel') as HTMLElement)
+    expect(panel.borderTopWidth).not.toBe('0px')
+    expect(panel.boxShadow).not.toBe('none')
+  })
+
   it('skip is disabled while saving', async () => {
     setup()
     let release: () => void = () => undefined

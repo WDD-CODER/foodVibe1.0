@@ -3,7 +3,7 @@ import { baseDesign } from '@schemas/menu-design/menu-base-templates'
 import { SAMPLE_MENU_DOC } from '@schemas/menu-design/menu-doc'
 import { renderMenuDocument } from '@schemas/menu-design/menu-template'
 import { TranslationService } from '@services/translation.service'
-import { A4_WIDTH_PX, MenuPreviewComponent } from './menu-preview.component'
+import { A4_HEIGHT_PX, A4_WIDTH_PX, MenuPreviewComponent } from './menu-preview.component'
 
 describe('MenuPreviewComponent', () => {
   let fixture: ComponentFixture<MenuPreviewComponent>
@@ -48,6 +48,35 @@ describe('MenuPreviewComponent', () => {
     fixture.detectChanges()
     expect(frame().srcdoc).toBe(renderMenuDocument(baseDesign('classic'), doc, { poweredBy: false, fonts: 'link' }))
     expect(frame().srcdoc).not.toContain('Powered by')
+  })
+
+  const settle = async (): Promise<void> => {
+    await new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())))
+    await new Promise((resolve) => setTimeout(resolve, 50))
+    fixture.detectChanges()
+  }
+
+  it('follows its box when the box gets wider after the first measure', async () => {
+    const host: HTMLElement = fixture.nativeElement
+    host.style.width = '160px'
+    document.body.appendChild(host)
+    await settle()
+    host.style.width = '328px'
+    await settle()
+    const scale = fixture.componentInstance.scale()
+    expect(scale).toBeCloseTo(328 / A4_WIDTH_PX, 3)
+    const wrapper = host.querySelector('.menu-preview') as HTMLElement
+    expect(Math.abs(wrapper.getBoundingClientRect().height - A4_HEIGHT_PX * scale)).toBeLessThan(1)
+    host.remove()
+  })
+
+  it('draws the frame as wide as its box on a phone', async () => {
+    const host: HTMLElement = fixture.nativeElement
+    host.style.width = '328px'
+    document.body.appendChild(host)
+    await settle()
+    expect(Math.abs(frame().getBoundingClientRect().width - host.getBoundingClientRect().width)).toBeLessThan(1)
+    host.remove()
   })
 
   it('scales the A4 page to the width of its box', async () => {

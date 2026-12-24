@@ -196,6 +196,25 @@ describe('SimulatorPage (plan 678)', () => {
     expect(byId('sim-text')).not.toBeNull()
   })
 
+  it('is as wide as its two columns, not wider (plan 989)', async () => {
+    await create()
+    const page = el().querySelector('.sim')!
+    document.body.appendChild(el())
+    const rootFont = parseFloat(getComputedStyle(document.documentElement).fontSize)
+    expect(parseFloat(getComputedStyle(page).maxInlineSize)).toBeCloseTo(46 * rootFont, 1)
+    el().remove()
+  })
+
+  it('gives the guests title the card-title look, bigger than body text (plan 988)', async () => {
+    await create()
+    document.body.appendChild(el())
+    const title = byId('sim-side')!.querySelector('h2')!
+    expect(title.classList).toContain('c-card-head__title')
+    const size = (e: Element) => parseFloat(getComputedStyle(e).fontSize)
+    expect(size(title)).toBeGreaterThan(size(byId('sim-banner')!))
+    el().remove()
+  })
+
   it('shows staff only the owner-only message, no chat and no call', async () => {
     owner.set(false)
     await create()

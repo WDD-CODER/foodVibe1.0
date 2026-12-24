@@ -158,6 +158,17 @@ describe('EventQuotePanelComponent', () => {
     expect(await sendWhatsapp(create())).toMatch(/^https:\/\/wa\.me\/\?text=/)
   })
 
+  it('plan 995: withdraw asks with its own button text', async () => {
+    const ask = spyOn(TestBed.inject(ConfirmModalService), 'open').and.resolveTo(false)
+    const fixture = create()
+    await (fixture.componentInstance as unknown as { withdraw(r: unknown): Promise<void> }).withdraw(row)
+    expect(ask).toHaveBeenCalledOnceWith('event_quote_withdraw_confirm', {
+      variant: 'danger',
+      saveLabel: 'event_quote_withdraw'
+    })
+    expect(service.withdraw).not.toHaveBeenCalled()
+  })
+
   it('sends the stored client name with a new quote', () => {
     const fixture = create({ event: { ...event, clientName: undefined } })
     expect(fixture.componentInstance.buildInput().clientName).toBe('משפחת מזרחי')

@@ -21,6 +21,6 @@ export const moduleGuard =
     if (!user.user_()) return true
     await modules.ready()
     if (modules.has(keys)) return true
-    userMsg.onSetErrorMsg(translation.translate('module_closed_page'))
+    userMsg.onSetInfoMsg(translation.translate('module_closed_page'))
     return router.createUrlTree(['/dashboard'])
   }

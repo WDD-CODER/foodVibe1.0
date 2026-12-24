@@ -48,7 +48,7 @@ test('report: the front-desk panel is padded and spread', () => {
   assert.match(panel, /padding-inline:/)
   const fd = rule(report, '.report__fd')
   assert.match(fd, /display: grid;/)
-  assert.match(fd, /grid-template-columns: repeat\(auto-fill, minmax\(18rem, 1fr\)\);/)
+  assert.match(fd, /grid-template-columns: repeat\(auto-fill, minmax\(min\(100%, 18rem\), 1fr\)\);/) // plan 984: a phone narrower than 18rem keeps one whole column
 })
 
 test('trash: the row actions sit inside one row menu', () => {

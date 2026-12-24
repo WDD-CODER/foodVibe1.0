@@ -17,6 +17,7 @@ import { ReturnToService } from '@services/return-to.service'
 import { SourceFileService } from '@services/source-file.service'
 import { TranslationService } from '@services/translation.service'
 import { UnitRegistryService } from '@services/unit-registry.service'
+import { DESKTOP_QUERY } from '@utils/breakpoints'
 import { MenuImportComponent } from './menu-import.component'
 
 type Row = {
@@ -121,6 +122,27 @@ describe('MenuImportComponent', () => {
     }).compileComponents()
     create()
     await fixture.whenStable()
+  })
+
+  it('sits in the page frame, header and panels together (plan 988)', () => {
+    const frame = (fixture.nativeElement as HTMLElement).firstElementChild as HTMLElement
+    expect(frame.classList).toContain('c-page')
+    expect(frame.querySelector('app-page-header')).not.toBeNull()
+    expect(frame.querySelector('.menu-import')).not.toBeNull()
+  })
+
+  it('stacks the two cards in one column on a desktop-wide page (plan 1001)', () => {
+    // Media queries read the viewport, so the Karma frame itself is made wide.
+    const frame = window.frameElement as HTMLElement
+    const before = frame.style.width
+    frame.style.width = '1440px'
+    try {
+      expect(window.matchMedia(DESKTOP_QUERY).matches).toBeTrue()
+      const grid = (fixture.nativeElement as HTMLElement).querySelector('.menu-import') as HTMLElement
+      expect(getComputedStyle(grid).gridTemplateColumns.split(' ').length).toBe(1)
+    } finally {
+      frame.style.width = before
+    }
   })
 
   it('reads the menu into untouched rows; a name already in the book starts unticked and marked', async () => {

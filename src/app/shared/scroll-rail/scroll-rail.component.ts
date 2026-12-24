@@ -81,6 +81,35 @@ export function sliverTrim(spans: readonly RailSpan[], width: number, total: num
 }
 
 /**
+ * Plan 992: how many px to move a row `width` wide, holding `total` px of content and scrolled `position` px from its
+ * inline start, so that no item is a sliver at either edge (the rule of `sliverTrim`). Positive is toward the inline
+ * end. The nearest place that hides the sliver wins; when hiding one only makes another, the nearest place that shows
+ * enough of it. 0 when nothing is cut, when the row is at its start or its end, or when no place is clean.
+ */
+export function settleShift(spans: readonly RailSpan[], width: number, total: number, position: number): number {
+  const max = total - width
+  if (position <= EDGE_EPSILON_PX || position >= max - EDGE_EPSILON_PX) return 0
+  const limitOf = (size: number): number => Math.min(size, Math.max(SLIVER_PX, size * SLIVER_RATIO))
+  const clean = (at: number): boolean =>
+    spans.every(({ start, size }) =>
+      [at + width - start, start + size - at].every((visible) => visible < 1 || visible >= limitOf(size))
+    )
+  if (clean(position)) return 0
+  // An edge on an item's boundary hides it; a pixel over the limit shows enough of it (room for rounding).
+  const hiding = spans.flatMap(({ start, size }) => [start + size, start - width])
+  const showing = spans.flatMap(({ start, size }) => {
+    const shown = Math.min(size, limitOf(size) + 1)
+    return [start + size - shown, start + shown - width]
+  })
+  for (const places of [hiding, showing]) {
+    const shifts = places.map((at) => Math.min(max, Math.max(0, at)) - position)
+    const found = shifts.sort((a, b) => Math.abs(a) - Math.abs(b)).find((shift) => clean(position + shift))
+    if (found !== undefined) return found
+  }
+  return 0
+}
+
+/**
  * One reusable horizontal strip (plans 350, 743): projects its content into a snap-scroller with a
  * hidden scrollbar inside one visible container (`frame="box"`), shows RTL-correct prev/next arrows
  * only on the side(s) with more to see (`arrows="auto"`); where the arrow buttons are not rendered (a phone,
@@ -126,6 +155,8 @@ export class ScrollRailComponent {
   protected readonly trim_ = signal(0)
   /** Plan 970: what the trim was measured on; while these are unchanged the trim is kept (no flicker, no loop). */
   private trimKey_ = ''
+  /** Plan 992: drops the settle still waiting for a smooth jump to end. */
+  private cancelSettle_: (() => void) | null = null
   private drag_: { id: number; startX: number; startScroll: number; active: boolean } | null = null
   private swallowClick_ = false
 
@@ -193,6 +224,10 @@ export class ScrollRailComponent {
         e.stopPropagation()
       }
       el.addEventListener('click', onClick, true)
+      // Plan 992: a swipe brings the snap back.
+      const onSwipe = (): void => this.releaseSettle_()
+      el.addEventListener('touchmove', onSwipe, { passive: true })
+      this.destroyRef.onDestroy(() => el.removeEventListener('touchmove', onSwipe))
       this.destroyRef.onDestroy(() => el.removeEventListener('click', onClick, true))
     })
   }
@@ -221,15 +256,8 @@ export class ScrollRailComponent {
     const applied = this.trim_()
     const key = `${el.clientWidth}|${el.scrollWidth}|${items.length}|${rtl}`
     if (key === this.trimKey_) return
-    const view = el.getBoundingClientRect()
-    // Screen px per layout px: the cook view zooms the top bar and its tabs.
-    const scale = el.offsetWidth && view.width ? view.width / el.offsetWidth : 1
     const pos = normalizedScrollStart(el.scrollLeft, rtl)
-    const spans = items.map((item): RailSpan => {
-      const box = item.getBoundingClientRect()
-      const offset = rtl ? view.right - box.right : box.left - view.left
-      return { start: offset / scale + pos, size: box.width / scale }
-    })
+    const spans = this.measureSpans(el, items, rtl, pos)
     const trim = sliverTrim(spans, el.clientWidth + applied, el.scrollWidth)
     if (trim !== applied) {
       const atEnd = pos > EDGE_EPSILON_PX && pos >= el.scrollWidth - el.clientWidth - EDGE_EPSILON_PX
@@ -239,6 +267,37 @@ export class ScrollRailComponent {
       if (atEnd) el.scrollLeft = (rtl ? -1 : 1) * (el.scrollWidth - el.clientWidth)
     }
     this.trimKey_ = `${el.clientWidth}|${el.scrollWidth}|${items.length}|${rtl}`
+  }
+
+  /** Each item's place in the row, in layout px. */
+  private measureSpans(el: HTMLElement, items: Element[], rtl: boolean, pos: number): RailSpan[] {
+    const view = el.getBoundingClientRect()
+    // Screen px per layout px: the cook view zooms the top bar and its tabs.
+    const scale = el.offsetWidth && view.width ? view.width / el.offsetWidth : 1
+    return items.map((item): RailSpan => {
+      const box = item.getBoundingClientRect()
+      const offset = rtl ? view.right - box.right : box.left - view.left
+      return { start: offset / scale + pos, size: box.width / scale }
+    })
+  }
+
+  /** Plan 992: the person, or a new jump, moves the row now: nothing waits to settle it, and it snaps again. */
+  private releaseSettle_(): void {
+    this.cancelSettle_?.()
+    if (!this.dragging_()) this.scroller().nativeElement.style.removeProperty('scroll-snap-type')
+  }
+
+  /** Plan 992: after a jump, nudges the row so that it rests on whole items. */
+  private settle_(): void {
+    const el = this.scroller().nativeElement
+    const rtl = getComputedStyle(el).direction === 'rtl'
+    const pos = normalizedScrollStart(el.scrollLeft, rtl)
+    const spans = this.measureSpans(el, railItems(el), rtl, pos)
+    const shift = settleShift(spans, el.clientWidth, el.scrollWidth, pos)
+    if (!shift) return
+    // The snap would pull the row straight back onto the centred item.
+    el.style.scrollSnapType = 'none'
+    el.scrollLeft += rtl ? -shift : shift
   }
 
   /** Plan 898: measures the slivers, so the mask hides exactly them and never a part of a wider item. */
@@ -262,6 +321,7 @@ export class ScrollRailComponent {
   }
 
   scrollByStep(direction: 'prev' | 'next'): void {
+    this.releaseSettle_()
     const el = this.scroller().nativeElement
     const step = this.step()
     const amount = step === 'page' ? Math.max(40, el.clientWidth * 0.8) : step
@@ -274,12 +334,30 @@ export class ScrollRailComponent {
    * Plan 468: slides the rail so `el` (one of its children) sits in the middle, animated. The browser
    * does the maths, so it is right in LTR and RTL. Only the rail scrolls, never the page (`block: 'nearest'`
    * on a child that already fits vertically). Reduced motion, or `{ instant: true }`, jumps instead of gliding.
+   * Plan 992: once there, the row is nudged so that neither edge cuts an item to a sliver.
    */
   centerChild(el: HTMLElement, opts?: { instant?: boolean }): void {
     const jump = opts?.instant === true || this.reducedMotion()
     // Plan 898: on a phone or tablet items snap at their start; this one snaps centred, or the snap would undo this.
     el.style.scrollSnapAlign = 'center'
+    this.releaseSettle_()
     el.scrollIntoView({ behavior: jump ? 'auto' : 'smooth', inline: 'center', block: 'nearest' })
+    if (jump) {
+      this.settle_()
+      return
+    }
+    // A browser with no `scrollend` relies on the snap.
+    if (!('onscrollend' in window)) return
+    const scroller = this.scroller().nativeElement
+    const onEnd = (): void => {
+      this.cancelSettle_ = null
+      this.settle_()
+    }
+    scroller.addEventListener('scrollend', onEnd, { once: true })
+    this.cancelSettle_ = () => {
+      scroller.removeEventListener('scrollend', onEnd)
+      this.cancelSettle_ = null
+    }
   }
 
   /** Plan 898: an item reached with the keyboard is scrolled fully into view. A click or a tap never moves the row. */
@@ -294,6 +372,7 @@ export class ScrollRailComponent {
 
   /** P1: on desktop a vertical wheel over an overflowing rail scrolls it sideways (unless Shift). */
   protected onWheel(event: WheelEvent): void {
+    this.releaseSettle_()
     if (event.shiftKey || !(this.canPrev_() || this.canNext_())) return
     if (Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return
     const el = this.scroller().nativeElement
@@ -303,6 +382,7 @@ export class ScrollRailComponent {
 
   /** Plan 743: a mouse or pen press on the row starts tracking; touch is left to the browser. */
   protected onPointerDown(event: PointerEvent): void {
+    this.cancelSettle_?.()
     if (event.pointerType !== 'mouse' && event.pointerType !== 'pen') return
     if (event.button !== 0) return
     const el = this.scroller().nativeElement

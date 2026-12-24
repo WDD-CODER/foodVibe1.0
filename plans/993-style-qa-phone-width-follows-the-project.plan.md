@@ -52,6 +52,7 @@ scripts/test/styleqa-phone-max.test.mjs
 scripts/test/breakpoints-no-literals.test.mjs
 scripts/test/styleqa-clip.test.mjs
 docs/workflow-kit/manifest.json
+scripts/test/styleqa-colour-token.test.mjs
 ```
 
 ## Read Scope
@@ -123,10 +124,10 @@ line per commit: `ok` or `conflict: <what>`. STOP for a go only on a `conflict`.
 
 These are the plan's milestones: a Worker does them in order and ticks each one after it is checked.
 
-- [ ] A1: Read the checker's call sites first — `grep -n PHONE_MAX scripts/styleqa/*.mjs scripts/test/*.mjs` and note every place that compares a width with it (`probe.mjs` lines 30 and 228, `sweep.mjs` lines 15, 205, 244); confirm no other script or test hard-codes 620 (`grep -rn "620" scripts/styleqa scripts/test --include=*.mjs`); the only other 620 is the usage example in the header comment of `scripts/styleqa/run.mjs` (`--widths=375,620`), which is a width to measure, not the limit, and stays — no file
-- [ ] A2: Set the constant — change `export const PHONE_MAX = 620` to `599` and add the comment of the Must Have list — `scripts/styleqa/probe.mjs`
-- [ ] A3: Write the test — `scripts/test/styleqa-phone-max.test.mjs` as described in the Must Have list; import `PHONE_MAX` and `measure` from `../styleqa/probe.mjs`; build the fixture with the field names listed in the header comment of `probe.mjs` (`i, parent, tag, selector, component, rect, interactive, …` plus a `viewport: { w: 600 }` and a `doc`), copying the `el()` and `record()` helpers of `scripts/test/styleqa-colour-token.test.mjs` (change `viewport.w`, and per case the element's `rect`, `interactive`, `overflowX: 'auto'`, `scrollWidth` and `clientWidth`) — `scripts/test/styleqa-phone-max.test.mjs`
-- [ ] A4: Classify the test — add the manifest entry, then run `node scripts/kit-manifest-check.mjs` — `docs/workflow-kit/manifest.json`
+- [x] A1: Read the checker's call sites first — `grep -n PHONE_MAX scripts/styleqa/*.mjs scripts/test/*.mjs` and note every place that compares a width with it (`probe.mjs` lines 30 and 228, `sweep.mjs` lines 15, 205, 244); confirm no other script or test hard-codes 620 (`grep -rn "620" scripts/styleqa scripts/test --include=*.mjs`); the only other 620 is the usage example in the header comment of `scripts/styleqa/run.mjs` (`--widths=375,620`), which is a width to measure, not the limit, and stays — no file
+- [x] A2: Set the constant — change `export const PHONE_MAX = 620` to `599` and add the comment of the Must Have list — `scripts/styleqa/probe.mjs`
+- [x] A3: Write the test — `scripts/test/styleqa-phone-max.test.mjs` as described in the Must Have list; import `PHONE_MAX` and `measure` from `../styleqa/probe.mjs`; build the fixture with the field names listed in the header comment of `probe.mjs` (`i, parent, tag, selector, component, rect, interactive, …` plus a `viewport: { w: 600 }` and a `doc`), copying the `el()` and `record()` helpers of `scripts/test/styleqa-colour-token.test.mjs` (change `viewport.w`, and per case the element's `rect`, `interactive`, `overflowX: 'auto'`, `scrollWidth` and `clientWidth`) — `scripts/test/styleqa-phone-max.test.mjs`
+- [x] A4: Classify the test — add the manifest entry, then run `node scripts/kit-manifest-check.mjs` — `docs/workflow-kit/manifest.json`
 
 ## Technical Considerations
 - Dependencies: `scripts/styleqa/probe.mjs` and `sweep.mjs` are FoodVibe override copies (`kit.config.json` `overrides`, reasons "plans 817, 821"), so editing the probe here is allowed and needs no kit release.
@@ -154,3 +155,6 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - size: 3 files.
 - Overlap: 991 and 992 do not touch these files. `scripts/test/breakpoints-no-literals.test.mjs` already holds the three other copies of `PHONE_MAX` equal and is not edited.
 - cause note: Caused-by unknown — the 620 was written when the kit's probe was merged with FoodVibe's copy (plans 817, 821); no plan is proven to have caused it.
+- evidence (A1): grep of scripts/styleqa and scripts/test for PHONE_MAX and 620 -> probe.mjs:30, probe.mjs:228, sweep.mjs:15,205,244; the only other 620 is the usage example in run.mjs:4, which stays.
+- evidence (A2-A4): `node --test scripts/test/styleqa-phone-max.test.mjs` -> exit 0, pass 3, fail 0; `node --test scripts/test/breakpoints-no-literals.test.mjs scripts/test/styleqa-clip.test.mjs` -> exit 0, pass 8, fail 0; `node scripts/kit-manifest-check.mjs` -> exit 0, 528 classified, 0 unclassified.
+- evidence (log): `node scripts/log-query.mjs --since=plan-start --level=error` -> exit 0, "SKIP: no database configured".

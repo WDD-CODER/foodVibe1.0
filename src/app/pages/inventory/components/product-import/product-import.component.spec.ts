@@ -1090,6 +1090,17 @@ describe('ProductImportComponent', () => {
       expect(byId('import-photo-privacy')?.textContent?.trim()).toBe('invoice_file_privacy')
     })
 
+    it('plan 994: the privacy and drop-here hints sit together as one block', async () => {
+      await setup(of({ rows: [], truncated: false }))
+      const privacy = byId('import-photo-privacy')!
+      const drop = byId('import-drop-hint')!
+      for (const hint of [privacy, drop]) {
+        expect(getComputedStyle(hint).marginTop).toBe('0px')
+        expect(getComputedStyle(hint).marginBottom).toBe('0px')
+      }
+      expect(drop.getBoundingClientRect().top - privacy.getBoundingClientRect().bottom).toBeLessThanOrEqual(8)
+    })
+
     it('a chosen photo is read once, fills the preview, shows the hint, counts one use and leaves the text box alone', async () => {
       await setup(of({ rows: [], truncated: false }))
       readInvoice.and.resolveTo(readResult([row('בצל', 3.5), row('גזר', 4)]))

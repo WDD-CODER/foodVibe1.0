@@ -4264,6 +4264,66 @@
       "notes": "Unit tests for the Style QA screenshot clip cut to a page that shrank after measuring (FoodVibe override of sweep.mjs)."
     },
     {
+      "path": "scripts/test/styleqa-phone-max.test.mjs",
+      "tier": "project",
+      "action": "stay",
+      "params": [],
+      "refs": [
+        "scripts/styleqa/probe.mjs"
+      ],
+      "notes": "Keeps the Style QA phone width equal to the project's $break-phone-max (FoodVibe override of probe.mjs)."
+    },
+    {
+      "path": "scripts/qa/styleqa-seed-modules.mjs",
+      "tier": "project",
+      "action": "stay",
+      "params": [],
+      "refs": [
+        "scripts/qa/lib/qa-login.mjs"
+      ],
+      "notes": "FoodVibe Style QA: switches on the off-by-default modules of the QA business in the local database."
+    },
+    {
+      "path": "scripts/test/styleqa-modules.test.mjs",
+      "tier": "project",
+      "action": "stay",
+      "params": [],
+      "refs": [
+        "scripts/qa/styleqa-seed-modules.mjs"
+      ],
+      "notes": "Unit tests for the Style QA module seed; keeps its module list equal to the off-by-default modules."
+    },
+    {
+      "path": "scripts/test/styleqa-redirect-note.test.mjs",
+      "tier": "project",
+      "action": "stay",
+      "params": [],
+      "refs": [
+        "scripts/styleqa/sweep.mjs"
+      ],
+      "notes": "Unit tests for the Style QA redirect note (FoodVibe override of sweep.mjs)."
+    },
+    {
+      "path": "scripts/test/styleqa-empty-replies.test.mjs",
+      "tier": "project",
+      "action": "stay",
+      "params": [],
+      "refs": [
+        "scripts/styleqa/sweep.mjs"
+      ],
+      "notes": "Unit tests for the Style QA empty-state reply shapes (FoodVibe override of sweep.mjs)."
+    },
+    {
+      "path": "scripts/test/styleqa-false-readings.test.mjs",
+      "tier": "project",
+      "action": "stay",
+      "params": [],
+      "refs": [
+        "scripts/styleqa/probe.mjs"
+      ],
+      "notes": "Unit tests for three Style QA false readings: tab rows, hit areas, running transitions (FoodVibe override of probe.mjs)."
+    },
+    {
       "path": "scripts/test/style-888.test.mjs",
       "tier": "project",
       "action": "stay",
@@ -4294,6 +4354,16 @@
       "notes": "Plan 973: chip text on the type scale (--fs-chip); fingertip sizes for the list header, filter panel, pagination, row menu and empty-state button."
     },
     {
+      "path": "scripts/test/style-989.test.mjs",
+      "tier": "project",
+      "action": "stay",
+      "params": [],
+      "refs": [
+        "src/styles.scss"
+      ],
+      "notes": "Plan 989: stat tiles without browser margins, one welcome logo per width, two menu-import columns on a desktop."
+    },
+    {
       "path": "scripts/test/style-978.test.mjs",
       "tier": "project",
       "action": "stay",
@@ -4302,6 +4372,16 @@
         "src/styles.scss"
       ],
       "notes": "Plan 978: fingertip floor on boxes, buttons and the custom select up to the tablet step."
+    },
+    {
+      "path": "scripts/test/day-schedule-print.test.mjs",
+      "tier": "project",
+      "action": "stay",
+      "params": [],
+      "refs": [
+        "src/styles.scss"
+      ],
+      "notes": "Plan 999: the day schedule shows through the global print rule."
     },
     {
       "path": "scripts/test/style-979.test.mjs",

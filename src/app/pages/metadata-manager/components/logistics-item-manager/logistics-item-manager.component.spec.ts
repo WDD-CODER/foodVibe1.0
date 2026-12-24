@@ -304,6 +304,7 @@ describe('LogisticsItemManagerComponent', () => {
   it('removes an own item by setting removedAt, never a delete', async () => {
     await component.onRemove(own as never)
     expect(confirmOpen.calls.mostRecent().args[0]).toBe('metadata_logistics_remove_confirm')
+    expect(confirmOpen.calls.mostRecent().args[1]).toEqual({ variant: 'warning', saveLabel: 'delete' })
     const changes = store.update.calls.mostRecent().args[1] as { removedAt: number }
     expect(store.update.calls.mostRecent().args[0]).toBe(own as never)
     expect(typeof changes.removedAt).toBe('number')
@@ -321,6 +322,7 @@ describe('LogisticsItemManagerComponent', () => {
     expect(rowOf(shared.key).querySelector('.c-icon-btn.danger')).not.toBeNull()
     await component.onRemove(shared as never)
     expect(confirmOpen.calls.mostRecent().args[0]).toBe('metadata_logistics_hide_confirm')
+    expect(confirmOpen.calls.mostRecent().args[1]).toEqual({ saveLabel: 'remove' })
     expect(business.updateHiddenLogisticsKeys).toHaveBeenCalledOnceWith([shared.key])
   })
 

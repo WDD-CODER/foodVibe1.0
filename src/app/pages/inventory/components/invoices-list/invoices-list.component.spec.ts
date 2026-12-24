@@ -151,6 +151,22 @@ describe('InvoicesListComponent', () => {
     expect(el().querySelector('app-empty-state')).toBeNull()
   })
 
+  it('plan 987: a load that has not started shows one loader and no empty state', async () => {
+    await setup([])
+    loadState.set('idle')
+    fixture.detectChanges()
+    expect(el().querySelectorAll('app-loader').length).toBe(1)
+    expect(el().querySelector('app-empty-state')).toBeNull()
+  })
+
+  it('plan 987: the empty state is a direct child of the list body, which centres it', async () => {
+    await setup([])
+    const empty = byId('invoices-empty')!
+    expect(empty.tagName).toBe('APP-EMPTY-STATE')
+    expect(empty.parentElement!.classList).toContain('table-body')
+    expect(getComputedStyle(empty.parentElement!).alignContent).toBe('center')
+  })
+
   it('shows the empty state without a button for staff', async () => {
     await setup([], false)
     expect(byId('invoices-empty')).not.toBeNull()
@@ -209,6 +225,16 @@ describe('InvoicesListComponent', () => {
       fixture.detectChanges()
       expect(JSON.parse(localStorage.getItem('accounting-export-codes')!).purchases).toBe('5000')
       expect(byId('export-done')).not.toBeNull()
+    })
+
+    it('plan 995: a failed journal download says the export failed', async () => {
+      await setup([priced('a')])
+      spyOn(URL, 'createObjectURL').and.throwError('blocked')
+      byId('invoices-export')!.click()
+      fixture.detectChanges()
+      byId('export-download')!.click()
+      fixture.detectChanges()
+      expect(onSetErrorMsg).toHaveBeenCalledOnceWith('export_failed')
     })
 
     it('opens on this month when an invoice is dated in it (plan 922)', async () => {

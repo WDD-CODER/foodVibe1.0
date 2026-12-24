@@ -26,10 +26,11 @@
   grid-area: preview;
 
   min-inline-size: 0;
-  max-block-size: 60vh;
 
-  overflow-x: auto;
-  scrollbar-width: none;
+  /* Below the desktop width the whole page shows and the app's page scrolls; this undoes .c-scroll-area there. */
+  @media (max-width: $break-tablet-max) {
+    overflow: visible;
+  }
 
   @media (min-width: $break-desktop-min) {
     position: sticky;

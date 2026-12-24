@@ -66,5 +66,10 @@
     .file-import__panel {
       padding-inline: var(--space-3);
     }
+
+    /* a phone stacks the file actions at one width */
+    .file-import__actions > button {
+      flex: 1 1 100%;
+    }
   }
 }

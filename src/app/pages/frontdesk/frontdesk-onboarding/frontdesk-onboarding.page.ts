@@ -431,7 +431,7 @@ export class FrontDeskOnboardingComponent {
       })
       this.userMsg.onSetSuccessMsg(this.translation.translate('onboarding_test_request_sent'))
     } catch (err) {
-      if (!refusalShownToUser(err)) this.userMsg.onSetErrorMsg(this.translation.translate('onboarding_save_failed'))
+      if (!refusalShownToUser(err)) this.userMsg.onSetErrorMsg(this.translation.translate('pb_send_failed'))
     } finally {
       this.isSendingTest_.set(false)
     }

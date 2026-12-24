@@ -56,6 +56,7 @@ src/app/core/services/http-storage.adapter.ts
 src/app/core/services/http-storage.adapter.spec.ts
 src/app/pages/dashboard/components/opening-details-banner/opening-details-banner.component.scss
 src/app/pages/dashboard/components/opening-details-banner/opening-details-banner.component.spec.ts
+src/app/core/services/async-storage.service.spec.ts
 ```
 
 ## Read Scope
@@ -130,11 +131,11 @@ line per commit: `ok` or `conflict: <what>`. STOP for a go only on a `conflict`.
 
 These are the plan's milestones: a Worker does them in order and ticks each one after it is checked.
 
-- [ ] A1: Write the adapter cases first and watch the `[]`, `{}`, `{ count: 'x' }` and `{ count: null }` ones fail on today's code (`count('recipes')` resolves `undefined`) — add a `describe('HttpStorageAdapter count (plan 985)')` beside the existing module-gate `describe`, reusing its `TestBed` setup with the `events` module on (`recipes` is not gated; use `HttpTestingController.expectOne((r) => r.url.endsWith('/recipes/count'))`) — `src/app/core/services/http-storage.adapter.spec.ts`
-- [ ] A2: Check the reply in `count()` — type the `http.get` as `unknown`, read `count` from it, return it only when it is a finite number, otherwise throw as described above; keep the doc comment and add one line: "A reply without a number rejects, so a caller that adds two counts can never show NaN (plan 985)" — `src/app/core/services/http-storage.adapter.ts`
-- [ ] A3: Add the banner spec case — flat message button (computed background transparent, border width 0, no shadow) with the panel keeping its own border and shadow — written first and seen failing — `src/app/pages/dashboard/components/opening-details-banner/opening-details-banner.component.spec.ts`
-- [ ] A4: Flatten the banner's message button — extend the existing unlayered `.opening-banner__main.c-btn-ghost` rule and add its `:hover` rule as in P0; keep the comment about why it sits outside the layer — `src/app/pages/dashboard/components/opening-details-banner/opening-details-banner.component.scss`
-- [ ] A5: Run the two specs, `pnpm run build`, and the log query; note in Execution Notes that no other caller of `count()` exists besides `AsyncStorageService.count` (checked with `grep -rn "\.count(" src/app --include=*.ts`) — no file
+- [x] A1: Write the adapter cases first and watch the `[]`, `{}`, `{ count: 'x' }` and `{ count: null }` ones fail on today's code (`count('recipes')` resolves `undefined`) — add a `describe('HttpStorageAdapter count (plan 985)')` beside the existing module-gate `describe`, reusing its `TestBed` setup with the `events` module on (`recipes` is not gated; use `HttpTestingController.expectOne((r) => r.url.endsWith('/recipes/count'))`) — `src/app/core/services/http-storage.adapter.spec.ts`
+- [x] A2: Check the reply in `count()` — type the `http.get` as `unknown`, read `count` from it, return it only when it is a finite number, otherwise throw as described above; keep the doc comment and add one line: "A reply without a number rejects, so a caller that adds two counts can never show NaN (plan 985)" — `src/app/core/services/http-storage.adapter.ts`
+- [x] A3: Add the banner spec case — flat message button (computed background transparent, border width 0, no shadow) with the panel keeping its own border and shadow — written first and seen failing — `src/app/pages/dashboard/components/opening-details-banner/opening-details-banner.component.spec.ts`
+- [x] A4: Flatten the banner's message button — extend the existing unlayered `.opening-banner__main.c-btn-ghost` rule and add its `:hover` rule as in P0; keep the comment about why it sits outside the layer — `src/app/pages/dashboard/components/opening-details-banner/opening-details-banner.component.scss`
+- [x] A5: Run the two specs, `pnpm run build`, and the log query; note in Execution Notes that no other caller of `count()` exists besides `AsyncStorageService.count` (checked with `grep -rn "\.count(" src/app --include=*.ts`) — no file
 
 ## Technical Considerations
 - Dependencies: `HttpStorageAdapter.count` is reached only through `AsyncStorageService.count`, used by `RecipeDataService.getCount` and `DishDataService.getCount` (the dashboard's two sums). The dashboard's constructor starts these with `void Promise.all(…).then(…)` and no catch, so a rejected count already ends as an unhandled rejection for a 401 or 500 today; this plan adds one more way to get there and leaves the tile at its starting 0.
@@ -167,3 +168,6 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - size: 4 files.
 - Overlap: plan 972 (merged) touched `dashboard-overview` html, scss and spec only; no file here. Plan 984 touches `src/app/pages/report/`. Plan 971 (notice) touches the user-message notice, not these files.
 - cause note: Caused-by unknown — found by Style QA, not by a card.
+- evidence: ng test (adapter spec + banner spec) → exit 0, 18 SUCCESS; pnpm run build → exit 0; log-query → SKIP no database.
+- A5: grep of non-spec `.count(` callers: only async-storage.service.ts:117 → http adapter; dish-data.service.ts:29 and recipe-data.service.ts:29 call AsyncStorageService.count. No other caller.
+- whole-suite checks (override-check, lint:icons, breadcrumbs-check, plan-ledger-check, lint, test:ci) left to the gate.

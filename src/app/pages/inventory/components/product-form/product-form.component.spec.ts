@@ -951,4 +951,43 @@ describe('ProductFormComponent', () => {
       expect(ctrl?.value).not.toContain('gluten')
     })
   })
+
+  describe('form rhythm (plan 990)', () => {
+    const root = (): HTMLElement => fixture.nativeElement as HTMLElement
+
+    /** The computed value of one declaration, so a token is compared as the browser resolves it. */
+    function resolved(property: 'background-color' | 'padding-left', value: string): string {
+      const probe = document.createElement('div')
+      probe.style.setProperty(property, value)
+      root().appendChild(probe)
+      const out = getComputedStyle(probe).getPropertyValue(property)
+      probe.remove()
+      return out
+    }
+
+    it('the purchase block is tinted and padded only once it holds a unit row', () => {
+      const block = root().querySelector<HTMLElement>('.form-section--purchase')!
+      expect(getComputedStyle(block).backgroundColor).toBe('rgba(0, 0, 0, 0)')
+      expect(getComputedStyle(block).paddingInlineStart).toBe('0px')
+      ;(component as any).addPurchaseOption()
+      fixture.detectChanges()
+      expect(getComputedStyle(block).backgroundColor).toBe(resolved('background-color', 'var(--color-primary-soft)'))
+      expect(getComputedStyle(block).paddingInlineStart).toBe(resolved('padding-left', 'var(--space-5)'))
+    })
+
+    it('the five section tiles place icon and text the same way, centred', () => {
+      root().style.display = 'block'
+      root().style.inlineSize = '50rem'
+      fixture.detectChanges()
+      const tiles = Array.from(root().querySelectorAll<HTMLElement>('.collapsible-field__header--btn'))
+      expect(tiles.length).toBe(5)
+      const gaps = tiles.map((tile) => {
+        const icon = tile.querySelector('lucide-icon')!.getBoundingClientRect()
+        const text = tile.querySelector('span')!.getBoundingClientRect()
+        return Math.max(text.left - icon.right, icon.left - text.right)
+      })
+      expect(Math.max(...gaps) - Math.min(...gaps)).toBeLessThanOrEqual(1)
+      for (const tile of tiles) expect(getComputedStyle(tile).justifyContent).toBe('center')
+    })
+  })
 })

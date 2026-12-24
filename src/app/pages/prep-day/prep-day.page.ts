@@ -242,7 +242,7 @@ export class PrepDayPage {
     try {
       await this.prepSheets_.remove(sheet._id)
     } catch {
-      this.userMsg_.onSetErrorMsg(this.t_('live_prep_save_failed'))
+      this.userMsg_.onSetErrorMsg(this.t_('delete_error_generic'))
     }
   }
 

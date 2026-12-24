@@ -182,6 +182,19 @@ describe('InboxPage (plan 677)', () => {
     expect(el().querySelectorAll('.c-list > .c-list-row[data-testid="inbox-row"]').length).toBe(2)
   })
 
+  it('the list frame clips nothing and its corner cells round themselves (plan 1001)', async () => {
+    conversations.set([row('1', 'א'), row('2', 'ב')])
+    await create()
+    const frame = el().querySelector<HTMLElement>('.ibx-frame')!
+    expect(getComputedStyle(frame).overflow).toBe('visible')
+    const cells = frame.querySelectorAll<HTMLElement>('.c-list-body-cell')
+    const radius = getComputedStyle(frame).borderTopLeftRadius
+    expect(getComputedStyle(cells[0]).borderStartStartRadius).toBe(radius)
+    expect(getComputedStyle(cells[1]).borderStartEndRadius).toBe(radius)
+    expect(getComputedStyle(cells[2]).borderEndStartRadius).toBe(radius)
+    expect(getComputedStyle(cells[3]).borderEndEndRadius).toBe(radius)
+  })
+
   it('orders rows unread first, then newest first, with the holder tag of each', async () => {
     conversations.set([
       row('1', 'ישן', { lastMessageAt: NOW - 5000, status: 'human', assignedTo: 'other' }),
@@ -427,6 +440,15 @@ describe('InboxPage (plan 677)', () => {
   it('shows the empty message for an empty list', async () => {
     await create()
     expect(text(el().querySelector('.c-empty-state__msg'))).toBe('עדיין אין שיחות')
+  })
+
+  it('plan 987: with no conversation picked the pick message sits in the middle of the thread pane', async () => {
+    await create()
+    const pane = el().querySelector<HTMLElement>('[data-testid="inbox-thread"]')!
+    const message = pane.querySelector<HTMLElement>('app-empty-state')!
+    expect(getComputedStyle(pane).justifyContent).toBe('center')
+    const middle = (e: HTMLElement) => e.getBoundingClientRect().top + e.getBoundingClientRect().height / 2
+    expect(Math.abs(middle(message) - middle(pane))).toBeLessThanOrEqual(2)
   })
 
   it('shows the error with "נסה שוב" when the first read failed', async () => {

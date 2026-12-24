@@ -29,7 +29,7 @@ describe('monthlyPlanGuard (plan 727)', () => {
             ready: () => Promise.resolve()
           }
         },
-        { provide: UserMsgService, useValue: { onSetErrorMsg: () => undefined } },
+        { provide: UserMsgService, useValue: { onSetErrorMsg: () => undefined, onSetInfoMsg: () => undefined } },
         { provide: TranslationService, useValue: { translate: (k: string) => k } },
         { provide: Router, useValue: { createUrlTree: (c: string[]) => ({ path: c.join('/') }) as unknown as UrlTree } }
       ]

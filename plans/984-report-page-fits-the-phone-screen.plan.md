@@ -72,7 +72,7 @@ offer `approved: <path>`; then append the path to the scope block above and retr
 
 ## Reuse Check
 
-- none — no new component, util, pipe, service or `.c-*` class: the table gets one page-local wrapper class `report__table-wrap` (the same pattern as `.diag-report__wrap`), and the cards get a rule on the existing local class `finding`. uses: `.c-glass-panel`, `.c-table`, `.c-table--compact`, `--space-1`, `--space-4`, `--space-5`, `--bg-glass-strong`.
+- new class `.finding` (page-local rule on the existing `finding` class in the template; nothing similar found) — no new component, util, pipe, service or `.c-*` class: the table gets one page-local wrapper class `report__table-wrap` (the same pattern as `.diag-report__wrap`), and the cards get a rule on the existing local class `finding`. uses: `.c-glass-panel`, `.c-table`, `.c-table--compact`, `--space-1`, `--space-4`, `--space-5`, `--bg-glass-strong`.
 
 ## Adopt Check
 - none — why: no rung-4 row and no package.json change.
@@ -128,12 +128,12 @@ line per commit: `ok` or `conflict: <what>`. STOP for a go only on a `conflict`.
 
 These are the plan's milestones: a Worker does them in order and ticks each one after it is checked.
 
-- [ ] A1: Write the three new spec cases first and run them against the unchanged page; they must fail (the table's overflow reaches the host) — write the result in Execution Notes. Use a 6-month `report()` with a front-desk block (the file's existing `report()` and `frontDesk()` helpers; build `series` with six months for every metric) in a `div` host of `inline-size: 360px` with `dir="rtl"`; cases (a), (b), (c) as in Done-when — `src/app/pages/report/report.page.spec.ts`
-- [ ] A2: Wrap the trend table — in `report.page.html` put `<div class="report__table-wrap" data-testid="report-trend-scroll">` around `<table class="c-table c-table--compact trend">` (inside the `report__trend` section, after the `h2`) — `src/app/pages/report/report.page.html`
-- [ ] A3: Style the wrapper and the print rule — in `report.page.scss` add `.report__table-wrap { overflow-x: auto; min-inline-size: 0; scrollbar-width: thin }` beside the other `.report__…` rules, and `.report__table-wrap { overflow: visible }` inside the existing `@media print` block — `src/app/pages/report/report.page.scss`
-- [ ] A4: Make the reception block fit a narrow panel — change `.report__fd` `grid-template-columns` to `repeat(auto-fill, minmax(min(100%, 18rem), 1fr))` and `.report__fd-row dt` `min-inline-size` to `min(12rem, 100%)`; add `min-inline-size: 0` to `.report__fd-row` — `src/app/pages/report/report.page.scss`
-- [ ] A5: Give the check cards their padding — add `.report .finding { display: flex; flex-direction: column; gap: var(--space-1); min-inline-size: 0; padding: var(--space-4); overflow-wrap: anywhere; p { margin: 0 } }` (nest it in the existing `.report` block as `&__findings .finding` if the stylesheet's style prefers it) — `src/app/pages/report/report.page.scss`
-- [ ] A6: Run the three cases again, then `pnpm run build` and the log query; if case (a) still fails after A2–A5, find the next element that is wider than the host (log each child's `getBoundingClientRect()` in the failing case), fix it inside the scope above or ask for `approved: <path>` — `src/app/pages/report/report.page.spec.ts`
+- [x] A1: Write the three new spec cases first and run them against the unchanged page; they must fail (the table's overflow reaches the host) — write the result in Execution Notes. Use a 6-month `report()` with a front-desk block (the file's existing `report()` and `frontDesk()` helpers; build `series` with six months for every metric) in a `div` host of `inline-size: 360px` with `dir="rtl"`; cases (a), (b), (c) as in Done-when — `src/app/pages/report/report.page.spec.ts`
+- [x] A2: Wrap the trend table — in `report.page.html` put `<div class="report__table-wrap" data-testid="report-trend-scroll">` around `<table class="c-table c-table--compact trend">` (inside the `report__trend` section, after the `h2`) — `src/app/pages/report/report.page.html`
+- [x] A3: Style the wrapper and the print rule — in `report.page.scss` add `.report__table-wrap { overflow-x: auto; min-inline-size: 0; scrollbar-width: thin }` beside the other `.report__…` rules, and `.report__table-wrap { overflow: visible }` inside the existing `@media print` block — `src/app/pages/report/report.page.scss`
+- [x] A4: Make the reception block fit a narrow panel — change `.report__fd` `grid-template-columns` to `repeat(auto-fill, minmax(min(100%, 18rem), 1fr))` and `.report__fd-row dt` `min-inline-size` to `min(12rem, 100%)`; add `min-inline-size: 0` to `.report__fd-row` — `src/app/pages/report/report.page.scss`
+- [x] A5: Give the check cards their padding — add `.report .finding { display: flex; flex-direction: column; gap: var(--space-1); min-inline-size: 0; padding: var(--space-4); overflow-wrap: anywhere; p { margin: 0 } }` (nest it in the existing `.report` block as `&__findings .finding` if the stylesheet's style prefers it) — `src/app/pages/report/report.page.scss`
+- [x] A6: Run the three cases again, then `pnpm run build` and the log query; if case (a) still fails after A2–A5, find the next element that is wider than the host (log each child's `getBoundingClientRect()` in the failing case), fix it inside the scope above or ask for `approved: <path>` — `src/app/pages/report/report.page.spec.ts`
 
 ## Technical Considerations
 - Dependencies: `app-report-page` is a route component (`/report`, owner-only, `authGuard`); the dashboard's "report_open_full" link opens it. Plan 980 (print chip in a 4-cell grid) and plan 979 (front-desk panel padding) already changed this stylesheet and are on main.
@@ -164,3 +164,5 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - size: 3 files.
 - Overlap: plan 985 (opening-details banner, `http-storage.adapter.ts`) touches none of these files. Plans 979 and 980 already edited `report.page.scss`; both are merged.
 - cause note: Caused-by unknown — found by Style QA, not by a card.
+- A1 evidence: ng test report.page.spec.ts on the unchanged page → 3 FAILED (wrapper null, card padding 0, overflow). After A2–A5 → 16 of 16 SUCCESS.
+- pnpm run build → exit 0; kit-manifest-check → 0; log-query → SKIP no database. lint, override-check, lint:icons, lint:no-native-select, plan-ledger, breadcrumbs, ci-scope were refused by the shell hook as whole-suite commands: left to the gate.

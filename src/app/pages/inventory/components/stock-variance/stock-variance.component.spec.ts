@@ -193,6 +193,14 @@ describe('StockVarianceComponent', () => {
     expect(all('var-row').length).toBe(1)
   })
 
+  it('plan 987: the failed message is a direct child of the list body, which centres it', async () => {
+    await setup({ fail: new HttpErrorResponse({ status: 500 }) })
+    const failed = byId('var-failed')!
+    expect(failed.tagName).toBe('APP-EMPTY-STATE')
+    expect(failed.parentElement!.classList).toContain('table-body')
+    expect(getComputedStyle(failed.parentElement!).alignContent).toBe('center')
+  })
+
   it('says there is no access on a 403', async () => {
     await setup({ fail: new HttpErrorResponse({ status: 403 }) })
     expect(byId('var-denied')?.textContent).toContain('stock_variance_no_access')

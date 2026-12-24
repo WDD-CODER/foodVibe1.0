@@ -157,6 +157,18 @@ describe('StationManagerComponent', () => {
     expect(userMsg.onSetErrorMsg).toHaveBeenCalledWith('in use: מתכון א')
   })
 
+  it('plan 995: a remove asks with «delete» and says it was deleted', async () => {
+    await component.onRemove('גריל')
+    expect(confirm.open).toHaveBeenCalledWith(jasmine.any(String), { variant: 'warning', saveLabel: 'delete' })
+    expect(userMsg.onSetSuccessMsg).toHaveBeenCalledOnceWith('metadata_delete_success')
+  })
+
+  it('plan 995: a confirmed rename still asks with «save» and says updated', async () => {
+    await component.onRenameBlur('גריל', 'גריל פחמים')
+    expect(confirm.open).toHaveBeenCalledWith(jasmine.any(String), { variant: 'warning', saveLabel: 'save' })
+    expect(userMsg.onSetSuccessMsg).toHaveBeenCalledOnceWith('metadata_updated_success')
+  })
+
   it('locks a shared station for a non-admin', () => {
     expect(component['lockReason']('חם')).toBe('taxonomy_shared_admin_only')
     expect(component['lockReason']('גריל')).toBeNull()

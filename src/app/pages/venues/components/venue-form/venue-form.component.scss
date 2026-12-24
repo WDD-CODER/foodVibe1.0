@@ -17,16 +17,6 @@
   backdrop-filter: var(--blur-glass);
   -webkit-backdrop-filter: var(--blur-glass);
 
-  .form-header {
-    margin-block-end: 1.5rem;
-
-    h2 {
-      margin: 0;
-      font-size: var(--fs-lg);
-      font-weight: 600;
-    }
-  }
-
   .form-body {
     display: flex;
     flex-direction: column;

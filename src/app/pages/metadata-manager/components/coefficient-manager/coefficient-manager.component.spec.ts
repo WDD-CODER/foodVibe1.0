@@ -255,7 +255,10 @@ describe('CoefficientManagerComponent', () => {
   })
 
   it('deletes an own event type after the confirm', async () => {
+    const ask = spyOn(TestBed.inject(ConfirmModalService), 'open').and.resolveTo(true)
     await component.onDeleteEventType(eventTypes[2] as never)
     expect(store.removeByKey).toHaveBeenCalledWith('eventType', 'שלי')
+    expect(ask).toHaveBeenCalledWith(jasmine.any(String), { variant: 'warning', saveLabel: 'delete' })
+    expect(userMsg.onSetSuccessMsg).toHaveBeenCalledOnceWith('metadata_delete_success')
   })
 })

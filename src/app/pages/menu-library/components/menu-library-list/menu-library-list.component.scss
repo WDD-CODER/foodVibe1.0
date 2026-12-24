@@ -17,6 +17,7 @@
     align-items: center;
     justify-content: center;
     gap: var(--space-2);
+    inline-size: 100%;
     min-inline-size: 0;
   }
 
@@ -30,6 +31,10 @@
     font-size: var(--fs-xs);
     white-space: nowrap;
     display: block;
+    flex: 0 1 auto;
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   /* Plan 880: a finished row is dimmed like the calendar's done chip; the money still owed stays at full strength.
@@ -38,6 +43,12 @@
   .event-row--done .event-date,
   .event-row--done app-column-carousel-cell span {
     opacity: 0.6;
+  }
+
+  /* placement of the select inside the sort row only; its look stays the shared one */
+  .menu-library-sort__select {
+    flex-grow: 1;
+    inline-size: 0;
   }
 
   .filter-label {

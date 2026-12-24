@@ -258,6 +258,15 @@ describe('RequestsPage (plan 552)', () => {
     expect(el().querySelectorAll('app-request-card').length).toBe(0)
   })
 
+  it('plan 987: a load that has not started shows one loader, no card and no empty state', async () => {
+    await setup([req('a', 'new')])
+    ;(data['loadState_'] as WritableSignal<string>).set('idle')
+    fixture.detectChanges()
+    expect(el().querySelectorAll('app-loader').length).toBe(1)
+    expect(el().querySelector('app-request-card')).toBeNull()
+    expect(el().querySelector('app-empty-state')).toBeNull()
+  })
+
   it('shows the empty state for an empty tab', async () => {
     await setup([])
     expect(el().querySelector('app-empty-state')?.textContent).toContain('rq_empty_waiting')

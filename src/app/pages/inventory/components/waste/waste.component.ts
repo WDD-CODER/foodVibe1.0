@@ -30,7 +30,6 @@ import { CustomSelectComponent } from 'src/app/shared/custom-select/custom-selec
 import { EmptyStateComponent } from 'src/app/shared/empty-state/empty-state.component'
 import { FormFieldComponent } from 'src/app/shared/form-field/form-field.component'
 import { LoaderComponent } from 'src/app/shared/loader/loader.component'
-import { PageHeaderComponent } from 'src/app/shared/page-header/page-header.component'
 import { TooltipDirective } from 'src/app/shared/tooltip/tooltip.directive'
 import { DisabledWhyDirective } from 'src/app/shared/tooltip/disabled-why.directive'
 import { unitOptionsFor } from 'src/app/core/utils/stock-count.util'
@@ -102,7 +101,6 @@ function isDish(recipe: Recipe): boolean {
     EmptyStateComponent,
     FormFieldComponent,
     LoaderComponent,
-    PageHeaderComponent,
     TooltipDirective,
     DisabledWhyDirective
   ],
@@ -388,7 +386,7 @@ export class WasteComponent implements OnInit {
       if (entry.kind === 'product') void this.showStockLeft_(entry)
     } catch (err) {
       this.logging_.error({ event: 'waste.void_error', message: 'Failed to cancel waste', context: { err } })
-      this.userMsg_.onSetErrorMsg(this.translation_.translate('waste_save_failed'))
+      this.userMsg_.onSetErrorMsg(this.translation_.translate('waste_cancel_failed'))
     }
   }
 

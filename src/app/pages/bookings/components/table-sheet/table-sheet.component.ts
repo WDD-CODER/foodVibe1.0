@@ -120,7 +120,7 @@ export class TableSheetComponent {
     this.busy_.set(true)
     try {
       if (status === 'cancelled') {
-        const ok = await this.confirmModal.open('bk_cancel_confirm')
+        const ok = await this.confirmModal.open('bk_cancel_confirm', { saveLabel: 'bk_cancel_yes' })
         if (!ok) return
       }
       const res = await this.bookingData.setStatus(booking._id, status)

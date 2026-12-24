@@ -91,33 +91,35 @@
 
   <section class="report__trend c-glass-panel" data-testid="report-trend" aria-labelledby="report-trend-title">
     <h2 id="report-trend-title" class="report__h2">{{ 'report_trend_title' | translatePipe }}</h2>
-    <table class="c-table c-table--compact trend">
-      <thead>
-        <tr>
-          <th scope="col"></th>
-          @for (cell of trend()[0].cells; track cell.month) {
-          <th scope="col" dir="ltr">{{ cell.month }}</th>
-          }
-        </tr>
-      </thead>
-      <tbody>
-        @for (row of trend(); track row.key) {
-        <tr [attr.data-testid]="'trend-' + row.key">
-          <th scope="row">{{ row.labelKey | translatePipe }}</th>
-          @for (cell of row.cells; track cell.month) {
-          <td>
-            @if (cell.enough) {
-            <span class="trend__bar" aria-hidden="true"><span [style.inline-size.%]="cell.share"></span></span>
-            <span class="trend__num" dir="ltr">{{ cell.text }}</span>
-            } @else {
-            <span class="trend__num">—</span>
+    <div class="report__table-wrap" data-testid="report-trend-scroll">
+      <table class="c-table c-table--compact trend">
+        <thead>
+          <tr>
+            <th scope="col"></th>
+            @for (cell of trend()[0].cells; track cell.month) {
+            <th scope="col" dir="ltr">{{ cell.month }}</th>
             }
-          </td>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of trend(); track row.key) {
+          <tr [attr.data-testid]="'trend-' + row.key">
+            <th scope="row">{{ row.labelKey | translatePipe }}</th>
+            @for (cell of row.cells; track cell.month) {
+            <td>
+              @if (cell.enough) {
+              <span class="trend__bar" aria-hidden="true"><span [style.inline-size.%]="cell.share"></span></span>
+              <span class="trend__num" dir="ltr">{{ cell.text }}</span>
+              } @else {
+              <span class="trend__num">—</span>
+              }
+            </td>
+            }
+          </tr>
           }
-        </tr>
-        }
-      </tbody>
-    </table>
+        </tbody>
+      </table>
+    </div>
   </section>
 
   @if (frontDeskLines().length) {

@@ -1,4 +1,4 @@
-import { signal } from '@angular/core'
+import { signal, WritableSignal } from '@angular/core'
 import { ComponentFixture, TestBed } from '@angular/core/testing'
 import { By } from '@angular/platform-browser'
 import { ActivatedRoute, Router } from '@angular/router'
@@ -32,6 +32,8 @@ describe('VenueListComponent by role (plan 918)', () => {
   let heroFab: jasmine.SpyObj<HeroFabService>
   let userMsg: jasmine.SpyObj<UserMsgService>
   let deleteVenue: jasmine.Spy
+  let venues_: WritableSignal<VenueProfile[]>
+  let loadState_: WritableSignal<string>
 
   const host = (): HTMLElement => fixture.nativeElement
   const lockOf = (selector: string): string | null =>
@@ -42,14 +44,18 @@ describe('VenueListComponent by role (plan 918)', () => {
     heroFab = jasmine.createSpyObj<HeroFabService>('HeroFabService', ['setPageActions', 'clearPageActions'])
     userMsg = jasmine.createSpyObj<UserMsgService>('UserMsgService', ['onSetErrorMsg'])
     deleteVenue = jasmine.createSpy('deleteVenue').and.resolveTo()
+    venues_ = signal([VENUE])
+    loadState_ = signal('ready')
+    // The list keeps its filters in sessionStorage; each case starts clean.
+    sessionStorage.clear()
     TestBed.configureTestingModule({
       imports: [VenueListComponent, LucideAngularModule.pick(TEST_LUCIDE_ICONS)],
       providers: [
         {
           provide: VenueDataService,
           useValue: {
-            allVenues_: signal([VENUE]),
-            loadState_: signal('ready'),
+            allVenues_: venues_,
+            loadState_,
             ensureLoaded: () => Promise.resolve(),
             deleteVenue
           }
@@ -88,6 +94,49 @@ describe('VenueListComponent by role (plan 918)', () => {
 
     host().querySelector<HTMLElement>('.venue-card')!.click()
     expect(router.navigate).toHaveBeenCalledOnceWith(['/venues/view', 'v1'])
+  })
+
+  const cards = () => host().querySelectorAll('.venue-card')
+  const empty = () => host().querySelector('app-empty-state')
+
+  for (const state of ['idle', 'loading']) {
+    it(`plan 987: ${state} shows one loader, no empty state and no card`, () => {
+      create('owner')
+      loadState_.set(state)
+      fixture.detectChanges()
+      expect(host().querySelectorAll('app-loader').length).toBe(1)
+      expect(empty()).toBeNull()
+      expect(cards().length).toBe(0)
+    })
+  }
+
+  it('plan 987: no venues yet shows the empty state with an add button that adds a place', () => {
+    create('owner')
+    venues_.set([])
+    fixture.detectChanges()
+    expect(empty()?.textContent).toContain('venues_empty')
+    expect(host().querySelector('.no-results')).toBeNull()
+    empty()!.querySelector('button')!.click()
+    expect(router.navigate).toHaveBeenCalledOnceWith(['/venues/add'])
+  })
+
+  it('plan 987: no venues yet, for staff: the add button is locked with the reason', () => {
+    create('staff')
+    venues_.set([])
+    fixture.detectChanges()
+    expect(lockOf('app-empty-state button')).toBe(NO_PERMISSION)
+    empty()!.querySelector('button')!.click()
+    expect(router.navigate).not.toHaveBeenCalled()
+  })
+
+  it('plan 987: venues all filtered out shows no_venues_match without an add button', () => {
+    create('owner')
+    fixture.componentInstance['searchQuery_'].set('zzz')
+    fixture.detectChanges()
+    expect(empty()?.textContent).toContain('no_venues_match')
+    expect(empty()!.querySelector('button')).toBeNull()
+    expect(host().querySelector('.no-results')).toBeNull()
+    expect(cards().length).toBe(0)
   })
 
   it('owner: the add button works', () => {

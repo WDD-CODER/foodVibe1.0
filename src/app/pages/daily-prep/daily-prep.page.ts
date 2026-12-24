@@ -233,7 +233,7 @@ export class DailyPrepPage {
     try {
       await this.dailyPrep_.remove()
     } catch {
-      this.userMsg_.onSetErrorMsg(this.t_('daily_prep_save_failed'))
+      this.userMsg_.onSetErrorMsg(this.t_('delete_error_generic'))
     }
   }
 

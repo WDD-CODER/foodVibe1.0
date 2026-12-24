@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing'
-import { ConfirmModalService } from './confirm-modal.service'
+import { ConfirmModalService, type ConfirmModalOptions } from './confirm-modal.service'
 
 describe('ConfirmModalService typedConfirm', () => {
   let service: ConfirmModalService
@@ -61,6 +61,31 @@ describe('ConfirmModalService typedConfirm', () => {
     expect(service.typedText()).toBe('')
     service.choose('cancel')
     await p2
+  })
+
+  describe('confirm button key (plan 995)', () => {
+    const cases: [string, ConfirmModalOptions | undefined, string][] = [
+      ['no options', undefined, 'confirm'],
+      ['danger', { variant: 'danger' }, 'delete'],
+      ['warning', { variant: 'warning' }, 'confirm'],
+      ['title remove', { title: 'remove', variant: 'danger' }, 'remove'],
+      ['title *_remove', { title: 'labour_rate_remove' }, 'remove'],
+      ['title save*', { title: 'save_price' }, 'save'],
+      ['title add_*', { title: 'add_supplier' }, 'save_supplier'],
+      ['title approve_*', { title: 'approve_category' }, 'save_approved_category'],
+      ['explicit saveLabel', { saveLabel: 'leave', title: 'remove', variant: 'danger' }, 'leave']
+    ]
+
+    for (const [name, options, key] of cases) {
+      it(`open and openTernary: ${name} -> ${key}`, () => {
+        service.open('msg', options)
+        expect(service.saveLabel()).toBe(key)
+        service.choose('cancel')
+        service.openTernary('msg', options)
+        expect(service.saveLabel()).toBe(key)
+        service.choose('cancel')
+      })
+    }
   })
 
   it('an expected text that is empty after trimming never confirms', () => {

@@ -39,6 +39,17 @@
     resize: vertical;
   }
 
+  .menu-import__pick {
+    justify-self: start;
+  }
+
+  // A long file name wraps, so the button never gets wider than its card. Set on the name itself: the engine's
+  // nowrap on the button is unlayered and would beat a rule here on the button.
+  .menu-import__pick span {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
   .menu-import__file {
     display: none;
   }

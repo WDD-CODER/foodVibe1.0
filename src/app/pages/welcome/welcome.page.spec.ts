@@ -46,6 +46,15 @@ describe('WelcomePage', () => {
     expect(getComputedStyle(span).display).toBe('inline-block')
   })
 
+  it('keeps the icon, title and text of a room close, without browser margins (plan 989)', () => {
+    const parts = el.querySelectorAll('.welcome-room h2, .welcome-room p')
+    expect(parts.length).toBe(6)
+    for (const part of Array.from(parts)) {
+      expect(getComputedStyle(part).marginBlockStart).toBe('0px')
+      expect(getComputedStyle(part).marginBlockEnd).toBe('0px')
+    }
+  })
+
   it('sign-in button opens the sign-in modal returning to /dashboard', () => {
     ;(el.querySelector('[data-testid="welcome-sign-in"]') as HTMLButtonElement).click()
     expect(open).toHaveBeenCalledWith('sign-in', '/dashboard')

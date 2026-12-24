@@ -52,8 +52,9 @@ describe('VenueFormComponent (pending-changes guard contract)', () => {
       updateVenue: jasmine.createSpy('updateVenue').and.resolveTo(),
       reverseGeocode: jasmine.createSpy('reverseGeocode').and.resolveTo(null)
     }
-    router = jasmine.createSpyObj<Router>('Router', ['navigate'])
+    router = jasmine.createSpyObj<Router>('Router', ['navigate', 'navigateByUrl'])
     router.navigate.and.resolveTo(true)
+    router.navigateByUrl.and.resolveTo(true)
     const translation = jasmine.createSpyObj<TranslationService>('TranslationService', ['translate'])
     translation.translate.and.callFake((k: string | undefined) => k ?? '')
     await TestBed.configureTestingModule({
@@ -120,7 +121,9 @@ describe('VenueFormComponent (pending-changes guard contract)', () => {
     })
     const host = fixture.nativeElement as HTMLElement
     expect(host.querySelector<HTMLInputElement>('#nameHebrew')!.disabled).toBeTrue()
-    const open = Array.from(host.querySelectorAll<HTMLInputElement | HTMLButtonElement>('input, textarea, button'))
+    const open = Array.from(
+      host.querySelectorAll<HTMLInputElement | HTMLButtonElement>('input, textarea, button:not(.ph-back)')
+    )
       .filter((el) => !el.disabled && el.getAttribute('aria-disabled') !== 'true')
       .map((el) => el.textContent?.trim())
     expect(open).toEqual(['cancel'])
@@ -143,6 +146,32 @@ describe('VenueFormComponent (pending-changes guard contract)', () => {
     expect((component as unknown as { nameError(): string | null }).nameError()).toBe('server_field_too_long')
     const msg = TestBed.inject(UserMsgService) as jasmine.SpyObj<UserMsgService>
     expect(msg.onSetErrorMsg).not.toHaveBeenCalled()
+  })
+
+  it('plan 994: the active chip sits in a form field labelled venue_status', async () => {
+    await setup(null)
+    const box = (fixture.nativeElement as HTMLElement).querySelector('input[formControlName="active"]')!
+    const field = box.closest('app-form-field')!
+    expect(field.querySelector(':scope > label')?.textContent?.trim()).toBe('venue_status')
+  })
+
+  it('plan 994: the routed form has one header with a back arrow that leaves to the venue list', async () => {
+    await setup(null)
+    const host = fixture.nativeElement as HTMLElement
+    expect(host.querySelectorAll('h1').length).toBe(1)
+    expect(host.querySelectorAll('.ph-back').length).toBe(1)
+    expect(host.querySelector('.form-header')).toBeNull()
+    host.querySelector<HTMLButtonElement>('.ph-back')!.click()
+    expect(router.navigateByUrl).toHaveBeenCalledWith('/venues/list', jasmine.anything())
+  })
+
+  it('plan 994: embedded in the dashboard the header has its title and no back arrow', async () => {
+    await setup(null)
+    fixture.componentRef.setInput('embeddedInDashboard', true)
+    fixture.detectChanges()
+    const host = fixture.nativeElement as HTMLElement
+    expect(host.querySelectorAll('h1').length).toBe(1)
+    expect(host.querySelector('.ph-back')).toBeNull()
   })
 
   describe('infrastructure vs equipment groups', () => {

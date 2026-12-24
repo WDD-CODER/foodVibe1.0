@@ -92,11 +92,11 @@ export class SectionCategoryManagerComponent implements OnInit {
     }
 
     const confirmMsg = `${this.translation.translate('metadata_confirm_remove_section')} "${name}"`
-    const confirmed = await this.confirmModal.open(confirmMsg, { variant: 'warning' })
+    const confirmed = await this.confirmModal.open(confirmMsg, { variant: 'warning', saveLabel: 'remove' })
     if (!confirmed) return
 
     await this.sectionCategories.removeCategory(name)
-    this.userMsg.onSetSuccessMsg(this.translation.translate('metadata_updated_success'))
+    this.userMsg.onSetSuccessMsg(this.translation.translate('metadata_delete_success'))
   }
 
   //UPDATE

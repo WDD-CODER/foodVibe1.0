@@ -134,10 +134,10 @@ line per commit: `ok` or `conflict: <what>`. STOP for a go only on a `conflict`.
 
 These are the plan's milestones: a Worker does them in order and ticks each one after it is checked.
 
-- [ ] A1: Drop the title and subtitle from the dashboard overview, keeping a hidden heading for screen readers — src/app/pages/dashboard/components/dashboard-overview/*
-- [ ] A2: Drop the settings tab's header and delete the dashboard header component it was the only user of — dashboard.page.html/.ts, components/dashboard-header/, breadcrumbs and inventory lines
-- [ ] A3: Drop the waste page's title so the waste card is the first thing on the page — src/app/pages/inventory/components/waste/*
-- [ ] A4: Cover the three pages with specs that find no page header and one hidden heading — the three spec files
+- [x] A1: Drop the title and subtitle from the dashboard overview, keeping a hidden heading for screen readers — src/app/pages/dashboard/components/dashboard-overview/*
+- [x] A2: Drop the settings tab's header and delete the dashboard header component it was the only user of — dashboard.page.html/.ts, components/dashboard-header/, breadcrumbs and inventory lines
+- [x] A3: Drop the waste page's title so the waste card is the first thing on the page — src/app/pages/inventory/components/waste/*
+- [x] A4: Cover the three pages with specs that find no page header and one hidden heading — the three spec files
 
 ## Technical Considerations
 - `e2e/ui/*.spec.ts` files that look for "לוח בקרה" or "פסולת" as a visible heading are not run by the builder. List any you find (`grep -rln "לוח בקרה\|פסולת" e2e`) in Execution Notes, so the Planner can update them.
@@ -157,3 +157,10 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - behaviour: the overview's subtitle is gone with its header, not moved elsewhere.
 - size: about 14 files (4 deleted).
 - Runs on the run branch `orch/style-fixes-1` after 995. Plans 988 and 989 (merged there) changed page titles and dashboard cards; this plan builds on their result.
+- evidence: `ng test` with the Done-when includes → exit 0, TOTAL: 146 SUCCESS; `platform-dashboard.page.spec.ts` → 32 SUCCESS.
+- evidence: `grep -rn "DashboardHeaderComponent\|app-dashboard-header" src` → no output (exit 1); `pnpm run build` → output written to `dist/food-vibe1.0`.
+- The settings-tab spec checks the metadata layout's children (`h1`, `app-metadata-manager`) instead of naming the deleted selector, so the grep stays empty.
+- No line in `breadcrumbs.md`, `inventory.md` or `component-families.md` named the deleted component, so they are unchanged.
+- The removed headers added no top spacing of their own (the hidden `h1` is absolutely positioned and takes no flex gap), so no spacing rule was added.
+- e2e files with these texts: `e2e/ui/620-2.spec.ts:17` (heading "לוח בקרה"; the hidden `h1` still has that role and name), `e2e/ui/862-1.spec.ts` (only the save button and toast texts).
+- `scripts/test/style-979.test.mjs` "the front-desk panel is padded and spread" fails on a front-desk style this plan does not touch.

@@ -294,7 +294,7 @@
   overflow-wrap: anywhere;
 }
 
-// Phone density (2026-11-11): less air between the page title, the numbers and the lists.
+// Phone density (2026-11-11): less air between the numbers and the lists.
 @media (max-width: $break-phone-max) {
   .dashboard-overview,
   .dashboard-main {

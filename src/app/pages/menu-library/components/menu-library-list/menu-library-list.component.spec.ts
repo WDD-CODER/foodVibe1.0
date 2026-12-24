@@ -117,6 +117,21 @@ describe('MenuLibraryListComponent stage filter', () => {
     host.remove()
   })
 
+  it('plan 994: the sort direction button sits beside its select at a readable size', () => {
+    const host = fixture.nativeElement as HTMLElement
+    const button = host.querySelector<HTMLElement>('[data-testid="menu-sort-order"]')!
+    const select = button.parentElement!.querySelector<HTMLElement>('app-custom-select')!
+    // the 250px desktop filter panel minus its 1rem side padding
+    button.parentElement!.style.inlineSize = '218px'
+    const middle = (el: HTMLElement): number => {
+      const box = el.getBoundingClientRect()
+      return box.top + box.height / 2
+    }
+    expect(button.getBoundingClientRect().height).toBeGreaterThan(0)
+    expect(Math.abs(middle(button) - middle(select))).toBeLessThanOrEqual(4)
+    expect(parseFloat(getComputedStyle(button).fontSize)).toBeGreaterThanOrEqual(14)
+  })
+
   it('stage=all shows every event', () => {
     filter().stageFilter_.set('all')
     fixture.detectChanges()

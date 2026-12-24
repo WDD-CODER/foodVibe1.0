@@ -389,7 +389,8 @@ export class LogisticsItemManagerComponent {
     if (!this.requireSignIn()) return
     if (!this.taxonomy.isShared(term)) {
       const ok = await this.confirmModal.open(this.translation.translate('metadata_logistics_remove_confirm'), {
-        variant: 'warning'
+        variant: 'warning',
+        saveLabel: 'delete'
       })
       if (ok) await this.run('remove', () => this.taxonomy.update(term, { removedAt: Date.now() } as never))
       return
@@ -409,7 +410,9 @@ export class LogisticsItemManagerComponent {
       return
     }
     if (!this.isOwner()) return
-    const ok = await this.confirmModal.open(this.translation.translate('metadata_logistics_hide_confirm'))
+    const ok = await this.confirmModal.open(this.translation.translate('metadata_logistics_hide_confirm'), {
+      saveLabel: 'remove'
+    })
     if (ok) await this.hide(term.key)
   }
 

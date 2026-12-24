@@ -8,7 +8,7 @@
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
-  max-inline-size: 60rem;
+  max-inline-size: 46rem;
   margin-inline: auto;
   padding: 1rem;
 }
@@ -55,13 +55,6 @@
   gap: 0.75rem;
   align-items: stretch;
   min-inline-size: 0;
-}
-
-.sim-side-title {
-  margin: 0;
-  color: var(--color-text-main);
-  font-size: var(--fs-base);
-  font-weight: 600;
 }
 
 .sim-collapsed {

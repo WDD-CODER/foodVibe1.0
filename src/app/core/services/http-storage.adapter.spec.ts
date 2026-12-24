@@ -81,3 +81,72 @@ describe('HttpStorageAdapter module gate (plan 620)', () => {
     expect(await pending).toEqual([])
   })
 })
+
+describe('HttpStorageAdapter count (plan 985)', () => {
+  let adapter: HttpStorageAdapter
+  let http: HttpTestingController
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        { provide: ModuleService, useValue: { ready: () => Promise.resolve(), hasType: () => true } }
+      ]
+    })
+    adapter = TestBed.inject(HttpStorageAdapter)
+    http = TestBed.inject(HttpTestingController)
+  })
+
+  afterEach(() => http.verify())
+
+  async function flushCount(type: string, body: object | null, filter?: string) {
+    const settled = adapter.count(type, filter).then(
+      (value) => ({ value }),
+      (error: unknown) => ({ error })
+    )
+    await new Promise((r) => setTimeout(r))
+    const req = http.expectOne((r) => r.url.includes(`/${type}/count`))
+    req.flush(body)
+    return { req, settled }
+  }
+
+  it('resolves the number of a { count } reply', async () => {
+    const { settled } = await flushCount('recipes', { count: 7 })
+    expect(await settled).toEqual({ value: 7 })
+  })
+
+  it('rejects a reply that is an array', async () => {
+    const { settled } = await flushCount('recipes', [])
+    expect('error' in (await settled)).toBeTrue()
+  })
+
+  it('rejects a reply with no count', async () => {
+    const { settled } = await flushCount('recipes', {})
+    expect('error' in (await settled)).toBeTrue()
+  })
+
+  it('rejects a non-number count', async () => {
+    const { settled } = await flushCount('recipes', { count: 'x' })
+    expect('error' in (await settled)).toBeTrue()
+  })
+
+  it('rejects a null count', async () => {
+    const { settled } = await flushCount('recipes', { count: null })
+    expect('error' in (await settled)).toBeTrue()
+  })
+
+  it('sends the filter and resolves 0', async () => {
+    const { req, settled } = await flushCount('recipes', { count: 0 }, 'unapproved')
+    expect(req.request.url.endsWith('/count?filter=unapproved')).toBeTrue()
+    expect(await settled).toEqual({ value: 0 })
+  })
+
+  it('the dashboard sum of two counts is a number', async () => {
+    const a = await flushCount('recipes', { count: 2 })
+    const b = await flushCount('dishes', { count: 2 })
+    const sum = ((await a.settled) as { value: number }).value + ((await b.settled) as { value: number }).value
+    expect(sum).toBe(4)
+    expect(Number.isNaN(sum)).toBeFalse()
+  })
+})

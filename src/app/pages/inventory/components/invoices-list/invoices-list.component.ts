@@ -217,7 +217,7 @@ export class InvoicesListComponent implements OnInit {
           .replace('{check}', String(counts.check))
       )
     } catch {
-      this.userMsg_.onSetErrorMsg(this.translation_.translate('save_failed'))
+      this.userMsg_.onSetErrorMsg(this.translation_.translate('export_failed'))
     }
   }
 }
