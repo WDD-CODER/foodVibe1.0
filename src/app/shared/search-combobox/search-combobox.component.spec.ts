@@ -3,6 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing'
 import { LucideAngularModule, ChevronDown, ChevronUp, Search, X } from 'lucide-angular'
 import { TranslationService } from '@services/translation.service'
 import { SearchAddPick, SearchComboboxComponent, SearchPick } from './search-combobox.component'
+import { TABLET_DOWN_QUERY } from '@utils/breakpoints'
 
 interface Item {
   id: string
@@ -304,6 +305,27 @@ describe('SearchComboboxComponent', () => {
       fixture.detectChanges()
       type('zzz')
       expect(root().querySelector('.search-combobox__empty')?.textContent?.trim()).toBe('no_results')
+    })
+  })
+
+  describe('size and type scale (plan 992)', () => {
+    const size = (selector: string): string => getComputedStyle(root().querySelector(selector)!).fontSize
+
+    it('gives the box variant input a 44px tap height without growing the box', () => {
+      if (!matchMedia(TABLET_DOWN_QUERY).matches) {
+        pending('the test window is wider than a tablet')
+        return
+      }
+      expect(field().getBoundingClientRect().height).toBeGreaterThanOrEqual(44)
+      expect(root().querySelector('.search-combobox__field')!.getBoundingClientRect().height).toBeLessThan(56)
+    })
+
+    it('takes its font sizes from the type scale', () => {
+      host.groupOf.set((item) => item.kind)
+      fixture.detectChanges()
+      expect(size('input.search-combobox__input')).toBe('14px')
+      expect(size('.search-combobox__option')).toBe('14px')
+      expect(size('.search-combobox__group')).toBe('12px')
     })
   })
 

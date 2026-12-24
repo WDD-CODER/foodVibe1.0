@@ -17,6 +17,7 @@
     align-items: center;
     justify-content: center;
     gap: var(--space-2);
+    inline-size: 100%;
     min-inline-size: 0;
   }
 
@@ -30,6 +31,10 @@
     font-size: var(--fs-xs);
     white-space: nowrap;
     display: block;
+    flex: 0 1 auto;
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   /* Plan 880: a finished row is dimmed like the calendar's done chip; the money still owed stays at full strength.

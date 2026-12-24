@@ -5,6 +5,7 @@ import { LucideAngularModule } from 'lucide-angular'
 import { ListShellComponent } from './list-shell.component'
 import { TranslationService } from '@services/translation.service'
 import { TEST_LUCIDE_ICONS } from 'src/testing/test-lucide-icons'
+import { TABLET_DOWN_QUERY } from '@utils/breakpoints'
 
 @Component({
   standalone: true,
@@ -374,5 +375,65 @@ describe('ListShellComponent — filter panel height (plan 989)', () => {
     expect(Math.abs(height('.filter-panel') - height('.table-area'))).toBeLessThanOrEqual(1)
     const panel = root.querySelector('.filter-panel')!
     expect(panel.scrollHeight).toBeGreaterThan(panel.clientHeight)
+  })
+})
+
+@Component({
+  standalone: true,
+  imports: [ListShellComponent],
+  template: `
+    <app-list-shell [layout]="layout" [gridTemplate]="'1fr 1fr'" [mobileGridTemplate]="'1fr 1fr'">
+      <ng-container shell-pagination>
+        <div class="c-pagination-controls">
+          <button type="button" class="c-btn-ghost c-btn-ghost--sm">&lt;</button>
+        </div>
+      </ng-container>
+      <ng-container shell-table-body><div class="c-list-body-cell">row</div></ng-container>
+    </app-list-shell>
+  `
+})
+class ArrowsHostComponent {
+  layout: 'table' | 'cards' = 'table'
+}
+
+describe('ListShellComponent — hidden arrows and pagination (plan 992)', () => {
+  beforeEach(async () => {
+    const translation = jasmine.createSpyObj<TranslationService>('TranslationService', ['translate'])
+    translation.translate.and.callFake((k: string | undefined) => k ?? '')
+    await TestBed.configureTestingModule({
+      imports: [ArrowsHostComponent, LucideAngularModule.pick(TEST_LUCIDE_ICONS)],
+      providers: [{ provide: TranslationService, useValue: translation }]
+    }).compileComponents()
+  })
+
+  function create(layout: 'table' | 'cards'): HTMLElement {
+    const fixture = TestBed.createComponent(ArrowsHostComponent)
+    fixture.componentInstance.layout = layout
+    fixture.detectChanges()
+    return fixture.nativeElement as HTMLElement
+  }
+
+  for (const layout of ['table', 'cards'] as const) {
+    it(`draws a scroll arrow of the ${layout} layout only while there is more`, () => {
+      const root = create(layout)
+      const visibility = (side: 'top' | 'bottom'): string =>
+        getComputedStyle(root.querySelector(`.scroll-arrow--table.scroll-arrow--${side}`)!).visibility
+      expect(visibility('top')).toBe('hidden')
+      expect(visibility('bottom')).toBe('hidden')
+
+      root.querySelector('.table-body')!.classList.add('can-scroll-down')
+      expect(visibility('bottom')).toBe('visible')
+      expect(visibility('top')).toBe('hidden')
+    })
+  }
+
+  it('makes an arrow-only pagination button at least 44px by 44px', () => {
+    if (!matchMedia(TABLET_DOWN_QUERY).matches) {
+      pending('the test window is wider than a tablet')
+      return
+    }
+    const box = create('table').querySelector('.c-pagination-controls button')!.getBoundingClientRect()
+    expect(box.width).toBeGreaterThanOrEqual(44)
+    expect(box.height).toBeGreaterThanOrEqual(44)
   })
 })

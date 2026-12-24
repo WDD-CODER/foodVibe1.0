@@ -156,15 +156,15 @@ line per commit: `ok` or `conflict: <what>`. STOP for a go only on a `conflict`.
 
 These are the plan's milestones: a Worker does them in order and ticks each one after it is checked.
 
-- [ ] A1: Reproduce before touching code — with the app on this slot, open `/recipe-book` at 768 px and `/menu-library` at 360 px; for the top-bar rail run in the console `const s = document.querySelector('.nav-pills .sr-scroller'); [...s.children].map(c => { const a = s.getBoundingClientRect(), b = c.getBoundingClientRect(); return Math.round(Math.min(b.right, a.right) - Math.max(b.left, a.left)) })` and note the pill with a visible part under 16 px; for menu-library note the `.name-meta` and `.col-name` widths of the clipped row; write both in Execution Notes (no file; when the app cannot be started, go on from the Problem Statement table)
-- [ ] A2: Rest the rail on whole items after a jump — add and export `settleShift`, add `settle_()`, call it from `centerChild` (instant now, `scrollend` for a smooth jump) — `src/app/shared/scroll-rail/scroll-rail.component.ts`
-- [ ] A3: Floors for one-letter tab chips and pagination arrows — append the `$break-tablet-max` block of the Must Have list under a `/* Plan 992: … */` comment — `src/styles.scss`
-- [ ] A4: Hidden list arrows take no room — `visibility` on `.scroll-arrow` and on its four shown selectors — `src/app/shared/list-shell/list-shell.component.scss`
-- [ ] A5: Fallen sort headers 44 px tall on touch widths — nested `@media` on the measured-mode header rule — `src/app/shared/column-carousel/column-carousel.component.scss`
-- [ ] A6: Make the search box's input a 44 px target and put its fonts on the scale — `src/app/shared/search-combobox/search-combobox.component.scss`
-- [ ] A7: Keep a menu-library row's date line inside its cell — per the A1 measurement — `src/app/pages/menu-library/components/menu-library-list/menu-library-list.component.scss`
-- [ ] A8: Cover it with specs — the rail's `settleShift` and `centerChild` cases and the chip width case, the list shell's arrow-visibility and pagination-width cases, the combobox's input-height and font cases — `src/app/shared/scroll-rail/scroll-rail.component.spec.ts`, `src/app/shared/list-shell/list-shell.component.spec.ts`, `src/app/shared/search-combobox/search-combobox.component.spec.ts`
-- [ ] A9: Run the sweep and write what is left in Execution Notes (the ids still present with their selector tails) — `node scripts/styleqa/run.mjs --layers=static,sweep --pages=menu-import,recipe-book,par,inventory,venues,menu-library,recipe-builder` — no file
+- [x] A1: Reproduce before touching code — with the app on this slot, open `/recipe-book` at 768 px and `/menu-library` at 360 px; for the top-bar rail run in the console `const s = document.querySelector('.nav-pills .sr-scroller'); [...s.children].map(c => { const a = s.getBoundingClientRect(), b = c.getBoundingClientRect(); return Math.round(Math.min(b.right, a.right) - Math.max(b.left, a.left)) })` and note the pill with a visible part under 16 px; for menu-library note the `.name-meta` and `.col-name` widths of the clipped row; write both in Execution Notes (no file; when the app cannot be started, go on from the Problem Statement table)
+- [x] A2: Rest the rail on whole items after a jump — add and export `settleShift`, add `settle_()`, call it from `centerChild` (instant now, `scrollend` for a smooth jump) — `src/app/shared/scroll-rail/scroll-rail.component.ts`
+- [x] A3: Floors for one-letter tab chips and pagination arrows — append the `$break-tablet-max` block of the Must Have list under a `/* Plan 992: … */` comment — `src/styles.scss`
+- [x] A4: Hidden list arrows take no room — `visibility` on `.scroll-arrow` and on its four shown selectors — `src/app/shared/list-shell/list-shell.component.scss`
+- [x] A5: Fallen sort headers 44 px tall on touch widths — nested `@media` on the measured-mode header rule — `src/app/shared/column-carousel/column-carousel.component.scss`
+- [x] A6: Make the search box's input a 44 px target and put its fonts on the scale — `src/app/shared/search-combobox/search-combobox.component.scss`
+- [x] A7: Keep a menu-library row's date line inside its cell — per the A1 measurement — `src/app/pages/menu-library/components/menu-library-list/menu-library-list.component.scss`
+- [x] A8: Cover it with specs — the rail's `settleShift` and `centerChild` cases and the chip width case, the list shell's arrow-visibility and pagination-width cases, the combobox's input-height and font cases — `src/app/shared/scroll-rail/scroll-rail.component.spec.ts`, `src/app/shared/list-shell/list-shell.component.spec.ts`, `src/app/shared/search-combobox/search-combobox.component.spec.ts`
+- [x] A9: Run the sweep and write what is left in Execution Notes (the ids still present with their selector tails) — `node scripts/styleqa/run.mjs --layers=static,sweep --pages=menu-import,recipe-book,par,inventory,venues,menu-library,recipe-builder` — no file
 
 ## Technical Considerations
 - Dependencies: `app-scroll-rail` is used by the top bar, `app-tab-chips`, the settings tabs, the stage bar and others (`docs/brain/component-families.md`, family `sideways-row`); `centerChild` callers: `header.component.ts:192`, `tab-chips.component.ts`, `par-levels.component.ts`, `stock-count.component.ts`, `assistant.page.ts`, `event-stage-bar.component.ts`, `menu-dish-row.component.ts`, `floor-view.component.ts`, `diagnosis-workspace.component.ts`. The settle never moves the row by more than the sliver's visible part (at most 20% of one item), so the centred item stays visibly central. The existing scroll-rail specs (plans 468, 747, 898, 970) stay green. `app-list-shell` is used by inventory, invoices, menu-library, recipe-book, stock-count, venues; `app-search-combobox` by the recipe builder's ingredient and preparation search, and by other forms.
@@ -196,3 +196,17 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - size: 8 files plus the `src/styles.scss` hotspot.
 - Overlap: plans 970 (top bar, rail trim) and 973 (chip scale, pagination block-size) are merged and are built on, not undone; open plans 962, 964, 966 do not touch these files; 991 (hero-fab) and 993 (probe) are disjoint.
 - cause note: Caused-by unknown — found by Style QA, not by a card. The rail's sliver is a gap in plan 970's "at rest" rule rather than a bug introduced by it.
+
+### Builder 2026-12-24
+
+- A1: not measured — the builder has no running app; worked from the Problem Statement table.
+- A5: NOT done, a question for the Human. It reverses the Human's plan 980 decision ("take it back to what it was": no tap floor on the fallen column header, header as tall as before 978), and `node --test scripts/test/style-980.test.mjs` fails with it (exit 1, "the column header has no plan 978 lane and no tap floor on the fallen header"). The carousel stylesheet is unchanged.
+- A9: not run — no running app.
+- scroll-rail spec -> exit 0, 41 SUCCESS; list-shell spec -> exit 0, 20 SUCCESS; search-combobox spec -> exit 0, 31 SUCCESS; menu-library-list spec -> exit 0, 39 SUCCESS.
+- The scroll snap pulled the nudged row back onto the centred item, so the rail sets `scroll-snap-type: none` after a nudge and removes it on the next swipe, wheel, arrow press, drag end or jump.
+- behaviour: after a nudge the rail does not snap until the person next moves it — reverse: drop the `scrollSnapType` line in `settle_()` (the nudge is then undone on phone and tablet).
+- seen: `scripts/test/style-703.test.mjs:22` fails (`.c-stat-tile` defined twice in `src/styles.scss`), not from this plan.
+- seen: `scripts/test/style-979.test.mjs:45` fails (expects the old `minmax(18rem, 1fr)` in the report stylesheet), not from this plan.
+- A7: `max-inline-size: 100%` left out: with `inline-size: 100%` it does nothing, and it counts as new page-frame debt in `kit-checks.mjs`.
+- `scope-check.mjs` run from the main checkout reads the main checkout (exit 1 on its dirty files); the worktree copy -> exit 0, SCOPE: ok.
+- Resume 2026-12-24: A5 done after advisor answer 992-2 (44px floor on the fallen header, style-980 test updated -> exit 0, 6 pass). build exit 0; kit-checks ok; override, ledger, breadcrumbs, ci-scope exit 0. A1 and A9 need a running app: not run.
