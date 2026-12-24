@@ -437,3 +437,53 @@ describe('ListShellComponent — hidden arrows and pagination (plan 992)', () =>
     expect(box.height).toBeGreaterThanOrEqual(44)
   })
 })
+
+describe('ListShellComponent — header line and bottom space (plan 1000)', () => {
+  let frame: HTMLIFrameElement
+  let root: HTMLElement
+
+  beforeEach(async () => {
+    const translation = jasmine.createSpyObj<TranslationService>('TranslationService', ['translate'])
+    translation.translate.and.callFake((k: string | undefined) => k ?? '')
+    await TestBed.configureTestingModule({
+      imports: [HostComponent, LucideAngularModule.pick(TEST_LUCIDE_ICONS)],
+      providers: [{ provide: TranslationService, useValue: translation }]
+    }).compileComponents()
+  })
+
+  afterEach(() => frame.remove())
+
+  // Laid out in a phone-wide iframe, so the phone rules apply.
+  function create(vars: Record<string, string>): void {
+    const fixture = TestBed.createComponent(HostComponent)
+    fixture.detectChanges()
+    root = fixture.nativeElement as HTMLElement
+    frame = document.body.appendChild(document.createElement('iframe'))
+    frame.style.cssText = 'width: 400px; height: 800px; border: 0'
+    const doc = frame.contentDocument!
+    const style = doc.head.appendChild(doc.createElement('style'))
+    style.textContent = Array.from(document.styleSheets)
+      .flatMap((sheet) => Array.from(sheet.cssRules, (rule) => rule.cssText))
+      .join('\n')
+    doc.body.style.margin = '0'
+    for (const [name, value] of Object.entries(vars)) doc.documentElement.style.setProperty(name, value)
+    doc.body.appendChild(root)
+  }
+
+  const areaHeight = (): number => root.querySelector('.table-area')!.getBoundingClientRect().height
+
+  it('draws no line under the list header', () => {
+    create({})
+    const header = root.querySelector('.list-header')!
+    expect(frame.contentWindow!.getComputedStyle(header).borderBlockEndWidth).toBe('0px')
+  })
+
+  it('sizes the list card by --page-end-bar, not --bottom-bar-h', () => {
+    create({ '--page-end-bar': '56px', '--bottom-bar-h': '56px', '--fab-lane': '76px' })
+    const tall = areaHeight()
+    frame.contentDocument!.documentElement.style.setProperty('--page-end-bar', '24px')
+    expect(areaHeight() - tall).toBeCloseTo(32, 0)
+    frame.contentDocument!.documentElement.style.setProperty('--bottom-bar-h', '10px')
+    expect(areaHeight() - tall).toBeCloseTo(32, 0)
+  })
+})

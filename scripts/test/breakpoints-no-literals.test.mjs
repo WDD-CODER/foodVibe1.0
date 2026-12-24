@@ -1,4 +1,4 @@
-// Plans 656 and 874 (default `one-breakpoint-set`): one breakpoint set with five steps — small phone ≤389,
+// Plans 656 and 874 (default `one-breakpoint-set`): one breakpoint set with five steps — small phone ≤390,
 // phone ≤599, tablet ≤1023, desktop ≤1439, large ≥1440. Holds the three copies of the names equal, keeps typed widths
 // out of every @media and every .ts file, and asks for a style QA width inside each step.
 import { test } from 'node:test'
@@ -20,7 +20,7 @@ function walk(dir, ext, out = []) {
 }
 
 const EXPECTED = {
-  'break-phone-small-max': 389,
+  'break-phone-small-max': 390,
   'break-phone-max': 599,
   'break-tablet-min': 600,
   'break-tablet-max': 1023,
@@ -31,8 +31,8 @@ const EXPECTED = {
 const NAMES = Object.keys(EXPECTED)
 
 const STEPS = [
-  ['small phone', 0, 389],
-  ['phone', 390, 599],
+  ['small phone', 0, 390],
+  ['phone', 391, 599],
   ['tablet', 600, 1023],
   ['desktop', 1024, 1439],
   ['large screen', 1440, Infinity]
