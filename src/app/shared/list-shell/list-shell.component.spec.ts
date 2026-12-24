@@ -508,3 +508,67 @@ describe('ListShellComponent — header line and bottom space (plan 1000)', () =
     expect(areaHeight() - tall).toBeCloseTo(32, 0)
   })
 })
+
+describe('ListShellComponent — tablet lane for the round add button (plan 1004)', () => {
+  let frame: HTMLIFrameElement
+  let root: HTMLElement
+
+  beforeEach(async () => {
+    const translation = jasmine.createSpyObj<TranslationService>('TranslationService', ['translate'])
+    translation.translate.and.callFake((k: string | undefined) => k ?? '')
+    await TestBed.configureTestingModule({
+      imports: [HostComponent, LucideAngularModule.pick(TEST_LUCIDE_ICONS)],
+      providers: [{ provide: TranslationService, useValue: translation }]
+    }).compileComponents()
+  })
+
+  afterEach(() => frame.remove())
+
+  function create(width: number): void {
+    const fixture = TestBed.createComponent(HostComponent)
+    fixture.detectChanges()
+    root = fixture.nativeElement as HTMLElement
+    frame = document.body.appendChild(document.createElement('iframe'))
+    frame.style.cssText = `width: ${width}px; height: 800px; border: 0`
+    const doc = frame.contentDocument!
+    const style = doc.head.appendChild(doc.createElement('style'))
+    style.textContent = Array.from(document.styleSheets)
+      .flatMap((sheet) => {
+        // A cross-origin sheet (a web font another spec added) cannot be read, and its rules are not needed here.
+        try {
+          return Array.from(sheet.cssRules, (rule) => rule.cssText)
+        } catch {
+          return []
+        }
+      })
+      .join('\n')
+    doc.body.style.margin = '0'
+    doc.body.appendChild(root)
+  }
+
+  const area = (): DOMRect => root.querySelector('.table-area')!.getBoundingClientRect()
+  const setVar = (name: string, value: string): void =>
+    frame.contentDocument!.documentElement.style.setProperty(name, value)
+
+  for (const width of [600, 768, 820, 1023]) {
+    it(`takes the lane and the end space off the list card at ${width}px`, () => {
+      create(width)
+      setVar('--page-end-bar', '0px')
+      setVar('--fab-lane', '0px')
+      const full = area().height
+      setVar('--fab-lane', '76px')
+      expect(full - area().height).toBeCloseTo(76, 0)
+      setVar('--page-end-bar', '4px')
+      expect(full - area().height).toBeCloseTo(80, 0)
+      expect(area().bottom).toBeLessThanOrEqual(800 - 80)
+    })
+  }
+
+  it('leaves the desktop list card as it was', () => {
+    create(1200)
+    setVar('--fab-lane', '0px')
+    const full = area().height
+    setVar('--fab-lane', '76px')
+    expect(area().height).toBe(full)
+  })
+})

@@ -3996,3 +3996,12 @@ app-form-field .c-chip-group:has(> .c-chip--toggle),
     --page-end-bar: calc(1.5rem + env(safe-area-inset-bottom, 0px));
   }
 }
+
+/* Plan 1004: a tablet keeps the round button's lane too (3.5rem button + 0.75rem gap + 0.5rem air). It has no
+   bottom bar, so its end space is only the safe area and a little air. */
+@media (min-width: $break-tablet-min) and (max-width: $break-tablet-max) {
+  :root {
+    --fab-lane: 4.75rem;
+    --page-end-bar: calc(env(safe-area-inset-bottom, 0px) + var(--space-1));
+  }
+}

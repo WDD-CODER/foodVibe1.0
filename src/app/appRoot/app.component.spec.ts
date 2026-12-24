@@ -141,6 +141,51 @@ describe('AppComponent', () => {
     })
   })
 
+  describe('the round add button lane (plan 1004)', () => {
+    let frame: HTMLIFrameElement
+
+    afterEach(() => frame.remove())
+
+    // The test window has one width: the app is laid out in an iframe of the wanted width, with the page's styles.
+    function contentPadding(width: number): string {
+      const fixture = TestBed.createComponent(AppComponent)
+      fixture.detectChanges()
+      const root = fixture.nativeElement as HTMLElement
+      frame = document.body.appendChild(document.createElement('iframe'))
+      frame.style.cssText = `width: ${width}px; height: 800px; border: 0`
+      const doc = frame.contentDocument!
+      const style = doc.head.appendChild(doc.createElement('style'))
+      style.textContent = Array.from(document.styleSheets)
+        .flatMap((sheet) => {
+          // A cross-origin sheet (a web font another spec added) cannot be read, and its rules are not needed here.
+          try {
+            return Array.from(sheet.cssRules, (rule) => rule.cssText)
+          } catch {
+            return []
+          }
+        })
+        .join('\n')
+      doc.documentElement.style.setProperty('--page-end-bar', '4px')
+      doc.documentElement.style.setProperty('--fab-lane', '76px')
+      doc.body.appendChild(root)
+      return frame.contentWindow!.getComputedStyle(root.querySelector('.app-content')!).paddingBottom
+    }
+
+    for (const width of [600, 820, 1023]) {
+      it(`pads the page by the lane and the end space at ${width}px`, () => {
+        expect(contentPadding(width)).toBe('80px')
+      })
+    }
+
+    it('keeps the phone padding', () => {
+      expect(contentPadding(400)).toBe('80px')
+    })
+
+    it('adds no padding on a desktop', () => {
+      expect(contentPadding(1200)).toBe('0px')
+    })
+  })
+
   it('shows the header, tab chips and hero button on a normal route (plan 555)', () => {
     TestBed.overrideProvider(LayoutModeService, { useValue: { bare_: signal(false) } })
     const fixture = TestBed.createComponent(AppComponent)
