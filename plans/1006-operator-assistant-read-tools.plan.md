@@ -62,6 +62,7 @@ server/test/operator-route.test.js
 server/test/ai-usage.test.js
 server/breadcrumbs.md
 server/.env.example
+docs/brain/component-families.md
 ```
 
 ## Read Scope
