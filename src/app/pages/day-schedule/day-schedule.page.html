@@ -36,10 +36,6 @@
         {{ 'day_schedule_all_events' | translatePipe }}
       </button>
       }
-      <button type="button" class="c-chip c-chip--tap" (click)="print_()">
-        <lucide-icon name="printer" [size]="16"></lucide-icon>
-        {{ 'day_schedule_print' | translatePipe }}
-      </button>
     </div>
     <h2 class="day-print-title">
       {{ title_() }} @if (eventId_()) {

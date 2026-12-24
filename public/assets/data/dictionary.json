@@ -4665,7 +4665,6 @@
     "day_schedule_overlap": "חפיפה",
     "day_schedule_overlap_hint": "האירוע חופף לאירוע אחר באותו יום:",
     "day_schedule_all_events": "כל האירועים",
-    "day_schedule_print": "הדפס",
     "day_schedule_no_times": "אין שעות",
     "calendar_no_events_day": "אין אירועים ביום הזה",
     "supplier_order_cutoff": "שעה אחרונה להזמנה",
