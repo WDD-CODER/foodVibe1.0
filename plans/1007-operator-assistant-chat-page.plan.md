@@ -10,7 +10,7 @@ Snapshot: ba27db6eefba28ed57b1546c632e6bde2094ac47
 
 Plan 1006 gave the server an assistant that reads the kitchen's data, but nobody can talk to it: there is no screen. A chef who wants to ask "do I have tomatoes?" in plain words has nowhere to type.
 
-This plan is step 2 of 3. It adds one page, `/assistant`: a thread of messages, a box to type in, a send button, the waiting and failure states, the "switch model" button every AI screen already has, and a **confirm card**. The card is for step 3 (plan 1008): when the server answers a turn with a proposed change, the page shows exactly what would be saved and two buttons, and nothing is saved until the member presses the confirm button. The proposal and confirm shapes are defined here, so 1008 builds the server to a contract that already has a screen. Until 1008 is merged the server never sends a proposal, so the card never shows outside tests.
+This plan is step 2 of 3. It adds one page, `/assistant`: a thread of messages, a box to type in, a send button, the waiting and failure states, the "switch model" button every AI screen already has, and a **confirm card**. The card is for step 3 (plan 1008): when the server answers a turn with a proposed change, the page shows exactly what would be saved and two buttons, and nothing is saved until the member presses the confirm button. The proposal and confirm shapes are defined here, so 1008 builds the server to a contract that already has a screen. Before plan 1008 lands, the server never sends a proposal, so the card never shows outside tests.
 
 No link to the page is added yet (see Critical Questions): the page is reached by its address `/assistant`. The conversation lives in the browser's memory only; nothing is stored on the server.
 
