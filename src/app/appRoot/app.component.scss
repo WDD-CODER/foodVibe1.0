@@ -43,7 +43,7 @@
 
     .app-content {
       padding-block-start: env(safe-area-inset-top, 0px);
-      padding-block-end: calc(var(--bottom-bar-h) + var(--fab-lane));
+      padding-block-end: calc(var(--page-end-bar) + var(--fab-lane));
     }
   }
 }

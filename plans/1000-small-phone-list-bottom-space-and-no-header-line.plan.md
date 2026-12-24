@@ -129,10 +129,10 @@ line per commit: `ok` or `conflict: <what>`. STOP for a go only on a `conflict`.
 
 These are the plan's milestones: a Worker does them in order and ticks each one after it is checked.
 
-- [ ] A1: Add a separate bottom-space value so small phones get less empty space without moving popups — src/styles.scss (append), breakpoint per the Critical Question
-- [ ] A2: Make the page padding and the list card height use the new value — src/app/appRoot/app.component.scss, src/app/shared/list-shell/list-shell.component.scss
-- [ ] A3: Remove the line under the list header and keep the gap below it even — src/app/shared/list-shell/list-shell.component.scss
-- [ ] A4: Cover the line, the new space and the unchanged popup rule with specs — list-shell and viewport-placement specs
+- [x] A1: Add a separate bottom-space value so small phones get less empty space without moving popups — src/styles.scss (append), breakpoint per the Critical Question
+- [x] A2: Make the page padding and the list card height use the new value — src/app/appRoot/app.component.scss, src/app/shared/list-shell/list-shell.component.scss
+- [x] A3: Remove the line under the list header and keep the gap below it even — src/app/shared/list-shell/list-shell.component.scss
+- [x] A4: Cover the line, the new space and the unchanged popup rule with specs — list-shell and viewport-placement specs
 
 ## Technical Considerations
 - `--bottom-bar-h` keeps its meaning ("what the fixed bottom bar covers"), so `viewport-placement.util.ts` stays correct. Only the two places that reserve space read the new variable.
@@ -151,3 +151,4 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - behaviour: the gap that the line split in two becomes one even gap.
 - behaviour: the small-phone step moves from 389 px to 390 px (`$break-phone-small-max` in `_breakpoints.scss`, the top of `src/styles.scss` and `breakpoints.ts`), so 390 px phones get the smaller space; Planner's recommendation, not yet confirmed by the Human.
 - size: about 7 files.
+- scope: breakpoints.spec.ts (beside breakpoints.ts) updated 389 to 390. ng test 3 specs: 51 SUCCESS; breakpoints node test pass; build exit 0.

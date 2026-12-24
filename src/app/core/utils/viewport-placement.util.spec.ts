@@ -237,6 +237,31 @@ describe('revealBelow (plan 781)', () => {
   })
 })
 
+describe('revealBelow bottom bar (plan 1000)', () => {
+  afterEach(() => {
+    document.documentElement.style.removeProperty('--bottom-bar-h')
+    document.documentElement.style.removeProperty('--page-end-bar')
+    window.scrollTo(0, 0)
+  })
+
+  it('still reads --bottom-bar-h, whatever --page-end-bar is', () => {
+    document.scrollingElement!.scrollTop = 0
+    const windowBottom = document.documentElement.clientHeight
+    const page = document.body.appendChild(document.createElement('div'))
+    page.style.cssText = 'position: relative; block-size: 3000px'
+    const panel = page.appendChild(document.createElement('div'))
+    panel.style.cssText = `position: absolute; block-size: 100px; top: ${windowBottom}px`
+    document.documentElement.style.setProperty('--bottom-bar-h', '56px')
+    document.documentElement.style.setProperty('--page-end-bar', '24px')
+    const scrollBy = spyOn(document.scrollingElement as Element, 'scrollBy')
+    const missing = panel.getBoundingClientRect().bottom + 8 - (windowBottom - 56)
+    revealBelow(panel)
+    page.remove()
+    const asked = (scrollBy.calls.mostRecent().args as unknown as ScrollToOptions[])[0]
+    expect(asked.top).toBeCloseTo(missing, 0)
+  })
+})
+
 describe('followAnchor (plan 781)', () => {
   let anchor: HTMLElement
   let panel: HTMLElement
