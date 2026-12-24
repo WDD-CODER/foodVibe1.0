@@ -163,3 +163,5 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - cause, check 3 (second scroll frame): yes. `.menu-designer__preview` had `max-block-size: 60vh` plus its own scroll; now neither below 1024px.
 - NOT reproduced: the half-width drawing with scroll bars inside the frame (card 43). No check above explains it; the Human's phone card decides. Unproven guess: the browser's device emulation drawing a sandboxed frame at the wrong pixel ratio.
 - origin/main: `git diff origin/main HEAD` over menu-preview, menu-designer, menu-design schemas and pages was empty before this plan, so main has the same code.
+- evidence: ng test (menu-preview + menu-designer specs) -> 23 SUCCESS; pnpm run build -> exit 0; kit-checks -> ok (9); scope-check -> SCOPE: ok; log-query -> no error entries (no database configured).
+- `[ui]` items: none in this plan.
