@@ -39,7 +39,8 @@
     "operator:standin:replay": "node scripts/operator-sim/claude-standin.mjs --cache=replay",
     "operator:standin:fresh": "node scripts/operator-sim/claude-standin.mjs --cache=off",
     "operator:evals": "node scripts/operator-sim/run-evals.mjs",
-    "operator:evals:replay": "node scripts/operator-sim/run-evals.mjs --model replay"
+    "operator:evals:replay": "node scripts/operator-sim/run-evals.mjs --model replay",
+    "operator:coverage": "node scripts/operator-coverage.mjs"
   },
   "private": true,
   "packageManager": "pnpm@10.34.6",

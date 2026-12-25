@@ -6680,6 +6680,24 @@
       "notes": "Plan 1015: the recorded answers of the evals"
     },
     {
+      "path": "scripts/operator-coverage.mjs",
+      "tier": "project",
+      "action": "stay",
+      "params": [],
+      "refs": [],
+      "notes": "Plan 1016: every action of the operator assistant has a skill (or a pending line) and a process page"
+    },
+    {
+      "path": "scripts/test/operator-coverage.test.mjs",
+      "tier": "project",
+      "action": "stay",
+      "params": [],
+      "refs": [
+        "scripts/operator-coverage.mjs"
+      ],
+      "notes": "Plan 1016: tests of the operator coverage check"
+    },
+    {
       "path": "scripts/test/mcp-mongo-local.test.mjs",
       "tier": "project",
       "action": "stay",
