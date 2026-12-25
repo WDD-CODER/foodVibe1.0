@@ -246,3 +246,4 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - `server/test/operator-write-tools.test.js`: the expected list of declared tools gained `undo_last` and `my_actions_today`.
 - `finishStep` takes `user` and `log` too, so its query is scoped like the others. A step row also holds `updatedAtBefore`, used to walk back through several steps on one item.
 - `node scripts/inventory.mjs` → written, no change.
+- Fix round 1: `pnpm exec ng build` → exit 0 (CommonJS warnings only; output written to dist/food-vibe1.0).
