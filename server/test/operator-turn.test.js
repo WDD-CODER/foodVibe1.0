@@ -10,7 +10,8 @@ const now = new Date('2026-03-10T09:30:00Z');
 
 const reply = parts => ({ kind: 'ok', model: 'm1', data: { candidates: [{ content: { role: 'model', parts } }] } });
 const toolCall = reply([{ functionCall: { name: 'count_items', args: { type: 'products' } }, thoughtSignature: 's' }]);
-const run = ask => runOperatorTurn({ messages, ask, api, log, now });
+const user = { userId: 'u1', businessId: 'b', businessRole: 'owner' };
+const run = ask => runOperatorTurn({ messages, ask, api, log, now, user });
 
 describe('operator turn', () => {
   it('stops after four tool rounds', async () => {

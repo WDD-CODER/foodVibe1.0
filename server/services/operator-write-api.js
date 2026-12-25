@@ -7,16 +7,25 @@ const http = require('node:http');
 
 const TIMEOUT_MS = 8000;
 
-/** @returns {{ post(path: string, body: object): Promise<{ status: number, body: unknown }>, put(path: string, body: object): Promise<{ status: number, body: unknown }> }} */
+/** One item of one type, and nothing else: no query (so never `?permanent`), no sub-route. */
+const ITEM_PATH = /^\/data\/[A-Za-z]+\/([^/?#]+)$/;
+
+/** Express matches routes without case, and a URL folds `.` and `..` segments (encoded too) into another path. */
+function isSoftDeletePath(path) {
+  const id = ITEM_PATH.exec(path)?.[1].toLowerCase();
+  return !!id && id !== 'bulk' && id !== 'trash' && !/^(\.|%2e)+$/.test(id);
+}
+
+/** @returns {{ post(path: string, body: object): Promise<{ status: number, body: unknown }>, put(path: string, body: object): Promise<{ status: number, body: unknown }>, delete(path: string): Promise<{ status: number, body: unknown }> }} */
 function createWriteCaller({ baseUrl, authorization, requestId }) {
   function send(method, path, body) {
     return new Promise(resolve => {
       const fail = () => resolve({ status: 0, body: null });
       try {
-        const payload = JSON.stringify(body);
+        const payload = body === undefined ? '' : JSON.stringify(body);
         const headers = {
           Authorization: authorization,
-          'Content-Type': 'application/json',
+          ...(body !== undefined && { 'Content-Type': 'application/json' }),
           'Content-Length': Buffer.byteLength(payload),
         };
         if (requestId) headers['X-Request-Id'] = String(requestId);
@@ -43,6 +52,8 @@ function createWriteCaller({ baseUrl, authorization, requestId }) {
   return {
     post: (path, body) => send('POST', path, body),
     put: (path, body) => send('PUT', path, body),
+    // The plain soft delete only; anything else is answered without a network call.
+    delete: path => (isSoftDeletePath(path) ? send('DELETE', path) : Promise.resolve({ status: 0, body: null })),
   };
 }
 

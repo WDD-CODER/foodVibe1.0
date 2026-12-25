@@ -3,11 +3,15 @@
 const { createApiCaller } = require('../services/operator-api');
 const { TOOLS, runTool, declarations } = require('../services/operator-tools');
 const { OPERATOR_READ_TYPES, OPERATOR_RESULT_MAX_CHARS } = require('../generated/schemas/ai-operator.schema');
+const policyFile = require('../operator/policy');
+const rows = require('../operator/actions.json');
+
+const user = { userId: 'u1', businessId: 'b', businessRole: 'owner' };
 
 function setup(answer = { status: 200, body: [] }) {
   const api = { get: vi.fn(async () => answer) };
   const log = { info: vi.fn(), warn: vi.fn() };
-  return { api, log };
+  return { api, log, user };
 }
 
 const PRODUCTS = [
@@ -31,6 +35,25 @@ describe('operator tools', () => {
     for (const d of declarations()) {
       expect(Object.keys(d)).toEqual(['name', 'description', 'parameters']);
       expect(d.parameters.properties.type.enum).toEqual([...OPERATOR_READ_TYPES]);
+    }
+  });
+
+  it('reads a type outside the old eight', async () => {
+    const orders = setup({ status: 200, body: [{ _id: 'o1', supplierName: 'x', lines: [] }] });
+    expect(await runTool('find_items', { type: 'purchaseOrders' }, orders)).toEqual({ items: [{ _id: 'o1' }], matched: 1 });
+    expect(orders.api.get).toHaveBeenCalledWith('/data/purchaseOrders');
+    const areas = setup({ status: 200, body: [{ _id: 'a1', name: 'מקרר' }, { _id: 'a2', name: 'מזווה' }] });
+    expect(await runTool('count_items', { type: 'stockAreas' }, areas)).toEqual({ count: 2 });
+  });
+
+  it('refuses a read when R1 is off', async () => {
+    const policy = policyFile.createPolicy(rows.map(r => (r.id === 'R1' ? { ...r, mode: 'off' } : r)));
+    const calls = [['find_items', { type: 'products' }], ['get_item', { type: 'products', id: 'p1' }],
+      ['count_items', { type: 'products' }]];
+    for (const [name, args] of calls) {
+      const ctx = setup();
+      expect(await runTool(name, args, { ...ctx, policy })).toEqual({ error: 'action_off', page: expect.any(String) });
+      expect(ctx.api.get).not.toHaveBeenCalled();
     }
   });
 

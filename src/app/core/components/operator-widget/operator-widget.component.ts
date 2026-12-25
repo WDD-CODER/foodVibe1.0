@@ -38,6 +38,13 @@ const STARTER_KEYS = ['op_starter_1', 'op_starter_2', 'op_starter_3', 'op_starte
 
 const snakeCase = (value: string): string => value.replace(/[A-Z]/g, (c) => `_${c.toLowerCase()}`)
 
+/** A JSON value of a proposal as the card shows it, until plan 1014 words lists and rows. */
+function asText(value: unknown): string {
+  if (value === null || value === undefined) return ''
+  if (Array.isArray(value)) return value.map(asText).join(', ')
+  return typeof value === 'object' ? JSON.stringify(value) : String(value)
+}
+
 /**
  * Plan 1009: the operator assistant as a small panel, opened from the floating button. It is created on open and
  * destroyed on close; the conversation and the typed line live in `OperatorChatService`. A proposed change shows as a
@@ -208,15 +215,15 @@ export class OperatorWidgetComponent {
 
   protected cardTitle(proposal: OperatorProposal): string {
     const type = this.translation_.translate(`op_type_${snakeCase(proposal.type)}`)
-    return this.translation_.translate(`op_card_title_${proposal.action}`).replace('{type}', type)
+    return this.translation_.translate(`op_card_title_${proposal.kind}`).replace('{type}', type)
   }
 
   protected cardRows(proposal: OperatorProposal): OperatorCardRow[] {
     return Object.entries(proposal.fields).map(([key, after]) => ({
       key,
-      after,
+      after: asText(after),
       label: this.fieldLabel_(key),
-      before: proposal.before && Object.hasOwn(proposal.before, key) ? proposal.before[key] : null
+      before: proposal.before && Object.hasOwn(proposal.before, key) ? asText(proposal.before[key]) : null
     }))
   }
 

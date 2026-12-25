@@ -22,7 +22,9 @@ const WORDS: Record<string, string> = {
 }
 
 const PROPOSAL: OperatorProposal = {
-  action: 'create',
+  id: 'proposal-1',
+  action: 'C1',
+  kind: 'create',
   type: 'suppliers',
   label: 'ירקות הגליל',
   fields: { nameHebrew: 'ירקות הגליל' }
@@ -160,7 +162,13 @@ describe('OperatorChatService (plan 1007)', () => {
     const second = chat.confirm()
     const req = http.expectOne(CONFIRM)
     expect(req.request.body).toEqual({ proposal: PROPOSAL })
-    req.flush({ ok: true, action: 'create', type: 'suppliers', id: 's1', label: 'ירקות הגליל' })
+    req.flush({
+      ok: true,
+      planId: 'plan-0001',
+      steps: [
+        { id: 'proposal-1', action: 'C1', kind: 'create', type: 'suppliers', targetId: 's1', label: 'ירקות הגליל' }
+      ]
+    })
     await Promise.all([first, second])
     expect(chat.pending()).toBeNull()
     const last = chat.messages()[chat.messages().length - 1]
@@ -200,15 +208,22 @@ describe('OperatorChatService (plan 1007)', () => {
   })
 
   it('the proposal contract holds', () => {
-    const create = { action: 'create', type: 'suppliers', label: 'א', fields: { nameHebrew: 'א' } }
-    const many = Object.fromEntries(Array.from({ length: 13 }, (_, i) => [`f${i}`, 'x']))
+    const create = {
+      id: 'proposal-1',
+      action: 'C1',
+      kind: 'create',
+      type: 'suppliers',
+      label: 'א',
+      fields: { nameHebrew: 'א' }
+    }
+    const many = Object.fromEntries(Array.from({ length: 41 }, (_, i) => [`f${i}`, 'x']))
     expect(operatorProposalSchema.safeParse(create).success).toBeTrue()
     for (const bad of [
-      { ...create, action: 'update' },
-      { ...create, id: 's1' },
-      { action: 'create', type: 'suppliers', label: 'א' },
+      { ...create, kind: 'update' },
+      { ...create, targetId: 's1' },
+      { ...create, fields: undefined },
       { ...create, fields: many },
-      { ...create, fields: { nameHebrew: 'x'.repeat(501) } }
+      { ...create, fields: { nameHebrew: 'x'.repeat(2001) } }
     ]) {
       expect(operatorProposalSchema.safeParse(bad).success).toBeFalse()
     }
@@ -219,7 +234,16 @@ describe('OperatorChatService (plan 1007)', () => {
       'changed_since',
       'already_exists',
       'invalid',
-      'unavailable'
+      'unavailable',
+      'action_off',
+      'money_forbidden',
+      'missing_fields',
+      'unknown_key',
+      'unknown_link',
+      'already_used',
+      'in_use',
+      'not_restorable',
+      'conflict'
     ])
     expect(operatorConfirmRequestSchema.safeParse({ proposal: create }).success).toBeTrue()
     expect(operatorConfirmRequestSchema.safeParse({ proposal: create, extra: 1 }).success).toBeFalse()

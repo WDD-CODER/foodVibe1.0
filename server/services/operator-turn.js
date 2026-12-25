@@ -6,12 +6,11 @@
 const { OPERATOR_TOOL_ROUNDS } = require('../generated/schemas/ai-operator.schema');
 const { buildOperatorBody } = require('./operator-prompt');
 const { runTool } = require('./operator-tools');
-const { runWriteTool, writeDeclarations } = require('./operator-write-tools');
+const { runWriteTool, WRITE_TOOLS } = require('./operator-write-tools');
+const { newId } = require('../utils/id');
 
-const PENDING = Object.freeze({
-  pending: true,
-  note: 'A card with this change is shown to the member. Nothing is saved until the member confirms.',
-});
+const PENDING_NOTE = 'A card with this change is shown to the member. Nothing is saved until the member confirms.';
+const WRITE_NAMES = new Set(WRITE_TOOLS.map(tool => tool.name));
 
 const partsOf = data => data?.candidates?.[0]?.content?.parts ?? [];
 
@@ -21,18 +20,20 @@ const textOf = data => partsOf(data)
   .join('')
   .trim();
 
-/** @returns `{ ok: true, reply, steps, model, proposal? }` or `{ ok: false, failure }`. */
-async function runOperatorTurn({ messages, ask, api, log, now = new Date(), user }) {
-  const body = buildOperatorBody({ messages, now, toolsAllowed: true });
-  const lastBody = buildOperatorBody({ messages, now, toolsAllowed: false });
+/** @returns `{ ok: true, reply, steps, model, plan?, proposal? }` or `{ ok: false, failure }`. */
+async function runOperatorTurn({ messages, ask, api, log, now = new Date(), user, policy }) {
+  const body = buildOperatorBody({ messages, now, toolsAllowed: true, user, policy });
+  const lastBody = buildOperatorBody({ messages, now, toolsAllowed: false, user, policy });
   const contents = [...body.contents];
   const steps = [];
-  const writeNames = new Set(writeDeclarations().map(d => d.name));
-  let proposal = null;
+  const proposals = [];
   const answer = call => {
     const reply = textOf(call.data);
     if (!reply) return { ok: false, failure: { kind: 'empty_answer' } };
-    return { ok: true, reply, steps, model: call.model, ...(proposal && { proposal }) };
+    const changes = proposals.length && { plan: { planId: newId(), steps: proposals } };
+    return {
+      ok: true, reply, steps, model: call.model, ...changes, ...(proposals.length === 1 && { proposal: proposals[0] }),
+    };
   };
 
   for (let round = 1; round <= OPERATOR_TOOL_ROUNDS; round++) {
@@ -45,12 +46,12 @@ async function runOperatorTurn({ messages, ask, api, log, now = new Date(), user
     const responses = [];
     for (const { functionCall } of calls) {
       const { name, args, id } = functionCall;
-      const result = writeNames.has(name)
-        ? await runWriteTool(name, args, { api, log, user, proposalMade: proposal !== null })
-        : await runTool(name, args, { api, log });
+      const result = WRITE_NAMES.has(name)
+        ? await runWriteTool(name, args, { api, log, user, policy, stepsMade: proposals.length })
+        : await runTool(name, args, { api, log, user, policy });
       // The proposal goes to the member; the model only hears that a card waits.
-      if (result.proposal) proposal = result.proposal;
-      const response = result.proposal ? PENDING : result;
+      if (result.proposal) proposals.push(result.proposal);
+      const response = result.proposal ? { pending: true, step: proposals.length, note: PENDING_NOTE } : result;
       responses.push({ functionResponse: { name, ...(id !== undefined && { id }), response } });
       const count = result.proposal ? 1 : result.matched ?? result.count ?? (result.item ? 1 : 0);
       steps.push({ tool: name, ok: !result.error, count });

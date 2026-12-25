@@ -88,10 +88,11 @@ export class OperatorChatService {
       if (generation !== this.generation_) return
       // A question asked meanwhile may have brought a newer card: that one stays.
       if (this.pending_() === proposal) this.pending_.set(null)
-      const key = saved.action === 'create' ? 'op_saved_create' : 'op_saved_update'
+      const key = saved.steps[0].kind === 'create' ? 'op_saved_create' : 'op_saved_update'
+      const names = saved.steps.map((step) => step.label).join(', ')
       this.addLine_(
         'assistant',
-        this.translation_.translate(key).replace('{name}', () => saved.label)
+        this.translation_.translate(key).replace('{name}', () => names)
       )
     } catch (err) {
       if (generation !== this.generation_) return
