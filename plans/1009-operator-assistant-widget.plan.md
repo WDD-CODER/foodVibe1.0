@@ -274,3 +274,7 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
   - Inside the widget the confirm card sits under the thread inside `app-scroll-area`, so a long card scrolls instead of pushing the box out of view.
   - The widget fades in; it closes without a fade (Angular 19 removes it at once).
   - 1009-3 changes page with `history.pushState` + `popstate`: a `page.goto` reloads the app and starts a new conversation.
+- Retry 2026-12-25 (builder), findings undone-1 and undone-2:
+  - `pnpm exec ng build` → exit 1 at first: initial bundle 1.33 MB over the 1 MB budget (the run branch builds at 824.93 kB), because the root-mounted floating button imported the widget statically. The widget is now in `@defer (on immediate)`; `pnpm exec ng build` → exit 0, initial total 826.07 kB (the 820 kB warning was already there on the run branch).
+  - `ng test --include` of the chat service, widget and floating button specs → exit 0, TOTAL: 54 SUCCESS.
+  - `pnpm --dir server exec vitest run` of the 13 focused server files (with `operator-route.test.js`) → exit 0, 380 passed. The whole server suite was not run by the builder: the gate runs it.

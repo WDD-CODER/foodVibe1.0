@@ -59,7 +59,10 @@
   </div>
 
   <!-- Outside the container, so hiding the button while the page scrolls never moves the widget. -->
+  <!-- Deferred: the button sits at the app root, so a plain import would put the whole chat in the first load. -->
   @if (isAssistantOpen_()) {
-    <app-operator-widget [raised]="isOnMenuIntelligence_()" (closed)="onAssistantClosed()" />
+    @defer (on immediate) {
+      <app-operator-widget [raised]="isOnMenuIntelligence_()" (closed)="onAssistantClosed()" />
+    }
   }
 }
