@@ -88,6 +88,7 @@ docs/brain/component-families.md
 docs/brain/inventory.md
 docs/workflow-kit/manifest.json
 server/test/operator-undo-route.test.js
+server/test/operator-write-tools.test.js
 ```
 
 ## Read Scope
