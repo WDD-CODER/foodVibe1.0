@@ -3,11 +3,13 @@
  * Plan 1008: writes what the member confirmed. No model. Plan 1011: a plan of 1 to 20 steps, in order, stopping at the
  * first failure; the steps before it stay saved. The page sends the plan back, so each step is checked from scratch;
  * the write is the app's own data API as the caller, whose rules decide it.
+ * Plan 1012: with `logHooks` a proposal id is taken in the action log and every step is a row of it.
  * Logs carry ids, action ids, kinds, types, statuses, error codes and durations only.
  */
 const { operatorPlanSchema } = require('../generated/schemas/ai-operator.schema');
 const { moneyFieldsChanged } = require('../utils/permissions');
 const defaultPolicy = require('../operator/policy');
+const actionLog = require('../operator/action-log');
 const { checkFields, createDefaults } = require('../operator/registry');
 const {
   findDuplicate, checkRefs, readItem, readTrash, labelOf, mayWrite, decideKind, isStored,
@@ -16,7 +18,7 @@ const {
 const USED_FOR_MS = 60 * 60 * 1000;
 const USED_MAX = 5000;
 
-/** `user:proposal` → when it was used, oldest first. In memory: plan 1012 keeps it in the action log. */
+/** `user:proposal` → when it was used, oldest first. The fallback for an action log that cannot be written. */
 const used = new Map();
 
 /** Takes a proposal id for this member; `{ ok: false }` when it was taken in the last hour. */
@@ -128,6 +130,12 @@ async function runStep(proposal, index, ctx) {
 
   if (kind !== 'create') {
     const read = await readTarget(api, proposal);
+    if (read.failed?.error === 'not_found') {
+      // A step on an item that is not there was tried: it takes its id and gets a row.
+      const held = await reserve(proposal, index);
+      const answer = held.ok ? refusedBy(read) : { error: 'already_used' };
+      return { action: mayAtAll.action.id, token: held.token, ...answer };
+    }
     if (read.failed) return refusedBy(read);
     step = { ...step, item: read.item };
   }
@@ -145,7 +153,7 @@ async function runStep(proposal, index, ctx) {
   if ((kind === 'update' || kind === 'trash') && (item.updatedAt ?? 0) !== baseUpdatedAt) {
     return { action, token, error: 'changed_since' };
   }
-  return { targetId, ...await WRITERS[kind](step, ctx), action, token };
+  return { targetId, updatedAtBefore: item?.updatedAt, ...await WRITERS[kind](step, ctx), action, token };
 }
 
 /**
@@ -175,7 +183,8 @@ async function confirmPlan({
     if (error) log.warn(fields);
     else log.info(fields);
     await onStep({
-      index, proposal, token, ok: !error, error, status,
+      index, proposal, token, ok: !error, error, status, action: action ?? undefined,
+      targetId, label: result.label, updatedAtBefore: result.updatedAtBefore,
       before: result.before, beforeAbsent: result.beforeAbsent, after: result.after ?? null,
       updatedAtAfter: result.updatedAtAfter, ms,
     });
@@ -185,4 +194,15 @@ async function confirmPlan({
   return { ok: true, planId: parsed.data.planId, steps: done };
 }
 
-module.exports = { confirmPlan, _resetUsedForTests: () => used.clear() };
+/** The `reserve` and `onStep` of `confirmPlan` that keep the action log (plan 1012). */
+function logHooks({ user, planId, requestId, log }) {
+  return {
+    reserve: async (proposal, index) => {
+      const held = await actionLog.beginStep({ user, planId, proposal, index, requestId, log });
+      return held.degraded ? reserveInMemory(user, proposal) : held;
+    },
+    onStep: result => actionLog.finishStep({ user, token: result.token, result, log }),
+  };
+}
+
+module.exports = { confirmPlan, logHooks, writeError, readTarget, _resetUsedForTests: () => used.clear() };

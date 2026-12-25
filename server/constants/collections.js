@@ -105,6 +105,8 @@ const COLLECTIONS = [
   { name: 'eventQuotes',             userData: false, cloneable: false, backup: false, searchable: false, softDelete: false }, // plan 829: client price quotes, written only by routes/event-quotes.js
   { name: 'prepSheets',               userData: false, cloneable: false, backup: false, searchable: false, softDelete: false }, // plan 848: live prep sheets, written only by routes/prep-sheets.js
   { name: 'dailyPrepSheets',          userData: false, cloneable: false, backup: false, searchable: false, softDelete: false }, // plan 859: daily prep sheets by station, written only by routes/daily-prep.js
+  // Plan 1012: the assistant's action log, server-only, written only by operator/action-log.js; read by its tools.
+  { name: 'assistantActions',         userData: false, cloneable: false, backup: false, searchable: false, softDelete: false },
   // Plan 760: platform-wide settings, no businessId. One document so far (`assistant-engine`), written by the platform admin only.
   { name: 'platformSettings',         userData: false, cloneable: false, backup: false, searchable: false, softDelete: false },
 ]

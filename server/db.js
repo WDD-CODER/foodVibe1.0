@@ -251,6 +251,20 @@ async function connectDb() {
   // Plan 752 (C-RUNS): MongoDB deletes a run when its `expiresAt` (a Date, 30 days after it started) has passed — the
   // same mechanism as `app_logs` (`server/services/log-sink.js`, `ttl_createdAt`).
   await db.collection('assistantRuns').createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0, name: 'assistant_runs_ttl' })
+  // Plan 1012: the assistant's action log. The unique step index makes a proposal id work once, on every server.
+  await db.collection('assistantActions').createIndex(
+    { businessId: 1, userId: 1, createdAt: -1 }, { name: 'assistant_actions_user_created' }
+  )
+  await db.collection('assistantActions').createIndex(
+    { businessId: 1, proposalId: 1 },
+    { unique: true, partialFilterExpression: { row: 'step' }, name: 'assistant_actions_step_unique' }
+  )
+  await db.collection('assistantActions').createIndex(
+    { businessId: 1, proposalId: 1, row: 1 }, { name: 'assistant_actions_proposal' }
+  )
+  await db.collection('assistantActions').createIndex(
+    { expiresAt: 1 }, { expireAfterSeconds: 0, name: 'assistant_actions_ttl' }
+  )
   logger.debug({ event: 'mongo.index.ensured', index: 'restaurant' })
 
   // Plan 382: app_logs — 90-day TTL + level/event/userId lookups (server/services/log-sink.js).

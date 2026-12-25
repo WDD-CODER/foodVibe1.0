@@ -3,6 +3,7 @@
 const { todayBlock } = require('./frontdesk-prompt');
 const { declarations } = require('./operator-tools');
 const { writeDeclarations, writeTypes } = require('./operator-write-tools');
+const { undoDeclarations } = require('./operator-undo');
 const defaultPolicy = require('../operator/policy');
 const { describeForPrompt } = require('../operator/registry');
 
@@ -14,6 +15,7 @@ After a proposal, say in one sentence what you prepared and that it waits for th
 Before you propose a new item, call find_items to check that its name is not taken. Before you propose a change or a delete, find the item with find_items and use its _id. Use only values the member gave you; when a needed value is missing (a client needs a phone), ask for it.
 Several changes may be proposed in one turn, up to 20, in the order they must run; a step cannot use the id of an item another step creates.
 To delete means to move to the Trash; never say it is gone for good.
+To take back the member's last change, call undo_last: it shows the member a card and nothing is undone until the member confirms; if it answers changed_since, say that the item was changed after you changed it and so you will not undo it, if cannot_undo say what cannot be undone and where the member can do it by hand, if nothing_to_undo say there is nothing to undo. To tell the member what you did today, call my_actions_today and say it in a short list without values.
 When a tool answers action_off, say in one sentence that you may not do it and, with the page it names, where the member can.
 When a tool answers money_forbidden, say the member's role does not allow prices. When it answers forbidden, say the member's role does not allow this.
 When a tool answers missing_fields, unknown_key or unknown_link, ask the member for that value; never invent it.
@@ -42,7 +44,11 @@ function buildOperatorBody({ messages, now, toolsAllowed, user, policy = default
   return {
     system_instruction: { parts: [{ text: system }] },
     contents: messages.map(m => ({ role: ROLE_OF[m.role], parts: [{ text: m.text }] })),
-    tools: [{ functionDeclarations: [...declarations(), ...writeDeclarations({ policy, user })] }],
+    tools: [{
+      functionDeclarations: [
+        ...declarations(), ...writeDeclarations({ policy, user }), ...undoDeclarations({ policy, user }),
+      ],
+    }],
     toolConfig: { functionCallingConfig: { mode: toolsAllowed ? 'AUTO' : 'NONE' } },
     generationConfig: { temperature: 0.2, maxOutputTokens: 2048 },
   };

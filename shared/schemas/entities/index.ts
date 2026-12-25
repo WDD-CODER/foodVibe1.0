@@ -44,6 +44,7 @@ import { goodsReceiptSchema } from './goods-receipt.schema'
 import { stockMovementSchema } from './stock-movement.schema'
 import { wasteEntrySchema } from './waste-entry.schema'
 import { menuImportSchema } from './menu-import.schema'
+import { assistantActionSchema } from './assistant-action.schema'
 
 export * from './invoice.schema'
 export * from './price-history.schema'
@@ -74,6 +75,8 @@ export * from './stock-movement.schema'
 export * from './waste-entry.schema'
 // Plan 882: a menu import kept until it is done.
 export * from './menu-import.schema'
+// Plan 1012: the assistant's action log (server-only).
+export * from './assistant-action.schema'
 export * from './booking.schema'
 export * from './business.schema'
 export * from './client.schema'
@@ -155,7 +158,9 @@ export const SCHEMA_BY_COLLECTION = {
   // Plan 863
   stockAreas: stockAreaSchema,
   // Plan 882
-  menuImports: menuImportSchema
+  menuImports: menuImportSchema,
+  // Plan 1012
+  assistantActions: assistantActionSchema
 } as const
 
 export type SchemaCollection = keyof typeof SCHEMA_BY_COLLECTION
