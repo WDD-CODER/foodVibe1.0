@@ -250,7 +250,8 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - `npx vitest run` in `server/` on every focused server file → exit 0, 36 files, 672 tests (the five operator files of this plan and `operator-route`, `operator-turn` among them). `pnpm run test:server` itself is left to the gate.
 - `node --test` on the 12 `scripts/test/*` files of the focused list → 126 pass, 0 fail.
 - `pnpm exec ng test` with the 81 focused spec files → exit 0, 1726 SUCCESS (2 skipped), with "shows a list value as comma separated text".
-- `tsc -p tsconfig.app.json --noEmit` and `tsc -p tsconfig.spec.json --noEmit` → exit 0. `ng build` is left to the gate.
+- `tsc -p tsconfig.app.json --noEmit` and `tsc -p tsconfig.spec.json --noEmit` → exit 0.
+- Fix round 1: `pnpm exec ng build` → exit 0 (only CommonJS dependency warnings; output in `dist/food-vibe1.0`).
 - `pnpm run build:schemas` → 0; `reuse-lint --check-registry`, `breadcrumbs-check`, `log-query --level=error`, `plan-ledger-check`, `ci-scope-check`, `kit-manifest-check`, `kit-checks`, `scope-check --diff` → see the builder's receipt.
 - `override-check`, `lint:icons`, `lint:no-native-select`: the builder shell hook refuses the bare command, so each ran with one extra path argument (the scripts ignore it) → 0.
 - `e2e/ui/1009-2.spec.ts` moved to the new shapes, not run (no running app).
