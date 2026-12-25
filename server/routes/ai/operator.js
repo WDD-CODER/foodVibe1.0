@@ -12,6 +12,7 @@ const { createApiCaller, defaultBaseUrl } = require('../../services/operator-api
 const { createWriteCaller } = require('../../services/operator-write-api');
 const { confirmProposal } = require('../../services/operator-confirm');
 const { runOperatorTurn } = require('../../services/operator-turn');
+const { operatorModelTimeoutMs } = require('../../services/operator-model-config');
 const { operatorTurnRequestSchema, operatorConfirmRequestSchema } = require('../../generated/schemas/ai-operator.schema');
 
 const router = Router();
@@ -41,7 +42,7 @@ function askOperatorModel(req, body) {
   const { usageOf, requestedModel } = require('../ai');
   return callGemini({
     body,
-    timeoutMs: 20000,
+    timeoutMs: operatorModelTimeoutMs(),
     log: req.log,
     eventPrefix: 'operator.turn',
     usage: { ...usageOf(req), feature: 'operator_turn' },

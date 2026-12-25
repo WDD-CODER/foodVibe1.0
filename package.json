@@ -34,7 +34,10 @@
     "lint": "eslint --no-error-on-unmatched-pattern \"src/app/**/*.{ts,html}\"",
     "lint:fix": "eslint --fix --no-error-on-unmatched-pattern \"src/app/**/*.{ts,html}\"",
     "audit:deadcode": "knip && depcheck && depcheck server",
-    "prepare": "husky"
+    "prepare": "husky",
+    "operator:standin": "node scripts/operator-sim/claude-standin.mjs",
+    "operator:standin:replay": "node scripts/operator-sim/claude-standin.mjs --cache=replay",
+    "operator:standin:fresh": "node scripts/operator-sim/claude-standin.mjs --cache=off"
   },
   "private": true,
   "packageManager": "pnpm@10.34.6",

@@ -156,6 +156,7 @@
 | `services/operator-tools.js` | `TOOLS`, `runTool`, `declarations` (plan 1006): `find_items`, `get_item`, `count_items` through the data API; tested in `test/operator-tools.test.js` |
 | `services/operator-prompt.js` | `OPERATOR_SYSTEM_PROMPT`, `buildOperatorBody` (plan 1006) |
 | `services/operator-turn.js` | `runOperatorTurn` (plan 1006): up to 4 tool rounds, then a text answer; tested in `test/operator-turn.test.js` |
+| `services/operator-model-config.js` | `operatorModelTimeoutMs` (plan 1010): 20 s for one model call of the assistant, or `OPERATOR_MODEL_TIMEOUT_MS` outside production; tested in `test/operator-standin.test.js`. The development stand-in for the model is `scripts/operator-sim/` (reached by `GEMINI_BASE_URL`), tested there and in `test/operator-standin-route.test.js` |
 | `services/menu-pdf.js` | The one render service of the menu design program (plan 767, C-PDF): `renderPdf`, `renderPdfMeasured`, `screenshotUrl`, `embedFonts`; reads and writes no data, logs no HTML or address |
 | `services/menu-pdf/` | Its private helpers: `browser.js` (the one browser, queue, idle close, launch flags), `guard.js` (what a page may load), `memory.js`, `fonts.js`, `errors.js` |
 | `routes/menu-design.js` | Mounted at `/api/v1/menu-design` (plan 767): `GET /pdf-smoke?fonts=link\|embedded&download=1`, platform admin only — renders the sample menu and answers time and memory |
