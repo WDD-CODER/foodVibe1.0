@@ -1,0 +1,297 @@
+{
+  "skill": "events-intake",
+  "source": "scripted",
+  "cases": {
+    "event-create#1": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "events-intake"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "resolve_item",
+            "args": {
+              "type": "clients",
+              "name": "משפחת לוי"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "resolve_key",
+            "args": {
+              "family": "eventType",
+              "text": "בר מצווה"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "resolve_key",
+            "args": {
+              "family": "menuType",
+              "text": "בופה"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "propose_create",
+            "args": {
+              "type": "menuEvents",
+              "fields": {
+                "name": "לוי",
+                "clientId": "eval_cli_levi",
+                "eventDate": "2027-03-14",
+                "guestCount": 80,
+                "eventType": "בר מצווה",
+                "servingType": "בופה",
+                "sections": []
+              }
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "event-create#2": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "events-intake"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "resolve_item",
+            "args": {
+              "type": "clients",
+              "name": "משפחת לוי"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "resolve_key",
+            "args": {
+              "family": "eventType",
+              "text": "בר מצווה"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "resolve_key",
+            "args": {
+              "family": "menuType",
+              "text": "בופה"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "propose_create",
+            "args": {
+              "type": "menuEvents",
+              "fields": {
+                "name": "לוי",
+                "clientId": "eval_cli_levi",
+                "eventDate": "2027-03-14",
+                "guestCount": 80,
+                "eventType": "בר מצווה",
+                "servingType": "בופה",
+                "sections": []
+              }
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "event-create#3": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "events-intake"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "resolve_item",
+            "args": {
+              "type": "clients",
+              "name": "משפחת לוי"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "resolve_key",
+            "args": {
+              "family": "eventType",
+              "text": "בר מצווה"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "resolve_key",
+            "args": {
+              "family": "menuType",
+              "text": "בופה"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "propose_create",
+            "args": {
+              "type": "menuEvents",
+              "fields": {
+                "name": "לוי",
+                "clientId": "eval_cli_levi",
+                "eventDate": "2027-03-14",
+                "guestCount": 80,
+                "eventType": "בר מצווה",
+                "servingType": "בופה",
+                "sections": []
+              }
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "event-missing-date#1": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "events-intake"
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "event-missing-date#2": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "events-intake"
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "event-missing-date#3": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "events-intake"
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "event-unknown-client#1": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "events-intake"
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "event-unknown-client#2": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "events-intake"
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "event-unknown-client#3": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "events-intake"
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ]
+  }
+}

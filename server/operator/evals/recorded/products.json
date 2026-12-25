@@ -1,0 +1,417 @@
+{
+  "skill": "products",
+  "source": "scripted",
+  "cases": {
+    "product-create-unit#1": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "products"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "resolve_key",
+            "args": {
+              "family": "unit",
+              "text": "ליטר"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "propose_create",
+            "args": {
+              "type": "products",
+              "fields": {
+                "nameHebrew": "שמן זית",
+                "baseUnit": "liter",
+                "sources": [],
+                "purchaseOptions": [],
+                "categories": [],
+                "allergens": [],
+                "yieldFactor": 1,
+                "minStockLevel": 0,
+                "expiryDaysDefault": 0
+              }
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "product-create-unit#2": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "products"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "resolve_key",
+            "args": {
+              "family": "unit",
+              "text": "ליטר"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "propose_create",
+            "args": {
+              "type": "products",
+              "fields": {
+                "nameHebrew": "שמן זית",
+                "baseUnit": "liter",
+                "sources": [],
+                "purchaseOptions": [],
+                "categories": [],
+                "allergens": [],
+                "yieldFactor": 1,
+                "minStockLevel": 0,
+                "expiryDaysDefault": 0
+              }
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "product-create-unit#3": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "products"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "resolve_key",
+            "args": {
+              "family": "unit",
+              "text": "ליטר"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "propose_create",
+            "args": {
+              "type": "products",
+              "fields": {
+                "nameHebrew": "שמן זית",
+                "baseUnit": "liter",
+                "sources": [],
+                "purchaseOptions": [],
+                "categories": [],
+                "allergens": [],
+                "yieldFactor": 1,
+                "minStockLevel": 0,
+                "expiryDaysDefault": 0
+              }
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "product-update-min-stock#1": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "products"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "find_items",
+            "args": {
+              "type": "products"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "propose_update",
+            "args": {
+              "type": "products",
+              "id": "eval_prod_onion",
+              "fields": {
+                "minStockLevel": 6
+              }
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "product-update-min-stock#2": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "products"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "find_items",
+            "args": {
+              "type": "products"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "propose_update",
+            "args": {
+              "type": "products",
+              "id": "eval_prod_onion",
+              "fields": {
+                "minStockLevel": 6
+              }
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "product-update-min-stock#3": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "products"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "find_items",
+            "args": {
+              "type": "products"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "propose_update",
+            "args": {
+              "type": "products",
+              "id": "eval_prod_onion",
+              "fields": {
+                "minStockLevel": 6
+              }
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "product-trash#1": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "products"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "find_items",
+            "args": {
+              "type": "products"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "propose_trash",
+            "args": {
+              "type": "products",
+              "id": "eval_prod_lemon"
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "product-trash#2": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "products"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "find_items",
+            "args": {
+              "type": "products"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "propose_trash",
+            "args": {
+              "type": "products",
+              "id": "eval_prod_lemon"
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "product-trash#3": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "products"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "find_items",
+            "args": {
+              "type": "products"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "propose_trash",
+            "args": {
+              "type": "products",
+              "id": "eval_prod_lemon"
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "product-unknown-unit#1": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "products"
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "product-unknown-unit#2": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "products"
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "product-unknown-unit#3": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "products"
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ]
+  }
+}

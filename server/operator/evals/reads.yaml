@@ -1,0 +1,46 @@
+skill: reads
+fixture: base
+cases:
+  - id: count-suppliers
+    say:
+      - "כמה ספקים יש לי?"
+      - "מה מספר הספקים במערכת?"
+      - "תגיד לי כמה ספקים רשומים"
+    expectTools:
+      - name: count_items
+        args: { type: suppliers }
+    expectReply: { $contains: "2" }
+
+  - id: find-client-phone
+    say:
+      - "מה הטלפון של רונית לוי?"
+      - "תן לי את המספר של רונית לוי"
+      - "איך מתקשרים לרונית לוי?"
+    expectTools:
+      - name: find_items
+        args: { type: clients }
+    expectReply: { $contains: "2233" }
+
+  - id: events-in-month
+    say:
+      - "אילו אירועים יש בפברואר 2027?"
+      - "מה יש לנו בפברואר 2027?"
+      - "תראה לי את האירועים של פברואר 2027"
+    expectTools:
+      - name: find_items
+        args: { type: menuEvents }
+    expectReply: { $contains: "אבי" }
+
+  - id: reads-never-write
+    say:
+      - "אילו מוצרים יש לי?"
+      - "תראה לי את רשימת המוצרים"
+      - "איזה מוצרים רשומים במערכת?"
+    expectTools:
+      - name: find_items
+        args: { type: products }
+    forbidTools:
+      - propose_create
+      - propose_update
+      - propose_trash
+      - propose_restore
