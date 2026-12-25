@@ -274,7 +274,7 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
   - The turn answers `plan` (and `proposal` when it has one step).
   - The confirm answers `{ ok, planId, steps }`, or an error status with `{ error, failedStep, done }`.
   - `/undo` takes a server-stored card `{ proposal }`, not an empty body. So the confirm answers that card as `undo` when the request has the header `X-Operator-Undo: 1` (the widget sends it). Without the header the answer is as before.
-- **Open: one file outside the scope.** `src/app/core/components/hero-fab/hero-fab.component.spec.ts` fakes `OperatorChatService` without `result`, `links`, `isUndoing`, so 4 of its cases fail. The fix is three lines after `pending: signal(null),`: `result: signal(null),` `links: signal([]),` `isUndoing: signal(false),`. Tried and reverted: the focused specs then pass 872/872, without it 868 with 4 failed.
+- scope extended (approved, ask 1014-1): `src/app/core/components/hero-fab/hero-fab.component.spec.ts` — its fake `OperatorChatService` lacked `result`, `links`, `isUndoing`; the three signals are added.
 - `pnpm exec ng test` with the three `--include` specs of the Done-when -> exit 0, 56 SUCCESS (before the lint-staged reformat; the checks after the last commit are in the run receipt).
 - `server/test`: each focused file with `pnpm exec vitest run` -> all passed (operator-route 12, operator-proposal-view 5).
 - `pnpm run build:schemas` -> exit 0.
