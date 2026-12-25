@@ -1,0 +1,157 @@
+@use '../../styles/breakpoints' as *;
+
+/* Plan 1009: the assistant's chat panel, docked above the floating button; on a phone a sheet over the lower part of
+   the screen. The page behind stays usable: no dark cover. The thread and the card scroll in app-scroll-area. */
+.op-widget {
+  position: fixed;
+  inset-block-end: 5rem;
+  inset-inline-end: 0.75rem;
+  z-index: calc(var(--z-floating) + 20);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+
+  inline-size: min(23.75rem, calc(100vw - 1.5rem));
+  max-block-size: min(70dvh, 40rem);
+
+  padding: var(--space-4);
+
+  animation: op-fade-in var(--dur-base) var(--ease-smooth);
+
+  &.above-bar {
+    inset-block-end: 8.75rem;
+  }
+
+  &.is-closing {
+    animation: op-fade-out var(--dur-base) var(--ease-smooth) forwards;
+  }
+
+  /* `--kb-inset` is the height of the on-screen keyboard (KeyboardInsetService): the box stays above it. */
+  @media (max-width: $break-phone-max) {
+    &,
+    &.above-bar {
+      inset-block-end: max(calc(3.5rem + env(safe-area-inset-bottom, 0px)), var(--kb-inset, 0px));
+      inset-inline: 0;
+
+      inline-size: auto;
+      max-block-size: min(70dvh, 40rem, calc(100dvh - var(--kb-inset, 0px) - var(--space-4)));
+
+      border-radius: 0;
+      border-start-start-radius: var(--radius-lg);
+      border-start-end-radius: var(--radius-lg);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &,
+    &.is-closing {
+      animation: none;
+    }
+  }
+}
+
+@keyframes op-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes op-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+.op-widget__head {
+  margin-block-end: 0;
+}
+
+.op-widget__body {
+  flex: 0 1 auto;
+}
+
+.op-starters {
+  justify-content: center;
+}
+
+.op-end {
+  block-size: 0;
+}
+
+.op-error {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+
+  color: var(--color-danger);
+  font-size: var(--fs-base);
+}
+
+.op-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: var(--space-2);
+
+  padding-block-start: var(--space-3);
+  border-block-start: 1px solid var(--border-default);
+}
+
+.op-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-2);
+
+  margin-block-start: var(--space-3);
+  padding-block-start: var(--space-3);
+  border-block-start: 1px solid var(--border-default);
+}
+
+.op-card__label {
+  margin: 0;
+
+  font-weight: var(--fw-semibold);
+  overflow-wrap: anywhere;
+}
+
+.op-card__rows {
+  display: grid;
+  gap: var(--space-2);
+
+  margin: 0;
+}
+
+.op-card__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2);
+
+  padding-block-end: var(--space-2);
+  border-block-end: 1px solid var(--border-default);
+}
+
+.op-card__field,
+.op-card__before {
+  color: var(--color-text-muted);
+}
+
+.op-card__value {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+
+  min-inline-size: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.op-card__note {
+  margin: 0;
+
+  color: var(--color-text-muted);
+  font-size: var(--fs-xs);
+  line-height: 1.5;
+}

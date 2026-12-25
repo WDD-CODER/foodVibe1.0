@@ -125,6 +125,29 @@ describe('OperatorChatService (plan 1007)', () => {
     expect(gemini.modelSwitch()).toEqual({ from: 'a', to: 'b' })
   })
 
+  it('answers a depleted AI account with its own line', async () => {
+    const cases: [object, string][] = [
+      [{ code: 'ai_error', geminiStatus: 402 }, 'op_error_ai_unavailable'],
+      [{ code: 'ai_error' }, 'op_error_busy'],
+      [{ code: 'ai_error', geminiStatus: 503 }, 'op_error_busy']
+    ]
+    for (const [body, key] of cases) {
+      await failTurn(chat.send('שאלה'), 502, body)
+      expect(chat.errorKey()).toBe(key)
+      expect(chat.canRetry()).toBeTrue()
+    }
+  })
+
+  it('keeps the typed draft until it is sent', async () => {
+    chat.setDraft('יש לי')
+    expect(chat.draft()).toBe('יש לי')
+    await ask('יש לי עגבניות?')
+    expect(chat.draft()).toBe('')
+    chat.setDraft('עוד')
+    chat.clear()
+    expect(chat.draft()).toBe('')
+  })
+
   it('a proposal waits for the card', async () => {
     await ask('תוסיף ספק', { proposal: PROPOSAL })
     expect(chat.pending()).toEqual(PROPOSAL)

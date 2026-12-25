@@ -182,6 +182,20 @@ describe('POST /api/v1/ai/operator/turn', () => {
     expect(typeof res.body.nextModel).toBe('string');
   });
 
+  it("the AI account's own refusal reaches the caller", async () => {
+    queue = [jsonResponse(402, { error: { message: 'Your prepayment credits are depleted.' } })];
+    const depleted = await ask('bCredit');
+    expect(depleted.status).toBe(502);
+    expect(depleted.body).toMatchObject({ code: 'ai_error', geminiStatus: 402 });
+    expect(sent).toHaveLength(1);
+
+    // The client tries a 503 again: one stub answer per attempt.
+    queue = Array.from({ length: 4 }, () => jsonResponse(503, { error: { message: 'overloaded' } }));
+    const busy = await ask('bCredit');
+    expect(busy.status).toBe(502);
+    expect(busy.body).toMatchObject({ code: 'ai_error', geminiStatus: 503 });
+  });
+
   it('refuses a body whose last message is not from the user', async () => {
     const res = await request(app).post('/api/v1/ai/operator/turn')
       .set('Authorization', `Bearer ${signTestToken({ userId: 'opBad', businessId: 'bBad' })}`)

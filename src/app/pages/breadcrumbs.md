@@ -5,7 +5,6 @@ One folder per lazy-loaded route segment (loaded from `app.routes.ts`). A list p
 | Entry | Purpose |
 | --- | --- |
 | `inventory/components/product-import/` | `/inventory/import` — plan 890: every flag chip explains itself, an unread invoice file warns, an unknown supplier sits in the supplier field; plan 891: several invoices chosen or dropped at once open `invoice-batch/` (one section per invoice, read one call each) |
-| `assistant/` | `/assistant` — the operator assistant's chat page (plan 1007): the thread (`app-chat-thread` as the guest), the box, the error line with retry and model switch, and the confirm card for a proposed change; `AssistantPage`, the conversation is in `OperatorChatService`; no link to it yet |
 | `welcome/` | `/welcome` — the signed-out front door: the mark, the promise, sign-up and sign-in; `/` leads here for a first-time visitor (home-redirect.ts) |
 | `dashboard/` | `/dashboard` — overview tabs; also hosts metadata (`/command-center` redirects to `dashboard?tab=metadata`) |
 | `report/` | `/report` — the business report: measured start vs latest, monthly trend, findings, one-page A4 print (plan 568); the platform admin opens it with `?businessId=` |
