@@ -114,6 +114,12 @@ server/breadcrumbs.md
 docs/brain/component-families.md
 docs/brain/inventory.md
 docs/workflow-kit/manifest.json
+server/test/ai-known-metadata.test.js
+server/test/ai-product-draft.test.js
+server/test/modules-registry.test.js
+server/test/price-list-prompt.test.js
+src/app/core/services/product-name-matcher.service.spec.ts
+_shared/debt-baseline.json
 ```
 
 ## Read Scope
