@@ -2,6 +2,8 @@
 /** Plan 1006: the operator assistant's reading tools, with a fake api object. */
 const { createApiCaller } = require('../services/operator-api');
 const { TOOLS, runTool, declarations } = require('../services/operator-tools');
+const ACTIONS = require('../operator/actions.json');
+const { createPolicy } = require('../operator/policy');
 const { OPERATOR_READ_TYPES, OPERATOR_RESULT_MAX_CHARS } = require('../generated/schemas/ai-operator.schema');
 
 function setup(answer = { status: 200, body: [] }) {
@@ -32,6 +34,26 @@ describe('operator tools', () => {
       expect(Object.keys(d)).toEqual(['name', 'description', 'parameters']);
       expect(d.parameters.properties.type.enum).toEqual([...OPERATOR_READ_TYPES]);
     }
+  });
+
+  it('reads a type outside the old eight', async () => {
+    const orders = [{ _id: 'o1', supplierName: 'ירקות הגליל', status: 'draft' }, { _id: 'o2', supplierName: 'משק' }];
+    expect(await runTool('find_items', { type: 'purchaseOrders' }, setup({ status: 200, body: orders })))
+      .toEqual({ items: [{ _id: 'o1', supplierName: 'ירקות הגליל' }, { _id: 'o2', supplierName: 'משק' }], matched: 2 });
+    const ctx = setup({ status: 200, body: [{ _id: 'a1', name: 'מקרר' }] });
+    expect(await runTool('count_items', { type: 'stockAreas' }, ctx)).toEqual({ count: 1 });
+    expect(ctx.api.get).toHaveBeenCalledWith('/data/stockAreas');
+  });
+
+  it('refuses a read when R1 is off', async () => {
+    const policy = createPolicy(ACTIONS.map(row => (row.id === 'R1' ? { ...row, mode: 'off' } : row)));
+    const ctx = { ...setup(), policy, user: { businessRole: 'owner' } };
+    for (const [name, args] of [
+      ['find_items', { type: 'products' }], ['get_item', { type: 'products', id: 'p1' }], ['count_items', { type: 'products' }],
+    ]) {
+      expect(await runTool(name, args, ctx)).toEqual({ error: 'action_off', page: '/dashboard' });
+    }
+    expect(ctx.api.get).not.toHaveBeenCalled();
   });
 
   it('refuses an unknown tool without a call', async () => {

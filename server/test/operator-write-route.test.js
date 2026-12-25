@@ -1,6 +1,6 @@
 'use strict';
 /**
- * Plan 1008: a turn with a proposal and POST /api/v1/ai/operator/confirm with the real app, listening, so the confirm
+ * Plans 1008 and 1011: a turn with a plan and POST /api/v1/ai/operator/confirm with the real app, listening, so the confirm
  * writes through its own data API. The model is faked by stubbing global fetch.
  */
 const request = require('supertest');
@@ -11,6 +11,11 @@ const { resetForTests } = require('../services/gemini-client');
 const { clearCapCache } = require('../services/ai-cap');
 const { clearModuleCache } = require('../middleware/require-module');
 const { _waitForUsageWritesForTests } = require('../services/ai-usage');
+const {
+  operatorTurnResponseSchema, operatorConfirmResponseSchema, operatorConfirmFailureSchema,
+} = require('../generated/schemas/ai-operator.schema');
+const ACTIONS = require('../operator/actions.json');
+const policy = require('../operator/policy');
 
 let app;
 let server;
@@ -45,11 +50,12 @@ beforeEach(async () => {
   fetchStub = vi.fn(async () => queue.shift());
   vi.stubGlobal('fetch', fetchStub);
   await _waitForUsageWritesForTests();
-  for (const c of ['aiUsage', 'GEMINI_USAGE', 'businesses', 'suppliers', 'clients']) await testDb().collection(c).deleteMany({});
+  for (const c of ['aiUsage', 'GEMINI_USAGE', 'businesses', 'suppliers', 'clients', 'products', 'recipes', 'taxonomyTerms']) await testDb().collection(c).deleteMany({});
 });
 
 afterEach(async () => {
   await _waitForUsageWritesForTests();
+  policy._resetForTests();
   vi.unstubAllGlobals();
 });
 
@@ -62,11 +68,16 @@ const post = (url, token, body) => request(app).post('/api/v1/ai/operator' + url
 const confirm = (token, proposal) => post('/confirm', token, { proposal });
 const turn = token => post('/turn', token, { messages: [{ role: 'user', text: 'תוסיף ספק' }] });
 
+let proposalSeq = 0;
+const step = (action, kind, type, extra) => ({ id: `proposal-${++proposalSeq}`, action, kind, type, label: 'x', fields: {}, ...extra });
+const confirmPlan = (token, ...steps) => post('/confirm', token, { plan: { planId: 'plan-0001', steps } });
 const supplierCreate = (fields = { nameHebrew: SUPPLIER, phone: '0501234567' }) =>
-  ({ action: 'create', type: 'suppliers', label: fields.nameHebrew, fields });
-const clientCreate = phone => ({ action: 'create', type: 'clients', label: 'דנה', fields: { name: 'דנה', phone } });
-const phoneUpdate = (baseUpdatedAt = 1) =>
-  ({ action: 'update', type: 'suppliers', id: 'sup1', label: SUPPLIER, fields: { phone: '0527654321' }, baseUpdatedAt });
+  step('C1', 'create', 'suppliers', { label: fields.nameHebrew, fields });
+const clientCreate = phone => step('F1', 'create', 'clients', { label: 'דנה', fields: { name: 'דנה', phone } });
+const phoneUpdate = (baseUpdatedAt = 1, targetId = 'sup1') =>
+  step('C2', 'update', 'suppliers', { targetId, label: SUPPLIER, fields: { phone: '0527654321' }, baseUpdatedAt });
+const doneStep = ({ id, action, kind, type, label }, targetId) => ({ id, action, kind, type, targetId, label });
+const failed = (error, extra = {}) => ({ error, failedStep: 0, done: [], ...extra });
 const seedSupplier = businessId => testDb().collection('suppliers').insertOne({
   _id: 'sup1', businessId, userId: 'seed', createdBy: 'seed', createdAt: 1, updatedAt: 1, schemaVersion: 2,
   nameHebrew: SUPPLIER, phone: '050', email: 'a@b.co', deliveryDays: [], minOrderMov: 0, leadTimeDays: 0,
@@ -77,31 +88,121 @@ const clientCount = businessId => testDb().collection('clients').countDocuments(
 describe('POST /api/v1/ai/operator/confirm', () => {
   it('a turn with a proposal answers the card and writes nothing', async () => {
     queue = [
-      modelCall('propose_create_item', { type: 'suppliers', fields: { nameHebrew: SUPPLIER } }),
+      modelCall('propose_create', { type: 'suppliers', fields: JSON.stringify({ nameHebrew: SUPPLIER }) }),
       modelText('הכנתי כרטיס'),
     ];
     const res = await turn(tokenFor('bTurn'));
     expect(res.status).toBe(200);
-    expect(res.body.proposal.action).toBe('create');
+    expect(res.body.plan.steps[0].kind).toBe('create');
+    expect(res.body.proposal).toEqual(res.body.plan.steps[0]);
+    expect(operatorTurnResponseSchema.safeParse(res.body).success).toBe(true);
     expect(await suppliersOf('bTurn')).toEqual([]);
   });
 
   it('confirm creates a supplier through the data API', async () => {
-    const res = await confirm(signTestToken({ userId: 'maker', businessId: 'bMake' }), supplierCreate());
+    const proposal = supplierCreate();
+    const res = await confirm(signTestToken({ userId: 'maker', businessId: 'bMake' }), proposal);
     expect(res.status).toBe(200);
     const [doc] = await suppliersOf('bMake');
-    expect(res.body).toEqual({ ok: true, action: 'create', type: 'suppliers', id: doc._id, label: SUPPLIER });
+    expect(res.body).toEqual({ ok: true, planId: expect.any(String), steps: [doneStep(proposal, doc._id)] });
+    expect(operatorConfirmResponseSchema.safeParse(res.body).success).toBe(true);
     expect(doc).toMatchObject({
       nameHebrew: SUPPLIER, businessId: 'bMake', createdBy: 'maker', schemaVersion: 2,
       deliveryDays: [], minOrderMov: 0, leadTimeDays: 0,
     });
   });
 
+  it('delivery days are saved for a supplier', async () => {
+    const proposal = supplierCreate({ nameHebrew: SUPPLIER, deliveryDays: [0, 3], minOrderMov: 150, leadTimeDays: 2 });
+    const res = await confirmPlan(signTestToken({ userId: 'maker', businessId: 'bDays' }), proposal);
+    expect(res.status).toBe(200);
+    const [doc] = await suppliersOf('bDays');
+    expect(res.body).toEqual({ ok: true, planId: 'plan-0001', steps: [doneStep(proposal, doc._id)] });
+    expect(doc).toMatchObject({
+      deliveryDays: [0, 3], minOrderMov: 150, leadTimeDays: 2, businessId: 'bDays', createdBy: 'maker',
+    });
+  });
+
+  it('a plan of three steps stops at the failed second step', async () => {
+    const steps = [supplierCreate({ nameHebrew: 'א' }), phoneUpdate(1, 'nobody'), supplierCreate({ nameHebrew: 'ב' })];
+    const res = await confirmPlan(tokenFor('bThree'), ...steps);
+    expect(res.status).toBe(404);
+    const docs = await suppliersOf('bThree');
+    expect(docs.map(doc => doc.nameHebrew)).toEqual(['א']);
+    expect(res.body).toEqual({ error: 'not_found', failedStep: 1, done: [doneStep(steps[0], docs[0]._id)] });
+    expect(operatorConfirmFailureSchema.safeParse(res.body).success).toBe(true);
+  });
+
+  it('trash then restore a supplier', async () => {
+    await seedSupplier('bTrash');
+    const token = tokenFor('bTrash');
+    const listed = async () => (await request(app).get('/api/v1/data/suppliers').set('Authorization', `Bearer ${token}`)).body;
+    const gone = await confirmPlan(token, step('C3.trash', 'trash', 'suppliers', { targetId: 'sup1', baseUpdatedAt: 1 }));
+    expect(gone.status).toBe(200);
+    expect(gone.body.steps[0]).toMatchObject({ kind: 'trash', targetId: 'sup1', label: SUPPLIER });
+    expect((await suppliersOf('bTrash'))[0].deletedAt).toEqual(expect.any(Number));
+    expect(await listed()).toEqual([]);
+
+    const back = await confirmPlan(token, step('C3.restore', 'restore', 'suppliers', { targetId: 'sup1' }));
+    expect(back.status).toBe(200);
+    const [supplier] = await listed();
+    expect(supplier._id).toBe('sup1');
+    expect(supplier).not.toHaveProperty('deletedAt');
+
+    await testDb().collection('products').insertOne({ _id: 'p1', businessId: 'bTrash', createdBy: 'seed', updatedAt: 1, nameHebrew: 'מלח' });
+    await testDb().collection('recipes').insertOne({
+      _id: 'r1', businessId: 'bTrash', createdBy: 'seed', nameHebrew: 'רוטב', ingredients: [{ _id: 'i1', referenceId: 'p1' }],
+    });
+    const used = await confirmPlan(token, step('A5.trash', 'trash', 'products', { targetId: 'p1', baseUpdatedAt: 1 }));
+    expect(used.status).toBe(409);
+    expect(used.body).toEqual(failed('in_use'));
+    expect(await testDb().collection('products').findOne({ _id: 'p1' })).not.toHaveProperty('deletedAt');
+  });
+
+  it('a staff member is refused money and suppliers', async () => {
+    const token = tokenFor('bPoor', { businessRole: 'staff' });
+    const supplier = await confirmPlan(token, supplierCreate());
+    expect(supplier.status).toBe(403);
+    expect(supplier.body).toEqual(failed('forbidden'));
+    const priced = {
+      nameHebrew: 'מלח', baseUnit: 'kg', sources: [{ supplierId: 's1', price: 5 }], purchaseOptions: [], categories: [],
+      yieldFactor: 1, allergens: [], minStockLevel: 0, expiryDaysDefault: 30,
+    };
+    const product = await confirmPlan(token, step('A1', 'create', 'products', { fields: priced }));
+    expect(product.status).toBe(403);
+    expect(product.body).toEqual(failed('money_forbidden'));
+    expect(await suppliersOf('bPoor')).toEqual([]);
+    expect(await testDb().collection('products').countDocuments({})).toBe(0);
+  });
+
+  it('a draft purchase order is saved', async () => {
+    await seedSupplier('bOrder');
+    const fields = {
+      supplierId: 'sup1', supplierName: SUPPLIER, eventIds: [], source: 'stock', status: 'draft', sendCount: 0,
+      lines: [{ productId: 'p1', name: 'מלח', unit: 'kg', buyQty: 2 }],
+    };
+    const res = await confirmPlan(tokenFor('bOrder'), step('C4', 'create', 'purchaseOrders', { label: SUPPLIER, fields }));
+    expect(res.status).toBe(200);
+    expect(await testDb().collection('purchaseOrders').findOne({ businessId: 'bOrder' })).toMatchObject(fields);
+  });
+
+  it('an action that is off is refused at confirm', async () => {
+    const proposal = supplierCreate();
+    policy._useRowsForTests(ACTIONS.map(row => (row.id === 'C1' ? { ...row, mode: 'off' } : row)));
+    const off = await confirm(tokenFor('bSwitch'), proposal);
+    expect(off.status).toBe(403);
+    expect(off.body).toEqual(failed('action_off'));
+    expect(await suppliersOf('bSwitch')).toEqual([]);
+    policy._resetForTests();
+    expect((await confirm(tokenFor('bSwitch'), proposal)).status).toBe(200);
+  });
+
   it('confirm updates one field and keeps the rest', async () => {
     await seedSupplier('bUp');
-    const res = await confirm(tokenFor('bUp'), phoneUpdate());
+    const proposal = phoneUpdate();
+    const res = await confirm(tokenFor('bUp'), proposal);
     expect(res.status).toBe(200);
-    expect(res.body).toEqual({ ok: true, action: 'update', type: 'suppliers', id: 'sup1', label: SUPPLIER });
+    expect(res.body).toEqual({ ok: true, planId: expect.any(String), steps: [doneStep(proposal, 'sup1')] });
     const [doc] = await suppliersOf('bUp');
     expect(doc.phone).toBe('0527654321');
     expect(doc.email).toBe('a@b.co');
@@ -113,22 +214,28 @@ describe('POST /api/v1/ai/operator/confirm', () => {
     const before = await suppliersOf('bOld');
     const res = await confirm(tokenFor('bOld'), phoneUpdate(99));
     expect(res.status).toBe(409);
-    expect(res.body).toEqual({ error: 'changed_since' });
+    expect(res.body).toEqual(failed('changed_since'));
     expect(await suppliersOf('bOld')).toEqual(before);
   });
 
   it('confirm twice does not make two', async () => {
     const token = tokenFor('bTwice');
-    expect((await confirm(token, supplierCreate())).status).toBe(200);
-    const again = await confirm(token, supplierCreate());
+    const proposal = supplierCreate();
+    expect((await confirm(token, proposal)).status).toBe(200);
+    const again = await confirm(token, proposal);
     expect(again.status).toBe(409);
-    expect(again.body).toEqual({ error: 'already_exists' });
+    expect(again.body).toEqual(failed('already_used'));
+    expect(await suppliersOf('bTwice')).toHaveLength(1);
+    // The same change under a new proposal id is still one item.
+    const sameName = await confirm(token, supplierCreate());
+    expect(sameName.status).toBe(409);
+    expect(sameName.body).toEqual(failed('already_exists'));
     expect(await suppliersOf('bTwice')).toHaveLength(1);
 
     expect((await confirm(token, clientCreate('0501234567'))).status).toBe(200);
     const twin = await confirm(token, clientCreate('050-123-4567'));
     expect(twin.status).toBe(409);
-    expect(twin.body).toEqual({ error: 'already_exists' });
+    expect(twin.body).toEqual(failed('already_exists'));
     expect(await clientCount('bTwice')).toBe(1);
   });
 
@@ -136,12 +243,13 @@ describe('POST /api/v1/ai/operator/confirm', () => {
     const staff = tokenFor('bStaff', { businessRole: 'staff' });
     const res = await confirm(staff, supplierCreate());
     expect(res.status).toBe(403);
-    expect(res.body).toEqual({ error: 'forbidden' });
+    expect(res.body).toEqual(failed('forbidden'));
 
-    queue = [modelCall('propose_create_item', { type: 'suppliers', fields: { nameHebrew: SUPPLIER } }), modelText('אי אפשר')];
+    queue = [modelCall('propose_create', { type: 'suppliers', fields: { nameHebrew: SUPPLIER } }), modelText('אי אפשר')];
     const turned = await turn(staff);
     expect(turned.status).toBe(200);
     expect(turned.body).not.toHaveProperty('proposal');
+    expect(turned.body).not.toHaveProperty('plan');
     const sent = JSON.parse(fetchStub.mock.calls.at(-1)[1].body);
     expect(sent.contents.at(-1).parts[0].functionResponse.response).toEqual({ error: 'forbidden' });
     expect(await suppliersOf('bStaff')).toEqual([]);
@@ -152,7 +260,7 @@ describe('POST /api/v1/ai/operator/confirm', () => {
     const before = await suppliersOf('bA');
     const res = await confirm(tokenFor('bB'), phoneUpdate());
     expect(res.status).toBe(404);
-    expect(res.body).toEqual({ error: 'not_found' });
+    expect(res.body).toEqual(failed('not_found'));
     expect(await suppliersOf('bA')).toEqual(before);
   });
 
@@ -160,7 +268,7 @@ describe('POST /api/v1/ai/operator/confirm', () => {
     await testDb().collection('businesses').insertOne({ _id: 'bOff', name: 'bOff', ownerId: 'o', createdAt: 1, modules: [] });
     const res = await confirm(tokenFor('bOff'), clientCreate('0501234567'));
     expect(res.status).toBe(403);
-    expect(res.body).toEqual({ error: 'module_off' });
+    expect(res.body).toEqual(failed('module_off'));
     expect(await clientCount('bOff')).toBe(0);
   });
 
@@ -175,21 +283,34 @@ describe('POST /api/v1/ai/operator/confirm', () => {
     await seedSupplier('bBad');
     const before = await suppliersOf('bBad');
     const token = tokenFor('bBad');
+    const { targetId: _target, ...noTarget } = phoneUpdate();
     const { id: _id, ...noId } = phoneUpdate();
     const { baseUpdatedAt: _at, ...noBase } = phoneUpdate();
-    const bodies = [
-      { proposal: { ...supplierCreate(), type: 'products' } },
-      { proposal: supplierCreate({ nameHebrew: 'חדש', price: '5' }) },
+    const twice = supplierCreate({ nameHebrew: 'חדש' });
+    const badShapes = [
       { proposal: noId },
-      { proposal: noBase },
-      { proposal: { ...supplierCreate({ nameHebrew: 'חדש' }), id: 'sup1' } },
+      { proposal: noTarget },
+      { proposal: { ...supplierCreate({ nameHebrew: 'חדש' }), targetId: 'sup1' } },
       { proposal: supplierCreate({ nameHebrew: 'חדש' }), extra: 1 },
+      { plan: { planId: 'plan-0001', steps: [] } },
+      { plan: { planId: 'plan-0001', steps: [twice, twice] } },
+      { plan: { planId: 'plan-0001', steps: Array.from({ length: 21 }, () => supplierCreate({ nameHebrew: 'חדש' })) } },
       undefined,
     ];
-    for (const body of bodies) {
+    for (const body of badShapes) {
       const res = await post('/confirm', token, body);
       expect(res.status).toBe(400);
       expect(res.body).toEqual({ error: 'invalid' });
+    }
+    const badSteps = [
+      { ...supplierCreate(), type: 'products' },
+      supplierCreate({ nameHebrew: 'חדש', price: '5' }),
+      noBase,
+    ];
+    for (const proposal of badSteps) {
+      const res = await confirm(token, proposal);
+      expect(res.status).toBe(400);
+      expect(res.body).toEqual(failed('invalid'));
     }
     expect(await suppliersOf('bBad')).toEqual(before);
   });

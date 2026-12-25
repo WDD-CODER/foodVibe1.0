@@ -22,7 +22,9 @@ const WORDS: Record<string, string> = {
 }
 
 const PROPOSAL: OperatorProposal = {
-  action: 'create',
+  id: 'proposal-1',
+  action: 'C1',
+  kind: 'create',
   type: 'suppliers',
   label: 'ירקות הגליל',
   fields: { nameHebrew: 'ירקות הגליל' }
@@ -160,7 +162,13 @@ describe('OperatorChatService (plan 1007)', () => {
     const second = chat.confirm()
     const req = http.expectOne(CONFIRM)
     expect(req.request.body).toEqual({ proposal: PROPOSAL })
-    req.flush({ ok: true, action: 'create', type: 'suppliers', id: 's1', label: 'ירקות הגליל' })
+    req.flush({
+      ok: true,
+      planId: 'plan-0001',
+      steps: [
+        { id: 'proposal-1', action: 'C1', kind: 'create', type: 'suppliers', targetId: 's1', label: 'ירקות הגליל' }
+      ]
+    })
     await Promise.all([first, second])
     expect(chat.pending()).toBeNull()
     const last = chat.messages()[chat.messages().length - 1]
@@ -199,16 +207,50 @@ describe('OperatorChatService (plan 1007)', () => {
     expect(chat.pending()).toBeNull()
   })
 
+  it('a refusal with no line of its own never shows its key, and a used card goes', async () => {
+    await ask('תוסיף ספק', { proposal: PROPOSAL })
+    const off = chat.confirm()
+    http.expectOne(CONFIRM).flush({ error: 'action_off' }, { status: 403, statusText: 'error' })
+    await off
+    expect(chat.errorKey()).toBe('op_err_invalid')
+    expect(chat.pending()).toEqual(PROPOSAL)
+
+    const usedUp = chat.confirm()
+    http.expectOne(CONFIRM).flush({ error: 'already_used' }, { status: 409, statusText: 'error' })
+    await usedUp
+    expect(chat.errorKey()).toBe('op_err_invalid')
+    expect(chat.pending()).toBeNull()
+  })
+
   it('the proposal contract holds', () => {
-    const create = { action: 'create', type: 'suppliers', label: 'א', fields: { nameHebrew: 'א' } }
-    const many = Object.fromEntries(Array.from({ length: 13 }, (_, i) => [`f${i}`, 'x']))
-    expect(operatorProposalSchema.safeParse(create).success).toBeTrue()
+    const create = {
+      id: 'proposal-1',
+      action: 'C1',
+      kind: 'create',
+      type: 'suppliers',
+      label: 'א',
+      fields: { nameHebrew: 'א' }
+    }
+    const { fields: _fields, ...noFields } = create
+    const many = Object.fromEntries(Array.from({ length: 41 }, (_, i) => [`f${i}`, 'x']))
+    const deep = [[[[[['x']]]]]]
+    for (const good of [
+      create,
+      { ...create, fields: { deliveryDays: [0, 3], minOrderMov: 150, rows: [{ a: [{ b: 1 }] }] } },
+      { ...create, kind: 'trash', targetId: 's1', fields: {} }
+    ]) {
+      expect(operatorProposalSchema.safeParse(good).success).toBeTrue()
+    }
     for (const bad of [
-      { ...create, action: 'update' },
-      { ...create, id: 's1' },
-      { action: 'create', type: 'suppliers', label: 'א' },
+      { ...create, kind: 'update' },
+      { ...create, targetId: 's1' },
+      { ...create, kind: 'trash', targetId: 's1' },
+      { ...create, id: 'short' },
+      noFields,
       { ...create, fields: many },
-      { ...create, fields: { nameHebrew: 'x'.repeat(501) } }
+      { ...create, fields: { nameHebrew: 'x'.repeat(2001) } },
+      { ...create, fields: { list: Array.from({ length: 5 }, () => 'x'.repeat(1900)) } },
+      { ...create, fields: { list: deep } }
     ]) {
       expect(operatorProposalSchema.safeParse(bad).success).toBeFalse()
     }
@@ -219,9 +261,25 @@ describe('OperatorChatService (plan 1007)', () => {
       'changed_since',
       'already_exists',
       'invalid',
-      'unavailable'
+      'unavailable',
+      'action_off',
+      'money_forbidden',
+      'missing_fields',
+      'unknown_key',
+      'unknown_link',
+      'already_used',
+      'in_use',
+      'not_restorable',
+      'conflict'
     ])
     expect(operatorConfirmRequestSchema.safeParse({ proposal: create }).success).toBeTrue()
     expect(operatorConfirmRequestSchema.safeParse({ proposal: create, extra: 1 }).success).toBeFalse()
+    const steps = (count: number) => Array.from({ length: count }, (_, i) => ({ ...create, id: `proposal-${i}` }))
+    const planOf = (list: object[]) =>
+      operatorConfirmRequestSchema.safeParse({ plan: { planId: 'plan-0001', steps: list } })
+    expect(planOf(steps(20)).success).toBeTrue()
+    expect(planOf(steps(21)).success).toBeFalse()
+    expect(planOf([create, create]).success).toBeFalse()
+    expect(planOf([]).success).toBeFalse()
   })
 })

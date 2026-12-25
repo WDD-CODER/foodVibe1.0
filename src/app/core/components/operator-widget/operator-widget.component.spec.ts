@@ -28,7 +28,9 @@ const WORDS: Record<string, string> = {
 }
 
 const CREATE: OperatorProposal = {
-  action: 'create',
+  id: 'proposal-1',
+  action: 'C1',
+  kind: 'create',
   type: 'suppliers',
   label: 'ירקות הגליל',
   fields: { nameHebrew: 'ירקות הגליל', phone: '0501234567' }
@@ -224,15 +226,23 @@ describe('OperatorWidgetComponent (plan 1009)', () => {
     expect(q('op-card-before')).toBeNull()
 
     pending.set({
-      action: 'update',
+      id: 'proposal-2',
+      action: 'C2',
+      kind: 'update',
       type: 'suppliers',
-      id: 's1',
+      targetId: 's1',
       label: 'א',
       fields: { phone: '052' },
       before: { phone: '050' }
     })
     fixture.detectChanges()
     expect(q('op-card-before')!.textContent!.trim()).toBe('050')
+  })
+
+  it('shows a list value as comma separated text', () => {
+    pending.set({ ...CREATE, fields: { nameHebrew: 'א', deliveryDays: [0, 3] } })
+    fixture.detectChanges()
+    expect(all('op-card-after').map((value) => value.textContent!.trim())).toEqual(['א', '0, 3'])
   })
 
   it('the card buttons call confirm and cancel', () => {

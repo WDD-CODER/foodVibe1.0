@@ -19,7 +19,25 @@ export interface OperatorChatLine {
 }
 
 /** Refusals after which the proposal can never be saved as it is, so the card goes. */
-const DROP_PROPOSAL_ERRORS: readonly OperatorConfirmError[] = ['changed_since', 'not_found', 'already_exists']
+const DROP_PROPOSAL_ERRORS: readonly OperatorConfirmError[] = [
+  'changed_since',
+  'not_found',
+  'already_exists',
+  'already_used'
+]
+
+/** Refusals of plan 1011 with no line of their own until plan 1014: they read as "cannot be saved this way". */
+const ERRORS_WITHOUT_TEXT: readonly OperatorConfirmError[] = [
+  'action_off',
+  'money_forbidden',
+  'missing_fields',
+  'unknown_key',
+  'unknown_link',
+  'already_used',
+  'in_use',
+  'not_restorable',
+  'conflict'
+]
 
 /**
  * Plan 1007: the one conversation with the operator assistant. It lives in memory only (a reload starts a new one)
@@ -88,16 +106,18 @@ export class OperatorChatService {
       if (generation !== this.generation_) return
       // A question asked meanwhile may have brought a newer card: that one stays.
       if (this.pending_() === proposal) this.pending_.set(null)
-      const key = saved.action === 'create' ? 'op_saved_create' : 'op_saved_update'
+      const key = saved.steps[0].kind === 'create' ? 'op_saved_create' : 'op_saved_update'
+      const names = saved.steps.map((step) => step.label).join(', ')
       this.addLine_(
         'assistant',
-        this.translation_.translate(key).replace('{name}', () => saved.label)
+        this.translation_.translate(key).replace('{name}', () => names)
       )
     } catch (err) {
       if (generation !== this.generation_) return
       const code: unknown = err instanceof HttpErrorResponse ? err.error?.error : null
       const known = OPERATOR_CONFIRM_ERRORS.find((e) => e === code)
-      this.errorKey_.set(known ? `op_err_${known}` : 'op_err_unavailable')
+      const shown = known && ERRORS_WITHOUT_TEXT.includes(known) ? 'invalid' : known
+      this.errorKey_.set(`op_err_${shown ?? 'unavailable'}`)
       if (known && DROP_PROPOSAL_ERRORS.includes(known) && this.pending_() === proposal) this.pending_.set(null)
     } finally {
       this.isConfirming_.set(false)

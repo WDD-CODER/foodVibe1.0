@@ -36,6 +36,13 @@ export interface OperatorCardRow {
 /** The example questions of an empty chat. */
 const STARTER_KEYS = ['op_starter_1', 'op_starter_2', 'op_starter_3', 'op_starter_4'] as const
 
+/** A proposed value as text; plan 1014 shows lists, days and links in words. */
+function valueText(value: unknown): string {
+  if (value === null || value === undefined) return ''
+  if (Array.isArray(value)) return value.map(valueText).join(', ')
+  return typeof value === 'object' ? JSON.stringify(value) : String(value)
+}
+
 const snakeCase = (value: string): string => value.replace(/[A-Z]/g, (c) => `_${c.toLowerCase()}`)
 
 /**
@@ -208,15 +215,15 @@ export class OperatorWidgetComponent {
 
   protected cardTitle(proposal: OperatorProposal): string {
     const type = this.translation_.translate(`op_type_${snakeCase(proposal.type)}`)
-    return this.translation_.translate(`op_card_title_${proposal.action}`).replace('{type}', type)
+    return this.translation_.translate(`op_card_title_${proposal.kind}`).replace('{type}', type)
   }
 
   protected cardRows(proposal: OperatorProposal): OperatorCardRow[] {
     return Object.entries(proposal.fields).map(([key, after]) => ({
       key,
-      after,
+      after: valueText(after),
       label: this.fieldLabel_(key),
-      before: proposal.before && Object.hasOwn(proposal.before, key) ? proposal.before[key] : null
+      before: proposal.before && Object.hasOwn(proposal.before, key) ? valueText(proposal.before[key]) : null
     }))
   }
 
