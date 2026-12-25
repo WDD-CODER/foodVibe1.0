@@ -3,8 +3,8 @@
 /* Plan 1009: a docked panel at the floating button's corner; the page behind stays usable. */
 .op-widget {
   position: fixed;
-  inset-inline-end: var(--space-3);
-  inset-block-end: 5rem;
+  inset-block: auto 5rem;
+  inset-inline: auto var(--space-3);
   z-index: calc(var(--z-floating) + 20);
 
   display: flex;
@@ -12,6 +12,8 @@
   gap: var(--space-3);
 
   box-sizing: border-box;
+  margin: 0;
+  color: inherit;
   inline-size: min(23.75rem, calc(100vw - 1.5rem));
   max-block-size: min(70dvh, 40rem);
   padding: var(--space-4);
@@ -29,12 +31,12 @@
   }
 }
 
-/* The column's own gap already spaces the title row. */
-.op-head {
+/* The title row: the column's own gap already spaces it. */
+.op-widget > :first-child {
+  flex: none;
   margin-block-end: var(--space-0);
 }
 
-.op-head,
 .op-error,
 .op-form {
   flex: none;
@@ -139,7 +141,7 @@
     inset-inline: 0;
     inset-block-end: calc(var(--tabbar-h) + env(safe-area-inset-bottom, 0px));
 
-    inline-size: auto;
+    inline-size: 100%;
 
     border-end-start-radius: 0;
     border-end-end-radius: 0;

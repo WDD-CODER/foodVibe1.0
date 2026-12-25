@@ -496,6 +496,7 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - `FrontDeskBadgeService` (`front-desk-badge.service.ts`): app-wide count signal for the front desk badge (plan 552).
 - OpenBalanceBadgeService (count and total of events that owe money, for the header): `open-balance-badge.service.ts`; the rule is `openBalanceEvents` (plan 880).
 - `LayoutModeService` (`layout-mode.service.ts`): root signal `bare_` from the deepest route's `data.bare`; the shell hides header, tabs and quick-add on the public pages (plan 555).
+- OperatorChatService additions (operator-chat.service.ts: draft, setDraft, the line for a depleted AI account) — plan 1009.
 - `OperatorChatService` (`operator-chat.service.ts`): the operator assistant's conversation and its pending confirm card; survives closing the widget (with the typed draft, plan 1009) and moving between pages, lost on reload (plan 1007).
 - Known copies: none.
 

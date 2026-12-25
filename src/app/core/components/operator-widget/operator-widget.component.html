@@ -1,14 +1,15 @@
-<section
+<!-- A native, non-modal dialog opened by attribute: the page behind stays usable. -->
+<dialog
+  open
   class="c-glass-panel op-widget"
   data-testid="op-widget"
   dir="rtl"
-  role="dialog"
   aria-modal="false"
   aria-labelledby="op-widget-title"
   [class.above-bar]="raised()"
   (keydown.escape)="close()"
 >
-  <div class="c-card-head op-head">
+  <div class="c-card-head">
     <lucide-icon class="c-card-head__icon" name="bot" [size]="18"></lucide-icon>
     <h2 class="c-card-head__title" id="op-widget-title">{{ 'op_title' | translatePipe }}</h2>
     <div class="c-card-head__end">
@@ -153,4 +154,4 @@
       </button>
     </form>
   }
-</section>
+</dialog>
