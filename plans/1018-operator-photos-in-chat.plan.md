@@ -82,6 +82,11 @@ public/assets/data/dictionary.json
 e2e/ui/1018-1.spec.ts
 docs/brain/component-families.md
 docs/brain/inventory.md
+server/test/operator-turn.test.js
+server/test/operator-write-tools.test.js
+src/app/core/components/hero-fab/hero-fab.component.spec.ts
+src/app/core/services/product-name-matcher.service.spec.ts
+docs/workflow-kit/manifest.json
 ```
 
 ## Read Scope
