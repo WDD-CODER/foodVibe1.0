@@ -238,3 +238,12 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - Each operator server test file, one at a time (`npx vitest run test/operator-<name>.test.js`) -> exit 0: action-log 10, policy 13, resolvers 6, skill-turn 7, skills 9, tools 12, turn 4, undo-route 13, write-route 17, write-tools 24, route 10, standin-route 5, standin 17 passed.
 - Still open: `server/test/operator-write-tools.test.js` was repaired the same way in the first attempt but is not in the scope block, so `scope-check` answers `SCOPE: out` for it. It needs `approved: server/test/operator-write-tools.test.js`.
 - `undo_last` (plan 1012) stays among the stage-one tools: it only prepares a card, and no skill owns action L1.
+
+### Retry after answer 1013-2 (orch-builder, run-1010)
+
+- `server/test/operator-write-tools.test.js` is in the scope block (approved), so the edit of the first attempt stays.
+- The 13 operator server test files, one at a time (`npx vitest run test/operator-<name>.test.js`) -> exit 0: action-log 10, policy 13, resolvers 6, skill-turn 7, skills 9, tools 12, turn 4, undo-route 13, write-route 17, write-tools 24, route 10, standin-route 5, standin 17 passed.
+- `ng test --include=<spec>`: operator-widget 18 SUCCESS, operator-chat.service 15 SUCCESS.
+- `node scripts/scope-check.mjs --diff=origin/orch/run-1010 --plan=<plan>` -> exit 0, `SCOPE: ok`. The main folder's copy of the script reads the main folder, not this worktree, so its `SCOPE: out` list is not about this branch.
+- The other CHECKS entries -> exit 0; the log query says `SKIP: no database configured`.
+- A8 and A9 stay unticked: the skill files are written, but no `propose_action` tool exists on the run branch, so D1 (waste) and E3 (stage move) cannot be proposed yet.
