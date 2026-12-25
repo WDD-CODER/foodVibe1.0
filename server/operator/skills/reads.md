@@ -6,6 +6,7 @@ useWhen: ["שאלות על פריטים, כמויות ואירועים", "מה �
 actions: ["R1", "R3", "L2"]
 tools: ["find_items", "get_item", "count_items", "my_actions_today", "resolve_item", "resolve_key"]
 slots: []
+processes: ["P10", "P17", "P43", "P74"]
 ---
 Use it for the harder questions. Simple reading needs no skill.
 

@@ -6,6 +6,7 @@ useWhen: ["הוספת לקוח", "עריכת לקוח, תגיות", "מחיקה 
 actions: ["F1", "F2", "F3.trash", "F3.restore"]
 tools: ["find_items", "get_item", "propose_create", "propose_update", "propose_trash", "propose_restore"]
 slots: [{"name": "name", "required": true}, {"name": "phone", "required": true}, {"name": "clientType", "required": false}, {"name": "companyName", "required": false}, {"name": "email", "required": false}, {"name": "tags", "required": false}]
+processes: ["P46", "P47", "P48"]
 ---
 Use it to add, change, move to the Trash or restore a client.
 
