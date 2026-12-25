@@ -502,3 +502,13 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 - [ ] A6: Write only after the member confirms
 - [ ] A7: Prove it with fake callers and with the real app
 - [ ] A8: Record the new pieces
+
+### Plan 1009 — The assistant opens from the floating button as a small chat widget, not a page
+- [ ] A1: Tell the chat when the AI account itself has no credit
+- [ ] A2: Keep the typed line and show the credit message in the one conversation service
+- [ ] A3: Add the words
+- [ ] A4: Build the widget by moving the page into it
+- [ ] A5: Put the assistant option in the floating button
+- [ ] A6: Remove the assistant page
+- [ ] A7: Prove the widget in a real browser with stubbed answers
+- [ ] A8: Record the changes
