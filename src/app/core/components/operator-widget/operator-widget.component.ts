@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common'
 import {
   afterNextRender,
   ChangeDetectionStrategy,
@@ -13,47 +14,42 @@ import {
   signal,
   viewChild
 } from '@angular/core'
+import { Router } from '@angular/router'
 import { LucideAngularModule } from 'lucide-angular'
-import { OPERATOR_TEXT_MAX, type OperatorProposal } from '@schemas/ai-operator.schema'
+import { OPERATOR_TEXT_MAX } from '@schemas/ai-operator.schema'
 import type { Message } from '@models/conversation.model'
 import { GeminiService } from '@services/gemini.service'
 import { OperatorChatService } from '@services/operator-chat.service'
 import { TranslationService } from '@services/translation.service'
 import { TranslatePipe } from 'src/app/core/pipes/translation-pipe.pipe'
+import {
+  buildStepViews,
+  cardTitleOf,
+  fillWords,
+  lastDoneIndex,
+  type OperatorCardValue
+} from 'src/app/core/utils/operator-card-format.util'
 import { ChatThreadComponent } from 'src/app/shared/chat-thread/chat-thread.component'
 import { EmptyStateComponent } from 'src/app/shared/empty-state/empty-state.component'
 import { LoaderComponent } from 'src/app/shared/loader/loader.component'
 import { ScrollAreaComponent } from 'src/app/shared/scroll-area/scroll-area.component'
 import { DisabledWhyDirective } from 'src/app/shared/tooltip/disabled-why.directive'
 
-export interface OperatorCardRow {
-  key: string
-  label: string
-  after: string
-  before: string | null
-}
-
 /** The example questions of an empty chat. */
-const STARTER_KEYS = ['op_starter_1', 'op_starter_2', 'op_starter_3', 'op_starter_4'] as const
+const STARTER_KEYS = ['op_starter_1', 'op_starter_2', 'op_starter_3', 'op_starter_4', 'op_starter_5'] as const
 
-/** A proposed value as text; plan 1014 shows lists, days and links in words. */
-function valueText(value: unknown): string {
-  if (value === null || value === undefined) return ''
-  if (Array.isArray(value)) return value.map(valueText).join(', ')
-  return typeof value === 'object' ? JSON.stringify(value) : String(value)
-}
-
-const snakeCase = (value: string): string => value.replace(/[A-Z]/g, (c) => `_${c.toLowerCase()}`)
+const RESULT_ICONS = { ok: 'circle-check', failed: 'circle-x', skipped: 'minus' } as const
 
 /**
  * Plan 1009: the operator assistant as a small panel, opened from the floating button. It is created on open and
- * destroyed on close; the conversation and the typed line live in `OperatorChatService`. A proposed change shows as a
- * card and nothing is saved until the confirm button is pressed.
+ * destroyed on close; the conversation and the typed line live in `OperatorChatService`. Proposed changes show as a
+ * card of one or more steps and nothing is saved until the confirm button is pressed (plan 1014).
  */
 @Component({
   selector: 'app-operator-widget',
   standalone: true,
   imports: [
+    NgTemplateOutlet,
     LucideAngularModule,
     TranslatePipe,
     ChatThreadComponent,
@@ -71,6 +67,7 @@ export class OperatorWidgetComponent {
   private readonly gemini_ = inject(GeminiService)
   private readonly translation_ = inject(TranslationService)
   private readonly injector_ = inject(Injector)
+  private readonly router_ = inject(Router)
 
   /** Sits higher, on the page whose bottom bar lifts the floating button. */
   readonly raised = input(false)
@@ -80,6 +77,7 @@ export class OperatorWidgetComponent {
 
   protected readonly textMax = OPERATOR_TEXT_MAX
   protected readonly starterKeys = STARTER_KEYS
+  protected readonly resultIcons = RESULT_ICONS
   protected readonly closing_ = signal(false)
   private isDestroyed_ = false
 
@@ -111,6 +109,19 @@ export class OperatorWidgetComponent {
 
   protected readonly modelSwitch = computed(() => this.gemini_.modelSwitch())
 
+  private readonly translate_ = (key: string): string => this.translation_.translate(key)
+
+  protected readonly card = computed(() => {
+    const plan = this.chat.pending()
+    return plan && { title: cardTitleOf(plan, this.translate_), steps: buildStepViews(plan, this.translate_) }
+  })
+
+  /** The line that was taken back. */
+  protected readonly undoneIndex = computed(() => {
+    const result = this.chat.result()
+    return result?.undone ? lastDoneIndex(result.lines) : null
+  })
+
   constructor() {
     inject(DestroyRef).onDestroy(() => (this.isDestroyed_ = true))
 
@@ -119,11 +130,13 @@ export class OperatorWidgetComponent {
       target.nativeElement.focus({ preventScroll: true })
     })
 
-    // After a new message or card: show the newest line. A new card takes the focus, and gives it back to the box.
+    // After a new message, card or result: show the newest line. A new card takes the focus, and gives it back to the box.
     let hadCard = false
     effect(() => {
       const count = this.chat.messages().length
       const card = this.chat.pending()
+      this.chat.result()
+      this.chat.links()
       const cardGone = hadCard && !card
       hadCard = !!card
       if (!count && !card) return
@@ -145,6 +158,23 @@ export class OperatorWidgetComponent {
 
   protected newChatDisabledWhy(): string | null {
     return this.chat.messages().length ? null : this.translation_.translate('op_why_no_chat')
+  }
+
+  /** Why the card and the undo buttons wait. */
+  protected busyWhy(): string | null {
+    return this.chat.isConfirming() || this.chat.isUndoing() ? this.translation_.translate('why_busy') : null
+  }
+
+  protected asList(value: OperatorCardValue): string[] | null {
+    return Array.isArray(value) ? value : null
+  }
+
+  protected words(key: string, values: Record<string, string>): string {
+    return fillWords(this.translate_, key, values)
+  }
+
+  protected openPage(page: string): void {
+    void this.router_.navigateByUrl(page)
   }
 
   protected onEnter(event: Event): void {
@@ -211,26 +241,6 @@ export class OperatorWidgetComponent {
 
   protected switchLabel(to: string): string {
     return this.translation_.translate('ai_model_switch_to').replace('{model}', to)
-  }
-
-  protected cardTitle(proposal: OperatorProposal): string {
-    const type = this.translation_.translate(`op_type_${snakeCase(proposal.type)}`)
-    return this.translation_.translate(`op_card_title_${proposal.kind}`).replace('{type}', type)
-  }
-
-  protected cardRows(proposal: OperatorProposal): OperatorCardRow[] {
-    return Object.entries(proposal.fields).map(([key, after]) => ({
-      key,
-      after: valueText(after),
-      label: this.fieldLabel_(key),
-      before: proposal.before && Object.hasOwn(proposal.before, key) ? valueText(proposal.before[key]) : null
-    }))
-  }
-
-  private fieldLabel_(key: string): string {
-    const dictionaryKey = `op_field_${key === 'nameHebrew' ? 'name' : snakeCase(key)}`
-    const label = this.translation_.translate(dictionaryKey)
-    return label === dictionaryKey ? key : label
   }
 
   private scrollToEnd_(): void {

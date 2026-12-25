@@ -13,7 +13,8 @@ const { callGemini } = require('../../services/gemini-client');
 const { createApiCaller, defaultBaseUrl } = require('../../services/operator-api');
 const { createWriteCaller } = require('../../services/operator-write-api');
 const { confirmPlan, logHooks } = require('../../services/operator-confirm');
-const { confirmUndo } = require('../../services/operator-undo');
+const { confirmUndo, runUndoTool } = require('../../services/operator-undo');
+const { decoratePlan, offLinks } = require('../../operator/proposal-view');
 const actionLog = require('../../operator/action-log');
 const { runOperatorTurn } = require('../../services/operator-turn');
 const { operatorModelTimeoutMs } = require('../../services/operator-model-config');
@@ -62,6 +63,19 @@ function askOperatorModel(req, body) {
   });
 }
 
+/**
+ * Plan 1014: the card that takes the last step of a confirm back, stored like the card of `undo_last`, so the button
+ * next to that step can call /undo. Nothing when that step cannot be taken back.
+ */
+async function undoCardFor(req, last, api) {
+  const { proposal, targetStepId } = await runUndoTool('undo_last', {}, { api, log: req.log, user: req.user });
+  const isLast = proposal && proposal.type === last.type && proposal.targetId === last.targetId
+    && proposal.undoOf.kind === last.kind;
+  if (!isLast) return undefined;
+  await actionLog.logProposals({ user: req.user, undo: { ...proposal, targetStepId }, requestId: req.id, log: req.log });
+  return proposal;
+}
+
 router.post('/turn', gate, verifyToken, operatorLimiter, async (req, res) => {
   const { respondFromGeminiFailure } = require('../ai');
   if (!process.env.GEMINI_API_KEY) {
@@ -72,14 +86,18 @@ router.post('/turn', gate, verifyToken, operatorLimiter, async (req, res) => {
 
   const started = Date.now();
   let modelCalls = 0;
+  /** What the last request to the model held: the tools' answers are read from it for the links. */
+  let contents = [];
   try {
+    const api = createApiCaller({ baseUrl: defaultBaseUrl(), authorization: req.headers.authorization, requestId: req.id });
     const turn = await runOperatorTurn({
       messages: parsed.data.messages,
       ask: body => {
         modelCalls += 1;
+        contents = body.contents;
         return askOperatorModel(req, body);
       },
-      api: createApiCaller({ baseUrl: defaultBaseUrl(), authorization: req.headers.authorization, requestId: req.id }),
+      api,
       log: req.log,
       user: req.user,
     });
@@ -97,7 +115,17 @@ router.post('/turn', gate, verifyToken, operatorLimiter, async (req, res) => {
       requestId: req.id,
       log: req.log,
     });
-    return res.json({ reply, steps, model, ...(plan && { plan }), ...(proposal && { proposal }), ...(undo && { undo }) });
+    const shown = plan && await decoratePlan(plan, { api });
+    const links = offLinks(contents);
+    return res.json({
+      reply,
+      steps,
+      model,
+      ...(shown && { plan: shown }),
+      ...(proposal && { proposal: shown.steps[0] }),
+      ...(undo && { undo }),
+      ...(links.length > 0 && { links }),
+    });
   } catch (err) {
     req.log.error({ err, event: 'operator.turn.failed' });
     return res.status(500).json({ error: 'Server error' });
@@ -112,19 +140,23 @@ router.post('/confirm', gate, verifyToken, operatorLimiter, async (req, res) => 
   try {
     const { plan, proposal } = parsed.data;
     const confirmed = plan ?? { planId: newId(), steps: [proposal] };
+    const api = createApiCaller(caller);
     const result = await confirmPlan({
       plan: confirmed,
       ...logHooks({ user: req.user, planId: confirmed.planId, requestId: req.id, log: req.log }),
-      api: createApiCaller(caller),
+      api,
       writeApi: createWriteCaller(caller),
       user: req.user,
       log: req.log,
     });
+    const last = (result.ok ? result.steps : result.done).at(-1);
+    // Asked for by a header, so the body of the confirm step stays the plan alone.
+    const undo = last && req.get('X-Operator-Undo') === '1' ? await undoCardFor(req, last, api) : undefined;
     if (!result.ok) {
       const { error, failedStep, done } = result;
-      return res.status(CONFIRM_STATUS[error]).json({ error, failedStep, done });
+      return res.status(CONFIRM_STATUS[error]).json({ error, failedStep, done, ...(undo && { undo }) });
     }
-    return res.json(result);
+    return res.json({ ...result, ...(undo && { undo }) });
   } catch (err) {
     req.log.error({ err, event: 'operator.write.crashed' });
     return res.status(500).json({ error: 'Server error' });

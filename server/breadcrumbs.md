@@ -158,6 +158,7 @@
 | `services/operator-tools.js` | `TOOLS`, `runTool`, `declarations` (plan 1006): `find_items`, `get_item`, `count_items` through the data API, for every readable type; tested in `test/operator-tools.test.js` |
 | `services/operator-prompt.js` | `OPERATOR_SYSTEM_PROMPT`, `buildOperatorBody` (plan 1006); the actions and fields of the member's role come from `operator/` (plan 1011) |
 | `operator/actions.json` | One row per action of the operator assistant (plan 1011): mode (`auto`, `confirm`, `off`), roles, money; changing what it may do is changing one value here |
+| `operator/proposal-view.js` | `decoratePlan` (linked names, special action labels) and `offLinks` (pages for actions that are off) for the turn answer (plan 1014); reads only; tested in `test/operator-proposal-view.test.js` |
 | `operator/policy.js` | `createPolicy`, `decide`, `enabledActions`, `pageFor` over `actions.json` (plan 1011); tested in `test/operator-policy.test.js` |
 | `operator/registry.js` | `entityInfo`, `writableFields`, `checkFields`, `keyRefs`, `linkRefs`, `describeForPrompt` (plan 1011): the fields of each type, read from the shared schemas; tested in `test/operator-policy.test.js` |
 | `services/operator-turn.js` | `runOperatorTurn` (plan 1006): up to 6 tool rounds, then a text answer and the plan of what was proposed (plan 1011); two stages, the skill index first and then only the loaded skill's tools (plan 1013); tested in `test/operator-turn.test.js` and `test/operator-skill-turn.test.js` |

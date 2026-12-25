@@ -11,6 +11,7 @@ const { resetForTests } = require('../services/gemini-client');
 const { clearCapCache } = require('../services/ai-cap');
 const { clearModuleCache } = require('../middleware/require-module');
 const { _waitForUsageWritesForTests } = require('../services/ai-usage');
+const { operatorProposalSchema } = require('../generated/schemas/ai-operator.schema');
 
 let app;
 let server;
@@ -195,6 +196,44 @@ describe('POST /api/v1/ai/operator/turn', () => {
     expect(busy.status).toBe(502);
     expect(busy.body).toMatchObject({ code: 'ai_error', geminiStatus: 503 });
   });
+
+  it('the turn answer carries the names', async () => {
+    await testDb().collection('clients').insertOne({
+      _id: 'cl9', businessId: 'bName', userId: 'seed', name: 'דנה כהן', phone: '0500000009',
+      tags: [], kinds: [], createdBy: 'seed', createdAt: 1, updatedAt: 1,
+    });
+    await testDb().collection('menuEvents').insertOne({
+      _id: 'ev9', businessId: 'bName', userId: 'seed', name: 'חתונה', guestCount: 120, sections: [],
+      createdAt: 1, updatedAt: 1,
+    });
+    queue = [
+      modelCall('load_skill', { id: 'events-intake' }, 'a'),
+      modelCall('propose_update', { type: 'menuEvents', id: 'ev9', fields: { clientId: 'cl9' } }, 'b'),
+      modelText('הכנתי'),
+    ];
+    const res = await ask('bName');
+    expect(res.status).toBe(200);
+    expect(res.body.plan.steps[0].names).toEqual({ clientId: 'דנה כהן' });
+    expect(res.body.proposal).toEqual(res.body.plan.steps[0]);
+    expect(operatorProposalSchema.safeParse(res.body.plan.steps[0]).success).toBe(true);
+    expect(res.body).not.toHaveProperty('links');
+  });
+
+  it('a spending cap reaches the caller', async () => {
+    // The client tries a 429 again: one stub answer per attempt.
+    const refused = message => Array.from({ length: 4 }, () => jsonResponse(429, { error: { message } }));
+    queue = refused('Your project has exceeded its monthly spending cap.');
+    const capped = await ask('bCap');
+    expect(capped.status).toBe(502);
+    expect(capped.body).toMatchObject({ code: 'ai_error', geminiStatus: 429, spendCap: true });
+
+    resetForTests();
+    queue = refused('Resource has been exhausted (e.g. check quota).');
+    const busy = await ask('bCap');
+    expect(busy.status).toBe(502);
+    expect(busy.body).toMatchObject({ code: 'ai_error', geminiStatus: 429 });
+    expect(busy.body).not.toHaveProperty('spendCap');
+  }, 30000);
 
   it('refuses a body whose last message is not from the user', async () => {
     const res = await request(app).post('/api/v1/ai/operator/turn')

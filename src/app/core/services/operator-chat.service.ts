@@ -1,21 +1,46 @@
-import { computed, inject, Injectable, signal } from '@angular/core'
+import { computed, effect, inject, Injectable, signal, untracked } from '@angular/core'
 import { HttpErrorResponse } from '@angular/common/http'
 import {
   OPERATOR_CONFIRM_ERRORS,
   OPERATOR_MAX_MESSAGES,
   OPERATOR_TEXT_MAX,
   type OperatorConfirmError,
-  type OperatorProposal
+  type OperatorPlan,
+  type OperatorProposal,
+  type OperatorTurnResponse
 } from '@schemas/ai-operator.schema'
 import { aiCapErrorKey } from '../utils/ai-error.util'
+import {
+  fillWords,
+  lastDoneIndex,
+  operatorErrorTextKey,
+  savedText,
+  toResultLines,
+  type OperatorConfirmAnswer,
+  type OperatorResultLine
+} from '../utils/operator-card-format.util'
 import { GeminiService } from './gemini.service'
 import { TranslationService } from './translation.service'
+import { UserService } from './user.service'
 
 export interface OperatorChatLine {
   id: string
   role: 'user' | 'assistant'
   text: string
   at: number
+}
+
+/** What the last confirmed plan did. */
+export interface OperatorResult {
+  lines: OperatorResultLine[]
+  /** The line with the undo button; `null` when there is none. */
+  undoIndex: number | null
+  /** The last done step was taken back. */
+  undone: boolean
+  /** The number of the step that failed, from 1. */
+  stoppedAt: number | null
+  /** The server's card for the undo. */
+  undoCard: OperatorProposal | null
 }
 
 /** Refusals after which the proposal can never be saved as it is, so the card goes. */
@@ -26,27 +51,16 @@ const DROP_PROPOSAL_ERRORS: readonly OperatorConfirmError[] = [
   'already_used'
 ]
 
-/** Refusals of plan 1011 with no line of their own until plan 1014: they read as "cannot be saved this way". */
-const ERRORS_WITHOUT_TEXT: readonly OperatorConfirmError[] = [
-  'action_off',
-  'money_forbidden',
-  'missing_fields',
-  'unknown_key',
-  'unknown_link',
-  'already_used',
-  'in_use',
-  'not_restorable',
-  'conflict'
-]
-
 /**
  * Plan 1007: the one conversation with the operator assistant. It lives in memory only (a reload starts a new one)
  * and, with the typed line, survives closing the widget and moving to another page (plan 1009). Nothing is written without `confirm()`.
+ * Plan 1014: the card is a plan of steps; its result and the undo are kept here too.
  */
 @Injectable({ providedIn: 'root' })
 export class OperatorChatService {
   private readonly gemini_ = inject(GeminiService)
   private readonly translation_ = inject(TranslationService)
+  private readonly user_ = inject(UserService)
 
   private readonly messages_ = signal<OperatorChatLine[]>([])
   readonly messages = this.messages_.asReadonly()
@@ -58,8 +72,15 @@ export class OperatorChatService {
   readonly errorKey = this.errorKey_.asReadonly()
   private readonly isUnavailable_ = signal(false)
   readonly isUnavailable = this.isUnavailable_.asReadonly()
-  private readonly pending_ = signal<OperatorProposal | null>(null)
+  private readonly pending_ = signal<OperatorPlan | null>(null)
   readonly pending = this.pending_.asReadonly()
+  private readonly result_ = signal<OperatorResult | null>(null)
+  readonly result = this.result_.asReadonly()
+  private readonly isUndoing_ = signal(false)
+  readonly isUndoing = this.isUndoing_.asReadonly()
+  private readonly links_ = signal<NonNullable<OperatorTurnResponse['links']>>([])
+  /** Pages the last answer offers for what the assistant may not do. */
+  readonly links = this.links_.asReadonly()
 
   private readonly draft_ = signal('')
   /** The typed line that was not sent yet. */
@@ -74,6 +95,17 @@ export class OperatorChatService {
   /** Raised by `clear()`, so an answer to the old conversation is dropped. */
   private generation_ = 0
 
+  constructor() {
+    // The conversation of one account never shows to the next one on the same device.
+    let account = untracked(() => this.user_.user_()?._id)
+    effect(() => {
+      const id = this.user_.user_()?._id
+      if (id === account) return
+      account = id
+      untracked(() => this.clear())
+    })
+  }
+
   setDraft(text: string): void {
     this.draft_.set(text)
   }
@@ -83,6 +115,7 @@ export class OperatorChatService {
     if (!trimmed || this.isSending_()) return
     this.draft_.set('')
     this.pending_.set(null)
+    this.links_.set([])
     this.errorKey_.set(null)
     this.addLine_('user', trimmed)
     await this.turn_()
@@ -95,32 +128,55 @@ export class OperatorChatService {
     await this.turn_()
   }
 
+  /** Sends the whole plan once; the server runs its steps and stops at the first failure. */
   async confirm(): Promise<void> {
-    const proposal = this.pending_()
-    if (!proposal || this.isConfirming_()) return
+    const plan = this.pending_()
+    if (!plan || this.isConfirming_() || this.isUndoing_()) return
     const generation = this.generation_
     this.isConfirming_.set(true)
     this.errorKey_.set(null)
     try {
-      const saved = await this.gemini_.operatorConfirm(proposal)
+      const saved = await this.gemini_.operatorConfirm(plan)
       if (generation !== this.generation_) return
-      // A question asked meanwhile may have brought a newer card: that one stays.
-      if (this.pending_() === proposal) this.pending_.set(null)
-      const key = saved.steps[0].kind === 'create' ? 'op_saved_create' : 'op_saved_update'
-      const names = saved.steps.map((step) => step.label).join(', ')
-      this.addLine_(
-        'assistant',
-        this.translation_.translate(key).replace('{name}', () => names)
-      )
+      this.showResult_(plan, saved, saved.undo)
+    } catch (err) {
+      if (generation !== this.generation_) return
+      const body = err instanceof HttpErrorResponse ? err.error : null
+      const code: unknown = body?.error
+      const known = OPERATOR_CONFIRM_ERRORS.find((e) => e === code)
+      // A plan that stopped on the way says what each step did; one step that failed keeps the card of plan 1007.
+      if (known && typeof body.failedStep === 'number' && plan.steps.length > 1) {
+        this.showResult_(plan, body, body.undo)
+        return
+      }
+      this.errorKey_.set(operatorErrorTextKey(known))
+      if (known && DROP_PROPOSAL_ERRORS.includes(known) && this.pending_() === plan) this.pending_.set(null)
+    } finally {
+      if (generation === this.generation_) this.isConfirming_.set(false)
+    }
+  }
+
+  /** Takes the last done step of the result back. */
+  async undo(): Promise<void> {
+    const result = this.result_()
+    if (!result?.undoCard || result.undoIndex === null || this.isUndoing_() || this.isConfirming_()) return
+    const generation = this.generation_
+    const { name } = result.lines[result.undoIndex]
+    this.isUndoing_.set(true)
+    this.errorKey_.set(null)
+    try {
+      await this.gemini_.operatorUndo(result.undoCard)
+      if (generation !== this.generation_) return
+      this.result_.set({ ...result, undoIndex: null, undone: true })
+      this.addLine_('assistant', fillWords(this.translate_, 'op_undone', { name }))
     } catch (err) {
       if (generation !== this.generation_) return
       const code: unknown = err instanceof HttpErrorResponse ? err.error?.error : null
-      const known = OPERATOR_CONFIRM_ERRORS.find((e) => e === code)
-      const shown = known && ERRORS_WITHOUT_TEXT.includes(known) ? 'invalid' : known
-      this.errorKey_.set(`op_err_${shown ?? 'unavailable'}`)
-      if (known && DROP_PROPOSAL_ERRORS.includes(known) && this.pending_() === proposal) this.pending_.set(null)
+      if (code === 'nothing_to_undo') this.result_.set({ ...result, undoIndex: null })
+      const known = code === 'changed_since' || code === 'nothing_to_undo'
+      this.errorKey_.set(`op_undo_err_${known ? code : 'unavailable'}`)
     } finally {
-      this.isConfirming_.set(false)
+      if (generation === this.generation_) this.isUndoing_.set(false)
     }
   }
 
@@ -137,9 +193,39 @@ export class OperatorChatService {
     this.messages_.set([])
     this.draft_.set('')
     this.pending_.set(null)
+    this.result_.set(null)
+    this.links_.set([])
     this.errorKey_.set(null)
     this.isSending_.set(false)
+    this.isConfirming_.set(false)
+    this.isUndoing_.set(false)
     this.isUnavailable_.set(false)
+  }
+
+  private readonly translate_ = (key: string): string => this.translation_.translate(key)
+
+  private showResult_(plan: OperatorPlan, answer: OperatorConfirmAnswer, undoCard: OperatorProposal | undefined): void {
+    const lines = toResultLines(plan, answer, this.translate_)
+    const failed = lines.findIndex((line) => line.state === 'failed')
+    const stoppedAt = failed < 0 ? null : failed + 1
+    // A question asked meanwhile may have brought a newer card: that one stays.
+    if (this.pending_() === plan) this.pending_.set(null)
+    this.result_.set({
+      lines,
+      undoIndex: undoCard ? lastDoneIndex(lines) : null,
+      undone: false,
+      stoppedAt,
+      undoCard: undoCard ?? null
+    })
+    this.addLine_('assistant', this.summary_(plan, lines, stoppedAt))
+  }
+
+  /** The thread's line: what was saved for one step, else how far the plan got. */
+  private summary_(plan: OperatorPlan, lines: OperatorResultLine[], stoppedAt: number | null): string {
+    const total = lines.length
+    if (stoppedAt !== null) return fillWords(this.translate_, 'op_result_stopped', { n: stoppedAt, total })
+    if (total > 1) return fillWords(this.translate_, 'op_result_all', { count: total })
+    return savedText(plan.steps[0].kind, lines[0].name, this.translate_)
   }
 
   private async turn_(): Promise<void> {
@@ -155,7 +241,9 @@ export class OperatorChatService {
       const answer = await this.gemini_.operatorTurn(history)
       if (generation !== this.generation_) return
       this.addLine_('assistant', answer.reply)
-      this.pending_.set(answer.proposal ?? null)
+      const { plan, proposal } = answer
+      this.pending_.set(plan ?? (proposal ? { planId: proposal.id, steps: [proposal] } : null))
+      this.links_.set(answer.links ?? [])
     } catch (err) {
       if (generation !== this.generation_) return
       this.errorKey_.set(this.operatorErrorKey_(err))
@@ -174,7 +262,8 @@ export class OperatorChatService {
     if (cap) return cap
     if (this.gemini_.offerModelSwitch(err)) return 'ai_model_exhausted_prompt'
     const status = err instanceof HttpErrorResponse ? err.status : 0
-    const code: unknown = err instanceof HttpErrorResponse ? err.error?.code : null
+    const body = err instanceof HttpErrorResponse ? err.error : null
+    const code: unknown = body?.code
     if (status === 404) {
       this.isUnavailable_.set(true)
       return 'op_error_unavailable'
@@ -182,8 +271,8 @@ export class OperatorChatService {
     if (status === 429) return code === 'daily_limit_reached' ? 'ai_daily_limit_reached_all' : 'ai_limit_reached'
     if (status === 504) return 'op_error_timeout'
     if (status === 503) return 'ai_menu_error_not_configured'
-    // The AI account itself has no credit: "busy, try again" would be wrong.
-    if (err instanceof HttpErrorResponse && err.error?.geminiStatus === 402) return 'op_error_ai_unavailable'
+    // The AI account itself has no credit or hit its spending cap: "busy, try again" would be wrong.
+    if (body?.geminiStatus === 402 || (body?.geminiStatus === 429 && body.spendCap)) return 'op_error_ai_unavailable'
     return code === 'ai_error' ? 'op_error_busy' : 'op_error_generic'
   }
 }

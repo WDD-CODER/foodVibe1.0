@@ -52,6 +52,14 @@ export const OPERATOR_PROPOSAL_KINDS = ['create', 'update', 'trash', 'restore', 
 export const OPERATOR_PROPOSAL_MAX_FIELDS = 40;
 export const OPERATOR_PLAN_MAX_STEPS = 20;
 export const OPERATOR_LABEL_MAX = 200;
+export const OPERATOR_ACTION_LABEL_MAX = 60;
+export const OPERATOR_LINKS_MAX = 3;
+
+// Plan 1014: how the card draws a field. The weekday list is kept equal to the registry by a server test.
+export const OPERATOR_WEEKDAY_PATHS = ['deliveryDays'] as const;
+export const OPERATOR_FIELD_UNITS = { leadTimeDays: 'days', minOrderMov: 'money', guestCount: 'guests' } as const;
+/** A number whose unit is another field of the same step: the two make one row. */
+export const OPERATOR_UNIT_PAIRS = { quantity: 'unit' } as const;
 
 /** Limits of one value of a proposal: each string, the whole value as JSON, and the levels of lists and rows. */
 export const OPERATOR_VALUE_MAX = 2000;
@@ -93,6 +101,10 @@ export const operatorProposalSchema = z.strictObject({
     type: z.enum(OPERATOR_READ_TYPES),
     label: z.string().max(OPERATOR_LABEL_MAX),
   }).optional(),
+  /** Plan 1014, display only: path (`before.path` for the old value) → the linked item's name. */
+  names: z.record(z.string().min(1).max(47), z.string().max(OPERATOR_LABEL_MAX)).optional(),
+  /** Plan 1014, display only: the Hebrew label of a special action. */
+  actionLabel: z.string().max(OPERATOR_ACTION_LABEL_MAX).optional(),
 }).refine(({ kind, fields }) => {
   const count = Object.keys(fields ?? {}).length;
   if (kind === 'create' || kind === 'update') return count >= 1 && count <= OPERATOR_PROPOSAL_MAX_FIELDS;
@@ -122,6 +134,11 @@ export const operatorTurnResponseSchema = z.strictObject({
   proposal: operatorProposalSchema.optional(),
   /** Plan 1012: the card that takes the member's last change back; never together with a plan. */
   undo: operatorProposalSchema.optional(),
+  /** Plan 1014: where the member does by hand what an action that is off may not. */
+  links: z.array(z.strictObject({
+    label: z.string().min(1).max(OPERATOR_ACTION_LABEL_MAX),
+    page: z.string().regex(/^\/[a-z0-9/-]*$/).max(100),
+  })).max(OPERATOR_LINKS_MAX).optional(),
 });
 
 export const operatorUndoRequestSchema = z.strictObject({ proposal: operatorProposalSchema });
@@ -164,6 +181,8 @@ export const operatorConfirmResponseSchema = z.strictObject({
   ok: z.literal(true),
   planId: operatorIdSchema,
   steps: z.array(operatorDoneStepSchema),
+  /** Plan 1014: the card that takes the last step back; only when the page asked for it. */
+  undo: operatorProposalSchema.optional(),
 });
 
 export const operatorConfirmFailureSchema = z.strictObject({
@@ -171,12 +190,14 @@ export const operatorConfirmFailureSchema = z.strictObject({
   failedStep: z.number().int().min(0).optional(),
   /** The steps before the failed one: they stay saved. */
   done: z.array(operatorDoneStepSchema).optional(),
+  undo: operatorProposalSchema.optional(),
 });
 
 export type OperatorProposal = z.infer<typeof operatorProposalSchema>;
 export type OperatorPlan = z.infer<typeof operatorPlanSchema>;
 export type OperatorTurnResponse = z.infer<typeof operatorTurnResponseSchema>;
 export type OperatorConfirmResponse = z.infer<typeof operatorConfirmResponseSchema>;
+export type OperatorUndoResponse = z.infer<typeof operatorUndoResponseSchema>;
 export type OperatorConfirmError = (typeof OPERATOR_CONFIRM_ERRORS)[number];
 
 // Plan 1011: the arguments of the four propose tools. `fields` is a JSON text (Gemini has no free-form object type) or
