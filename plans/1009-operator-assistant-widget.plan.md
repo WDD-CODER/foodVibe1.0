@@ -107,6 +107,14 @@ src/app/core/services/breadcrumbs.md
 src/app/core/components/breadcrumbs.md
 docs/brain/component-families.md
 docs/brain/inventory.md
+server/test/ai-known-metadata.test.js
+server/test/ai-product-draft.test.js
+server/test/modules-registry.test.js
+server/test/price-list-prompt.test.js
+src/app/core/guards/pending-changes-routes.spec.ts
+src/app/pages/frontdesk/assistant/assistant-settings.data.spec.ts
+docs/workflow-kit/manifest.json
+_shared/debt-baseline.json
 ```
 
 ## Read Scope
