@@ -108,6 +108,8 @@ e2e/ui/1009-2.spec.ts
 server/breadcrumbs.md
 docs/brain/component-families.md
 docs/brain/inventory.md
+src/app/core/components/hero-fab/hero-fab.component.spec.ts
+docs/workflow-kit/manifest.json
 ```
 
 ## Read Scope
