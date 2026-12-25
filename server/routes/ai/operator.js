@@ -8,6 +8,7 @@ const { verifyToken } = require('../../middleware/auth');
 const { badRequest } = require('../../middleware/validate');
 const { createRateLimiter, userOrIpKey } = require('../../middleware/rate-limit');
 const { callGemini } = require('../../services/gemini-client');
+const { operatorModelTimeoutMs } = require('../../services/operator-model-config');
 const { createApiCaller, defaultBaseUrl } = require('../../services/operator-api');
 const { createWriteCaller } = require('../../services/operator-write-api');
 const { confirmProposal } = require('../../services/operator-confirm');
@@ -41,7 +42,7 @@ function askOperatorModel(req, body) {
   const { usageOf, requestedModel } = require('../ai');
   return callGemini({
     body,
-    timeoutMs: 20000,
+    timeoutMs: operatorModelTimeoutMs(),
     log: req.log,
     eventPrefix: 'operator.turn',
     usage: { ...usageOf(req), feature: 'operator_turn' },

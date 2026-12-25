@@ -6608,6 +6608,38 @@
       "notes": "Plan 529: local-only read-only Mongo MCP launcher"
     },
     {
+      "path": "scripts/operator-sim/claude-standin.mjs",
+      "tier": "project",
+      "action": "stay",
+      "params": [],
+      "refs": [],
+      "notes": "Plan 1010: development-only Claude stand-in for the operator assistant's model"
+    },
+    {
+      "path": "scripts/operator-sim/lib/gemini-translate.mjs",
+      "tier": "project",
+      "action": "stay",
+      "params": [],
+      "refs": [],
+      "notes": "Plan 1010: Gemini request and answer shapes of the stand-in"
+    },
+    {
+      "path": "scripts/operator-sim/lib/replay-cache.mjs",
+      "tier": "project",
+      "action": "stay",
+      "params": [],
+      "refs": [],
+      "notes": "Plan 1010: the stand-in's replay cache"
+    },
+    {
+      "path": "scripts/operator-sim/README.md",
+      "tier": "project",
+      "action": "stay",
+      "params": [],
+      "refs": [],
+      "notes": "Plan 1010: how to run the stand-in"
+    },
+    {
       "path": ".claude/agents/styleqa-reviewer.md",
       "tier": "project",
       "action": "stay",
