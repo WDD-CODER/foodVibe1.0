@@ -12,7 +12,7 @@ export const OPERATOR_READ_TYPES = [
 
 export const OPERATOR_MAX_MESSAGES = 40;
 export const OPERATOR_TEXT_MAX = 4000;
-export const OPERATOR_TOOL_ROUNDS = 4;
+export const OPERATOR_TOOL_ROUNDS = 6;
 export const OPERATOR_RESULT_MAX_CHARS = 6000;
 export const OPERATOR_FIND_MAX = 20;
 

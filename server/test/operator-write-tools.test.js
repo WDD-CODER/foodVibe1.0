@@ -61,7 +61,9 @@ const createCall = name => ({
 });
 const turnWith = (...answers) => {
   const ask = vi.fn();
-  for (const answer of answers) ask.mockResolvedValueOnce(answer);
+  // Plan 1013: a propose tool is offered only after its skill is loaded.
+  const load = reply([{ functionCall: { name: 'load_skill', args: { id: 'suppliers' } } }]);
+  for (const answer of [load, ...answers]) ask.mockResolvedValueOnce(answer);
   const messages = [{ role: 'user', text: 'תוסיף ספק' }];
   return { ask, turn: runOperatorTurn({ messages, ask, api: fakeApi([]), log: fakeLog(), user: owner }) };
 };
@@ -274,7 +276,7 @@ describe('operator write tools', () => {
     expect(turn.plan.steps.map(s => s.label)).toEqual(['א', 'ב', 'ג']);
     expect(operatorPlanSchema.safeParse(turn.plan).success).toBe(true);
     expect(turn).not.toHaveProperty('proposal');
-    const answers = heard(three.ask, 1);
+    const answers = heard(three.ask, 2);
     expect(answers.map(a => a.step)).toEqual([1, 2, 3]);
     for (const answer of answers) {
       expect(answer.pending).toBe(true);
@@ -284,14 +286,14 @@ describe('operator write tools', () => {
 
     const one = await turnWith(reply([createCall(SUPPLIER)]), reply([{ text: 'הכנתי כרטיס' }])).turn;
     expect(one).toEqual({
-      ok: true, reply: 'הכנתי כרטיס', model: 'm1', steps: [{ tool: 'propose_create', ok: true, count: 1 }],
+      ok: true, reply: 'הכנתי כרטיס', model: 'm1', steps: [{ tool: 'load_skill', ok: true, count: 0 }, { tool: 'propose_create', ok: true, count: 1 }],
       plan: { planId: expect.stringMatching(UUID), steps: [one.proposal] },
       proposal: expect.objectContaining({ kind: 'create', label: SUPPLIER, fields: { nameHebrew: SUPPLIER } }),
     });
 
     const many = turnWith(reply(Array.from({ length: 21 }, (_, i) => createCall('ספק ' + i))), reply([{ text: 'הכנתי' }]));
     expect((await many.turn).plan.steps).toHaveLength(20);
-    expect(heard(many.ask, 1)[20]).toEqual({ error: 'plan_full' });
+    expect(heard(many.ask, 2)[20]).toEqual({ error: 'plan_full' });
   });
 
   it('the request declares the tools the policy allows', () => {
@@ -299,7 +301,7 @@ describe('operator write tools', () => {
     const body = bodyFor(owner);
     expect(body.tools[0].functionDeclarations.map(d => d.name)).toEqual([
       'find_items', 'get_item', 'count_items', 'propose_create', 'propose_update', 'propose_trash', 'propose_restore',
-      'undo_last', 'my_actions_today',
+      'undo_last', 'my_actions_today', 'load_skill', 'resolve_key', 'resolve_weekdays', 'resolve_item',
     ]);
     const system = body.system_instruction.parts[0].text;
     expect(system).toContain('nothing is saved until the member confirms');

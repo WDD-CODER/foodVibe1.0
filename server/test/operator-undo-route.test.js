@@ -73,9 +73,10 @@ const post = (url, member, body) => request(app).post('/api/v1/ai/operator' + ur
   .send(body);
 const data = (method, url, member) => request(app)[method]('/api/v1/data' + url).set('Authorization', `Bearer ${member.token}`);
 
-/** A turn whose model makes one tool call and then answers. */
-async function turnCalling(member, name, args) {
-  queue = [modelCall(name, args), modelText('בסדר')];
+/** A turn whose model makes one tool call and then answers; a propose tool needs its skill loaded first. */
+async function turnCalling(member, name, args, skill) {
+  const load = skill ? [modelCall('load_skill', { id: skill })] : [];
+  queue = [...load, modelCall(name, args), modelText('בסדר')];
   const res = await post('/turn', member, { messages: [{ role: 'user', text: 'בקשה' }] });
   expect(res.status).toBe(200);
   return res.body;
@@ -122,7 +123,8 @@ async function undone(member) {
 describe('POST /api/v1/ai/operator/undo', () => {
   it('records every proposal and every confirmed step', async () => {
     const member = memberOf('uLog');
-    const body = await turnCalling(member, 'propose_create', { type: 'suppliers', fields: { nameHebrew: SUPPLIER } });
+    const args = { type: 'suppliers', fields: { nameHebrew: SUPPLIER } };
+    const body = await turnCalling(member, 'propose_create', args, 'suppliers');
     const proposals = await actionRows({ row: 'proposal' });
     expect(proposals).toHaveLength(1);
     expect(proposals[0]).toMatchObject({ businessId: 'uLog', userId: member.userId, model: body.model });
@@ -375,7 +377,7 @@ describe('POST /api/v1/ai/operator/undo', () => {
       expect(fs.readFileSync(path.join(__dirname, '..', file), 'utf8')).not.toContain('operator-write-api');
     }
     await turnCalling(memberOf('uTools'), 'undo_last');
-    const reading = ['find_items', 'get_item', 'count_items', 'my_actions_today'];
+    const reading = ['load_skill', 'find_items', 'get_item', 'count_items', 'my_actions_today'];
     const others = declared().filter(name => !reading.includes(name) && !name.startsWith('propose_'));
     expect(others).toEqual(['undo_last']);
   });

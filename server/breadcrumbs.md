@@ -160,7 +160,16 @@
 | `operator/actions.json` | One row per action of the operator assistant (plan 1011): mode (`auto`, `confirm`, `off`), roles, money; changing what it may do is changing one value here |
 | `operator/policy.js` | `createPolicy`, `decide`, `enabledActions`, `pageFor` over `actions.json` (plan 1011); tested in `test/operator-policy.test.js` |
 | `operator/registry.js` | `entityInfo`, `writableFields`, `checkFields`, `keyRefs`, `linkRefs`, `describeForPrompt` (plan 1011): the fields of each type, read from the shared schemas; tested in `test/operator-policy.test.js` |
-| `services/operator-turn.js` | `runOperatorTurn` (plan 1006): up to 4 tool rounds, then a text answer and the plan of what was proposed (plan 1011); tested in `test/operator-turn.test.js` |
+| `services/operator-turn.js` | `runOperatorTurn` (plan 1006): up to 6 tool rounds, then a text answer and the plan of what was proposed (plan 1011); two stages, the skill index first and then only the loaded skill's tools (plan 1013); tested in `test/operator-turn.test.js` and `test/operator-skill-turn.test.js` |
+| `operator/skills.js` | `parseSkillFile`, `allSkills`, `skillIndex`, `skillIndexText`, `loadSkill` (plan 1013): the assistant's playbooks and what a role may load; tested in `test/operator-skills.test.js` |
+| `operator/resolvers.js` | `resolveWeekdays`, `matchKey`, `matchItem`, `resolveKey`, `resolveItem` (plan 1013): the member's words into weekdays, keys and ids, never a guess; read only; tested in `test/operator-resolvers.test.js` |
+| `operator/skill-tools.js` | `skillDeclarations`, `runSkillTool`, `STAGE_ONE_TOOLS` (plan 1013): `load_skill` and the `resolve_*` tools |
+| `operator/skills/suppliers.md` | Skill (plan 1013): add, change, Trash and restore a supplier (C1–C3) |
+| `operator/skills/clients.md` | Skill (plan 1013): add, change, Trash and restore a client (F1–F3) |
+| `operator/skills/products.md` | Skill (plan 1013): add, change, Trash and restore a product (A1, A2, A5) |
+| `operator/skills/waste.md` | Skill (plan 1013): waste (D1); checks the words, no tool records it yet |
+| `operator/skills/events-intake.md` | Skill (plan 1013): open and change an event (E1, E2); a stage move (E3) has no tool yet |
+| `operator/skills/reads.md` | Skill (plan 1013): the harder questions (R1, R3, L2) |
 | `services/operator-model-config.js` | `operatorModelTimeoutMs` (plan 1010): 20 s for one model call of the assistant, or `OPERATOR_MODEL_TIMEOUT_MS` outside production; tested in `test/operator-standin.test.js`. The development stand-in for the model is `scripts/operator-sim/` (reached by `GEMINI_BASE_URL`), tested there and in `test/operator-standin-route.test.js` |
 | `services/menu-pdf.js` | The one render service of the menu design program (plan 767, C-PDF): `renderPdf`, `renderPdfMeasured`, `screenshotUrl`, `embedFonts`; reads and writes no data, logs no HTML or address |
 | `services/menu-pdf/` | Its private helpers: `browser.js` (the one browser, queue, idle close, launch flags), `guard.js` (what a page may load), `memory.js`, `fonts.js`, `errors.js` |

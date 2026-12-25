@@ -6,11 +6,16 @@
  * The app log carries ids and codes only, never a value of the member's data.
  */
 const mongoose = require('mongoose');
+const { z } = require('zod');
 const { assistantActionSchema } = require('../generated/schemas/entities/assistant-action.schema');
 const { scopeFilter } = require('../utils/business-scope');
 const { newId } = require('../utils/id');
 
 const COLLECTION = 'assistantActions';
+/** Plan 1013: a row also says which version of the prompt made the proposal; `skill` is the entity schema's own field. */
+const rowSchema = assistantActionSchema.extend({ promptVersion: z.number().int().positive().optional() });
+/** The key under which a proposal carries `{ promptVersion, skill? }` from the turn to its log row. */
+const LOG_META = Symbol('operator.logMeta');
 const KEPT_FOR_MS = 30 * 24 * 60 * 60 * 1000;
 const UNDO_FOR_MS = 24 * 60 * 60 * 1000;
 const TODAY_MAX = 30;
@@ -52,7 +57,7 @@ function baseRow({ user, requestId, now }) {
 /** Checks a row by its schema and inserts it. Throws; every caller catches. */
 async function insert(row) {
   const doc = filled(row);
-  assistantActionSchema.parse(doc);
+  rowSchema.parse(doc);
   await rows().insertOne(doc);
   return doc._id;
 }
@@ -62,7 +67,7 @@ async function change(filter, changes) {
   const current = await rows().findOne(filter);
   if (!current) return false;
   const set = filled(changes);
-  assistantActionSchema.parse({ ...current, ...set });
+  rowSchema.parse({ ...current, ...set });
   const { matchedCount } = await rows().updateOne(filter, { $set: set });
   return matchedCount === 1;
 }
@@ -90,6 +95,7 @@ async function logProposals({ user, plan, undo, model, requestId, log, now = Dat
         ...(undo ? { action: 'L1', tool: 'undo_last', targetStepId } : { planId: plan.planId }),
         row: 'proposal',
         model,
+        ...proposal[LOG_META],
       });
     }
   } catch (err) {
@@ -290,6 +296,6 @@ async function markUndone({ step, undoRowId, updatedAtAfter, log, now = Date.now
 }
 
 module.exports = {
-  logProposals, beginStep, finishStep, lastUndoable, stepById, actionsToday, proposalRow, markProposalUsed,
+  LOG_META, logProposals, beginStep, finishStep, lastUndoable, stepById, actionsToday, proposalRow, markProposalUsed,
   logUndo, markUndone,
 };

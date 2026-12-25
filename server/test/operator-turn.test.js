@@ -13,12 +13,12 @@ const toolCall = reply([{ functionCall: { name: 'count_items', args: { type: 'pr
 const run = ask => runOperatorTurn({ messages, ask, api, log, now });
 
 describe('operator turn', () => {
-  it('stops after four tool rounds', async () => {
+  it('stops after six tool rounds', async () => {
     const ask = vi.fn(async () => toolCall);
     const turn = await run(ask);
-    expect(ask).toHaveBeenCalledTimes(5);
+    expect(ask).toHaveBeenCalledTimes(7);
     const modes = ask.mock.calls.map(([body]) => body.toolConfig.functionCallingConfig.mode);
-    expect(modes).toEqual(['AUTO', 'AUTO', 'AUTO', 'AUTO', 'NONE']);
+    expect(modes).toEqual(['AUTO', 'AUTO', 'AUTO', 'AUTO', 'AUTO', 'AUTO', 'NONE']);
     expect(turn).toEqual({ ok: false, failure: { kind: 'empty_answer' } });
   });
 

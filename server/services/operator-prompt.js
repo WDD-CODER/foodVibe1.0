@@ -1,16 +1,26 @@
 'use strict';
-/** Plan 1006: the model request of one step of the operator assistant's turn. */
+/**
+ * Plan 1006: the model request of one step of the operator assistant's turn.
+ * Plan 1013: the request holds the skill index and declares only the tools of this step.
+ */
 const { todayBlock } = require('./frontdesk-prompt');
 const { declarations } = require('./operator-tools');
 const { writeDeclarations, writeTypes } = require('./operator-write-tools');
 const { undoDeclarations } = require('./operator-undo');
 const defaultPolicy = require('../operator/policy');
 const { describeForPrompt } = require('../operator/registry');
+const { skillDeclarations } = require('../operator/skill-tools');
+
+/** 1 = plan 1006, 2 = plan 1008, 3 = plan 1013. A later change of the prompt text adds one. */
+const OPERATOR_PROMPT_VERSION = 3;
 
 const OPERATOR_SYSTEM_PROMPT = `You are the assistant of a food business's management app, and you are talking to a member of that business.
 Answer in the language of the user's last message.
 Every fact about the business comes from a tool result, never from memory. When a tool returns nothing, say that nothing was found.
-You cannot save anything yourself. To add, change, delete or bring back an item, call propose_create, propose_update, propose_trash or propose_restore: it shows the member a card, and nothing is saved until the member confirms.
+You cannot save anything yourself: a change is only prepared as a card, and nothing is saved until the member confirms.
+Reading needs no skill. To add, change, move to the Trash, restore or do anything else, first call load_skill with an id from the skill list; its answer says the steps, the tools you may use and what to ask. If no skill fits, say in one sentence that you cannot do it yet.
+Never guess a key, a weekday or an id: use resolve_key, resolve_weekdays and resolve_item, and when one answers unknown or ambiguous, ask the member.
+Before you prepare a card, compare what the member gave with the skill's slots. If anything is missing, ask for all of it in ONE short question, required and optional together, without waiting to be asked (example: the member says 'save Avi Biton as a new supplier, phone 000001000' — you answer 'No problem — which days does he deliver? Lead time, minimum order and the e-mail for orders, if you have them.'). A required slot (the item cannot be saved without it, e.g. a recipe's name) must be answered before the card; ask again only for a required slot. Optional slots the member did not answer after that one question stay empty for the member to fill later — never ask about them twice.
 After a proposal, say in one sentence what you prepared and that it waits for the member's confirmation. Never say that something was added, changed, deleted or restored unless an assistant line in the conversation says so.
 Before you propose a new item, call find_items to check that its name is not taken. Before you propose a change or a delete, find the item with find_items and use its _id. Use only values the member gave you; when a needed value is missing (a client needs a phone), ask for it.
 Several changes may be proposed in one turn, up to 20, in the order they must run; a step cannot use the id of an item another step creates.
@@ -38,20 +48,33 @@ function abilities({ policy, user }) {
       : '');
 }
 
-/** @returns a generateContent body; with `toolsAllowed` false the model must answer in text. */
-function buildOperatorBody({ messages, now, toolsAllowed, user, policy = defaultPolicy }) {
-  const system = `${OPERATOR_SYSTEM_PROMPT}${abilities({ policy, user })}\n\n${todayBlock(now)}`;
+/** The declarations of the four registries. Without an argument: everything an owner's assistant has. */
+function allDeclarations({ policy = defaultPolicy, user } = { user: { businessRole: 'owner' } }) {
+  return [
+    ...declarations(), ...writeDeclarations({ policy, user }), ...undoDeclarations({ policy, user }),
+    ...skillDeclarations(),
+  ];
+}
+
+/**
+ * @returns a generateContent body; with `toolsAllowed` false the model must answer in text. With `toolNames` only those
+ * tools are declared.
+ */
+function buildOperatorBody({
+  messages, now, toolsAllowed, user, policy = defaultPolicy, toolNames, skillIndexText = '',
+}) {
+  const index = skillIndexText ? `\n\nSkill list (load one with load_skill):\n${skillIndexText}` : '';
+  const system = `${OPERATOR_SYSTEM_PROMPT}${abilities({ policy, user })}\n\n${todayBlock(now)}${index}`;
+  const declared = allDeclarations({ policy, user });
   return {
     system_instruction: { parts: [{ text: system }] },
     contents: messages.map(m => ({ role: ROLE_OF[m.role], parts: [{ text: m.text }] })),
     tools: [{
-      functionDeclarations: [
-        ...declarations(), ...writeDeclarations({ policy, user }), ...undoDeclarations({ policy, user }),
-      ],
+      functionDeclarations: toolNames ? declared.filter(tool => toolNames.includes(tool.name)) : declared,
     }],
     toolConfig: { functionCallingConfig: { mode: toolsAllowed ? 'AUTO' : 'NONE' } },
     generationConfig: { temperature: 0.2, maxOutputTokens: 2048 },
   };
 }
 
-module.exports = { OPERATOR_SYSTEM_PROMPT, buildOperatorBody };
+module.exports = { OPERATOR_PROMPT_VERSION, OPERATOR_SYSTEM_PROMPT, allDeclarations, buildOperatorBody };
