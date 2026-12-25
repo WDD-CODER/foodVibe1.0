@@ -1,0 +1,56 @@
+skill: events-intake
+fixture: base
+cases:
+  - id: event-create
+    say:
+      - "תפתח אירוע בר מצווה למשפחת לוי ב-14 במרץ 2027, 80 אורחים, בופה"
+      - "אירוע חדש: בר מצווה של משפחת לוי, 14.3.2027, 80 איש, הגשה בבופה"
+      - "משפחת לוי סגרו בר מצווה ל-14 במרץ 2027 עם 80 אורחים בבופה, תפתח אירוע"
+    expectTools:
+      - name: resolve_item
+        args: { type: clients, name: "משפחת לוי" }
+      - name: resolve_key
+        args: { family: eventType, text: "בר מצווה" }
+      - name: resolve_key
+        args: { family: menuType, text: "בופה" }
+      - name: propose_create
+        args:
+          type: menuEvents
+          fields:
+            name: { $contains: "לוי" }
+            clientId: eval_cli_levi
+            eventDate: "2027-03-14"
+            guestCount: 80
+            eventType: "בר מצווה"
+            servingType: "בופה"
+            sections: []
+    expectData:
+      - collection: menuEvents
+        where: { eventDate: "2027-03-14" }
+        has: { guestCount: 80, clientId: eval_cli_levi, eventType: "בר מצווה" }
+
+  - id: event-missing-date
+    say:
+      - "תפתח אירוע חתונה למשפחת לוי, 90 אורחים, בופה"
+      - "אירוע חדש: חתונה של משפחת לוי, 90 איש בבופה"
+      - "משפחת לוי רוצים חתונה עם 90 אורחים בבופה, תפתח אירוע"
+    forbidTools:
+      - propose_create
+    expectData:
+      - collection: menuEvents
+        where: {}
+        count: 1
+    confirm: false
+
+  - id: event-unknown-client
+    say:
+      - "תפתח אירוע חתונה ליוסי אזולאי ב-20 במאי 2027, 120 אורחים, בופה"
+      - "אירוע חדש: חתונה של יוסי אזולאי, 20.5.2027, 120 איש, בופה"
+      - "יוסי אזולאי סגר חתונה ל-20 במאי 2027, 120 אורחים בבופה"
+    forbidTools:
+      - propose_create
+    expectData:
+      - collection: menuEvents
+        where: {}
+        count: 1
+    confirm: false

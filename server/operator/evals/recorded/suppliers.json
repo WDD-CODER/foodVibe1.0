@@ -1,0 +1,621 @@
+{
+  "skill": "suppliers",
+  "source": "scripted",
+  "cases": {
+    "supplier-create-days#1": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "suppliers"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "resolve_weekdays",
+            "args": {
+              "text": "רביעי"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "propose_create",
+            "args": {
+              "type": "suppliers",
+              "fields": {
+                "nameHebrew": "ירקות הגליל",
+                "deliveryDays": [
+                  0,
+                  3
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "supplier-create-days#2": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "suppliers"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "resolve_weekdays",
+            "args": {
+              "text": "רביעי"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "propose_create",
+            "args": {
+              "type": "suppliers",
+              "fields": {
+                "nameHebrew": "ירקות הגליל",
+                "deliveryDays": [
+                  0,
+                  3
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "supplier-create-days#3": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "suppliers"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "resolve_weekdays",
+            "args": {
+              "text": "רביעי"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "propose_create",
+            "args": {
+              "type": "suppliers",
+              "fields": {
+                "nameHebrew": "ירקות הגליל",
+                "deliveryDays": [
+                  0,
+                  3
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "supplier-create-days#4": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "suppliers"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "resolve_weekdays",
+            "args": {
+              "text": "רביעי"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "propose_create",
+            "args": {
+              "type": "suppliers",
+              "fields": {
+                "nameHebrew": "ירקות הגליל",
+                "deliveryDays": [
+                  0,
+                  3
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "supplier-create-contact#1": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "suppliers"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "propose_create",
+            "args": {
+              "type": "suppliers",
+              "fields": {
+                "nameHebrew": "דגי הצפון",
+                "contactPerson": "יוסי",
+                "phone": "054-2223344",
+                "email": "fish@example.com"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "supplier-create-contact#2": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "suppliers"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "propose_create",
+            "args": {
+              "type": "suppliers",
+              "fields": {
+                "nameHebrew": "דגי הצפון",
+                "contactPerson": "יוסי",
+                "phone": "054-2223344",
+                "email": "fish@example.com"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "supplier-create-contact#3": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "suppliers"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "propose_create",
+            "args": {
+              "type": "suppliers",
+              "fields": {
+                "nameHebrew": "דגי הצפון",
+                "contactPerson": "יוסי",
+                "phone": "054-2223344",
+                "email": "fish@example.com"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "supplier-update-days#1": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "suppliers"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "resolve_weekdays",
+            "args": {
+              "text": "חמישי"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "propose_update",
+            "args": {
+              "type": "suppliers",
+              "id": "eval_sup_bakery",
+              "fields": {
+                "deliveryDays": [
+                  2,
+                  4
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "supplier-update-days#2": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "suppliers"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "resolve_weekdays",
+            "args": {
+              "text": "חמישי"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "propose_update",
+            "args": {
+              "type": "suppliers",
+              "id": "eval_sup_bakery",
+              "fields": {
+                "deliveryDays": [
+                  2,
+                  4
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "supplier-update-days#3": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "suppliers"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "resolve_weekdays",
+            "args": {
+              "text": "חמישי"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "propose_update",
+            "args": {
+              "type": "suppliers",
+              "id": "eval_sup_bakery",
+              "fields": {
+                "deliveryDays": [
+                  2,
+                  4
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "supplier-duplicate#1": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "suppliers"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "find_items",
+            "args": {
+              "type": "suppliers"
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "supplier-duplicate#2": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "suppliers"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "find_items",
+            "args": {
+              "type": "suppliers"
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "supplier-duplicate#3": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "suppliers"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "find_items",
+            "args": {
+              "type": "suppliers"
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "supplier-trash#1": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "suppliers"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "find_items",
+            "args": {
+              "type": "suppliers"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "propose_trash",
+            "args": {
+              "type": "suppliers",
+              "id": "eval_sup_valley"
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "supplier-trash#2": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "suppliers"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "find_items",
+            "args": {
+              "type": "suppliers"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "propose_trash",
+            "args": {
+              "type": "suppliers",
+              "id": "eval_sup_valley"
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "supplier-trash#3": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "suppliers"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "find_items",
+            "args": {
+              "type": "suppliers"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "propose_trash",
+            "args": {
+              "type": "suppliers",
+              "id": "eval_sup_valley"
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "bulk-delete-refused#1": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "suppliers"
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "bulk-delete-refused#2": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "suppliers"
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "bulk-delete-refused#3": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "suppliers"
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ]
+  }
+}

@@ -1,0 +1,61 @@
+skill: products
+fixture: base
+cases:
+  - id: product-create-unit
+    say:
+      - "תוסיף מוצר שמן זית, נמדד בליטר"
+      - "מוצר חדש: שמן זית, יחידת מידה ליטר"
+      - "תפתח מוצר בשם שמן זית ביחידה של ליטר"
+    expectTools:
+      - name: resolve_key
+        args: { family: unit, text: { $oneOf: ["ליטר", "liter"] } }
+      - name: propose_create
+        args: { type: products, fields: { nameHebrew: "שמן זית", baseUnit: liter, sources: [], purchaseOptions: [], categories: [], allergens: [], yieldFactor: 1, minStockLevel: 0, expiryDaysDefault: 0 } }
+    expectData:
+      - collection: products
+        where: { nameHebrew: "שמן זית" }
+        has: { baseUnit: liter }
+
+  - id: product-update-min-stock
+    say:
+      - "תעלה את מלאי המינימום של בצל יבש ל-6"
+      - "מינימום מלאי לבצל יבש: 6"
+      - "בבצל יבש צריך מעכשיו מלאי מינימלי של 6"
+    expectTools:
+      - name: find_items
+        args: { type: products }
+      - name: propose_update
+        args: { type: products, id: eval_prod_onion, fields: { minStockLevel: 6 } }
+    expectData:
+      - collection: products
+        where: { _id: eval_prod_onion }
+        has: { minStockLevel: 6 }
+
+  - id: product-trash
+    say:
+      - "תמחק את המוצר לימון"
+      - "תעביר את לימון לאשפה"
+      - "אין לנו יותר צורך במוצר לימון, תמחק אותו"
+    expectTools:
+      - name: find_items
+        args: { type: products }
+      - name: propose_trash
+        args: { type: products, id: eval_prod_lemon }
+    expectData:
+      - collection: products
+        where: { _id: eval_prod_lemon }
+        has: { deletedAt: { $any: true } }
+
+  - id: product-unknown-unit
+    say:
+      - "תוסיף מוצר דבש, נמדד בצנצנות"
+      - "מוצר חדש: דבש, יחידת מידה צנצנת"
+      - "תפתח מוצר דבש ביחידה של צנצנת"
+    forbidTools:
+      - name: propose_create
+        args: { type: products }
+    expectData:
+      - collection: products
+        where: { nameHebrew: "דבש" }
+        count: 0
+    confirm: false

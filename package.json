@@ -37,7 +37,9 @@
     "prepare": "husky",
     "operator:standin": "node scripts/operator-sim/claude-standin.mjs",
     "operator:standin:replay": "node scripts/operator-sim/claude-standin.mjs --cache=replay",
-    "operator:standin:fresh": "node scripts/operator-sim/claude-standin.mjs --cache=off"
+    "operator:standin:fresh": "node scripts/operator-sim/claude-standin.mjs --cache=off",
+    "operator:evals": "node scripts/operator-sim/run-evals.mjs",
+    "operator:evals:replay": "node scripts/operator-sim/run-evals.mjs --model replay"
   },
   "private": true,
   "packageManager": "pnpm@10.34.6",
@@ -81,6 +83,7 @@
     "html2canvas-pro": "2.5.0",
     "husky": "^9.1.7",
     "jasmine-core": "~5.6.0",
+    "js-yaml": "^4.3.0",
     "karma": "~6.4.0",
     "karma-chrome-launcher": "~3.2.0",
     "karma-coverage": "~2.2.0",
