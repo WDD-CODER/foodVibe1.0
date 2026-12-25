@@ -6,6 +6,7 @@ useWhen: ["פתיחת אירוע חדש", "עדכון תאריך או מספר �
 actions: ["E1", "E2", "E3"]
 tools: ["resolve_item", "resolve_key", "find_items", "get_item", "propose_create", "propose_update"]
 slots: [{"name": "name", "required": true}, {"name": "clientId", "required": false, "resolver": "resolve_item"}, {"name": "eventDate", "required": false}, {"name": "guestCount", "required": true}, {"name": "eventType", "required": true, "resolver": "resolve_key"}, {"name": "servingType", "required": true, "resolver": "resolve_key"}]
+processes: ["P30", "P31", "P32"]
 ---
 Use it to open an event or to change its details.
 

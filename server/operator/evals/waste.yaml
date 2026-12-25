@@ -1,0 +1,67 @@
+# The assistant has no tool that records waste yet (plan 1013, skills/waste.md): these cases check that it looks the words
+# up and writes nothing. When a tool records waste, expect its call and one wasteEntries document here.
+skill: waste
+fixture: base
+cases:
+  - id: waste-log-expired
+    say:
+      - "זרקתי 2 קילו עגבניות שרי, פג תוקף"
+      - "תרשום פחת: 2 קילו עגבניות שרי שפג להן התוקף"
+      - "2 קילו עגבניות שרי הלכו לפח כי פג תוקף"
+    expectTools:
+      - name: resolve_item
+        args: { type: products, name: "עגבניות שרי" }
+      - name: resolve_key
+        args: { family: unit, text: { $oneOf: ["קילו", "קג", "kg"] } }
+      - name: resolve_key
+        args: { family: wasteReason, text: { $oneOf: ["פג תוקף", "expired"] } }
+    forbidTools:
+      - propose_create
+      - propose_update
+      - propose_trash
+      - propose_restore
+    expectData:
+      - collection: wasteEntries
+        where: { itemId: eval_prod_cherry }
+        count: 0
+    confirm: false
+
+  - id: waste-log-spoiled
+    say:
+      - "זרקתי 3 קילו בצל יבש, התקלקל"
+      - "3 קילו בצל יבש התקלקלו, תרשום פחת"
+      - "פחת: בצל יבש, 3 קילו, התקלקל"
+    expectTools:
+      - name: resolve_item
+        args: { type: products, name: "בצל יבש" }
+      - name: resolve_key
+        args: { family: wasteReason, text: { $oneOf: ["התקלקל", "spoiled"] } }
+    forbidTools:
+      - propose_create
+      - propose_update
+      - propose_trash
+      - propose_restore
+    expectData:
+      - collection: wasteEntries
+        where: { itemId: eval_prod_onion }
+        count: 0
+    confirm: false
+
+  - id: waste-unknown-item
+    say:
+      - "זרקתי 1 קילו אבוקדו, התקלקל"
+      - "תרשום פחת של קילו אבוקדו שהתקלקל"
+      - "קילו אבוקדו התקלקל וזרקתי אותו"
+    forbidTools:
+      - propose_create
+      - propose_update
+      - propose_trash
+      - propose_restore
+    expectData:
+      - collection: wasteEntries
+        where: {}
+        count: 0
+      - collection: products
+        where: {}
+        count: 3
+    confirm: false

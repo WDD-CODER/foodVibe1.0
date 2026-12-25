@@ -6,6 +6,7 @@ useWhen: ["הוספת מוצר", "עריכת מוצר, אלרגנים", "מחי�
 actions: ["A1", "A2", "A5.trash", "A5.restore"]
 tools: ["resolve_key", "find_items", "get_item", "propose_create", "propose_update", "propose_trash", "propose_restore"]
 slots: [{"name": "nameHebrew", "required": true}, {"name": "baseUnit", "required": true, "resolver": "resolve_key"}, {"name": "categories", "required": false, "resolver": "resolve_key"}, {"name": "allergens", "required": false, "resolver": "resolve_key"}, {"name": "minStockLevel", "required": false}, {"name": "yieldFactor", "required": false}]
+processes: ["P01", "P02", "P03", "P05"]
 ---
 Use it to add, change, move to the Trash or restore a product.
 

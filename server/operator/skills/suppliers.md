@@ -6,6 +6,7 @@ useWhen: ["הוספת ספק", "עריכת ספק, ימי אספקה", "מחיק
 actions: ["C1", "C2", "C3.trash", "C3.restore"]
 tools: ["resolve_weekdays", "find_items", "get_item", "propose_create", "propose_update", "propose_trash", "propose_restore"]
 slots: [{"name": "nameHebrew", "required": true}, {"name": "deliveryDays", "required": false, "resolver": "resolve_weekdays"}, {"name": "leadTimeDays", "required": false}, {"name": "minOrderMov", "required": false}, {"name": "orderCutoffTime", "required": false}, {"name": "email", "required": false}]
+processes: ["P18", "P19", "P20"]
 ---
 Use it to add, change, move to the Trash or restore a supplier.
 

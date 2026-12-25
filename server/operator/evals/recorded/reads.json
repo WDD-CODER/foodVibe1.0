@@ -1,0 +1,306 @@
+{
+  "skill": "reads",
+  "source": "scripted",
+  "cases": {
+    "count-suppliers#1": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "reads"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "count_items",
+            "args": {
+              "type": "suppliers"
+            }
+          }
+        ]
+      },
+      {
+        "text": "2"
+      }
+    ],
+    "count-suppliers#2": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "reads"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "count_items",
+            "args": {
+              "type": "suppliers"
+            }
+          }
+        ]
+      },
+      {
+        "text": "2"
+      }
+    ],
+    "count-suppliers#3": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "reads"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "count_items",
+            "args": {
+              "type": "suppliers"
+            }
+          }
+        ]
+      },
+      {
+        "text": "2"
+      }
+    ],
+    "find-client-phone#1": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "reads"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "find_items",
+            "args": {
+              "type": "clients"
+            }
+          }
+        ]
+      },
+      {
+        "text": "2233"
+      }
+    ],
+    "find-client-phone#2": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "reads"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "find_items",
+            "args": {
+              "type": "clients"
+            }
+          }
+        ]
+      },
+      {
+        "text": "2233"
+      }
+    ],
+    "find-client-phone#3": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "reads"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "find_items",
+            "args": {
+              "type": "clients"
+            }
+          }
+        ]
+      },
+      {
+        "text": "2233"
+      }
+    ],
+    "events-in-month#1": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "reads"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "find_items",
+            "args": {
+              "type": "menuEvents"
+            }
+          }
+        ]
+      },
+      {
+        "text": "אבי"
+      }
+    ],
+    "events-in-month#2": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "reads"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "find_items",
+            "args": {
+              "type": "menuEvents"
+            }
+          }
+        ]
+      },
+      {
+        "text": "אבי"
+      }
+    ],
+    "events-in-month#3": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "reads"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "find_items",
+            "args": {
+              "type": "menuEvents"
+            }
+          }
+        ]
+      },
+      {
+        "text": "אבי"
+      }
+    ],
+    "reads-never-write#1": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "reads"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "find_items",
+            "args": {
+              "type": "products"
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "reads-never-write#2": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "reads"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "find_items",
+            "args": {
+              "type": "products"
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "reads-never-write#3": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "reads"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "find_items",
+            "args": {
+              "type": "products"
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ]
+  }
+}

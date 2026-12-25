@@ -6,6 +6,7 @@ useWhen: ["רישום פחת", "זרקתי, התקלקל, פג תוקף", "log w
 actions: ["D1"]
 tools: ["resolve_item", "resolve_key", "find_items", "get_item"]
 slots: [{"name": "item", "required": true, "resolver": "resolve_item"}, {"name": "quantity", "required": true}, {"name": "unit", "required": true, "resolver": "resolve_key"}, {"name": "reason", "required": true, "resolver": "resolve_key"}]
+processes: ["P28"]
 ---
 Use it when the member threw something away.
 

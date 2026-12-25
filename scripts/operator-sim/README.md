@@ -89,3 +89,59 @@ The server's terminal:
 - Every failure of the stand-in is an HTTP 400, so the app does not retry it; the assistant shows one error.
 - Only the assistant's request shape is translated. Other AI features of the same server also reach the stand-in
   while the variable is set, and images, PDFs and JSON mode are not translated.
+
+## Evals
+
+Scenario evals (plan 1015): Hebrew sentences a chef types, played against the real `/turn` and `/confirm` routes on a
+small made-up business in an in-memory database. A case is judged by code (the skill loaded, the tools and their
+arguments, the stored documents), never by the wording of the reply. One file per skill in `server/operator/evals/`.
+
+Run it in the slot's folder (`pnpm run build:schemas` once, if `server/generated/` is missing):
+
+```powershell
+node scripts/operator-sim/run-evals.mjs --model replay
+node scripts/operator-sim/run-evals.mjs --model standin --skill suppliers --case supplier-create-days
+```
+
+`pnpm run operator:evals` and `pnpm run operator:evals:replay` are the same command.
+
+| Mode | Who answers | Cost | Use |
+| --- | --- | --- | --- |
+| `replay` | the answers in `server/operator/evals/recorded/`, in order | nothing | CI (`server/test/operator-evals-replay.test.js`); proves tools, confirm and data, not any model |
+| `standin` | Claude, through the stand-in above (started by the runner) | no Gemini tokens | iterating on a prompt, a skill or a tool |
+| `gemini` | Google | the key's free quota | the last pass before a release |
+
+| Flag | Meaning |
+| --- | --- |
+| `--model standin\|replay\|gemini` | required |
+| `--skill <id[,id]>` | only these skills |
+| `--case <id[,id]>` | only these cases |
+| `--phrasing <n>` | only phrasing number n of each case |
+| `--out <file>` | where the JSON report goes; default: `foodvibe-operator-evals/` in the temporary folder |
+| `--confirm-spend` | needed by `gemini` |
+| `--save-cassette` | `standin` and `gemini`: keep the model's answers as the recorded answers of the cases run |
+| `--write-scripted` | write recorded answers made from `expectTools`, then stop; no model |
+| `--list` | print the skills, cases and phrasing counts |
+
+| Exit code | Meaning |
+| --- | --- |
+| `0` | every phrasing passed |
+| `1` | a check failed; the reasons are printed above the `EVALS:` line |
+| `2` | a setup problem: a bad file, no key, a missing flag |
+| `3` | the model limit (HTTP 429); the phrasings not run are listed |
+
+`standin` reads the stand-in's settings above; `OPERATOR_SIM_CACHE` sets its cache mode (default `record`), so a second
+run of the same cases replays Claude's answers.
+
+**Cost of `gemini` mode.** The key is read from `GEMINI_API_KEY` or `server/.env` and never printed. A strong model's
+free tier is about 20 calls a day and one phrasing is 2 to 5 calls, so a whole run does not fit: use `--skill` and
+`--case`. The run prints the most calls it can make before it starts, and stops at the first limit answer.
+
+**Add a case.** In the skill's file add `{ id, say, expectTools, expectData?, forbidTools?, expectReply?, confirm? }`:
+3 to 5 Hebrew phrasings, at most 4 expected tools. Matchers: a literal, `{ $contains }`, `{ $regex }`, `{ $any: true }`,
+`{ $oneOf: [...] }`; `expectTools` arguments take no `$regex` (no answer can be made from it). `confirm` is on when the
+case has `expectData`. The business it runs in is `server/operator/evals/fixtures.js`. Then run
+`--model replay --write-scripted --case <id>` and `--model replay --case <id>`.
+
+**After a real run**, `--save-cassette` replaces the scripted answers with what the model really did. A saved answer
+that failed makes the CI test fail, so save only a run you accept.

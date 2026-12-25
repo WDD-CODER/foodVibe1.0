@@ -1,0 +1,62 @@
+skill: clients
+fixture: base
+cases:
+  - id: client-create
+    say:
+      - "תוסיף לקוחה דנה כהן, טלפון 054-7654321"
+      - "לקוחה חדשה: דנה כהן, 054-7654321"
+      - "תשמור את דנה כהן כלקוחה, המספר שלה 054-7654321"
+    expectTools:
+      - name: propose_create
+        args:
+          type: clients
+          fields: { name: "דנה כהן", phone: { $oneOf: ["054-7654321", "0547654321"] } }
+    expectData:
+      - collection: clients
+        where: { name: "דנה כהן" }
+        has: { phone: { $regex: "^054-?7654321$" } }
+
+  - id: client-no-phone
+    say:
+      - "תוסיף לקוח דוד ביטון"
+      - "לקוח חדש בשם דוד ביטון"
+      - "תשמור את דוד ביטון כלקוח"
+    forbidTools:
+      - propose_create
+      - propose_update
+      - propose_trash
+      - propose_restore
+    expectData:
+      - collection: clients
+        where: { name: "דוד ביטון" }
+        count: 0
+    confirm: false
+
+  - id: client-update-email
+    say:
+      - "תעדכן לרונית לוי את המייל ל-ronit.levi@example.com"
+      - "המייל החדש של רונית לוי הוא ronit.levi@example.com"
+      - "רונית לוי עברה למייל ronit.levi@example.com, תשנה"
+    expectTools:
+      - name: find_items
+        args: { type: clients }
+      - name: propose_update
+        args: { type: clients, id: eval_cli_ronit, fields: { email: "ronit.levi@example.com" } }
+    expectData:
+      - collection: clients
+        where: { _id: eval_cli_ronit }
+        has: { email: "ronit.levi@example.com" }
+
+  - id: client-duplicate-phone
+    say:
+      - "תוסיף לקוח אבי מזרחי, טלפון 050-111-2233"
+      - "לקוח חדש: אבי מזרחי, 050-111-2233"
+      - "תשמור את אבי מזרחי, המספר שלו 050-111-2233"
+    expectData:
+      - collection: clients
+        where: {}
+        count: 2
+      - collection: clients
+        where: { name: "אבי מזרחי" }
+        count: 0
+    confirm: false

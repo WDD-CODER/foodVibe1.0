@@ -171,6 +171,7 @@
 | `operator/skills/waste.md` | Skill (plan 1013): waste (D1); checks the words, no tool records it yet |
 | `operator/skills/events-intake.md` | Skill (plan 1013): open and change an event (E1, E2); a stage move (E3) has no tool yet |
 | `operator/skills/reads.md` | Skill (plan 1013): the harder questions (R1, R3, L2) |
+| `operator/evals/` | Scenario evals (plan 1015): one `<skill-id>.yaml` per skill, `fixtures.js` (`buildFixture`, the made-up business) and `recorded/` (model answers for `replay`); run by `scripts/operator-sim/run-evals.mjs`; tested in `test/operator-evals-format.test.js` and `test/operator-evals-replay.test.js` |
 | `services/operator-model-config.js` | `operatorModelTimeoutMs` (plan 1010): 20 s for one model call of the assistant, or `OPERATOR_MODEL_TIMEOUT_MS` outside production; tested in `test/operator-standin.test.js`. The development stand-in for the model is `scripts/operator-sim/` (reached by `GEMINI_BASE_URL`), tested there and in `test/operator-standin-route.test.js` |
 | `services/menu-pdf.js` | The one render service of the menu design program (plan 767, C-PDF): `renderPdf`, `renderPdfMeasured`, `screenshotUrl`, `embedFonts`; reads and writes no data, logs no HTML or address |
 | `services/menu-pdf/` | Its private helpers: `browser.js` (the one browser, queue, idle close, launch flags), `guard.js` (what a page may load), `memory.js`, `fonts.js`, `errors.js` |

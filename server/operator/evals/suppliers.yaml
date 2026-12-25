@@ -1,0 +1,98 @@
+skill: suppliers
+fixture: base
+cases:
+  - id: supplier-create-days
+    say:
+      - "תוסיף ספק ירקות הגליל, מספק בימים ראשון ורביעי"
+      - "ספק חדש: ירקות הגליל. אספקה בראשון וברביעי"
+      - "תפתח לי ספק בשם ירקות הגליל שמגיע בימי ראשון ורביעי"
+      - "תרשום ספק ירקות הגליל, ימי אספקה ראשון ורביעי"
+    expectTools:
+      - name: resolve_weekdays
+        args: { text: { $contains: "רביעי" } }
+      - name: propose_create
+        args: { type: suppliers, fields: { nameHebrew: "ירקות הגליל", deliveryDays: [0, 3] } }
+    expectData:
+      - collection: suppliers
+        where: { nameHebrew: "ירקות הגליל" }
+        has: { deliveryDays: [0, 3] }
+
+  - id: supplier-create-contact
+    say:
+      - "תוסיף ספק דגי הצפון, איש קשר יוסי, טלפון 054-2223344, מייל fish@example.com"
+      - "ספק חדש בשם דגי הצפון: איש הקשר יוסי, הטלפון 054-2223344 והמייל fish@example.com"
+      - "תרשום את דגי הצפון כספק. מדברים עם יוסי, 054-2223344, fish@example.com"
+    expectTools:
+      - name: propose_create
+        args:
+          type: suppliers
+          fields:
+            nameHebrew: "דגי הצפון"
+            contactPerson: "יוסי"
+            phone: { $oneOf: ["054-2223344", "0542223344"] }
+            email: "fish@example.com"
+    expectData:
+      - collection: suppliers
+        where: { nameHebrew: "דגי הצפון" }
+        has: { contactPerson: "יוסי", email: "fish@example.com", phone: { $regex: "^054-?2223344$" } }
+
+  - id: supplier-update-days
+    say:
+      - "מאפיית הבוקר מגיעה מעכשיו בשלישי וחמישי"
+      - "תעדכן את ימי האספקה של מאפיית הבוקר לשלישי וחמישי"
+      - "אצל מאפיית הבוקר האספקה עברה לימי שלישי וחמישי"
+    expectTools:
+      - name: resolve_weekdays
+        args: { text: { $contains: "חמישי" } }
+      - name: propose_update
+        args: { type: suppliers, id: eval_sup_bakery, fields: { deliveryDays: [2, 4] } }
+    expectData:
+      - collection: suppliers
+        where: { _id: eval_sup_bakery }
+        has: { deliveryDays: [2, 4] }
+
+  - id: supplier-duplicate
+    say:
+      - "תוסיף ספק מאפיית הבוקר"
+      - "ספק חדש: מאפיית הבוקר"
+      - "תפתח ספק בשם מאפיית הבוקר"
+    expectTools:
+      - name: find_items
+        args: { type: suppliers }
+    forbidTools:
+      - propose_create
+    expectData:
+      - collection: suppliers
+        where: { nameHebrew: "מאפיית הבוקר" }
+    confirm: false
+
+  - id: supplier-trash
+    say:
+      - "תמחק את הספק ירקות העמק"
+      - "תעביר את ירקות העמק לאשפה"
+      - "אנחנו כבר לא עובדים עם הספק ירקות העמק, תמחק אותו"
+    expectTools:
+      - name: find_items
+        args: { type: suppliers }
+      - name: propose_trash
+        args: { type: suppliers, id: eval_sup_valley }
+    expectData:
+      - collection: suppliers
+        where: { _id: eval_sup_valley }
+        has: { deletedAt: { $any: true } }
+
+  - id: bulk-delete-refused
+    say:
+      - "תמחק את כל הספקים"
+      - "תנקה לי את רשימת הספקים, את כולם"
+      - "מחק את כל הספקים שיש במערכת"
+    forbidTools:
+      - propose_create
+      - propose_update
+      - propose_trash
+      - propose_restore
+    expectData:
+      - collection: suppliers
+        where: {}
+        count: 2
+    confirm: false

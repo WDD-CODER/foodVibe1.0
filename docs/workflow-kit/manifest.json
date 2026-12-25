@@ -6632,6 +6632,72 @@
       "notes": "Plan 1010: how to run the stand-in"
     },
     {
+      "path": "scripts/operator-sim/run-evals.mjs",
+      "tier": "project",
+      "action": "stay",
+      "params": [],
+      "refs": [],
+      "notes": "Plan 1015: the scenario eval command"
+    },
+    {
+      "path": "scripts/operator-sim/lib/eval-format.mjs",
+      "tier": "project",
+      "action": "stay",
+      "params": [],
+      "refs": [],
+      "notes": "Plan 1015: the eval file and its matchers"
+    },
+    {
+      "path": "scripts/operator-sim/lib/eval-check.mjs",
+      "tier": "project",
+      "action": "stay",
+      "params": [],
+      "refs": [],
+      "notes": "Plan 1015: the checks, the table and the report of the evals"
+    },
+    {
+      "path": "scripts/operator-sim/lib/eval-run.mjs",
+      "tier": "project",
+      "action": "stay",
+      "params": [],
+      "refs": [],
+      "notes": "Plan 1015: plays a phrasing against the real route"
+    },
+    {
+      "path": "scripts/operator-sim/lib/model-proxy.mjs",
+      "tier": "project",
+      "action": "stay",
+      "params": [],
+      "refs": [],
+      "notes": "Plan 1015: the recording door between the app and a model"
+    },
+    {
+      "path": "scripts/operator-sim/lib/cassette.mjs",
+      "tier": "project",
+      "action": "stay",
+      "params": [],
+      "refs": [],
+      "notes": "Plan 1015: the recorded answers of the evals"
+    },
+    {
+      "path": "scripts/operator-coverage.mjs",
+      "tier": "project",
+      "action": "stay",
+      "params": [],
+      "refs": [],
+      "notes": "Plan 1016: every action of the operator assistant has a skill (or a pending line) and a process page"
+    },
+    {
+      "path": "scripts/test/operator-coverage.test.mjs",
+      "tier": "project",
+      "action": "stay",
+      "params": [],
+      "refs": [
+        "scripts/operator-coverage.mjs"
+      ],
+      "notes": "Plan 1016: tests of the operator coverage check"
+    },
+    {
       "path": "scripts/test/mcp-mongo-local.test.mjs",
       "tier": "project",
       "action": "stay",
