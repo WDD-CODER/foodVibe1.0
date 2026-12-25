@@ -108,6 +108,8 @@ e2e/ui/1009-2.spec.ts
 server/breadcrumbs.md
 docs/brain/component-families.md
 docs/brain/inventory.md
+docs/workflow-kit/manifest.json
+_shared/debt-baseline.json
 ```
 
 ## Read Scope
