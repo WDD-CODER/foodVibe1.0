@@ -32,7 +32,12 @@ import type {
   LogisticsExtractResponse
 } from '@schemas/logistics/extract.schema'
 import { INVOICE_FILE_MAX_BASE64, INVOICE_FILE_MIME_TYPES } from '@schemas/ai-invoice-read.schema'
-import type { OperatorConfirmResponse, OperatorProposal, OperatorTurnResponse } from '@schemas/ai-operator.schema'
+import type {
+  OperatorConfirmResponse,
+  OperatorPlan,
+  OperatorTurnResponse,
+  OperatorUndoResponse
+} from '@schemas/ai-operator.schema'
 
 export type MenuImportMime = 'image/jpeg' | 'image/png' | 'image/webp'
 export type VoicePurpose = VoiceTranscribeRequest['purpose']
@@ -296,10 +301,17 @@ export class GeminiService {
     return data
   }
 
-  /** Plan 1007: writes the change the member confirmed (no model call, so no usage count). */
-  operatorConfirm(proposal: OperatorProposal): Promise<OperatorConfirmResponse> {
+  /** Plans 1007, 1014: writes the plan the member confirmed (no model call, so no usage count). */
+  operatorConfirm(plan: OperatorPlan): Promise<OperatorConfirmResponse> {
     return firstValueFrom(
-      this.http_.post<OperatorConfirmResponse>(`${this.authBase_}${API.ai('operator/confirm')}`, { proposal })
+      this.http_.post<OperatorConfirmResponse>(`${this.authBase_}${API.ai('operator/confirm')}`, { plan })
+    )
+  }
+
+  /** Plan 1014: takes the assistant's last step back; `stepId` is the id of its confirmed proposal (no model call). */
+  operatorUndo(stepId: string): Promise<OperatorUndoResponse> {
+    return firstValueFrom(
+      this.http_.post<OperatorUndoResponse>(`${this.authBase_}${API.ai('operator/undo')}`, { stepId })
     )
   }
 

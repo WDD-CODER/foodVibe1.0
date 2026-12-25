@@ -51,7 +51,76 @@
       } @else {
         <app-chat-thread perspective="guest" [messages]="thread()" [typing]="chat.isSending()" [now]="now()" />
       }
-      @if (chat.pending(); as proposal) {
+      @if (chat.links().length > 0) {
+        <div class="op-links">
+          @for (link of chat.links(); track $index) {
+            <button
+              type="button"
+              class="c-btn-ghost c-btn-ghost--sm"
+              data-testid="op-link"
+              (click)="openPage(link.page)"
+            >
+              <lucide-icon name="arrow-left" [size]="16"></lucide-icon>
+              <span>{{ linkText(link.label) }}</span>
+            </button>
+          }
+        </div>
+      }
+      <div role="status">
+        @if (chat.result(); as result) {
+          <ul class="op-result" data-testid="op-result">
+            @for (line of result.lines; track line.id; let i = $index) {
+              <li
+                class="op-result__line"
+                data-testid="op-result-line"
+                [attr.data-state]="line.state"
+                [attr.data-undone]="undoneIndex() === i ? 'true' : null"
+              >
+                @switch (line.state) {
+                  @case ('ok') {
+                    <lucide-icon class="op-result__icon" name="circle-check" [size]="18"></lucide-icon>
+                  }
+                  @case ('failed') {
+                    <lucide-icon class="op-result__icon" name="circle-x" [size]="18"></lucide-icon>
+                  }
+                  @default {
+                    <lucide-icon class="op-result__icon" name="minus" [size]="18"></lucide-icon>
+                  }
+                }
+                <div class="op-result__text">
+                  @if (line.title) {
+                    <span class="op-result__step" data-testid="op-result-step">{{ line.title }}</span>
+                  }
+                  @if (undoneIndex() === i) {
+                    <s dir="auto">{{ line.text }}</s>
+                    <span dir="auto">{{ undoneText(line.name) }}</span>
+                  } @else {
+                    <span dir="auto">{{ line.text }}</span>
+                  }
+                </div>
+                @if (result.undoIndex === i) {
+                  <button
+                    type="button"
+                    class="c-btn-ghost c-btn-ghost--sm op-result__undo"
+                    data-testid="op-undo"
+                    [attr.aria-label]="'op_undo_label' | translatePipe"
+                    [appDisabledWhy]="busyWhy()"
+                    (click)="chat.undo()"
+                  >
+                    @if (chat.isUndoing()) {
+                      <app-loader size="small" [inline]="true" />
+                    } @else {
+                      <lucide-icon name="undo-2" [size]="16"></lucide-icon>
+                    }
+                    <span>{{ 'op_undo' | translatePipe }}</span>
+                  </button>
+                }
+              </li>
+            }
+          </ul>
+        }
+      </div>
+      @if (card(); as plan) {
         <section
           class="op-card"
           role="group"
@@ -61,29 +130,57 @@
         >
           <div class="c-card-head">
             <lucide-icon class="c-card-head__icon" name="sparkles" [size]="18"></lucide-icon>
-            <h3 class="c-card-head__title" id="op-card-title">{{ cardTitle(proposal) }}</h3>
+            <h3 class="c-card-head__title" id="op-card-title">{{ plan.title }}</h3>
           </div>
-          <p class="op-card__label" dir="auto">{{ proposal.label }}</p>
-          <dl class="op-card__rows">
-            @for (row of cardRows(proposal); track row.key) {
-              <div class="op-card__row" data-testid="op-card-row">
-                <dt class="op-card__field">{{ row.label }}</dt>
-                <dd class="op-card__value">
-                  @if (row.before !== null) {
-                    <s class="op-card__before" dir="auto" data-testid="op-card-before">{{ row.before }}</s>
+          <ol class="op-plan">
+            @for (step of plan.steps; track step.id) {
+              <li class="op-step" data-testid="op-step">
+                <div class="op-step__head">
+                  @if (step.number !== null) {
+                    <span class="op-step__num" data-testid="op-step-number">{{ step.number }}</span>
                   }
-                  <span dir="auto" data-testid="op-card-after">{{ row.after }}</span>
-                </dd>
-              </div>
+                  <p class="op-step__title" data-testid="op-step-title">
+                    @if (step.number !== null) {
+                      <span>{{ step.title }}</span>
+                    }
+                    @if (step.name) {
+                      <bdi>{{ step.name }}</bdi>
+                    }
+                  </p>
+                </div>
+                @if (step.rows.length > 0) {
+                  <dl class="op-step__rows">
+                    @for (row of step.rows; track row.path) {
+                      <div class="op-card__row" data-testid="op-card-row">
+                        <dt class="op-card__field">{{ row.label }}</dt>
+                        <dd class="op-card__value">
+                          @if (row.before; as before) {
+                            <s class="op-card__before" data-testid="op-card-before">
+                              <ng-container *ngTemplateOutlet="value; context: { $implicit: before }" />
+                            </s>
+                            <lucide-icon class="op-arrow" name="arrow-left" [size]="14"></lucide-icon>
+                          }
+                          <div class="op-card__after" data-testid="op-card-after">
+                            <ng-container *ngTemplateOutlet="value; context: { $implicit: row.after }" />
+                          </div>
+                        </dd>
+                      </div>
+                    }
+                  </dl>
+                }
+                @if (step.note) {
+                  <p class="op-step__note" data-testid="op-step-note">{{ step.note }}</p>
+                }
+              </li>
             }
-          </dl>
+          </ol>
           <p class="op-card__note">{{ 'op_card_note' | translatePipe }}</p>
           <div class="c-form-actions">
             <button
               type="button"
               class="c-btn-ghost"
               data-testid="op-cancel"
-              [appDisabledWhy]="chat.isConfirming() ? ('why_busy' | translatePipe) : null"
+              [appDisabledWhy]="busyWhy()"
               (click)="chat.cancel()"
             >
               {{ 'op_cancel' | translatePipe }}
@@ -93,7 +190,7 @@
               type="button"
               class="c-btn-primary"
               data-testid="op-confirm"
-              [appDisabledWhy]="chat.isConfirming() ? ('why_busy' | translatePipe) : null"
+              [appDisabledWhy]="busyWhy()"
               (click)="chat.confirm()"
             >
               @if (chat.isConfirming()) {
@@ -154,3 +251,15 @@
     </form>
   }
 </section>
+
+<ng-template #value let-value>
+  @if (value.kind === 'chips') {
+    <span class="c-chip-group">
+      @for (chip of value.chips; track $index) {
+        <span class="c-chip" dir="auto" data-testid="op-chip">{{ chip }}</span>
+      }
+    </span>
+  } @else {
+    <span dir="auto">{{ value.text }}</span>
+  }
+</ng-template>

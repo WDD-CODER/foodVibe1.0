@@ -74,6 +74,64 @@
   justify-content: center;
 }
 
+.op-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+
+  margin-block-start: var(--space-2);
+}
+
+.op-result {
+  margin-block-start: var(--space-3);
+  padding-block-start: var(--space-3);
+  border-block-start: 1px solid var(--border-default);
+}
+
+.op-result__line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+
+  .op-result__icon {
+    flex-shrink: 0;
+
+    color: var(--color-text-muted);
+  }
+
+  &[data-state='ok'] .op-result__icon {
+    color: var(--color-success);
+  }
+
+  &[data-state='failed'] .op-result__icon {
+    color: var(--color-danger);
+  }
+
+  &[data-state='skipped'],
+  s {
+    color: var(--color-text-muted);
+  }
+}
+
+.op-result__text {
+  display: grid;
+  flex: 1 1 0;
+
+  min-inline-size: 60%;
+
+  overflow-wrap: anywhere;
+}
+
+.op-result__step {
+  color: var(--color-text-muted);
+  font-size: var(--fs-xs);
+}
+
+.op-result__undo {
+  margin-inline-start: auto;
+}
+
 .op-end {
   block-size: 0;
 }
@@ -108,14 +166,59 @@
   border-block-start: 1px solid var(--border-default);
 }
 
-.op-card__label {
+.op-plan,
+.op-result {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+
+  margin: 0;
+  padding: 0;
+
+  list-style: none;
+}
+
+.op-step {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-2);
+}
+
+.op-step__head {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+}
+
+.op-step__num {
+  display: inline-grid;
+  flex-shrink: 0;
+  place-items: center;
+
+  min-inline-size: var(--space-6);
+  block-size: var(--space-6);
+
+  color: var(--color-primary-hover);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-semibold);
+
+  background: var(--color-primary-soft);
+  border-radius: var(--radius-full);
+}
+
+.op-step__title {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-2);
+
+  min-inline-size: 0;
   margin: 0;
 
   font-weight: var(--fw-semibold);
   overflow-wrap: anywhere;
 }
 
-.op-card__rows {
+.op-step__rows {
   display: grid;
   gap: var(--space-2);
 
@@ -133,7 +236,8 @@
 }
 
 .op-card__field,
-.op-card__before {
+.op-card__before,
+.op-arrow {
   color: var(--color-text-muted);
 }
 
@@ -148,6 +252,11 @@
   white-space: pre-wrap;
 }
 
+.op-card__after {
+  min-inline-size: 0;
+}
+
+.op-step__note,
 .op-card__note {
   margin: 0;
 

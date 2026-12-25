@@ -1,3 +1,4 @@
+import { signal } from '@angular/core'
 import { TestBed } from '@angular/core/testing'
 import { provideHttpClient } from '@angular/common/http'
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing'
@@ -5,18 +6,29 @@ import {
   OPERATOR_CONFIRM_ERRORS,
   operatorConfirmRequestSchema,
   operatorProposalSchema,
-  type OperatorProposal
+  type OperatorPlan,
+  type OperatorProposal,
+  type OperatorTurnResponse
 } from '@schemas/ai-operator.schema'
 import { GeminiService } from './gemini.service'
 import { MetadataRegistryService } from './metadata-registry.service'
 import { OperatorChatService } from './operator-chat.service'
 import { TranslationService } from './translation.service'
+import { UserService } from './user.service'
 import { environment } from '../../../environments/environment'
 
 const TURN = `${environment.authApiUrl}/api/v1/ai/operator/turn`
 const CONFIRM = `${environment.authApiUrl}/api/v1/ai/operator/confirm`
 
+const UNDO = `${environment.authApiUrl}/api/v1/ai/operator/undo`
+
 const WORDS: Record<string, string> = {
+  op_saved_update: 'עודכן: {name}',
+  op_step_failed: '{name} — {reason}',
+  op_step_skipped: '{name} — לא בוצע',
+  op_result_all: 'הכול בוצע ({count}).',
+  op_result_stopped: 'נעצרתי בשלב {n} מתוך {total}.',
+  op_undone: 'בוטל: {name}',
   op_saved_create: 'נוסף: {name}',
   op_cancelled: 'בוטל. שום דבר לא נשמר.'
 }
@@ -30,17 +42,36 @@ const PROPOSAL: OperatorProposal = {
   fields: { nameHebrew: 'ירקות הגליל' }
 }
 
+const step = (id: string, over: Partial<OperatorProposal> = {}): OperatorProposal => ({ ...PROPOSAL, id, ...over })
+const UPDATE = { action: 'F2', kind: 'update', type: 'clients', targetId: 'c1', fields: { phone: '052' } } as const
+const PLAN: OperatorPlan = {
+  planId: 'plan-0001',
+  steps: [
+    step('proposal-1'),
+    step('proposal-2', { ...UPDATE, label: 'דנה כהן' }),
+    step('proposal-3', { label: 'הדגים של משה' }),
+    step('proposal-4', { ...UPDATE, targetId: 'c2', label: 'אבי לוי' })
+  ]
+}
+/** What `/confirm` says about the first `count` steps. */
+const doneSteps = (count: number) =>
+  PLAN.steps.slice(0, count).map(({ id, action, kind, type, label }) => ({ id, action, kind, type, label }))
+const STOPPED = { error: 'already_exists', failedStep: 2, done: doneSteps(2) }
+
 describe('OperatorChatService (plan 1007)', () => {
+  const user = signal<{ _id: string } | null>({ _id: 'u1' })
   let chat: OperatorChatService
   let gemini: GeminiService
   let http: HttpTestingController
 
   beforeEach(() => {
+    user.set({ _id: 'u1' })
     TestBed.configureTestingModule({
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
         { provide: MetadataRegistryService, useValue: {} },
+        { provide: UserService, useValue: { user_: user } },
         { provide: TranslationService, useValue: { translate: (key: string) => WORDS[key] ?? key } }
       ]
     })
@@ -52,7 +83,7 @@ describe('OperatorChatService (plan 1007)', () => {
   afterEach(() => http.verify())
 
   /** Sends one question and answers it. */
-  async function ask(text: string, extra: { reply?: string; proposal?: OperatorProposal } = {}): Promise<void> {
+  async function ask(text: string, extra: Partial<OperatorTurnResponse> = {}): Promise<void> {
     const sent = chat.send(text)
     http.expectOne(TURN).flush({ reply: 'כן', steps: [], model: 'm', ...extra })
     await sent
@@ -152,7 +183,7 @@ describe('OperatorChatService (plan 1007)', () => {
 
   it('a proposal waits for the card', async () => {
     await ask('תוסיף ספק', { proposal: PROPOSAL })
-    expect(chat.pending()).toEqual(PROPOSAL)
+    expect(chat.pending()?.steps).toEqual([PROPOSAL])
     http.expectNone(CONFIRM)
   })
 
@@ -161,7 +192,8 @@ describe('OperatorChatService (plan 1007)', () => {
     const first = chat.confirm()
     const second = chat.confirm()
     const req = http.expectOne(CONFIRM)
-    expect(req.request.body).toEqual({ proposal: PROPOSAL })
+    expect(req.request.body).toEqual({ plan: { planId: 'proposal-1', steps: [PROPOSAL] } })
+    expect(operatorConfirmRequestSchema.safeParse(req.request.body).success).toBeTrue()
     req.flush({
       ok: true,
       planId: 'plan-0001',
@@ -198,7 +230,7 @@ describe('OperatorChatService (plan 1007)', () => {
     http.expectOne(CONFIRM).flush({ error: 'forbidden' }, { status: 403, statusText: 'error' })
     await refused
     expect(chat.errorKey()).toBe('op_err_forbidden')
-    expect(chat.pending()).toEqual(PROPOSAL)
+    expect(chat.pending()?.steps).toEqual([PROPOSAL])
 
     const stale = chat.confirm()
     http.expectOne(CONFIRM).flush({ error: 'changed_since' }, { status: 409, statusText: 'error' })
@@ -213,13 +245,164 @@ describe('OperatorChatService (plan 1007)', () => {
     http.expectOne(CONFIRM).flush({ error: 'action_off' }, { status: 403, statusText: 'error' })
     await off
     expect(chat.errorKey()).toBe('op_err_invalid')
-    expect(chat.pending()).toEqual(PROPOSAL)
+    expect(chat.pending()?.steps).toEqual([PROPOSAL])
 
     const usedUp = chat.confirm()
     http.expectOne(CONFIRM).flush({ error: 'already_used' }, { status: 409, statusText: 'error' })
     await usedUp
     expect(chat.errorKey()).toBe('op_err_invalid')
     expect(chat.pending()).toBeNull()
+  })
+
+  /** Asks for a plan and confirms it; the answer is `/confirm`'s. */
+  async function confirmPlan(body: object, status = 200): Promise<void> {
+    await ask('תעשה הכול', { plan: PLAN })
+    const run = chat.confirm()
+    http.expectOne(CONFIRM).flush(body, { status, statusText: status === 200 ? 'OK' : 'error' })
+    await run
+  }
+  const lastLine = (): string => chat.messages()[chat.messages().length - 1].text
+
+  it('a new account starts with an empty chat', async () => {
+    for (const next of [{ _id: 'u2' }, null]) {
+      user.set({ _id: 'u1' })
+      TestBed.flushEffects()
+      await ask('שאלה', { plan: PLAN })
+      const confirming = chat.confirm()
+      const late = chat.send('עוד שאלה')
+      chat.setDraft('טיוטה')
+      const [turn, confirm] = [http.expectOne(TURN), http.expectOne(CONFIRM)]
+      expect(chat.isConfirming()).toBeTrue()
+      user.set(next)
+      TestBed.flushEffects()
+      const isEmpty = (): void => {
+        expect(chat.messages()).toEqual([])
+        expect(chat.pending()).toBeNull()
+        expect(chat.result()).toBeNull()
+        expect(chat.draft()).toBe('')
+        expect(chat.isConfirming()).toBeFalse()
+      }
+      isEmpty()
+      turn.flush({ reply: 'סוד', steps: [], model: 'm', plan: PLAN })
+      confirm.flush({ ok: true, planId: PLAN.planId, steps: doneSteps(4) })
+      await Promise.all([late, confirming])
+      isEmpty()
+    }
+  })
+
+  it('the same account keeps its chat when its details change', async () => {
+    await ask('שאלה')
+    user.set({ _id: 'u1' })
+    TestBed.flushEffects()
+    expect(chat.messages().length).toBe(2)
+  })
+
+  it('a plan waits for the card', async () => {
+    const plan = { ...PLAN, steps: PLAN.steps.slice(0, 3) }
+    await ask('תעשה הכול', { plan })
+    expect(chat.pending()).toEqual(plan)
+    await ask('תוסיף ספק', { proposal: PROPOSAL })
+    expect(chat.pending()?.steps).toEqual([PROPOSAL])
+    http.expectNone(CONFIRM)
+  })
+
+  it('confirm sends the whole plan once', async () => {
+    await ask('תעשה הכול', { plan: PLAN })
+    const first = chat.confirm()
+    const second = chat.confirm()
+    expect(chat.isConfirming()).toBeTrue()
+    const req = http.expectOne(CONFIRM)
+    expect(req.request.body).toEqual({ plan: PLAN })
+    req.flush({ ok: true, planId: PLAN.planId, steps: doneSteps(4) })
+    await Promise.all([first, second])
+    expect(chat.isConfirming()).toBeFalse()
+  })
+
+  it('reports each step after the confirm', async () => {
+    await confirmPlan(STOPPED, 409)
+    expect(chat.result()?.lines.map((line) => line.state)).toEqual(['ok', 'ok', 'failed', 'skipped'])
+    expect(chat.result()?.stoppedAt).toBe(3)
+    expect(chat.pending()).toBeNull()
+    expect(chat.errorKey()).toBeNull()
+    expect(chat.messages().filter((m) => m.role === 'assistant').length).toBe(2)
+    expect(lastLine()).toBe('נעצרתי בשלב 3 מתוך 4.')
+
+    await confirmPlan({ ok: true, planId: PLAN.planId, steps: doneSteps(4) })
+    expect(chat.result()?.stoppedAt).toBeNull()
+    expect(lastLine()).toBe('הכול בוצע (4).')
+  })
+
+  it('undo sits on the last done line only', async () => {
+    await confirmPlan(STOPPED, 409)
+    expect(chat.result()?.undoIndex).toBe(1)
+    await confirmPlan({ error: 'forbidden', failedStep: 0, done: [] }, 403)
+    expect(chat.result()?.lines[0].state).toBe('failed')
+    expect(chat.result()?.undoIndex).toBeNull()
+  })
+
+  it('undo calls the route once and marks the line', async () => {
+    await confirmPlan(STOPPED, 409)
+    const first = chat.undo()
+    const second = chat.undo()
+    expect(chat.isUndoing()).toBeTrue()
+    const req = http.expectOne(UNDO)
+    expect(req.request.body).toEqual({ stepId: 'proposal-2' })
+    req.flush({ ok: true, undone: { kind: 'update', type: 'clients', targetId: 'c1', label: 'דנה כהן' } })
+    await Promise.all([first, second])
+    expect(chat.result()?.undone).toBeTrue()
+    expect(chat.result()?.undoIndex).toBeNull()
+    expect(chat.isUndoing()).toBeFalse()
+    expect(lastLine()).toBe('בוטל: דנה כהן')
+  })
+
+  it("undo shows the server's refusal", async () => {
+    await confirmPlan(STOPPED, 409)
+    const cases: [number, object, string, number | null][] = [
+      [409, { error: 'changed_since' }, 'op_undo_err_changed_since', 1],
+      [502, { error: 'unavailable' }, 'op_undo_err_unavailable', 1],
+      [500, {}, 'op_undo_err_unavailable', 1],
+      [404, { error: 'nothing_to_undo' }, 'op_undo_err_nothing_to_undo', null]
+    ]
+    for (const [status, body, key, undoIndex] of cases) {
+      const run = chat.undo()
+      http.expectOne(UNDO).flush(body, { status, statusText: 'error' })
+      await run
+      expect(chat.errorKey()).toBe(key)
+      expect(chat.result()?.undoIndex).toBe(undoIndex)
+      expect(chat.result()?.undone).toBeFalse()
+    }
+  })
+
+  it('a new conversation drops the plan and the result', async () => {
+    await confirmPlan(STOPPED, 409)
+    await ask('ועוד', { plan: PLAN, links: [{ label: 'קבלת סחורה', page: '/inventory' }] })
+    expect(chat.pending()).not.toBeNull()
+    expect(chat.result()).not.toBeNull()
+    chat.clear()
+    expect(chat.pending()).toBeNull()
+    expect(chat.result()).toBeNull()
+    expect(chat.links()).toEqual([])
+  })
+
+  it('keeps the links of the last answer only', async () => {
+    const links = [{ label: 'שליחת הזמנה לספק', page: '/suppliers/list' }]
+    await ask('תשלח הזמנה', { links })
+    expect(chat.links()).toEqual(links)
+    await ask('תודה')
+    expect(chat.links()).toEqual([])
+  })
+
+  it('answers a spending-cap 429 with its own line', async () => {
+    const cases: [object, string][] = [
+      [{ code: 'ai_error', geminiStatus: 429, spendCap: true }, 'op_error_ai_unavailable'],
+      [{ code: 'ai_error', geminiStatus: 429 }, 'op_error_busy'],
+      [{ code: 'ai_error', geminiStatus: 402 }, 'op_error_ai_unavailable']
+    ]
+    for (const [body, key] of cases) {
+      await failTurn(chat.send('שאלה'), 502, body)
+      expect(chat.errorKey()).toBe(key)
+      expect(chat.canRetry()).toBeTrue()
+    }
   })
 
   it('the proposal contract holds', () => {
