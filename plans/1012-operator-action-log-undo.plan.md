@@ -87,6 +87,23 @@ server/test/operator-write-route.test.js
 server/breadcrumbs.md
 docs/brain/component-families.md
 docs/brain/inventory.md
+server/test/admin-business-delete.test.js
+server/test/admin-platform.test.js
+server/test/business-data.test.js
+server/test/collections.test.js
+server/test/cross-business.test.js
+server/test/daily-prep.test.js
+server/test/event-quotes.test.js
+server/test/frontdesk-runs.test.js
+server/test/generic-lineage.test.js
+server/test/helpers/app.js
+server/test/invoice-memory.test.js
+server/test/menu-design-schema.test.js
+server/test/menu-import-schema.test.js
+server/test/operator-turn.test.js
+server/test/prep-sheets.test.js
+server/test/restaurant-registry.test.js
+docs/workflow-kit/manifest.json
 ```
 
 ## Read Scope
