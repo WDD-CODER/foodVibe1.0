@@ -127,6 +127,8 @@ server/breadcrumbs.md
 docs/brain/component-families.md
 docs/brain/inventory.md
 docs/workflow-kit/manifest.json
+server/test/operator-turn.test.js
+src/app/core/components/hero-fab/hero-fab.component.spec.ts
 ```
 
 ## Read Scope
