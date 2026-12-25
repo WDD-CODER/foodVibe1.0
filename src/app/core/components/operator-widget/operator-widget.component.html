@@ -52,7 +52,7 @@
         <app-chat-thread perspective="guest" [messages]="thread()" [typing]="chat.isSending()" [now]="now()" />
       }
       @if (chat.links().length > 0) {
-        <div class="op-links">
+        <div class="c-chip-group">
           @for (link of chat.links(); track $index) {
             <button
               type="button"
@@ -78,18 +78,18 @@
               >
                 @switch (line.state) {
                   @case ('ok') {
-                    <lucide-icon class="op-result__icon" name="circle-check" [size]="18"></lucide-icon>
+                    <lucide-icon name="circle-check" [size]="18"></lucide-icon>
                   }
                   @case ('failed') {
-                    <lucide-icon class="op-result__icon" name="circle-x" [size]="18"></lucide-icon>
+                    <lucide-icon name="circle-x" [size]="18"></lucide-icon>
                   }
                   @default {
-                    <lucide-icon class="op-result__icon" name="minus" [size]="18"></lucide-icon>
+                    <lucide-icon name="minus" [size]="18"></lucide-icon>
                   }
                 }
                 <div class="op-result__text">
                   @if (line.title) {
-                    <span class="op-result__step" data-testid="op-result-step">{{ line.title }}</span>
+                    <span class="op-step__note" data-testid="op-result-step">{{ line.title }}</span>
                   }
                   @if (undoneIndex() === i) {
                     <s dir="auto">{{ line.text }}</s>
@@ -160,7 +160,7 @@
                             </s>
                             <lucide-icon class="op-arrow" name="arrow-left" [size]="14"></lucide-icon>
                           }
-                          <div class="op-card__after" data-testid="op-card-after">
+                          <div data-testid="op-card-after">
                             <ng-container *ngTemplateOutlet="value; context: { $implicit: row.after }" />
                           </div>
                         </dd>

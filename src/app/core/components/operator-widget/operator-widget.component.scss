@@ -74,64 +74,6 @@
   justify-content: center;
 }
 
-.op-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-
-  margin-block-start: var(--space-2);
-}
-
-.op-result {
-  margin-block-start: var(--space-3);
-  padding-block-start: var(--space-3);
-  border-block-start: 1px solid var(--border-default);
-}
-
-.op-result__line {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2);
-
-  .op-result__icon {
-    flex-shrink: 0;
-
-    color: var(--color-text-muted);
-  }
-
-  &[data-state='ok'] .op-result__icon {
-    color: var(--color-success);
-  }
-
-  &[data-state='failed'] .op-result__icon {
-    color: var(--color-danger);
-  }
-
-  &[data-state='skipped'],
-  s {
-    color: var(--color-text-muted);
-  }
-}
-
-.op-result__text {
-  display: grid;
-  flex: 1 1 0;
-
-  min-inline-size: 60%;
-
-  overflow-wrap: anywhere;
-}
-
-.op-result__step {
-  color: var(--color-text-muted);
-  font-size: var(--fs-xs);
-}
-
-.op-result__undo {
-  margin-inline-start: auto;
-}
-
 .op-end {
   block-size: 0;
 }
@@ -178,6 +120,44 @@
   list-style: none;
 }
 
+.op-result {
+  margin-block-start: var(--space-3);
+  padding-block-start: var(--space-3);
+  border-block-start: 1px solid var(--border-default);
+}
+
+.op-result__line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+
+  &[data-state='ok'] > lucide-icon {
+    color: var(--color-success);
+  }
+
+  &[data-state='failed'] > lucide-icon {
+    color: var(--color-danger);
+  }
+
+  &[data-state='skipped'],
+  s {
+    color: var(--color-text-muted);
+  }
+}
+
+.op-result__text {
+  display: grid;
+  flex: 1 1 0;
+
+  min-inline-size: 60%;
+  overflow-wrap: anywhere;
+}
+
+.op-result__undo {
+  margin-inline-start: auto;
+}
+
 .op-step {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -185,7 +165,8 @@
 }
 
 .op-step__head {
-  display: flex;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
   align-items: baseline;
   gap: var(--space-2);
 }
@@ -250,10 +231,6 @@
   margin: 0;
   overflow-wrap: anywhere;
   white-space: pre-wrap;
-}
-
-.op-card__after {
-  min-inline-size: 0;
 }
 
 .op-step__note,
