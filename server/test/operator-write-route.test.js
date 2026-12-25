@@ -88,6 +88,7 @@ const clientCount = businessId => testDb().collection('clients').countDocuments(
 describe('POST /api/v1/ai/operator/confirm', () => {
   it('a turn with a proposal answers the card and writes nothing', async () => {
     queue = [
+      modelCall('load_skill', { id: 'suppliers' }),
       modelCall('propose_create', { type: 'suppliers', fields: JSON.stringify({ nameHebrew: SUPPLIER }) }),
       modelText('הכנתי כרטיס'),
     ];
@@ -245,7 +246,12 @@ describe('POST /api/v1/ai/operator/confirm', () => {
     expect(res.status).toBe(403);
     expect(res.body).toEqual(failed('forbidden'));
 
-    queue = [modelCall('propose_create', { type: 'suppliers', fields: { nameHebrew: SUPPLIER } }), modelText('אי אפשר')];
+    // Staff may not load the suppliers skill; with another one loaded the supplier is still refused.
+    queue = [
+      modelCall('load_skill', { id: 'products' }),
+      modelCall('propose_create', { type: 'suppliers', fields: { nameHebrew: SUPPLIER } }),
+      modelText('אי אפשר'),
+    ];
     const turned = await turn(staff);
     expect(turned.status).toBe(200);
     expect(turned.body).not.toHaveProperty('proposal');

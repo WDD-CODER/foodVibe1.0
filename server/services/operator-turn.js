@@ -4,11 +4,19 @@
  * itself. The content of the model goes back exactly as it came, so every `thoughtSignature` stays on its own part.
  * Plan 1011: the proposals of a turn become one plan, in call order.
  * Plan 1012: a turn holds either a plan or one undo card, never both.
+ * Plan 1013: two stages. The model first sees the skill index and reading tools; after `load_skill` it gets the tools of
+ * that skill only, and a call to a tool it was not offered runs nothing.
  */
 const { OPERATOR_TOOL_ROUNDS } = require('../generated/schemas/ai-operator.schema');
+const {
+  OPERATOR_MAX_SKILLS_PER_TURN, loadSkillArgsSchema,
+} = require('../generated/schemas/ai-operator-skill.schema');
 const { newId } = require('../utils/id');
 const defaultPolicy = require('../operator/policy');
-const { buildOperatorBody } = require('./operator-prompt');
+const { LOG_META } = require('../operator/action-log');
+const { skillIndex, skillIndexText, loadSkill, allSkills } = require('../operator/skills');
+const { STAGE_ONE_TOOLS, RESOLVER_NAMES, runSkillTool } = require('../operator/skill-tools');
+const { buildOperatorBody, OPERATOR_PROMPT_VERSION } = require('./operator-prompt');
 const { runTool } = require('./operator-tools');
 const { WRITE_TOOLS, runWriteTool } = require('./operator-write-tools');
 const { UNDO_TOOLS, runUndoTool } = require('./operator-undo');
@@ -44,15 +52,60 @@ function planOf(proposals) {
   };
 }
 
+/**
+ * `load_skill`: the skill's text and tools, or why not.
+ * @returns `{ result }`, with `loaded` when the skill is now the turn's skill.
+ */
+function loadForTurn(args, { loads, role, actions }) {
+  const parsed = loadSkillArgsSchema.safeParse(args ?? {});
+  if (!parsed.success) return { result: { error: 'bad_args' } };
+  const { id } = parsed.data;
+  if (!allSkills().some(skill => skill.id === id)) {
+    return { result: { error: 'unknown_skill', skills: skillIndex({ role, actions }).map(skill => skill.id) } };
+  }
+  const loaded = loadSkill(id, { role, actions });
+  if (!loaded) return { result: { error: 'not_allowed' } };
+  if (loads >= OPERATOR_MAX_SKILLS_PER_TURN) return { result: { error: 'too_many_skills' } };
+  return { result: loaded, loaded };
+}
+
 /** @returns `{ ok: true, reply, steps, model, plan?, proposal?, undo?, undoTargetStepId? }` or `{ ok: false, failure }`. */
 async function runOperatorTurn({ messages, ask, api, log, now = new Date(), user, policy = defaultPolicy }) {
-  const body = buildOperatorBody({ messages, now, toolsAllowed: true, user, policy });
-  const lastBody = buildOperatorBody({ messages, now, toolsAllowed: false, user, policy });
-  const contents = [...body.contents];
+  const role = user?.businessRole;
+  const actions = policy.enabledActions(role);
+  const index = skillIndexText({ role, actions });
+  let skill = null;
+  let loads = 0;
+  const offered = () => (skill ? [...skill.tools, 'load_skill'] : STAGE_ONE_TOOLS);
+  const bodyOf = toolsAllowed => buildOperatorBody({
+    messages, now, toolsAllowed, user, policy, toolNames: offered(), skillIndexText: index,
+  });
+  const contents = [...bodyOf(true).contents];
   const steps = [];
   const proposals = [];
   let held = null;
-  const run = async (name, args) => {
+
+  const load = args => {
+    const { result, loaded } = loadForTurn(args, { loads, role, actions });
+    if (loaded) {
+      skill = loaded;
+      loads += 1;
+      log.info({ event: 'operator.tool.ok', tool: 'load_skill', status: null, ms: 0 });
+    } else {
+      log.warn({ event: 'operator.tool.failed', tool: 'load_skill', status: result.error, ms: 0 });
+    }
+    return result;
+  };
+  /** `names` are the tools of the request the model answered, not of a skill it loads in the same answer. */
+  const run = async (name, args, names) => {
+    if (!names.includes(name)) {
+      const error = skill ? 'not_in_skill' : 'load_skill_first';
+      // The name comes from the model: it does not reach the log.
+      log.warn({ event: 'operator.tool.failed', tool: 'not_offered', status: error, ms: 0 });
+      return { error };
+    }
+    if (name === 'load_skill') return load(args);
+    if (RESOLVER_NAMES.has(name)) return runSkillTool(name, args, { api, user, log });
     if (UNDO_NAMES.has(name)) {
       if (held && name === 'undo_last') return { error: 'undo_pending' };
       return runUndoTool(name, args, { api, log, user, policy, now, planMade: proposals.length > 0 });
@@ -69,7 +122,8 @@ async function runOperatorTurn({ messages, ask, api, log, now = new Date(), user
   };
 
   for (let round = 1; round <= OPERATOR_TOOL_ROUNDS; round++) {
-    const call = await ask({ ...body, contents: [...contents] });
+    const names = offered();
+    const call = await ask({ ...bodyOf(true), contents: [...contents] });
     if (call.kind !== 'ok') return { ok: false, failure: call };
     const calls = partsOf(call.data).filter(p => p.functionCall);
     if (calls.length === 0) return answer(call);
@@ -78,7 +132,14 @@ async function runOperatorTurn({ messages, ask, api, log, now = new Date(), user
     const responses = [];
     for (const { functionCall } of calls) {
       const { name, args, id } = functionCall;
-      const result = await run(name, args);
+      const result = await run(name, args, names);
+      // What the action log keeps about a proposal; a symbol key, so it never leaves the server.
+      if (result.proposal) {
+        result.proposal[LOG_META] = {
+          promptVersion: OPERATOR_PROMPT_VERSION,
+          ...(skill && { skill: { id: skill.id, version: skill.version } }),
+        };
+      }
       // The proposal goes to the member; the model only hears that a card waits.
       let response = result;
       if (result.proposal && UNDO_NAMES.has(name)) {
@@ -95,7 +156,7 @@ async function runOperatorTurn({ messages, ask, api, log, now = new Date(), user
     contents.push({ role: 'user', parts: responses });
   }
 
-  const call = await ask({ ...lastBody, contents: [...contents] });
+  const call = await ask({ ...bodyOf(false), contents: [...contents] });
   if (call.kind !== 'ok') return { ok: false, failure: call };
   return answer(call);
 }

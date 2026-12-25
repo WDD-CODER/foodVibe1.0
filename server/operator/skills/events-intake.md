@@ -1,0 +1,27 @@
+---
+id: "events-intake"
+title: "Event intake"
+version: 1
+useWhen: ["פתיחת אירוע חדש", "עדכון תאריך או מספר אורחים באירוע", "open a new event", "change the date or the guests of an event"]
+actions: ["E1", "E2", "E3"]
+tools: ["resolve_item", "resolve_key", "find_items", "get_item", "propose_create", "propose_update"]
+slots: [{"name": "name", "required": true}, {"name": "clientId", "required": false, "resolver": "resolve_item"}, {"name": "eventDate", "required": false}, {"name": "guestCount", "required": true}, {"name": "eventType", "required": true, "resolver": "resolve_key"}, {"name": "servingType", "required": true, "resolver": "resolve_key"}]
+---
+Use it to open an event or to change its details.
+
+1. The client first: resolve_item with type clients. On not_found, ask who the client is.
+2. The date is YYYY-MM-DD, from the member's words and today's date. Unsure of the day: ask.
+3. Event type and serving type go through resolve_key (families eventType and menuType).
+4. A new event has sections []. Never write prices, payments, costs or any other money field.
+5. Moving an event to another stage has no tool yet: say so and point to the page /menu-library.
+6. From the deposit stage on an event needs its date: relay the answer of the data API.
+
+Example. "תפתח אירוע חתונה לדנה לוי ב-2027-05-20, 120 אורחים, בופה"
+call: resolve_item {"type": "clients", "name": "דנה לוי"}
+call: resolve_key {"family": "eventType", "text": "חתונה"}
+call: resolve_key {"family": "menuType", "text": "בופה / משפחתי"}
+call: propose_create {"type": "menuEvents", "fields": {"name": "חתונה - דנה לוי", "clientId": "<id from resolve_item>", "eventDate": "2027-05-20", "guestCount": 120, "eventType": "<key from resolve_key>", "servingType": "<key from resolve_key>", "sections": []}}
+
+Example. "באירוע של אבי יהיו 90 אורחים"
+call: find_items {"type": "menuEvents", "text": "אבי"}
+call: propose_update {"type": "menuEvents", "id": "<_id from find_items>", "fields": {"guestCount": 90}}
