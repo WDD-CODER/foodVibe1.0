@@ -281,3 +281,4 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - `e2e/ui/1014-1` to `1014-5`: written, not run.
 - `docs/workflow-kit/manifest.json` not changed: `server/` is not in the manifest inventory.
 - The plan's case "shows a list value as comma separated text" of plan 1009 is replaced: days now show as chips.
+- Retry, finding undone-1: `pnpm exec ng build` -> exit 0 (CommonJS dependency warnings only).
