@@ -3,6 +3,7 @@
  * Plan 1006: one turn of the operator assistant. The model call comes in as `ask`; this file does not call the model
  * itself. The content of the model goes back exactly as it came, so every `thoughtSignature` stays on its own part.
  * Plan 1011: the proposals of a turn become one plan, in call order.
+ * Plan 1012: a turn holds either a plan or one undo card, never both.
  */
 const { OPERATOR_TOOL_ROUNDS } = require('../generated/schemas/ai-operator.schema');
 const { newId } = require('../utils/id');
@@ -10,8 +11,15 @@ const defaultPolicy = require('../operator/policy');
 const { buildOperatorBody } = require('./operator-prompt');
 const { runTool } = require('./operator-tools');
 const { WRITE_TOOLS, runWriteTool } = require('./operator-write-tools');
+const { UNDO_TOOLS, runUndoTool } = require('./operator-undo');
 
 const WRITE_NAMES = new Set(WRITE_TOOLS.map(tool => tool.name));
+const UNDO_NAMES = new Set(UNDO_TOOLS.map(tool => tool.name));
+
+const PENDING_UNDO = Object.freeze({
+  pending: true,
+  note: 'A card to undo this is shown to the member. Nothing is undone until the member confirms.',
+});
 
 const pendingStep = step => ({
   pending: true,
@@ -36,17 +44,28 @@ function planOf(proposals) {
   };
 }
 
-/** @returns `{ ok: true, reply, steps, model, plan?, proposal? }` or `{ ok: false, failure }`. */
+/** @returns `{ ok: true, reply, steps, model, plan?, proposal?, undo?, undoTargetStepId? }` or `{ ok: false, failure }`. */
 async function runOperatorTurn({ messages, ask, api, log, now = new Date(), user, policy = defaultPolicy }) {
   const body = buildOperatorBody({ messages, now, toolsAllowed: true, user, policy });
   const lastBody = buildOperatorBody({ messages, now, toolsAllowed: false, user, policy });
   const contents = [...body.contents];
   const steps = [];
   const proposals = [];
+  let held = null;
+  const run = async (name, args) => {
+    if (UNDO_NAMES.has(name)) {
+      if (held && name === 'undo_last') return { error: 'undo_pending' };
+      return runUndoTool(name, args, { api, log, user, policy, now, planMade: proposals.length > 0 });
+    }
+    if (!WRITE_NAMES.has(name)) return runTool(name, args, { api, log, user, policy });
+    if (held) return { error: 'undo_pending' };
+    return runWriteTool(name, args, { api, log, user, policy, stepsMade: proposals.length });
+  };
   const answer = call => {
     const reply = textOf(call.data);
     if (!reply) return { ok: false, failure: { kind: 'empty_answer' } };
-    return { ok: true, reply, steps, model: call.model, ...planOf(proposals) };
+    const undo = held && { undo: held.proposal, undoTargetStepId: held.targetStepId };
+    return { ok: true, reply, steps, model: call.model, ...planOf(proposals), ...undo };
   };
 
   for (let round = 1; round <= OPERATOR_TOOL_ROUNDS; round++) {
@@ -59,12 +78,16 @@ async function runOperatorTurn({ messages, ask, api, log, now = new Date(), user
     const responses = [];
     for (const { functionCall } of calls) {
       const { name, args, id } = functionCall;
-      const result = WRITE_NAMES.has(name)
-        ? await runWriteTool(name, args, { api, log, user, policy, stepsMade: proposals.length })
-        : await runTool(name, args, { api, log, user, policy });
+      const result = await run(name, args);
       // The proposal goes to the member; the model only hears that a card waits.
-      if (result.proposal) proposals.push(result.proposal);
-      const response = result.proposal ? pendingStep(proposals.length) : result;
+      let response = result;
+      if (result.proposal && UNDO_NAMES.has(name)) {
+        held = result;
+        response = PENDING_UNDO;
+      } else if (result.proposal) {
+        proposals.push(result.proposal);
+        response = pendingStep(proposals.length);
+      }
       responses.push({ functionResponse: { name, ...(id !== undefined && { id }), response } });
       const count = result.proposal ? 1 : result.matched ?? result.count ?? (result.item ? 1 : 0);
       steps.push({ tool: name, ok: !result.error, count });

@@ -87,12 +87,18 @@ export const operatorProposalSchema = z.strictObject({
   fields: proposalValuesSchema,
   before: proposalValuesSchema.optional(),
   baseUpdatedAt: z.number().optional(),
+  /** Plan 1012: what an undo card takes back. */
+  undoOf: z.strictObject({
+    kind: z.enum(OPERATOR_PROPOSAL_KINDS),
+    type: z.enum(OPERATOR_READ_TYPES),
+    label: z.string().max(OPERATOR_LABEL_MAX),
+  }).optional(),
 }).refine(({ kind, fields }) => {
   const count = Object.keys(fields ?? {}).length;
   if (kind === 'create' || kind === 'update') return count >= 1 && count <= OPERATOR_PROPOSAL_MAX_FIELDS;
-  return kind === 'special' || count === 0;
+  return kind === 'special' ? count <= OPERATOR_PROPOSAL_MAX_FIELDS : count === 0;
 }, {
-  message: 'a create or update has 1 to 40 fields, a trash or restore none',
+  message: 'a create or update has 1 to 40 fields, a trash or restore none, a special action at most 40',
   path: ['fields'],
 }).refine(({ kind, targetId }) => kind === 'special' || (kind === 'create') === (targetId === undefined), {
   message: 'a create has no targetId; an update, trash or restore has one',
@@ -114,6 +120,20 @@ export const operatorTurnResponseSchema = z.strictObject({
   plan: operatorPlanSchema.optional(),
   /** Only when the plan has one step. */
   proposal: operatorProposalSchema.optional(),
+  /** Plan 1012: the card that takes the member's last change back; never together with a plan. */
+  undo: operatorProposalSchema.optional(),
+});
+
+export const operatorUndoRequestSchema = z.strictObject({ proposal: operatorProposalSchema });
+
+export const operatorUndoResponseSchema = z.strictObject({
+  ok: z.literal(true),
+  undone: z.strictObject({
+    kind: z.enum(OPERATOR_PROPOSAL_KINDS),
+    type: z.enum(OPERATOR_READ_TYPES),
+    targetId: z.string(),
+    label: z.string(),
+  }),
 });
 
 export const OPERATOR_CONFIRM_ERRORS = [
@@ -121,6 +141,9 @@ export const OPERATOR_CONFIRM_ERRORS = [
   'action_off', 'money_forbidden', 'missing_fields', 'unknown_key', 'unknown_link', 'already_used', 'in_use',
   'not_restorable', 'conflict',
 ] as const;
+
+/** Plan 1012: what `/undo` may answer. The two codes of its own never come from `/confirm`. */
+export const OPERATOR_UNDO_ERRORS = [...OPERATOR_CONFIRM_ERRORS, 'nothing_to_undo', 'cannot_undo'] as const;
 
 export const operatorConfirmRequestSchema = z.union([
   z.strictObject({ plan: operatorPlanSchema }),
