@@ -100,11 +100,14 @@ describe('HeroFabComponent', () => {
     const find = (fixture: ComponentFixture<HeroFabComponent>, selector: string): HTMLElement | null =>
       fixture.nativeElement.querySelector(selector)
 
-    const openAssistant = (url: string): ComponentFixture<HeroFabComponent> => {
+    // The widget is a @defer block: wait for it to load before looking for it.
+    const openAssistant = async (url: string): Promise<ComponentFixture<HeroFabComponent>> => {
       const fixture = create(url)
       find(fixture, '[data-testid="fab-main"]')!.click()
       fixture.detectChanges()
       find(fixture, '[data-testid="fab-assistant"]')!.click()
+      fixture.detectChanges()
+      await fixture.whenStable()
       fixture.detectChanges()
       return fixture
     }
@@ -121,14 +124,14 @@ describe('HeroFabComponent', () => {
       expect(fixture.nativeElement.children.length).toBe(0)
     })
 
-    it('the assistant option opens the widget and closes the menu', () => {
-      const fixture = openAssistant('/dashboard')
+    it('the assistant option opens the widget and closes the menu', async () => {
+      const fixture = await openAssistant('/dashboard')
       expect(find(fixture, 'app-operator-widget')).not.toBeNull()
       expect(fixture.componentInstance.isExpanded_()).toBeFalse()
     })
 
     it('closing the widget gives the focus back to the main button', async () => {
-      const fixture = openAssistant('/dashboard')
+      const fixture = await openAssistant('/dashboard')
       const widget = fixture.debugElement.query(By.directive(OperatorWidgetComponent))
       const closed = new Promise<void>((resolve) =>
         (widget.componentInstance as OperatorWidgetComponent).closed.subscribe(() => resolve())
@@ -141,20 +144,20 @@ describe('HeroFabComponent', () => {
       expect(document.activeElement).toBe(find(fixture, '.fab-main'))
     })
 
-    it('the widget stays when the page changes', () => {
-      const fixture = openAssistant('/dashboard')
+    it('the widget stays when the page changes', async () => {
+      const fixture = await openAssistant('/dashboard')
       const events = TestBed.inject(Router).events as unknown as Subject<NavigationEnd>
       events.next(new NavigationEnd(1, '/inventory/list', '/inventory/list'))
       fixture.detectChanges()
       expect(find(fixture, 'app-operator-widget')).not.toBeNull()
     })
 
-    it('lifts the widget on the page with a bottom bar', () => {
-      const raised = (url: string): boolean =>
-        find(openAssistant(url), '[data-testid="op-widget"]')!.classList.contains('above-bar')
-      expect(raised('/menu-intelligence')).toBeTrue()
+    it('lifts the widget on the page with a bottom bar', async () => {
+      const raised = async (url: string): Promise<boolean> =>
+        find(await openAssistant(url), '[data-testid="op-widget"]')!.classList.contains('above-bar')
+      expect(await raised('/menu-intelligence')).toBeTrue()
       TestBed.resetTestingModule()
-      expect(raised('/dashboard')).toBeFalse()
+      expect(await raised('/dashboard')).toBeFalse()
     })
   })
 
