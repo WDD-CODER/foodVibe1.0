@@ -13,7 +13,9 @@ test('1009-2: confirm closes the card and adds the line', async ({ page, context
         steps: [],
         model: 'm',
         proposal: {
-          action: 'create',
+          id: 'proposal-1',
+          action: 'C1',
+          kind: 'create',
           type: 'suppliers',
           label: 'ירקות הגליל',
           fields: { nameHebrew: 'ירקות הגליל', phone: '0501234567' }
@@ -22,7 +24,15 @@ test('1009-2: confirm closes the card and adds the line', async ({ page, context
     })
   )
   await page.route('**/api/v1/ai/operator/confirm', (route) =>
-    route.fulfill({ json: { ok: true, action: 'create', type: 'suppliers', id: 's1', label: 'ירקות הגליל' } })
+    route.fulfill({
+      json: {
+        ok: true,
+        planId: 'plan-0001',
+        steps: [
+          { id: 'proposal-1', action: 'C1', kind: 'create', type: 'suppliers', targetId: 's1', label: 'ירקות הגליל' }
+        ]
+      }
+    })
   )
   await page.goto('/dashboard')
   await page.locator('[data-testid="fab-main"]').click()
