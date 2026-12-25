@@ -5116,6 +5116,13 @@
     "op_err_changed_since": "הפריט השתנה מאז ההצעה. בקשו מהעוזר שוב.",
     "op_err_already_exists": "כבר יש פריט כזה",
     "op_err_invalid": "אי אפשר לשמור את זה כך",
-    "op_err_unavailable": "השמירה לא הצליחה. נסו שוב."
+    "op_err_unavailable": "השמירה לא הצליחה. נסו שוב.",
+    "op_fab_label": "העוזר",
+    "op_close": "סגירה",
+    "op_starter_1": "יש לי עגבניות?",
+    "op_starter_2": "כמה ספקים יש לי?",
+    "op_starter_3": "אילו אירועים יש השבוע?",
+    "op_starter_4": "תוסיף ספק חדש",
+    "op_error_ai_unavailable": "שירות ה-AI לא זמין כרגע — בדקו את חשבון ה-AI"
   }
 }

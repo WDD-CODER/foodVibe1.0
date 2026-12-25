@@ -23,7 +23,7 @@ const DROP_PROPOSAL_ERRORS: readonly OperatorConfirmError[] = ['changed_since', 
 
 /**
  * Plan 1007: the one conversation with the operator assistant. It lives in memory only (a reload starts a new one)
- * and survives leaving the page. Nothing is written without `confirm()`.
+ * and, with the typed line, survives closing the widget and moving to another page (plan 1009). Nothing is written without `confirm()`.
  */
 @Injectable({ providedIn: 'root' })
 export class OperatorChatService {
@@ -43,6 +43,10 @@ export class OperatorChatService {
   private readonly pending_ = signal<OperatorProposal | null>(null)
   readonly pending = this.pending_.asReadonly()
 
+  private readonly draft_ = signal('')
+  /** The typed line that was not sent yet. */
+  readonly draft = this.draft_.asReadonly()
+
   readonly canRetry = computed(() => {
     const list = this.messages_()
     return !!this.errorKey_() && list[list.length - 1]?.role === 'user'
@@ -52,9 +56,14 @@ export class OperatorChatService {
   /** Raised by `clear()`, so an answer to the old conversation is dropped. */
   private generation_ = 0
 
+  setDraft(text: string): void {
+    this.draft_.set(text)
+  }
+
   async send(text: string): Promise<void> {
     const trimmed = text.trim().slice(0, OPERATOR_TEXT_MAX)
     if (!trimmed || this.isSending_()) return
+    this.draft_.set('')
     this.pending_.set(null)
     this.errorKey_.set(null)
     this.addLine_('user', trimmed)
@@ -106,6 +115,7 @@ export class OperatorChatService {
   clear(): void {
     this.generation_++
     this.messages_.set([])
+    this.draft_.set('')
     this.pending_.set(null)
     this.errorKey_.set(null)
     this.isSending_.set(false)
@@ -152,6 +162,8 @@ export class OperatorChatService {
     if (status === 429) return code === 'daily_limit_reached' ? 'ai_daily_limit_reached_all' : 'ai_limit_reached'
     if (status === 504) return 'op_error_timeout'
     if (status === 503) return 'ai_menu_error_not_configured'
+    // The AI account itself has no credit: "busy, try again" would be wrong.
+    if (err instanceof HttpErrorResponse && err.error?.geminiStatus === 402) return 'op_error_ai_unavailable'
     return code === 'ai_error' ? 'op_error_busy' : 'op_error_generic'
   }
 }

@@ -3,10 +3,13 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  DestroyRef,
   effect,
   ElementRef,
   inject,
   Injector,
+  input,
+  output,
   signal,
   viewChild
 } from '@angular/core'
@@ -20,7 +23,6 @@ import { TranslatePipe } from 'src/app/core/pipes/translation-pipe.pipe'
 import { ChatThreadComponent } from 'src/app/shared/chat-thread/chat-thread.component'
 import { EmptyStateComponent } from 'src/app/shared/empty-state/empty-state.component'
 import { LoaderComponent } from 'src/app/shared/loader/loader.component'
-import { PageHeaderComponent } from 'src/app/shared/page-header/page-header.component'
 import { ScrollAreaComponent } from 'src/app/shared/scroll-area/scroll-area.component'
 import { DisabledWhyDirective } from 'src/app/shared/tooltip/disabled-why.directive'
 
@@ -31,14 +33,18 @@ export interface OperatorCardRow {
   before: string | null
 }
 
+/** The example questions of an empty chat. */
+const STARTER_KEYS = ['op_starter_1', 'op_starter_2', 'op_starter_3', 'op_starter_4'] as const
+
 const snakeCase = (value: string): string => value.replace(/[A-Z]/g, (c) => `_${c.toLowerCase()}`)
 
 /**
- * Plan 1007: the chat page of the operator assistant (`/assistant`). The conversation lives in `OperatorChatService`
- * a proposed change shows as a card and nothing is saved until the confirm button is pressed.
+ * Plan 1009: the operator assistant as a small panel, opened from the floating button. It is created on open and
+ * destroyed on close; the conversation and the typed line live in `OperatorChatService`. A proposed change shows as a
+ * card and nothing is saved until the confirm button is pressed.
  */
 @Component({
-  selector: 'app-assistant-page',
+  selector: 'app-operator-widget',
   standalone: true,
   imports: [
     LucideAngularModule,
@@ -46,28 +52,37 @@ const snakeCase = (value: string): string => value.replace(/[A-Z]/g, (c) => `_${
     ChatThreadComponent,
     EmptyStateComponent,
     LoaderComponent,
-    PageHeaderComponent,
     ScrollAreaComponent,
     DisabledWhyDirective
   ],
-  templateUrl: './assistant.page.html',
-  styleUrl: './assistant.page.scss',
+  templateUrl: './operator-widget.component.html',
+  styleUrl: './operator-widget.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class AssistantPage {
+export class OperatorWidgetComponent {
   protected readonly chat = inject(OperatorChatService)
   private readonly gemini_ = inject(GeminiService)
   private readonly translation_ = inject(TranslationService)
   private readonly injector_ = inject(Injector)
 
-  protected readonly textMax = OPERATOR_TEXT_MAX
-  protected readonly draft_ = signal('')
+  /** Sits higher, on the page whose bottom bar lifts the floating button. */
+  readonly raised = input(false)
 
+  /** The widget is done: its fade-out ended. */
+  readonly closed = output<void>()
+
+  protected readonly textMax = OPERATOR_TEXT_MAX
+  protected readonly starterKeys = STARTER_KEYS
+  protected readonly closing_ = signal(false)
+  private isDestroyed_ = false
+
+  private readonly panel_ = viewChild.required<ElementRef<HTMLElement>>('panel')
+  private readonly closeButton_ = viewChild.required<ElementRef<HTMLButtonElement>>('closeButton')
   private readonly box_ = viewChild<ElementRef<HTMLTextAreaElement>>('box')
   private readonly end_ = viewChild<ElementRef<HTMLElement>>('end')
   private readonly confirmButton_ = viewChild<ElementRef<HTMLButtonElement>>('confirmButton')
 
-  protected readonly thread_ = computed<Message[]>(() =>
+  protected readonly thread = computed<Message[]>(() =>
     this.chat.messages().map((line) => ({
       _id: line.id,
       businessId: '',
@@ -82,23 +97,34 @@ export class AssistantPage {
     }))
   )
 
-  protected readonly now_ = computed(() => {
+  protected readonly now = computed(() => {
     this.chat.messages()
     return Date.now()
   })
 
-  protected readonly modelSwitch_ = computed(() => this.gemini_.modelSwitch())
+  protected readonly modelSwitch = computed(() => this.gemini_.modelSwitch())
 
   constructor() {
-    // After a new message or card: show the newest line; a new card also takes the focus.
+    inject(DestroyRef).onDestroy(() => (this.isDestroyed_ = true))
+
+    afterNextRender(() => {
+      const target = this.confirmButton_() ?? this.box_() ?? this.closeButton_()
+      target.nativeElement.focus({ preventScroll: true })
+    })
+
+    // After a new message or card: show the newest line. A new card takes the focus, and gives it back to the box.
+    let hadCard = false
     effect(() => {
       const count = this.chat.messages().length
       const card = this.chat.pending()
+      const cardGone = hadCard && !card
+      hadCard = !!card
       if (!count && !card) return
       afterNextRender(
         () => {
           this.scrollToEnd_()
           if (card) this.confirmButton_()?.nativeElement.focus()
+          else if (cardGone && document.activeElement === document.body) this.box_()?.nativeElement.focus()
         },
         { injector: this.injector_ }
       )
@@ -107,25 +133,58 @@ export class AssistantPage {
 
   protected sendDisabledWhy(): string | null {
     if (this.chat.isSending()) return this.translation_.translate('op_why_sending')
-    return this.draft_().trim() ? null : this.translation_.translate('op_why_empty')
+    return this.chat.draft().trim() ? null : this.translation_.translate('op_why_empty')
   }
 
   protected newChatDisabledWhy(): string | null {
     return this.chat.messages().length ? null : this.translation_.translate('op_why_no_chat')
   }
 
-  protected onKeydown(event: Event): void {
+  protected onEnter(event: Event): void {
     const key = event as KeyboardEvent
     if (key.shiftKey || key.isComposing) return
     key.preventDefault()
     this.submit()
   }
 
+  protected onEscape(event: Event): void {
+    // Escape goes one step back: nothing on the page behind reacts to the same press.
+    event.stopPropagation()
+    this.close()
+  }
+
+  protected cancelCard(event: Event): void {
+    event.stopPropagation()
+    this.chat.cancel()
+  }
+
+  protected close(): void {
+    if (this.closing_()) return
+    this.closing_.set(true)
+    afterNextRender(
+      () => {
+        // The fade-out; under reduced motion there is none and the list is empty.
+        const fades = this.panel_().nativeElement.getAnimations()
+        void Promise.allSettled(fades.map((fade) => fade.finished)).then(() => {
+          if (!this.isDestroyed_) this.closed.emit()
+        })
+      },
+      { injector: this.injector_ }
+    )
+  }
+
   protected submit(event?: Event): void {
     event?.preventDefault()
-    const text = this.draft_()
+    const text = this.chat.draft()
     if (!text.trim() || this.chat.isSending()) return
-    this.draft_.set('')
+    this.ask_(text)
+  }
+
+  protected askStarter(key: string): void {
+    this.ask_(this.translation_.translate(key))
+  }
+
+  private ask_(text: string): void {
     const box = this.box_()?.nativeElement
     if (box) {
       box.value = ''
