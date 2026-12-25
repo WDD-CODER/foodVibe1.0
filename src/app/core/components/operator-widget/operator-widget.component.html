@@ -88,7 +88,7 @@
                     type="button"
                     class="c-btn-ghost c-btn-ghost--sm op-result__undo"
                     data-testid="op-undo"
-                    [attr.title]="'op_undo_label' | translatePipe"
+                    [attr.aria-label]="'op_undo_label' | translatePipe"
                     [appDisabledWhy]="busyWhy()"
                     (click)="chat.undo()"
                   >

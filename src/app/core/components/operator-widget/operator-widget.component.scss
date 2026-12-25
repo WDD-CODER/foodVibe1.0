@@ -133,6 +133,8 @@
   display: flex;
   align-items: baseline;
   gap: var(--space-2);
+
+  min-inline-size: 0;
 }
 
 .op-step__num {
