@@ -591,3 +591,21 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 - [ ] A6: Wire the npm script
 - [ ] A7: Prove the check with temporary trees
 - [ ] A8: Record the new files
+
+### Plan 1017 — The assistant sends an order, a quote, a request answer or a WhatsApp reply only after the member confirms its exact text, the three "never" rows cannot be switched on
+- [ ] A1: Follow the owner's list and make the three never rows unswitchable
+- [ ] A2: Let an order and a quote show their e-mail before it is sent
+- [ ] A3: Describe the four sends once
+- [ ] A4: Give the model the tool that prepares a send
+- [ ] A5: Send only after the confirm and never offer an undo
+- [ ] A6: Write the sends skill and link its process pages
+- [ ] A7: Show the message on the card and say "sent"
+- [ ] A8: Prove the sends
+- [ ] A9: Record the new pieces and the owner's rule
+
+### Plan 1018 — The member can attach a photo to the assistant chat, and the assistant reads it, fills what it can and asks once for the rest
+- [ ] A1: Let a turn carry one photo
+- [ ] A2: Teach the products skill to read a photo
+- [ ] A3: Let the member attach a photo in the chat
+- [ ] A4: Prove the photo
+- [ ] A5: Record the new piece
