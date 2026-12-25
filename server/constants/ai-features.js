@@ -34,6 +34,8 @@ const AI_FEATURES = Object.freeze([
   'menu_design_background',
   // Plan 841: the dishes read from a menu photo or pasted menu text.
   'menu_import_dishes',
+  // Plan 1006: every model call of the operator assistant's turn.
+  'operator_turn',
 ]);
 
 function isAiFeature(key) {

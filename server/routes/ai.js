@@ -124,6 +124,7 @@ router.use('/stock', require('./ai/stock'));
 router.use('/frontdesk', require('./ai/frontdesk'));
 router.use('/menu-design', require('./ai/menu-design'));
 router.use('/menu-import', require('./ai/menu-import'));
+router.use('/operator', require('./ai/operator'));
 
 /** Plan 580: usage context for callGemini; `ids` lets the outcome tracker mark refused answers. */
 function usageOf(req) {
@@ -444,7 +445,7 @@ function respondFromGeminiFailure(res, result) {
     case 'model_removed':
       return badRequest(res, 'model_removed', { model: result.model });
     case 'gemini_error':
-      return res.status(502).json({ error: `Gemini API error: ${result.status}`, geminiMessage: result.message, code: 'ai_error' });
+      return res.status(502).json({ error: `Gemini API error: ${result.status}`, geminiMessage: result.message, code: 'ai_error', geminiStatus: result.status });
     case 'timeout':
       return res.status(504).json({ error: 'Gemini request timed out', code: 'timeout' });
     default:

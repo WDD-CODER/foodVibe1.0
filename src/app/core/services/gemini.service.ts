@@ -32,6 +32,7 @@ import type {
   LogisticsExtractResponse
 } from '@schemas/logistics/extract.schema'
 import { INVOICE_FILE_MAX_BASE64, INVOICE_FILE_MIME_TYPES } from '@schemas/ai-invoice-read.schema'
+import type { OperatorConfirmResponse, OperatorProposal, OperatorTurnResponse } from '@schemas/ai-operator.schema'
 
 export type MenuImportMime = 'image/jpeg' | 'image/png' | 'image/webp'
 export type VoicePurpose = VoiceTranscribeRequest['purpose']
@@ -281,6 +282,25 @@ export class GeminiService {
     )
     incrementGeminiUsage()
     return data
+  }
+
+  /** Plan 1007: one turn of the operator assistant. No retry: a person presses it. Throws the HTTP error as it is. */
+  async operatorTurn(messages: { role: 'user' | 'assistant'; text: string }[]): Promise<OperatorTurnResponse> {
+    const data = await firstValueFrom(
+      this.http_.post<OperatorTurnResponse>(`${this.authBase_}${API.ai('operator/turn')}`, {
+        messages,
+        ...this.modelParam_()
+      })
+    )
+    incrementGeminiUsage()
+    return data
+  }
+
+  /** Plan 1007: writes the change the member confirmed (no model call, so no usage count). */
+  operatorConfirm(proposal: OperatorProposal): Promise<OperatorConfirmResponse> {
+    return firstValueFrom(
+      this.http_.post<OperatorConfirmResponse>(`${this.authBase_}${API.ai('operator/confirm')}`, { proposal })
+    )
   }
 
   /** Plan 623: tells the server which draft lines the owner kept. */
