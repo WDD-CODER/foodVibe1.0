@@ -10,6 +10,7 @@ Global shell UI: header (primary nav), floating hero FAB, auth modal, and global
 |---------------|---------|-------------|
 | `header/` | Top bar, route links | HeaderComponent |
 | `hero-fab/` | Contextual primary FAB | HeroFabComponent |
+| `operator-widget/` | The operator assistant's chat as a small panel over the page, opened from the floating button: thread, starter questions, box, error line and the confirm card (plan 1009) | OperatorWidgetComponent |
 | `auth-modal/` | Sign-in / registration UI, forgot-password form (plan 790) | AuthModalComponent |
 | `terms-modal/` | Terms popup: scroll to the end to enable confirm (plan 584) | TermsModalComponent |
 | `terms-gate/` | Shows the terms popup to users who have not accepted the current version | TermsGateComponent |

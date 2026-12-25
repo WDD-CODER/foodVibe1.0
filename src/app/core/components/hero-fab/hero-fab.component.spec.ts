@@ -1,12 +1,16 @@
 import { ComponentFixture, TestBed, fakeAsync, flush, tick } from '@angular/core/testing'
 import { NavigationEnd, Router, provideRouter } from '@angular/router'
-import { LucideAngularModule } from 'lucide-angular'
+import { Bot, LucideAngularModule, Send } from 'lucide-angular'
 import { signal } from '@angular/core'
+import { By } from '@angular/platform-browser'
 import { Subject } from 'rxjs'
 import { HeroFabService } from '@services/hero-fab.service'
 import { ModuleService } from '@services/module.service'
 import { UserService } from '@services/user.service'
 import { TranslationService } from '@services/translation.service'
+import { GeminiService } from '@services/gemini.service'
+import { OperatorChatService } from '@services/operator-chat.service'
+import { OperatorWidgetComponent } from '../operator-widget/operator-widget.component'
 import { TEST_LUCIDE_ICONS } from 'src/testing/test-lucide-icons'
 import { HeroFabComponent } from './hero-fab.component'
 
@@ -15,12 +19,26 @@ describe('HeroFabComponent', () => {
   beforeEach(() => aiOn.set(true))
   const create = (url: string): ComponentFixture<HeroFabComponent> => {
     TestBed.configureTestingModule({
-      imports: [HeroFabComponent, LucideAngularModule.pick(TEST_LUCIDE_ICONS)],
+      imports: [HeroFabComponent, LucideAngularModule.pick({ ...TEST_LUCIDE_ICONS, Bot, Send })],
       providers: [
         provideRouter([]),
         { provide: ModuleService, useValue: { has: () => aiOn() } },
         { provide: UserService, useValue: { isLoggedIn: () => false } },
-        { provide: TranslationService, useValue: { translate: (k: string) => k } }
+        { provide: TranslationService, useValue: { translate: (k: string) => k } },
+        { provide: GeminiService, useValue: { modelSwitch: signal(null) } },
+        {
+          provide: OperatorChatService,
+          useValue: {
+            messages: signal([]),
+            isSending: signal(false),
+            isConfirming: signal(false),
+            errorKey: signal(null),
+            isUnavailable: signal(false),
+            pending: signal(null),
+            canRetry: signal(false),
+            draft: signal('')
+          }
+        }
       ]
     })
     spyOnProperty(TestBed.inject(Router), 'url', 'get').and.returnValue(url)
@@ -209,5 +227,58 @@ describe('HeroFabComponent', () => {
       expect(getComputedStyle(main).boxShadow).toBe(getComputedStyle(probe).boxShadow)
       flush()
     }))
+  })
+
+  describe('the assistant (plan 1009)', () => {
+    const find = (fixture: ComponentFixture<HeroFabComponent>, selector: string): HTMLElement | null =>
+      fixture.nativeElement.querySelector(selector)
+    const open = (url: string): ComponentFixture<HeroFabComponent> => {
+      const fixture = create(url)
+      find(fixture, '[data-testid="fab-main"]')!.click()
+      find(fixture, '[data-testid="fab-assistant"]')!.click()
+      fixture.detectChanges()
+      return fixture
+    }
+
+    it('shows the assistant option on every page the button shows', () => {
+      for (const url of ['/dashboard', '/recipe-builder']) {
+        const fixture = create(url)
+        expect(find(fixture, '[data-testid="fab-assistant"]')!.textContent!.trim()).toBe('op_fab_label')
+        TestBed.resetTestingModule()
+      }
+      expect(create('/welcome').nativeElement.textContent.trim()).toBe('')
+    })
+
+    it('the assistant option opens the widget and closes the menu', () => {
+      const fixture = open('/dashboard')
+      expect(find(fixture, 'app-operator-widget')).not.toBeNull()
+      expect(fixture.componentInstance.isExpanded_()).toBeFalse()
+    })
+
+    it('closing the widget gives the focus back to the main button', async () => {
+      const fixture = open('/dashboard')
+      const widget = fixture.debugElement.query(By.directive(OperatorWidgetComponent))
+      ;(widget.componentInstance as OperatorWidgetComponent).closed.emit()
+      fixture.detectChanges()
+      await fixture.whenStable()
+      expect(find(fixture, 'app-operator-widget')).toBeNull()
+      expect(document.activeElement).toBe(find(fixture, '.fab-main'))
+    })
+
+    it('the widget stays when the page changes', () => {
+      const fixture = open('/dashboard')
+      const events = TestBed.inject(Router).events as unknown as Subject<NavigationEnd>
+      events.next(new NavigationEnd(1, '/inventory/list', '/inventory/list'))
+      fixture.detectChanges()
+      expect(find(fixture, 'app-operator-widget')).not.toBeNull()
+    })
+
+    it('lifts the widget on the page with a bottom bar', () => {
+      const raised = (url: string): boolean =>
+        find(open(url), '[data-testid="op-widget"]')!.classList.contains('above-bar')
+      expect(raised('/menu-intelligence')).toBeTrue()
+      TestBed.resetTestingModule()
+      expect(raised('/dashboard')).toBeFalse()
+    })
   })
 })

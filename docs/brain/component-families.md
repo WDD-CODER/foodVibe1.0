@@ -496,7 +496,7 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - `FrontDeskBadgeService` (`front-desk-badge.service.ts`): app-wide count signal for the front desk badge (plan 552).
 - OpenBalanceBadgeService (count and total of events that owe money, for the header): `open-balance-badge.service.ts`; the rule is `openBalanceEvents` (plan 880).
 - `LayoutModeService` (`layout-mode.service.ts`): root signal `bare_` from the deepest route's `data.bare`; the shell hides header, tabs and quick-add on the public pages (plan 555).
-- `OperatorChatService` (`operator-chat.service.ts`): the operator assistant's conversation and its pending confirm card; survives leaving `/assistant`, lost on reload (plan 1007).
+- `OperatorChatService` (`operator-chat.service.ts`): the operator assistant's conversation and its pending confirm card; survives closing the widget (with the typed draft, plan 1009) and moving between pages, lost on reload (plan 1007).
 - Known copies: none.
 
 ### taxonomy — categories, units, labels, kinds
@@ -930,7 +930,7 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - Classes: `.ct`, `.ct-row`, `.ct-bubble`, `.ct-meta`, `.ct-status` (the component's own stylesheet; no `.c-*` class added).
 - When: any screen that draws a guest conversation (the inbox, the simulator of plan 678) — never a second bubble list.
 - Second user: the simulator (`src/app/pages/frontdesk/simulator/`, plan 678) draws it with `perspective` `'guest'` and `buttonsEnabled` true.
-- third user: `src/app/pages/assistant/`, plan 1007: user lines inbound, assistant lines outbound with author `ai`
+- third user: `src/app/core/components/operator-widget/`, plan 1009: user lines inbound, assistant lines outbound with author `ai`
 - Inbox pieces (plan 682, page-local, `src/app/pages/inbox/components/`): `app-suggestion-bar` (a drafted reply with send / edit / dismiss, or the ask button) and `app-fix-answer-dialog` (`app-modal-shell`; the right answer and the issue type of a wrong assistant message).
 - Known copies: none.
 
@@ -1743,7 +1743,8 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 
 ### operator-assistant — `createApiCaller`, `runTool`, `buildOperatorBody`, `runOperatorTurn` (plan 1006)
 
-- Status: stable — server only
+- Status: stable
+- Browser side: the widget `src/app/core/components/operator-widget/` (`app-operator-widget`, plan 1009), opened from the floating button.
 - Use: the signed-in member's assistant, `POST /api/v1/ai/operator/turn`. It reads the business's data only through the server's own API with the caller's token (`server/services/operator-api.js`, operator-api, GET only). The tools are the registry in `server/services/operator-tools.js` (operator-tools), the model request is `server/services/operator-prompt.js` (operator-prompt), the turn is `server/services/operator-turn.js` (operator-turn); the one model call is `askOperatorModel` in `server/routes/ai/operator.js`. Plan 1008: writes only after a confirm: `propose_*` tools (`server/services/operator-write-tools.js`), `confirmProposal` (`server/services/operator-confirm.js`), `createWriteCaller` (`server/services/operator-write-api.js`); a tool the model reaches never requires the write caller.
 - Pieces: createApiCaller, defaultBaseUrl, TOOLS, runTool, declarations, OPERATOR_SYSTEM_PROMPT, buildOperatorBody, runOperatorTurn, WRITE_TOOLS, runWriteTool, writeDeclarations, confirmProposal, createWriteCaller.
 - When: a model reads business data for a member — add a tool to the registry; never a second turn loop or a database query in a tool. The guest-facing assistant is assistant-turn.

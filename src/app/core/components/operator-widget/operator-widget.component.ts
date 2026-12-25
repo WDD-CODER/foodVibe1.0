@@ -7,7 +7,8 @@ import {
   ElementRef,
   inject,
   Injector,
-  signal,
+  input,
+  output,
   viewChild
 } from '@angular/core'
 import { LucideAngularModule } from 'lucide-angular'
@@ -20,7 +21,6 @@ import { TranslatePipe } from 'src/app/core/pipes/translation-pipe.pipe'
 import { ChatThreadComponent } from 'src/app/shared/chat-thread/chat-thread.component'
 import { EmptyStateComponent } from 'src/app/shared/empty-state/empty-state.component'
 import { LoaderComponent } from 'src/app/shared/loader/loader.component'
-import { PageHeaderComponent } from 'src/app/shared/page-header/page-header.component'
 import { ScrollAreaComponent } from 'src/app/shared/scroll-area/scroll-area.component'
 import { DisabledWhyDirective } from 'src/app/shared/tooltip/disabled-why.directive'
 
@@ -34,11 +34,12 @@ export interface OperatorCardRow {
 const snakeCase = (value: string): string => value.replace(/[A-Z]/g, (c) => `_${c.toLowerCase()}`)
 
 /**
- * Plan 1007: the chat page of the operator assistant (`/assistant`). The conversation lives in `OperatorChatService`
- * a proposed change shows as a card and nothing is saved until the confirm button is pressed.
+ * Plan 1009: the operator assistant's chat as a small widget over the page (it was plan 1007's page). The conversation
+ * and the typed draft live in `OperatorChatService`; a proposed change shows as a card and nothing is saved until the
+ * confirm button is pressed.
  */
 @Component({
-  selector: 'app-assistant-page',
+  selector: 'app-operator-widget',
   standalone: true,
   imports: [
     LucideAngularModule,
@@ -46,26 +47,30 @@ const snakeCase = (value: string): string => value.replace(/[A-Z]/g, (c) => `_${
     ChatThreadComponent,
     EmptyStateComponent,
     LoaderComponent,
-    PageHeaderComponent,
     ScrollAreaComponent,
     DisabledWhyDirective
   ],
-  templateUrl: './assistant.page.html',
-  styleUrl: './assistant.page.scss',
+  templateUrl: './operator-widget.component.html',
+  styleUrl: './operator-widget.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class AssistantPage {
+export class OperatorWidgetComponent {
   protected readonly chat = inject(OperatorChatService)
   private readonly gemini_ = inject(GeminiService)
   private readonly translation_ = inject(TranslationService)
   private readonly injector_ = inject(Injector)
 
+  /** True on a page whose floating button sits higher (a bottom bar). */
+  readonly raised = input(false)
+  readonly closed = output<void>()
+
   protected readonly textMax = OPERATOR_TEXT_MAX
-  protected readonly draft_ = signal('')
+  protected readonly starterKeys = ['op_starter_1', 'op_starter_2', 'op_starter_3', 'op_starter_4']
 
   private readonly box_ = viewChild<ElementRef<HTMLTextAreaElement>>('box')
   private readonly end_ = viewChild<ElementRef<HTMLElement>>('end')
   private readonly confirmButton_ = viewChild<ElementRef<HTMLButtonElement>>('confirmButton')
+  private readonly closeButton_ = viewChild<ElementRef<HTMLButtonElement>>('closeButton')
 
   protected readonly thread_ = computed<Message[]>(() =>
     this.chat.messages().map((line) => ({
@@ -90,6 +95,9 @@ export class AssistantPage {
   protected readonly modelSwitch_ = computed(() => this.gemini_.modelSwitch())
 
   constructor() {
+    // On open: the box, or the confirm button when a card waits (the close button when there is neither).
+    afterNextRender(() => (this.confirmButton_() ?? this.box_() ?? this.closeButton_())?.nativeElement.focus())
+
     // After a new message or card: show the newest line; a new card also takes the focus.
     effect(() => {
       const count = this.chat.messages().length
@@ -107,11 +115,15 @@ export class AssistantPage {
 
   protected sendDisabledWhy(): string | null {
     if (this.chat.isSending()) return this.translation_.translate('op_why_sending')
-    return this.draft_().trim() ? null : this.translation_.translate('op_why_empty')
+    return this.chat.draft().trim() ? null : this.translation_.translate('op_why_empty')
   }
 
   protected newChatDisabledWhy(): string | null {
     return this.chat.messages().length ? null : this.translation_.translate('op_why_no_chat')
+  }
+
+  protected close(): void {
+    this.closed.emit()
   }
 
   protected onKeydown(event: Event): void {
@@ -123,18 +135,34 @@ export class AssistantPage {
 
   protected submit(event?: Event): void {
     event?.preventDefault()
-    const text = this.draft_()
+    const text = this.chat.draft()
     if (!text.trim() || this.chat.isSending()) return
-    this.draft_.set('')
     const box = this.box_()?.nativeElement
-    if (box) {
-      box.value = ''
-      box.focus()
-    }
+    if (box) box.value = ''
+    this.focusBox_()
     void this.chat.send(text)
   }
 
+  protected sendStarter(key: string): void {
+    this.focusBox_()
+    void this.chat.send(this.translation_.translate(key))
+  }
+
+  // The pressed control goes away with the card or the error line: the focus goes to the box, so Escape still works.
+  protected async confirm(): Promise<void> {
+    await this.chat.confirm()
+    if (!this.chat.pending()) this.focusBox_()
+  }
+
+  protected cancel(event?: Event): void {
+    // Escape in the card cancels the card only, never the widget.
+    event?.stopPropagation()
+    this.chat.cancel()
+    this.focusBox_()
+  }
+
   protected retry(): void {
+    this.focusBox_()
     void this.chat.retry()
   }
 
@@ -165,6 +193,10 @@ export class AssistantPage {
     const dictionaryKey = `op_field_${key === 'nameHebrew' ? 'name' : snakeCase(key)}`
     const label = this.translation_.translate(dictionaryKey)
     return label === dictionaryKey ? key : label
+  }
+
+  private focusBox_(): void {
+    this.box_()?.nativeElement.focus()
   }
 
   private scrollToEnd_(): void {

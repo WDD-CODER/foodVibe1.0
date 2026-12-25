@@ -42,6 +42,9 @@ export class OperatorChatService {
   readonly isUnavailable = this.isUnavailable_.asReadonly()
   private readonly pending_ = signal<OperatorProposal | null>(null)
   readonly pending = this.pending_.asReadonly()
+  /** The typed, unsent line: it lives here so closing the widget does not lose it (plan 1009). */
+  private readonly draft_ = signal('')
+  readonly draft = this.draft_.asReadonly()
 
   readonly canRetry = computed(() => {
     const list = this.messages_()
@@ -52,11 +55,16 @@ export class OperatorChatService {
   /** Raised by `clear()`, so an answer to the old conversation is dropped. */
   private generation_ = 0
 
+  setDraft(text: string): void {
+    this.draft_.set(text)
+  }
+
   async send(text: string): Promise<void> {
     const trimmed = text.trim().slice(0, OPERATOR_TEXT_MAX)
     if (!trimmed || this.isSending_()) return
     this.pending_.set(null)
     this.errorKey_.set(null)
+    this.draft_.set('')
     this.addLine_('user', trimmed)
     await this.turn_()
   }
@@ -106,6 +114,7 @@ export class OperatorChatService {
   clear(): void {
     this.generation_++
     this.messages_.set([])
+    this.draft_.set('')
     this.pending_.set(null)
     this.errorKey_.set(null)
     this.isSending_.set(false)
@@ -152,6 +161,8 @@ export class OperatorChatService {
     if (status === 429) return code === 'daily_limit_reached' ? 'ai_daily_limit_reached_all' : 'ai_limit_reached'
     if (status === 504) return 'op_error_timeout'
     if (status === 503) return 'ai_menu_error_not_configured'
+    // The AI account itself is out of credit: trying again cannot help until it is topped up.
+    if (err instanceof HttpErrorResponse && err.error?.geminiStatus === 402) return 'op_error_ai_unavailable'
     return code === 'ai_error' ? 'op_error_busy' : 'op_error_generic'
   }
 }

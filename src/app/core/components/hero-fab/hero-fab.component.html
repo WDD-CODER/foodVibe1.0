@@ -30,11 +30,25 @@
           <span class="fab-action__label">{{ 'recipe_builder' | translatePipe }}</span>
         </button>
       }
+
+      @if (showAssistant_) {
+        <button
+          type="button"
+          class="fab-action"
+          data-testid="fab-assistant"
+          [attr.aria-label]="'op_fab_label' | translatePipe"
+          (click)="openAssistant()"
+        >
+          <lucide-icon name="bot" size="18"></lucide-icon>
+          <span class="fab-action__label">{{ 'op_fab_label' | translatePipe }}</span>
+        </button>
+      }
     </div>
 
     <button
       type="button"
       class="fab-main"
+      data-testid="fab-main"
       [class.active]="isExpanded_()"
       [class.grow-only]="useGrowAnimation_()"
       (click)="toggle()"
@@ -43,4 +57,9 @@
       <lucide-icon name="flame" size="26"></lucide-icon>
     </button>
   </div>
+
+  <!-- Outside the container, so hiding the button while the page scrolls never moves the widget. -->
+  @if (isAssistantOpen_()) {
+    <app-operator-widget [raised]="isOnMenuIntelligence_()" (closed)="onAssistantClosed()" />
+  }
 }

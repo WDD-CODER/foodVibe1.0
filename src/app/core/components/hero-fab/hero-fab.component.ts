@@ -1,8 +1,10 @@
 import {
+  afterNextRender,
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
   ElementRef,
+  Injector,
   NgZone,
   computed,
   inject,
@@ -18,6 +20,8 @@ import { UserService } from '@services/user.service'
 import type { HeroFabAction } from '@services/hero-fab.service'
 import { HeroFabService } from '@services/hero-fab.service'
 import { ModuleService } from '@services/module.service'
+import { environment } from 'src/environments/environment'
+import { OperatorWidgetComponent } from '../operator-widget/operator-widget.component'
 
 const ENTITY_FORM_ROUTE = /^\/(inventory|inventory\/equipment|suppliers|venues)\/(add|edit\/[^/]+)$/
 /** How long after the last vertical scroll the button comes back (plan 991). */
@@ -26,7 +30,7 @@ const RETURN_DELAY_MS = 400
 @Component({
   selector: 'app-hero-fab',
   standalone: true,
-  imports: [LucideAngularModule, TranslatePipe],
+  imports: [LucideAngularModule, TranslatePipe, OperatorWidgetComponent],
   templateUrl: './hero-fab.component.html',
   styleUrl: './hero-fab.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -38,6 +42,7 @@ export class HeroFabComponent {
   private modules_ = inject(ModuleService)
   private host_ = inject<ElementRef<HTMLElement>>(ElementRef)
   private zone_ = inject(NgZone)
+  private injector_ = inject(Injector)
   private window_ = inject(DOCUMENT).defaultView
   protected readonly isLoggedIn = inject(UserService).isLoggedIn
 
@@ -46,6 +51,10 @@ export class HeroFabComponent {
   readonly isOnRecipeBuilder_ = signal(false)
   readonly isOnWelcome_ = signal(false)
   protected readonly isOnEntityForm_ = signal(false)
+  /** Plan 1009: hidden in a production build until the assistant has its module key. */
+  protected readonly showAssistant_ = !environment.production
+  /** Only `openAssistant` and `onAssistantClosed` set it, so the widget stays open across pages. */
+  protected readonly isAssistantOpen_ = signal(false)
   /** True while the page, a list or a dialog body scrolls vertically (plan 991). */
   protected readonly hidden_ = signal(false)
   private readonly lastTop_ = new WeakMap<Element, number>()
@@ -105,6 +114,18 @@ export class HeroFabComponent {
   goToRecipeBuilder(): void {
     this.collapse()
     void this.router.navigate(['/recipe-builder'])
+  }
+
+  protected openAssistant(): void {
+    this.collapse()
+    this.isAssistantOpen_.set(true)
+  }
+
+  protected onAssistantClosed(): void {
+    this.isAssistantOpen_.set(false)
+    afterNextRender(() => this.host_.nativeElement.querySelector<HTMLElement>('.fab-main')?.focus(), {
+      injector: this.injector_
+    })
   }
 
   protected onFocusIn(): void {

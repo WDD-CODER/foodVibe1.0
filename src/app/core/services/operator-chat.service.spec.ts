@@ -201,4 +201,28 @@ describe('OperatorChatService (plan 1007)', () => {
     expect(operatorConfirmRequestSchema.safeParse({ proposal: create }).success).toBeTrue()
     expect(operatorConfirmRequestSchema.safeParse({ proposal: create, extra: 1 }).success).toBeFalse()
   })
+
+  it('answers a depleted AI account with its own line', async () => {
+    await failTurn(chat.send('שלום'), 502, { code: 'ai_error', geminiStatus: 402 })
+    expect(chat.errorKey()).toBe('op_error_ai_unavailable')
+    expect(chat.canRetry()).toBeTrue()
+
+    await failTurn(chat.retry(), 502, { code: 'ai_error' })
+    expect(chat.errorKey()).toBe('op_error_busy')
+
+    await failTurn(chat.retry(), 502, { code: 'ai_error', geminiStatus: 503 })
+    expect(chat.errorKey()).toBe('op_error_busy')
+  })
+
+  it('keeps the typed draft until it is sent', async () => {
+    chat.setDraft('יש לי')
+    expect(chat.draft()).toBe('יש לי')
+    const sent = chat.send('יש לי עגבניות?')
+    expect(chat.draft()).toBe('')
+    http.expectOne(TURN).flush({ reply: 'כן', steps: [], model: 'm' })
+    await sent
+    chat.setDraft('עוד')
+    chat.clear()
+    expect(chat.draft()).toBe('')
+  })
 })

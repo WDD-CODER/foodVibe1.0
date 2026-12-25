@@ -1,0 +1,153 @@
+@use '../../styles/breakpoints' as *;
+
+/* Plan 1009: a docked panel at the floating button's corner; the page behind stays usable. */
+.op-widget {
+  position: fixed;
+  inset-inline-end: var(--space-3);
+  inset-block-end: 5rem;
+  z-index: calc(var(--z-floating) + 20);
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+
+  box-sizing: border-box;
+  inline-size: min(23.75rem, calc(100vw - 1.5rem));
+  max-block-size: min(70dvh, 40rem);
+  padding: var(--space-4);
+
+  animation: op-widget-in var(--dur-base) var(--ease-smooth);
+
+  &.above-bar {
+    inset-block-end: 8.75rem;
+  }
+}
+
+@keyframes op-widget-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* The column's own gap already spaces the title row. */
+.op-head {
+  margin-block-end: var(--space-0);
+}
+
+.op-head,
+.op-error,
+.op-form {
+  flex: none;
+}
+
+/* The one part that gives way: the thread and the card scroll here, the title row and the box stay in view. */
+.op-widget__body {
+  flex: 0 1 auto;
+  min-block-size: 0;
+}
+
+.op-starters {
+  justify-content: center;
+}
+
+.op-end {
+  block-size: 0;
+}
+
+.op-error {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+
+  color: var(--color-danger);
+  font-size: var(--fs-base);
+}
+
+.op-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: var(--space-2);
+
+  padding-block-start: var(--space-3);
+  border-block-start: 1px solid var(--border-default);
+}
+
+.op-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-2);
+
+  margin-block-start: var(--space-3);
+  padding-block-start: var(--space-3);
+  border-block-start: 1px solid var(--border-default);
+}
+
+.op-card__label {
+  margin: 0;
+
+  font-weight: var(--fw-semibold);
+  overflow-wrap: anywhere;
+}
+
+.op-card__rows {
+  display: grid;
+  gap: var(--space-2);
+
+  margin: 0;
+}
+
+.op-card__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2);
+
+  padding-block-end: var(--space-2);
+  border-block-end: 1px solid var(--border-default);
+}
+
+.op-card__field,
+.op-card__before {
+  color: var(--color-text-muted);
+}
+
+.op-card__value {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+
+  min-inline-size: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.op-card__note {
+  margin: 0;
+
+  color: var(--color-text-muted);
+  font-size: var(--fs-xs);
+  line-height: 1.5;
+}
+
+/* Phone: a sheet over the lower part of the screen, above the bottom bar. */
+@media (max-width: $break-phone-max) {
+  .op-widget,
+  .op-widget.above-bar {
+    inset-inline: 0;
+    inset-block-end: calc(var(--tabbar-h) + env(safe-area-inset-bottom, 0px));
+
+    inline-size: auto;
+
+    border-end-start-radius: 0;
+    border-end-end-radius: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .op-widget {
+    animation: none;
+  }
+}
