@@ -221,7 +221,7 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 
 ### Build, 2026-12-25 (orch-builder, run-1010) — stopped for one scope question
 
-- Plan server tests, one file at a time (vitest): operator-resolvers 9, operator-skills 10 of its cases in 1 file, operator-skill-turn 7, operator-turn 4, operator-write-route 17, operator-write-tools 24, operator-route 10, operator-standin-route 5, operator-action-log 10, operator-policy 13, operator-tools 12, operator-standin 17: all passed.
+- Plan server tests, one file at a time (vitest): operator-resolvers 6, operator-skills 9, operator-skill-turn 7, operator-turn 4, operator-write-route 17, operator-write-tools 24, operator-route 10, operator-standin-route 5, operator-action-log 10, operator-policy 13, operator-tools 12, operator-standin 17: all passed.
 - `server/test/operator-undo-route.test.js` (outside the scope) -> 2 failed, 11 passed. Both come from the two-stage turn and need a test edit:
   1. "records every proposal and every confirmed step" calls `propose_create` without a skill. Fix: queue `modelCall('load_skill', { id: 'suppliers' })` before the `propose_create` answer.
   2. "the model has no way to write an undo" lists the reading tools of stage one. Fix: add `'load_skill'` to its `reading` array.
