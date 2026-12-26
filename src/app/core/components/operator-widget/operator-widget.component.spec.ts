@@ -5,7 +5,12 @@ import { Router } from '@angular/router'
 import { AlertTriangle, Bot, LucideAngularModule, Send } from 'lucide-angular'
 import type { OperatorPlan, OperatorProposal, OperatorTurnLink } from '@schemas/ai-operator.schema'
 import { GeminiService, type GeminiModelSwitch } from '@services/gemini.service'
-import { OperatorChatService, type OperatorChatLine, type OperatorPlanResult } from '@services/operator-chat.service'
+import {
+  OperatorChatService,
+  type OperatorAttachment,
+  type OperatorChatLine,
+  type OperatorPlanResult
+} from '@services/operator-chat.service'
 import { TranslationService } from '@services/translation.service'
 import { ChatThreadComponent } from 'src/app/shared/chat-thread/chat-thread.component'
 import { DisabledWhyDirective } from 'src/app/shared/tooltip/disabled-why.directive'
@@ -102,12 +107,16 @@ describe('OperatorWidgetComponent (plan 1009)', () => {
   const result = signal<OperatorPlanResult | null>(null)
   const isUndoing = signal(false)
   const links = signal<OperatorTurnLink[]>([])
+  const attachment = signal<OperatorAttachment | null>(null)
   const navigateByUrl = jasmine.createSpy('navigateByUrl')
   const canRetry = signal(false)
   const draft = signal('')
   const modelSwitch = signal<GeminiModelSwitch | null>(null)
   let chat: jasmine.SpyObj<
-    Pick<OperatorChatService, 'send' | 'retry' | 'confirm' | 'cancel' | 'clear' | 'setDraft' | 'undo'>
+    Pick<
+      OperatorChatService,
+      'send' | 'retry' | 'confirm' | 'cancel' | 'clear' | 'setDraft' | 'undo' | 'attach' | 'detach'
+    >
   >
   let acceptModelSwitch: jasmine.Spy
 
@@ -121,6 +130,7 @@ describe('OperatorWidgetComponent (plan 1009)', () => {
     result.set(null)
     isUndoing.set(false)
     links.set([])
+    attachment.set(null)
     navigateByUrl.calls.reset()
     canRetry.set(false)
     draft.set('')
@@ -132,7 +142,9 @@ describe('OperatorWidgetComponent (plan 1009)', () => {
       'cancel',
       'clear',
       'setDraft',
-      'undo'
+      'undo',
+      'attach',
+      'detach'
     ])
     chat.setDraft.and.callFake((text) => draft.set(text))
     chat.send.and.callFake(async () => draft.set(''))
@@ -155,7 +167,8 @@ describe('OperatorWidgetComponent (plan 1009)', () => {
             draft,
             result,
             isUndoing,
-            links
+            links,
+            attachment
           }
         },
         { provide: Router, useValue: { navigateByUrl } },
@@ -195,6 +208,61 @@ describe('OperatorWidgetComponent (plan 1009)', () => {
     element.dispatchEvent(new KeyboardEvent('keydown', { key, shiftKey, bubbles: true, cancelable: true }))
     fixture.detectChanges()
   }
+
+  it('has an attach button that takes only pictures', () => {
+    const input = q('op-attach') as HTMLInputElement
+    expect(input.type).toBe('file')
+    expect(input.accept).toBe('image/jpeg,image/png,image/webp')
+    expect(input.hasAttribute('capture')).toBeFalse()
+    expect(input.hidden).toBeTrue()
+    expect(q('op-attach-button')!.getAttribute('aria-label')).toBe('op_attach')
+    const opened = spyOn(input, 'click')
+    q('op-attach-button')!.click()
+    expect(opened).toHaveBeenCalledTimes(1)
+
+    const files = new DataTransfer()
+    files.items.add(new File(['x'], 'a.png', { type: 'image/png' }))
+    input.files = files.files
+    input.dispatchEvent(new Event('change'))
+    expect(chat.attach).toHaveBeenCalledTimes(1)
+  })
+
+  it('shows the chosen photo and lets it go', () => {
+    attachment.set({ name: 'hummus.jpg', mimeType: 'image/jpeg' })
+    pending.set(plan(CREATE))
+    fixture.detectChanges()
+    expect(q('op-attachment')!.textContent).toContain('hummus.jpg')
+    expect(why('op-send')).toBeNull()
+    expect(q('op-attach-button')).not.toBeNull()
+    q('op-attachment-remove')!.click()
+    expect(chat.detach).toHaveBeenCalledTimes(1)
+    q('op-send')!.click()
+    expect(chat.send).toHaveBeenCalledOnceWith('')
+  })
+
+  it('the box keeps its place with a photo', () => {
+    attachment.set({ name: `${'a-very-long-photo-name-'.repeat(8)}.jpg`, mimeType: 'image/jpeg' })
+    fixture.detectChanges()
+    const frame = window.frameElement as HTMLElement | null
+    const before = frame && { width: frame.style.width, height: frame.style.height }
+    try {
+      for (const [width, height] of [
+        [360, 640],
+        [1440, 900]
+      ]) {
+        if (frame) Object.assign(frame.style, { width: `${width}px`, height: `${height}px` })
+        const panel = q('op-widget')!.getBoundingClientRect()
+        for (const id of ['op-input', 'op-attach-button', 'op-attachment']) {
+          const inner = q(id)!.getBoundingClientRect()
+          expect(inner.left).toBeGreaterThanOrEqual(panel.left - 1)
+          expect(inner.right).toBeLessThanOrEqual(panel.right + 1)
+          expect(inner.bottom).toBeLessThanOrEqual(panel.bottom + 1)
+        }
+      }
+    } finally {
+      if (frame && before) Object.assign(frame.style, before)
+    }
+  })
 
   it('shows the starter questions first', () => {
     expect(all('op-starter').map((chip) => chip.textContent!.trim())).toEqual([

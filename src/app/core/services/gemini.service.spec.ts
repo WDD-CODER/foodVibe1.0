@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing'
 import { HttpErrorResponse, provideHttpClient } from '@angular/common/http'
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing'
+import { OPERATOR_IMAGE_MAX_BASE64 } from '@schemas/ai-operator.schema'
 import { GeminiService } from './gemini.service'
 import { MetadataRegistryService } from './metadata-registry.service'
 import { TranslationService } from './translation.service'
@@ -289,5 +290,80 @@ describe('GeminiService voice and logistics notes (plan 623)', () => {
     expect(req.request.body).toEqual({ saved })
     req.flush({})
     await result
+  })
+})
+
+/** A real picture of random pixels: it hardly compresses, so a PNG of it is a few MB. */
+async function noisePhoto(): Promise<File> {
+  const canvas = document.createElement('canvas')
+  canvas.width = canvas.height = 1000
+  const ctx = canvas.getContext('2d')!
+  const pixels = ctx.createImageData(1000, 1000)
+  for (let i = 0; i < pixels.data.length; i++) pixels.data[i] = i % 4 === 3 ? 255 : Math.floor(Math.random() * 256)
+  ctx.putImageData(pixels, 0, 0)
+  const blob = await new Promise<Blob>((resolve) => canvas.toBlob((made) => resolve(made!), 'image/png'))
+  return new File([blob], 'noise.png', { type: 'image/png' })
+}
+
+describe('GeminiService operator photo (plan 1018)', () => {
+  const TURN = `${environment.authApiUrl}/api/v1/ai/operator/turn`
+  let service: GeminiService
+  let http: HttpTestingController
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        { provide: MetadataRegistryService, useValue: {} },
+        { provide: TranslationService, useValue: { translate: (key: string) => key } }
+      ]
+    })
+    service = TestBed.inject(GeminiService)
+    http = TestBed.inject(HttpTestingController)
+  })
+
+  afterEach(() => http.verify())
+
+  it('sends the photo with the turn', async () => {
+    const history = [{ role: 'user' as const, text: 'מה זה?' }]
+    const image = { mimeType: 'image/jpeg' as const, base64: 'QUJD' }
+    const sent = service.operatorTurn(history, image)
+    const req = http.expectOne(TURN)
+    expect(req.request.body).toEqual({ messages: history, image })
+    req.flush({ reply: 'כן', steps: [], model: 'm' })
+    await sent
+
+    const plain = service.operatorTurn(history)
+    const second = http.expectOne(TURN)
+    expect('image' in second.request.body).toBeFalse()
+    second.flush({ reply: 'כן', steps: [], model: 'm' })
+    await plain
+  })
+
+  it('shrinks a big photo and refuses what is not a picture', async () => {
+    const big = await noisePhoto()
+    expect(big.size).toBeGreaterThan(3 * 1024 * 1024)
+    const image = await service.encodeOperatorImage(big)
+    expect(image.mimeType).toBe('image/jpeg')
+    expect(image.base64.length).toBeLessThanOrEqual(OPERATOR_IMAGE_MAX_BASE64)
+
+    const over = { imageBase64: 'A'.repeat(OPERATOR_IMAGE_MAX_BASE64 + 1), mimeType: 'image/jpeg' }
+    const inner = service as unknown as {
+      encodeImage_: (file: File, maxEdge?: number, quality?: number) => Promise<typeof over>
+    }
+    const encode = spyOn(inner, 'encodeImage_').and.returnValues(
+      Promise.resolve(over),
+      Promise.resolve({ imageBase64: 'QUJD', mimeType: 'image/jpeg' })
+    )
+    expect(await service.encodeOperatorImage(big)).toEqual({ mimeType: 'image/jpeg', base64: 'QUJD' })
+    expect(encode.calls.count()).toBe(2)
+    expect(encode.calls.argsFor(1)).toEqual([big, 900, 0.6])
+
+    encode.and.resolveTo(over)
+    await expectAsync(service.encodeOperatorImage(big)).toBeRejectedWithError('image_too_large')
+    for (const type of ['image/gif', 'text/plain']) {
+      await expectAsync(service.encodeOperatorImage(new File(['x'], 'a', { type }))).toBeRejectedWithError('image_type')
+    }
   })
 })

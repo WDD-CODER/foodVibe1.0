@@ -24,6 +24,7 @@ const CHAT = {
   result: signal(null),
   isUndoing: signal(false),
   links: signal([]),
+  attachment: signal(null),
   canRetry: signal(false),
   draft: signal('')
 }

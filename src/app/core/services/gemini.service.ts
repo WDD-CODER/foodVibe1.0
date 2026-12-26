@@ -10,6 +10,7 @@ import {
   type GeminiUsage
 } from '../utils/gemini-usage.util'
 import { downscaleImage } from '../utils/downscale-image.util'
+import { OPERATOR_IMAGE_MAX_BASE64, OPERATOR_IMAGE_MIME_TYPES, type OperatorImage } from '@schemas/ai-operator.schema'
 import type { ParsedResult } from '@models/parsed-result.model'
 import { environment } from '../../../environments/environment'
 import { API } from './http-storage.adapter'
@@ -290,15 +291,31 @@ export class GeminiService {
   }
 
   /** Plan 1007: one turn of the operator assistant. No retry: a person presses it. Throws the HTTP error as it is. */
-  async operatorTurn(messages: { role: 'user' | 'assistant'; text: string }[]): Promise<OperatorTurnResponse> {
+  async operatorTurn(
+    messages: { role: 'user' | 'assistant'; text: string }[],
+    image?: OperatorImage
+  ): Promise<OperatorTurnResponse> {
     const data = await firstValueFrom(
       this.http_.post<OperatorTurnResponse>(`${this.authBase_}${API.ai('operator/turn')}`, {
         messages,
+        ...(image && { image }),
         ...this.modelParam_()
       })
     )
     incrementGeminiUsage()
     return data
+  }
+
+  /**
+   * Plan 1018: a photo ready to ride with an operator turn, shrunk once more when it is still too big.
+   * Throws `image_type` for anything but JPEG, PNG or WEBP and `image_too_large` when shrinking was not enough.
+   */
+  async encodeOperatorImage(file: File): Promise<OperatorImage> {
+    if (!OPERATOR_IMAGE_MIME_TYPES.some((type) => type === file.type)) throw new Error('image_type')
+    let image = await this.encodeImage_(file)
+    if (image.imageBase64.length > OPERATOR_IMAGE_MAX_BASE64) image = await this.encodeImage_(file, 900, 0.6)
+    if (image.imageBase64.length > OPERATOR_IMAGE_MAX_BASE64) throw new Error('image_too_large')
+    return { mimeType: image.mimeType as OperatorImage['mimeType'], base64: image.imageBase64 }
   }
 
   /** Plans 1007, 1014: writes the plan the member confirmed (no model call, so no usage count). */
