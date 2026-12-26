@@ -784,7 +784,7 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - Status: stable — plan 789
 - Use: `server/services/mail.js` `sendMail({ to, subject, html, text })` (one adapter per provider, chosen by `MAIL_PROVIDER`; never throws; with no key outside production it logs the message instead).
 - When: the server sends any email (reset links, invitations, notifications). Plans 791 and 792 reuse it.
-- Previews: Plan 1017: the two e-mail preview routes (purchase order, quote) use the same builders as the send.
+- Previews: Plan 1017: the two e-mail preview routes (GET /purchase-orders/:id/email-preview, GET /events/:id/quotes/:qid/email-preview) use the same builders as the send.
 - Known copies: none.
 
 ### modules-registry — which program modules a business has
