@@ -248,6 +248,40 @@
     }
 
     <form class="op-form" (submit)="submit($event)">
+      @if (chat.attachment(); as photo) {
+        <div class="op-attachment" data-testid="op-attachment">
+          <span class="c-chip c-chip--removable">
+            <bdi class="c-ellipsis">{{ photo.name }}</bdi>
+            <button
+              type="button"
+              class="c-chip__remove"
+              data-testid="op-attachment-remove"
+              [attr.aria-label]="'op_attach_remove' | translatePipe"
+              (click)="removePhoto()"
+            >
+              <lucide-icon name="x" [size]="14"></lucide-icon>
+            </button>
+          </span>
+        </div>
+      }
+      <input
+        #file
+        type="file"
+        hidden
+        data-testid="op-attach"
+        accept="image/jpeg,image/png,image/webp"
+        (change)="onFile(file)"
+      />
+      <button
+        type="button"
+        class="c-btn-ghost op-attach"
+        data-testid="op-attach-button"
+        [attr.aria-label]="'op_attach' | translatePipe"
+        [appDisabledWhy]="attachDisabledWhy()"
+        (click)="file.click()"
+      >
+        <lucide-icon [img]="attachIcon" [size]="18"></lucide-icon>
+      </button>
       <textarea
         #box
         class="c-input"

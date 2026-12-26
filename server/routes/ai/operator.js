@@ -5,6 +5,7 @@
 // Plan 1012: proposals and steps are rows of the action log, and /undo takes the last step back; it calls no model.
 // Plan 1014: the steps of a plan carry their display fields, a turn links to the page of an action that is off, and
 // /undo also takes the id of the step the button stands next to.
+// Plan 1018: a turn may carry one photo, sent to a vision model in every round; it is never stored or logged.
 // ai.js requires this file before it sets its own module.exports, so respondFromGeminiFailure, usageOf and
 // requestedModel are read with require('../ai') INSIDE the handler, never at the top of this file.
 const { Router } = require('express');
@@ -57,7 +58,7 @@ const operatorLimiter = createRateLimiter({
 });
 
 /** The one place of the operator assistant that calls the model. No `fallback`: the user picks the next model. */
-function askOperatorModel(req, body) {
+function askOperatorModel(req, body, { image } = {}) {
   const { usageOf, requestedModel } = require('../ai');
   return callGemini({
     body,
@@ -66,6 +67,7 @@ function askOperatorModel(req, body) {
     eventPrefix: 'operator.turn',
     usage: { ...usageOf(req), feature: 'operator_turn' },
     model: requestedModel(req),
+    ...(image && { needsMedia: 'image' }),
   });
 }
 
@@ -81,13 +83,15 @@ router.post('/turn', gate, verifyToken, operatorLimiter, async (req, res) => {
   let modelCalls = 0;
   let asked = [];
   const api = createApiCaller({ baseUrl: defaultBaseUrl(), authorization: req.headers.authorization, requestId: req.id });
+  const { image } = parsed.data;
   try {
     const turn = await runOperatorTurn({
       messages: parsed.data.messages,
+      image,
       ask: body => {
         modelCalls += 1;
         asked = body.contents;
-        return askOperatorModel(req, body);
+        return askOperatorModel(req, body, { image });
       },
       api,
       log: req.log,
@@ -97,7 +101,10 @@ router.post('/turn', gate, verifyToken, operatorLimiter, async (req, res) => {
       if (turn.failure.kind === 'empty_answer') return res.status(502).json({ error: 'EMPTY_ANSWER', code: 'ai_error' });
       return respondFromGeminiFailure(res, turn.failure);
     }
-    req.log.info({ event: 'operator.turn.ok', steps: turn.steps.length, modelCalls, ms: Date.now() - started });
+    req.log.info({
+      event: 'operator.turn.ok', steps: turn.steps.length, modelCalls, hasImage: Boolean(image),
+      ms: Date.now() - started,
+    });
     const { reply, steps, model, plan, proposal, undo, undoTargetStepId } = turn;
     await actionLog.logProposals({
       user: req.user,

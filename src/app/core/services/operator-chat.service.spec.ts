@@ -31,7 +31,8 @@ const WORDS: Record<string, string> = {
   op_undone: 'בוטל: {name}',
   op_saved_create: 'נוסף: {name}',
   op_cancelled: 'בוטל. שום דבר לא נשמר.',
-  op_saved_sent: 'נשלח: {name}'
+  op_saved_sent: 'נשלח: {name}',
+  op_photo_default_text: 'תסתכלו על התמונה.'
 }
 
 const PROPOSAL: OperatorProposal = {
@@ -94,6 +95,76 @@ describe('OperatorChatService (plan 1007)', () => {
     http.expectOne(TURN).flush(body, { status, statusText: 'error' })
     await run
   }
+
+  const picture = (name = 'a.png', type = 'image/png'): File => new File(['abc'], name, { type })
+  const sentImage = { mimeType: 'image/png', base64: btoa('abc') }
+
+  it('keeps one photo and sends it once', async () => {
+    await chat.attach(picture())
+    expect(chat.attachment()).toEqual({ name: 'a.png', mimeType: 'image/png' })
+    await chat.attach(picture('b.png'))
+    expect(chat.attachment()?.name).toBe('b.png')
+    const sent = chat.send('מה זה?')
+    const req = http.expectOne(TURN)
+    expect(req.request.body.image).toEqual(sentImage)
+    req.flush({ reply: 'כן', steps: [], model: 'm' })
+    await sent
+    expect(chat.attachment()).toBeNull()
+
+    const next = chat.send('ועוד?')
+    const second = http.expectOne(TURN)
+    expect('image' in second.request.body).toBeFalse()
+    second.flush({ reply: 'כן', steps: [], model: 'm' })
+    await next
+  })
+
+  it('retry sends the same photo again', async () => {
+    await chat.attach(picture())
+    await failTurn(chat.send('מה זה?'), 500, { error: 'Server error' })
+    expect(chat.attachment()).not.toBeNull()
+    const again = chat.retry()
+    const req = http.expectOne(TURN)
+    expect(req.request.body.image).toEqual(sentImage)
+    req.flush({ reply: 'כן', steps: [], model: 'm' })
+    await again
+    expect(chat.attachment()).toBeNull()
+  })
+
+  it('sends a default text when the box is empty', async () => {
+    await chat.attach(picture())
+    const sent = chat.send('')
+    const req = http.expectOne(TURN)
+    expect(req.request.body.messages).toEqual([{ role: 'user', text: 'תסתכלו על התמונה.' }])
+    req.flush({ reply: 'כן', steps: [], model: 'm' })
+    await sent
+  })
+
+  it('shows why a photo was refused', async () => {
+    await chat.attach(picture('a.gif', 'image/gif'))
+    expect(chat.errorKey()).toBe('op_attach_err_type')
+    expect(chat.attachment()).toBeNull()
+
+    const encode = spyOn(gemini, 'encodeOperatorImage')
+    encode.and.rejectWith(new Error('image_too_large'))
+    await chat.attach(picture())
+    expect(chat.errorKey()).toBe('op_attach_err_size')
+    encode.and.rejectWith(new ProgressEvent('error'))
+    await chat.attach(picture())
+    expect(chat.errorKey()).toBe('op_attach_err_read')
+    expect(chat.attachment()).toBeNull()
+
+    encode.and.resolveTo({ mimeType: 'image/png', base64: 'QUJD' })
+    await chat.attach(picture())
+    expect(chat.errorKey()).toBeNull()
+  })
+
+  it('a new conversation drops the photo', async () => {
+    await chat.attach(picture())
+    chat.clear()
+    expect(chat.attachment()).toBeNull()
+    await chat.send('')
+    http.expectNone(TURN)
+  })
 
   it('reports a send', async () => {
     const send = step('proposal-send', {

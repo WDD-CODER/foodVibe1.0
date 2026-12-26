@@ -5,6 +5,7 @@ import {
   OPERATOR_TEXT_MAX,
   type OperatorConfirmError,
   type OperatorConfirmFailure,
+  type OperatorImage,
   type OperatorPlan,
   type OperatorTurnLink,
   type OperatorTurnResponse
@@ -29,6 +30,12 @@ export interface OperatorChatLine {
   at: number
 }
 
+/** The photo that waits to be sent, as the widget shows it. */
+export interface OperatorAttachment {
+  name: string
+  mimeType: string
+}
+
 /** What became of the last confirmed plan. */
 export interface OperatorPlanResult {
   lines: OperatorResultLine[]
@@ -51,6 +58,12 @@ const DROP_PLAN_ERRORS: readonly OperatorConfirmError[] = [
 /** Refusals of the undo with a line of their own. */
 const UNDO_ERRORS_WITH_TEXT: readonly string[] = ['changed_since', 'nothing_to_undo']
 
+/** Why a photo was refused; anything else is a file that could not be read. */
+const ATTACH_ERROR_KEYS: Readonly<Record<string, string>> = {
+  image_type: 'op_attach_err_type',
+  image_too_large: 'op_attach_err_size'
+}
+
 /** The plan of an answer; one proposal alone is a plan of one step. */
 function planOf({ plan, proposal }: OperatorTurnResponse): OperatorPlan | null {
   return plan ?? (proposal ? { planId: proposal.id, steps: [proposal] } : null)
@@ -60,7 +73,7 @@ function planOf({ plan, proposal }: OperatorTurnResponse): OperatorPlan | null {
  * Plan 1007: the one conversation with the operator assistant. It lives in memory only (a reload starts a new one)
  * and, with the typed line, survives closing the widget and moving to another page (plan 1009). Nothing is written
  * without `confirm()`. Plan 1014: it keeps the whole plan, what became of it and its undo, and another account on the
- * same device starts empty.
+ * same device starts empty. Plan 1018: it holds one attached photo, which rides with the next turn only.
  */
 @Injectable({ providedIn: 'root' })
 export class OperatorChatService {
@@ -92,6 +105,12 @@ export class OperatorChatService {
   private readonly draft_ = signal('')
   /** The typed line that was not sent yet. */
   readonly draft = this.draft_.asReadonly()
+  private readonly attachment_ = signal<OperatorAttachment | null>(null)
+  readonly attachment = this.attachment_.asReadonly()
+  /** The data of `attachment()`; no view reads it. */
+  private photo_: OperatorImage | null = null
+  /** The number of the last `attach` or `detach`, so a slower read of an earlier file is dropped. */
+  private attachCount_ = 0
 
   readonly canRetry = computed(() => {
     const list = this.messages_()
@@ -117,8 +136,31 @@ export class OperatorChatService {
     this.draft_.set(text)
   }
 
+  async attach(file: File): Promise<void> {
+    const count = ++this.attachCount_
+    // Only the line of an earlier photo goes: a failed turn keeps its own, with its retry.
+    if (this.errorKey_()?.startsWith('op_attach_err_')) this.errorKey_.set(null)
+    try {
+      const photo = await this.gemini_.encodeOperatorImage(file)
+      if (count !== this.attachCount_) return
+      this.photo_ = photo
+      this.attachment_.set({ name: file.name, mimeType: photo.mimeType })
+    } catch (err) {
+      if (count !== this.attachCount_) return
+      const reason = err instanceof Error ? err.message : ''
+      this.errorKey_.set(ATTACH_ERROR_KEYS[reason] ?? 'op_attach_err_read')
+    }
+  }
+
+  detach(): void {
+    this.attachCount_++
+    this.photo_ = null
+    this.attachment_.set(null)
+  }
+
   async send(text: string): Promise<void> {
-    const trimmed = text.trim().slice(0, OPERATOR_TEXT_MAX)
+    const typed = text.trim().slice(0, OPERATOR_TEXT_MAX)
+    const trimmed = typed || (this.photo_ ? this.translation_.translate('op_photo_default_text') : '')
     if (!trimmed || this.isSending_()) return
     this.draft_.set('')
     this.pending_.set(null)
@@ -188,6 +230,7 @@ export class OperatorChatService {
 
   clear(): void {
     this.generation_++
+    this.detach()
     this.messages_.set([])
     this.draft_.set('')
     this.pending_.set(null)
@@ -209,9 +252,12 @@ export class OperatorChatService {
       .map(({ role, text }) => ({ role, text: text.slice(0, OPERATOR_TEXT_MAX) }))
     // The model refuses a history that starts with its own line.
     while (history.length && history[0].role === 'assistant') history.shift()
+    // A failed turn keeps the photo, so the retry sends it again.
+    const photo = this.photo_
     try {
-      const answer = await this.gemini_.operatorTurn(history)
+      const answer = await (photo ? this.gemini_.operatorTurn(history, photo) : this.gemini_.operatorTurn(history))
       if (generation !== this.generation_) return
+      if (photo && photo === this.photo_) this.detach()
       this.addLine_('assistant', answer.reply)
       this.pending_.set(planOf(answer))
       this.links_.set(answer.links ?? [])

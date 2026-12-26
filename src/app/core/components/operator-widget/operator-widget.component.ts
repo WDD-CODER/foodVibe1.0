@@ -15,7 +15,7 @@ import {
 } from '@angular/core'
 import { NgTemplateOutlet } from '@angular/common'
 import { Router } from '@angular/router'
-import { LucideAngularModule } from 'lucide-angular'
+import { LucideAngularModule, Paperclip } from 'lucide-angular'
 import { OPERATOR_TEXT_MAX } from '@schemas/ai-operator.schema'
 import type { Message } from '@models/conversation.model'
 import { GeminiService } from '@services/gemini.service'
@@ -69,6 +69,7 @@ export class OperatorWidgetComponent {
   readonly closed = output<void>()
 
   protected readonly textMax = OPERATOR_TEXT_MAX
+  protected readonly attachIcon = Paperclip
   protected readonly starterKeys = STARTER_KEYS
   protected readonly closing_ = signal(false)
   private isDestroyed_ = false
@@ -154,7 +155,24 @@ export class OperatorWidgetComponent {
 
   protected sendDisabledWhy(): string | null {
     if (this.chat.isSending()) return this.translation_.translate('op_why_sending')
-    return this.chat.draft().trim() ? null : this.translation_.translate('op_why_empty')
+    return this.chat.draft().trim() || this.chat.attachment() ? null : this.translation_.translate('op_why_empty')
+  }
+
+  protected attachDisabledWhy(): string | null {
+    return this.chat.isSending() ? this.translation_.translate('op_why_sending') : null
+  }
+
+  protected onFile(input: HTMLInputElement): void {
+    const file = input.files?.[0]
+    // Emptied, so choosing the same file again is a change too.
+    input.value = ''
+    if (file) void this.chat.attach(file)
+  }
+
+  protected removePhoto(): void {
+    this.chat.detach()
+    // The button goes with the photo: the box takes the focus.
+    this.box_()?.nativeElement.focus()
   }
 
   protected newChatDisabledWhy(): string | null {
@@ -210,7 +228,7 @@ export class OperatorWidgetComponent {
   protected submit(event?: Event): void {
     event?.preventDefault()
     const text = this.chat.draft()
-    if (!text.trim() || this.chat.isSending()) return
+    if ((!text.trim() && !this.chat.attachment()) || this.chat.isSending()) return
     this.ask_(text)
   }
 

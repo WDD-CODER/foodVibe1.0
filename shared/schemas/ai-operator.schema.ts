@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { RECEIPT_IMAGE_MIME_TYPES } from './ai-receipt-photo.schema';
+
 // Plan 1006: the operator assistant's request and the arguments of its reading tools.
 
 // Plan 1011: every type of the data API but the app's own bookkeeping, in the order of server/constants/collections.js.
@@ -19,12 +21,22 @@ export const OPERATOR_TOOL_ROUNDS = 6;
 export const OPERATOR_RESULT_MAX_CHARS = 6000;
 export const OPERATOR_FIND_MAX = 20;
 
+// Plan 1018: one photo may ride with a turn. The cap leaves room for the text history under the 2 MB body limit.
+export const OPERATOR_IMAGE_MAX_BASE64 = 1_500_000;
+export const OPERATOR_IMAGE_MIME_TYPES = RECEIPT_IMAGE_MIME_TYPES;
+
+const operatorImageSchema = z.strictObject({
+  mimeType: z.enum(OPERATOR_IMAGE_MIME_TYPES),
+  base64: z.string().min(1).max(OPERATOR_IMAGE_MAX_BASE64),
+});
+
 export const operatorTurnRequestSchema = z.strictObject({
   messages: z
     .array(z.strictObject({ role: z.enum(['user', 'assistant']), text: z.string().min(1).max(OPERATOR_TEXT_MAX) }))
     .min(1)
     .max(OPERATOR_MAX_MESSAGES),
   model: z.string().max(80).optional(),
+  image: operatorImageSchema.optional(),
 }).refine(request => request.messages[request.messages.length - 1]?.role === 'user', {
   message: 'the last message must be from the user',
   path: ['messages'],
@@ -220,6 +232,7 @@ export const operatorConfirmFailureSchema = z.strictObject({
   done: z.array(operatorDoneStepSchema).optional(),
 });
 
+export type OperatorImage = z.infer<typeof operatorImageSchema>;
 export type OperatorProposal = z.infer<typeof operatorProposalSchema>;
 export type OperatorPlan = z.infer<typeof operatorPlanSchema>;
 export type OperatorTurnResponse = z.infer<typeof operatorTurnResponseSchema>;
@@ -261,3 +274,8 @@ export const proposeActionArgsSchema = z.strictObject({
 });
 
 export const findConversationsArgsSchema = z.strictObject({});
+
+// Plan 1018: the import pages a photo of more than one item is sent to.
+export const showLinkArgsSchema = z.strictObject({
+  page: z.enum(['price_import', 'menu_import']),
+});
