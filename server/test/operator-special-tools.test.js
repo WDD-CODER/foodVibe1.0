@@ -406,6 +406,10 @@ describe('plan 1017: after a send', () => {
     await withRows([older, { ...sent, ok: false }], async () => {
       expect((await tool('undo_last')).proposal).toMatchObject({ targetId: 's1' });
     });
+    const failed = { ...sent, _id: 'late', ok: false, createdAt: sent.createdAt + 1000 };
+    await withRows([older, sent, failed], async () => {
+      expect(await tool('undo_last')).toEqual({ error: 'cannot_undo', reason: 'sent' });
+    });
   });
 });
 

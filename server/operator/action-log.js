@@ -179,13 +179,13 @@ async function lastUndoable({ user, log, now = Date.now() }) {
 }
 
 /**
- * The member's newest step of any kind that has ended, within the undo window; `null` when there is none,
+ * The member's newest step of any kind that succeeded, within the undo window; `null` when there is none,
  * `{ unavailable }` on a failed read.
  */
 async function newestStep({ user, log, now = Date.now() }) {
   try {
     const [step] = await rows()
-      .find({ ...mine(user), row: 'step', ok: { $in: [true, false] }, createdAt: { $gt: now - UNDO_FOR_MS } })
+      .find({ ...mine(user), row: 'step', ok: true, createdAt: { $gt: now - UNDO_FOR_MS } })
       .sort({ createdAt: -1, stepIndex: -1 })
       .limit(1)
       .toArray();

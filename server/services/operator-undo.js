@@ -92,7 +92,7 @@ async function prepareUndo({ api, log, user, policy, now }) {
   // Plan 1017: "undo that" right after a send must not reach past it to an older change.
   const newest = await actionLog.newestStep({ user, log, now });
   if (newest?.unavailable) return { result: { error: 'unavailable' } };
-  if (newest?.ok && isSend(newest)) return { step: newest, result: { error: 'cannot_undo', reason: 'sent' } };
+  if (newest && isSend(newest)) return { step: newest, result: { error: 'cannot_undo', reason: 'sent' } };
   const step = await actionLog.lastUndoable({ user, log, now });
   if (!step) return { result: { error: 'nothing_to_undo' } };
   if (step.unavailable) return { result: { error: 'unavailable' } };
