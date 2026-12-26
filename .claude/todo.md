@@ -589,3 +589,11 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 ### Plan 1021 — An OpenAI-style provider is registered as a skeleton, ready to be filled in later
 - [ ] A1: Register an OpenAI-style provider as a skeleton that refuses honestly
 - [ ] A2: Test the skeleton and note it
+
+### Plan 1022 — The assistant passes its own Hebrew scenarios when Claude answers, and the scenarios follow the ask-once rule
+- [ ] A1: Keep the assistant's reply in every eval report row
+- [ ] A2: Let a case answer the assistant's one question
+- [ ] A3: Make the skills propose as soon as they may
+- [ ] A4: Stop bulk delete from walking around the never row
+- [ ] A5: Fix the eval cases that were too strict
+- [ ] A6: Record the evidence
