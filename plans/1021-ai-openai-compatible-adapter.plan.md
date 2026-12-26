@@ -1,22 +1,21 @@
-# Plan 1021 — Any OpenAI-style provider works as an AI provider
+# Plan 1021 — An OpenAI-style provider is registered as a skeleton, ready to be filled in later
 
 Status: draft
 Depends-on: 1020
 Snapshot: a19b2d80e929c5264ed4a98c6f03c3df07bd6ad3
 
 ## Problem Statement
-Many providers (OpenAI, OpenRouter, Groq, Mistral, DeepSeek, a local Ollama) copy OpenAI's API. One adapter lets the owner use any of them by settings only.
+Many providers (OpenAI, OpenRouter, Groq, Mistral, DeepSeek, a local Ollama) copy OpenAI's API. One adapter would let the owner use any of them by settings only. The Human (2026-12-26): not needed now — build only the skeleton, so the slot exists in the provider layer and the full adapter is a small later plan.
 
 ## Goals & Success Criteria
-**Primary:** `AI_PROVIDER=openai` with `AI_API_KEY`, `AI_MODELS` and an optional `AI_BASE_URL` makes the app call that service; what the chosen model cannot do is blurred with the reason.
+**Primary:** `AI_PROVIDER=openai` selects a registered skeleton adapter that answers every call with an honest "not ready" failure, so the AI-unavailable buttons of plan 1020 show their reason and nothing breaks.
 
 - [auto] `pnpm run test:server` → exit 0.
-- [auto] `server/test/ai-adapter-openai.test.js` (no network, `fetch` stubbed): the request goes to `<AI_BASE_URL or https://api.openai.com/v1>/chat/completions` with `Authorization: Bearer`, sends images as data URLs, tools as functions, tool results as `tool` messages; text, tool calls, fenced JSON, usage, 401, 429 and 5xx map to the neutral answer; `AI_MODELS` empty makes `hasAiKey()` false and logs `ai.models.missing`; no log line holds the key.
-- [auto] `server/test/ai-adapter-openai.test.js`: capabilities are `images` and `tools` by default, and `AI_CAPABILITIES=images,pdf,tools` sets exactly those; a non-HTTPS `AI_BASE_URL` is refused unless its host is `localhost` or `127.0.0.1`.
+- [auto] `server/test/ai-adapter-openai.test.js` "the skeleton is registered and refuses honestly" (no network, `fetch` stubbed and never called): with `AI_PROVIDER=openai` the provider registry returns the openai adapter; every call answers the neutral failure `{ kind: 'provider_not_ready', provider: 'openai' }` and logs `ai.provider.not_ready` once; `hasAiKey()` is false; no log line holds a key.
+- [auto] `server/test/ai-adapter-openai.test.js` "declares what it will need": the adapter exports its future settings names (`AI_BASE_URL`, `AI_API_KEY`, `AI_MODELS`, `AI_CAPABILITIES`) and capabilities `[]` for now, so every AI feature reads as unavailable for this provider.
 - [auto] `node scripts/ai-provider-boundary.mjs` → exit 0.
-- [human] create menu from AI · ask for an event tomorrow · the event gets tomorrow's real date
 - [auto] `node scripts/log-query.mjs --since=plan-start --level=error` → no entries.
-- [human] The slot's `server/.env` set by Dandan to any OpenAI-style service he has a key for · recipe builder, create a recipe from a Hebrew sentence · a recipe draft appears; with no such key, mark it `not yet`.
+- [human] The slot's `server/.env` with `AI_PROVIDER=openai` · open the recipe builder and press the AI button · it shows as unavailable with its reason, and nothing breaks; switch back to the default provider afterwards.
 
 ## Execution Mode
 - Parallel: no
@@ -34,8 +33,6 @@ server/services/ai/**
 server/test/**
 server/.env.example
 server/breadcrumbs.md
-render.yaml
-README.md
 ```
 
 ## Read Scope
@@ -51,7 +48,7 @@ append the path to the scope block above and retry.
 
 ## Architecture Impact
 
-- INV-6: preserves — the call is made by the server only, to an address set in the server's environment.
+- INV-6: preserves — no call is made at all; the skeleton only refuses.
 - INV-2: preserves — no business-scope or permission check changes.
 
 ## Reuse Check
@@ -60,23 +57,23 @@ append the path to the scope block above and retry.
 
 ## Defaults
 
-- ai-knows-now — applies — how: prompts unchanged.
+- ai-knows-now — exception — why: the skeleton sends no prompt.
 
 ## User Stories
-- As the owner, I want to paste a key from another AI service and use it, without code.
+- As the owner, I want the place for another AI service to exist now, so that adding one later is a small, safe change.
 
 ## Functional Requirements
 
 ### Must Have (P0)
-- [ ] OpenAI-style adapter with a settable address and capabilities.
+- [ ] A registered OpenAI-style skeleton adapter that refuses every call with `provider_not_ready` and declares no capabilities.
 
 ## UI/UX Notes
-- Page recipe: none — no screen: server only; the blurred state of plan 1020 reads the new flags.
+- Page recipe: none — no screen: server only; the blurred state of plan 1020 reads the empty capabilities.
 
 ## Atomic Sub-tasks
 
-- [ ] A1: Any OpenAI-style service can answer the app's AI requests — adapter over plain HTTP `chat/completions`; `AI_BASE_URL` (HTTPS, or localhost), `AI_CAPABILITIES`; audio and picture creation stay off in this plan — server/services/ai/adapters/openai.js, server/services/ai/provider-config.js
-- [ ] A2: Tests and a short how-to for switching providers — adapter test; the three providers and their settings in the README and example env file — server/test/ai-adapter-openai.test.js, server/.env.example, render.yaml, README.md, server/breadcrumbs.md
+- [ ] A1: Register an OpenAI-style provider as a skeleton that refuses honestly — the adapter implements the neutral interface of plan 1019 and answers `{ kind: 'provider_not_ready', provider: 'openai' }` to every call with no HTTP; it exports its future settings names and `capabilities: []`; a comment block lists what the full adapter will need (chat/completions over HTTPS or localhost, images as data URLs, tools as functions, tool results as `tool` messages, error mapping for 401/429/5xx, `AI_CAPABILITIES`) — server/services/ai/adapters/openai.js, server/services/ai/provider-config.js
+- [ ] A2: Test the skeleton and note it — adapter test; one line in the example env file and in the server folder map saying the openai provider is a placeholder — server/test/ai-adapter-openai.test.js, server/.env.example, server/breadcrumbs.md
 
 ## Technical Considerations
 - Dependencies: plans 1019, 1020.
@@ -84,14 +81,14 @@ append the path to the scope block above and retry.
 - Model changes: none.
 - Backend / API: none new.
 - Auth and validation: unchanged.
-- Security surface: the key is sent to whatever address `AI_BASE_URL` names; only the server's environment can set it.
+- Security surface: none — the skeleton sends nothing and reads no key.
 - Data / migration: none.
-- Project checks: log-query item; folder maps in scope.
+- Project checks: log-query item; folder map in scope.
 
 ## Out of Scope
-Audio transcription or picture creation through OpenAI's own endpoints; providers with their own API.
+The working adapter (HTTP calls, mapping, capabilities) — a later plan when the owner wants another provider; audio and picture creation; providers with their own API.
 
 ## Critical Questions
-- none
+- Q: Full adapter or skeleton? A: skeleton only (the Human, 2026-12-26: "dont need for now just build the skeleton").
 
 ## Execution Notes

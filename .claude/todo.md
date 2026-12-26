@@ -586,6 +586,6 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 - [ ] A4: Buttons the provider cannot serve are blurred and say why
 - [ ] A5: Tests and records
 
-### Plan 1021 — Any OpenAI-style provider works as an AI provider
-- [ ] A1: Any OpenAI-style service can answer the app's AI requests
-- [ ] A2: Tests and a short how-to for switching providers
+### Plan 1021 — An OpenAI-style provider is registered as a skeleton, ready to be filled in later
+- [ ] A1: Register an OpenAI-style provider as a skeleton that refuses honestly
+- [ ] A2: Test the skeleton and note it
