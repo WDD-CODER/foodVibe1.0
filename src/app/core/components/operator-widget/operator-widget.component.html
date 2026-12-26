@@ -251,7 +251,7 @@
       @if (chat.attachment(); as photo) {
         <div class="op-attachment" data-testid="op-attachment">
           <span class="c-chip c-chip--removable">
-            <bdi class="op-attachment__name">{{ photo.name }}</bdi>
+            <bdi class="c-ellipsis">{{ photo.name }}</bdi>
             <button
               type="button"
               class="c-chip__remove"

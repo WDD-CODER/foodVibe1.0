@@ -100,21 +100,9 @@
 
 /* Plan 1018: the chosen photo takes its own line above the box. */
 .op-attachment {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, max-content);
   grid-column: 1 / -1;
-  min-inline-size: 0;
-
-  .c-chip {
-    min-inline-size: 0;
-    max-inline-size: 100%;
-  }
-}
-
-.op-attachment__name {
-  min-inline-size: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .op-card {

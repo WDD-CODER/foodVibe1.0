@@ -252,7 +252,7 @@ describe('OperatorWidgetComponent (plan 1009)', () => {
       ]) {
         if (frame) Object.assign(frame.style, { width: `${width}px`, height: `${height}px` })
         const panel = q('op-widget')!.getBoundingClientRect()
-        for (const id of ['op-input', 'op-attach-button', 'op-attachment']) {
+        for (const id of ['op-input', 'op-attach-button', 'op-attachment', 'op-attachment-remove']) {
           const inner = q(id)!.getBoundingClientRect()
           expect(inner.left).toBeGreaterThanOrEqual(panel.left - 1)
           expect(inner.right).toBeLessThanOrEqual(panel.right + 1)
