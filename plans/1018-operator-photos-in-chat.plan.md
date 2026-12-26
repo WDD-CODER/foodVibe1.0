@@ -221,4 +221,5 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - Products has no brand or pack size field: the skill puts name and base unit in the card and says brand and size in the reply. Rule 6 was narrowed to existing products and purchase units; `resolve_item` and two photo phrases in `useWhen` were added; skill version 2, prompt version 5.
 - `node scripts/test-server.mjs` -> exit 0, 20 files, 243 tests, with `server/test/operator-photo.test.js`; the 11 other server files of FOCUSED_TESTS (vitest) -> exit 0, 353 tests; `node --test scripts/test/operator-coverage.test.mjs` -> exit 0.
 - `ng test` with the 42 Angular spec files of FOCUSED_TESTS -> exit 0, `TOTAL: 900 SUCCESS`.
-- `e2e/ui/1018-1.spec.ts` written, not run (no running app or QA login in this folder). `ng build` and lint left to the gate.
+- `e2e/ui/1018-1.spec.ts` written, not run (no running app or QA login in this folder). Lint left to the gate.
+- Retry round 1: `pnpm exec ng build` -> exit 0 (`Output location: .../dist/food-vibe1.0`; only CommonJS "is not ESM" warnings).
