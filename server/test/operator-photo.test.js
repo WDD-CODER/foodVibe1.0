@@ -245,9 +245,14 @@ describe('plan 1018: a photo in the turn', () => {
 
   it('a photo of a product reaches a card with what was read', async () => {
     const callerApi = api();
+    // What was read, with the empty values rule 7 of the products skill sends for the rest.
+    const read = {
+      nameHebrew: 'חומוס', baseUnit: 'kg', categories: [], allergens: [], sources: [], purchaseOptions: [],
+      yieldFactor: 1, minStockLevel: 0, expiryDaysDefault: 0,
+    };
     const ask = scripted(
       call('load_skill', { id: 'products' }),
-      call('propose_create', { type: 'products', fields: { nameHebrew: 'חומוס', baseUnit: 'kg' } }),
+      call('propose_create', { type: 'products', fields: read }),
       text('קראתי חומוס, ממתין לאישור'),
     );
     const turn = await run(ask, { image: IMAGE, api: callerApi });

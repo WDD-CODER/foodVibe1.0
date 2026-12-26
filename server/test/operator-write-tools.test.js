@@ -306,7 +306,7 @@ describe('operator write tools', () => {
     expect(body.tools[0].functionDeclarations.map(d => d.name)).toEqual([
       'find_items', 'get_item', 'count_items', 'propose_create', 'propose_update', 'propose_trash', 'propose_restore',
       'undo_last', 'my_actions_today', 'load_skill', 'resolve_key', 'resolve_weekdays', 'resolve_item', 'propose_action',
-      'find_conversations',
+      'find_conversations', 'show_link',
     ]);
     const system = body.system_instruction.parts[0].text;
     expect(system).toContain('nothing is saved until the member confirms');
