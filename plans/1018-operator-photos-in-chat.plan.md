@@ -222,4 +222,4 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - `node scripts/test-server.mjs` -> exit 0, 20 files, 243 tests, with `server/test/operator-photo.test.js`; the 11 other server files of FOCUSED_TESTS (vitest) -> exit 0, 353 tests; `node --test scripts/test/operator-coverage.test.mjs` -> exit 0.
 - `ng test` with the 42 Angular spec files of FOCUSED_TESTS -> exit 0, `TOTAL: 900 SUCCESS`.
 - `e2e/ui/1018-1.spec.ts` written, not run (no running app or QA login in this folder). Lint left to the gate.
-- Retry round 1: `pnpm exec ng build` -> exit 0 (`Output location: .../dist/food-vibe1.0`; only CommonJS "is not ESM" warnings).
+- Retry round 1: `pnpm exec ng build` -> exit 0 (`Output location: .../dist/food-vibe1.0`; exit 0; warnings only: initial bundle 826.29 kB over the 820 kB budget, cook-view.page.scss 286 bytes over, CommonJS "is not ESM").
