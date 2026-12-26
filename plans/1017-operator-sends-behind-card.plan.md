@@ -283,3 +283,8 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - `pnpm exec ng test --include=<4 specs>` → TOTAL: 102 SUCCESS.
 - `node --test scripts/test/…` (7 focused files) → 49 pass, 0 fail. `operator-coverage` → COVERAGE: ok; reuse registry, breadcrumbs, override, ledger checks ok.
 - `[ui]` 1017-1, 1017-2: written, not run.
+- Retry (ask 1017-1, `approved: server/test/operator-skills.test.js`): the test lists the `sends` skill and skips the writable-field check for `propose_action`, which names no type.
+- `cd server && pnpm exec vitest run test/operator-` → 18 files, 199 passed; the other 26 focused server files → 684 passed.
+- `pnpm exec ng test --include=<focused specs>` → 142 SUCCESS and 1162 SUCCESS, exit 0; `node --test` (7 focused script tests) → 49 pass, 0 fail.
+- `scope-check --diff` → SCOPE: ok; `kit-checks` → ok; `kit-manifest-check` → ok; reuse registry ok; `operator-coverage` → COVERAGE: ok; `build:schemas` → exit 0; `log-query` → SKIP (no database).
+- Refused by the builder shell hook as part of `lint`, left to the gate: override-check, lint:icons, lint:no-native-select, plan-ledger-check, breadcrumbs-check, ci-scope-check.
