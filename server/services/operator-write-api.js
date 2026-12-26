@@ -16,10 +16,11 @@ function isPlainDelete(path) {
 
 /**
  * @typedef {Promise<{ status: number, body: unknown }>} Answer
- * @returns {{ post(path: string, body: object): Answer, put(path: string, body: object): Answer, delete(path: string): Answer }}
+ * Plan 1017: a send may wait longer than the default for the mail or the channel.
+ * @returns {{ post(path: string, body: object, options?: { timeoutMs?: number }): Answer, put(path: string, body: object): Answer, delete(path: string): Answer }}
  */
 function createWriteCaller({ baseUrl, authorization, requestId }) {
-  function send(method, path, body) {
+  function send(method, path, body, timeoutMs = TIMEOUT_MS) {
     return new Promise(resolve => {
       const fail = () => resolve({ status: 0, body: null });
       try {
@@ -32,7 +33,7 @@ function createWriteCaller({ baseUrl, authorization, requestId }) {
           }),
         };
         if (requestId) headers['X-Request-Id'] = String(requestId);
-        const options = { method, headers, agent: false, signal: AbortSignal.timeout(TIMEOUT_MS) };
+        const options = { method, headers, agent: false, signal: AbortSignal.timeout(timeoutMs) };
         const req = http.request(baseUrl + '/api/v1' + path, options, res => {
           const chunks = [];
           res.on('data', chunk => chunks.push(chunk));
@@ -53,7 +54,7 @@ function createWriteCaller({ baseUrl, authorization, requestId }) {
     });
   }
   return {
-    post: (path, body) => send('POST', path, body),
+    post: (path, body, { timeoutMs } = {}) => send('POST', path, body, timeoutMs),
     put: (path, body) => send('PUT', path, body),
     delete: async path => (isPlainDelete(path) ? send('DELETE', path) : { status: 0, body: null }),
   };

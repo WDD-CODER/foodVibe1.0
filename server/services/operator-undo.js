@@ -13,6 +13,7 @@ const { newId } = require('../utils/id');
 const defaultPolicy = require('../operator/policy');
 const { entityInfo } = require('../operator/registry');
 const actionLog = require('../operator/action-log');
+const { isSend } = require('../operator/special-actions');
 const { mayWrite } = require('./operator-write-tools');
 const { writeError, readTarget } = require('./operator-confirm');
 
@@ -88,6 +89,10 @@ async function prepareUndo({ api, log, user, policy, now }) {
   if (!allowed.ok) {
     return { result: { error: allowed.error, ...(allowed.error === 'action_off' && { page: '/trash' }) } };
   }
+  // Plan 1017: "undo that" right after a send must not reach past it to an older change.
+  const newest = await actionLog.newestStep({ user, log, now });
+  if (newest?.unavailable) return { result: { error: 'unavailable' } };
+  if (newest?.ok && isSend(newest)) return { step: newest, result: { error: 'cannot_undo', reason: 'sent' } };
   const step = await actionLog.lastUndoable({ user, log, now });
   if (!step) return { result: { error: 'nothing_to_undo' } };
   if (step.unavailable) return { result: { error: 'unavailable' } };

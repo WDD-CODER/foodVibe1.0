@@ -20,9 +20,12 @@ const { buildOperatorBody, OPERATOR_PROMPT_VERSION } = require('./operator-promp
 const { runTool } = require('./operator-tools');
 const { WRITE_TOOLS, runWriteTool } = require('./operator-write-tools');
 const { UNDO_TOOLS, runUndoTool } = require('./operator-undo');
+const { ACTION_TOOLS, runActionTool } = require('./operator-action-tools');
+const { isSend } = require('../operator/special-actions');
 
 const WRITE_NAMES = new Set(WRITE_TOOLS.map(tool => tool.name));
 const UNDO_NAMES = new Set(UNDO_TOOLS.map(tool => tool.name));
+const ACTION_NAMES = new Set(ACTION_TOOLS.map(tool => tool.name));
 
 const PENDING_UNDO = Object.freeze({
   pending: true,
@@ -33,6 +36,12 @@ const pendingStep = step => ({
   pending: true,
   step,
   note: 'A card with this change is shown to the member. Nothing is saved until the member confirms.',
+});
+
+const pendingSend = step => ({
+  pending: true,
+  step,
+  note: 'A card with this message is shown to the member. Nothing is sent until the member confirms.',
 });
 
 const partsOf = data => data?.candidates?.[0]?.content?.parts ?? [];
@@ -110,8 +119,15 @@ async function runOperatorTurn({ messages, ask, api, log, now = new Date(), user
       if (held && name === 'undo_last') return { error: 'undo_pending' };
       return runUndoTool(name, args, { api, log, user, policy, now, planMade: proposals.length > 0 });
     }
+    const hasSend = proposals.some(isSend);
+    if (ACTION_NAMES.has(name)) {
+      if (held && name === 'propose_action') return { error: 'undo_pending' };
+      return runActionTool(name, args, { api, log, user, policy, stepsMade: proposals.length, hasSend });
+    }
     if (!WRITE_NAMES.has(name)) return runTool(name, args, { api, log, user, policy });
     if (held) return { error: 'undo_pending' };
+    // A send is alone on its card.
+    if (hasSend) return { error: 'send_alone' };
     return runWriteTool(name, args, { api, log, user, policy, stepsMade: proposals.length });
   };
   const answer = call => {
@@ -147,7 +163,7 @@ async function runOperatorTurn({ messages, ask, api, log, now = new Date(), user
         response = PENDING_UNDO;
       } else if (result.proposal) {
         proposals.push(result.proposal);
-        response = pendingStep(proposals.length);
+        response = isSend(result.proposal) ? pendingSend(proposals.length) : pendingStep(proposals.length);
       }
       responses.push({ functionResponse: { name, ...(id !== undefined && { id }), response } });
       const count = result.proposal ? 1 : result.matched ?? result.count ?? (result.item ? 1 : 0);

@@ -10,6 +10,9 @@ export const OPERATOR_READ_TYPES = [
   'goodsReceipts', 'stockMovements', 'wasteEntries', 'floorPlans', 'waitlistEntries', 'stockAreas', 'menuImports',
 ] as const;
 
+/** Plan 1017: a send may also be about a guest conversation, which the data API does not list. */
+export const OPERATOR_PROPOSAL_TYPES = [...OPERATOR_READ_TYPES, 'conversations'] as const;
+
 export const OPERATOR_MAX_MESSAGES = 40;
 export const OPERATOR_TEXT_MAX = 4000;
 export const OPERATOR_TOOL_ROUNDS = 6;
@@ -80,6 +83,22 @@ export const operatorValueSchema = z.json().refine(
 );
 
 const proposalValuesSchema = z.record(z.string().min(1).max(40), operatorValueSchema);
+/** Plan 1017: a special action may hold one message text, as long as a WhatsApp reply may be. */
+const specialValueSchema = z.json().refine(
+  value => (typeof value === 'string' ? value.length <= OPERATOR_TEXT_MAX : operatorValueSchema.safeParse(value).success),
+  { message: 'the value is too long or too deep' },
+);
+const proposalFieldsSchema = z.record(z.string().min(1).max(40), specialValueSchema);
+
+/** Plan 1017, for the card of a send: the recipient and the exact message. The confirm only compares it. */
+const operatorPreviewSchema = z.strictObject({
+  channel: z.enum(['email', 'whatsapp', 'request']),
+  to: z.string().max(200),
+  subject: z.string().max(200).optional(),
+  text: z.string().max(OPERATOR_TEXT_MAX),
+  note: z.string().max(300).optional(),
+});
+
 const operatorIdSchema = z.string().min(8).max(64);
 const targetIdSchema = z.string().min(1).max(64);
 
@@ -91,10 +110,11 @@ export const operatorProposalSchema = z.strictObject({
   /** The id of the row of `server/operator/actions.json`. */
   action: z.string().min(1).max(40),
   kind: z.enum(OPERATOR_PROPOSAL_KINDS),
-  type: z.enum(OPERATOR_READ_TYPES),
+  type: z.enum(OPERATOR_PROPOSAL_TYPES),
   targetId: targetIdSchema.optional(),
   label: z.string().max(OPERATOR_LABEL_MAX),
-  fields: proposalValuesSchema,
+  fields: proposalFieldsSchema,
+  preview: operatorPreviewSchema.optional(),
   before: proposalValuesSchema.optional(),
   baseUpdatedAt: z.number().optional(),
   /** Plan 1014, for the card only, never written: the name of each linked item by its path (an old one: `before.<path>`). */
@@ -107,6 +127,10 @@ export const operatorProposalSchema = z.strictObject({
     type: z.enum(OPERATOR_READ_TYPES),
     label: z.string().max(OPERATOR_LABEL_MAX),
   }).optional(),
+}).refine(({ kind, fields }) => kind === 'special'
+  || Object.values(fields ?? {}).every(value => operatorValueSchema.safeParse(value).success), {
+  message: 'the value is too long or too deep',
+  path: ['fields'],
 }).refine(({ kind, fields }) => {
   const count = Object.keys(fields ?? {}).length;
   if (kind === 'create' || kind === 'update') return count >= 1 && count <= OPERATOR_PROPOSAL_MAX_FIELDS;
@@ -161,6 +185,8 @@ export const OPERATOR_CONFIRM_ERRORS = [
   'module_off', 'forbidden', 'not_found', 'changed_since', 'already_exists', 'invalid', 'unavailable',
   'action_off', 'money_forbidden', 'missing_fields', 'unknown_key', 'unknown_link', 'already_used', 'in_use',
   'not_restorable', 'conflict',
+  // Plan 1017: why a send did not happen.
+  'not_sent', 'no_recipient', 'too_soon', 'send_failed', 'window_closed', 'do_not_contact', 'not_live',
 ] as const;
 
 /** Plan 1012: what `/undo` may answer. The two codes of its own never come from `/confirm`. */
@@ -176,7 +202,7 @@ const operatorDoneStepSchema = z.strictObject({
   id: operatorIdSchema,
   action: z.string(),
   kind: z.enum(OPERATOR_PROPOSAL_KINDS),
-  type: z.enum(OPERATOR_READ_TYPES),
+  type: z.enum(OPERATOR_PROPOSAL_TYPES),
   targetId: z.string().optional(),
   label: z.string(),
 });
@@ -225,3 +251,13 @@ export const proposeTrashArgsSchema = z.strictObject({
 });
 
 export const proposeRestoreArgsSchema = proposeTrashArgsSchema;
+
+// Plan 1017: the arguments of the send tools.
+
+export const proposeActionArgsSchema = z.strictObject({
+  action: z.string().min(1).max(40),
+  targetId: targetIdSchema,
+  fields: proposedFieldsSchema.optional(),
+});
+
+export const findConversationsArgsSchema = z.strictObject({});

@@ -18,16 +18,18 @@ describe('operator policy', () => {
   it('holds a row for every action of actions.md with its default mode', () => {
     const text = fs.readFileSync(path.join(__dirname, '../../docs/operator/actions.md'), 'utf8');
     const lines = text.split('\n')
-      .filter(line => /^\| [A-Z]\d+ \|/.test(line))
+      .filter(line => /^\| [A-Z]\d+(\.\w+)? \|/.test(line))
       .map(line => line.split('|').map(cell => cell.trim()))
       .map(cells => ({ id: cells[1], mode: cells[3].split(' ')[0] }));
     expect(lines.length).toBeGreaterThan(40);
+    const lineOf = row => lines.find(line => line.id === row.id) ?? lines.find(line => line.id === row.id.split('.')[0]);
+    for (const id of ['X1', 'X2', 'X3', 'E6.quote', 'E6.finish']) expect(lines.map(line => line.id)).toContain(id);
     for (const { id, mode } of lines) {
-      const rows = ACTIONS.filter(row => row.id.split('.')[0] === id);
+      const rows = ACTIONS.filter(row => row.id === id || row.id.split('.')[0] === id);
       expect(rows.length, id).toBeGreaterThan(0);
       for (const row of rows) expect([row.id, row.mode]).toEqual([row.id, mode]);
     }
-    expect(ACTIONS.filter(row => !lines.some(line => line.id === row.id.split('.')[0]))).toEqual([]);
+    expect(ACTIONS.filter(row => !lineOf(row))).toEqual([]);
   });
 
   it('has valid rows', () => {
@@ -69,6 +71,60 @@ describe('operator policy', () => {
     const owner = policy.enabledActions('owner');
     expect(owner.map(row => row.id)).toContain('C1');
     expect(owner.filter(row => row.mode === 'off')).toEqual([]);
+  });
+
+  it('turns the four sends on and keeps the finish off', () => {
+    for (const id of ['C5', 'E6.quote', 'F5', 'F7']) expect(rowOf(id).mode, id).toBe('confirm');
+    expect(rowOf('E6.finish').mode).toBe('off');
+    expect(rowOf('E6.quote').roles).toEqual(['owner']);
+    for (const id of ['C5', 'F5', 'F7']) expect(rowOf(id).roles, id).toEqual(['owner', 'consultant', 'staff']);
+    for (const row of ACTIONS.filter(one => one.kind === 'special')) expect(row.route, row.id).toBeTruthy();
+  });
+
+  it('the never rows are fixed off', () => {
+    const routes = { X1: 'DELETE /data/:type/trash', X2: 'DELETE /data/:type/:id?permanent=true', X3: 'DELETE /data/:type/bulk' };
+    for (const [id, route] of Object.entries(routes)) {
+      expect(rowOf(id)).toMatchObject({ route, kind: 'special', mode: 'off', fixed: true });
+    }
+    const changed = (id, change) => ACTIONS.map(row => (row.id === id ? { ...row, ...change } : row));
+    const broken = [
+      ['X1', changed('X1', { mode: 'confirm' })],
+      ['X2', changed('X2', { mode: 'auto' })],
+      ['X3', ACTIONS.filter(row => row.id !== 'X3')],
+      ['X1', changed('X1', { fixed: false })],
+    ];
+    const caught = run => {
+      try {
+        run();
+      } catch (err) {
+        return err;
+      }
+      return undefined;
+    };
+    for (const [id, rows] of broken) {
+      for (const load of [() => policy.createPolicy(rows), () => policy._useRowsForTests(rows)]) {
+        const error = caught(load);
+        expect(error?.code, id).toBe('policy_invalid');
+        expect(error.message).toContain(id);
+      }
+      expect(policy.policyFor('C5').mode).toBe('confirm');
+      expect(policy.policyFor(id).mode).toBe('off');
+    }
+    const on = policy.enabledActions('owner').map(row => row.id);
+    for (const id of ['X1', 'X2', 'X3']) expect(on).not.toContain(id);
+    expect(policy.policyFor('X2').mode).toBe('off');
+  });
+
+  it('decides one action by its id', () => {
+    expect(policy.decideAction('C5', 'owner')).toEqual({ ok: true, action: rowOf('C5') });
+    const pages = { C5: '/inventory/reorder', F7: '/inbox', F5: '/requests', 'E6.quote': '/menu-library' };
+    for (const [id, page] of Object.entries(pages)) {
+      expect(withMode(id, 'off').decideAction(id, 'owner')).toEqual({ ok: false, error: 'action_off', page });
+    }
+    for (const role of ['staff', 'consultant']) {
+      expect(policy.decideAction('E6.quote', role)).toEqual({ ok: false, error: 'forbidden' });
+    }
+    expect(policy.decideAction('nope', 'owner')).toEqual({ ok: false, error: 'action_off', page: '/dashboard' });
   });
 
   it('the registry knows the writable types', () => {

@@ -21,6 +21,9 @@ const PAGE_OF = Object.freeze({
   eventTemplates: '/menu-library',
   purchaseOrders: '/inventory/reorder',
   stockAreas: '/inventory/count',
+  requests: '/requests',
+  conversations: '/inbox',
+  eventQuotes: '/menu-library',
   taxonomyTerms: '/settings',
 });
 
@@ -29,8 +32,25 @@ function pageFor(entity, kind) {
   return PAGE_OF[entity] ?? '/dashboard';
 }
 
+/** Plan 1017: emptying the Trash, permanent delete and bulk delete. No file may turn one of them on. */
+const NEVER_IDS = Object.freeze(['X1', 'X2', 'X3']);
+
+function checkNeverRows(rows) {
+  const refuse = (id, why) => {
+    throw Object.assign(new Error(`policy_invalid: ${id}: ${why}`), { code: 'policy_invalid' });
+  };
+  for (const id of NEVER_IDS) {
+    if (rows.find(row => row.id === id)?.fixed !== true) refuse(id, 'must be there as a fixed row');
+  }
+  for (const row of rows) {
+    if (row.fixed && !NEVER_IDS.includes(row.id)) refuse(row.id, 'cannot be fixed');
+    if (NEVER_IDS.includes(row.id) && row.mode !== 'off') refuse(row.id, 'can never be on');
+  }
+}
+
 /** @param {{ id: string, entity: string | null, kind: string, mode: string, roles: string[], money: boolean, route?: string, label: string }[]} rows */
 function createPolicy(rows) {
+  checkNeverRows(rows);
   const policyFor = id => rows.find(row => row.id === id) ?? null;
 
   /** The rows of one entity and kind, then the rows of that kind that hold for every entity. */
@@ -51,7 +71,16 @@ function createPolicy(rows) {
     return { ok: true, action: row };
   }
 
-  return { policyFor, actionsFor, enabledActions, decide, pageFor };
+  /** One action by its id: `{ ok: true, action }` or `{ ok: false, error, page? }`. */
+  function decideAction(id, role) {
+    const row = policyFor(id);
+    if (!row) return { ok: false, error: 'action_off', page: '/dashboard' };
+    if (row.mode === 'off') return { ok: false, error: 'action_off', page: pageFor(row.entity, row.kind) };
+    if (!row.roles.includes(role)) return { ok: false, error: 'forbidden' };
+    return { ok: true, action: row };
+  }
+
+  return { policyFor, actionsFor, enabledActions, decide, decideAction, pageFor };
 }
 
 let current = createPolicy(FILE_ROWS);
@@ -63,6 +92,7 @@ module.exports = {
   actionsFor: query => current.actionsFor(query),
   enabledActions: role => current.enabledActions(role),
   decide: query => current.decide(query),
+  decideAction: (id, role) => current.decideAction(id, role),
   _useRowsForTests: rows => { current = createPolicy(rows); },
   _resetForTests: () => { current = createPolicy(FILE_ROWS); },
 };

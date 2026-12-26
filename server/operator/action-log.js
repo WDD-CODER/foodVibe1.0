@@ -10,6 +10,7 @@ const { z } = require('zod');
 const { assistantActionSchema } = require('../generated/schemas/entities/assistant-action.schema');
 const { scopeFilter } = require('../utils/business-scope');
 const { newId } = require('../utils/id');
+const { isSend } = require('./special-actions');
 
 const COLLECTION = 'assistantActions';
 /** Plan 1013: a row also says which version of the prompt made the proposal; `skill` is the entity schema's own field. */
@@ -81,7 +82,8 @@ const proposalFields = (proposal, index) => ({
   type: proposal.type,
   targetId: proposal.targetId,
   label: proposal.label,
-  args: fitting('args', proposal.fields),
+  // Plan 1017: the message of a send is never kept.
+  args: isSend(proposal) ? undefined : fitting('args', proposal.fields),
 });
 
 /** A `proposal` row per step of a plan, or one row for an undo card (`undo.targetStepId` is its step). */
@@ -133,7 +135,8 @@ async function finishStep({ user, token, result, log }) {
     const current = await rows().findOne(filter);
     if (!current) return;
     const card = await rows().findOne({ ...mine(user), proposalId: current.proposalId, row: 'proposal' });
-    const keys = result.proposal ? Object.keys(result.proposal.fields) : null;
+    // A send has no changed values: its `after` is `{ sent: true }`, kept whole.
+    const keys = result.proposal && !isSend(result.proposal) ? Object.keys(result.proposal.fields) : null;
     const after = keys && result.after
       ? Object.fromEntries(keys.filter(key => result.after[key] !== undefined).map(key => [key, result.after[key]]))
       : result.after;
@@ -171,6 +174,24 @@ async function lastUndoable({ user, log, now = Date.now() }) {
     return step ?? null;
   } catch (err) {
     warn(log, 'last', err);
+    return { unavailable: true };
+  }
+}
+
+/**
+ * The member's newest step of any kind that has ended, within the undo window; `null` when there is none,
+ * `{ unavailable }` on a failed read.
+ */
+async function newestStep({ user, log, now = Date.now() }) {
+  try {
+    const [step] = await rows()
+      .find({ ...mine(user), row: 'step', ok: { $in: [true, false] }, createdAt: { $gt: now - UNDO_FOR_MS } })
+      .sort({ createdAt: -1, stepIndex: -1 })
+      .limit(1)
+      .toArray();
+    return step ?? null;
+  } catch (err) {
+    warn(log, 'newest', err);
     return { unavailable: true };
   }
 }
@@ -296,6 +317,6 @@ async function markUndone({ step, undoRowId, updatedAtAfter, log, now = Date.now
 }
 
 module.exports = {
-  LOG_META, logProposals, beginStep, finishStep, lastUndoable, stepById, actionsToday, proposalRow, markProposalUsed,
+  LOG_META, logProposals, beginStep, finishStep, lastUndoable, newestStep, stepById, actionsToday, proposalRow, markProposalUsed,
   logUndo, markUndone,
 };

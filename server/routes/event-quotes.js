@@ -124,23 +124,66 @@ ownerRouter.post('/', async (req, res) => {
   }
 })
 
+/**
+ * The event and its quote that may be mailed; sends the refusal and returns null otherwise. The send and its preview
+ * share it.
+ */
+async function loadActive(req, res) {
+  if (!ownerOnly(req, res)) return null
+  const event = await loadEvent(req, res)
+  if (!event) return null
+  const quote = await loadQuote(req, res, event)
+  if (!quote) return null
+  if (quote.status !== 'active') {
+    res.status(409).json({ error: 'QUOTE_WITHDRAWN' })
+    return null
+  }
+  return { event, quote }
+}
+
+/** The mail of one quote as it is sent; sends the 500 and returns null when the app has no address of its own. */
+function mailOf(req, res, { event, quote }) {
+  const base = baseUrl()
+  if (!base) {
+    req.log.error({ event: 'eventQuotes.email.no_base_url', eventId: event._id, version: quote.version })
+    res.status(500).json({ error: 'NO_BASE_URL' })
+    return null
+  }
+  return quoteEmail(quote, `${base}/q/${quote.token}`)
+}
+
+/** The e-mail saved on the event's client, or ''. */
+async function clientEmail(event) {
+  if (!event.clientId) return ''
+  const client = await mongoose.connection.db.collection('clients')
+    .findOne({ _id: event.clientId, businessId: event.businessId, ...LIVE }, { projection: { email: 1 } })
+  const email = typeof client?.email === 'string' ? client.email.trim() : ''
+  return email.length <= 200 && EMAIL_SHAPE.test(email) ? email : ''
+}
+
+// GET /api/v1/events/:id/quotes/:qid/email-preview — the e-mail to the saved client; it changes nothing.
+ownerRouter.get('/:qid/email-preview', async (req, res) => {
+  try {
+    const found = await loadActive(req, res)
+    if (!found) return
+    const message = mailOf(req, res, found)
+    if (!message) return
+    res.json({ to: await clientEmail(found.event), subject: message.subject, text: message.text })
+  } catch (err) {
+    fail(req, res, 'email_preview', err)
+  }
+})
+
 // POST /api/v1/events/:id/quotes/:qid/email  { to }
 ownerRouter.post('/:qid/email', async (req, res) => {
   try {
-    if (!ownerOnly(req, res)) return
-    const event = await loadEvent(req, res)
-    if (!event) return
-    const quote = await loadQuote(req, res, event)
-    if (!quote) return
-    if (quote.status !== 'active') return res.status(409).json({ error: 'QUOTE_WITHDRAWN' })
+    const found = await loadActive(req, res)
+    if (!found) return
+    const { event, quote } = found
     const to = typeof req.body?.to === 'string' ? req.body.to.trim() : ''
     if (!to || to.length > 200 || !EMAIL_SHAPE.test(to)) return res.status(400).json({ error: 'BAD_EMAIL' })
-    const base = baseUrl()
-    if (!base) {
-      req.log.error({ event: 'eventQuotes.email.no_base_url', eventId: event._id, version: quote.version })
-      return res.status(500).json({ error: 'NO_BASE_URL' })
-    }
-    const message = quoteEmail(quote, `${base}/q/${quote.token}`)
+    const message = mailOf(req, res, found)
+    if (!message) return
     const sent = await mail.sendMail({ to, ...message })
     if (!sent.ok) {
       req.log.warn({ event: 'eventQuotes.email.failed', eventId: event._id, version: quote.version })

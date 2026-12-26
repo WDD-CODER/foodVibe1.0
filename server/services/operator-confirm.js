@@ -12,9 +12,13 @@ const defaultPolicy = require('../operator/policy');
 const actionLog = require('../operator/action-log');
 const { checkFields, createDefaults } = require('../operator/registry');
 const {
+  SEND_ACTIONS, ID_SHAPE, isSend, checkSendFields, verifySend, mapAnswer,
+} = require('../operator/special-actions');
+const {
   findDuplicate, checkRefs, readItem, readTrash, labelOf, mayWrite, decideKind, isStored,
 } = require('./operator-write-tools');
 
+const SEND_TIMEOUT_MS = 20000;
 const USED_FOR_MS = 60 * 60 * 1000;
 const USED_MAX = 5000;
 
@@ -108,11 +112,39 @@ async function readTarget(api, { kind, type, targetId }) {
   return item ? { status, item } : { status, failed: { error: 'not_found' } };
 }
 
+/**
+ * Plan 1017: one send, checked again from scratch, then the one call of the app's own route. The card's `preview` is
+ * only compared with a fresh one. @returns `{ error }` or `{ targetId, label, … }`, with `action`.
+ */
+async function runSend(proposal, index, { api, writeApi, user, policy, reserve }) {
+  const { action, targetId } = proposal;
+  if (!user) return { error: 'forbidden' };
+  const send = SEND_ACTIONS[action];
+  const checked = checkSendFields(action, proposal.fields);
+  if (!checked.ok || proposal.type !== send.type || !ID_SHAPE.test(targetId ?? '')) return { error: 'invalid' };
+  const allowed = policy.decideAction(action, user.businessRole);
+  if (!allowed.ok) return { action, error: allowed.error };
+  const { ok, token } = await reserve(proposal, index);
+  if (!ok) return { action, error: 'already_used' };
+  const verified = await verifySend({ api, proposal: { ...proposal, fields: checked.fields }, user });
+  if (!verified.ok) return { action, token, targetId, error: verified.error };
+
+  const { fresh } = verified;
+  const { method, path, body } = send.request({ targetId, fields: fresh.fields, preview: fresh.preview });
+  const answer = method === 'put'
+    ? await writeApi.put(path, body)
+    : await writeApi.post(path, body, { timeoutMs: SEND_TIMEOUT_MS });
+  const error = mapAnswer(answer.status, answer.body);
+  const done = { action, token, targetId, label: fresh.label, status: answer.status };
+  return error ? { ...done, error } : { ...done, before: {}, after: { sent: true } };
+}
+
 /** One step, checked again from scratch and written. @returns `{ error }` or `{ targetId, label, … }`, with `action`. */
 async function runStep(proposal, index, ctx) {
   const { api, user, policy, reserve } = ctx;
   const { kind, type, targetId, baseUpdatedAt } = proposal;
   const role = user?.businessRole;
+  if (isSend(proposal)) return runSend(proposal, index, ctx);
   if (!WRITERS[kind]) return { error: 'invalid' };
   if (!user) return { error: 'forbidden' };
   const mayAtAll = decideKind({ policy, type, kind, role });
@@ -182,8 +214,10 @@ async function confirmPlan({
     };
     if (error) log.warn(fields);
     else log.info(fields);
+    // What a send said, and to whom, never reaches the log.
+    const logged = isSend(proposal) ? { ...proposal, fields: {}, preview: undefined } : proposal;
     await onStep({
-      index, proposal, token, ok: !error, error, status, action: action ?? undefined,
+      index, proposal: logged, token, ok: !error, error, status, action: action ?? undefined,
       targetId, label: result.label, updatedAtBefore: result.updatedAtBefore,
       before: result.before, beforeAbsent: result.beforeAbsent, after: result.after ?? null,
       updatedAtAfter: result.updatedAtAfter, ms,
