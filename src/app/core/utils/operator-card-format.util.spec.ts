@@ -10,6 +10,7 @@ import {
 
 const WORDS: Record<string, string> = {
   op_none: 'ללא',
+  op_field_price: 'מחיר',
   op_day_0: 'ראשון',
   op_day_3: 'רביעי',
   op_unit_day_one: 'יום אחד',
@@ -95,6 +96,19 @@ describe('operator card format (plan 1014)', () => {
       chips('מנות ראשונות', 'פריט לא ידוע')
     )
     expect(after({ extra: { a: 1 } })).toEqual(text('פריט לא ידוע'))
+  })
+
+  it('a tax id is a value, not a linked item', () => {
+    expect(after({ taxId: '512345678' })).toEqual(text('512345678'))
+  })
+
+  it('a row with no name of its own is told by its labelled fields', () => {
+    const [view] = [after({ sources: [{ supplierId: 's1', price: 12 }] })]
+    expect(view.kind).toBe('chips')
+    const chip = (view as { chips: string[] }).chips[0]
+    expect(chip).not.toBe('פריט לא ידוע')
+    expect(chip).toContain('12')
+    expect(chip).not.toContain('s1')
   })
 
   it('shows before and after', () => {

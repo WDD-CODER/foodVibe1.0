@@ -99,7 +99,10 @@ function wordOr(translate: Translate, key: string, fallback: string): string {
   return word === key ? fallback : word
 }
 
-const isLink = (path: string): boolean => path.endsWith('Id')
+/** Fields that end in "Id" but hold a value of their own, not a link to another item. */
+const NOT_LINKS = new Set(['taxId', 'supplierTaxId', 'phoneNumberId', 'waId'])
+
+const isLink = (path: string): boolean => path.endsWith('Id') && !NOT_LINKS.has(path)
 
 function keyWord(path: string, value: string, translate: Translate): string {
   return Object.hasOwn(KEY_PREFIXES, path) ? wordOr(translate, KEY_PREFIXES[path] + value, value) : value
@@ -122,7 +125,14 @@ function plainText(path: string, value: Value, translate: Translate): string {
   if (typeof value === 'string') return keyWord(path, value, translate)
   if (Array.isArray(value)) return value.map((inner) => plainText(path, inner, translate)).join(', ')
   const name = ROW_NAME_FIELDS.map((field) => value[field]).find((text) => typeof text === 'string' && text !== '')
-  return typeof name === 'string' ? name : translate('op_unknown_item')
+  if (typeof name === 'string') return name
+  // A row with no name of its own (a supplier price, a purchase unit) is told by its plain fields; ids are never shown.
+  // Only fields the dictionary has a label for are told, so an unknown shape stays "unknown item".
+  const parts = Object.entries(value)
+    .filter(([field, inner]) => !isLink(field) && inner !== null && inner !== '' && typeof inner !== 'object')
+    .filter(([field]) => fieldLabel(field, translate) !== field)
+    .map(([field, inner]) => `${fieldLabel(field, translate)}: ${plainText(field, inner as Value, translate)}`)
+  return parts.length > 0 ? parts.join(' · ') : translate('op_unknown_item')
 }
 
 /** A value of a card in words; `linkedName` is the name the server gave a linked item. */
