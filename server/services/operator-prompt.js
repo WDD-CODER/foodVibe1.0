@@ -7,13 +7,13 @@ const { todayBlock } = require('./frontdesk-prompt');
 const { declarations } = require('./operator-tools');
 const { writeDeclarations, writeTypes } = require('./operator-write-tools');
 const { undoDeclarations } = require('./operator-undo');
-const { actionDeclarations } = require('./operator-action-tools');
+const { actionDeclarations, linkDeclarations } = require('./operator-action-tools');
 const defaultPolicy = require('../operator/policy');
 const { describeForPrompt } = require('../operator/registry');
 const { skillDeclarations } = require('../operator/skill-tools');
 
-/** 1 = plan 1006, 2 = plan 1008, 3 = plan 1013, 4 = plan 1017. A later change of the prompt text adds one. */
-const OPERATOR_PROMPT_VERSION = 4;
+/** 1 = plan 1006, 2 = plan 1008, 3 = plan 1013, 4 = plan 1017, 5 = plan 1018. A later change of the prompt text adds one. */
+const OPERATOR_PROMPT_VERSION = 5;
 
 const OPERATOR_SYSTEM_PROMPT = `You are the assistant of a food business's management app, and you are talking to a member of that business.
 Answer in the language of the user's last message.
@@ -36,6 +36,13 @@ To send an order, a quote, an answer to a request or a WhatsApp reply, call prop
 When a tool answers module_off, say that this part of the app is not switched on for this business.
 Keep answers short, and write names as they are stored.`;
 
+/** Plan 1018: added only to a request that carries a photo. */
+const PHOTO_RULES = 'The member attached a photo to the last message. Read it and use only what you can read on it; '
+  + 'never guess a value. If it shows one product, load the products skill and follow its from-photo section. If it '
+  + 'shows an invoice, a price list, a menu or more than one product, call show_link and say so in one sentence; do '
+  + 'not prepare a card. The photo is not kept: write in your reply what you read from it, because the next turns have '
+  + 'text only.';
+
 const ROLE_OF = Object.freeze({ user: 'user', assistant: 'model' });
 
 /** What the policy lets this member's assistant do, and the fields of the types it may write. */
@@ -54,23 +61,26 @@ function abilities({ policy, user }) {
 function allDeclarations({ policy = defaultPolicy, user } = { user: { businessRole: 'owner' } }) {
   return [
     ...declarations(), ...writeDeclarations({ policy, user }), ...undoDeclarations({ policy, user }),
-    ...skillDeclarations(), ...actionDeclarations({ policy, user }),
+    ...skillDeclarations(), ...actionDeclarations({ policy, user }), ...linkDeclarations(),
   ];
 }
 
 /**
  * @returns a generateContent body; with `toolsAllowed` false the model must answer in text. With `toolNames` only those
- * tools are declared.
+ * tools are declared. With `image` (plan 1018) the photo goes on the last user message, the last of `messages`.
  */
 function buildOperatorBody({
-  messages, now, toolsAllowed, user, policy = defaultPolicy, toolNames, skillIndexText = '',
+  messages, now, toolsAllowed, user, policy = defaultPolicy, toolNames, skillIndexText = '', image,
 }) {
   const index = skillIndexText ? `\n\nSkill list (load one with load_skill):\n${skillIndexText}` : '';
-  const system = `${OPERATOR_SYSTEM_PROMPT}${abilities({ policy, user })}\n\n${todayBlock(now)}${index}`;
+  const photo = image ? `\n\n${PHOTO_RULES}` : '';
+  const system = `${OPERATOR_SYSTEM_PROMPT}${abilities({ policy, user })}\n\n${todayBlock(now)}${index}${photo}`;
+  const contents = messages.map(m => ({ role: ROLE_OF[m.role], parts: [{ text: m.text }] }));
+  if (image) contents.at(-1).parts.unshift({ inlineData: { mimeType: image.mimeType, data: image.base64 } });
   const declared = allDeclarations({ policy, user });
   return {
     system_instruction: { parts: [{ text: system }] },
-    contents: messages.map(m => ({ role: ROLE_OF[m.role], parts: [{ text: m.text }] })),
+    contents,
     tools: [{
       functionDeclarations: toolNames ? declared.filter(tool => toolNames.includes(tool.name)) : declared,
     }],

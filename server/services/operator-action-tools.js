@@ -2,8 +2,11 @@
 /**
  * Plan 1017: the tools that PREPARE a send (`propose_action`) and find the conversation to answer. They send nothing:
  * they get a caller with `get` only. Logs carry the tool name, the action id, the status and the duration only.
+ * Plan 1018: `show_link` answers the link of an import page; it calls nothing.
  */
-const { proposeActionArgsSchema, findConversationsArgsSchema } = require('../generated/schemas/ai-operator.schema');
+const {
+  proposeActionArgsSchema, findConversationsArgsSchema, showLinkArgsSchema,
+} = require('../generated/schemas/ai-operator.schema');
 const { newId } = require('../utils/id');
 const defaultPolicy = require('../operator/policy');
 const { linksOf } = require('../operator/proposal-view');
@@ -15,6 +18,11 @@ const LAST_TEXT_MAX = 120;
 const LINKS_MAX = 3;
 /** The action `find_conversations` belongs to. */
 const REPLY = 'F7';
+/** Plan 1018: the only pages `show_link` answers. */
+const LINK_PAGES = Object.freeze({
+  price_import: Object.freeze({ label: 'ייבוא מחירון או חשבונית', page: '/inventory/import' }),
+  menu_import: Object.freeze({ label: 'ייבוא תפריט מתמונה', page: '/recipe-book/import' }),
+});
 
 /** The model's `fields`: an object, the text of one, or nothing. `null` when it is none of these. */
 function parseFields(fields = {}) {
@@ -77,6 +85,12 @@ async function findConversations(args, { api, user, policy }) {
   return { action: REPLY, status: answer.status, result: { items } };
 }
 
+async function showLink(args) {
+  const parsed = showLinkArgsSchema.safeParse(args ?? {});
+  if (!parsed.success) return { result: { error: 'bad_args' } };
+  return { result: { link: { ...LINK_PAGES[parsed.data.page] } } };
+}
+
 const textParameter = description => ({ type: 'string', description });
 
 const ACTION_TOOLS = Object.freeze([
@@ -95,6 +109,13 @@ const ACTION_TOOLS = Object.freeze([
       + 'Use it to find the conversation to reply to.',
     argsSchema: findConversationsArgsSchema,
     run: findConversations,
+  },
+  {
+    name: 'show_link',
+    description: 'Shows the member a button that opens an import page: price_import for an invoice, a price list or a '
+      + 'receipt, menu_import for a photo of a menu.',
+    argsSchema: showLinkArgsSchema,
+    run: showLink,
   },
 ]);
 
@@ -126,6 +147,20 @@ function actionDeclarations({ policy = defaultPolicy, user } = {}) {
   return declarations;
 }
 
+/** Plan 1018: `show_link` is declared for every member; it touches no data. */
+function linkDeclarations() {
+  const { name, description } = ACTION_TOOLS.find(tool => tool.name === 'show_link');
+  return [{
+    name,
+    description,
+    parameters: {
+      type: 'object',
+      properties: { page: { type: 'string', enum: Object.keys(LINK_PAGES), description: 'Which page.' } },
+      required: ['page'],
+    },
+  }];
+}
+
 /** Runs one send tool call of the model. A bad call or a refusal does not throw: the answer says `error`. */
 async function runActionTool(name, args, {
   api, log, user, policy = defaultPolicy, stepsMade = 0, hasSend = false,
@@ -149,11 +184,11 @@ async function runActionTool(name, args, {
 }
 
 /**
- * The links of a turn. A send tool that answered `action_off` links by the action it was asked for, which `linksOf`
+ * The links of a turn, those of `show_link` among them. A send tool that answered `action_off` links by the action it was asked for, which `linksOf`
  * cannot read from the call, so its answers are taken out of what `linksOf` sees.
  */
 function turnLinks(contents, { policy = defaultPolicy } = {}) {
-  const sends = [];
+  const direct = [];
   const rest = contents.map((content, at) => {
     const calls = (contents[at - 1]?.parts ?? []).filter(part => part.functionCall);
     let index = 0;
@@ -162,14 +197,18 @@ function turnLinks(contents, { policy = defaultPolicy } = {}) {
       const call = calls[index++]?.functionCall;
       if (!ACTION_NAMES.has(call?.name)) return part;
       const { response } = part.functionResponse;
+      if (call.name === 'show_link') {
+        if (response?.link) direct.push(response.link);
+        return { functionResponse: { ...part.functionResponse, response: {} } };
+      }
       const row = policy.policyFor(call.name === 'propose_action' ? call.args?.action : REPLY);
-      if (response?.error === 'action_off' && response.page && row) sends.push({ label: row.label, page: response.page });
+      if (response?.error === 'action_off' && response.page && row) direct.push({ label: row.label, page: response.page });
       return { functionResponse: { ...part.functionResponse, response: {} } };
     });
     return { ...content, parts };
   });
-  const all = new Map([...linksOf(rest, { policy }), ...sends].map(link => [link.label + link.page, link]));
+  const all = new Map([...linksOf(rest, { policy }), ...direct].map(link => [link.label + link.page, link]));
   return [...all.values()].slice(0, LINKS_MAX);
 }
 
-module.exports = { ACTION_TOOLS, actionDeclarations, runActionTool, turnLinks };
+module.exports = { ACTION_TOOLS, actionDeclarations, linkDeclarations, runActionTool, turnLinks };

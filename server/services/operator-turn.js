@@ -79,7 +79,9 @@ function loadForTurn(args, { loads, role, actions }) {
 }
 
 /** @returns `{ ok: true, reply, steps, model, plan?, proposal?, undo?, undoTargetStepId? }` or `{ ok: false, failure }`. */
-async function runOperatorTurn({ messages, ask, api, log, now = new Date(), user, policy = defaultPolicy }) {
+async function runOperatorTurn({
+  messages, ask, api, log, now = new Date(), user, policy = defaultPolicy, image,
+}) {
   const role = user?.businessRole;
   const actions = policy.enabledActions(role);
   const index = skillIndexText({ role, actions });
@@ -87,7 +89,7 @@ async function runOperatorTurn({ messages, ask, api, log, now = new Date(), user
   let loads = 0;
   const offered = () => (skill ? [...skill.tools, 'load_skill'] : STAGE_ONE_TOOLS);
   const bodyOf = toolsAllowed => buildOperatorBody({
-    messages, now, toolsAllowed, user, policy, toolNames: offered(), skillIndexText: index,
+    messages, now, toolsAllowed, user, policy, toolNames: offered(), skillIndexText: index, image,
   });
   const contents = [...bodyOf(true).contents];
   const steps = [];
