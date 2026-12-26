@@ -50,7 +50,7 @@ Written by `node scripts/operator-coverage.mjs --write-index`; do not edit betwe
 | [P20](P20-delete-restore-a-supplier.md) | Delete / restore a supplier | C Suppliers, ordering, purchase orders, receiving | C3.trash, C3.restore | [suppliers](../../../server/operator/skills/suppliers.md) | D |
 | [P21](P21-import-suppliers-from-a-file.md) | Import suppliers from a file | C Suppliers, ordering, purchase orders, receiving | — | — | S |
 | [P22](P22-build-a-purchase-order.md) | Build a purchase order | C Suppliers, ordering, purchase orders, receiving | C4 | — | S |
-| [P23](P23-send-a-purchase-order.md) | Send a purchase order | C Suppliers, ordering, purchase orders, receiving | C5 | — | N |
+| [P23](P23-send-a-purchase-order.md) | Send a purchase order | C Suppliers, ordering, purchase orders, receiving | C5 | [sends](../../../server/operator/skills/sends.md) | N |
 | [P24](P24-receive-goods-against-an-order.md) | Receive goods against an order | C Suppliers, ordering, purchase orders, receiving | C6 | — | N |
 | [P25](P25-mark-a-supplier-credit-received.md) | Mark a supplier credit received | C Suppliers, ordering, purchase orders, receiving | C7 | — | N |
 | [P26](P26-count-the-stock.md) | Count the stock | D Stock counts, movements, storage areas, waste | D2, D3 | — | S |
@@ -61,8 +61,8 @@ Written by `node scripts/operator-coverage.mjs --write-index`; do not edit betwe
 | [P31](P31-edit-an-event.md) | Edit an event | E Events, quotes, logistics, tables | E2 | [events-intake](../../../server/operator/skills/events-intake.md) | S |
 | [P32](P32-move-an-event-through-the-stages.md) | Move an event through the stages | E Events, quotes, logistics, tables | E3 | [events-intake](../../../server/operator/skills/events-intake.md) | S |
 | [P33](P33-notes-deposit-and-payments-crew-and-labour.md) | Notes, deposit and payments, crew and labour | E Events, quotes, logistics, tables | E4 | — | S |
-| [P34](P34-close-the-event-closing-finish-reopen.md) | Close the event: closing, finish, reopen | E Events, quotes, logistics, tables | E6.quote, E6.finish | — | S |
-| [P35](P35-client-price-quote.md) | Client price quote | E Events, quotes, logistics, tables | E5, E6.quote, E6.finish | — | S |
+| [P34](P34-close-the-event-closing-finish-reopen.md) | Close the event: closing, finish, reopen | E Events, quotes, logistics, tables | E6.quote, E6.finish | [sends](../../../server/operator/skills/sends.md) | S |
+| [P35](P35-client-price-quote.md) | Client price quote | E Events, quotes, logistics, tables | E5, E6.quote, E6.finish | [sends](../../../server/operator/skills/sends.md) | S |
 | [P36](P36-site-logistics-checklist-intake-site-visit-loading-list-returns.md) | Site logistics checklist (intake / site visit), loading list, returns | E Events, quotes, logistics, tables | E7 | — | S |
 | [P37](P37-dietary-needs-of-the-guests.md) | Dietary needs of the guests | E Events, quotes, logistics, tables | E7 | — | S |
 | [P38](P38-shopping-trip-and-prep-sheet-of-an-event.md) | Shopping trip and prep sheet of an event | E Events, quotes, logistics, tables | — | — | S |
@@ -78,10 +78,10 @@ Written by `node scripts/operator-coverage.mjs --write-index`; do not edit betwe
 | [P48](P48-delete-restore-a-client.md) | Delete / restore a client | F Clients, requests, front desk | F3.trash, F3.restore | [clients](../../../server/operator/skills/clients.md) | D |
 | [P49](P49-merge-two-clients-do-not-contact.md) | Merge two clients; do-not-contact | F Clients, requests, front desk | F4.merge, F4.dnc | — | N |
 | [P50](P50-import-clients-from-a-file.md) | Import clients from a file | F Clients, requests, front desk | — | — | S |
-| [P51](P51-handle-a-customer-request.md) | Handle a customer request | F Clients, requests, front desk | F5 | — | R |
+| [P51](P51-handle-a-customer-request.md) | Handle a customer request | F Clients, requests, front desk | F5 | [sends](../../../server/operator/skills/sends.md) | R |
 | [P52](P52-table-bookings-walk-ins-waitlist.md) | Table bookings, walk-ins, waitlist | F Clients, requests, front desk | F6 | — | S |
 | [P53](P53-floor-plan.md) | Floor plan | F Clients, requests, front desk | — | — | S |
-| [P54](P54-conversations.md) | Conversations | F Clients, requests, front desk | F7 | — | R |
+| [P54](P54-conversations.md) | Conversations | F Clients, requests, front desk | F7 | [sends](../../../server/operator/skills/sends.md) | R |
 | [P55](P55-front-desk-profile-onboarding-assistant-on-off.md) | Front-desk profile, onboarding, assistant on/off | F Clients, requests, front desk | — | — | N |
 | [P56](P56-knowledge-items.md) | Knowledge items | F Clients, requests, front desk | — | — | S |
 | [P57](P57-menu-design.md) | Menu design | G Menus, menu design, menu import | G1.create, G1.update | — | S |

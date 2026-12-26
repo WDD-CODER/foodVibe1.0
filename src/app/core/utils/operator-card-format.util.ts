@@ -34,6 +34,16 @@ export interface OperatorStepView {
   name: string
   note: string | null
   rows: OperatorRowView[]
+  /** Plan 1017: what a send says and to whom; `null` for any other step. */
+  message: OperatorMessageView | null
+}
+
+export interface OperatorMessageView {
+  channel: NonNullable<OperatorProposal['preview']>['channel']
+  channelLabel: string
+  to: string
+  subject: string | null
+  text: string
 }
 
 export interface OperatorResultLine {
@@ -44,6 +54,8 @@ export interface OperatorResultLine {
   title: string | null
   name: string
   text: string
+  /** Plan 1017: the line of a send, which cannot be taken back. */
+  isSend?: true
 }
 
 /** The confirm answer in every shape: done, stopped at a step, or the one-change answer of plan 1007. */
@@ -79,8 +91,7 @@ const ERRORS_WITHOUT_TEXT: readonly OperatorConfirmError[] = [
   'unknown_link',
   'already_used',
   'in_use',
-  'not_restorable',
-  'conflict'
+  'not_restorable'
 ]
 
 const snakeCase = (value: string): string => value.replace(/[A-Z]/g, (c) => `_${c.toLowerCase()}`)
@@ -185,6 +196,20 @@ function stepTitle(step: OperatorProposal, translate: Translate): string {
   return fill(translate, `op_step_${step.kind}`, { type: typeWord(step.type, translate) })
 }
 
+function messageOf({ preview }: OperatorProposal, translate: Translate): OperatorMessageView | null {
+  if (!preview) return null
+  const { channel, to, subject = null, text } = preview
+  return { channel, channelLabel: translate(`op_msg_channel_${channel}`), to, subject, text }
+}
+
+/** A message that leaves the app says it cannot be called back; a request answer sends nothing. */
+function noteOf({ kind, preview }: OperatorProposal, translate: Translate): string | null {
+  if (kind === 'trash' || kind === 'restore') return translate(`op_${kind}_note`)
+  if (!preview) return null
+  const notes = [preview.note, preview.channel === 'request' ? null : translate('op_send_note')]
+  return notes.filter(Boolean).join(' ') || null
+}
+
 /** The steps of a plan as the card shows them. */
 export function buildStepViews(plan: OperatorPlan, translate: Translate): OperatorStepView[] {
   return plan.steps.map((step, index) => ({
@@ -192,8 +217,10 @@ export function buildStepViews(plan: OperatorPlan, translate: Translate): Operat
     number: plan.steps.length > 1 ? index + 1 : null,
     title: stepTitle(step, translate),
     name: step.label,
-    note: step.kind === 'trash' || step.kind === 'restore' ? translate(`op_${step.kind}_note`) : null,
-    rows: rowsOf(step, translate)
+    note: noteOf(step, translate),
+    // A send shows its message, not the fields it was made from.
+    rows: step.preview ? [] : rowsOf(step, translate),
+    message: messageOf(step, translate)
   }))
 }
 
@@ -225,8 +252,11 @@ export function toResultLines(
     const base = { id: view.id, title: view.number === null ? null : `${view.number}. ${view.title}`, name }
     if (index < doneCount) {
       const { kind } = plan.steps[index]
-      const text = fill(translate, `op_saved_${kind === 'special' ? 'action' : kind}`, { name })
-      return { ...base, state: 'ok', text }
+      // The only special steps the confirm runs are sends.
+      if (kind === 'special') {
+        return { ...base, state: 'ok', text: fill(translate, 'op_saved_sent', { name }), isSend: true }
+      }
+      return { ...base, state: 'ok', text: fill(translate, `op_saved_${kind}`, { name }) }
     }
     if (index === doneCount) {
       const reason = translate(operatorConfirmErrorKey(failure?.error))
@@ -236,10 +266,10 @@ export function toResultLines(
   })
 }
 
-/** The line the undo button stands on: the last done one, or `null`. */
+/** The line the undo button stands on: the last done one, or `null`. A send is never undone. */
 export function undoIndexOf(lines: readonly OperatorResultLine[]): number | null {
   const index = lines.map((line) => line.state).lastIndexOf('ok')
-  return index === -1 ? null : index
+  return index === -1 || lines[index].isSend ? null : index
 }
 
 /** The one line the conversation gets after the confirm. */

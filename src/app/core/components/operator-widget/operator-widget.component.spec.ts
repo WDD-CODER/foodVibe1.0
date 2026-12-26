@@ -25,6 +25,12 @@ const WORDS: Record<string, string> = {
   op_field_name: 'שם',
   op_field_phone: 'טלפון',
   op_starter_5: 'מה עשית היום?',
+  op_card_title_action: 'לבצע: {action}?',
+  op_send_note: 'לא ניתן לבטל שליחה.',
+  op_msg_channel_whatsapp: 'וואטסאפ',
+  op_msg_channel_email: 'מייל',
+  op_msg_to: 'אל',
+  op_msg_subject: 'נושא',
   op_plan_title: 'לבצע {count} שלבים?',
   op_card_title_trash: 'להעביר {type} לאשפה?',
   op_step_create: 'הוספת {type}',
@@ -537,5 +543,48 @@ describe('OperatorWidgetComponent (plan 1009)', () => {
     expect(why('op-new')).toBeNull()
     q('op-new')!.click()
     expect(chat.clear).toHaveBeenCalledTimes(1)
+  })
+
+  const SEND: OperatorProposal = {
+    id: 'proposal-send',
+    action: 'F7',
+    kind: 'special',
+    type: 'conversations',
+    targetId: 'c1',
+    label: 'דנה כהן',
+    actionLabel: 'מענה בשיחת אורחים',
+    fields: { text: 'שלום\nנתראה' },
+    preview: { channel: 'whatsapp', to: 'דנה כהן · +972501234567', text: 'שלום\nנתראה' }
+  }
+  const textOf = (id: string): string | undefined => all(id)[0]?.textContent?.trim()
+
+  it('shows the recipient and the exact text of a send', () => {
+    pending.set(plan(SEND))
+    fixture.detectChanges()
+    expect(textOf('op-card')).toContain('לבצע: מענה בשיחת אורחים?')
+    expect(all('op-step-message').length).toBe(1)
+    expect(textOf('op-step-to')).toBe('דנה כהן · +972501234567')
+    expect(all('op-step-text')[0].textContent).toBe('שלום\nנתראה')
+    expect(getComputedStyle(all('op-step-text')[0]).whiteSpace).toBe('pre-wrap')
+    expect(textOf('op-step-note')).toBe('לא ניתן לבטל שליחה.')
+    expect(all('op-step-subject').length).toBe(0)
+    expect(all('op-confirm').length).toBe(1)
+    expect(textOf('op-confirm')).toBe('אישור')
+
+    pending.set(plan({ ...SEND, preview: { channel: 'email', to: 'a@b.co', subject: 'הזמנה', text: 'שלום' } }))
+    fixture.detectChanges()
+    expect(textOf('op-step-subject')).toBe('הזמנה')
+  })
+
+  it('has no undo next to a send', () => {
+    result.set({
+      lines: [{ id: 'p1', state: 'ok', title: null, name: 'דנה כהן', text: 'נשלח: דנה כהן', isSend: true }],
+      undoIndex: null,
+      undone: false,
+      stoppedAt: null
+    })
+    fixture.detectChanges()
+    expect(all('op-result-line').length).toBe(1)
+    expect(all('op-undo').length).toBe(0)
   })
 })

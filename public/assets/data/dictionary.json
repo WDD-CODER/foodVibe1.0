@@ -5207,6 +5207,21 @@
     "op_undo_err_nothing_to_undo": "אין פעולה לבטל.",
     "op_undo_err_unavailable": "הביטול לא הצליח. נסו שוב.",
     "op_starter_5": "מה עשית היום?",
-    "op_link": "לעבור ל{label}"
+    "op_link": "לעבור ל{label}",
+    "op_send_note": "לא ניתן לבטל שליחה.",
+    "op_msg_channel_email": "מייל",
+    "op_msg_channel_whatsapp": "וואטסאפ",
+    "op_msg_channel_request": "מה הלקוח יראה בדף הבקשה שלו",
+    "op_msg_to": "אל",
+    "op_msg_subject": "נושא",
+    "op_saved_sent": "נשלח: {name}",
+    "op_err_not_sent": "ההודעה לא נשלחה: שליחת מייל לא מוגדרת בשרת.",
+    "op_err_no_recipient": "אין כתובת מייל שמורה לנמען. אפשר להוסיף אותה בעמוד שלו.",
+    "op_err_too_soon": "ההזמנה כבר נשלחה הרגע. נסו שוב עוד דקה.",
+    "op_err_send_failed": "השליחה נכשלה. נסו שוב.",
+    "op_err_window_closed": "עברו יותר מ-24 שעות מהודעת האורח, אז אי אפשר לענות בהודעה חופשית.",
+    "op_err_do_not_contact": "הלקוח סומן 'לא ליצור קשר'.",
+    "op_err_not_live": "הערוץ הזה לא פעיל לשליחה.",
+    "op_err_conflict": "המצב השתנה מאז. בקשו מהעוזר להכין שוב."
   }
 }

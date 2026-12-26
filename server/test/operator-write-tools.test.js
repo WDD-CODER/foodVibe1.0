@@ -257,7 +257,11 @@ describe('operator write tools', () => {
     expect(await propose('propose_trash', { type: 'venues', id: 'v1' }, { api: live })).toEqual({ error: 'action_off', page: '/venues/list' });
     for (const api of [live, trash]) expect(Object.keys(api)).toEqual(['get']);
     // A type without a Trash is never deleted, whatever the file says.
-    const policy = createPolicy([{ id: 'Z', entity: 'eventTemplates', kind: 'trash', mode: 'confirm', roles: ['owner'], money: false, label: 'א' }]);
+    const policy = createPolicy([
+      { id: 'Z', entity: 'eventTemplates', kind: 'trash', mode: 'confirm', roles: ['owner'], money: false, label: 'א' },
+      // Plan 1017: a policy without the three fixed rows does not load.
+      ...ACTIONS.filter(row => row.fixed),
+    ]);
     expect(await propose('propose_trash', { type: 'eventTemplates', id: 'e1' }, { api: live, policy }))
       .toEqual({ error: 'action_off', page: '/menu-library' });
   });
@@ -301,7 +305,8 @@ describe('operator write tools', () => {
     const body = bodyFor(owner);
     expect(body.tools[0].functionDeclarations.map(d => d.name)).toEqual([
       'find_items', 'get_item', 'count_items', 'propose_create', 'propose_update', 'propose_trash', 'propose_restore',
-      'undo_last', 'my_actions_today', 'load_skill', 'resolve_key', 'resolve_weekdays', 'resolve_item',
+      'undo_last', 'my_actions_today', 'load_skill', 'resolve_key', 'resolve_weekdays', 'resolve_item', 'propose_action',
+      'find_conversations',
     ]);
     const system = body.system_instruction.parts[0].text;
     expect(system).toContain('nothing is saved until the member confirms');

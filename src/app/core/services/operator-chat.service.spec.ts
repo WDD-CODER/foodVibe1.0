@@ -30,7 +30,8 @@ const WORDS: Record<string, string> = {
   op_result_stopped: 'נעצרתי בשלב {n} מתוך {total}.',
   op_undone: 'בוטל: {name}',
   op_saved_create: 'נוסף: {name}',
-  op_cancelled: 'בוטל. שום דבר לא נשמר.'
+  op_cancelled: 'בוטל. שום דבר לא נשמר.',
+  op_saved_sent: 'נשלח: {name}'
 }
 
 const PROPOSAL: OperatorProposal = {
@@ -93,6 +94,41 @@ describe('OperatorChatService (plan 1007)', () => {
     http.expectOne(TURN).flush(body, { status, statusText: 'error' })
     await run
   }
+
+  it('reports a send', async () => {
+    const send = step('proposal-send', {
+      action: 'C5',
+      kind: 'special',
+      type: 'purchaseOrders',
+      targetId: 'po1',
+      fields: {},
+      preview: { channel: 'email', to: 'a@b.co', subject: 's', text: 't' }
+    })
+    const failures = [
+      'not_sent',
+      'no_recipient',
+      'too_soon',
+      'send_failed',
+      'window_closed',
+      'do_not_contact',
+      'not_live',
+      'conflict'
+    ]
+    for (const error of failures) {
+      await ask('שלח', { proposal: send })
+      const refused = chat.confirm()
+      http.expectOne(CONFIRM).flush({ error, failedStep: 0, done: [] }, { status: 409, statusText: 'error' })
+      await refused
+      expect(chat.errorKey()).toBe(`op_err_${error}`)
+      expect(chat.pending()).not.toBeNull()
+    }
+    const confirmed = chat.confirm()
+    const { id, action, kind, type, label } = send
+    http.expectOne(CONFIRM).flush({ ok: true, planId: id, steps: [{ id, action, kind, type, label }] })
+    await confirmed
+    expect(chat.messages().at(-1)?.text).toBe('נשלח: ירקות הגליל')
+    expect(chat.result()?.undoIndex).toBeNull()
+  })
 
   it('sends the history and shows the reply', async () => {
     const sent = chat.send('יש לי עגבניות?')
@@ -453,7 +489,14 @@ describe('OperatorChatService (plan 1007)', () => {
       'already_used',
       'in_use',
       'not_restorable',
-      'conflict'
+      'conflict',
+      'not_sent',
+      'no_recipient',
+      'too_soon',
+      'send_failed',
+      'window_closed',
+      'do_not_contact',
+      'not_live'
     ])
     expect(operatorConfirmRequestSchema.safeParse({ proposal: create }).success).toBeTrue()
     expect(operatorConfirmRequestSchema.safeParse({ proposal: create, extra: 1 }).success).toBeFalse()

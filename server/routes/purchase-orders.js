@@ -84,6 +84,50 @@ function buildMail({ business, event, order, update, changes }) {
   return { subject, text, html }
 }
 
+/**
+ * The order of this business the caller may edit, and the address saved on its supplier; sends the refusal and returns
+ * null otherwise. The send and its preview share it.
+ */
+async function loadSendable(req, res, orderId) {
+  const order = await db().collection(TYPE).findOne({ _id: orderId, ...scopeFilter(req), ...LIVE })
+  if (!order) {
+    res.status(404).json({ error: 'Order not found' })
+    return null
+  }
+  if (!assertCan(req, res, 'edit', { type: TYPE, doc: order })) return null
+
+  const supplier = await db().collection('suppliers').findOne({ _id: order.supplierId, ...scopeFilter(req), ...LIVE })
+  const to = typeof supplier?.email === 'string' ? supplier.email.trim() : ''
+  if (!to || to.length > 200 || !EMAIL_SHAPE.test(to)) {
+    res.status(422).json({ error: 'SUPPLIER_NO_EMAIL' })
+    return null
+  }
+  return { order, to }
+}
+
+/** The mail of one order as it is sent. */
+async function mailOf(req, order, { update = false, changes = [] } = {}) {
+  const business = (await db().collection('businesses').findOne({ _id: order.businessId }, { projection: { name: 1 } }))?.name ?? ''
+  const event = order.eventIds?.[0]
+    ? await db().collection('menuEvents').findOne({ _id: order.eventIds[0], ...scopeFilter(req), ...LIVE }, { projection: { name: 1, eventDate: 1 } })
+    : null
+  return buildMail({ business, event, order, update, changes })
+}
+
+// GET /api/v1/purchase-orders/:id/email-preview — what send-email would mail; it changes nothing.
+router.get('/:id/email-preview', verifyToken, async (req, res) => {
+  const orderId = String(req.params.id)
+  try {
+    const found = await loadSendable(req, res, orderId)
+    if (!found) return
+    const { subject, text } = await mailOf(req, found.order)
+    return res.json({ to: found.to, subject, text })
+  } catch (err) {
+    req.log.error({ err, event: 'purchaseOrders.email_preview.error', orderId })
+    return res.status(500).json({ error: 'Server error' })
+  }
+})
+
 // POST /api/v1/purchase-orders/:id/send-email  { update?, changes? }
 router.post('/:id/send-email', verifyToken, userLimiter, async (req, res) => {
   const orderId = String(req.params.id)
@@ -92,26 +136,18 @@ router.post('/:id/send-email', verifyToken, userLimiter, async (req, res) => {
     if (!parsed.success) return res.status(400).json({ error: 'BAD_SEND_INPUT', issues: parsed.error.issues })
     const { update = false, changes = [] } = parsed.data
     const orders = db().collection(TYPE)
-    const order = await orders.findOne({ _id: orderId, ...scopeFilter(req), ...LIVE })
-    if (!order) return res.status(404).json({ error: 'Order not found' })
-    if (!assertCan(req, res, 'edit', { type: TYPE, doc: order })) return
-
-    const supplier = await db().collection('suppliers').findOne({ _id: order.supplierId, ...scopeFilter(req), ...LIVE })
-    const to = typeof supplier?.email === 'string' ? supplier.email.trim() : ''
-    if (!to || to.length > 200 || !EMAIL_SHAPE.test(to)) return res.status(422).json({ error: 'SUPPLIER_NO_EMAIL' })
+    const found = await loadSendable(req, res, orderId)
+    if (!found) return
+    const { order, to } = found
 
     if (inFlight.has(orderId) || (order.sentAt && Date.now() - order.sentAt < SAME_ORDER_GAP_MS)) {
       return res.status(429).json({ error: 'TOO_SOON' })
     }
     inFlight.add(orderId)
     try {
-      const business = (await db().collection('businesses').findOne({ _id: order.businessId }, { projection: { name: 1 } }))?.name ?? ''
-      const event = order.eventIds?.[0]
-        ? await db().collection('menuEvents').findOne({ _id: order.eventIds[0], ...scopeFilter(req), ...LIVE }, { projection: { name: 1, eventDate: 1 } })
-        : null
       const user = await User.findById(String(req.user.userId)).lean()
       const replyTo = hasRealEmail(user) ? String(user.email).trim() : undefined
-      const content = buildMail({ business, event, order, update, changes })
+      const content = await mailOf(req, order, { update, changes })
       const sent = await mail.sendMail({ to, ...content, ...(replyTo ? { replyTo } : {}) })
 
       if (!sent.ok) {

@@ -58,7 +58,7 @@ Gemini before Gemini tokens are spent.
 - Money actions: on with confirm for owner/consultant; staff never.
 - Batches: yes, up to 20 steps per card.
 - Missing taxonomy term: the assistant may propose adding it (owner only).
-- External sends, irreversible actions, bulk delete, emptying the Trash: off.
+- Sends that leave the app (an order e-mail, a quote, a request answer, a WhatsApp reply): `confirm` only, the card shows the exact message and the recipient (owner, 2026-12-25). Irreversible actions stay off; bulk delete, permanent delete and emptying the Trash are fixed `off` rows (X1–X3).
 - Soft delete: on with confirm for the 12 Trash types; the 11 hard-delete types: off.
 - Language: the assistant answers in the member's language; stored text as typed; keys canonical.
 - The assistant option stays hidden in production builds until a module key plan.

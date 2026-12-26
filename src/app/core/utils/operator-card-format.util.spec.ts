@@ -35,6 +35,10 @@ const WORDS: Record<string, string> = {
   op_step_skipped: '{name} — לא בוצע',
   op_err_already_exists: 'כבר יש פריט כזה',
   op_err_invalid: 'אי אפשר לשמור את זה כך',
+  op_err_conflict: 'המצב השתנה מאז.',
+  op_saved_sent: 'נשלח: {name}',
+  op_send_note: 'לא ניתן לבטל שליחה.',
+  op_msg_channel_request: 'מה הלקוח יראה בדף הבקשה שלו',
   op_result_all: 'הכול בוצע ({count}).',
   op_result_stopped: 'נעצרתי בשלב {n} מתוך {total}.',
   client_type_business: 'עסקי',
@@ -194,7 +198,36 @@ describe('operator card format (plan 1014)', () => {
     const two = plan(step(), step({ kind: 'update', type: 'clients', targetId: 'c1', label: 'דנה כהן' }))
     const lines = toResultLines(two, { error: 'conflict', failedStep: 0, done: [] }, translate)
     expect(lines.map((line) => line.title)).toEqual(['1. הוספת ספק', '2. עדכון לקוח'])
-    expect(lines[0].text).toBe('ירקות הגליל — אי אפשר לשמור את זה כך')
+    expect(lines[0].text).toBe('ירקות הגליל — המצב השתנה מאז.')
     expect(undoIndexOf(lines)).toBeNull()
+  })
+
+  const send = (preview: NonNullable<OperatorProposal['preview']>) =>
+    step({ kind: 'special', action: 'F7', type: 'conversations', targetId: 'c1', fields: { text: 'x' }, preview })
+  const WHATSAPP = { channel: 'whatsapp', to: 'דנה כהן · +972501234567', text: 'נתראה מחר' } as const
+
+  it('shows the message of a send', () => {
+    const [view] = buildStepViews(plan(send(WHATSAPP)), translate)
+    expect(view.message).toEqual(jasmine.objectContaining({ ...WHATSAPP, subject: null }))
+    expect(view.note).toBe('לא ניתן לבטל שליחה.')
+    expect(view.rows).toEqual([])
+    const email = send({ channel: 'email', to: 'a@b.co', subject: 'הזמנה', text: 'שלום' })
+    expect(buildStepViews(plan(email), translate)[0].message?.subject).toBe('הזמנה')
+    expect(buildStepViews(plan(step()), translate)[0].message).toBeNull()
+  })
+
+  it('says the guest sees a request status', () => {
+    const answer = send({ channel: 'request', to: 'דנה כהן', text: 'חסר מידע', note: 'לא נשלחת הודעה.' })
+    const [view] = buildStepViews(plan(answer), translate)
+    expect(view.message?.channelLabel).toBe('מה הלקוח יראה בדף הבקשה שלו')
+    expect(view.note).toBe('לא נשלחת הודעה.')
+  })
+
+  it('offers no undo on a send', () => {
+    const lines = toResultLines(plan(send(WHATSAPP)), { ok: true }, translate)
+    expect(lines.map((line) => line.text)).toEqual(['נשלח: ירקות הגליל'])
+    expect(undoIndexOf(lines)).toBeNull()
+    const update = plan(step({ kind: 'update', targetId: 's1' }))
+    expect(undoIndexOf(toResultLines(update, { ok: true }, translate))).toBe(0)
   })
 })

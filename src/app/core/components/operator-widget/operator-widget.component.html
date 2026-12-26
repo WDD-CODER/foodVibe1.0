@@ -148,6 +148,27 @@
                     }
                   </p>
                 </div>
+                @if (step.message; as message) {
+                  <div class="op-step__message" data-testid="op-step-message">
+                    <p class="op-step__to">
+                      <span>{{ message.channelLabel }}</span>
+                      @if (message.channel !== 'request') {
+                        <span>· {{ 'op_msg_to' | translatePipe }}</span>
+                      } @else {
+                        <span>·</span>
+                      }
+                      <bdi data-testid="op-step-to">{{ message.to }}</bdi>
+                    </p>
+                    @if (message.subject) {
+                      <p class="op-step__to">
+                        <span>{{ 'op_msg_subject' | translatePipe }}:</span>
+                        <bdi data-testid="op-step-subject">{{ message.subject }}</bdi>
+                      </p>
+                    }
+                    <!-- prettier-ignore -->
+                    <p class="op-step__text" dir="auto" data-testid="op-step-text">{{ message.text }}</p>
+                  </div>
+                }
                 @if (step.rows.length > 0) {
                   <dl class="op-step__rows">
                     @for (row of step.rows; track row.path) {

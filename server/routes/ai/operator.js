@@ -17,7 +17,8 @@ const { createWriteCaller } = require('../../services/operator-write-api');
 const { confirmPlan, logHooks } = require('../../services/operator-confirm');
 const { confirmUndo, runUndoTool } = require('../../services/operator-undo');
 const actionLog = require('../../operator/action-log');
-const { decoratePlan, linksOf } = require('../../operator/proposal-view');
+const { decoratePlan } = require('../../operator/proposal-view');
+const { turnLinks } = require('../../services/operator-action-tools');
 const { runOperatorTurn } = require('../../services/operator-turn');
 const { operatorModelTimeoutMs } = require('../../services/operator-model-config');
 const { newId } = require('../../utils/id');
@@ -35,6 +36,9 @@ const CONFIRM_STATUS = Object.freeze({
   changed_since: 409, already_exists: 409, already_used: 409, in_use: 409, not_restorable: 409, conflict: 409,
   nothing_to_undo: 404, cannot_undo: 409,
   unavailable: 502,
+  // Plan 1017: why a send did not happen.
+  not_sent: 502, send_failed: 502, no_recipient: 422, too_soon: 429,
+  window_closed: 409, do_not_contact: 409, not_live: 409,
 });
 
 /** In production only with AI_OPERATOR=1; read on every request. */
@@ -104,7 +108,7 @@ router.post('/turn', gate, verifyToken, operatorLimiter, async (req, res) => {
       log: req.log,
     });
     const shown = plan && await decoratePlan(plan, { api });
-    const links = linksOf(asked);
+    const links = turnLinks(asked);
     return res.json({
       reply,
       steps,

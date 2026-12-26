@@ -1,5 +1,5 @@
 'use strict';
-/** Plan 1013: the skill files of the operator assistant and their loader, over the real six files. */
+/** Plan 1013: the skill files of the operator assistant and their loader, over the real seven files. */
 const fs = require('node:fs');
 const path = require('node:path');
 const ACTIONS = require('../operator/actions.json');
@@ -9,7 +9,7 @@ const { allDeclarations } = require('../services/operator-prompt');
 const { writableFields } = require('../operator/registry');
 const { resolveWeekdays, resolveKey, resolveItem } = require('../operator/resolvers');
 
-const IDS = ['clients', 'events-intake', 'products', 'reads', 'suppliers', 'waste'];
+const IDS = ['clients', 'events-intake', 'products', 'reads', 'sends', 'suppliers', 'waste'];
 const DIR = path.join(__dirname, '../operator/skills');
 const HEBREW = /[\u0590-\u05FF]/;
 
@@ -36,7 +36,7 @@ function examplesOf(body) {
 }
 
 describe('operator skills', () => {
-  it('loads the six skill files and nothing else', () => {
+  it('loads the seven skill files and nothing else', () => {
     expect(skillIndex({ role: 'owner' }).map(s => s.id).sort()).toEqual(IDS);
     expect(fs.readdirSync(DIR).sort()).toEqual(IDS.map(id => id + '.md'));
   });
@@ -144,7 +144,8 @@ describe('operator skills', () => {
         const { properties, required = [] } = declared.get(name);
         for (const key of Object.keys(args)) expect(Object.keys(properties), name).toContain(key);
         for (const key of required) expect(args, name).toHaveProperty(key);
-        if (name.startsWith('propose_') && args.fields) {
+        // propose_action names no type: its fields are a send's own, checked by special-actions.js.
+        if (name.startsWith('propose_') && name !== 'propose_action' && args.fields) {
           const writable = Object.keys(writableFields(args.type, 'owner'));
           for (const key of Object.keys(args.fields)) expect(writable, skill.id + ' ' + key).toContain(key);
         }
