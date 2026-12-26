@@ -1,16 +1,16 @@
 # Orchestrator run run-1010
 
-Run branch: `orch/run-1010` (from `origin/main` at 297ecde) · started 2026-12-25T14:40:42.152Z · finished 2026-12-25T20:38:59.127Z
-Result: 6 merged, 3 parked, skipped or left out, 9 in the run (counted from git and status.json).
-`main` untouched: yes (2 plan/todo file(s) changed on main) — origin/main is d29c1ac.
+Run branch: `orch/run-1010` (from `origin/main` at 297ecde) · started 2026-12-25T14:40:42.152Z · finished 2026-12-26T16:02:29.897Z
+Result: 9 merged, 0 parked, skipped or left out, 9 in the run (counted from git and status.json).
+`main` untouched: yes (5 plan/todo file(s) changed on main) — origin/main is 5859a9d.
 
 Final gate: ok (attempt 1)
 
 ## Decided without you
 
-6 decision(s) the run made itself. Read them before `merge it`; each says how to undo it.
+8 decision(s) the run made itself. Read them before `merge it`; each says how to undo it.
 
-### Scope (3)
+### Scope (4)
 
 - plan 1013 · advisor · scope: ask 1013-1 ("May the builder edit server/test/operator-undo-route.test.js so its two cases follow the two-stage turn (load the suppliers skill before propose_create, and cou") answered: approved: server/test/operator-undo-route.test.js
   - why: scope: 1 path(s) inside the repo, none sensitive (1 of 5 for this plan)
@@ -21,6 +21,9 @@ Final gate: ok (attempt 1)
 - plan 1014 · advisor · scope: ask 1014-1 ("May the three missing signals be added to the fake chat service in src/app/core/components/hero-fab/hero-fab.component.spec.ts?") answered: approved: src/app/core/components/hero-fab/hero-fab.component.spec.ts
   - why: scope: 1 path(s) inside the repo, none sensitive (1 of 5 for this plan)
   - undo: before merge it: on the run branch, git checkout origin/main -- src/app/core/components/hero-fab/hero-fab.component.spec.ts (drops the plan's change to that file), commit, push
+- plan 1017 · advisor · scope: ask 1017-1 ("May the builder edit server/test/operator-skills.test.js to add 'sends' to the skill list and to skip the writable-field check for propose_action examples, whic") answered: approved: server/test/operator-skills.test.js
+  - why: scope: 1 path(s) inside the repo, none sensitive (1 of 5 for this plan)
+  - undo: before merge it: on the run branch, git checkout origin/main -- server/test/operator-skills.test.js (drops the plan's change to that file), commit, push
 
 ### Retry or park (1)
 
@@ -28,12 +31,15 @@ Final gate: ok (attempt 1)
   - why: technical: the judgment-tier builder already failed — INV-1: no third builder, parked for the Human
   - undo: replan it, or answer with a new approach and relaunch the run — the work is kept on park/run-1010-1014
 
-### Written a different way (2)
+### Written a different way (3)
 
 - plan 1013 · plan file copied: plans/1013-operator-skills-resolvers.plan.md was on main but not on orch/run-1010: the run copied it there (one commit) instead of asking
   - why: the plan was saved after the run branch was cut
   - undo: nothing to undo: the same file as on main
 - plan 1014 · plan file copied: plans/1014-operator-widget-plan-card-undo.plan.md was on main but not on orch/run-1010: the run copied it there (one commit) instead of asking
+  - why: the plan was saved after the run branch was cut
+  - undo: nothing to undo: the same file as on main
+- plan 1017 · plan file copied: plans/1017-operator-sends-behind-card.plan.md was on main but not on orch/run-1010: the run copied it there (one commit) instead of asking
   - why: the plan was saved after the run branch was cut
   - undo: nothing to undo: the same file as on main
 
@@ -45,17 +51,26 @@ Final gate: ok (attempt 1)
 | 1011 The assistant works from one action policy and one entity registry, proposes any change as JSON (lists, numbers, nested rows), trashes and restores, and runs a plan of up to 20 steps | merged | 2 | build → judgment | 88d453a |  |
 | 1012 Every assistant action is logged with what it changed, and the member can undo the last one | merged | 1 | build | b9ccf03 |  |
 | 1013 The assistant picks a skill first, works with only that skill's tools, and turns Hebrew words into the app's keys | merged | 0 | build | 9fd1cb7 |  |
-| 1014 The assistant's card shows a plan of steps in words, reports each step, and can undo the last one | parked | 2 | build → judgment |  | review STOP: major src/app/core/utils/operator-card-format.util.ts:102 wrong result: a supplier's tax id shows as 'unknown item'; major src/app/core/utils/operator-card-format.util.ts:124 C18: rows of product sources and purchase units show as 'unknown item' (fix rounds used: 2 of 2) — needs the Human — ask 1014-2 answered: park (by the advisor) |
+| 1014 The assistant's card shows a plan of steps in words, reports each step, and can undo the last one | merged | 2 | build → judgment | d5fa41f | review STOP: major src/app/core/utils/operator-card-format.util.ts:102 wrong result: a supplier's tax id shows as 'unknown item'; major src/app/core/utils/operator-card-format.util.ts:124 C18: rows of product sources and purchase units show as 'unknown item' (fix rounds used: 2 of 2) — needs the Human — ask 1014-2 answered: park (by the advisor) |
 | 1015 Scenario evals: Hebrew requests played against the real assistant, checked by what it did | merged | 0 | build | ca38d95 |  |
 | 1016 One page per process, and a check that no action the assistant may do is missing its skill or its page | merged | 0 | build | f2322af |  |
-| 1017  | skipped | 0 |  |  | depends on parked 1014 |
-| 1018  | skipped | 0 |  |  | depends on parked 1014 |
+| 1017 The assistant sends an order, a quote, a request answer or a WhatsApp reply only after the member confirms its exact text, the three "never" rows cannot be switched on | merged | 1 | build | d61fd96 |  |
+| 1018 The member can attach a photo to the assistant chat, and the assistant reads it, fills what it can and asks once for the rest | merged | 1 | build | 80fdc10 |  |
 
 ## Scorecard
 
-- Wall: 326 min · gate passes: 9 · asks raised mid-run: 4
-- Minutes per state (summed over plans): queued 522.2 · building 132 · gate 95.7 · asking 86.7 · fixing 56.3 · checking 18.2 · merging 1 · parked 0.2
-- Checks left out (cached, skipped, not run, same tree): 0, about 0 min saved
+- Wall: 1491.4 min · gate passes: 12 · asks raised mid-run: 5
+- Minutes per state (summed over plans): parked 1165.6 · queued 544.5 · building 181.3 · gate 102.2 · asking 87.4 · fixing 62.4 · checking 24.1 · merging 1.4
+- Checks left out (cached, skipped, not run, same tree): 9, about 1.8 min saved
+  - final: node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm — 0.2 s
+  - final: pnpm run build — 59.4 s
+  - final: pnpm run lint — 43.7 s
+  - final: node scripts/override-check.mjs — 0.1 s
+  - final: pnpm run lint:icons — 1.6 s
+  - final: pnpm run lint:no-native-select — 1.5 s
+  - final: node scripts/plan-ledger-check.mjs — 0.2 s
+  - final: node scripts/breadcrumbs-check.mjs — 0.3 s
+  - final: node scripts/ci-scope-check.mjs --checkout-branch — 0.1 s
 
 ## Flaky checks
 
@@ -153,6 +168,28 @@ triage: shadow · agreement (last 50): 56% · collapsed: 0 · ask: 0 · follow-u
 - D75 · 1014 · none · behaviour: a list of rows (menu sections, product sources) shows as chips with each row's name, or 'פריט לא ידוע' when it has none — reverse: change plainText in operator-card-format.util.ts
 - D76 · 1014 · none · seen: server/services/operator-turn.js — a link for an action that is off appears only when a tool answers action_off. Actions with no tool, such as sending an order to a supplier (C5), never produce one, so the model answers them in words only
 - D77 · 1014 · none · seen: src/app/core/services/operator-chat.service.ts — when the member types an undo request, the turn answers an `undo` card (plan 1012) that the widget does not draw, although the model is told a card is shown; the plan leaves undo by words out of scope
+- D78 · 1017 · none · behaviour: for a request moved to qualified or needs_info, the card says the guest sees 'ממתינה לאישור (אצלכם: <status>)', because the guest's page shows only the waiting line for these; the plan assumed the guest sees the new status. The prompt sentence says the guest sees what the card says. Reverse: change guestText in server/operator/special-actions.js to name the status al
+- D79 · 1017 · none · behaviour: an order or quote e-mail over 4,000 characters, or with a subject over 200, gets no card (too_long, with the page link) instead of a cut text. Reverse: raise the preview limits in the schema and in special-actions.js.
+- D80 · 1017 · none · behaviour: after a failed send the card stays, as the plan says, but its id is already used, so a second אישור answers already_used and the card goes, although the text says to try again. Reverse: drop the card on a send failure, or release the id.
+- D81 · 1017 · none · behaviour: a 'conflict' refusal now has its own line, 'המצב השתנה מאז…', for any step, not only sends; one existing card-format case was updated. Reverse: put 'conflict' back in ERRORS_WITHOUT_TEXT.
+- D82 · 1017 · none · behaviour: ids in a send may be 1 to 64 safe characters, not 6 to 64, because the plan's own cases use ids like po1 and old documents have 5-character ids. Reverse: tighten ID_SHAPE.
+- D83 · 1017 · none · seen: server/routes/event-quotes.js, POST /:qid/email: outside production with no mail key the quote is marked sent although the mail was skipped, so the assistant also reports it as sent.
+- D84 · 1017 · none · seen: scripts/lib/builder-tests.mjs: the builder shell hook refused single check scripts (breadcrumbs, override, ledger, ci-scope, lint:icons, lint:no-native-select) as whole suites. I ran them in the form it suggested, with a spec file appended; ci-scope-check then printed 'skipped (branch "" is not feat/NNN-*)', so it is listed as not-run.
+- D85 · 1017 · none · seen: the kit copy of scripts/scope-check.mjs, run from this worktree, reports files that are not in the branch diff (some are changes in the main checkout).
+- D86 · 1017 · none · behaviour: a send accepts record ids of 1–64 characters, not the plan's 6–64, because the Done-when cases and old documents use shorter ids — reverse: raise the minimum in special-actions.js
+- D87 · 1017 · none · seen: scripts/scope-check.mjs:80 — the 'kit copy' run by its main-folder path takes the repo root from the script's location, so it checks the main folder instead of the worktree (it reported SCOPE: out on unrelated files); the worktree's own copy reports SCOPE: ok
+- D88 · 1017 · none · seen: the builder shell hook refuses checks that CHECKS tells the builder to run (node scripts/override-check.mjs, plan-ledger-check, breadcrumbs-check, ci-scope-check) because they are also parts of the lint script
+- D89 · 1017 · none · behaviour: only the newest successful step is checked, so after a later non-send change is made and undone, another undo can still reach a change older than the send — reverse: make undo_last refuse any step older than the newest successful send
+- D90 · 1018 · none · behaviour: the product card gets the name and base unit read from the photo; brand and size are only said in the reply, because products have no field for them — reverse: add the fields to the registry and name them in the from-photo section of products.md
+- D91 · 1018 · none · behaviour: if a second chosen photo is refused, the earlier attached photo stays and the error line shows — reverse: call detach() in the catch of OperatorChatService.attach
+- D92 · 1018 · none · behaviour: the attach button is blocked with the 'sending' reason while a turn is on its way; the remove button stays active — reverse: change attachDisabledWhy in the widget
+- D93 · 1018 · none · behaviour: the products skill now lists a photo of a product, invoice or menu in useWhen, so the model loads it and gets show_link — reverse: remove the two phrases from products.md
+- D94 · 1018 · none · behaviour: rule 6 of the products skill now forbids price changes on existing products and purchase units only, so a new product from a photo can carry a supplier price for owner or consultant — reverse: restore the old rule 6 and drop the price line of from-photo
+- D95 · 1018 · none · seen: server/operator/registry.js:65 — products have no create defaults, so propose_create with only a name and a base unit answers missing_fields
+- D96 · 1018 · none · seen: the builder shell hook refused override-check, plan-ledger-check, lint:icons, lint:no-native-select, breadcrumbs-check and ci-scope-check as whole suites, though all are in CHECKS. I ran each in the form the hook's message gives (`-- <spec files>`). I did not check whether every script ignores those arguments.
+- D97 · 1018 · none · seen: C:/coding projects/Cursor/foodVibe1.0/scripts/scope-check.mjs:80 takes the repository root from the script's folder, so running that copy from a worktree checks the main checkout's uncommitted files
+- D98 · 1018 · none · seen: scripts/ci-scope-check.mjs --checkout-branch prints `skipped (branch "" is not feat/NNN-*)` in this worktree, so its pass checked nothing
+- D99 · 1018 · none · seen: angular.json budgets — `pnpm exec ng build` warns that the initial bundle is 6.29 kB over and cook-view.page.scss 286 bytes over; I did not measure how much of the bundle size this plan adds
 
 ## Run notes
 
@@ -228,6 +265,31 @@ triage: shadow · agreement (last 50): 56% · collapsed: 0 · ask: 0 · follow-u
 - make this a default? the assistant cannot write the event fields that only the events router writes (stage, history, closing, site logistics, dietary needs, shopping, export, notes), because the data API drops them and th (trigger: destructive-action) — reply: default yes run-destructive-action
 - make this a default? propose_restore also accepts the item's exact name, and takes the last one deleted when several share it, because no tool lists the Trash and the model would not know the id for 'bring it back' — reve (trigger: list) — reply: default yes run-list
 - make this a default? the waste skill and the event stage move say they cannot be done yet and name the page — reverse: give them a propose_action tool once one exists (trigger: screen) — reply: default yes run-screen
+- 1017: the folder foodVibe1.0-orch-run-1010-1017 was installed (root, scripts, server)
+- 1017: builder left undone (round 0): server/test/operator-skills.test.js: not edited, outside scope (see ask); 1017-1 [ui]: written, not run; 1017-2 [ui]: written, not run; [human] items: not run
+- 1017: ask 1017-1 (scope, the Human or the advisor answers): May the builder edit server/test/operator-skills.test.js to add 'sends' to the skill list and to skip the writable-field check for propose_action examples, which have no type?
+- 1017: decided without the Human: advisor · scope: ask 1017-1 ("May the builder edit server/test/operator-skills.test.js to add 'sends' to the skill list and to skip the writable-field check for propose_action examples, whic") answered: approved: server/test/operator-skills.test.js
+- plan 1017 asks 1017-1 — 1018 wait on the answer; the rest go on
+- 1017: ask 1017-1 answered by the advisor: approved: server/test/operator-skills.test.js
+- 1017: scope of plan 1017 extended on orch/run-1010 by the answer to 1017-1: server/test/operator-skills.test.js
+- 1017: scope of plan 1017 extended on main too: server/test/operator-skills.test.js
+- 1017: decided without the Human: plan file copied: plans/1017-operator-sends-behind-card.plan.md was on main but not on orch/run-1010: the run copied it there (one commit) instead of asking
+- 1017: builder left undone (round 0): [ui] 1017-1: written, not run; [ui] 1017-2: written, not run; Six checks refused by the builder shell hook as part of lint, left to the gate: override-check, lint:icons, lint:no-native-select, plan-ledger-check, breadcrumbs-check, ci-scope-check
+- 1017: GATE: whole suites — left to the final gate (2 plans in this run)
+- 1017: GATE: the plan's own Done-when names the whole suite pnpm run test:server — its run in the final gate is that item's evidence
+- 1017: GATE: whole suites — left to the final gate (2 plans in this run)
+- 1017: GATE: the plan's own Done-when names the whole suite pnpm run test:server — its run in the final gate is that item's evidence
+- 1017: merge check: skipped — clean merge
+- 1018: the folder foodVibe1.0-orch-run-1010-1018 was installed (root, scripts, server)
+- 1018: builder left undone (round 0): [ui] 1018-1 (attach a photo, send it, second send has no image): written, not run; pnpm exec ng build and pnpm run build: left to the gate; The Done-when 'a photo of a product reaches a card' is not proved with only the two quoted fields (see evidence); The three [human] items are the Human's
+- 1018: builder left undone (round 1): [ui] 1018-1 (e2e/ui/1018-1.spec.ts): written, not run
+- 1018: [ui] `/dashboard` (the turn stubbed with a short reply; a 1×1 PNG file prepared by the spec): open the widget, press `[data-testid="op-attach-button"]`, choose : written, not run — checked by the run's [ui] step / the Human
+- 1018: GATE: whole suites — left to the final gate (2 plans in this run)
+- 1018: GATE: the plan's own Done-when names the whole suite pnpm run test:server — its run in the final gate is that item's evidence
+- 1018: merge check: skipped — clean merge
+- FINAL: same tree as plan 1018's gate — node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm, pnpm run build, pnpm run lint, node scripts/override-check.mjs, pnpm run lint:icons, pnpm run lint:no-native-select, node scripts/plan-ledger-check.mjs, node scripts/breadcrumbs-check.mjs, node scripts/ci-scope-check.mjs --checkout-branch skipped
+- builders at once: at most 1
+- make this a default? for a request moved to qualified or needs_info, the card says the guest sees 'ממתינה לאישור (אצלכם: <status>)', because the guest's page shows only the waiting line for these; the plan assumed the gue (trigger: screen) — reply: default yes run-screen
 
 ## Models per agent
 
@@ -250,6 +312,12 @@ triage: shadow · agreement (last 50): 56% · collapsed: 0 · ask: 0 · follow-u
 - 1015 reviewer: sonnet
 - 1016 builder: sonnet
 - 1016 reviewer: sonnet
+- 1017 builder: sonnet
+- 1017 reviewer: sonnet
+- 1017 builder fix: sonnet
+- 1018 builder: sonnet
+- 1018 builder fix: sonnet
+- 1018 reviewer: sonnet
 
 ## What only the Human can do
 
@@ -260,19 +328,34 @@ triage: shadow · agreement (last 50): 56% · collapsed: 0 · ask: 0 · follow-u
 
 ### The plans' [human] items (no UI check ran)
 
-3. 1010 Claude stands in for the model while the operator assistant is developed: Dandan's PC, a terminal in the slot's folder, the PC signed in to Claude · run `pnpm run operator:standin`, then start the slot's server the way the README of `scripts/operator-sim` says (three variables) and open the app, owner account, the assistant from the floating button, type "כמה ספקים יש לי?" · after about 20 to 60 seconds a short answer with a number appears and the terminal of the stand-in shows one line with `call`; type the same question again · the answer is back in under a second and the stand-in's line says `hit`.
-4. 1011 The assistant works from one action policy and one entity registry, proposes any change as JSON (lists, numbers, nested rows), trashes and restores, and runs a plan of up to 20 steps: Assistant widget (any page, signed in as the owner, dev server with the AI key, 1440 px) · type "תוסיף ספק בשם ירקות הגליל, אספקה בימים ראשון ורביעי, זמן אספקה יומיים, מינימום הזמנה 150" and press Enter · a card to add a supplier shows the name, the days, the lead time and the minimum (the days read as "0, 3" until plan 1014); press "אישור" · the line "נוסף: ירקות הגליל" appears and the supplier's edit page shows Sunday and Wednesday ticked, lead time 2 and minimum 150.
-5. 1011 The assistant works from one action policy and one entity registry, proposes any change as JSON (lists, numbers, nested rows), trashes and restores, and runs a plan of up to 20 steps: Assistant widget, same setup · type "מחק את הספק ירקות הגליל", press "אישור", then type "תחזיר אותו" and press "אישור" · the supplier leaves the list and then comes back with its delivery days; then, signed in as a staff member, ask "תוסיף ספק בשם בדיקה" · the assistant says in one sentence that it cannot and no card appears.
-6. 1013 The assistant picks a skill first, works with only that skill's tools, and turns Hebrew words into the app's keys: the assistant widget, dev server with the AI key, owner account · type "תוסיף ספק ירקות הגליל, מגיעים ראשון ורביעי, זמן אספקה יומיים, מינימום הזמנה 300, מזמינים עד 14:00" · a card (plan 1014 shows it in words; before that the card shows the raw list) holds the days `[0, 3]` or "ראשון, רביעי", 2 days, 300 and 14:00; press "אישור" and open the supplier in `/suppliers/list` → its form shows the ticked Sunday and Wednesday chips, 2, 300 and 14:00.
-7. 1013 The assistant picks a skill first, works with only that skill's tools, and turns Hebrew words into the app's keys: same widget · type "תוסיף מוצר גזר, יחידה ק״ג, קטגוריה ירקות, אלרגנים אין" · the card holds the unit `kg` as "ק"ג" and the category `vegetables` as "ירקות"; then type "תוסיף מוצר בצל, יחידה בקבוקון" · the assistant says there is no unit "בקבוקון" and asks what to do; it does not make a card.
-8. 1015 Scenario evals: Hebrew requests played against the real assistant, checked by what it did: Dandan's PC, a terminal in the slot's folder, the PC signed in to Claude · run `node scripts/operator-sim/run-evals.mjs --model standin --skill suppliers --case supplier-create-days` · after a few minutes a table with one row per phrasing (4 rows) appears, every row says `pass`, the last line is `EVALS: pass 4/4`, and a line names the JSON report file; open that file and find, for each phrasing, a `propose_create` call whose `fields.deliveryDays` is `[0,3]`.
-9. 1015 Scenario evals: Hebrew requests played against the real assistant, checked by what it did: same terminal, the same command again · it finishes in under a minute (every model answer is replayed from the stand-in's cache) and prints the same table.
-10. 1016 One page per process, and a check that no action the assistant may do is missing its skill or its page: `docs/operator/processes/README.md` open in the editor · read the table · 74 rows with the id, a title, the area letter, the action ids, the skill and the risk class; the six skills of plan 1013 appear in their rows; click `P18` · the page opens and tells how a member adds a supplier and what the assistant must ask before it proposes one.
-11. 1016 One page per process, and a check that no action the assistant may do is missing its skill or its page: `docs/operator/coverage-pending.json` open in the editor · read the lines · each action that is on and has no skill has one line with a reason in plain words ("recipes skill, a later plan"), and nothing in the list is a thing you want the assistant to do already.
+3. 1018: `/dashboard` (the turn stubbed with a short reply; a 1×1 PNG file prepared by the spec): open the widget, press `[data-testid="op-attach-button"]`, choose the f — a [ui] card no script could check and the browser step was off; on a page not named
+4. 1010 Claude stands in for the model while the operator assistant is developed: Dandan's PC, a terminal in the slot's folder, the PC signed in to Claude · run `pnpm run operator:standin`, then start the slot's server the way the README of `scripts/operator-sim` says (three variables) and open the app, owner account, the assistant from the floating button, type "כמה ספקים יש לי?" · after about 20 to 60 seconds a short answer with a number appears and the terminal of the stand-in shows one line with `call`; type the same question again · the answer is back in under a second and the stand-in's line says `hit`.
+5. 1011 The assistant works from one action policy and one entity registry, proposes any change as JSON (lists, numbers, nested rows), trashes and restores, and runs a plan of up to 20 steps: Assistant widget (any page, signed in as the owner, dev server with the AI key, 1440 px) · type "תוסיף ספק בשם ירקות הגליל, אספקה בימים ראשון ורביעי, זמן אספקה יומיים, מינימום הזמנה 150" and press Enter · a card to add a supplier shows the name, the days, the lead time and the minimum (the days read as "0, 3" until plan 1014); press "אישור" · the line "נוסף: ירקות הגליל" appears and the supplier's edit page shows Sunday and Wednesday ticked, lead time 2 and minimum 150.
+6. 1011 The assistant works from one action policy and one entity registry, proposes any change as JSON (lists, numbers, nested rows), trashes and restores, and runs a plan of up to 20 steps: Assistant widget, same setup · type "מחק את הספק ירקות הגליל", press "אישור", then type "תחזיר אותו" and press "אישור" · the supplier leaves the list and then comes back with its delivery days; then, signed in as a staff member, ask "תוסיף ספק בשם בדיקה" · the assistant says in one sentence that it cannot and no card appears.
+7. 1013 The assistant picks a skill first, works with only that skill's tools, and turns Hebrew words into the app's keys: the assistant widget, dev server with the AI key, owner account · type "תוסיף ספק ירקות הגליל, מגיעים ראשון ורביעי, זמן אספקה יומיים, מינימום הזמנה 300, מזמינים עד 14:00" · a card (plan 1014 shows it in words; before that the card shows the raw list) holds the days `[0, 3]` or "ראשון, רביעי", 2 days, 300 and 14:00; press "אישור" and open the supplier in `/suppliers/list` → its form shows the ticked Sunday and Wednesday chips, 2, 300 and 14:00.
+8. 1013 The assistant picks a skill first, works with only that skill's tools, and turns Hebrew words into the app's keys: same widget · type "תוסיף מוצר גזר, יחידה ק״ג, קטגוריה ירקות, אלרגנים אין" · the card holds the unit `kg` as "ק"ג" and the category `vegetables` as "ירקות"; then type "תוסיף מוצר בצל, יחידה בקבוקון" · the assistant says there is no unit "בקבוקון" and asks what to do; it does not make a card.
+9. 1014 The assistant's card shows a plan of steps in words, reports each step, and can undo the last one: any page, 1440 px, signed in as the owner, dev server with the AI key · open the widget and type "תוסיף ספק ירקות הגליל, מגיעים ראשון ורביעי, זמן אספקה יומיים, מינימום הזמנה 300, מזמינים עד 14:00" · a card with the title "להוסיף ספק?" shows "ימי משלוח" as two chips "ראשון" and "רביעי", "זמן אספקה" as "2 ימים", "מינימום הזמנה" as "300 ₪" and "שעה אחרונה להזמנה" as "14:00"; press "אישור" · a ✓ line "נוסף: ירקות הגליל".
+10. 1014 The assistant's card shows a plan of steps in words, reports each step, and can undo the last one: same widget · type "העבר את הספק ירקות הגליל לאשפה" · a card "להעביר ספק לאשפה?" shows the name and the line "אפשר לשחזר מהאשפה במשך 30 יום."; press "אישור" · a ✓ line "הועבר לאשפה: ירקות הגליל"; then press "בטלו פעולה" next to it · the line is struck and says it was cancelled, and the supplier is back in `/suppliers/list`.
+11. 1014 The assistant's card shows a plan of steps in words, reports each step, and can undo the last one: same widget · ask for three changes in one message (a new supplier, a new phone for an existing client, a supplier to the Trash) · one card with three numbered steps and one "אישור"; after the press there is a line per step.
+12. 1014 The assistant's card shows a plan of steps in words, reports each step, and can undo the last one: same widget · type "מה עשית היום?" or press the chip with that text · the assistant lists what it did today in words, or says it did nothing.
+13. 1014 The assistant's card shows a plan of steps in words, reports each step, and can undo the last one: 360 px (phone) · the three-step card · the card fits the width, nothing is cut at the side, the thread scrolls inside its own area, and the box and the "אישור" button stay reachable.
+14. 1014 The assistant's card shows a plan of steps in words, reports each step, and can undo the last one: the screen's page with the data request failing · open the page · a readable error with a retry appears, not a blank page — in the widget, with the server stopped: send a question · a line "העוזר לא הצליח לענות. נסו שוב." with "נסה שוב" shows under the thread, and the confirm of a card with the server stopped shows "השמירה לא הצליחה. נסו שוב." and keeps the card.
+15. 1014 The assistant's card shows a plan of steps in words, reports each step, and can undo the last one: any page · press Tab through the buttons, open a popup and press Escape · every control shows the same ring, Escape closes only the popup, and the focus is back on the button that opened it — with the card of three steps in the widget: Tab reaches "ביטול", "אישור" and, after a confirm, "בטלו פעולה", each with the same ring; Escape inside the card cancels only the card and the thread says "בוטל. שום דבר לא נשמר."
+16. 1014 The assistant's card shows a plan of steps in words, reports each step, and can undo the last one: a server whose AI project hit its spending cap · ask anything · the line "שירות ה-AI לא זמין כרגע — בדקו את חשבון ה-AI" shows, not "העוזר עמוס כרגע".
+17. 1015 Scenario evals: Hebrew requests played against the real assistant, checked by what it did: Dandan's PC, a terminal in the slot's folder, the PC signed in to Claude · run `node scripts/operator-sim/run-evals.mjs --model standin --skill suppliers --case supplier-create-days` · after a few minutes a table with one row per phrasing (4 rows) appears, every row says `pass`, the last line is `EVALS: pass 4/4`, and a line names the JSON report file; open that file and find, for each phrasing, a `propose_create` call whose `fields.deliveryDays` is `[0,3]`.
+18. 1015 Scenario evals: Hebrew requests played against the real assistant, checked by what it did: same terminal, the same command again · it finishes in under a minute (every model answer is replayed from the stand-in's cache) and prints the same table.
+19. 1016 One page per process, and a check that no action the assistant may do is missing its skill or its page: `docs/operator/processes/README.md` open in the editor · read the table · 74 rows with the id, a title, the area letter, the action ids, the skill and the risk class; the six skills of plan 1013 appear in their rows; click `P18` · the page opens and tells how a member adds a supplier and what the assistant must ask before it proposes one.
+20. 1016 One page per process, and a check that no action the assistant may do is missing its skill or its page: `docs/operator/coverage-pending.json` open in the editor · read the lines · each action that is on and has no skill has one line with a reason in plain words ("recipes skill, a later plan"), and nothing in the list is a thing you want the assistant to do already.
+21. 1017 The assistant sends an order, a quote, a request answer or a WhatsApp reply only after the member confirms its exact text, the three "never" rows cannot be switched on: Assistant widget (owner; a server with mail set up; the supplier "ירקות הגליל" has the owner's own e-mail address; a saved purchase order exists for it, not sent yet) · type "תשלח את ההזמנה לירקות הגליל" · a card titled "לבצע: שליחת הזמנה לספק?" shows the supplier's e-mail address and the text of the e-mail with the order's lines and no prices, and the line "לא ניתן לבטל שליחה."; nothing arrives in the mailbox yet; press "אישור" · the line "נשלח: ירקות הגליל" appears, the e-mail arrives in the mailbox with the same text, and the order shows "נשלחה" on the reorder page.
+22. 1017 The assistant sends an order, a quote, a request answer or a WhatsApp reply only after the member confirms its exact text, the three "never" rows cannot be switched on: Assistant widget, same setup · type "תשלח את ההזמנה לירקות הגליל" again and press "ביטול" · the thread says nothing was done and no e-mail arrives; type "תבטל" after a real send · the assistant says in one sentence that a sent message cannot be undone and shows no card.
+23. 1017 The assistant sends an order, a quote, a request answer or a WhatsApp reply only after the member confirms its exact text, the three "never" rows cannot be switched on: Assistant widget (owner; an event with a client who has an e-mail and an active price quote) · type "שלח את הצעת המחיר ללקוח" · a card shows the client's e-mail and the quote e-mail text with its link and says that the event will move to "הצעה נשלחה"; press "אישור" · the line "נשלח: …" and the e-mail arrives.
+24. 1017 The assistant sends an order, a quote, a request answer or a WhatsApp reply only after the member confirms its exact text, the three "never" rows cannot be switched on: Assistant widget, simulator (`/frontdesk/simulator`, a test guest with an open conversation taken over by a person) · type "תענה לאורח: נתראה מחר בשש" · a card shows the guest's name and the exact text; press "אישור" · the text appears in the simulator's thread as sent by the business; then ask the same for a closed conversation · the assistant says in one sentence that the conversation is closed and no card appears.
+25. 1017 The assistant sends an order, a quote, a request answer or a WhatsApp reply only after the member confirms its exact text, the three "never" rows cannot be switched on: Assistant widget (owner; a new request in the inbox) · type "תעביר את הבקשה של דנה כהן לחסר מידע" · a card says what the guest will see on the guest's own request page and that the note stays inside the business; press "אישור" · the line "נשלח: …" and the request shows the new status in the requests page.
+26. 1017 The assistant sends an order, a quote, a request answer or a WhatsApp reply only after the member confirms its exact text, the three "never" rows cannot be switched on: Assistant widget as a staff member · type "שלח את הצעת המחיר ללקוח" · the assistant says in one sentence that it cannot and no card appears; as the owner, after setting C5 to `off` in `server/operator/actions.json` and restarting the server, type "תשלח את ההזמנה" · the assistant says it may not and a button "לעבור לשליחת הזמנה לספק" opens the reorder page (set the value back afterwards).
+27. 1018 The member can attach a photo to the assistant chat, and the assistant reads it, fills what it can and asks once for the rest: Assistant widget (owner; dev server with the AI key; a photo of a packaged product on the phone or in a file) · press the paperclip, choose the photo, type "תוסיף את המוצר הזה" · the assistant's reply says what it read from the photo (name, brand, size) and asks **one** question for what is missing (for example the unit, the supplier and the price); answer in one line · a card to add the product shows the values read and the answers; press "אישור" · the product is in the list.
+28. 1018 The member can attach a photo to the assistant chat, and the assistant reads it, fills what it can and asks once for the rest: Assistant widget, a photo of an invoice and then a photo of a printed menu · type "תוסיף את זה" with each · the assistant says in one sentence that this is more than one item and shows a button that opens the invoice and price list import page, and the menu import page, and does not propose a card.
+29. 1018 The member can attach a photo to the assistant chat, and the assistant reads it, fills what it can and asks once for the rest: Assistant widget on the phone at 360 px · attach a photo with the phone's camera or gallery, send it · the photo's name shows above the box, the box and the send button stay in view, and the photo is gone from the box after the answer.
 
-- Decide on 1014: review STOP: major src/app/core/utils/operator-card-format.util.ts:102 wrong result: a supplier's tax id shows as 'unknown item'; major src/app/core/utils/operator-card-format.util.ts:124 C18: rows of product sources and purchase units show as 'unknown item' (fix rounds used: 2 of 2) — needs the Human — ask 1014-2 answered: park (by the advisor)
-- Decide on 1017: depends on parked 1014
-- Decide on 1018: depends on parked 1014
 - Review and merge the run branch (PowerShell, one line each):
 
 ```powershell
@@ -282,4 +365,4 @@ gh pr create --base main --head orch/run-1010 --title "Orchestrator run run-1010
 
 Context added by learning: 1.0k chars across 5 roles
 
-Trend (last 3 runs): ✗ per plan 0 → 0 → - · fix rounds per plan 0 → 0.5 → 0.56 · parked 0 → 1 → 1
+Trend (last 3 runs): ✗ per plan 0 → 0 → - · fix rounds per plan 0 → 0.5 → 0.78 · parked 0 → 1 → 0

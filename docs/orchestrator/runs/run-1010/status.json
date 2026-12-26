@@ -635,7 +635,7 @@
       "nnn": "1014",
       "title": "The assistant's card shows a plan of steps in words, reports each step, and can undo the last one",
       "branch": "feat/1014-operator-widget-plan-card",
-      "state": "parked",
+      "state": "merged",
       "round": 2,
       "tier": "judgment",
       "models": {
@@ -843,7 +843,7 @@
         "judgment"
       ],
       "freeDiskGb": 9,
-      "sha": "40c9f2f18ac0fff59342ee77a0b6a8ca8fca3f8d",
+      "sha": "d5fa41f79054d8e733ae5f72b602dbfbc8519930",
       "calls": [
         {
           "stage": "builder",
@@ -1164,11 +1164,35 @@
     },
     "1017": {
       "nnn": "1017",
-      "round": 0,
-      "models": {},
-      "state": "skipped",
-      "reason": "depends on parked 1014",
-      "freeDiskGb": 9,
+      "title": "The assistant sends an order, a quote, a request answer or a WhatsApp reply only after the member confirms its exact text, the three \"never\" rows cannot be switched on",
+      "branch": "feat/1017-operator-sends-behind-card",
+      "state": "merged",
+      "round": 1,
+      "tier": "build",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-26T14:42:16.157Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-26T14:59:17.295Z"
+        },
+        "builder fix": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-26T14:55:47.057Z"
+        }
+      },
+      "humanItems": [
+        "Assistant widget (owner; a server with mail set up; the supplier \"ירקות הגליל\" has the owner's own e-mail address; a saved purchase order exists for it, not sent yet) · type \"תשלח את ההזמנה לירקות הגליל\" · a card titled \"לבצע: שליחת הזמנה לספק?\" shows the supplier's e-mail address and the text of the e-mail with the order's lines and no prices, and the line \"לא ניתן לבטל שליחה.\"; nothing arrives in the mailbox yet; press \"אישור\" · the line \"נשלח: ירקות הגליל\" appears, the e-mail arrives in the mailbox with the same text, and the order shows \"נשלחה\" on the reorder page.",
+        "Assistant widget, same setup · type \"תשלח את ההזמנה לירקות הגליל\" again and press \"ביטול\" · the thread says nothing was done and no e-mail arrives; type \"תבטל\" after a real send · the assistant says in one sentence that a sent message cannot be undone and shows no card.",
+        "Assistant widget (owner; an event with a client who has an e-mail and an active price quote) · type \"שלח את הצעת המחיר ללקוח\" · a card shows the client's e-mail and the quote e-mail text with its link and says that the event will move to \"הצעה נשלחה\"; press \"אישור\" · the line \"נשלח: …\" and the e-mail arrives.",
+        "Assistant widget, simulator (`/frontdesk/simulator`, a test guest with an open conversation taken over by a person) · type \"תענה לאורח: נתראה מחר בשש\" · a card shows the guest's name and the exact text; press \"אישור\" · the text appears in the simulator's thread as sent by the business; then ask the same for a closed conversation · the assistant says in one sentence that the conversation is closed and no card appears.",
+        "Assistant widget (owner; a new request in the inbox) · type \"תעביר את הבקשה של דנה כהן לחסר מידע\" · a card says what the guest will see on the guest's own request page and that the note stays inside the business; press \"אישור\" · the line \"נשלח: …\" and the request shows the new status in the requests page.",
+        "Assistant widget as a staff member · type \"שלח את הצעת המחיר ללקוח\" · the assistant says in one sentence that it cannot and no card appears; as the owner, after setting C5 to `off` in `server/operator/actions.json` and restarting the server, type \"תשלח את ההזמנה\" · the assistant says it may not and a button \"לעבור לשליחת הזמנה לספק\" opens the reorder page (set the value back afterwards)."
+      ],
       "history": [
         {
           "at": "2026-12-25T17:08:56.952Z",
@@ -1184,16 +1208,227 @@
           "at": "2026-12-25T20:06:41.718Z",
           "state": "skipped",
           "round": 0
+        },
+        {
+          "at": "2026-12-26T14:20:41.749Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-26T14:20:42.512Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-26T14:41:34.792Z",
+          "state": "parked",
+          "round": 0
+        },
+        {
+          "at": "2026-12-26T14:41:36.860Z",
+          "state": "asking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-26T14:42:15.617Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-26T14:42:16.159Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-26T14:51:19.758Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-26T14:53:44.179Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-26T14:53:55.138Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-26T14:55:46.092Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-26T14:55:46.426Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-26T14:55:47.058Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-26T14:57:10.851Z",
+          "state": "gate",
+          "round": 1
+        },
+        {
+          "at": "2026-12-26T14:59:06.616Z",
+          "state": "checking",
+          "round": 1
+        },
+        {
+          "at": "2026-12-26T14:59:17.297Z",
+          "state": "checking",
+          "round": 1
+        },
+        {
+          "at": "2026-12-26T15:01:03.201Z",
+          "state": "merging",
+          "round": 1
+        },
+        {
+          "at": "2026-12-26T15:01:14.046Z",
+          "state": "merged",
+          "round": 1
         }
-      ]
+      ],
+      "earlier": [
+        {
+          "nnn": "1017",
+          "round": 0,
+          "models": {},
+          "state": "skipped",
+          "reason": "depends on parked 1014",
+          "freeDiskGb": 9
+        },
+        {
+          "nnn": "1017",
+          "title": "The assistant sends an order, a quote, a request answer or a WhatsApp reply only after the member confirms its exact text, the three \"never\" rows cannot be switched on",
+          "branch": "feat/1017-operator-sends-behind-card",
+          "state": "asking",
+          "round": 0,
+          "tier": "build",
+          "models": {
+            "builder": {
+              "model": "sonnet",
+              "tier": "build",
+              "at": "2026-12-26T14:20:42.509Z"
+            }
+          },
+          "tiers": [
+            "build"
+          ],
+          "freeDiskGb": 10.1,
+          "reason": "asking 1017-1: ESCALATE scope: server/test/operator-skills.test.js is not in the plan's scope and fails 2 of 9 (pnpm exec vitest run: 'loads the six skill files and nothing else' and 'every worked example is true') because the plan requires the new server/operator/skills/sends.md.",
+          "calls": [
+            {
+              "stage": "builder",
+              "model": "sonnet",
+              "seconds": 1251.8,
+              "tokens": {
+                "input": 12061515,
+                "output": 112752
+              },
+              "exit": 0
+            }
+          ]
+        }
+      ],
+      "tiers": [
+        "build"
+      ],
+      "freeDiskGb": 9.2,
+      "sha": "d61fd964510cf44ac99b26d15fbda30a90dc07d3",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 540.4,
+          "tokens": {
+            "input": 1134808,
+            "output": 14382
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 108.4,
+          "tokens": {
+            "input": 1419039,
+            "output": 15362
+          },
+          "exit": 0
+        },
+        {
+          "stage": "builder fix",
+          "model": "sonnet",
+          "seconds": 80.7,
+          "tokens": {
+            "input": 391168,
+            "output": 5831
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 102.6,
+          "tokens": {
+            "input": 1304628,
+            "output": 14467
+          },
+          "exit": 0
+        }
+      ],
+      "lastFailure": {
+        "fp": "review: server/operator/action-log.js|P0",
+        "tree": "a2b5302cee68f4ed76fcf0fb3fc31dbcc8493cee",
+        "at": "2026-12-26T14:55:46.089Z"
+      },
+      "failureLedger": [
+        {
+          "fp": "review: server/operator/action-log.js|P0",
+          "tree": "a2b5302cee68f4ed76fcf0fb3fc31dbcc8493cee",
+          "at": "2026-12-26T14:55:46.089Z"
+        }
+      ],
+      "roundCauses": [
+        "round 1: review STOP: major server/operator/action-log.js:188 P0: undo_last reaches past a successful send when a later step failed"
+      ],
+      "checkedHead": "6216a11ce696bcf6fa1681ff69a68aaf23bf802c"
     },
     "1018": {
       "nnn": "1018",
-      "round": 0,
-      "models": {},
-      "state": "skipped",
-      "reason": "depends on parked 1014",
-      "freeDiskGb": 9,
+      "title": "The member can attach a photo to the assistant chat, and the assistant reads it, fills what it can and asks once for the rest",
+      "branch": "feat/1018-operator-photos-in-chat",
+      "state": "merged",
+      "round": 1,
+      "tier": "build",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-26T15:03:57.321Z"
+        },
+        "builder fix": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-26T15:23:18.217Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-26T15:30:16.579Z"
+        }
+      },
+      "humanItems": [
+        "Assistant widget (owner; dev server with the AI key; a photo of a packaged product on the phone or in a file) · press the paperclip, choose the photo, type \"תוסיף את המוצר הזה\" · the assistant's reply says what it read from the photo (name, brand, size) and asks **one** question for what is missing (for example the unit, the supplier and the price); answer in one line · a card to add the product shows the values read and the answers; press \"אישור\" · the product is in the list.",
+        "Assistant widget, a photo of an invoice and then a photo of a printed menu · type \"תוסיף את זה\" with each · the assistant says in one sentence that this is more than one item and shows a button that opens the invoice and price list import page, and the menu import page, and does not propose a card.",
+        "Assistant widget on the phone at 360 px · attach a photo with the phone's camera or gallery, send it · the photo's name shows above the box, the box and the send button stay in view, and the photo is gone from the box after the answer."
+      ],
       "history": [
         {
           "at": "2026-12-25T17:08:57.150Z",
@@ -1209,8 +1444,146 @@
           "at": "2026-12-25T20:06:41.999Z",
           "state": "skipped",
           "round": 0
+        },
+        {
+          "at": "2026-12-26T14:41:37.999Z",
+          "state": "queued",
+          "round": 0
+        },
+        {
+          "at": "2026-12-26T15:03:56.774Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-26T15:03:57.323Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-26T15:23:17.176Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-26T15:23:17.530Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-26T15:23:17.743Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-26T15:23:18.219Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-26T15:27:57.210Z",
+          "state": "gate",
+          "round": 1
+        },
+        {
+          "at": "2026-12-26T15:27:57.892Z",
+          "state": "gate",
+          "round": 1
+        },
+        {
+          "at": "2026-12-26T15:30:05.635Z",
+          "state": "checking",
+          "round": 1
+        },
+        {
+          "at": "2026-12-26T15:30:16.581Z",
+          "state": "checking",
+          "round": 1
+        },
+        {
+          "at": "2026-12-26T15:31:57.031Z",
+          "state": "merging",
+          "round": 1
+        },
+        {
+          "at": "2026-12-26T15:32:06.924Z",
+          "state": "merged",
+          "round": 1
         }
-      ]
+      ],
+      "earlier": [
+        {
+          "nnn": "1018",
+          "round": 0,
+          "models": {},
+          "state": "queued",
+          "reason": "waits on the answer to ask 1017-1",
+          "freeDiskGb": 10.1
+        }
+      ],
+      "tiers": [
+        "build"
+      ],
+      "freeDiskGb": 9.2,
+      "sha": "80fdc102c1a34c3d2dc0804cd34333f05f916c96",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 1156.6,
+          "tokens": {
+            "input": 7620217,
+            "output": 65368
+          },
+          "exit": 0
+        },
+        {
+          "stage": "builder fix",
+          "model": "sonnet",
+          "seconds": 275.3,
+          "tokens": {
+            "input": 654199,
+            "output": 13069
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 96.7,
+          "tokens": {
+            "input": 1506361,
+            "output": 12468
+          },
+          "exit": 0
+        }
+      ],
+      "lastFailure": {
+        "fp": "Done-when item left undone: [auto] `pnpm exec ng build` → exit 0. :: pnpm exec ng build and pnpm run build: left to the gate",
+        "tree": "67819449944f3d823cd7682014a2303b4839c537",
+        "at": "2026-12-26T15:23:17.529Z"
+      },
+      "failureLedger": [
+        {
+          "fp": "Done-when item left undone: [auto] `pnpm exec ng build` → exit 0. :: pnpm exec ng build and pnpm run build: left to the gate",
+          "tree": "67819449944f3d823cd7682014a2303b4839c537",
+          "at": "2026-12-26T15:23:17.529Z"
+        }
+      ],
+      "roundCauses": [
+        "round 1: Done-when item left undone: [auto] `pnpm exec ng build` → exit 0."
+      ],
+      "uiCards": [
+        {
+          "card": "`/dashboard` (the turn stubbed with a short reply; a 1×1 PNG file prepared by the spec): open the widget, press `[data-testid=\"op-attach-button\"]`, choose the f",
+          "status": "unchecked",
+          "via": "none",
+          "page": "",
+          "screenshots": [],
+          "round": 1
+        }
+      ],
+      "checkedHead": "308f19a98bfd39246a72cbc7605bf3a26d336b49"
     }
   },
   "notes": [
@@ -1567,12 +1940,133 @@
     {
       "at": "2026-12-25T20:38:56.864Z",
       "text": "make this a default? the waste skill and the event stage move say they cannot be done yet and name the page — reverse: give them a propose_action tool once one exists (trigger: screen) — reply: default yes run-screen"
+    },
+    {
+      "at": "2026-12-26T14:20:41.514Z",
+      "plan": "1017",
+      "text": "the folder foodVibe1.0-orch-run-1010-1017 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-26T14:41:34.511Z",
+      "plan": "1017",
+      "text": "builder left undone (round 0): server/test/operator-skills.test.js: not edited, outside scope (see ask); 1017-1 [ui]: written, not run; 1017-2 [ui]: written, not run; [human] items: not run"
+    },
+    {
+      "at": "2026-12-26T14:41:37.075Z",
+      "plan": "1017",
+      "text": "ask 1017-1 (scope, the Human or the advisor answers): May the builder edit server/test/operator-skills.test.js to add 'sends' to the skill list and to skip the writable-field check for propose_action examples, which have no type?"
+    },
+    {
+      "at": "2026-12-26T14:41:37.523Z",
+      "plan": "1017",
+      "text": "decided without the Human: advisor · scope: ask 1017-1 (\"May the builder edit server/test/operator-skills.test.js to add 'sends' to the skill list and to skip the writable-field check for propose_action examples, whic\") answered: approved: server/test/operator-skills.test.js"
+    },
+    {
+      "at": "2026-12-26T14:41:38.253Z",
+      "text": "plan 1017 asks 1017-1 — 1018 wait on the answer; the rest go on"
+    },
+    {
+      "at": "2026-12-26T14:41:38.485Z",
+      "plan": "1017",
+      "text": "ask 1017-1 answered by the advisor: approved: server/test/operator-skills.test.js"
+    },
+    {
+      "at": "2026-12-26T14:41:50.667Z",
+      "plan": "1017",
+      "text": "scope of plan 1017 extended on orch/run-1010 by the answer to 1017-1: server/test/operator-skills.test.js"
+    },
+    {
+      "at": "2026-12-26T14:41:56.795Z",
+      "plan": "1017",
+      "text": "scope of plan 1017 extended on main too: server/test/operator-skills.test.js"
+    },
+    {
+      "at": "2026-12-26T14:42:08.951Z",
+      "plan": "1017",
+      "text": "decided without the Human: plan file copied: plans/1017-operator-sends-behind-card.plan.md was on main but not on orch/run-1010: the run copied it there (one commit) instead of asking"
+    },
+    {
+      "at": "2026-12-26T14:51:16.766Z",
+      "plan": "1017",
+      "text": "builder left undone (round 0): [ui] 1017-1: written, not run; [ui] 1017-2: written, not run; Six checks refused by the builder shell hook as part of lint, left to the gate: override-check, lint:icons, lint:no-native-select, plan-ledger-check, breadcrumbs-check, ci-scope-check"
+    },
+    {
+      "at": "2026-12-26T14:51:22.619Z",
+      "plan": "1017",
+      "text": "GATE: whole suites — left to the final gate (2 plans in this run)"
+    },
+    {
+      "at": "2026-12-26T14:51:22.966Z",
+      "plan": "1017",
+      "text": "GATE: the plan's own Done-when names the whole suite pnpm run test:server — its run in the final gate is that item's evidence"
+    },
+    {
+      "at": "2026-12-26T14:57:12.937Z",
+      "plan": "1017",
+      "text": "GATE: whole suites — left to the final gate (2 plans in this run)"
+    },
+    {
+      "at": "2026-12-26T14:57:13.114Z",
+      "plan": "1017",
+      "text": "GATE: the plan's own Done-when names the whole suite pnpm run test:server — its run in the final gate is that item's evidence"
+    },
+    {
+      "at": "2026-12-26T15:01:13.868Z",
+      "plan": "1017",
+      "text": "merge check: skipped — clean merge"
+    },
+    {
+      "at": "2026-12-26T15:03:56.540Z",
+      "plan": "1018",
+      "text": "the folder foodVibe1.0-orch-run-1010-1018 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-26T15:23:14.060Z",
+      "plan": "1018",
+      "text": "builder left undone (round 0): [ui] 1018-1 (attach a photo, send it, second send has no image): written, not run; pnpm exec ng build and pnpm run build: left to the gate; The Done-when 'a photo of a product reaches a card' is not proved with only the two quoted fields (see evidence); The three [human] items are the Human's"
+    },
+    {
+      "at": "2026-12-26T15:27:53.678Z",
+      "plan": "1018",
+      "text": "builder left undone (round 1): [ui] 1018-1 (e2e/ui/1018-1.spec.ts): written, not run"
+    },
+    {
+      "at": "2026-12-26T15:27:57.695Z",
+      "plan": "1018",
+      "text": "[ui] `/dashboard` (the turn stubbed with a short reply; a 1×1 PNG file prepared by the spec): open the widget, press `[data-testid=\"op-attach-button\"]`, choose : written, not run — checked by the run's [ui] step / the Human"
+    },
+    {
+      "at": "2026-12-26T15:28:00.638Z",
+      "plan": "1018",
+      "text": "GATE: whole suites — left to the final gate (2 plans in this run)"
+    },
+    {
+      "at": "2026-12-26T15:28:00.869Z",
+      "plan": "1018",
+      "text": "GATE: the plan's own Done-when names the whole suite pnpm run test:server — its run in the final gate is that item's evidence"
+    },
+    {
+      "at": "2026-12-26T15:32:06.719Z",
+      "plan": "1018",
+      "text": "merge check: skipped — clean merge"
+    },
+    {
+      "at": "2026-12-26T15:33:09.199Z",
+      "text": "FINAL: same tree as plan 1018's gate — node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm, pnpm run build, pnpm run lint, node scripts/override-check.mjs, pnpm run lint:icons, pnpm run lint:no-native-select, node scripts/plan-ledger-check.mjs, node scripts/breadcrumbs-check.mjs, node scripts/ci-scope-check.mjs --checkout-branch skipped"
+    },
+    {
+      "at": "2026-12-26T16:02:27.437Z",
+      "text": "builders at once: at most 1"
+    },
+    {
+      "at": "2026-12-26T16:02:27.845Z",
+      "text": "make this a default? for a request moved to qualified or needs_info, the card says the guest sees 'ממתינה לאישור (אצלכם: <status>)', because the guest's page shows only the waiting line for these; the plan assumed the gue (trigger: screen) — reply: default yes run-screen"
     }
   ],
-  "attempts": 1,
+  "attempts": 2,
   "phase": "finished",
-  "freeDiskGb": 9,
-  "updatedAt": "2026-12-25T20:38:59.130Z",
+  "freeDiskGb": 9.2,
+  "updatedAt": "2026-12-26T16:02:29.900Z",
   "selfDecided": [
     {
       "plan": "1013",
@@ -1627,6 +2121,24 @@
       "undo": "replan it, or answer with a new approach and relaunch the run — the work is kept on park/run-1010-1014",
       "at": "2026-12-25T20:06:39.929Z",
       "id": "S6"
+    },
+    {
+      "plan": "1017",
+      "kind": "advisor · scope",
+      "what": "ask 1017-1 (\"May the builder edit server/test/operator-skills.test.js to add 'sends' to the skill list and to skip the writable-field check for propose_action examples, whic\") answered: approved: server/test/operator-skills.test.js",
+      "why": "scope: 1 path(s) inside the repo, none sensitive (1 of 5 for this plan)",
+      "undo": "before merge it: on the run branch, git checkout origin/main -- server/test/operator-skills.test.js (drops the plan's change to that file), commit, push",
+      "at": "2026-12-26T14:41:37.308Z",
+      "id": "S7"
+    },
+    {
+      "plan": "1017",
+      "kind": "plan file copied",
+      "what": "plans/1017-operator-sends-behind-card.plan.md was on main but not on orch/run-1010: the run copied it there (one commit) instead of asking",
+      "why": "the plan was saved after the run branch was cut",
+      "undo": "nothing to undo: the same file as on main",
+      "at": "2026-12-26T14:42:08.714Z",
+      "id": "S8"
     }
   ],
   "decisions": [
@@ -2630,13 +3142,299 @@
       "confidence": null,
       "rec": "",
       "why": ""
+    },
+    {
+      "id": "D78",
+      "plan": "1017",
+      "type": "behaviour",
+      "text": "behaviour: for a request moved to qualified or needs_info, the card says the guest sees 'ממתינה לאישור (אצלכם: <status>)', because the guest's page shows only the waiting line for these; the plan assumed the guest sees the new status. The prompt sentence says the guest sees what the card says. Reverse: change guestText in server/operator/special-actions.js to name the status al",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D79",
+      "plan": "1017",
+      "type": "behaviour",
+      "text": "behaviour: an order or quote e-mail over 4,000 characters, or with a subject over 200, gets no card (too_long, with the page link) instead of a cut text. Reverse: raise the preview limits in the schema and in special-actions.js.",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D80",
+      "plan": "1017",
+      "type": "behaviour",
+      "text": "behaviour: after a failed send the card stays, as the plan says, but its id is already used, so a second אישור answers already_used and the card goes, although the text says to try again. Reverse: drop the card on a send failure, or release the id.",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D81",
+      "plan": "1017",
+      "type": "behaviour",
+      "text": "behaviour: a 'conflict' refusal now has its own line, 'המצב השתנה מאז…', for any step, not only sends; one existing card-format case was updated. Reverse: put 'conflict' back in ERRORS_WITHOUT_TEXT.",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D82",
+      "plan": "1017",
+      "type": "behaviour",
+      "text": "behaviour: ids in a send may be 1 to 64 safe characters, not 6 to 64, because the plan's own cases use ids like po1 and old documents have 5-character ids. Reverse: tighten ID_SHAPE.",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D83",
+      "plan": "1017",
+      "type": "seen",
+      "text": "seen: server/routes/event-quotes.js, POST /:qid/email: outside production with no mail key the quote is marked sent although the mail was skipped, so the assistant also reports it as sent.",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D84",
+      "plan": "1017",
+      "type": "seen",
+      "text": "seen: scripts/lib/builder-tests.mjs: the builder shell hook refused single check scripts (breadcrumbs, override, ledger, ci-scope, lint:icons, lint:no-native-select) as whole suites. I ran them in the form it suggested, with a spec file appended; ci-scope-check then printed 'skipped (branch \"\" is not feat/NNN-*)', so it is listed as not-run.",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D85",
+      "plan": "1017",
+      "type": "seen",
+      "text": "seen: the kit copy of scripts/scope-check.mjs, run from this worktree, reports files that are not in the branch diff (some are changes in the main checkout).",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D86",
+      "plan": "1017",
+      "type": "behaviour",
+      "text": "behaviour: a send accepts record ids of 1–64 characters, not the plan's 6–64, because the Done-when cases and old documents use shorter ids — reverse: raise the minimum in special-actions.js",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D87",
+      "plan": "1017",
+      "type": "seen",
+      "text": "seen: scripts/scope-check.mjs:80 — the 'kit copy' run by its main-folder path takes the repo root from the script's location, so it checks the main folder instead of the worktree (it reported SCOPE: out on unrelated files); the worktree's own copy reports SCOPE: ok",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D88",
+      "plan": "1017",
+      "type": "seen",
+      "text": "seen: the builder shell hook refuses checks that CHECKS tells the builder to run (node scripts/override-check.mjs, plan-ledger-check, breadcrumbs-check, ci-scope-check) because they are also parts of the lint script",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D89",
+      "plan": "1017",
+      "type": "behaviour",
+      "text": "behaviour: only the newest successful step is checked, so after a later non-send change is made and undone, another undo can still reach a change older than the send — reverse: make undo_last refuse any step older than the newest successful send",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D90",
+      "plan": "1018",
+      "type": "behaviour",
+      "text": "behaviour: the product card gets the name and base unit read from the photo; brand and size are only said in the reply, because products have no field for them — reverse: add the fields to the registry and name them in the from-photo section of products.md",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D91",
+      "plan": "1018",
+      "type": "behaviour",
+      "text": "behaviour: if a second chosen photo is refused, the earlier attached photo stays and the error line shows — reverse: call detach() in the catch of OperatorChatService.attach",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D92",
+      "plan": "1018",
+      "type": "behaviour",
+      "text": "behaviour: the attach button is blocked with the 'sending' reason while a turn is on its way; the remove button stays active — reverse: change attachDisabledWhy in the widget",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D93",
+      "plan": "1018",
+      "type": "behaviour",
+      "text": "behaviour: the products skill now lists a photo of a product, invoice or menu in useWhen, so the model loads it and gets show_link — reverse: remove the two phrases from products.md",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D94",
+      "plan": "1018",
+      "type": "behaviour",
+      "text": "behaviour: rule 6 of the products skill now forbids price changes on existing products and purchase units only, so a new product from a photo can carry a supplier price for owner or consultant — reverse: restore the old rule 6 and drop the price line of from-photo",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D95",
+      "plan": "1018",
+      "type": "seen",
+      "text": "seen: server/operator/registry.js:65 — products have no create defaults, so propose_create with only a name and a base unit answers missing_fields",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D96",
+      "plan": "1018",
+      "type": "seen",
+      "text": "seen: the builder shell hook refused override-check, plan-ledger-check, lint:icons, lint:no-native-select, breadcrumbs-check and ci-scope-check as whole suites, though all are in CHECKS. I ran each in the form the hook's message gives (`-- <spec files>`). I did not check whether every script ignores those arguments.",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D97",
+      "plan": "1018",
+      "type": "seen",
+      "text": "seen: C:/coding projects/Cursor/foodVibe1.0/scripts/scope-check.mjs:80 takes the repository root from the script's folder, so running that copy from a worktree checks the main checkout's uncommitted files",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D98",
+      "plan": "1018",
+      "type": "seen",
+      "text": "seen: scripts/ci-scope-check.mjs --checkout-branch prints `skipped (branch \"\" is not feat/NNN-*)` in this worktree, so its pass checked nothing",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D99",
+      "plan": "1018",
+      "type": "seen",
+      "text": "seen: angular.json budgets — `pnpm exec ng build` warns that the initial bundle is 6.29 kB over and cook-view.page.scss 286 bytes over; I did not measure how much of the bundle size this plan adds",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
     }
   ],
-  "finishedAt": "2026-12-25T20:38:59.127Z",
+  "finishedAt": "2026-12-26T16:02:29.897Z",
   "finalGate": {
     "ok": true,
     "command": null,
-    "at": "2026-12-25T20:38:59.129Z",
+    "at": "2026-12-26T16:02:29.899Z",
     "attempt": 1,
     "blamed": []
   }
