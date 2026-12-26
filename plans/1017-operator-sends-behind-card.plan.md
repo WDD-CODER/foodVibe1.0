@@ -127,6 +127,7 @@ server/breadcrumbs.md
 docs/brain/component-families.md
 docs/brain/inventory.md
 docs/workflow-kit/manifest.json
+server/test/operator-skills.test.js
 ```
 
 ## Read Scope
