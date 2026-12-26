@@ -1,0 +1,200 @@
+import type { OperatorPlan, OperatorProposal } from '@schemas/ai-operator.schema'
+import {
+  buildStepViews,
+  operatorCardTitle,
+  operatorResultSummary,
+  toResultLines,
+  undoIndexOf,
+  type OperatorRowView
+} from './operator-card-format.util'
+
+const WORDS: Record<string, string> = {
+  op_none: 'ללא',
+  op_field_price: 'מחיר',
+  op_day_0: 'ראשון',
+  op_day_3: 'רביעי',
+  op_unit_day_one: 'יום אחד',
+  op_unit_days: '{n} ימים',
+  op_unit_money: '{n} ₪',
+  op_unit_guests: '{n} אורחים',
+  op_unknown_item: 'פריט לא ידוע',
+  op_step_create: 'הוספת {type}',
+  op_step_update: 'עדכון {type}',
+  op_step_trash: 'העברת {type} לאשפה',
+  op_step_restore: 'שחזור {type} מהאשפה',
+  op_trash_note: 'אפשר לשחזר מהאשפה במשך 30 יום.',
+  op_restore_note: 'הפריט יחזור לרשימה שלו.',
+  op_type_suppliers: 'ספק',
+  op_type_clients: 'לקוח',
+  op_plan_title: 'לבצע {count} שלבים?',
+  op_card_title_create: 'להוסיף {type}?',
+  op_card_title_action: 'לבצע: {action}?',
+  op_saved_create: 'נוסף: {name}',
+  op_saved_update: 'עודכן: {name}',
+  op_step_failed: '{name} — {reason}',
+  op_step_skipped: '{name} — לא בוצע',
+  op_err_already_exists: 'כבר יש פריט כזה',
+  op_err_invalid: 'אי אפשר לשמור את זה כך',
+  op_result_all: 'הכול בוצע ({count}).',
+  op_result_stopped: 'נעצרתי בשלב {n} מתוך {total}.',
+  client_type_business: 'עסקי',
+  waste_reason_spoiled: 'התקלקל',
+  op_field_name: 'שם',
+  vegetables: 'ירקות',
+  kg: 'ק"ג'
+}
+const translate = (key: string): string => WORDS[key] ?? key
+
+const step = (over: Partial<OperatorProposal> = {}): OperatorProposal => ({
+  id: 'proposal-1',
+  action: 'C1',
+  kind: 'create',
+  type: 'suppliers',
+  label: 'ירקות הגליל',
+  fields: { nameHebrew: 'ירקות הגליל' },
+  ...over
+})
+const plan = (...steps: OperatorProposal[]): OperatorPlan => ({
+  planId: 'plan-0001',
+  steps: steps.map((one, index) => ({ ...one, id: `proposal-${index + 1}` }))
+})
+const rows = (fields: OperatorProposal['fields'], over: Partial<OperatorProposal> = {}): OperatorRowView[] =>
+  buildStepViews(plan(step({ fields, ...over })), translate)[0].rows
+const after = (fields: OperatorProposal['fields'], over: Partial<OperatorProposal> = {}) => rows(fields, over)[0].after
+const text = (value: string) => ({ kind: 'text' as const, text: value })
+const chips = (...value: string[]) => ({ kind: 'chips' as const, chips: value })
+
+describe('operator card format (plan 1014)', () => {
+  it('names the weekdays', () => {
+    expect(after({ deliveryDays: [0, 3] })).toEqual(chips('ראשון', 'רביעי'))
+    expect(after({ deliveryDays: [] })).toEqual(text('ללא'))
+  })
+
+  it('writes numbers with their unit', () => {
+    expect(after({ leadTimeDays: 2 })).toEqual(text('2 ימים'))
+    expect(after({ leadTimeDays: 1 })).toEqual(text('יום אחד'))
+    expect(after({ minOrderMov: 300 })).toEqual(text('300 ₪'))
+    expect(after({ guestCount: 40 })).toEqual(text('40 אורחים'))
+    const paired = rows({ quantity: 2, unit: 'kg' })
+    expect(paired.map((row) => [row.path, row.after])).toEqual([['quantity', text('2 ק"ג')]])
+    expect(after({ minStockLevel: 7 })).toEqual(text('7'))
+  })
+
+  it('shows lists as chips and keys in words', () => {
+    expect(after({ tags: ['vip', 'חבר'] })).toEqual(chips('vip', 'חבר'))
+    expect(after({ categories: ['vegetables'] })).toEqual(chips('ירקות'))
+    expect(after({ clientType: 'business' })).toEqual(text('עסקי'))
+    expect(after({ reason: 'spoiled' })).toEqual(text('התקלקל'))
+    expect(after({ baseUnit: 'kg' })).toEqual(text('ק"ג'))
+    expect(after({ baseUnit: 'my_box' })).toEqual(text('my_box'))
+    expect(after({ clientType: 'unknown_type' })).toEqual(text('unknown_type'))
+  })
+
+  it('never shows raw data: a free text that spells a key stays, a row is its name', () => {
+    expect(after({ nameHebrew: 'kg' })).toEqual(text('kg'))
+    expect(after({ sections: [{ name: 'מנות ראשונות', rows: [] }, { x: 1 }] })).toEqual(
+      chips('מנות ראשונות', 'פריט לא ידוע')
+    )
+    expect(after({ extra: { a: 1 } })).toEqual(text('פריט לא ידוע'))
+  })
+
+  it('a tax id is a value, not a linked item', () => {
+    expect(after({ taxId: '512345678' })).toEqual(text('512345678'))
+  })
+
+  it('a row with no name of its own is told by its labelled fields', () => {
+    const [view] = [after({ sources: [{ supplierId: 's1', price: 12 }] })]
+    expect(view.kind).toBe('chips')
+    const chip = (view as { chips: string[] }).chips[0]
+    expect(chip).not.toBe('פריט לא ידוע')
+    expect(chip).toContain('12')
+    expect(chip).not.toContain('s1')
+  })
+
+  it('shows before and after', () => {
+    const update = { kind: 'update', targetId: 's1' } as const
+    const [days, phone] = rows({ deliveryDays: [0, 3], phone: '052' }, { ...update, before: { deliveryDays: [0] } })
+    expect(days.before).toEqual(chips('ראשון'))
+    expect(days.after).toEqual(chips('ראשון', 'רביעי'))
+    expect(phone.before).toBeNull()
+  })
+
+  it('shows a linked item by its name', () => {
+    expect(after({ clientId: 'c1' }, { names: { clientId: 'דנה כהן' } })).toEqual(text('דנה כהן'))
+    expect(after({ clientId: 'c1' })).toEqual(text('פריט לא ידוע'))
+    const [row] = rows(
+      { clientId: 'c1' },
+      {
+        kind: 'update',
+        targetId: 'e1',
+        before: { clientId: 'c2' },
+        names: { clientId: 'דנה', 'before.clientId': 'אבי' }
+      }
+    )
+    expect([row.before, row.after]).toEqual([text('אבי'), text('דנה')])
+  })
+
+  it('titles each kind of step', () => {
+    const views = buildStepViews(
+      plan(
+        step(),
+        step({ kind: 'update', targetId: 's1' }),
+        step({ kind: 'trash', targetId: 's1', fields: {} }),
+        step({ kind: 'restore', targetId: 's1', fields: {} }),
+        step({ kind: 'special', action: 'D1', type: 'wasteEntries', actionLabel: 'רישום פחת' })
+      ),
+      translate
+    )
+    expect(views.map((view) => [view.title, view.note])).toEqual([
+      ['הוספת ספק', null],
+      ['עדכון ספק', null],
+      ['העברת ספק לאשפה', 'אפשר לשחזר מהאשפה במשך 30 יום.'],
+      ['שחזור ספק מהאשפה', 'הפריט יחזור לרשימה שלו.'],
+      ['רישום פחת', null]
+    ])
+  })
+
+  it('titles the card', () => {
+    expect(operatorCardTitle(plan(step()), translate)).toBe('להוסיף ספק?')
+    expect(operatorCardTitle(plan(step(), step()), translate)).toBe('לבצע 2 שלבים?')
+    const special = step({ kind: 'special', actionLabel: 'רישום פחת' })
+    expect(operatorCardTitle(plan(special), translate)).toBe('לבצע: רישום פחת?')
+  })
+
+  it('numbers the steps only in a plan', () => {
+    expect(buildStepViews(plan(step()), translate).map((view) => view.number)).toEqual([null])
+    expect(buildStepViews(plan(step(), step(), step()), translate).map((view) => view.number)).toEqual([1, 2, 3])
+  })
+
+  it('turns the confirm answer into lines', () => {
+    const four = plan(
+      step(),
+      step({ kind: 'update', type: 'clients', targetId: 'c1', label: 'דנה כהן' }),
+      step({ label: 'הדגים של משה' }),
+      step({ kind: 'update', type: 'clients', targetId: 'c2', label: 'אבי לוי' })
+    )
+    const done = four.steps.slice(0, 2).map(({ id, action, kind, type, label }) => ({ id, action, kind, type, label }))
+    const lines = toResultLines(four, { error: 'already_exists', failedStep: 2, done }, translate)
+    expect(lines.map((line) => [line.state, line.text])).toEqual([
+      ['ok', 'נוסף: ירקות הגליל'],
+      ['ok', 'עודכן: דנה כהן'],
+      ['failed', 'הדגים של משה — כבר יש פריט כזה'],
+      ['skipped', 'אבי לוי — לא בוצע']
+    ])
+    expect(undoIndexOf(lines)).toBe(1)
+    expect(operatorResultSummary(lines, translate)).toBe('נעצרתי בשלב 3 מתוך 4.')
+
+    const old = { ok: true, action: 'create', type: 'suppliers', id: 's1', label: 'ירקות הגליל' } as const
+    const single = toResultLines(plan(step()), old, translate)
+    expect(single.map((line) => [line.state, line.title, line.text])).toEqual([['ok', null, 'נוסף: ירקות הגליל']])
+    expect(operatorResultSummary(single, translate)).toBe('נוסף: ירקות הגליל')
+  })
+
+  it("keeps the plan's step titles on the lines", () => {
+    const two = plan(step(), step({ kind: 'update', type: 'clients', targetId: 'c1', label: 'דנה כהן' }))
+    const lines = toResultLines(two, { error: 'conflict', failedStep: 0, done: [] }, translate)
+    expect(lines.map((line) => line.title)).toEqual(['1. הוספת ספק', '2. עדכון לקוח'])
+    expect(lines[0].text).toBe('ירקות הגליל — אי אפשר לשמור את זה כך')
+    expect(undoIndexOf(lines)).toBeNull()
+  })
+})

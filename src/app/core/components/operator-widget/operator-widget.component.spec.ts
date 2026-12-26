@@ -1,10 +1,11 @@
 import { signal } from '@angular/core'
 import { ComponentFixture, TestBed } from '@angular/core/testing'
 import { By } from '@angular/platform-browser'
+import { Router } from '@angular/router'
 import { AlertTriangle, Bot, LucideAngularModule, Send } from 'lucide-angular'
-import type { OperatorProposal } from '@schemas/ai-operator.schema'
+import type { OperatorPlan, OperatorProposal, OperatorTurnLink } from '@schemas/ai-operator.schema'
 import { GeminiService, type GeminiModelSwitch } from '@services/gemini.service'
-import { OperatorChatService, type OperatorChatLine } from '@services/operator-chat.service'
+import { OperatorChatService, type OperatorChatLine, type OperatorPlanResult } from '@services/operator-chat.service'
 import { TranslationService } from '@services/translation.service'
 import { ChatThreadComponent } from 'src/app/shared/chat-thread/chat-thread.component'
 import { DisabledWhyDirective } from 'src/app/shared/tooltip/disabled-why.directive'
@@ -23,6 +24,22 @@ const WORDS: Record<string, string> = {
   op_type_suppliers: 'ספק',
   op_field_name: 'שם',
   op_field_phone: 'טלפון',
+  op_starter_5: 'מה עשית היום?',
+  op_plan_title: 'לבצע {count} שלבים?',
+  op_card_title_trash: 'להעביר {type} לאשפה?',
+  op_step_create: 'הוספת {type}',
+  op_step_update: 'עדכון {type}',
+  op_step_trash: 'העברת {type} לאשפה',
+  op_trash_note: 'אפשר לשחזר מהאשפה במשך 30 יום.',
+  op_type_clients: 'לקוח',
+  op_field_delivery_days: 'ימי משלוח',
+  op_day_0: 'ראשון',
+  op_day_3: 'רביעי',
+  op_unit_days: '{n} ימים',
+  op_confirm: 'אישור',
+  op_undone: 'בוטל: {name}',
+  op_link: 'לעבור ל{label}',
+  why_busy: 'הפעולה רצה כרגע',
   op_error_generic: 'העוזר לא הצליח לענות. נסו שוב.',
   ai_model_switch_to: 'עבור ל-{model}'
 }
@@ -36,6 +53,38 @@ const CREATE: OperatorProposal = {
   fields: { nameHebrew: 'ירקות הגליל', phone: '0501234567' }
 }
 
+const plan = (...steps: OperatorProposal[]): OperatorPlan => ({ planId: 'plan-0001', steps })
+const UPDATE: OperatorProposal = {
+  id: 'proposal-2',
+  action: 'F2',
+  kind: 'update',
+  type: 'clients',
+  targetId: 'c1',
+  label: 'דנה כהן',
+  fields: { phone: '052' },
+  before: { phone: '050' }
+}
+const TRASH: OperatorProposal = {
+  id: 'proposal-3',
+  action: 'C3.trash',
+  kind: 'trash',
+  type: 'suppliers',
+  targetId: 's1',
+  label: 'ירקות הגליל',
+  fields: {}
+}
+const RESULT: OperatorPlanResult = {
+  lines: [
+    { id: 'p1', state: 'ok', title: '1. הוספת ספק', name: 'ירקות הגליל', text: 'נוסף: ירקות הגליל' },
+    { id: 'p2', state: 'ok', title: '2. עדכון לקוח', name: 'דנה כהן', text: 'עודכן: דנה כהן' },
+    { id: 'p3', state: 'failed', title: '3. הוספת ספק', name: 'הדגים', text: 'הדגים — כבר יש פריט כזה' },
+    { id: 'p4', state: 'skipped', title: '4. עדכון לקוח', name: 'אבי', text: 'אבי — לא בוצע' }
+  ],
+  undoIndex: 1,
+  undone: false,
+  stoppedAt: 3
+}
+
 describe('OperatorWidgetComponent (plan 1009)', () => {
   let fixture: ComponentFixture<OperatorWidgetComponent>
   const messages = signal<OperatorChatLine[]>([])
@@ -43,11 +92,17 @@ describe('OperatorWidgetComponent (plan 1009)', () => {
   const isConfirming = signal(false)
   const errorKey = signal<string | null>(null)
   const isUnavailable = signal(false)
-  const pending = signal<OperatorProposal | null>(null)
+  const pending = signal<OperatorPlan | null>(null)
+  const result = signal<OperatorPlanResult | null>(null)
+  const isUndoing = signal(false)
+  const links = signal<OperatorTurnLink[]>([])
+  const navigateByUrl = jasmine.createSpy('navigateByUrl')
   const canRetry = signal(false)
   const draft = signal('')
   const modelSwitch = signal<GeminiModelSwitch | null>(null)
-  let chat: jasmine.SpyObj<Pick<OperatorChatService, 'send' | 'retry' | 'confirm' | 'cancel' | 'clear' | 'setDraft'>>
+  let chat: jasmine.SpyObj<
+    Pick<OperatorChatService, 'send' | 'retry' | 'confirm' | 'cancel' | 'clear' | 'setDraft' | 'undo'>
+  >
   let acceptModelSwitch: jasmine.Spy
 
   beforeEach(async () => {
@@ -57,10 +112,22 @@ describe('OperatorWidgetComponent (plan 1009)', () => {
     errorKey.set(null)
     isUnavailable.set(false)
     pending.set(null)
+    result.set(null)
+    isUndoing.set(false)
+    links.set([])
+    navigateByUrl.calls.reset()
     canRetry.set(false)
     draft.set('')
     modelSwitch.set(null)
-    chat = jasmine.createSpyObj('OperatorChatService', ['send', 'retry', 'confirm', 'cancel', 'clear', 'setDraft'])
+    chat = jasmine.createSpyObj('OperatorChatService', [
+      'send',
+      'retry',
+      'confirm',
+      'cancel',
+      'clear',
+      'setDraft',
+      'undo'
+    ])
     chat.setDraft.and.callFake((text) => draft.set(text))
     chat.send.and.callFake(async () => draft.set(''))
     acceptModelSwitch = jasmine.createSpy('acceptModelSwitch')
@@ -70,8 +137,22 @@ describe('OperatorWidgetComponent (plan 1009)', () => {
       providers: [
         {
           provide: OperatorChatService,
-          useValue: { ...chat, messages, isSending, isConfirming, errorKey, isUnavailable, pending, canRetry, draft }
+          useValue: {
+            ...chat,
+            messages,
+            isSending,
+            isConfirming,
+            errorKey,
+            isUnavailable,
+            pending,
+            canRetry,
+            draft,
+            result,
+            isUndoing,
+            links
+          }
         },
+        { provide: Router, useValue: { navigateByUrl } },
         { provide: GeminiService, useValue: { modelSwitch, acceptModelSwitch } },
         { provide: TranslationService, useValue: { translate: (key: string) => WORDS[key] ?? key } }
       ]
@@ -114,10 +195,17 @@ describe('OperatorWidgetComponent (plan 1009)', () => {
       'יש לי עגבניות?',
       'כמה ספקים יש לי?',
       'אילו אירועים יש השבוע?',
-      'תוסיף ספק חדש'
+      'תוסיף ספק חדש',
+      'מה עשית היום?'
     ])
     expect(q('op-empty')).not.toBeNull()
     expect(fixture.nativeElement.querySelector('app-chat-thread')).toBeNull()
+  })
+
+  it('has five starter questions and the last asks what was done', () => {
+    expect(all('op-starter').length).toBe(5)
+    all('op-starter')[4].click()
+    expect(chat.send).toHaveBeenCalledOnceWith('מה עשית היום?')
   })
 
   it('a starter question sends on tap', () => {
@@ -179,7 +267,7 @@ describe('OperatorWidgetComponent (plan 1009)', () => {
 
     fixture.destroy()
     closed.calls.reset()
-    pending.set(CREATE)
+    pending.set(plan(CREATE))
     fixture = open()
     fixture.componentInstance.closed.subscribe(closed)
     const behind = jasmine.createSpy('behind')
@@ -202,7 +290,7 @@ describe('OperatorWidgetComponent (plan 1009)', () => {
   })
 
   it('gives the focus to the card and back to the box', () => {
-    pending.set(CREATE)
+    pending.set(plan(CREATE))
     fixture.detectChanges()
     expect(document.activeElement).toBe(q('op-confirm'))
     pending.set(null)
@@ -212,7 +300,7 @@ describe('OperatorWidgetComponent (plan 1009)', () => {
   })
 
   it('shows the card with every value', () => {
-    pending.set(CREATE)
+    pending.set(plan(CREATE))
     fixture.detectChanges()
     expect(q('op-card')!.querySelector('h3')!.textContent!.trim()).toBe('להוסיף ספק?')
     const rows = all('op-card-row').map((row) => [
@@ -225,28 +313,20 @@ describe('OperatorWidgetComponent (plan 1009)', () => {
     ])
     expect(q('op-card-before')).toBeNull()
 
-    pending.set({
-      id: 'proposal-2',
-      action: 'C2',
-      kind: 'update',
-      type: 'suppliers',
-      targetId: 's1',
-      label: 'א',
-      fields: { phone: '052' },
-      before: { phone: '050' }
-    })
+    pending.set(plan({ ...UPDATE, type: 'suppliers' }))
     fixture.detectChanges()
     expect(q('op-card-before')!.textContent!.trim()).toBe('050')
   })
 
-  it('shows a list value as comma separated text', () => {
-    pending.set({ ...CREATE, fields: { nameHebrew: 'א', deliveryDays: [0, 3] } })
+  it('shows a list value as chips', () => {
+    pending.set(plan({ ...CREATE, fields: { nameHebrew: 'א', deliveryDays: [0, 3] } }))
     fixture.detectChanges()
-    expect(all('op-card-after').map((value) => value.textContent!.trim())).toEqual(['א', '0, 3'])
+    expect(q('op-card-after')!.textContent!.trim()).toBe('א')
+    expect(all('op-chip').map((chip) => chip.textContent!.trim())).toEqual(['ראשון', 'רביעי'])
   })
 
   it('the card buttons call confirm and cancel', () => {
-    pending.set(CREATE)
+    pending.set(plan(CREATE))
     fixture.detectChanges()
     q('op-confirm')!.click()
     expect(chat.confirm).toHaveBeenCalledTimes(1)
@@ -285,14 +365,129 @@ describe('OperatorWidgetComponent (plan 1009)', () => {
     expect(q('op-starter')).toBeNull()
   })
 
+  it('shows a plan of steps in words', () => {
+    pending.set(
+      plan({ ...CREATE, fields: { nameHebrew: 'ירקות הגליל', deliveryDays: [0, 3], leadTimeDays: 2 } }, UPDATE, TRASH)
+    )
+    fixture.detectChanges()
+    expect(q('op-card')!.querySelector('h3')!.textContent!.trim()).toBe('לבצע 3 שלבים?')
+    const steps = all('op-step')
+    expect(steps.length).toBe(3)
+    expect(all('op-step-number').map((number) => number.textContent!.trim())).toEqual(['1', '2', '3'])
+    const chips = Array.from(steps[0].querySelectorAll('[data-testid="op-chip"]'), (chip) => chip.textContent!.trim())
+    expect(chips).toEqual(['ראשון', 'רביעי'])
+    expect(steps[0].textContent).toContain('2 ימים')
+    expect(steps[1].querySelector('[data-testid="op-step-title"]')!.textContent).toContain('עדכון לקוח')
+    expect(all('op-confirm').map((button) => button.textContent!.trim())).toEqual(['אישור'])
+  })
+
+  it('one step looks like the single card of plan 1009', () => {
+    pending.set(plan(CREATE))
+    fixture.detectChanges()
+    expect(q('op-card')!.querySelector('h3')!.textContent!.trim()).toBe('להוסיף ספק?')
+    expect(q('op-step-number')).toBeNull()
+    expect(q('op-step-title')!.textContent!.trim()).toBe('ירקות הגליל')
+    expect(all('op-card-row').map((row) => row.querySelector('dt')!.textContent!.trim())).toEqual(['שם', 'טלפון'])
+    expect(all('op-card-after').map((value) => value.textContent!.trim())).toEqual(['ירקות הגליל', '0501234567'])
+  })
+
+  it('an update shows the old value', () => {
+    pending.set(plan(UPDATE))
+    fixture.detectChanges()
+    expect(q('op-card-before')!.textContent!.trim()).toBe('050')
+    expect(q('op-card-before')!.tagName).toBe('S')
+    expect(q('op-card-after')!.textContent!.trim()).toBe('052')
+  })
+
+  it('a trash step names the item and the 30 days', () => {
+    pending.set(plan(TRASH))
+    fixture.detectChanges()
+    expect(q('op-card')!.querySelector('h3')!.textContent!.trim()).toBe('להעביר ספק לאשפה?')
+    expect(q('op-step-title')!.textContent!.trim()).toBe('ירקות הגליל')
+    expect(q('op-step-note')!.textContent!.trim()).toBe('אפשר לשחזר מהאשפה במשך 30 יום.')
+  })
+
+  it('shows a line per step after the confirm', () => {
+    result.set(RESULT)
+    fixture.detectChanges()
+    const lines = all('op-result-line')
+    expect(lines.map((line) => line.getAttribute('data-state'))).toEqual(['ok', 'ok', 'failed', 'skipped'])
+    expect(lines.every((line) => line.closest('[role="status"]') !== null)).toBeTrue()
+    expect(lines[1].textContent).toContain('עודכן: דנה כהן')
+  })
+
+  it('a result line keeps the title of its step', () => {
+    result.set(RESULT)
+    fixture.detectChanges()
+    expect(all('op-result-step').map((title) => title.textContent!.trim())).toEqual([
+      '1. הוספת ספק',
+      '2. עדכון לקוח',
+      '3. הוספת ספק',
+      '4. עדכון לקוח'
+    ])
+  })
+
+  it('undo is on the last done line only', () => {
+    result.set(RESULT)
+    fixture.detectChanges()
+    expect(all('op-undo').length).toBe(1)
+    expect(all('op-result-line')[1].contains(q('op-undo'))).toBeTrue()
+    q('op-undo')!.click()
+    expect(chat.undo).toHaveBeenCalledTimes(1)
+
+    isUndoing.set(true)
+    fixture.detectChanges()
+    expect(why('op-undo')).toBe('הפעולה רצה כרגע')
+    q('op-undo')!.click()
+    expect(chat.undo).toHaveBeenCalledTimes(1)
+
+    q('op-undo')!.focus()
+    isUndoing.set(false)
+    result.set({ ...RESULT, undoIndex: null, undone: true })
+    messages.set([{ id: '1', role: 'assistant', text: 'בוטל: דנה כהן', at: 1 }])
+    fixture.detectChanges()
+    expect(q('op-undo')).toBeNull()
+    expect(all('op-result-line').map((line) => line.getAttribute('data-undone'))).toEqual([null, 'true', null, null])
+    expect(all('op-result-line')[1].textContent).toContain('בוטל: דנה כהן')
+    expect(document.activeElement).toBe(box())
+  })
+
+  it('an action that is off links to its page and keeps the widget open', () => {
+    const closed = jasmine.createSpy('closed')
+    fixture.componentInstance.closed.subscribe(closed)
+    expect(q('op-link')).toBeNull()
+    messages.set([{ id: '1', role: 'assistant', text: 'אני לא שולח הזמנות', at: 1 }])
+    links.set([{ label: 'שליחת הזמנה לספק', page: '/suppliers/list' }])
+    fixture.detectChanges()
+    expect(q('op-link')!.textContent!.trim()).toBe('לעבור לשליחת הזמנה לספק')
+    q('op-link')!.click()
+    expect(navigateByUrl).toHaveBeenCalledOnceWith('/suppliers/list')
+    expect(closed).not.toHaveBeenCalled()
+    expect(q('op-widget')).not.toBeNull()
+  })
+
   // The test window has one size: the widget is laid out in an iframe of the wanted size, with the page's styles.
-  for (const [width, height] of [
-    [360, 640],
-    [1440, 900]
-  ]) {
-    it(`a long chat with the longest card keeps the box in view at ${width}x${height}`, () => {
+  const longCard = (): OperatorPlan =>
+    plan({ ...CREATE, fields: Object.fromEntries(Array.from({ length: 12 }, (_, i) => [`f${i}`, 'ערך'])) })
+  const longPlan = (): OperatorPlan =>
+    plan(
+      ...Array.from({ length: 20 }, (_, i) => ({
+        ...UPDATE,
+        id: `proposal-${i}`,
+        fields: { deliveryDays: [0, 3], note: 'x'.repeat(200) },
+        before: { deliveryDays: [0] }
+      }))
+    )
+  for (const [title, card, width, height] of [
+    ['a long chat with the longest card keeps the box in view', longCard, 360, 640],
+    ['a long chat with the longest card keeps the box in view', longCard, 1440, 900],
+    ['twenty steps keep the box in view', longPlan, 360, 640],
+    ['twenty steps keep the box in view', longPlan, 1440, 900]
+  ] as const) {
+    it(`${title} at ${width}x${height}`, () => {
       messages.set(Array.from({ length: 40 }, (_, i) => ({ id: `m${i}`, role: 'user', text: `שורה ${i}`, at: i })))
-      pending.set({ ...CREATE, fields: Object.fromEntries(Array.from({ length: 12 }, (_, i) => [`f${i}`, 'ערך'])) })
+      pending.set(card())
+      result.set(RESULT)
       errorKey.set('op_error_generic')
       canRetry.set(true)
       fixture.detectChanges()
@@ -324,6 +519,8 @@ describe('OperatorWidgetComponent (plan 1009)', () => {
         const scroller = fixture.nativeElement.querySelector('.c-scroll-area') as HTMLElement
         expect(scroller.clientHeight).toBeGreaterThan(100)
         expect(scroller.scrollHeight).toBeGreaterThan(scroller.clientHeight)
+        expect(scroller.scrollWidth).toBeLessThanOrEqual(scroller.clientWidth)
+        expect(rect('op-input').bottom).toBeLessThanOrEqual(panel.bottom)
         expect(scroller.getBoundingClientRect().bottom).toBeLessThanOrEqual(rect('op-error').top)
       } finally {
         frame.remove()

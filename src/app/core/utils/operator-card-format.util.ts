@@ -1,0 +1,252 @@
+import {
+  OPERATOR_CONFIRM_ERRORS,
+  OPERATOR_FIELD_UNITS,
+  OPERATOR_UNIT_PAIRS,
+  OPERATOR_WEEKDAY_PATHS,
+  type OperatorConfirmError,
+  type OperatorConfirmFailure,
+  type OperatorConfirmResponse,
+  type OperatorPlan,
+  type OperatorProposal
+} from '@schemas/ai-operator.schema'
+
+// Plan 1014: the operator assistant's plan and what became of it, in the member's words. Pure: no component, no HTTP.
+
+/** `TranslationService.translate`: the key itself when the dictionary has none. */
+export type Translate = (key: string) => string
+
+export type OperatorValueView = { kind: 'text'; text: string } | { kind: 'chips'; chips: string[] }
+
+export interface OperatorRowView {
+  path: string
+  label: string
+  after: OperatorValueView
+  before: OperatorValueView | null
+}
+
+export interface OperatorStepView {
+  id: string
+  /** `null` when the plan has one step. */
+  number: number | null
+  /** What the step does: "הוספת ספק". */
+  title: string
+  /** The item it is about; empty when the step has none. */
+  name: string
+  note: string | null
+  rows: OperatorRowView[]
+}
+
+export interface OperatorResultLine {
+  /** The id of the confirmed proposal. */
+  id: string
+  state: 'ok' | 'failed' | 'skipped'
+  /** Which step it was: "2. עדכון לקוח"; `null` when the plan had one step. */
+  title: string | null
+  name: string
+  text: string
+}
+
+/** The confirm answer in every shape: done, stopped at a step, or the one-change answer of plan 1007. */
+export type OperatorConfirmAnswer = OperatorConfirmResponse | OperatorConfirmFailure | { ok: true; steps?: undefined }
+
+type Values = OperatorProposal['fields']
+type Value = Values[string]
+type Names = OperatorProposal['names']
+
+/** Fields that hold a key of the app, by the start of the key's word in the dictionary. */
+const KEY_PREFIXES: Readonly<Record<string, string>> = {
+  clientType: 'client_type_',
+  reason: 'waste_reason_',
+  kind: 'op_waste_kind_',
+  baseUnit: '',
+  yieldUnit: '',
+  unit: '',
+  categories: '',
+  allergens: '',
+  eventType: '',
+  servingType: ''
+}
+
+/** What a row inside a list (a menu section, a source of a product) is called. */
+const ROW_NAME_FIELDS = ['nameSnapshot', 'nameHebrew', 'name', 'label', 'supplierName'] as const
+
+/** Refusals with no line of their own: they read as "cannot be saved this way". */
+const ERRORS_WITHOUT_TEXT: readonly OperatorConfirmError[] = [
+  'action_off',
+  'money_forbidden',
+  'missing_fields',
+  'unknown_key',
+  'unknown_link',
+  'already_used',
+  'in_use',
+  'not_restorable',
+  'conflict'
+]
+
+const snakeCase = (value: string): string => value.replace(/[A-Z]/g, (c) => `_${c.toLowerCase()}`)
+
+/** The dictionary's text with `{name}` marks filled in. */
+function fill(translate: Translate, key: string, values: Record<string, string | number>): string {
+  return Object.entries(values).reduce(
+    (text, [mark, value]) => text.replace(`{${mark}}`, () => String(value)),
+    translate(key)
+  )
+}
+
+/** The dictionary's word, or `fallback` when it has none. */
+function wordOr(translate: Translate, key: string, fallback: string): string {
+  const word = translate(key)
+  return word === key ? fallback : word
+}
+
+/** Fields that end in "Id" but hold a value of their own, not a link to another item. */
+const NOT_LINKS = new Set(['taxId', 'supplierTaxId', 'phoneNumberId', 'waId'])
+
+const isLink = (path: string): boolean => path.endsWith('Id') && !NOT_LINKS.has(path)
+
+function keyWord(path: string, value: string, translate: Translate): string {
+  return Object.hasOwn(KEY_PREFIXES, path) ? wordOr(translate, KEY_PREFIXES[path] + value, value) : value
+}
+
+function numberText(path: string, value: number, translate: Translate): string {
+  const unit = Object.hasOwn(OPERATOR_FIELD_UNITS, path) ? OPERATOR_FIELD_UNITS[path] : null
+  if (!unit) return String(value)
+  if (unit === 'days' && value === 1) return translate('op_unit_day_one')
+  return fill(translate, `op_unit_${unit}`, { n: value })
+}
+
+/** One value that is not a list, as text. */
+function plainText(path: string, value: Value, translate: Translate): string {
+  if (value === null || value === '') return translate('op_none')
+  if (typeof value === 'number') {
+    return OPERATOR_WEEKDAY_PATHS.includes(path) ? translate(`op_day_${value}`) : numberText(path, value, translate)
+  }
+  if (typeof value === 'boolean') return translate(value ? 'yes' : 'no')
+  if (typeof value === 'string') return keyWord(path, value, translate)
+  if (Array.isArray(value)) return value.map((inner) => plainText(path, inner, translate)).join(', ')
+  const name = ROW_NAME_FIELDS.map((field) => value[field]).find((text) => typeof text === 'string' && text !== '')
+  if (typeof name === 'string') return name
+  // A row with no name of its own (a supplier price, a purchase unit) is told by its plain fields; ids are never shown.
+  // Only fields the dictionary has a label for are told, so an unknown shape stays "unknown item".
+  const parts = Object.entries(value)
+    .filter(([field, inner]) => !isLink(field) && inner !== null && inner !== '' && typeof inner !== 'object')
+    .filter(([field]) => fieldLabel(field, translate) !== field)
+    .map(([field, inner]) => `${fieldLabel(field, translate)}: ${plainText(field, inner as Value, translate)}`)
+  return parts.length > 0 ? parts.join(' · ') : translate('op_unknown_item')
+}
+
+/** A value of a card in words; `linkedName` is the name the server gave a linked item. */
+export function formatOperatorValue(
+  path: string,
+  value: Value,
+  translate: Translate,
+  linkedName?: string
+): OperatorValueView {
+  if (Array.isArray(value) && value.length > 0) {
+    return { kind: 'chips', chips: value.map((inner) => plainText(path, inner, translate)) }
+  }
+  const isEmpty = value === null || value === '' || Array.isArray(value)
+  if (isEmpty) return { kind: 'text', text: translate('op_none') }
+  // An id is never shown: without a name the member reads that the item is not known.
+  if (isLink(path)) return { kind: 'text', text: linkedName || translate('op_unknown_item') }
+  return { kind: 'text', text: plainText(path, value, translate) }
+}
+
+function fieldLabel(path: string, translate: Translate): string {
+  return wordOr(translate, `op_field_${path === 'nameHebrew' ? 'name' : snakeCase(path)}`, path)
+}
+
+/** The value of `path` in one of the step's value sets, with the unit field it is paired with. */
+function valueView(path: string, values: Values, names: Names, namePath: string, translate: Translate) {
+  const view = formatOperatorValue(path, values[path], translate, names?.[namePath])
+  const unit = values[OPERATOR_UNIT_PAIRS[path] ?? '']
+  if (view.kind !== 'text' || typeof unit !== 'string' || unit === '') return view
+  return { ...view, text: `${view.text} ${keyWord(OPERATOR_UNIT_PAIRS[path], unit, translate)}` }
+}
+
+function rowsOf({ fields, before, names }: OperatorProposal, translate: Translate): OperatorRowView[] {
+  const shownWithNumber = Object.keys(OPERATOR_UNIT_PAIRS)
+    .filter((path) => Object.hasOwn(fields, path))
+    .map((path) => OPERATOR_UNIT_PAIRS[path])
+  return Object.keys(fields)
+    .filter((path) => !shownWithNumber.includes(path))
+    .map((path) => ({
+      path,
+      label: fieldLabel(path, translate),
+      after: valueView(path, fields, names, path, translate),
+      before: before && Object.hasOwn(before, path) ? valueView(path, before, names, `before.${path}`, translate) : null
+    }))
+}
+
+const typeWord = (type: string, translate: Translate): string => translate(`op_type_${snakeCase(type)}`)
+
+function stepTitle(step: OperatorProposal, translate: Translate): string {
+  if (step.kind === 'special') return step.actionLabel ?? typeWord(step.type, translate)
+  return fill(translate, `op_step_${step.kind}`, { type: typeWord(step.type, translate) })
+}
+
+/** The steps of a plan as the card shows them. */
+export function buildStepViews(plan: OperatorPlan, translate: Translate): OperatorStepView[] {
+  return plan.steps.map((step, index) => ({
+    id: step.id,
+    number: plan.steps.length > 1 ? index + 1 : null,
+    title: stepTitle(step, translate),
+    name: step.label,
+    note: step.kind === 'trash' || step.kind === 'restore' ? translate(`op_${step.kind}_note`) : null,
+    rows: rowsOf(step, translate)
+  }))
+}
+
+/** The question on top of the card. */
+export function operatorCardTitle(plan: OperatorPlan, translate: Translate): string {
+  const [step] = plan.steps
+  if (plan.steps.length > 1) return fill(translate, 'op_plan_title', { count: plan.steps.length })
+  if (step.kind === 'special') return fill(translate, 'op_card_title_action', { action: stepTitle(step, translate) })
+  return fill(translate, `op_card_title_${step.kind}`, { type: typeWord(step.type, translate) })
+}
+
+/** The dictionary key of a refusal of the confirm step. */
+export function operatorConfirmErrorKey(code: unknown): string {
+  const known = OPERATOR_CONFIRM_ERRORS.find((error) => error === code)
+  return `op_err_${known && ERRORS_WITHOUT_TEXT.includes(known) ? 'invalid' : (known ?? 'unavailable')}`
+}
+
+/** A line per step after the confirm: done, failed with the reason, or not run. */
+export function toResultLines(
+  plan: OperatorPlan,
+  answer: OperatorConfirmAnswer,
+  translate: Translate
+): OperatorResultLine[] {
+  const failure = 'error' in answer ? answer : null
+  const done = failure ? (failure.done ?? []) : ((answer as OperatorConfirmResponse).steps ?? [])
+  const doneCount = failure ? (failure.failedStep ?? done.length) : plan.steps.length
+  return buildStepViews(plan, translate).map((view, index) => {
+    const name = done[index]?.label || view.name || view.title
+    const base = { id: view.id, title: view.number === null ? null : `${view.number}. ${view.title}`, name }
+    if (index < doneCount) {
+      const { kind } = plan.steps[index]
+      const text = fill(translate, `op_saved_${kind === 'special' ? 'action' : kind}`, { name })
+      return { ...base, state: 'ok', text }
+    }
+    if (index === doneCount) {
+      const reason = translate(operatorConfirmErrorKey(failure?.error))
+      return { ...base, state: 'failed', text: fill(translate, 'op_step_failed', { name, reason }) }
+    }
+    return { ...base, state: 'skipped', text: fill(translate, 'op_step_skipped', { name }) }
+  })
+}
+
+/** The line the undo button stands on: the last done one, or `null`. */
+export function undoIndexOf(lines: readonly OperatorResultLine[]): number | null {
+  const index = lines.map((line) => line.state).lastIndexOf('ok')
+  return index === -1 ? null : index
+}
+
+/** The one line the conversation gets after the confirm. */
+export function operatorResultSummary(lines: readonly OperatorResultLine[], translate: Translate): string {
+  const total = lines.length
+  const stopped = lines.findIndex((line) => line.state === 'failed')
+  if (stopped !== -1) return fill(translate, 'op_result_stopped', { n: stopped + 1, total })
+  // One change reads as it always did: "נוסף: …".
+  return total === 1 ? lines[0].text : fill(translate, 'op_result_all', { count: total })
+}

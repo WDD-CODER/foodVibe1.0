@@ -3,6 +3,8 @@
 // Plan 1008: POST /api/v1/ai/operator/confirm — writes what the member confirmed; it calls no model.
 // Plan 1011: a turn answers a plan of 1 to 20 proposals, and /confirm runs it in order up to the first failure.
 // Plan 1012: proposals and steps are rows of the action log, and /undo takes the last step back; it calls no model.
+// Plan 1014: the steps of a plan carry their display fields, a turn links to the page of an action that is off, and
+// /undo also takes the id of the step the button stands next to.
 // ai.js requires this file before it sets its own module.exports, so respondFromGeminiFailure, usageOf and
 // requestedModel are read with require('../ai') INSIDE the handler, never at the top of this file.
 const { Router } = require('express');
@@ -13,13 +15,14 @@ const { callGemini } = require('../../services/gemini-client');
 const { createApiCaller, defaultBaseUrl } = require('../../services/operator-api');
 const { createWriteCaller } = require('../../services/operator-write-api');
 const { confirmPlan, logHooks } = require('../../services/operator-confirm');
-const { confirmUndo } = require('../../services/operator-undo');
+const { confirmUndo, runUndoTool } = require('../../services/operator-undo');
 const actionLog = require('../../operator/action-log');
+const { decoratePlan, linksOf } = require('../../operator/proposal-view');
 const { runOperatorTurn } = require('../../services/operator-turn');
 const { operatorModelTimeoutMs } = require('../../services/operator-model-config');
 const { newId } = require('../../utils/id');
 const {
-  operatorTurnRequestSchema, operatorConfirmRequestSchema, operatorUndoRequestSchema,
+  operatorTurnRequestSchema, operatorConfirmRequestSchema, operatorUndoRequestSchema, operatorUndoStepRequestSchema,
 } = require('../../generated/schemas/ai-operator.schema');
 
 const router = Router();
@@ -72,14 +75,17 @@ router.post('/turn', gate, verifyToken, operatorLimiter, async (req, res) => {
 
   const started = Date.now();
   let modelCalls = 0;
+  let asked = [];
+  const api = createApiCaller({ baseUrl: defaultBaseUrl(), authorization: req.headers.authorization, requestId: req.id });
   try {
     const turn = await runOperatorTurn({
       messages: parsed.data.messages,
       ask: body => {
         modelCalls += 1;
+        asked = body.contents;
         return askOperatorModel(req, body);
       },
-      api: createApiCaller({ baseUrl: defaultBaseUrl(), authorization: req.headers.authorization, requestId: req.id }),
+      api,
       log: req.log,
       user: req.user,
     });
@@ -97,7 +103,17 @@ router.post('/turn', gate, verifyToken, operatorLimiter, async (req, res) => {
       requestId: req.id,
       log: req.log,
     });
-    return res.json({ reply, steps, model, ...(plan && { plan }), ...(proposal && { proposal }), ...(undo && { undo }) });
+    const shown = plan && await decoratePlan(plan, { api });
+    const links = linksOf(asked);
+    return res.json({
+      reply,
+      steps,
+      model,
+      ...(shown && { plan: shown }),
+      ...(proposal && { proposal: shown.steps[0] }),
+      ...(undo && { undo }),
+      ...(links.length > 0 && { links }),
+    });
   } catch (err) {
     req.log.error({ err, event: 'operator.turn.failed' });
     return res.status(500).json({ error: 'Server error' });
@@ -131,15 +147,36 @@ router.post('/confirm', gate, verifyToken, operatorLimiter, async (req, res) => 
   }
 });
 
+/**
+ * The undo card of the step the button stands next to, made and stored now, as `undo_last` makes it: the press is the
+ * confirm. Only the member's newest step can be taken back, so any other step answers `nothing_to_undo`.
+ * @returns `{ proposal }` or `{ error }`.
+ */
+async function cardOfStep(stepId, { api, user, log, requestId }) {
+  const { proposal, targetStepId, error } = await runUndoTool('undo_last', {}, { api, user, log });
+  if (error) return { error };
+  const step = await actionLog.stepById({ user, id: targetStepId, log });
+  if (step?.unavailable) return { error: 'unavailable' };
+  if (step?.proposalId !== stepId) return { error: 'nothing_to_undo' };
+  await actionLog.logProposals({ user, undo: { ...proposal, targetStepId }, requestId, log });
+  return { proposal };
+}
+
 router.post('/undo', gate, verifyToken, operatorLimiter, async (req, res) => {
-  const parsed = operatorUndoRequestSchema.safeParse(req.body);
+  const byStep = operatorUndoStepRequestSchema.safeParse(req.body);
+  const parsed = byStep.success ? byStep : operatorUndoRequestSchema.safeParse(req.body);
   if (!parsed.success) return res.status(400).json({ error: 'invalid' });
 
   const caller = { baseUrl: defaultBaseUrl(), authorization: req.headers.authorization, requestId: req.id };
   try {
+    const api = createApiCaller(caller);
+    const card = byStep.success
+      ? await cardOfStep(byStep.data.stepId, { api, user: req.user, log: req.log, requestId: req.id })
+      : { proposal: parsed.data.proposal };
+    if (card.error) return res.status(CONFIRM_STATUS[card.error]).json({ error: card.error });
     const result = await confirmUndo({
-      proposal: parsed.data.proposal,
-      api: createApiCaller(caller),
+      proposal: card.proposal,
+      api,
       writeApi: createWriteCaller(caller),
       user: req.user,
       log: req.log,
