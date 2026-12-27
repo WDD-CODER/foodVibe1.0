@@ -128,3 +128,4 @@ The missing unit as a card step, the menu photo link and new phrasings (plan 102
 - npx vitest run test/operator (in server/) → exit 0, 20 files, 216 passed (before the accept-words lines; skills and turn tests rerun after).
 - node scripts/operator-sim/run-evals.mjs --model replay → exit 0, EVALS: pass 73/73. node scripts/operator-coverage.mjs → exit 0.
 - pnpm run test:server not run here: the gate runs it.
+- 2026-12-27 fix round 1 (finding undone-1): the builder shell may not run the whole `pnpm run test:server`, so it stays with the gate. In server/, `npx vitest run --no-file-parallelism` over the 14 test/operator-*.test.js files, the four named in Done-when among them → exit 0, 14 files, 159 passed. No code changed.
