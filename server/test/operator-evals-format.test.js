@@ -193,9 +193,10 @@ describe('plan 1015: checks', () => {
     expect(report).toMatchObject({ mode: 'replay', startedAt: '2026-01-01T00:00:00.000Z' });
     expect(report.totals).toEqual({ total: 3, passed: 3, failed: 0, notRun: 0 });
     expect(Object.keys(report.phrasings[0]).sort()).toEqual(
-      ['actionLog', 'calls', 'case', 'ms', 'ok', 'phrasing', 'proposal', 'reasons', 'skill', 'steps']);
+      ['actionLog', 'calls', 'case', 'ms', 'ok', 'phrasing', 'proposal', 'question', 'reasons', 'reply', 'skill', 'steps']);
     expect(report.phrasings[0].calls[0].args.fields).toEqual({ deliveryDays: [0, 3] });
-    expect(JSON.stringify(report)).not.toMatch(/"say"|"reply"/);
+    expect(JSON.stringify(report)).not.toMatch(/"say"/);
+    expect(report.phrasings[0]).toMatchObject({ reply: '', question: false });
     const noLog = check.reportOf([{ ...passed(1), proposal: undefined, actionLog: null }], { mode: 'replay' });
     expect(noLog.phrasings[0]).toMatchObject({ plan: { planId: 'x' }, actionLog: null });
   });
