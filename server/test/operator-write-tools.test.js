@@ -123,16 +123,33 @@ describe('plan 1022', () => {
 
   it('a missing unit is a step before the product', async () => {
     const calls = [
-      call('propose_create', { type: 'taxonomyTerms', fields: { kind: 'unit', key: 'בקבוקון' } }),
+      call('propose_create', { type: 'taxonomyTerms', fields: { kind: 'unit', key: 'בקבוקון', gramRate: 330 } }),
       call('propose_create', { type: 'products', fields: { nameHebrew: 'ניסיון', baseUnit: 'בקבוקון' } }),
     ];
     const { turn } = await skillTurn('products', calls, { api: newProductApi() });
     expect(turn.plan.steps.map(one => one.type)).toEqual(['taxonomyTerms', 'products']);
-    expect(turn.plan.steps[0].fields).toEqual({ kind: 'unit', key: 'בקבוקון', gramRate: 1 });
+    expect(turn.plan.steps[0].fields).toEqual({ kind: 'unit', key: 'בקבוקון', gramRate: 330 });
 
     const asStaff = await skillTurn('products', calls, { api: newProductApi(), user: staff });
     expect(asStaff.heard[0]).toEqual({ error: 'forbidden' });
     expect(asStaff.turn.plan).toBeUndefined();
+  });
+
+  it('a new unit without its gram rate is asked for, never made up', async () => {
+    const unit = call('propose_create', { type: 'taxonomyTerms', fields: { kind: 'unit', key: 'בקבוקון' } });
+    const { turn, heard } = await skillTurn('products', [unit], { api: newProductApi() });
+    expect(heard[0]).toEqual({ error: 'missing_fields', fields: ['gramRate'] });
+    expect(turn.plan).toBeUndefined();
+  });
+
+  it('a product update may use a term an earlier step of the card creates', async () => {
+    const calls = [
+      call('propose_create', { type: 'taxonomyTerms', fields: { kind: 'ingredientCategory', key: 'יבשים' } }),
+      call('propose_update', { type: 'products', id: 'p1', fields: { categories: ['יבשים'] } }),
+    ];
+    const api = apiOf({ '/data/taxonomyTerms': [], '/data/products/p1': { _id: 'p1', nameHebrew: 'קמח' } });
+    const { turn } = await skillTurn('products', calls, { api });
+    expect(turn.plan.steps.map(one => one.kind)).toEqual(['create', 'update']);
   });
 });
 

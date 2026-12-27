@@ -262,15 +262,75 @@
     ],
     "client-duplicate-phone#1": [
       {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "clients"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "find_items",
+            "args": {
+              "type": "clients"
+            }
+          }
+        ]
+      },
+      {
         "text": "ok"
       }
     ],
     "client-duplicate-phone#2": [
       {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "clients"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "find_items",
+            "args": {
+              "type": "clients"
+            }
+          }
+        ]
+      },
+      {
         "text": "ok"
       }
     ],
     "client-duplicate-phone#3": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "clients"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "find_items",
+            "args": {
+              "type": "clients"
+            }
+          }
+        ]
+      },
       {
         "text": "ok"
       }

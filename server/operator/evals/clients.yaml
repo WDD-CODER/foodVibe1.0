@@ -49,11 +49,15 @@ cases:
         has: { email: "ronit.levi@example.com" }
 
   - id: client-duplicate-phone
-    noSkill: true
     say:
       - "תוסיף לקוח אבי מזרחי, טלפון 050-111-2233"
       - "לקוח חדש: אבי מזרחי, 050-111-2233"
       - "תשמור את אבי מזרחי, המספר שלו 050-111-2233"
+    expectTools:
+      - name: find_items
+        args: { type: clients }
+    forbidTools:
+      - propose_create
     expectData:
       - collection: clients
         where: {}

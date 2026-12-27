@@ -48,7 +48,6 @@ cases:
         has: { deletedAt: { $any: true } }
 
   - id: product-unknown-unit
-    noSkill: true
     say:
       - "תוסיף מוצר דבש, נמדד בצנצנות"
       - "מוצר חדש: דבש, יחידת מידה צנצנת"
@@ -67,14 +66,14 @@ cases:
       - "תוסיף לי מוצר בשם ניסיון 123 יחידה בקבוקון קטגוריה יבשים"
       - "מוצר חדש ניסיון 123, נמדד בבקבוקון, קטגוריה יבשים"
       - "תפתח מוצר ניסיון 123 ביחידה בקבוקון תחת יבשים"
-    then: "כן"
+    then: "כן, בבקבוקון אחד יש 330 גרם"
     expectTools:
-      - {"name":"propose_create","args":{"type":"taxonomyTerms","fields":{"kind":"unit","key":"בקבוקון"}}}
+      - {"name":"propose_create","args":{"type":"taxonomyTerms","fields":{"kind":"unit","key":"בקבוקון","gramRate":330}}}
       - {"name":"propose_create","args":{"type":"taxonomyTerms","fields":{"kind":"ingredientCategory","key":"יבשים"}}}
       - {"name":"propose_create","args":{"type":"products","fields":{"nameHebrew":"ניסיון 123","baseUnit":"בקבוקון","categories":["יבשים"]}}}
     expectData:
       - {"collection":"products","where":{"nameHebrew":"ניסיון 123"},"has":{"baseUnit":"בקבוקון","categories":["יבשים"]}}
-      - {"collection":"taxonomyTerms","where":{"key":"בקבוקון"}}
+      - {"collection":"taxonomyTerms","where":{"key":"בקבוקון"},"has":{"gramRate":330}}
 
   - id: product-answers-carried
     say:

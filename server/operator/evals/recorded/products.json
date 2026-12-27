@@ -358,15 +358,45 @@
     ],
     "product-unknown-unit#1": [
       {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "products"
+            }
+          }
+        ]
+      },
+      {
         "text": "ok"
       }
     ],
     "product-unknown-unit#2": [
       {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "products"
+            }
+          }
+        ]
+      },
+      {
         "text": "ok"
       }
     ],
     "product-unknown-unit#3": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "products"
+            }
+          }
+        ]
+      },
       {
         "text": "ok"
       }
@@ -393,7 +423,8 @@
               "type": "taxonomyTerms",
               "fields": {
                 "kind": "unit",
-                "key": "בקבוקון"
+                "key": "בקבוקון",
+                "gramRate": 330
               }
             }
           }
@@ -456,7 +487,8 @@
               "type": "taxonomyTerms",
               "fields": {
                 "kind": "unit",
-                "key": "בקבוקון"
+                "key": "בקבוקון",
+                "gramRate": 330
               }
             }
           }
@@ -519,7 +551,8 @@
               "type": "taxonomyTerms",
               "fields": {
                 "kind": "unit",
-                "key": "בקבוקון"
+                "key": "בקבוקון",
+                "gramRate": 330
               }
             }
           }

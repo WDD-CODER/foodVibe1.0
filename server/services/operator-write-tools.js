@@ -110,12 +110,10 @@ function isSameValue(type, key, value, stored) {
 
 const refused = ({ error, page }) => ({ result: { error, ...(page && { page }) } });
 
-/** A new unit needs a gram rate; the member is not asked, so it counts one to one, as the unit "unit" does. */
-const NEW_UNIT_GRAM_RATE = 1;
-
 async function proposeCreate({ type, fields }, { api, user, policy, action, pendingTerms }) {
+  // A new unit's gram rate is a must, as in the unit creator. The 1 only lets the other fields be checked.
   const needsRate = type === 'taxonomyTerms' && fields.kind === 'unit' && !fields.gramRate;
-  const given = needsRate ? { ...fields, gramRate: NEW_UNIT_GRAM_RATE } : fields;
+  const given = needsRate ? { ...fields, gramRate: 1 } : fields;
   const checked = checkFields({ type, fields: given, mode: 'create', role: user.businessRole });
   if (!checked.ok) return { result: { error: checked.error } };
   const values = checked.fields;
@@ -124,7 +122,8 @@ async function proposeCreate({ type, fields }, { api, user, policy, action, pend
   if (!allowed.ok) return refused(allowed);
   action(allowed.action.id);
   if (!mayWrite(user, 'create', type)) return { result: { error: 'forbidden' } };
-  if (checked.missing.length > 0) return { result: { error: 'missing_fields', fields: checked.missing } };
+  const missing = needsRate ? [...checked.missing, 'gramRate'] : checked.missing;
+  if (missing.length > 0) return { result: { error: 'missing_fields', fields: missing } };
   const refs = await checkRefs(api, type, values, {}, pendingTerms);
   if (refs.failed) return { status: refs.status, result: refs.failed };
   const { status, id, failed } = await findDuplicate(api, type, values);
@@ -136,7 +135,7 @@ async function proposeCreate({ type, fields }, { api, user, policy, action, pend
   return { status: status ?? refs.status, result: { proposal } };
 }
 
-async function proposeUpdate({ type, id, fields }, { api, user, policy, action }) {
+async function proposeUpdate({ type, id, fields }, { api, user, policy, action, pendingTerms }) {
   const checked = checkFields({ type, fields, mode: 'update', role: user.businessRole });
   if (!checked.ok) return { result: { error: checked.error } };
   const { status, item, failed } = await readItem(api, type, id);
@@ -150,7 +149,7 @@ async function proposeUpdate({ type, id, fields }, { api, user, policy, action }
   const changed = Object.fromEntries(Object.entries(checked.fields)
     .filter(([key, value]) => !isSameValue(type, key, value, item[key])));
   if (Object.keys(changed).length === 0) return { status, result: { error: 'no_change' } };
-  const refs = await checkRefs(api, type, changed, item);
+  const refs = await checkRefs(api, type, changed, item, pendingTerms);
   if (refs.failed) return { status: refs.status, result: refs.failed };
   const twin = await findDuplicate(api, type, changed, item);
   if (twin.failed) return { status: twin.status, result: twin.failed };
