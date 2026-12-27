@@ -156,8 +156,8 @@ STOP for a go only on a `conflict`.
 - Plan 860's other cards; after this merges only its staff check has to be repeated.
 
 ## Critical Questions
-- Q: May staff know which supplier is the cheapest? A: decided by Planner (recommended): yes, only through the order itself, as plan 860 already meant ("staff keep the automatic cheapest supplier"); no amount is shown or sent.
-- Q: What happens to a product with suppliers but no price at all? A: decided by Planner (recommended): staff see it at its first supplier, the owner under "ללא ספק" as today.
+- Q: May staff know which supplier is the cheapest? A: approved by the Human 2026-12-27: yes, only through the order itself, as plan 860 already meant ("staff keep the automatic cheapest supplier"); no amount is shown or sent.
+- Q: What happens to a product with suppliers but no price at all? A: approved by the Human 2026-12-27: staff see it at its first supplier, the owner under "ללא ספק" as today.
 
 ## Execution Notes
 - origin: the Planner's check of plan 860's staff card, 2026-12-27; the Human: "write the fix plan".

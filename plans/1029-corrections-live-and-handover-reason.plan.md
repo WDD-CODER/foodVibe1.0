@@ -172,8 +172,8 @@ STOP for a go only on a `conflict`. Merged plans 1019 and 1020 are expected: the
 
 ## Critical Questions
 - Q: Is a correction a draft? A: no (Human, 2026-12-27): only information that came from automatic work, such as a link, is a draft.
-- Q: Is a staff member's correction live too? A: decided by Planner (recommended): no, it waits for the owner, because staff may not write business information anywhere else in the app.
-- Q: What if a correction disagrees with the opening hours in the settings? A: decided by Planner (recommended): the correction wins, because it is what the owner said last about that answer.
+- Q: Is a staff member's correction live too? A: approved by the Human 2026-12-27: no, it waits for the owner, because staff may not write business information anywhere else in the app.
+- Q: What if a correction disagrees with the opening hours in the settings? A: approved by the Human 2026-12-27: the correction wins, because it is what the owner said last about that answer.
 
 ## Execution Notes
 - origin: the Human's reply to the cards of plans 678 and 682, 2026-12-27.
