@@ -54,6 +54,7 @@ docs/brain/decisions/**
 docs/brain/component-families.md
 docs/brain/inventory.md
 docs/workflow-kit/manifest.json
+server/operator/proposal-view.js
 ```
 
 ## Read Scope
