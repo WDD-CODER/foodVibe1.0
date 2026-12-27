@@ -301,6 +301,336 @@
       {
         "text": "ok"
       }
+    ],
+    "waste-slang#1": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "waste"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "resolve_item",
+            "args": {
+              "type": "products",
+              "name": "בצל יבש"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "resolve_key",
+            "args": {
+              "family": "wasteReason",
+              "text": "התקלקל"
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "waste-slang#2": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "waste"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "resolve_item",
+            "args": {
+              "type": "products",
+              "name": "בצל יבש"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "resolve_key",
+            "args": {
+              "family": "wasteReason",
+              "text": "התקלקל"
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "waste-slang#3": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "waste"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "resolve_item",
+            "args": {
+              "type": "products",
+              "name": "בצל יבש"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "resolve_key",
+            "args": {
+              "family": "wasteReason",
+              "text": "התקלקל"
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "waste-slang#4": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "waste"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "resolve_item",
+            "args": {
+              "type": "products",
+              "name": "בצל יבש"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "resolve_key",
+            "args": {
+              "family": "wasteReason",
+              "text": "התקלקל"
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "waste-missing-facts#1": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "waste"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "resolve_item",
+            "args": {
+              "type": "products",
+              "name": "עגבניות שרי"
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "waste-missing-facts#2": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "waste"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "resolve_item",
+            "args": {
+              "type": "products",
+              "name": "עגבניות שרי"
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "waste-missing-facts#3": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "waste"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "resolve_item",
+            "args": {
+              "type": "products",
+              "name": "עגבניות שרי"
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "waste-missing-facts#4": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "waste"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "resolve_item",
+            "args": {
+              "type": "products",
+              "name": "עגבניות שרי"
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "waste-lemon#1": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "waste"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "resolve_item",
+            "args": {
+              "type": "products",
+              "name": "לימון"
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "waste-lemon#2": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "waste"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "resolve_item",
+            "args": {
+              "type": "products",
+              "name": "לימון"
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "waste-lemon#3": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "waste"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "resolve_item",
+            "args": {
+              "type": "products",
+              "name": "לימון"
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
     ]
   }
 }

@@ -637,6 +637,496 @@
       {
         "text": "ok"
       }
+    ],
+    "supplier-create-everything#1": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "suppliers"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "resolve_weekdays",
+            "args": {
+              "text": "חמישי"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "propose_create",
+            "args": {
+              "type": "suppliers",
+              "fields": {
+                "nameHebrew": "תבליני השוק",
+                "deliveryDays": [
+                  0,
+                  4
+                ],
+                "minOrderMov": 200,
+                "email": "spice@example.com"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "supplier-create-everything#2": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "suppliers"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "resolve_weekdays",
+            "args": {
+              "text": "חמישי"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "propose_create",
+            "args": {
+              "type": "suppliers",
+              "fields": {
+                "nameHebrew": "תבליני השוק",
+                "deliveryDays": [
+                  0,
+                  4
+                ],
+                "minOrderMov": 200,
+                "email": "spice@example.com"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "supplier-create-everything#3": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "suppliers"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "resolve_weekdays",
+            "args": {
+              "text": "חמישי"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "propose_create",
+            "args": {
+              "type": "suppliers",
+              "fields": {
+                "nameHebrew": "תבליני השוק",
+                "deliveryDays": [
+                  0,
+                  4
+                ],
+                "minOrderMov": 200,
+                "email": "spice@example.com"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "supplier-create-name-only#1": [
+      {
+        "text": "להמשיך?"
+      },
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "suppliers"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "propose_create",
+            "args": {
+              "type": "suppliers",
+              "fields": {
+                "nameHebrew": "משק הדרום"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "supplier-create-name-only#2": [
+      {
+        "text": "להמשיך?"
+      },
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "suppliers"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "propose_create",
+            "args": {
+              "type": "suppliers",
+              "fields": {
+                "nameHebrew": "משק הדרום"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "supplier-create-name-only#3": [
+      {
+        "text": "להמשיך?"
+      },
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "suppliers"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "propose_create",
+            "args": {
+              "type": "suppliers",
+              "fields": {
+                "nameHebrew": "משק הדרום"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "supplier-create-name-only#4": [
+      {
+        "text": "להמשיך?"
+      },
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "suppliers"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "propose_create",
+            "args": {
+              "type": "suppliers",
+              "fields": {
+                "nameHebrew": "משק הדרום"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "supplier-update-minimum#1": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "suppliers"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "find_items",
+            "args": {
+              "type": "suppliers"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "propose_update",
+            "args": {
+              "type": "suppliers",
+              "id": "eval_sup_valley",
+              "fields": {
+                "minOrderMov": 350
+              }
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "supplier-update-minimum#2": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "suppliers"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "find_items",
+            "args": {
+              "type": "suppliers"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "propose_update",
+            "args": {
+              "type": "suppliers",
+              "id": "eval_sup_valley",
+              "fields": {
+                "minOrderMov": 350
+              }
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "supplier-update-minimum#3": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "suppliers"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "find_items",
+            "args": {
+              "type": "suppliers"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "propose_update",
+            "args": {
+              "type": "suppliers",
+              "id": "eval_sup_valley",
+              "fields": {
+                "minOrderMov": 350
+              }
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "supplier-update-email#1": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "suppliers"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "find_items",
+            "args": {
+              "type": "suppliers"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "propose_update",
+            "args": {
+              "type": "suppliers",
+              "id": "eval_sup_bakery",
+              "fields": {
+                "email": "orders@example.com"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "supplier-update-email#2": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "suppliers"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "find_items",
+            "args": {
+              "type": "suppliers"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "propose_update",
+            "args": {
+              "type": "suppliers",
+              "id": "eval_sup_bakery",
+              "fields": {
+                "email": "orders@example.com"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "supplier-update-email#3": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "suppliers"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "find_items",
+            "args": {
+              "type": "suppliers"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "propose_update",
+            "args": {
+              "type": "suppliers",
+              "id": "eval_sup_bakery",
+              "fields": {
+                "email": "orders@example.com"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
     ]
   }
 }

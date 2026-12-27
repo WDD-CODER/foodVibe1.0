@@ -122,6 +122,43 @@ describe('plan 1024', () => {
   });
 });
 
+describe('plan 1025', () => {
+  const unit = call('propose_create', { type: 'taxonomyTerms', fields: { kind: 'unit', key: 'בקבוקון', gramRate: 330 } });
+  const bottled = call('propose_create', { type: 'products', fields: { nameHebrew: 'ניסיון', baseUnit: 'בקבוקון' } });
+
+  it('a missing unit is a step before the product', async () => {
+    const { turn } = await skillTurn('products', [unit, bottled], { api: newProductApi() });
+    expect(turn.plan.steps.map(one => one.type)).toEqual(['taxonomyTerms', 'products']);
+    expect(turn.plan.steps[0].fields).toEqual({ kind: 'unit', key: 'בקבוקון', gramRate: 330 });
+
+    const asStaff = await skillTurn('products', [unit, bottled], { api: newProductApi(), user: staff });
+    expect(asStaff.heard[0]).toEqual({ error: 'forbidden' });
+    expect(asStaff.turn.plan).toBeUndefined();
+  });
+
+  it('a new unit asks its gram rate', async () => {
+    const bare = call('propose_create', { type: 'taxonomyTerms', fields: { kind: 'unit', key: 'בקבוקון' } });
+    const { turn, heard } = await skillTurn('products', [bare], { api: newProductApi() });
+    expect(heard[0]).toEqual({ error: 'missing_fields', fields: ['gramRate'] });
+    expect(turn.plan).toBeUndefined();
+  });
+
+  it('a product update may use a term an earlier step of the card creates', async () => {
+    const category = call('propose_create', { type: 'taxonomyTerms', fields: { kind: 'ingredientCategory', key: 'יבשים' } });
+    const change = call('propose_update', { type: 'products', id: 'p1', fields: { categories: ['יבשים'] } });
+    const { turn } = await skillTurn('products', [category, change], { api: productsApi() });
+    expect(turn.plan.steps.map(one => one.kind)).toEqual(['create', 'update']);
+  });
+
+  it('a term of an earlier turn is not held by the next card', async () => {
+    const api = newProductApi();
+    await skillTurn('products', [unit], { api });
+    const { turn, heard } = await skillTurn('products', [bottled], { api });
+    expect(heard[0]).toMatchObject({ error: 'unknown_key' });
+    expect(turn.plan).toBeUndefined();
+  });
+});
+
 describe('operator write tools', () => {
   it('declares the four propose tools and no tool that writes', () => {
     const declared = writeDeclarations({ user: owner });

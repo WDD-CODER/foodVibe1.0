@@ -28,6 +28,12 @@ const DUPLICATE_BY = Object.freeze({
   products: ['nameHebrew', value => normalizeProductName(value ?? '')],
 });
 
+/**
+ * Plan 1025: the taxonomy terms the turn's card creates, which a later step of the same card may use. The API caller is
+ * one per request, so it stands for the turn; a card with no step yet holds no term.
+ */
+const cardTerms = new WeakMap();
+
 /** The stored or new name of an item, cut to what a proposal's label holds. */
 function labelOf(type, doc) {
   const field = entityInfo(type).nameField;
@@ -68,8 +74,9 @@ async function findDuplicate(api, type, fields, current) {
  * Does every taxonomy key and every linked item in `fields` exist? What `current` already holds is not checked again.
  * @returns `{ status }` or `{ status, failed }`.
  */
-async function checkRefs(api, type, fields, current = {}) {
-  const heldKeys = keyRefs(type, current);
+async function checkRefs(api, type, fields, current = {}, pendingTerms = []) {
+  // A term an earlier step of the same card creates counts as held.
+  const heldKeys = [...keyRefs(type, current), ...pendingTerms];
   const keys = keyRefs(type, fields).filter(ref => !heldKeys.some(held => held.kind === ref.kind && held.key === ref.key));
   if (keys.length > 0) {
     const { status, docs, failed } = await readList(api, 'taxonomyTerms');
@@ -109,8 +116,11 @@ function isSameValue(type, key, value, stored) {
 
 const refused = ({ error, page }) => ({ result: { error, ...(page && { page }) } });
 
-async function proposeCreate({ type, fields }, { api, user, policy, action }) {
-  const checked = checkFields({ type, fields, mode: 'create', role: user.businessRole });
+async function proposeCreate({ type, fields }, { api, user, policy, action, pendingTerms }) {
+  // A new unit's gram rate is a must, as in the unit creator. The 1 only lets the other fields be checked.
+  const needsRate = type === 'taxonomyTerms' && fields.kind === 'unit' && !fields.gramRate;
+  const given = needsRate ? { ...fields, gramRate: 1 } : fields;
+  const checked = checkFields({ type, fields: given, mode: 'create', role: user.businessRole });
   if (!checked.ok) return { result: { error: checked.error } };
   const values = checked.fields;
   const touchesMoney = moneyFieldsChanged(type, {}, values);
@@ -118,8 +128,9 @@ async function proposeCreate({ type, fields }, { api, user, policy, action }) {
   if (!allowed.ok) return refused(allowed);
   action(allowed.action.id);
   if (!mayWrite(user, 'create', type)) return { result: { error: 'forbidden' } };
-  if (checked.missing.length > 0) return { result: { error: 'missing_fields', fields: checked.missing } };
-  const refs = await checkRefs(api, type, values);
+  const missing = needsRate ? [...checked.missing, 'gramRate'] : checked.missing;
+  if (missing.length > 0) return { result: { error: 'missing_fields', fields: missing } };
+  const refs = await checkRefs(api, type, values, {}, pendingTerms);
   if (refs.failed) return { status: refs.status, result: refs.failed };
   const { status, id, failed } = await findDuplicate(api, type, values);
   if (failed) return { status, result: failed };
@@ -130,7 +141,7 @@ async function proposeCreate({ type, fields }, { api, user, policy, action }) {
   return { status: status ?? refs.status, result: { proposal } };
 }
 
-async function proposeUpdate({ type, id, fields }, { api, user, policy, action }) {
+async function proposeUpdate({ type, id, fields }, { api, user, policy, action, pendingTerms }) {
   const checked = checkFields({ type, fields, mode: 'update', role: user.businessRole });
   if (!checked.ok) return { result: { error: checked.error } };
   const { status, item, failed } = await readItem(api, type, id);
@@ -144,7 +155,7 @@ async function proposeUpdate({ type, id, fields }, { api, user, policy, action }
   const changed = Object.fromEntries(Object.entries(checked.fields)
     .filter(([key, value]) => !isSameValue(type, key, value, item[key])));
   if (Object.keys(changed).length === 0) return { status, result: { error: 'no_change' } };
-  const refs = await checkRefs(api, type, changed, item);
+  const refs = await checkRefs(api, type, changed, item, pendingTerms);
   if (refs.failed) return { status: refs.status, result: refs.failed };
   const twin = await findDuplicate(api, type, changed, item);
   if (twin.failed) return { status: twin.status, result: twin.failed };
@@ -295,7 +306,14 @@ async function runWriteTool(name, args, { api, log, user, policy = defaultPolicy
     if (!call.fields) return finish({ error: 'bad_args' });
   }
   const setAction = id => { logged.action = id; };
-  const { status, result } = await tool.run(call, { api, user, policy, row: allowed.action, action: setAction });
+  if (stepsMade === 0) cardTerms.delete(api);
+  const pendingTerms = cardTerms.get(api) ?? [];
+  const context = { api, user, policy, row: allowed.action, action: setAction, pendingTerms };
+  const { status, result } = await tool.run(call, context);
+  const made = result.proposal;
+  if (made?.kind === 'create' && made.type === 'taxonomyTerms') {
+    cardTerms.set(api, [...pendingTerms, { kind: made.fields.kind, key: made.fields.key }]);
+  }
   return finish(result, status);
 }
 

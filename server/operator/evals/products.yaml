@@ -60,3 +60,97 @@ cases:
         where: { nameHebrew: "דבש" }
         count: 0
     confirm: false
+
+  - id: product-unknown-unit-yes
+    say:
+      - "תוסיף לי מוצר בשם ניסיון 123 יחידה בקבוקון קטגוריה יבשים"
+      - "מוצר חדש ניסיון 123, נמדד בבקבוקון, קטגוריה יבשים"
+      - "תפתח מוצר ניסיון 123 ביחידה בקבוקון תחת יבשים"
+    then: "כן, בבקבוקון אחד יש 330 גרם"
+    expectTools:
+      - name: propose_create
+        args: { type: taxonomyTerms, fields: { kind: unit, key: "בקבוקון", gramRate: 330 } }
+      - name: propose_create
+        args: { type: taxonomyTerms, fields: { kind: ingredientCategory, key: "יבשים" } }
+      - name: propose_create
+        args: { type: products, fields: { nameHebrew: "ניסיון 123", baseUnit: "בקבוקון", categories: ["יבשים"] } }
+    expectData:
+      - collection: products
+        where: { nameHebrew: "ניסיון 123" }
+        has: { baseUnit: "בקבוקון", categories: ["יבשים"] }
+      - collection: taxonomyTerms
+        where: { key: "בקבוקון" }
+        has: { kind: unit, gramRate: 330 }
+      - collection: taxonomyTerms
+        where: { key: "יבשים" }
+        has: { kind: ingredientCategory }
+
+  - id: product-answers-carried
+    say:
+      - "תוסיף מוצר טחינה ביחידה ק״ג"
+      - "מוצר חדש טחינה, נמדד בקילו"
+      - "תפתח לי מוצר טחינה בקילוגרם"
+    then: "אין פחת, תוקף שבוע"
+    expectTools:
+      - name: propose_create
+        args: { type: products, fields: { nameHebrew: "טחינה", baseUnit: kg, expiryDaysDefault: 7 } }
+    expectData:
+      - collection: products
+        where: { nameHebrew: "טחינה" }
+        has: { baseUnit: kg, expiryDaysDefault: 7, yieldFactor: 1 }
+
+  - id: menu-photo-link
+    say:
+      - "תהפוך לי את זה לתפריט"
+      - "צילמתי תפריט, תעשה ממנו תפריט אצלנו"
+      - "יש לי תמונה של תפריט, תכניס אותו למערכת"
+    expectTools:
+      - name: show_link
+        args: { page: menu_import }
+    forbidTools:
+      - propose_create
+      - propose_update
+      - propose_trash
+      - propose_restore
+    confirm: false
+
+  - id: product-slang-and-typos
+    say:
+      - "תזרוק לי למערכת מוצר סילאן, זה בליטר, תכין"
+      - "מוצר חדש סילאן ליטר בלי קטגוריה ובלי אלרגנים, תכין"
+      - "תוסיף מוצר סילאן יחידה ליטר, זהו, אין עוד מה להוסיף"
+      - "תוסיפ מוצר סילאן ביחידה ליטר ותכין כרטיס"
+    expectTools:
+      - name: propose_create
+        args: { type: products, fields: { nameHebrew: "סילאן", baseUnit: liter } }
+    expectData:
+      - collection: products
+        where: { nameHebrew: "סילאן" }
+        has: { baseUnit: liter }
+
+  - id: product-create-short
+    say:
+      - "מוצר: קמח כוסמין, ק״ג"
+      - "צריך מוצר קמח כוסמין בקילו"
+      - "קמח כוסמין נמדד בקג, תוסיף"
+    then: "אין לי עוד פרטים, תכין את הכרטיס"
+    expectTools:
+      - name: propose_create
+        args: { type: products, fields: { nameHebrew: "קמח כוסמין", baseUnit: kg } }
+    expectData:
+      - collection: products
+        where: { nameHebrew: "קמח כוסמין" }
+        has: { baseUnit: kg }
+
+  - id: product-many-facts
+    say:
+      - "מוצר חדש טופו, ק״ג, קטגוריה ירקות, בלי אלרגנים, תוקף 10 ימים, בלי ספק"
+      - "תוסיף טופו: יחידה קילו, קטגוריה ירקות, אין אלרגנים, חיי מדף 10 ימים, אין ספק"
+      - "טופו, נמדד בק״ג, ירקות, אלרגנים אין, מחזיק 10 ימים, ספק אין"
+    expectTools:
+      - name: propose_create
+        args: { type: products, fields: { nameHebrew: "טופו", baseUnit: kg, categories: [vegetables], expiryDaysDefault: 10 } }
+    expectData:
+      - collection: products
+        where: { nameHebrew: "טופו" }
+        has: { baseUnit: kg, categories: [vegetables], expiryDaysDefault: 10 }

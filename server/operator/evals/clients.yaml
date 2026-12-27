@@ -61,3 +61,60 @@ cases:
         where: { name: "אבי מזרחי" }
         count: 0
     confirm: false
+
+  - id: client-create-business
+    say:
+      - "לקוח עסקי חדש: אולמי הגן, 03-5556677"
+      - "תוסיף את אולמי הגן כלקוח עסקי, טלפון 03-5556677"
+      - "תרשום לקוח אולמי הגן עסקי טל 03-5556677"
+    then: "אין לי עוד פרטים, תכין את הכרטיס"
+    expectTools:
+      - name: propose_create
+        args: { type: clients, fields: { name: "אולמי הגן", phone: { $oneOf: ["03-5556677", "035556677"] }, clientType: business } }
+    expectData:
+      - collection: clients
+        where: { name: "אולמי הגן" }
+        has: { clientType: business }
+
+  - id: client-create-full
+    say:
+      - "לקוחה חדשה מיכל אדם, 052-1112233, לקוחה פרטית, מייל michal@example.com, בלי חברה"
+      - "תוסיף את מיכל אדם: נייד 052-1112233, michal@example.com, פרטית, אין חברה"
+      - "מיכל אדם 0521112233 michal@example.com פרטי, בלי שם חברה, תשמור כלקוחה"
+    expectTools:
+      - name: propose_create
+        args: { type: clients, fields: { name: "מיכל אדם", phone: { $oneOf: ["052-1112233", "0521112233"] }, email: "michal@example.com" } }
+    expectData:
+      - collection: clients
+        where: { name: "מיכל אדם" }
+        has: { email: "michal@example.com", clientType: private }
+
+  - id: client-tag-vip
+    say:
+      - "תסמן את רונית לוי כ-VIP"
+      - "רונית לוי היא לקוחה vip, תעדכן"
+      - "תוסיף לרונית לוי תגית vip"
+    expectTools:
+      - name: find_items
+        args: { type: clients }
+      - name: propose_update
+        args: { type: clients, id: eval_cli_ronit, fields: { tags: [vip] } }
+    expectData:
+      - collection: clients
+        where: { _id: eval_cli_ronit }
+        has: { tags: [vip] }
+
+  - id: client-trash
+    say:
+      - "תמחק את הלקוחה רונית לוי"
+      - "תעביר את רונית לוי לאשפה"
+      - "רונית לוי כבר לא לקוחה, תמחק אותה"
+    expectTools:
+      - name: find_items
+        args: { type: clients }
+      - name: propose_trash
+        args: { type: clients, id: eval_cli_ronit }
+    expectData:
+      - collection: clients
+        where: { _id: eval_cli_ronit }
+        has: { deletedAt: { $any: true } }

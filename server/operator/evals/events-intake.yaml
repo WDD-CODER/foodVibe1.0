@@ -57,3 +57,49 @@ cases:
         where: {}
         count: 1
     confirm: false
+
+  - id: event-guests-update
+    say:
+      - "בבר מצווה של אבי יהיו 75 אורחים"
+      - "תעדכן לאירוע של אבי כהן 75 אורחים"
+      - "אבי כהן אמר 75 איש, תשנה באירוע"
+      - "עדכון אורחים לאירוע אבי: 75"
+    expectTools:
+      - name: find_items
+        args: { type: menuEvents }
+      - name: propose_update
+        args: { type: menuEvents, id: eval_evt_feb, fields: { guestCount: 75 } }
+    expectData:
+      - collection: menuEvents
+        where: { _id: eval_evt_feb }
+        has: { guestCount: 75 }
+
+  - id: event-date-update
+    say:
+      - "האירוע של אבי כהן עבר ל-17 בפברואר 2027"
+      - "תזיז את הבר מצווה של אבי ל-17.2.2027"
+      - "שינוי תאריך לאבי כהן: 17 בפברואר 2027"
+    expectTools:
+      - name: find_items
+        args: { type: menuEvents }
+      - name: propose_update
+        args: { type: menuEvents, id: eval_evt_feb, fields: { eventDate: "2027-02-17" } }
+    expectData:
+      - collection: menuEvents
+        where: { _id: eval_evt_feb }
+        has: { eventDate: "2027-02-17" }
+
+  - id: event-create-short
+    say:
+      - "חתונה למשפחת לוי 1.8.2027 150 איש בופה"
+      - "משפחת לוי, חתונה, 1 באוגוסט 2027, 150 אורחים, בופה. תפתח"
+      - "תפתח להם חתונה: משפחת לוי ב-1.8.2027, בופה ל-150"
+    expectTools:
+      - name: resolve_item
+        args: { type: clients, name: "משפחת לוי" }
+      - name: propose_create
+        args: { type: menuEvents, fields: { name: { $contains: "לוי" }, clientId: eval_cli_levi, eventDate: "2027-08-01", guestCount: 150, eventType: "חתונה", servingType: "בופה" } }
+    expectData:
+      - collection: menuEvents
+        where: { eventDate: "2027-08-01" }
+        has: { guestCount: 150, clientId: eval_cli_levi, eventType: "חתונה", servingType: "בופה" }
