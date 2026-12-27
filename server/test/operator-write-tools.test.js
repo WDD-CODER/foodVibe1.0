@@ -147,7 +147,7 @@ describe('plan 1022', () => {
       call('propose_create', { type: 'taxonomyTerms', fields: { kind: 'ingredientCategory', key: 'יבשים' } }),
       call('propose_update', { type: 'products', id: 'p1', fields: { categories: ['יבשים'] } }),
     ];
-    const api = apiOf({ '/data/taxonomyTerms': [], '/data/products/p1': { _id: 'p1', nameHebrew: 'קמח' } });
+    const api = apiOf({ '/data/taxonomyTerms': TERMS, '/data/products/p1': storedProduct });
     const { turn } = await skillTurn('products', calls, { api });
     expect(turn.plan.steps.map(one => one.kind)).toEqual(['create', 'update']);
   });
