@@ -46,7 +46,6 @@ const PHOTO_RULES = 'The member attached a photo to the last message. Read it an
   + 'and say so in one sentence; do not prepare a card. The photo is not kept: write in your reply what you read from '
   + 'it, because the next turns have text only.';
 
-const ROLE_OF = Object.freeze({ user: 'user', assistant: 'model' });
 
 /** What the policy lets this member's assistant do, and the fields of the types it may write. */
 function abilities({ policy, user }) {
@@ -69,7 +68,7 @@ function allDeclarations({ policy = defaultPolicy, user } = { user: { businessRo
 }
 
 /**
- * @returns a generateContent body; with `toolsAllowed` false the model must answer in text. With `toolNames` only those
+ * @returns a neutral AI request (`ai/neutral.js`); with `toolsAllowed` false the model must answer in text. With `toolNames` only those
  * tools are declared. With `image` (plan 1018) the photo goes on the last user message, the last of `messages`.
  */
 function buildOperatorBody({
@@ -78,17 +77,16 @@ function buildOperatorBody({
   const index = skillIndexText ? `\n\nSkill list (load one with load_skill):\n${skillIndexText}` : '';
   const photo = image ? `\n\n${PHOTO_RULES}` : '';
   const system = `${OPERATOR_SYSTEM_PROMPT}${abilities({ policy, user })}\n\n${todayBlock(now)}${index}${photo}`;
-  const contents = messages.map(m => ({ role: ROLE_OF[m.role], parts: [{ text: m.text }] }));
-  if (image) contents.at(-1).parts.unshift({ inlineData: { mimeType: image.mimeType, data: image.base64 } });
+  const turns = messages.map(m => ({ role: m.role, parts: [{ type: 'text', text: m.text }] }));
+  if (image) turns.at(-1).parts.unshift({ type: 'image', mimeType: image.mimeType, data: image.base64 });
   const declared = allDeclarations({ policy, user });
   return {
-    system_instruction: { parts: [{ text: system }] },
-    contents,
-    tools: [{
-      functionDeclarations: toolNames ? declared.filter(tool => toolNames.includes(tool.name)) : declared,
-    }],
-    toolConfig: { functionCallingConfig: { mode: toolsAllowed ? 'AUTO' : 'NONE' } },
-    generationConfig: { temperature: 0.2, maxOutputTokens: 2048 },
+    system,
+    messages: turns,
+    tools: toolNames ? declared.filter(tool => toolNames.includes(tool.name)) : declared,
+    toolChoice: toolsAllowed ? 'auto' : 'none',
+    temperature: 0.2,
+    maxOutputTokens: 2048,
   };
 }
 

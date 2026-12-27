@@ -2,6 +2,7 @@
 /**
  * USD per 1M tokens, Standard paid tier (text/image/video input; output includes thinking tokens).
  * The free tier is still estimated at these prices: that is the number pricing needs (plan 566).
+ * A model with no entry here has an unknown cost: its ledger rows hold tokens and no `estCostUsd` (plan 1019).
  */
 const PRICES_AS_OF = '2026-11-10';
 const PRICES_SOURCE = 'https://ai.google.dev/gemini-api/docs/pricing';

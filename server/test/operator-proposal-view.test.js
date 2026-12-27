@@ -54,18 +54,18 @@ describe('decoratePlan', () => {
 });
 
 describe('linksOf', () => {
-  const call = (name, args = {}) => ({ functionCall: { name, args } });
-  const answer = response => ({ functionResponse: { name: 'x', response } });
-  const turn = (calls, answers) => [{ role: 'user', parts: [{ text: 'בקשה' }] }, { role: 'model', parts: calls }, { role: 'user', parts: answers }];
+  const call = (name, args = {}) => ({ type: 'tool_call', name, args });
+  const answer = result => ({ type: 'tool_result', name: 'x', result });
+  const turn = (calls, answers) => [{ role: 'user', parts: [{ type: 'text', text: 'בקשה' }] }, { role: 'assistant', parts: calls }, { role: 'user', parts: answers }];
   const offPolicy = policy.createPolicy(require('../operator/actions.json').map(row => ({ ...row, mode: 'off' })));
 
   it('links each action that is off to its page, once', () => {
     const off = answer({ error: 'action_off', page: '/suppliers/list' });
-    const contents = turn(
-      [{ text: 'רגע' }, call('propose_create', { type: 'suppliers' }), call('propose_create', { type: 'suppliers' }), call('undo_last')],
+    const messages = turn(
+      [{ type: 'text', text: 'רגע' }, call('propose_create', { type: 'suppliers' }), call('propose_create', { type: 'suppliers' }), call('undo_last')],
       [off, off, answer({ error: 'action_off', page: '/trash' })],
     );
-    expect(linksOf(contents, { policy: offPolicy })).toEqual([
+    expect(linksOf(messages, { policy: offPolicy })).toEqual([
       { label: policy.policyFor('C1').label, page: '/suppliers/list' },
       { label: policy.policyFor('L1').label, page: '/trash' },
     ]);

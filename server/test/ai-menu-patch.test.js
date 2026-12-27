@@ -8,7 +8,7 @@ const request = require('supertest');
 
 process.env.GEMINI_API_KEY = 'test-key';
 const { buildTestApp, teardownTestApp, signTestToken } = require('./helpers/app');
-const { resetForTests } = require('../services/gemini-client');
+const { resetForTests } = require('../services/ai/ai-client');
 
 // 22:30 UTC on Tuesday 14.1.2031 is already Wednesday the 15th in Jerusalem.
 const NOW = Date.UTC(2031, 0, 14, 22, 30);

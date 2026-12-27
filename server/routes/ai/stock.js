@@ -1,12 +1,13 @@
 'use strict';
 // Plan 637 (C-STOCK): a spoken or typed stock count → a draft of count lines. Never writes a count: the person saves
 // it through /api/v1/stock/counts, and finalise confirms the draft so the accuracy can be measured.
-// ai.js requires this file before it sets its own module.exports, so respondFromGeminiFailure, usageOf, requestedModel
+// ai.js requires this file before it sets its own module.exports, so respondFromAiFailure, usageOf, requestedModel
 // and aiLimiter are read with require('../ai') INSIDE a handler (or the lazy limit below), never at the top of this file.
 const { Router } = require('express');
 const mongoose = require('mongoose');
 const { verifyToken } = require('../../middleware/auth');
-const { callGemini, responseText } = require('../../services/gemini-client');
+const { callAi } = require('../../services/ai/ai-client');
+const { hasAiKey } = require('../../services/ai/provider-config');
 const { extractJsonPayload } = require('../../services/ai-recipe-helpers');
 const { saveAiDraft } = require('../../services/ai-drafts');
 const { scopeFilter } = require('../../utils/business-scope');
@@ -25,8 +26,8 @@ const router = Router();
 const limit = (req, res, next) => require('../ai').aiLimiter(req, res, next);
 
 router.post('/extract', verifyToken, limit, async (req, res) => {
-  const { usageOf, requestedModel, respondFromGeminiFailure } = require('../ai');
-  if (!process.env.GEMINI_API_KEY) {
+  const { usageOf, requestedModel, respondFromAiFailure } = require('../ai');
+  if (!hasAiKey()) {
     return res.status(503).json({ error: 'AI generation is not configured on this server' });
   }
   const body = stockExtractRequestSchema.safeParse(req.body);
@@ -55,11 +56,11 @@ router.post('/extract', verifyToken, limit, async (req, res) => {
     // Plan 655: the units are read where the app saves them, per request, with the names people say for each.
     const units = await unitVocabulary(db, req, products);
 
-    const call = await callGemini({
-      body: {
-        system_instruction: { parts: [{ text: STOCK_EXTRACT_SYSTEM_PROMPT }] },
-        contents: [{ role: 'user', parts: [{ text: userPart(units, text) }] }],
-        generationConfig: { temperature: 0, maxOutputTokens: 8192 },
+    const call = await callAi({
+      request: {
+        system: STOCK_EXTRACT_SYSTEM_PROMPT,
+        messages: [{ role: 'user', parts: [{ type: 'text', text: userPart(units, text) }] }],
+        temperature: 0, maxOutputTokens: 8192,
       },
       timeoutMs: 30000,
       log: req.log,
@@ -67,9 +68,9 @@ router.post('/extract', verifyToken, limit, async (req, res) => {
       usage: { ...usageOf(req), feature: 'stock_extract' },
       model: requestedModel(req),
     });
-    if (call.kind !== 'ok') return respondFromGeminiFailure(res, call);
+    if (call.kind !== 'ok') return respondFromAiFailure(res, call);
 
-    const raw = responseText(call.data);
+    const raw = call.answer.text;
     const payload = extractJsonPayload(raw);
     const cleaned = payload.error ? null : cleanStockLines(payload.value, products, units, rates, countedIds, text);
     if (!cleaned) {

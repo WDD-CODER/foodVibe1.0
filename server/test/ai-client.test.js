@@ -1,18 +1,14 @@
 'use strict';
 /**
- * Plans 395 + 412 — tests for the Gemini model chain (mocked fetch, no Gemini); the admin route
+ * Plans 395 + 412 — tests for the model chain (mocked fetch, no Gemini); the admin route
  * tests at the end use the in-memory Mongo test app.
  */
 
 const {
-  DEFAULT_MODELS,
-  MODEL_DAILY_BUDGETS,
-  callGemini,
+  callAi,
   getChainSettings,
   getModelStatus,
-  isDailyQuota,
   isVisionModel,
-  MODEL_MEDIA,
   modelTakes,
   modelCatalog,
   modelChain,
@@ -22,7 +18,8 @@ const {
   resetForTests,
   setChainSettingsForTests,
   validateChainSettings,
-} = require('../services/gemini-client');
+} = require('../services/ai/ai-client');
+const { DEFAULT_MODELS, MODEL_DAILY_BUDGETS, MODEL_MEDIA, classifyError } = require('../services/ai/adapters/gemini');
 
 const DAILY_429 = {
   error: {
@@ -39,6 +36,9 @@ const MINUTE_429 = {
   },
 };
 const OK_DATA = { candidates: [{ content: { parts: [{ text: '{"ok":true}' }] } }] };
+const OK_ANSWER = {
+  text: '{"ok":true}', toolCalls: [], image: null, usage: { inputTokens: 0, outputTokens: 0, totalTokens: 0 },
+};
 
 function jsonResponse(status, body) {
   return { ok: status >= 200 && status < 300, status, json: async () => body };
@@ -54,7 +54,7 @@ function fakeLog() {
 }
 
 const call = (log, extra = {}) =>
-  callGemini({ body: { contents: [] }, timeoutMs: 1000, log, eventPrefix: 'ai.test', usage: { businessId: 'b1', feature: 'parse_text' }, ...extra });
+  callAi({ request: { messages: [] }, timeoutMs: 1000, log, eventPrefix: 'ai.test', usage: { businessId: 'b1', feature: 'parse_text' }, ...extra });
 
 let fetchMock;
 
@@ -95,10 +95,10 @@ describe('model chain', () => {
     expect(result.model).toBe('gemini-3.6-flash');
   });
 
-  it('calls the first model and returns its data', async () => {
+  it('calls the first model and returns its answer', async () => {
     fetchMock.mockResolvedValue(jsonResponse(200, OK_DATA));
     const result = await call(fakeLog());
-    expect(result).toEqual({ kind: 'ok', model: DEFAULT_MODELS[0], data: OK_DATA });
+    expect(result).toEqual({ kind: 'ok', model: DEFAULT_MODELS[0], answer: OK_ANSWER });
     expect(fetchMock).toHaveBeenCalledTimes(1);
     expect(modelOf(fetchMock.mock.calls[0])).toBe(DEFAULT_MODELS[0]);
   });
@@ -172,14 +172,14 @@ describe('other failures return on the model tried', () => {
   it('per-minute 429 is tried 4 times (plan 614), then returns on the model tried', async () => {
     fetchMock.mockResolvedValue(jsonResponse(429, MINUTE_429));
     const result = await call(fakeLog());
-    expect(result).toEqual({ kind: 'gemini_error', model: DEFAULT_MODELS[0], status: 429, message: 'Rate limit' });
+    expect(result).toEqual({ kind: 'provider_error', model: DEFAULT_MODELS[0], status: 429, message: 'Rate limit' });
     expect(fetchMock).toHaveBeenCalledTimes(4);
   });
 
   it('5xx is tried 4 times (plan 614), then returns on the model tried', async () => {
     fetchMock.mockResolvedValue(jsonResponse(503, { error: { message: 'overloaded' } }));
     const result = await call(fakeLog());
-    expect(result).toEqual({ kind: 'gemini_error', model: DEFAULT_MODELS[0], status: 503, message: 'overloaded' });
+    expect(result).toEqual({ kind: 'provider_error', model: DEFAULT_MODELS[0], status: 503, message: 'overloaded' });
     expect(fetchMock).toHaveBeenCalledTimes(4);
   });
 
@@ -334,10 +334,10 @@ describe('helpers', () => {
     expect(quotaDayKey(new Date('2026-10-10T07:00:00Z'))).toBe('2026-10-10');
   });
 
-  it('isDailyQuota tells a per-day quota from a per-minute one', () => {
-    expect(isDailyQuota(DAILY_429)).toBe(true);
-    expect(isDailyQuota(MINUTE_429)).toBe(false);
-    expect(isDailyQuota({})).toBe(false);
+  it('classifyError tells a per-day quota from a per-minute one', () => {
+    expect(classifyError(429, DAILY_429).dailyQuota).toBe(true);
+    expect(classifyError(429, MINUTE_429).dailyQuota).toBe(false);
+    expect(classifyError(429, {}).dailyQuota).toBe(false);
   });
 
   it('nextResetAt is the next midnight in Los Angeles', () => {

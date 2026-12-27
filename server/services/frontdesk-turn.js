@@ -223,11 +223,11 @@ const BUSY_STATUSES = new Set([429, 500, 502, 503, 504]);
 
 /**
  * Plan 701: why the assistant did not answer, in four words the inbox can show: `busy`, `timeout`, `quota`, `other`.
- * `kind` is the failure kind of `callGemini` (or `bad_json`, `bad_shape`, `cap`); `status` the Google HTTP status.
+ * `kind` is the failure kind of `callAi` (or `bad_json`, `bad_shape`, `cap`); `status` the provider's HTTP status.
  */
 function failureReason(kind, status) {
   if (kind === 'network') return 'busy';
-  if (kind === 'gemini_error') return BUSY_STATUSES.has(status) ? 'busy' : 'other';
+  if (kind === 'provider_error') return BUSY_STATUSES.has(status) ? 'busy' : 'other';
   if (kind === 'timeout') return 'timeout';
   if (['model_exhausted', 'all_exhausted', 'business_cap', 'cap'].includes(kind)) return 'quota';
   return 'other';
@@ -534,13 +534,13 @@ async function runTurnInner(db, conversation, opts = {}) {
   recordFacts(run, facts, tables);
   const { historyWindow, glueMax } = engine;
   const areas = tables ? tables.plan.areas : [];
-  const body = run.timeSync('prompt',
+  const request = run.timeSync('prompt',
     () => buildTurnBody({ profile, facts, history, now, tablesOn: !!tables, areas, historyWindow, glueMax }));
-  const lead = body.contents[0].parts[0].text;
+  const lead = request.messages[0].parts[0].text;
   run.step('prompt', {
     out: {
-      rulesChars: body.systemInstruction.parts[0].text.length, leadChars: lead.length,
-      historyMessages: body.contents.length - 1, today: todayBlock(now),
+      rulesChars: request.system.length, leadChars: lead.length,
+      historyMessages: request.messages.length - 1, today: todayBlock(now),
     },
   });
   run.set({ lead, tone: toneOf(profile), tablesOn: !!tables });
@@ -550,7 +550,7 @@ async function runTurnInner(db, conversation, opts = {}) {
     feature: feature === 'eval' ? 'eval' : mode === 'suggest' ? 'frontdesk_suggest' : 'frontdesk_turn',
     ...(conversation.test && { userId: 'sim' }),
   };
-  const asked = await run.time('ai', () => askTurnModel({ body, usage, log, limits: engine }));
+  const asked = await run.time('ai', () => askTurnModel({ request, usage, log, limits: engine }));
   recordModelCall(run, asked, usage.feature);
   // Plan 753 (R-27): the model call takes seconds; read the conversation again before anything is written or sent.
   let overtaken = 0;

@@ -1,6 +1,6 @@
 'use strict';
 /**
- * Pure helpers for the Gemini recipe routes in routes/ai.js (plan 370): response parsing,
+ * Pure helpers for the AI recipe routes in routes/ai.js (plan 370): response parsing,
  * draft validation and unit normalization, soft quality warnings, and few-shot example
  * selection/formatting. No I/O here — everything is unit-testable offline
  * (server/test/ai-recipe-helpers.test.js).
@@ -12,7 +12,7 @@ const CANONICAL_UNITS = new Set([
 
 const RECIPE_TYPES = new Set(['dish', 'preparation']);
 
-// Common non-canonical unit words Gemini sometimes substitutes for a
+// Common non-canonical unit words the model sometimes substitutes for a
 // count-based ingredient (e.g. "4 cloves of garlic" -> unit: "clove").
 // Mapped to "unit" — the canonical key for countable ingredients — instead
 // of failing validation and discarding an otherwise-correct recipe.
@@ -40,8 +40,8 @@ function normalizeIngredientUnits(recipe) {
 }
 
 /**
- * Extracts a JSON payload from a Gemini text response. Strips markdown code
- * fences first; if a direct parse still fails (e.g. Gemini echoed surrounding
+ * Extracts a JSON payload from the model's text answer. Strips markdown code
+ * fences first; if a direct parse still fails (e.g. the model echoed surrounding
  * prose or a few-shot "prompt:/output:" label instead of returning bare
  * JSON), falls back to slicing the outermost {...} block and retrying.
  * Returns { value } on success or { error: 'empty' | 'invalid' } on failure.
@@ -68,7 +68,7 @@ function extractJsonPayload(raw) {
 }
 
 /**
- * Validates the shape and unit values of a Gemini-generated AiRecipeDraft.
+ * Validates the shape and unit values of a model-generated AiRecipeDraft.
  * Returns an array of error strings; empty means valid.
  */
 function validateRecipeDraft(recipe) {

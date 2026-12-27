@@ -1,14 +1,15 @@
 'use strict';
 /**
  * Plan 463 — POST /api/v1/ai/match-product-names. Gemini is mocked by stubbing global fetch
- * (the way gemini-client.test.js does); the app runs on the in-memory Mongo test app.
+ * (the way ai-client.test.js does); the app runs on the in-memory Mongo test app.
  */
 
 const request = require('supertest');
 
 process.env.GEMINI_API_KEY = 'test-key';
 const { buildTestApp, teardownTestApp, signTestToken } = require('./helpers/app');
-const { DEFAULT_MODELS, resetForTests } = require('../services/gemini-client');
+const { resetForTests } = require('../services/ai/ai-client');
+const { DEFAULT_MODELS } = require('../services/ai/adapters/gemini');
 
 let app;
 let fetchMock;

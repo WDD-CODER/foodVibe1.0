@@ -8,8 +8,10 @@ const fs = require('fs');
 const path = require('path');
 const request = require('supertest');
 const { buildTestApp, teardownTestApp, signTestToken, testDb } = require('./helpers/app');
-const { callGemini, resetForTests, DEFAULT_MODELS, IMAGE_OUTPUT_MODELS } = require('../services/gemini-client');
-const { _waitForUsageWritesForTests, estimateCostUsd } = require('../services/ai-usage');
+const { callAi, resetForTests } = require('../services/ai/ai-client');
+const { DEFAULT_MODELS, IMAGE_OUTPUT_MODELS, parseResponse } = require('../services/ai/adapters/gemini');
+const { filePart } = require('../services/ai/neutral');
+const { _waitForUsageWritesForTests, estimateCostUsd, recordAiUsage } = require('../services/ai-usage');
 const { AI_FEATURES, isAiFeature } = require('../constants/ai-features');
 const { AI_PRICES } = require('../constants/ai-prices');
 
@@ -52,8 +54,8 @@ const OK_WITH_USAGE = {
   usageMetadata: { promptTokenCount: 1200, candidatesTokenCount: 300, thoughtsTokenCount: 100, totalTokenCount: 1600 },
 };
 const call = (log, extra = {}) =>
-  callGemini({
-    body: { contents: [] },
+  callAi({
+    request: { messages: [] },
     timeoutMs: 1000,
     log,
     eventPrefix: 'ai.test',
@@ -91,7 +93,7 @@ describe('the ledger row', () => {
 
   it('stores exactly the contract fields: no prompt, reply or phone', async () => {
     fetchMock.mockResolvedValue(jsonResponse(200, OK_WITH_USAGE));
-    await call(fakeLog(), { body: { contents: [{ parts: [{ text: 'secret prompt 0501234567' }] }] } });
+    await call(fakeLog(), { request: { messages: [{ role: 'user', parts: [{ type: 'text', text: 'secret prompt 0501234567' }] }] } });
     const [row] = await rows();
     const allowed = new Set([
       '_id', 'businessId', 'userId', 'feature', 'model', 'ok', 'errorCode', 'inputTokens', 'outputTokens',
@@ -107,7 +109,7 @@ describe('the ledger row', () => {
     fetchMock.mockResolvedValue(jsonResponse(200, OK_WITH_USAGE));
     await call(fakeLog(), {
       usage: { feature: 'receipt_photo' },
-      body: { contents: [{ parts: [{ text: 'x' }, { inlineData: { mimeType: 'image/jpeg', data: 'a' } }, { inlineData: { mimeType: 'application/pdf', data: 'b' } }] }] },
+      request: { messages: [{ role: 'user', parts: [{ type: 'text', text: 'x' }, filePart('image/jpeg', 'a'), filePart('application/pdf', 'b')] }] },
     });
     const [row] = await rows();
     expect(row.businessId).toBe('__platform__');
@@ -115,20 +117,30 @@ describe('the ledger row', () => {
     expect(row.userId).toBeUndefined();
   });
 
-  it('estimateCostUsd: unknown model costs 0 and warns once', () => {
+  it('plan 1019: the row of a model with no price holds its tokens and no cost', async () => {
+    await recordAiUsage({
+      usage: { businessId: 'bizA', feature: 'parse_text' }, model: 'unpriced-y', ok: true,
+      tokens: { inputTokens: 7, outputTokens: 3, totalTokens: 10 }, request: { messages: [] }, latencyMs: 1, log: fakeLog(),
+    });
+    const [row] = await rows();
+    expect(row).toMatchObject({ inputTokens: 7, outputTokens: 3, totalTokens: 10 });
+    expect(row).not.toHaveProperty('estCostUsd');
+  });
+
+  it('estimateCostUsd: a model with no price has an unknown cost and warns once', () => {
     const log = fakeLog();
-    expect(estimateCostUsd('gemini-unknown-x', 1000, 1000, log)).toBe(0);
-    expect(estimateCostUsd('gemini-unknown-x', 1000, 1000, log)).toBe(0);
+    expect(estimateCostUsd('gemini-unknown-x', 1000, 1000, log)).toBeNull();
+    expect(estimateCostUsd('gemini-unknown-x', 1000, 1000, log)).toBeNull();
     expect(log.warn).toHaveBeenCalledTimes(1);
     expect(log.warn.mock.calls[0][0].event).toBe('ai.usage.no_price');
   });
 });
 
 describe('audio and file counts (plan 619)', () => {
-  const part = mimeType => ({ inlineData: { mimeType, data: 'AAAA' } });
+  const part = mimeType => filePart(mimeType, 'AAAA');
   it('an audio part with usage.audioSeconds writes audioSeconds and fileCount', async () => {
     fetchMock.mockResolvedValue(jsonResponse(200, OK_WITH_USAGE));
-    await call(fakeLog(), { body: { contents: [{ parts: [part('audio/webm')] }] }, usage: { businessId: 'bizA', feature: 'parse_text', audioSeconds: 42 } });
+    await call(fakeLog(), { request: { messages: [{ role: 'user', parts: [part('audio/webm')] }] }, usage: { businessId: 'bizA', feature: 'parse_text', audioSeconds: 42 } });
     const [row] = await rows();
     expect(row.audioSeconds).toBe(42);
     expect(row.fileCount).toBe(1);
@@ -136,7 +148,7 @@ describe('audio and file counts (plan 619)', () => {
   });
   it('a pdf part and an image part write fileCount 1 and imageCount 1', async () => {
     fetchMock.mockResolvedValue(jsonResponse(200, OK_WITH_USAGE));
-    await call(fakeLog(), { body: { contents: [{ parts: [part('application/pdf'), part('image/png')] }] } });
+    await call(fakeLog(), { request: { messages: [{ role: 'user', parts: [part('application/pdf'), part('image/png')] }] } });
     const [row] = await rows();
     expect(row.fileCount).toBe(1);
     expect(row.imageCount).toBe(1);
@@ -153,7 +165,7 @@ describe('audio and file counts (plan 619)', () => {
 describe('failures write one row with ok:false', () => {
   it('http 500: every one of the 4 tries writes its own row (plan 614)', async () => {
     fetchMock.mockResolvedValue(jsonResponse(500, { error: { message: 'boom' } }));
-    expect((await call(fakeLog())).kind).toBe('gemini_error');
+    expect((await call(fakeLog())).kind).toBe('provider_error');
     const all = await rows();
     expect(all).toHaveLength(4);
     expect(all[0]).toMatchObject({ ok: false, errorCode: 'http_500', inputTokens: 0 });
@@ -185,7 +197,7 @@ describe('failures write one row with ok:false', () => {
 
   it('unreadable body', async () => {
     fetchMock.mockResolvedValue({ ok: true, status: 200, json: async () => { throw new Error('bad json'); } });
-    expect((await call(fakeLog())).kind).toBe('gemini_error');
+    expect((await call(fakeLog())).kind).toBe('provider_error');
     const all = await rows();
     expect(all).toHaveLength(1);
     expect(all[0]).toMatchObject({ ok: false, errorCode: 'unreadable' });
@@ -227,7 +239,7 @@ describe('metering never breaks the call', () => {
     const log = fakeLog();
     try {
       const result = await call(log);
-      expect(result).toEqual({ kind: 'ok', model: 'gemini-3.1-flash-lite', data: OK_WITH_USAGE });
+      expect(result).toEqual({ kind: 'ok', model: 'gemini-3.1-flash-lite', answer: parseResponse(OK_WITH_USAGE) });
       await _waitForUsageWritesForTests();
     } finally {
       spy.mockRestore();
@@ -251,9 +263,9 @@ describe('static checks', () => {
     expect(isAiFeature('nope')).toBe(false);
   });
 
-  it('every callGemini call site in routes/ai.js passes a usage.feature from AI_FEATURES', () => {
+  it('every callAi call site in routes/ai.js passes a usage.feature from AI_FEATURES', () => {
     const src = fs.readFileSync(path.join(__dirname, '../routes/ai.js'), 'utf8');
-    const sites = src.match(/await callGemini\(\{\r?\n|await callGeminiForRecipeWithRetry\(requestBody, \{/g) ?? [];
+    const sites = src.match(/await callAi\(\{\r?\n|await callAiForRecipeWithRetry\(request, \{/g) ?? [];
     const features = [...src.matchAll(/usage: \{ [^}]*feature: '(\w+)' \}/g)].map(m => m[1]);
     expect(sites).toHaveLength(14);
     expect(features).toHaveLength(14);
@@ -404,5 +416,20 @@ describe('GET /api/v1/admin/ai-usage', () => {
     const lines = res.text.slice(1).trim().split('\r\n');
     expect(lines[0]).toBe('key,label,calls,failedCalls,inputTokens,outputTokens,totalTokens,estCostUsd');
     expect(lines).toHaveLength(3);
+  });
+
+  it('plan 1019: a call to a model with no price is counted with an unknown cost', async () => {
+    const row = {
+      ok: true, model: 'unpriced-x', latencyMs: 10, at: 1, businessId: 'bizB', feature: 'parse_text',
+      inputTokens: 7, outputTokens: 3, totalTokens: 10, day: '2026-11-04',
+    };
+    await testDb().collection('aiUsage').insertOne(row);
+    const range = '?from=2026-11-01&to=2026-11-30&groupBy=model';
+    const { rows: groups, totals } = (await get(range)).body;
+    expect(groups.find(g => g.key === 'unpriced-x')).toMatchObject({ calls: 1, totalTokens: 10, estCostUsd: 0, unpricedCalls: 1 });
+    expect(groups.find(g => g.key !== 'unpriced-x')).not.toHaveProperty('unpricedCalls');
+    expect(totals).toMatchObject({ calls: 4, estCostUsd: 0.3, unpricedCalls: 1 });
+    const csv = (await get(range + '&format=csv')).text;
+    expect(csv).toContain('unpriced-x,,1,0,7,3,10,\r\n');
   });
 });

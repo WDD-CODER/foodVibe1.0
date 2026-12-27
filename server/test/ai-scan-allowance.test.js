@@ -6,7 +6,7 @@
 
 const request = require('supertest');
 const { buildTestApp, teardownTestApp, signTestToken, testDb } = require('./helpers/app');
-const { callGemini, resetForTests } = require('../services/gemini-client');
+const { callAi, resetForTests } = require('../services/ai/ai-client');
 const { _waitForUsageWritesForTests } = require('../services/ai-usage');
 const { clearCapCache } = require('../services/ai-cap');
 const { jerusalemDate } = require('../middleware/usage');
@@ -73,7 +73,7 @@ async function settled() {
   await _waitForUsageWritesForTests();
 }
 const call = (usage, log = fakeLog()) =>
-  callGemini({ body: { contents: [] }, timeoutMs: 1000, log, eventPrefix: 'ai.test', usage: { businessId: 'bScan', feature: 'invoice_read', ...usage } });
+  callAi({ request: { messages: [] }, timeoutMs: 1000, log, eventPrefix: 'ai.test', usage: { businessId: 'bScan', feature: 'invoice_read', ...usage } });
 
 describe('the scan allowance', () => {
   it('a business with no scan number is unlimited and never refused', async () => {
@@ -210,7 +210,7 @@ describe('the scan allowance', () => {
     await biz({});
     const id = await addUser();
     fetchMock.mockResolvedValue(jsonResponse(429, DAILY_429));
-    const { DEFAULT_MODELS } = require('../services/gemini-client');
+    const { DEFAULT_MODELS } = require('../services/ai/adapters/gemini');
     for (const model of DEFAULT_MODELS) await request(app).post('/api/v1/ai/parse-text').set(as(id)).send({ rawText: 'x', model });
     const forScan = await scan(id);
     const forRegular = await parseText(id);

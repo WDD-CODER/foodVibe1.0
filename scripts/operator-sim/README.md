@@ -24,7 +24,8 @@ pnpm run operator:standin
 Second terminal, the slot's server, in the same folder:
 
 ```powershell
-$env:GEMINI_API_KEY = "standin"
+$env:AI_PROVIDER = "gemini"
+$env:AI_API_KEY = "standin"
 $env:GEMINI_BASE_URL = "http://127.0.0.1:3999/v1beta/models"
 $env:OPERATOR_MODEL_TIMEOUT_MS = "60000"
 node scripts/slot-serve.mjs --restart
@@ -72,7 +73,8 @@ The server's terminal:
 | --- | --- | --- |
 | `GEMINI_BASE_URL` | Google | Accepted only outside production, only `http://` on `127.0.0.1`, `localhost` or `[::1]` |
 | `OPERATOR_MODEL_TIMEOUT_MS` | `20000` | 1000 to 600000; ignored in production |
-| `GEMINI_API_KEY` | from `server/.env` | Must be set; the stand-in does not check it |
+| `AI_PROVIDER` | `gemini` | Must be `gemini`: the stand-in speaks its shape |
+| `AI_API_KEY` | from `server/.env` (`GEMINI_API_KEY` counts too) | Must be set; the stand-in does not check it |
 
 ## Security
 
@@ -140,7 +142,7 @@ node scripts/operator-sim/run-evals.mjs --model standin --skill suppliers --case
 `standin` reads the stand-in's settings above; `OPERATOR_SIM_CACHE` sets its cache mode (default `record`), so a second
 run of the same cases replays Claude's answers.
 
-**Cost of `gemini` mode.** The key is read from `GEMINI_API_KEY` or `server/.env` and never printed. A strong model's
+**Cost of `gemini` mode.** The key is `AI_API_KEY`, else `GEMINI_API_KEY`, from the environment or `server/.env` and never printed. A strong model's
 free tier is about 20 calls a day and one phrasing is 2 to 5 calls, so a whole run does not fit: use `--skill` and
 `--case`. The run prints the most calls it can make before it starts, and stops at the first limit answer.
 

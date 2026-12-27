@@ -325,7 +325,7 @@ function writeTypes({ kind, policy = defaultPolicy, user }) {
   return OPERATOR_WRITE_TYPES.filter(type => rows.some(row => row.entity === type));
 }
 
-/** The Gemini function declarations of the propose tools this member may use; a tool with no type is left out. */
+/** The tool declarations of the propose tools this member may use; a tool with no type is left out. */
 function writeDeclarations({ policy = defaultPolicy, user } = {}) {
   return WRITE_TOOLS
     .map(tool => ({ tool, types: writeTypes({ kind: tool.kind, policy, user }) }))

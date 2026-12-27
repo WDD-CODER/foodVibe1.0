@@ -9,7 +9,8 @@ const request = require('supertest');
 process.env.GEMINI_API_KEY = 'test-key';
 const { buildTestApp, teardownTestApp, signTestToken, testDb } = require('./helpers/app');
 const { captureLogs } = require('./helpers/log-capture');
-const { DEFAULT_MODELS, resetForTests } = require('../services/gemini-client');
+const { resetForTests } = require('../services/ai/ai-client');
+const { DEFAULT_MODELS } = require('../services/ai/adapters/gemini');
 const { setFileStoreForTests } = require('../services/file-store');
 const { _waitForUsageWritesForTests } = require('../services/ai-usage');
 

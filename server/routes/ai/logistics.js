@@ -1,14 +1,15 @@
 'use strict';
 // Plan 622 (C-LOGX): site-visit notes → a checklist draft. Never writes the event; the owner saves through
 // PUT /api/v1/events/:id/logistics, then confirms here so the draft trail can measure the extraction.
-// ai.js requires this file before it sets its own module.exports, so respondFromGeminiFailure, usageOf, requestedModel
+// ai.js requires this file before it sets its own module.exports, so respondFromAiFailure, usageOf, requestedModel
 // and aiLimiter are read with require('../ai') INSIDE a handler (or the lazy limit below), never at the top of this file.
 const { Router } = require('express');
 const mongoose = require('mongoose');
 const { verifyToken } = require('../../middleware/auth');
 const { requireModule } = require('../../middleware/require-module');
 const { badRequest } = require('../../middleware/validate');
-const { callGemini, responseText } = require('../../services/gemini-client');
+const { callAi } = require('../../services/ai/ai-client');
+const { hasAiKey } = require('../../services/ai/provider-config');
 const { extractJsonPayload } = require('../../services/ai-recipe-helpers');
 const { getBusiness } = require('../../services/business');
 const { saveAiDraft, confirmAiDraft } = require('../../services/ai-drafts');
@@ -56,8 +57,8 @@ Return ONLY a JSON object, no commentary:
 const limit = (req, res, next) => require('../ai').aiLimiter(req, res, next);
 
 router.post('/extract', verifyToken, requireModule('event_logistics'), limit, async (req, res) => {
-  const { usageOf, requestedModel, respondFromGeminiFailure } = require('../ai');
-  if (!process.env.GEMINI_API_KEY) {
+  const { usageOf, requestedModel, respondFromAiFailure } = require('../ai');
+  if (!hasAiKey()) {
     return res.status(503).json({ error: 'AI generation is not configured on this server' });
   }
   if (typeof req.body?.text === 'string' && req.body.text.length > LOGISTICS_EXTRACT_TEXT_MAX) {
@@ -99,17 +100,18 @@ router.post('/extract', verifyToken, requireModule('event_logistics'), limit, as
       ...terms.filter(t => t.kind === 'logisticsSection').map(t => t.key),
     ])];
 
-    const call = await callGemini({
-      body: {
-        system_instruction: { parts: [{ text: LOGISTICS_EXTRACT_PROMPT }] },
-        contents: [{
+    const call = await callAi({
+      request: {
+        system: LOGISTICS_EXTRACT_PROMPT,
+        messages: [{
           role: 'user',
           parts: [{
+            type: 'text',
             text: 'SECTIONS: ' + sections.map(s => JSON.stringify(s)).join(', ')
               + '\n\nQUESTIONS:\n' + buildQuestionList(questions) + '\n\nNOTES:\n' + text,
           }],
         }],
-        generationConfig: { temperature: 0, maxOutputTokens: 8192 },
+        temperature: 0, maxOutputTokens: 8192,
       },
       timeoutMs: 45000,
       log: req.log,
@@ -117,9 +119,9 @@ router.post('/extract', verifyToken, requireModule('event_logistics'), limit, as
       usage: { ...usageOf(req), feature: 'logistics_extract' },
       model: requestedModel(req),
     });
-    if (call.kind !== 'ok') return respondFromGeminiFailure(res, call);
+    if (call.kind !== 'ok') return respondFromAiFailure(res, call);
 
-    const raw = responseText(call.data);
+    const raw = call.answer.text;
     const parsed = extractJsonPayload(raw);
     const model = parsed.error === 'empty' ? { answers: [], extra: [] } : parsed.error ? null : parsed.value;
     const draft = model && cleanLogisticsDraft({

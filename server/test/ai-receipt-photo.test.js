@@ -1,7 +1,7 @@
 'use strict';
 /**
  * Plan 465 — POST /api/v1/ai/parse-receipt-photo and the pure `normalizeReceiptRows`.
- * Gemini is mocked by stubbing global fetch (as in gemini-client.test.js). This proves the plumbing and the
+ * Gemini is mocked by stubbing global fetch (as in ai-client.test.js). This proves the plumbing and the
  * price rules, not that the real model reads a real Hebrew receipt (that is a human card in docs/mvp/runs/465.md).
  */
 
@@ -9,7 +9,7 @@ const request = require('supertest');
 
 process.env.GEMINI_API_KEY = 'test-key';
 const { buildTestApp, teardownTestApp, signTestToken, testDb } = require('./helpers/app');
-const { resetForTests, isVisionModel, getUsageCount } = require('../services/gemini-client');
+const { resetForTests, isVisionModel, getUsageCount } = require('../services/ai/ai-client');
 const { normalizeReceiptRows } = require('../utils/price-list-import');
 
 // The AI usage counters (the shared Gemini budget and the per-day usage rows) are the only thing a call may touch.

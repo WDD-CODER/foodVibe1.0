@@ -281,7 +281,7 @@ describe('plan 756: the setup read', () => {
   });
 
   it('adds the model order for the platform admin only, and never reads "setup" as a run id', async () => {
-    const { modelChain } = require('../services/gemini-client');
+    const { modelChain } = require('../services/ai/ai-client');
     for (const who of [PLATFORM, HOME_ADMIN]) {
       const res = await get('/setup', who);
       expect(res.status).toBe(200);

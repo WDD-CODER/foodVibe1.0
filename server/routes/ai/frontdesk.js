@@ -1,7 +1,7 @@
 'use strict';
 /**
  * Plan 679 (C-AI, INV-6): the assistant's one model call, and the inbox's "suggest" route. `frontdesk-turn.js` calls
- * `askTurnModel` and never `callGemini` itself. This file requires the turn at its top so the turn handler is
+ * `askTurnModel` and never `callAi` itself. This file requires the turn at its top so the turn handler is
  * registered with the inbound handler when the server starts.
  * ai.js requires this file before it sets its own module.exports, so `aiLimiter` is read with require('../ai')
  * INSIDE a handler, never at the top.
@@ -11,7 +11,8 @@ const mongoose = require('mongoose');
 const { verifyToken } = require('../../middleware/auth');
 const { requireModule } = require('../../middleware/require-module');
 const { createRateLimiter } = require('../../middleware/rate-limit');
-const { callGemini, responseText, modelChain } = require('../../services/gemini-client');
+const { callAi, modelChain } = require('../../services/ai/ai-client');
+const { hasAiKey } = require('../../services/ai/provider-config');
 const { RAW_MAX } = require('../../services/frontdesk-runs');
 const { performance } = require('node:perf_hooks');
 const { extractJsonPayload } = require('../../services/ai-recipe-helpers');
@@ -36,35 +37,37 @@ const MIN_RETRY_MS = 2000; // the floor of plan 701's MIN_CALL_MS
 // `aiUsage` (`errorCode: 'slow'`, `latencyMs`) — see plan 754, Technical Considerations.
 const FIRST_MODEL_LIMIT_MS = ENGINE_DEFAULTS.firstModelMs;
 const issuePaths = issues => issues.slice(0, 10).map(i => (i.path.length ? i.path.join('.') : '(root)'));
+/** A stored run record keeps the name it always had for a refused model call: the run page reads it. */
+const storedReason = kind => (kind === 'provider_error' ? 'gemini_error' : kind);
 const issueCodes = issues => issues.slice(0, 10).map(i => i.code);
 
 /**
  * One model call, and one retry on a malformed answer, inside the same budget (`limits.turnBudgetMs`).
- * `{ ok: true, answer }` or `{ ok: false, reason }`; `reason` is the failure kind of `callGemini`, `bad_json` or
+ * `{ ok: true, answer }` or `{ ok: false, reason }`; `reason` is the failure kind of `callAi`, `bad_json` or
  * `bad_shape`. Never throws.
  * `trace` (plan 752) tells the run record which model answered, each try and the raw text; it never goes to a log.
  */
-async function askTurnModel({ body, usage, log, limits = ENGINE_DEFAULTS }) {
+async function askTurnModel({ request, usage, log, limits = ENGINE_DEFAULTS }) {
   const { turnBudgetMs, firstModelMs } = limits;
   const startedAt = Date.now();
   const trace = { attempts: [], model: null, raw: '', rawChars: 0, shapeTries: 1 };
-  const attempt = async (reqBody, deadlineMs, n) => {
+  const attempt = async (asked, deadlineMs, n) => {
     trace.shapeTries = n;
     const calledAt = performance.now();
     const before = trace.attempts.length;
     // Plan 701: no user is there to pick another model, so an overloaded model moves on to the next free one.
     // Plan 754: a slow first model does too; the trace gets one entry per HTTP call.
-    const call = await callGemini({
-      body: reqBody, timeoutMs: 15000, deadlineMs, fallback: true, log, eventPrefix: 'frontdesk.turn', usage,
-      firstLimitMs: firstModelMs, onCall: c => trace.attempts.push({ ...c, try: n }),
+    const call = await callAi({
+      request: asked, timeoutMs: 15000, deadlineMs, fallback: true, log, eventPrefix: 'frontdesk.turn', usage,
+      firstLimitMs: firstModelMs, onCall: c => trace.attempts.push({ ...c, ...(c.reason && { reason: storedReason(c.reason) }), try: n }),
     });
     // A refusal made no HTTP call (all exhausted, the business's cap, a removed model): it still shows as one entry.
     if (trace.attempts.length === before) {
       const ms = Math.round(performance.now() - calledAt);
-      trace.attempts.push({ model: call.model ?? null, ms, ok: false, reason: call.kind, try: n });
+      trace.attempts.push({ model: call.model ?? null, ms, ok: false, reason: storedReason(call.kind), try: n });
     }
     if (call.kind !== 'ok') return { ok: false, reason: call.kind, status: call.status, retry: false };
-    const text = String(responseText(call.data));
+    const text = String(call.answer.text);
     Object.assign(trace, { model: call.model ?? null, raw: text.slice(0, RAW_MAX), rawChars: text.length });
     const payload = extractJsonPayload(text);
     if (payload.error) {
@@ -82,11 +85,11 @@ async function askTurnModel({ body, usage, log, limits = ENGINE_DEFAULTS }) {
     return { ok: true, answer: parsed.data };
   };
   const strip = ({ retry: _retry, ...rest }) => ({ ...rest, trace: { ...trace, firstModel: modelChain()[0] ?? null } });
-  const first = await attempt(body, turnBudgetMs, 1);
+  const first = await attempt(request, turnBudgetMs, 1);
   if (!first.retry) return strip(first);
   const left = turnBudgetMs - (Date.now() - startedAt);
   if (left < MIN_RETRY_MS) return strip(first);
-  return strip(await attempt(withShapeReminder(body), left, 2));
+  return strip(await attempt(withShapeReminder(request), left, 2));
 }
 
 const suggestLimiter = createRateLimiter({
@@ -97,7 +100,7 @@ const suggestLimiter = createRateLimiter({
 });
 
 router.post('/suggest', verifyToken, requireModule('frontdesk'), suggestLimiter, async (req, res) => {
-  if (!process.env.GEMINI_API_KEY) {
+  if (!hasAiKey()) {
     return res.status(503).json({ error: 'AI generation is not configured on this server' });
   }
   const id = req.body && req.body.conversationId;
@@ -151,15 +154,15 @@ router.post('/fix', verifyToken, requireModule('frontdesk'), fixLimiter, async (
     const guestText = guest[0] && typeof guest[0].text === 'string' ? guest[0].text : '';
 
     let fields = null;
-    if (process.env.GEMINI_API_KEY) {
-      const body = buildCorrectionBody({ guestText, wrongText: message.text, answer, issue });
-      const call = await callGemini({
-        body, timeoutMs: 20000, deadlineMs: 35000, fallback: true, log: req.log, eventPrefix: 'frontdesk.fix',
+    if (hasAiKey()) {
+      const request = buildCorrectionBody({ guestText, wrongText: message.text, answer, issue });
+      const call = await callAi({
+        request, timeoutMs: 20000, deadlineMs: 35000, fallback: true, log: req.log, eventPrefix: 'frontdesk.fix',
         // Plan 736: the allowance holder rides with usageOf (read lazily: ai.js sets its exports after it mounts this router).
         usage: { ...require('../ai').usageOf(req), feature: 'knowledge_correction' },
       });
       if (call.kind === 'ok') {
-        const payload = extractJsonPayload(responseText(call.data));
+        const payload = extractJsonPayload(call.answer.text);
         const parsed = payload.error ? null : knowledgeImportItemSchema.safeParse(payload.value);
         if (parsed && parsed.success) fields = parsed.data;
       }

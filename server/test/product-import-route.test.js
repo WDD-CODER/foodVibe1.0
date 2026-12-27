@@ -7,7 +7,7 @@ process.env.GEMINI_API_KEY = 'test-key'
 process.env.IMPORT_LIMIT_MAX = '40'
 const { buildTestApp, teardownTestApp, signTestToken, testDb } = require('./helpers/app')
 const { productBody, supplierBody, stored } = require('./helpers/v2-docs')
-const { getUsageCount } = require('../services/gemini-client')
+const { getUsageCount } = require('../services/ai/ai-client')
 
 let app
 

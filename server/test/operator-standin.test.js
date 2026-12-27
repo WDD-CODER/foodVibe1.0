@@ -7,7 +7,8 @@ const path = require('node:path');
 const { EventEmitter } = require('node:events');
 const { pathToFileURL } = require('node:url');
 
-const { geminiBaseUrl, modelUrl, resetForTests } = require('../services/gemini-client');
+const { resetForTests } = require('../services/ai/ai-client');
+const { geminiBaseUrl, modelUrl } = require('../services/ai/adapters/gemini');
 const { operatorModelTimeoutMs } = require('../services/operator-model-config');
 const { logger } = require('../logger');
 

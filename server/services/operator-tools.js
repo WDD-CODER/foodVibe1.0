@@ -167,7 +167,7 @@ async function runTool(name, args, { api, log, user, policy = defaultPolicy }) {
   return finish(capResult(result), status);
 }
 
-/** The Gemini function declarations of the registry. */
+/** The tool declarations of the registry. */
 function declarations() {
   return TOOLS.map(({ name, description, parameters }) => ({ name, description, parameters }));
 }

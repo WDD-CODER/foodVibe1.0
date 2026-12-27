@@ -8,11 +8,13 @@ const request = require('supertest');
 process.env.GEMINI_API_KEY = 'test-key';
 const { buildTestApp, teardownTestApp, signTestToken, testDb } = require('./helpers/app');
 const { captureLogs } = require('./helpers/log-capture');
-const { resetForTests, modelTakes, MODEL_MEDIA, DEFAULT_MODELS } = require('../services/gemini-client');
+const { resetForTests, modelTakes } = require('../services/ai/ai-client');
+const { MODEL_MEDIA, DEFAULT_MODELS } = require('../services/ai/adapters/gemini');
 const { clearCapCache } = require('../services/ai-cap');
 const { clearModuleCache } = require('../middleware/require-module');
 const { _waitForUsageWritesForTests } = require('../services/ai-usage');
 const { runOperatorTurn } = require('../services/operator-turn');
+const { parseResponse } = require('../services/ai/adapters/gemini');
 const { buildOperatorBody } = require('../services/operator-prompt');
 const { runActionTool, turnLinks } = require('../services/operator-action-tools');
 const { loadSkill } = require('../operator/skills');
@@ -88,7 +90,7 @@ const turnBody = (extra = {}) => ({ messages: [{ role: 'user', text: 'מה זה?
 
 const fakeLog = () => ({ info: vi.fn(), warn: vi.fn() });
 const api = () => ({ get: vi.fn(async url => ({ status: 200, body: url.endsWith('taxonomyTerms') ? [{ _id: 't1', kind: 'unit', key: 'kg' }] : [] })) });
-const reply = parts => ({ kind: 'ok', model: 'm1', data: { candidates: [{ content: { role: 'model', parts } }] } });
+const reply = parts => ({ kind: 'ok', model: 'm1', answer: parseResponse({ candidates: [{ content: { parts } }] }) });
 const call = (name, args) => reply([{ functionCall: { name, args } }]);
 const text = words => reply([{ text: words }]);
 const scripted = (...answers) => {
@@ -98,7 +100,7 @@ const scripted = (...answers) => {
 };
 const run = (ask, extra = {}) =>
   runOperatorTurn({ messages, ask, api: api(), log: fakeLog(), user: owner, ...extra });
-const inlineParts = body => body.contents.flatMap(content => content.parts).filter(part => part.inlineData);
+const imageParts = body => body.messages.flatMap(message => message.parts).filter(part => part.type === 'image');
 
 /** Every string of a log record, at any depth. */
 const strings = value => {
@@ -128,22 +130,22 @@ describe('plan 1018: a photo in the turn', () => {
   it('the model request carries the photo on the last user message', () => {
     const now = new Date('2026-03-10T09:30:00Z');
     const body = buildOperatorBody({ messages, now, toolsAllowed: true, user: owner, image: IMAGE });
-    const last = body.contents.at(-1);
+    const last = body.messages.at(-1);
     expect(last.role).toBe('user');
-    expect(last.parts).toEqual([{ inlineData: { mimeType: 'image/png', data: DATA } }, { text: 'תוסיף את המוצר הזה' }]);
-    expect(inlineParts(body)).toHaveLength(1);
-    expect(body.system_instruction.parts[0].text).toContain('The member attached a photo to the last message.');
+    expect(last.parts).toEqual([{ type: 'image', mimeType: 'image/png', data: DATA }, { type: 'text', text: 'תוסיף את המוצר הזה' }]);
+    expect(imageParts(body)).toHaveLength(1);
+    expect(body.system).toContain('The member attached a photo to the last message.');
 
     const plain = buildOperatorBody({ messages, now, toolsAllowed: true, user: owner });
-    expect(inlineParts(plain)).toEqual([]);
-    expect(plain.system_instruction.parts[0].text).not.toContain('attached a photo');
+    expect(imageParts(plain)).toEqual([]);
+    expect(plain.system).not.toContain('attached a photo');
   });
 
   it('the photo rides in every round of the turn', async () => {
     const script = () => [call('find_items', { type: 'products' }), text('מלח')];
     const ask = scripted(...script());
     await run(ask, { image: IMAGE });
-    for (const [body] of ask.mock.calls) expect(inlineParts(body)).toHaveLength(1);
+    for (const [body] of ask.mock.calls) expect(imageParts(body)).toHaveLength(1);
 
     const plain = scripted(...script());
     await run(plain);
@@ -152,8 +154,8 @@ describe('plan 1018: a photo in the turn', () => {
     const long = vi.fn(async () => call('count_items', { type: 'products' }));
     await run(long, { image: IMAGE });
     const [closing] = long.mock.calls.at(-1);
-    expect(closing.toolConfig.functionCallingConfig.mode).toBe('NONE');
-    expect(inlineParts(closing)).toHaveLength(1);
+    expect(closing.toolChoice).toBe('none');
+    expect(imageParts(closing)).toHaveLength(1);
   });
 
   it('the route asks for a vision model, counts like any turn and keeps no picture', async () => {
@@ -165,7 +167,8 @@ describe('plan 1018: a photo in the turn', () => {
     expect(res.body.reply).toBe('זה קמח');
 
     expect(sent).toHaveLength(2);
-    for (const body of sent) expect(inlineParts(body)).toEqual([{ inlineData: { mimeType: 'image/png', data: DATA } }]);
+    const pictures = body => body.contents.flatMap(content => content.parts).filter(part => part.inlineData);
+    for (const body of sent) expect(pictures(body)).toEqual([{ inlineData: { mimeType: 'image/png', data: DATA } }]);
     for (const url of urls) expect(modelTakes(/models\/([^:]+):/.exec(url)[1], 'image'), url).toBe(true);
 
     const usage = await testDb().collection('aiUsage').find({}).toArray();
@@ -223,8 +226,8 @@ describe('plan 1018: a photo in the turn', () => {
     expect(res.body.plan).toBeUndefined();
 
     const answers = (...rows) => [
-      { role: 'model', parts: rows.map(([name, args]) => ({ functionCall: { name, args } })) },
-      { role: 'user', parts: rows.map(([name, , response]) => ({ functionResponse: { name, response } })) },
+      { role: 'assistant', parts: rows.map(([name, args]) => ({ type: 'tool_call', name, args })) },
+      { role: 'user', parts: rows.map(([name, , response]) => ({ type: 'tool_result', name, result: response })) },
     ];
     const off = page => ({ error: 'action_off', page });
     const both = turnLinks(answers(
@@ -266,7 +269,7 @@ describe('plan 1018: a photo in the turn', () => {
       text('באיזו יחידה וכמות, ומה הספק והמחיר?'),
     );
     const question = await run(asking, { image: IMAGE });
-    expect(asking.mock.calls[2][0].contents.at(-1).parts[0].functionResponse.response.error).toBe('missing_fields');
+    expect(asking.mock.calls[2][0].messages.at(-1).parts[0].result.error).toBe('missing_fields');
     expect(question.reply).toBe('באיזו יחידה וכמות, ומה הספק והמחיר?');
     expect(question.plan).toBeUndefined();
     expect(asking).toHaveBeenCalledTimes(3);

@@ -1,12 +1,13 @@
 'use strict';
 // Plan 841: a menu photo (or pasted menu text) -> the dishes printed on it. One free-tier model call per request.
 // Never saves anything; the page drafts each chosen dish through /ai/generate. The picture and the text are never logged.
-// ai.js requires this file before it sets its own module.exports, so usageOf, requestedModel, respondFromGeminiFailure
+// ai.js requires this file before it sets its own module.exports, so usageOf, requestedModel, respondFromAiFailure
 // and aiLimiter are read with require('../ai') INSIDE a handler (or the lazy limit below).
 const { Router } = require('express');
 const { verifyToken } = require('../../middleware/auth');
 const { requireModule } = require('../../middleware/require-module');
-const { callGemini, responseText } = require('../../services/gemini-client');
+const { callAi } = require('../../services/ai/ai-client');
+const { hasAiKey } = require('../../services/ai/provider-config');
 const { extractJsonPayload } = require('../../services/ai-recipe-helpers');
 const {
   menuImportRequestSchema, menuImportModelAnswerSchema, MENU_IMPORT_MAX_DISHES, MENU_IMPORT_MAX_NAME,
@@ -42,8 +43,8 @@ function cleanDishes(list) {
 }
 
 router.post('/dishes', verifyToken, requireModule('ai_create'), limit, async (req, res) => {
-  const { usageOf, requestedModel, respondFromGeminiFailure } = require('../ai');
-  if (!process.env.GEMINI_API_KEY) {
+  const { usageOf, requestedModel, respondFromAiFailure } = require('../ai');
+  if (!hasAiKey()) {
     return res.status(503).json({ error: 'AI generation is not configured on this server' });
   }
   const body = menuImportRequestSchema.safeParse(req.body);
@@ -52,13 +53,13 @@ router.post('/dishes', verifyToken, requireModule('ai_create'), limit, async (re
 
   try {
     const parts = imageBase64
-      ? [{ text: 'List the dishes on this menu.' }, { inlineData: { mimeType, data: imageBase64 } }]
-      : [{ text: `List the dishes in this menu text:\n${text}` }];
-    const call = await callGemini({
-      body: {
-        system_instruction: { parts: [{ text: MENU_IMPORT_SYSTEM_PROMPT }] },
-        contents: [{ role: 'user', parts }],
-        generationConfig: { temperature: 0, maxOutputTokens: 8192 },
+      ? [{ type: 'text', text: 'List the dishes on this menu.' }, { type: 'image', mimeType, data: imageBase64 }]
+      : [{ type: 'text', text: `List the dishes in this menu text:\n${text}` }];
+    const call = await callAi({
+      request: {
+        system: MENU_IMPORT_SYSTEM_PROMPT,
+        messages: [{ role: 'user', parts }],
+        temperature: 0, maxOutputTokens: 8192,
       },
       timeoutMs: 45000,
       log: req.log,
@@ -67,9 +68,9 @@ router.post('/dishes', verifyToken, requireModule('ai_create'), limit, async (re
       usage: { ...usageOf(req), feature: 'menu_import_dishes' },
       model: requestedModel(req),
     });
-    if (call.kind !== 'ok') return respondFromGeminiFailure(res, call);
+    if (call.kind !== 'ok') return respondFromAiFailure(res, call);
 
-    const raw = responseText(call.data);
+    const raw = call.answer.text;
     const payload = extractJsonPayload(raw);
     const parsed = payload.error ? null : menuImportModelAnswerSchema.safeParse(payload.value);
     if (!parsed || !parsed.success) {

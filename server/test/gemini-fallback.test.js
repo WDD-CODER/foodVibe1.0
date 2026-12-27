@@ -1,12 +1,13 @@
 'use strict';
 /**
- * Plan 701 — callGemini({ fallback, deadlineMs }): the front desk moves to the next free model of the chain when
+ * Plan 701 — callAi({ fallback, deadlineMs }): the front desk moves to the next free model of the chain when
  * Google is overloaded. fetch is stubbed; the ledger is read from aiUsage (in-memory Mongo test app). Without
  * `fallback` the one-model behaviour of plans 395 / 614 is unchanged.
  */
 
 const { buildTestApp, teardownTestApp, testDb } = require('./helpers/app');
-const { DEFAULT_MODELS, callGemini, resetForTests, getModelStatus, quotaDayKey } = require('../services/gemini-client');
+const { callAi, resetForTests, getModelStatus, quotaDayKey } = require('../services/ai/ai-client');
+const { DEFAULT_MODELS } = require('../services/ai/adapters/gemini');
 const { _waitForUsageWritesForTests } = require('../services/ai-usage');
 
 const [A, B, C] = DEFAULT_MODELS;
@@ -34,8 +35,8 @@ let fetchMock;
 let seq = 0;
 let businessId;
 
-const call = (log, extra = {}) => callGemini({
-  body: { contents: [] }, timeoutMs: 1000, log, eventPrefix: 'frontdesk.turn',
+const call = (log, extra = {}) => callAi({
+  request: { messages: [] }, timeoutMs: 1000, log, eventPrefix: 'frontdesk.turn',
   usage: { businessId, feature: 'frontdesk_turn' }, ...extra,
 });
 const fb = (log, extra = {}) => call(log, { fallback: true, ...extra });
@@ -138,7 +139,7 @@ describe('fallback: true', () => {
       process.env.GEMINI_MODELS = A;
       resetForTests();
       fetchMock.mockResolvedValue(gone());
-      expect(await fb(fakeLog())).toMatchObject({ kind: 'gemini_error', status: 404 });
+      expect(await fb(fakeLog())).toMatchObject({ kind: 'provider_error', status: 404 });
       expect(models()).toEqual([A]);
     });
 
@@ -148,10 +149,10 @@ describe('fallback: true', () => {
       expect(models()).toEqual([A, B, C]);
     });
 
-    it('without fallback a 404 returns gemini_error after one call and A is called again next time', async () => {
+    it('without fallback a 404 returns provider_error after one call and A is called again next time', async () => {
       fetchMock.mockResolvedValue(gone());
       const log = fakeLog();
-      expect(await call(log)).toMatchObject({ kind: 'gemini_error', model: A, status: 404 });
+      expect(await call(log)).toMatchObject({ kind: 'provider_error', model: A, status: 404 });
       expect(models()).toEqual([A]);
       expect(log.warn.mock.calls.map(c => c[0].event)).not.toContain('frontdesk.turn.fallback');
       await call(fakeLog());
@@ -162,14 +163,14 @@ describe('fallback: true', () => {
   it('a 400 does not fall back', async () => {
     fetchMock.mockResolvedValue(jsonResponse(400, { error: { message: 'bad' } }));
     const result = await fb(fakeLog());
-    expect(result).toMatchObject({ kind: 'gemini_error', status: 400 });
+    expect(result).toMatchObject({ kind: 'provider_error', status: 400 });
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
   it('every model busy: 4 calls cycling A, B, C, A, then the 503', async () => {
     fetchMock.mockResolvedValue(jsonResponse(503, { error: { message: 'busy' } }));
     const result = await fb(fakeLog());
-    expect(result).toMatchObject({ kind: 'gemini_error', status: 503 });
+    expect(result).toMatchObject({ kind: 'provider_error', status: 503 });
     expect(models()).toEqual([A, B, C, A]);
   });
 
@@ -194,7 +195,7 @@ describe('fallback: true', () => {
     const spy = vi.spyOn(AbortSignal, 'timeout').mockImplementation(ms => { timeouts.push(ms); return new AbortController().signal; });
     const result = await fb(fakeLog(), { deadlineMs: 5000 });
     spy.mockRestore();
-    expect(result).toMatchObject({ kind: 'gemini_error', status: 503 });
+    expect(result).toMatchObject({ kind: 'provider_error', status: 503 });
     expect(fetchMock).toHaveBeenCalledTimes(2);
     expect(timeouts).toEqual([1000, 1000]);
   });
@@ -306,7 +307,7 @@ describe('without fallback (the default path)', () => {
   it('a 503 retries the same model only', async () => {
     fetchMock.mockResolvedValue(jsonResponse(503, {}));
     const result = await call(fakeLog());
-    expect(result).toMatchObject({ kind: 'gemini_error', status: 503 });
+    expect(result).toMatchObject({ kind: 'provider_error', status: 503 });
     expect(models()).toEqual([A, A, A, A]);
   });
 

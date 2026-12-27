@@ -36,6 +36,13 @@ services:
       # Set in Render dashboard — never commit the value
       - key: GEMINI_API_KEY
         sync: false
+      # Plan 1019: the AI provider, its key and its models. All unset = Gemini with GEMINI_API_KEY above.
+      - key: AI_PROVIDER
+        sync: false
+      - key: AI_API_KEY
+        sync: false
+      - key: AI_MODELS
+        sync: false
       # Front desk (plans 558, 560). Set in the Render dashboard by hand - never commit a value.
       # The service's public https address; used for links the server builds.
       - key: PUBLIC_BASE_URL

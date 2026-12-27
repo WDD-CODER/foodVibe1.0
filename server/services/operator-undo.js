@@ -36,7 +36,7 @@ const INVERSE = Object.freeze({ create: 'trash', update: 'update', trash: 'resto
 
 const rowOn = ({ policy, user, id }) => policy.enabledActions(user?.businessRole).some(row => row.id === id);
 
-/** The Gemini function declarations of the tools this member may use. */
+/** The tool declarations of the tools this member may use. */
 function undoDeclarations({ policy = defaultPolicy, user } = {}) {
   return UNDO_TOOLS
     .filter(tool => rowOn({ policy, user, id: tool.row }))

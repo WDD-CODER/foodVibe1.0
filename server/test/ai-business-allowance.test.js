@@ -6,7 +6,7 @@
 
 const request = require('supertest');
 const { buildTestApp, teardownTestApp, signTestToken, testDb } = require('./helpers/app');
-const { callGemini, resetForTests } = require('../services/gemini-client');
+const { callAi, resetForTests } = require('../services/ai/ai-client');
 const { _waitForUsageWritesForTests } = require('../services/ai-usage');
 const { clearCapCache } = require('../services/ai-cap');
 const {
@@ -69,7 +69,7 @@ async function settled() {
   await _waitForUsageWritesForTests();
 }
 const call = (usage, log = fakeLog()) =>
-  callGemini({ body: { contents: [] }, timeoutMs: 1000, log, eventPrefix: 'ai.test', usage: { businessId: 'bAllow', feature: 'parse_text', ...usage } });
+  callAi({ request: { messages: [] }, timeoutMs: 1000, log, eventPrefix: 'ai.test', usage: { businessId: 'bAllow', feature: 'parse_text', ...usage } });
 
 describe('the business allowance', () => {
   it('default is 300 for a business with no number', async () => {

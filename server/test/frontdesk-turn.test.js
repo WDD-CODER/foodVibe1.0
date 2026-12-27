@@ -7,7 +7,7 @@
 const { buildTestApp, teardownTestApp, testDb } = require('./helpers/app');
 const { captureLogs } = require('./helpers/log-capture');
 const { seedBusiness, seedConversation } = require('./helpers/conversation-fixtures');
-const { resetForTests } = require('../services/gemini-client');
+const { resetForTests } = require('../services/ai/ai-client');
 const { _waitForUsageWritesForTests } = require('../services/ai-usage');
 const { clearCapCache } = require('../services/ai-cap');
 const { jerusalemDate } = require('../middleware/usage');
@@ -89,7 +89,7 @@ describe('level 1', () => {
     fetchMock.mockResolvedValue(modelAnswer(SMALL));
     await turn(conversation);
     const body = JSON.parse(fetchMock.mock.calls[0][1].body);
-    expect(JSON.stringify(body.systemInstruction)).not.toContain('GUEST-SECRET-TEXT');
+    expect(JSON.stringify(body.system_instruction)).not.toContain('GUEST-SECRET-TEXT');
     expect(JSON.stringify(body.contents)).toContain('GUEST-SECRET-TEXT');
   });
 });
@@ -272,9 +272,9 @@ describe('plan 701: the reason a turn failed (staff only)', () => {
 
   it('failureReason maps kinds and statuses', () => {
     expect(failureReason('network')).toBe('busy');
-    expect(failureReason('gemini_error', 503)).toBe('busy');
-    expect(failureReason('gemini_error', 429)).toBe('busy');
-    expect(failureReason('gemini_error', 400)).toBe('other');
+    expect(failureReason('provider_error', 503)).toBe('busy');
+    expect(failureReason('provider_error', 429)).toBe('busy');
+    expect(failureReason('provider_error', 400)).toBe('other');
     expect(failureReason('timeout')).toBe('timeout');
     for (const k of ['model_exhausted', 'all_exhausted', 'business_cap', 'cap']) expect(failureReason(k)).toBe('quota');
     for (const k of ['bad_json', 'bad_shape', 'model_removed']) expect(failureReason(k)).toBe('other');
@@ -491,7 +491,7 @@ describe('plan 731: one more try on a malformed answer', () => {
     const after = await conv(conversation._id);
     expect(after.status).toBe('bot');
     expect(after.assistantFailed).toBeUndefined();
-    expect(bodyOf(1).systemInstruction.parts[0].text.endsWith(SHAPE_RETRY_LINE)).toBe(true);
+    expect(bodyOf(1).system_instruction.parts[0].text.endsWith(SHAPE_RETRY_LINE)).toBe(true);
     expect(bodyOf(1).contents).toEqual(bodyOf(0).contents);
     const bad = logs.byEvent('frontdesk.turn.bad_answer');
     expect(bad).toHaveLength(1);
@@ -724,7 +724,7 @@ describe('plan 733: one holding message on a technical failure', () => {
 
 describe('plan 754: speed', () => {
   const { FIRST_MODEL_LIMIT_MS, TURN_BUDGET_MS } = require('../routes/ai/frontdesk');
-  const { DEFAULT_MODELS } = require('../services/gemini-client');
+  const { DEFAULT_MODELS } = require('../services/ai/adapters/gemini');
   const { setChannelForTest, resetChannelsForTest } = require('../services/channels');
   const { HANDOFF } = require('../constants/frontdesk-guard-words');
   const [M0, M1] = DEFAULT_MODELS;
@@ -802,7 +802,7 @@ describe('plan 754: speed', () => {
       error: { details: [{ violations: [{ quotaId: 'GenerateRequestsPerDayPerProjectPerModel-FreeTier' }] }] },
     }));
     const args = {
-      body: { contents: [] }, usage: { businessId: conversation.businessId, feature: 'frontdesk_turn' },
+      request: { messages: [] }, usage: { businessId: conversation.businessId, feature: 'frontdesk_turn' },
       log: require('../logger').logger,
     };
     await askTurnModel(args);
@@ -902,7 +902,7 @@ describe('plan 754: speed', () => {
 
 describe('plan 752: every turn leaves a run record', () => {
   const { RUN_STEP_KEYS } = require('../generated/schemas/entities');
-  const { DEFAULT_MODELS } = require('../services/gemini-client');
+  const { DEFAULT_MODELS } = require('../services/ai/adapters/gemini');
   const { _setInsertForTests } = require('../services/frontdesk-runs');
   const { HANDOFF, REMOVAL_WORDS } = require('../constants/frontdesk-guard-words');
   const RECORDED_KEYS = ['event', 'runId', 'conversationId', 'outcome', 'reason', 'ms', 'fallbackUsed'];
@@ -989,6 +989,8 @@ describe('plan 752: every turn leaves a run record', () => {
     expect(ai.status).toBe('stopped');
     expect(ai.out.attempts.length).toBeGreaterThan(0);
     expect(ai.out.attempts.every(a => a.ok === false)).toBe(true);
+    // Plan 1019: the run page reads the stored name; the code's own kind is provider_error.
+    expect(ai.out.attempts[0]).toMatchObject({ reason: 'gemini_error', status: 503 });
     expect(stepOf(run, 'shape').status).toBe('skipped');
     expect(stepOf(run, 'send').out.action).toBe('holding');
   });

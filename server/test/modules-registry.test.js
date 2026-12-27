@@ -163,7 +163,7 @@ describe('registry probe', () => {
 
   it('routes/ai exposes the four shared helpers as functions', () => {
     const ai = require('../routes/ai')
-    for (const k of ['respondFromGeminiFailure', 'usageOf', 'requestedModel', 'aiLimiter']) expect(typeof ai[k], k).toBe('function')
+    for (const k of ['respondFromAiFailure', 'usageOf', 'requestedModel', 'aiLimiter']) expect(typeof ai[k], k).toBe('function')
   })
 })
 

@@ -4,7 +4,7 @@
  * POST /api/v1/ai/menu-design/from-image. It writes the cleaned picture and the design JSON into a new folder in the OS
  * temp folder and prints their paths. No database is needed and nothing is stored anywhere else.
  *
- * Usage (needs GEMINI_API_KEY in server/.env or the environment; the image model is paid per picture):
+ * Usage (needs AI_API_KEY or GEMINI_API_KEY in server/.env or the environment; the image model is paid per picture):
  *   node server/scripts/menu-background-trial.js <picture.jpg|png|webp>
  *
  * Build the shared schemas first (`pnpm run build:schemas`) when server/generated is missing.
@@ -15,7 +15,8 @@ const path = require('node:path')
 
 require('dotenv').config({ path: path.resolve(__dirname, '..', '.env'), quiet: true })
 
-const { callGemini } = require('../services/gemini-client')
+const { callAi } = require('../services/ai/ai-client')
+const { hasAiKey } = require('../services/ai/provider-config')
 const { designFromMenuPicture } = require('../utils/menu-design-ai')
 
 const MIME_BY_EXTENSION = { '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp' }
@@ -29,12 +30,12 @@ const log = Object.fromEntries(['info', 'warn', 'error'].map(level => [level, en
   console.error(level, JSON.stringify(shown))
 }]))
 
-const ask = (step, body) => callGemini({
-  body,
+const ask = (step, request) => callAi({
+  request,
   timeoutMs: step === 'clean' ? 90000 : 45000,
   log,
   eventPrefix: 'ai.menu_design_background',
-  ...(step === 'clean' ? { imageOutput: true, imageAllowed: true /* run by hand on purpose */ } : { needsMedia: 'image' }),
+  ...(step === 'clean' ? { imageAllowed: true /* run by hand on purpose */ } : { needsMedia: 'image' }),
   usage: { businessId: '__platform__', feature: 'menu_design_background' },
 })
 
@@ -49,7 +50,7 @@ async function main(file) {
   if (!mimeType) return fail('The picture must be a .jpg, .png or .webp file.')
   if (!fs.existsSync(file)) return fail(`No such file: ${file}`)
   if (fs.statSync(file).size > MAX_FILE_BYTES) return fail('The picture is over 10 MB; choose a smaller one.')
-  if (!process.env.GEMINI_API_KEY) return fail('GEMINI_API_KEY is not set (server/.env or environment). Nothing sent.')
+  if (!hasAiKey()) return fail('AI_API_KEY is not set (server/.env or environment). Nothing sent.')
 
   const made = await designFromMenuPicture({ mimeType, data: fs.readFileSync(file).toString('base64') }, ask)
   if (made.failure) return fail(`The picture call failed: ${JSON.stringify(made.failure)}`)

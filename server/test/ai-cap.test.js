@@ -1,10 +1,10 @@
 'use strict';
-/** Plan 617 — the monthly AI cap per business (C-AICAP): capState, the callGemini refusal, the route answer. */
+/** Plan 617 — the monthly AI cap per business (C-AICAP): capState, the callAi refusal, the route answer. */
 
 const mongoose = require('mongoose');
 const request = require('supertest');
 const { buildTestApp, teardownTestApp, signTestToken, testDb } = require('./helpers/app');
-const { callGemini, resetForTests } = require('../services/gemini-client');
+const { callAi, resetForTests } = require('../services/ai/ai-client');
 const { _waitForUsageWritesForTests } = require('../services/ai-usage');
 const { capState, monthTokensByBusiness, clearCapCache } = require('../services/ai-cap');
 const { jerusalemDate } = require('../middleware/usage');
@@ -41,7 +41,7 @@ const row = (businessId, day, totalTokens) => ({ businessId, day, totalTokens, f
 const setCap = (cap, id = 'bCap') => testDb().collection('businesses').insertOne({ _id: id, name: id, ownerId: 'o', createdAt: 1, ...(cap === undefined ? {} : { aiMonthlyTokenCap: cap }) });
 const today = () => jerusalemDate(Date.now());
 const call = (log, usage = { businessId: 'bCap', feature: 'parse_text' }) =>
-  callGemini({ body: { contents: [] }, timeoutMs: 1000, log, eventPrefix: 'ai.test', usage });
+  callAi({ request: { messages: [] }, timeoutMs: 1000, log, eventPrefix: 'ai.test', usage });
 const ledger = async () => {
   await _waitForUsageWritesForTests();
   return testDb().collection('aiUsage').find({}).toArray();
@@ -97,7 +97,7 @@ describe('capState', () => {
   });
 });
 
-describe('callGemini', () => {
+describe('callAi', () => {
   it('refuses a business over its cap: no fetch, one zero-token row', async () => {
     await setCap(100);
     await testDb().collection('aiUsage').insertOne(row('bCap', today(), 100));
@@ -128,7 +128,7 @@ describe('callGemini', () => {
     expect(spy.mock.calls.filter(c => c[0] === 'businesses')).toHaveLength(0);
   });
   it('still throws without a feature', async () => {
-    await expect(call(fakeLog(), { businessId: 'bCap' })).rejects.toThrow('callGemini: usage.feature required');
+    await expect(call(fakeLog(), { businessId: 'bCap' })).rejects.toThrow('callAi: usage.feature required');
   });
   it('a failed cap read lets the call go on and logs it', async () => {
     vi.spyOn(mongoose.connection.db, 'collection').mockImplementation(() => { throw new Error('boom'); });

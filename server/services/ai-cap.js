@@ -2,7 +2,7 @@
 /**
  * The monthly AI cap per business (plan 617, C-AICAP). No second counter: the cap is an optional
  * `aiMonthlyTokenCap` on the business, compared with the sum of `totalTokens` in the `aiUsage` ledger for the
- * current Israel calendar month (the ledger's `day` field). `callGemini` asks `capState` before any request.
+ * current Israel calendar month (the ledger's `day` field). `callAi` asks `capState` before any request.
  *
  * The state is kept per business for 60 s. A capped business may therefore pass its cap by what it uses inside
  * that window, and by calls already in flight; that is accepted (C-AICAP allows the cache).

@@ -6,7 +6,7 @@
 const { buildTestApp, teardownTestApp, testDb } = require('./helpers/app');
 const { captureLogs } = require('./helpers/log-capture');
 const { seedBusiness, seedConversation } = require('./helpers/conversation-fixtures');
-const { resetForTests } = require('../services/gemini-client');
+const { resetForTests } = require('../services/ai/ai-client');
 const { _waitForUsageWritesForTests } = require('../services/ai-usage');
 const { clearCapCache } = require('../services/ai-cap');
 const { clearModuleCache } = require('../middleware/require-module');

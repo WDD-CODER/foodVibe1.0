@@ -75,8 +75,8 @@ function geminiKey(flags, chosen) {
   const { OPERATOR_TOOL_ROUNDS } = require(join(ROOT, 'server/generated/schemas/ai-operator.schema.js'))
   const calls = chosen.length * (OPERATOR_TOOL_ROUNDS + 1)
   console.log(`gemini: ${chosen.length} phrasings, at most ${calls} model calls`)
-  const key = qaCredential('GEMINI_API_KEY', ROOT)
-  if (!key) throw new Error('GEMINI_API_KEY is not set (environment or server/.env)')
+  const key = qaCredential('AI_API_KEY', ROOT) || qaCredential('GEMINI_API_KEY', ROOT)
+  if (!key) throw new Error('AI_API_KEY is not set (environment or server/.env)')
   if (!flags['confirm-spend']) throw new Error('gemini mode spends your quota: add --confirm-spend')
   return key
 }
@@ -149,7 +149,9 @@ async function main(argv) {
 
     // Before the app is required. `local` keeps the in-memory database whatever the shell says.
     Object.assign(process.env, {
-      DB_TARGET: 'local', NODE_ENV: 'development', GEMINI_API_KEY: key, GEMINI_BASE_URL: proxy.baseUrl,
+      DB_TARGET: 'local', NODE_ENV: 'development',
+      // The proxy speaks Gemini's shape, whatever provider the PC is set to.
+      AI_PROVIDER: 'gemini', AI_API_KEY: key, GEMINI_BASE_URL: proxy.baseUrl,
     })
     process.env.LOG_LEVEL ||= 'silent'
     if (mode !== 'replay') process.env.OPERATOR_MODEL_TIMEOUT_MS = '120000'

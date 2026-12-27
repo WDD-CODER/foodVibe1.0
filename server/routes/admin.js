@@ -585,7 +585,11 @@ router.get('/ai-usage', verifyToken, requirePlatformAdmin, async (req, res) => {
     const { rows, totals } = await aggregateAiUsage(mongoose.connection.db, { from, to, groupBy, businessId, kind })
     if (q.format === 'csv') {
       const lines = [AI_CSV_COLUMNS.join(',')]
-      for (const r of rows) lines.push(AI_CSV_COLUMNS.map(c => csvCell(r[c])).join(','))
+      for (const r of rows) {
+        // Plan 1019: a row with only unpriced calls has an unknown cost, not a cost of 0.
+        const shown = r.unpricedCalls === r.calls ? { ...r, estCostUsd: null } : r
+        lines.push(AI_CSV_COLUMNS.map(c => csvCell(shown[c])).join(','))
+      }
       return sendCsv(res, `ai-usage-${from}-${to}.csv`, lines)
     }
     res.json({ from, to, groupBy, pricesAsOf: PRICES_AS_OF, rows, totals })

@@ -1,15 +1,18 @@
 'use strict';
 /**
- * The one place the server calls Gemini (plan 395).
+ * The one place the server calls an AI provider (plan 395; plan 1019: any provider, through its adapter).
+ *
+ * A caller passes a neutral request (`neutral.js`) and gets a neutral answer; the adapter of the provider that
+ * `provider-config.js` names translates both. This file holds what is the same for every provider: the model chain,
+ * the daily quotas, the retries, the fallback, the caps, the allowance and the ledger row.
  *
  * Google's free tier gives each model its own daily bucket (20 to 500 calls/day on our key).
- * The admin orders the models (chain); every request makes exactly ONE Gemini call, on the
+ * The admin orders the models (chain); every request makes exactly ONE model call, on the
  * user's chosen model or the chain's first. When that model is out of its daily quota
- * (until midnight America/Los_Angeles) the caller gets 'model_exhausted' plus the next
+ * (until the provider's quota day resets) the caller gets 'model_exhausted' plus the next
  * usable model, and the user decides whether to switch — the server never retries on
  * another model by itself (Human decision, 2026-10-09: no unattended spend) (the front desk is the exception:
  * plan 701 `fallback`, plan 754 `firstLimitMs`).
- * Default order and per-model budgets: MODEL_DAILY_BUDGETS below.
  *
  * Exhausted state lives in memory and is mirrored on today's quota doc in GEMINI_USAGE
  * (see "Usage docs" below) so a restart doesn't burn a call re-discovering it.
@@ -17,104 +20,26 @@
  */
 
 const mongoose = require('mongoose');
-const { isAiFeature } = require('../constants/ai-features');
-const { recordAiUsage } = require('./ai-usage');
-const { capState } = require('./ai-cap');
-const { keyFor } = require('./ai-key');
-const { reserveAiCall, isRealBusiness, isScanFeature } = require('./ai-allowance');
-const { logger } = require('../logger');
+const { isAiFeature } = require('../../constants/ai-features');
+const { recordAiUsage } = require('../ai-usage');
+const { capState } = require('../ai-cap');
+const config = require('./provider-config');
+const { reserveAiCall, isRealBusiness, isScanFeature } = require('../ai-allowance');
 
-const GOOGLE_BASE_URL = 'https://generativelanguage.googleapis.com/v1beta/models';
+const ADAPTERS = Object.freeze({ gemini: require('./adapters/gemini') });
 
-/** Plan 1010: the only hosts GEMINI_BASE_URL may name; the key travels in the address, so it never leaves this PC. */
-const LOCAL_HOSTS = new Set(['127.0.0.1', 'localhost', '[::1]']);
-let baseUrlLogged = false;
-
-/** `{ url, host }` for an accepted override, else `{ reason: 'production' | 'not_local' | 'invalid' }`. */
-function readOverride(value) {
-  if (process.env.NODE_ENV === 'production') return { reason: 'production' };
-  let parsed;
-  try {
-    parsed = new URL(value);
-  } catch {
-    return { reason: 'invalid' };
-  }
-  if (!LOCAL_HOSTS.has(parsed.hostname)) return { reason: 'not_local' };
-  if (parsed.protocol !== 'http:' || parsed.search || parsed.hash) return { reason: 'invalid' };
-  return { url: (parsed.origin + parsed.pathname).replace(/\/+$/, ''), host: parsed.host };
+/** The adapter in use; with an unknown provider the default one, so the model lists still answer (no call is made then). */
+function adapter() {
+  return ADAPTERS[config.provider() ?? config.DEFAULT_PROVIDER];
 }
-
-/**
- * Plan 1010: where Gemini is asked. Google, unless GEMINI_BASE_URL names a program on this PC outside production
- * (scripts/operator-sim). Read at every call; what happened to the variable is logged once per process.
- */
-function geminiBaseUrl() {
-  const value = process.env.GEMINI_BASE_URL;
-  if (!value) return GOOGLE_BASE_URL;
-  const override = readOverride(value);
-  if (!baseUrlLogged) {
-    baseUrlLogged = true;
-    if (override.url) logger.info({ event: 'gemini.base_url.override', host: override.host });
-    else logger.warn({ event: 'gemini.base_url.ignored', reason: override.reason });
-  }
-  return override.url ?? GOOGLE_BASE_URL;
-}
-
-/**
- * Free-tier requests per day, per model, for the shared key's project (no billing). Source:
- * ai.dev/rate-limit screenshot 2026-10-27, free-tier values read from the "Compare: Free tier"
- * column (approximate; Google does not guarantee them). Models with no entry have an unknown
- * budget. gemini-3-flash-preview uses the screenshot's gemini-3-flash row.
- * Informational: the chain reacts to the real 429, not to these.
- */
-const MODEL_DAILY_BUDGETS = {
-  'gemini-3.1-flash-lite': 500,
-  'gemini-3.5-flash-lite': 500,
-  'gemini-3.6-flash': 20,
-  'gemini-3.8-flash': 20,
-  'gemini-3-flash-preview': 20,
-};
-
-/**
- * The catalog: every free-tier model the server may call, in default order. Anything else —
- * an old saved chain entry or a GEMINI_MODELS name — is "removed" and never called (plan 412).
- *
- * Order rule (Human, 2026-10-19): largest free daily quota first, so users don't burn the small
- * buckets of the strong models before the big ones. The recipe eval only breaks ties
- * (3.1-flash-lite 20/25 beat 3.5-flash-lite 11/25, plan 395 G6); a model with an unknown
- * budget goes after every known one. A unit test holds this order.
- *
- * Dropped 2026-10-19 (plan 412): the 3.5 and 3.7 flash models — deprecated 2026-10-08,
- * Google answers them with gemini-3.6-flash / gemini-3.8-flash. Paid-only models never belong here.
- * Dropped 2026-11-24 (plan 730): gemini-2.5-flash-lite (Google answers 404 'no longer available') and gemini-2.5-flash
- * (shutdown 2026-12-01, aistudio.google.com/docs/deprecations).
- */
-const DEFAULT_MODELS = [
-  'gemini-3.1-flash-lite',
-  'gemini-3.5-flash-lite',
-  'gemini-3.6-flash',
-  'gemini-3.8-flash',
-  'gemini-3-flash-preview',
-];
-
-/**
- * Plan 773: the models that edit an input picture and answer with a picture, asked only with `imageOutput`. Google gives
- * them no free tier (paid per picture), so they are not in the catalog above: never in the text chain and never picked
- * by a user. Sources, read on 2026-11-28: https://ai.google.dev/gemini-api/docs/pricing and .../docs/deprecations.
- */
-const IMAGE_OUTPUT_MODELS = Object.freeze(['gemini-3.1-flash-lite-image']);
-
-/** Models that accept inline images — every gemini-*-flash* model today (3-flash-preview included). */
-const VISION_MODEL_PATTERN = /^gemini-[\d.]+-flash/;
 
 const USAGE_COLLECTION = 'GEMINI_USAGE';
-const RESET_TIME_ZONE = 'America/Los_Angeles';
 
 const SETTINGS_DOC_ID = 'chain-settings';
 
 /** model -> Date it becomes usable again */
 const exhaustedUntil = new Map();
-/** Plan 730: model -> Date Google's quota day resets; a model that answered 404 / "no longer available". Read only by the fallback. */
+/** Plan 730: model -> Date the quota day resets; a model that answered 404 / "no longer available". Read only by the fallback. */
 const goneUntil = new Map();
 /** The admin's saved chain ([{ name, enabled }] in order), or null when none is saved. */
 let adminSettings = null;
@@ -124,35 +49,28 @@ let loadPromise = null;
 // Chain + reset time
 // ---------------------------------------------------------------------------
 
-function envModels() {
-  return (process.env.GEMINI_MODELS || '')
-    .split(',')
-    .map(m => m.trim())
-    .filter(Boolean);
-}
-
 /** True when the server may call `model` at all. */
 function isCatalogModel(model) {
-  return DEFAULT_MODELS.includes(model);
+  return adapter().models.catalog.includes(model);
 }
 
 /**
- * The chain before any admin choice: the catalog models of GEMINI_MODELS (comma list) in its
- * order, else DEFAULT_MODELS. Removed names in GEMINI_MODELS are skipped.
+ * The chain before any admin choice: the catalog models of the models setting in its
+ * order, else the whole catalog. Removed names in the setting are skipped.
  */
 function baseChain() {
-  const fromEnv = [...new Set(envModels().filter(isCatalogModel))];
-  return fromEnv.length > 0 ? fromEnv : DEFAULT_MODELS;
+  const configured = [...new Set(config.configuredModels().filter(isCatalogModel))];
+  return configured.length > 0 ? configured : adapter().models.catalog;
 }
 
 /** Every model the admin may pick from — the fixed catalog, no runtime discovery. */
 function modelCatalog() {
-  return [...DEFAULT_MODELS];
+  return [...adapter().models.catalog];
 }
 
-/** Names in the admin's saved chain or GEMINI_MODELS that are no longer in the catalog. */
+/** Names in the admin's saved chain or the models setting that are no longer in the catalog. */
 function removedModels() {
-  const named = [...(adminSettings ?? []).map(e => e?.name), ...envModels()];
+  const named = [...(adminSettings ?? []).map(e => e?.name), ...config.configuredModels()];
   return [...new Set(named.filter(n => typeof n === 'string' && !isCatalogModel(n)))];
 }
 
@@ -172,44 +90,26 @@ function chainSettings() {
   return [...saved, ...catalog.filter(m => !savedNames.has(m)).map(name => ({ name, enabled: false }))];
 }
 
-/** The ordered chain callGemini walks: the admin's enabled models, else the base chain. Catalog only. */
+/** The ordered chain callAi walks: the admin's enabled models, else the base chain. Catalog only. */
 function modelChain() {
   const enabled = chainSettings().filter(e => e.enabled).map(e => e.name);
   return enabled.length > 0 ? enabled : baseChain();
 }
 
-function isVisionModel(model) {
-  return VISION_MODEL_PATTERN.test(model);
-}
-
-/**
- * Plan 619: the media each default model takes as input. Source: the model pages under
- * https://aistudio.google.com/docs/models/ read on 2026-11-17 (inputs listed: text, image, video, audio, PDF;
- * every catalog model takes all three since plan 730 dropped gemini-2.5-flash), https://aistudio.google.com/docs/audio and
- * https://aistudio.google.com/docs/document-processing.
- */
-const ALL_MEDIA = ['image', 'audio', 'pdf'];
-const MODEL_MEDIA = Object.freeze({
-  'gemini-3.1-flash-lite': ALL_MEDIA,
-  'gemini-3.5-flash-lite': ALL_MEDIA,
-  'gemini-3.6-flash': ALL_MEDIA,
-  'gemini-3.8-flash': ALL_MEDIA,
-  'gemini-3-flash-preview': ALL_MEDIA,
-});
-
-/** True when the model takes the medium ('image' | 'audio' | 'pdf'); an unlisted model is judged by the vision pattern. */
+/** True when the model takes the medium ('image' | 'audio' | 'pdf'). */
 function modelTakes(model, medium) {
-  return MODEL_MEDIA[model]?.includes(medium) ?? (medium === 'image' && isVisionModel(model));
+  return adapter().models.takes(model, medium);
 }
 
-function modelUrl(model) {
-  return `${geminiBaseUrl()}/${model}:generateContent`;
-}
+const isVisionModel = model => modelTakes(model, 'image');
 
-/** Milliseconds the reset time zone is ahead of UTC at `date` (negative for LA). */
+/** The model's free requests a day, or null when nobody knows. */
+const dailyBudgetOf = model => adapter().models.dailyBudgets[model] ?? null;
+
+/** Milliseconds the reset time zone is ahead of UTC at `date` (negative west of it). */
 function zoneOffsetMs(date) {
   const parts = new Intl.DateTimeFormat('en-US', {
-    timeZone: RESET_TIME_ZONE,
+    timeZone: adapter().capabilities.quotaTimeZone,
     hourCycle: 'h23',
     year: 'numeric', month: 'numeric', day: 'numeric',
     hour: 'numeric', minute: 'numeric', second: 'numeric',
@@ -219,7 +119,7 @@ function zoneOffsetMs(date) {
   return wallAsUtc - Math.floor(date.getTime() / 1000) * 1000;
 }
 
-/** Next midnight in America/Los_Angeles after `now` — when Google resets free-tier daily quotas. */
+/** The next midnight after `now` in the provider's quota time zone, when the free daily quotas reset. */
 function nextResetAt(now = new Date()) {
   const local = new Date(now.getTime() + zoneOffsetMs(now));
   const nextMidnightWall = Date.UTC(local.getUTCFullYear(), local.getUTCMonth(), local.getUTCDate() + 1);
@@ -228,26 +128,20 @@ function nextResetAt(now = new Date()) {
   return new Date(nextMidnightWall - zoneOffsetMs(new Date(guess)));
 }
 
-/** True when a Gemini 429 body names a per-day quota (not the per-minute one). */
-function isDailyQuota(body) {
-  const details = Array.isArray(body?.error?.details) ? body.error.details : [];
-  return details.some(d => Array.isArray(d.violations) && d.violations.some(v => /PerDay/.test(v.quotaId ?? '')));
-}
-
 // ---------------------------------------------------------------------------
 // Usage docs (GEMINI_USAGE)
 //   { _id: 'YYYY-MM-DD' (UTC), count }        — total calls; shared with the Python seeder
 //   { _id: 'quota-YYYY-MM-DD' (LA date), calls: { <model>: n }, exhausted: { <model>: iso } }
-//                                              — per model, on Google's quota day
+//                                              — per model, on the provider's quota day
 // ---------------------------------------------------------------------------
 
 function todayKey(date = new Date()) {
   return date.toISOString().slice(0, 10); // "YYYY-MM-DD"
 }
 
-/** Google's quota day: the calendar date in America/Los_Angeles. */
+/** The quota day: the calendar date in the provider's quota time zone. */
 function quotaDayKey(date = new Date()) {
-  return new Intl.DateTimeFormat('en-CA', { timeZone: RESET_TIME_ZONE }).format(date); // "YYYY-MM-DD"
+  return new Intl.DateTimeFormat('en-CA', { timeZone: adapter().capabilities.quotaTimeZone }).format(date); // "YYYY-MM-DD"
 }
 
 function quotaDocId(date = new Date()) {
@@ -320,7 +214,7 @@ function ensureLoaded() {
         usageCol().findOne({ _id: quotaDocId(now) }),
       ]);
       adminSettings = Array.isArray(settings?.models) ? settings.models : null;
-      const byKey = new Map([...modelCatalog(), ...IMAGE_OUTPUT_MODELS].map(m => [encodeModelKey(m), m]));
+      const byKey = new Map([...modelCatalog(), ...adapter().models.imageOutput].map(m => [encodeModelKey(m), m]));
       for (const [key, iso] of Object.entries(doc?.exhausted ?? {})) {
         const model = byKey.get(key);
         const resetAt = new Date(iso);
@@ -372,7 +266,7 @@ function markExhausted(model, now) {
 
 /**
  * Per-model status for GET /usage: quota state plus today's budget. `used` counts this
- * server's calls on Google's quota day; a model Google reports exhausted has 0 remaining
+ * server's calls on the quota day; a model the provider reports exhausted has 0 remaining
  * whatever the count says (other callers on the key, e.g. the seeder, spend it too).
  */
 async function getModelStatus(names) {
@@ -381,7 +275,7 @@ async function getModelStatus(names) {
   const calls = (await readQuotaDoc(now)).calls ?? {};
   return (names ?? modelChain()).map(name => {
     const resetAt = exhaustedResetAt(name, now);
-    const dailyBudget = MODEL_DAILY_BUDGETS[name] ?? null;
+    const dailyBudget = dailyBudgetOf(name);
     const used = calls[encodeModelKey(name)] ?? 0;
     const remaining = resetAt !== null ? 0 : dailyBudget === null ? null : Math.max(0, dailyBudget - used);
     return { name, exhausted: resetAt !== null, resetAt: resetAt ? resetAt.toISOString() : null, dailyBudget, used, remaining };
@@ -390,7 +284,7 @@ async function getModelStatus(names) {
 
 /**
  * The admin view: every catalog model in chain order, on/off, with today's status, then the
- * removed models an old saved chain or GEMINI_MODELS still names (removed: true, always off).
+ * removed models an old saved chain or the models setting still names (removed: true, always off).
  */
 async function getChainSettings() {
   await ensureLoaded();
@@ -466,7 +360,7 @@ function allExhausted(candidates) {
 
 /**
  * Every real HTTP call writes one ledger row (plan 566); `usage: { businessId, userId?, feature }`
- * is required (a call without it throws under vitest). Sends `body` to ONE model — the server never switches models by
+ * is required (a call without it throws under vitest). Sends `request` to ONE model — the server never switches models by
  * itself (plan 395, Human 2026-10-09: switching models is the user's decision) EXCEPT for a caller that passes
  * `fallback: true` — the unattended front desk (plan 701), which has no user to ask — and then only among the
  * free-tier catalog models on the shared key. Plan 614: the same model is tried
@@ -481,31 +375,33 @@ function allExhausted(candidates) {
  * the chain. If that model is out of its daily quota — known already, or learned from this
  * call's 429 — the result is 'model_exhausted' naming the next usable model, and the user
  * decides whether to send again on it. A requested model no longer in the catalog is refused
- * without a call (plan 412). `imageOutput` (plan 773) asks for a picture back: the call goes to IMAGE_OUTPUT_MODELS
- * instead of the chain. Never throws. Returns:
- *   { kind: 'ok', model, data }
- *   { kind: 'image_off', code: 'IMAGE_AI_OFF' }  (plan 808: `imageOutput` without `imageAllowed`; no call made)
+ * without a call (plan 412). `request.imageOutput` (plan 773) asks for a picture back: the call goes to
+ * the adapter's picture models instead of the chain. Never throws. Returns:
+ *   { kind: 'ok', model, answer }              (the neutral answer)
+ *   { kind: 'not_configured' }                 (plan 1019: AI_PROVIDER names a provider the server has no adapter for; no call made)
+ *   { kind: 'image_off', code: 'IMAGE_AI_OFF' }  (plan 808: `request.imageOutput` without `imageAllowed`; no call made)
  *   { kind: 'business_cap', model, cap, used }  (plan 617: monthly cap reached; no call made)
  *   { kind: 'model_removed', model }
  *   { kind: 'model_exhausted', model, nextModel, resetAt }
  *   { kind: 'all_exhausted', resetAt }          (ISO string or null)
- *   { kind: 'gemini_error', model, status, message }
+ *   { kind: 'provider_error', model, status, message }
  *   { kind: 'timeout' | 'network', model }
  */
-async function callGeminiInner({
-  body, timeoutMs, log, eventPrefix, needsVision = false, needsMedia, imageOutput = false, imageAllowed = false, model: requested, usage, fallback = false, deadlineMs,
+async function callAiInner({
+  request, timeoutMs, log, eventPrefix, needsVision = false, needsMedia, imageAllowed = false, model: requested, usage, fallback = false, deadlineMs,
   firstLimitMs, onCall,
 }) {
+  const imageOutput = request.imageOutput === true;
   let meter = true;
   if (!usage || !isAiFeature(usage.feature)) {
-    if (process.env.VITEST) throw new Error('callGemini: usage.feature required');
+    if (process.env.VITEST) throw new Error('callAi: usage.feature required');
     log.error({ event: 'ai.usage.missing', eventPrefix });
     meter = false;
   }
   // Plan 736: a signed-in call must carry the request's allowance holder (usageOf in routes/ai.js adds it).
   // The simulator's test conversations run as the user 'sim': nobody is signed in, so there is no allowance to carry.
   if (process.env.VITEST && typeof usage?.userId === 'string' && usage.userId && usage.userId !== 'sim' && !usage.allowance) {
-    throw new Error('callGemini: usage.allowance required for a signed-in call');
+    throw new Error('callAi: usage.allowance required for a signed-in call');
   }
   // Plan 808: the paid picture model is never reached unless the caller says the user may (second lock after requireImageAi).
   if (imageOutput && !imageAllowed) {
@@ -514,18 +410,19 @@ async function callGeminiInner({
   }
   let medium = needsVision ? 'image' : null;
   if (needsMedia !== undefined) {
-    if (ALL_MEDIA.includes(needsMedia)) medium = needsMedia;
-    else if (process.env.VITEST) throw new Error('callGemini: unknown needsMedia');
+    if (adapter().capabilities.media.includes(needsMedia)) medium = needsMedia;
+    else if (process.env.VITEST) throw new Error('callAi: unknown needsMedia');
     else log.error({ event: 'ai.media.unknown', eventPrefix });
   }
+  if (!config.provider()) return { kind: 'not_configured' };
   await ensureLoaded();
   if (typeof requested === 'string' && !isCatalogModel(requested)) {
     log.warn({ event: `${eventPrefix}.model_removed`, model: requested });
     return { kind: 'model_removed', model: requested };
   }
-  const apiKey = keyFor(usage?.businessId);
+  const apiKey = config.keyFor(usage?.businessId);
   const candidates = imageOutput
-    ? [...IMAGE_OUTPUT_MODELS]
+    ? [...adapter().models.imageOutput]
     : modelChain().filter(m => !medium || modelTakes(m, medium));
   const now = new Date();
   if (!firstUsable(candidates, now)) {
@@ -554,7 +451,7 @@ async function callGeminiInner({
     const start = candidates.find(m => usableForFallback(m, now));
     if (!start) return allExhausted(candidates);
     return callWithFallback({
-      model: start, body, timeoutMs, deadlineMs, log, eventPrefix, apiKey, usage, meter, candidates, now, firstLimitMs, onCall,
+      model: start, request, timeoutMs, deadlineMs, log, eventPrefix, apiKey, usage, meter, candidates, now, firstLimitMs, onCall,
     });
   }
   if (knownReset) {
@@ -562,7 +459,7 @@ async function callGeminiInner({
   }
   const reserved = await reserveAllowance(usage, log, now);
   if (reserved === 'scan_over') {
-    // Plan 803: the business's invoice-scan number is spent; no request to Google, nothing counted.
+    // Plan 803: the business's invoice-scan number is spent; no request to the provider, nothing counted.
     if (meter) recordAiUsage({ usage, model, ok: false, errorCode: 'ai_scan_allowance_exhausted', latencyMs: 0, log });
     log.info({ event: 'ai.scan_allowance.refused', feature: usage.feature });
     return { kind: 'scan_allowance_exhausted', model, renewsOn: usage.allowance.renewsOn };
@@ -576,19 +473,19 @@ async function callGeminiInner({
       : { kind: 'ai_budget_exhausted', model, scope };
   }
 
-  // Plan 614: a failure that goes away by itself (Google overloaded or unavailable, a dropped connection) is
+  // Plan 614: a failure that goes away by itself (the provider overloaded or unavailable, a dropped connection) is
   // tried again, up to MAX_ATTEMPTS calls in all. Every attempt is a real call and is counted and logged on its own.
   if (fallback) {
     // Plan 730: a model that answered "gone" earlier today is skipped; none usable -> all_exhausted as today.
     const start = usableForFallback(model, now) ? model : candidates.find(m => usableForFallback(m, now));
     if (!start) return allExhausted(candidates);
     return callWithFallback({
-      model: start, body, timeoutMs, deadlineMs, log, eventPrefix, apiKey, usage, meter, candidates, now, firstLimitMs, onCall,
+      model: start, request, timeoutMs, deadlineMs, log, eventPrefix, apiKey, usage, meter, candidates, now, firstLimitMs, onCall,
     });
   }
   let result;
   for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
-    result = await callOnce({ model, body, timeoutMs, log, eventPrefix, apiKey, usage, meter, candidates, now, onCall });
+    result = await callOnce({ model, request, timeoutMs, log, eventPrefix, apiKey, usage, meter, candidates, now, onCall });
     if (!isTransient(result) || attempt === MAX_ATTEMPTS) break;
     log.warn({ event: `${eventPrefix}.retry`, model, attempt, kind: result.kind, status: result.status });
     await sleep(retryDelayMs(attempt));
@@ -599,11 +496,11 @@ async function callGeminiInner({
 /**
  * The public entry. Plan 803: every 429 that means "the free daily model quota" (`model_exhausted`, `all_exhausted`)
  * says whether the call was an invoice scan, so the screen can show the scan's own busy-today message. Set here once,
- * so no result path (early, fallback, retry loop) misses it. See callGeminiInner for the result kinds; also
+ * so no result path (early, fallback, retry loop) misses it. See callAiInner for the result kinds; also
  * `{ kind: 'scan_allowance_exhausted', model, renewsOn }` (plan 803: the business's scan number is spent; no call made).
  */
-async function callGemini(options) {
-  const result = await callGeminiInner(options);
+async function callAi(options) {
+  const result = await callAiInner(options);
   if (result && (result.kind === 'model_exhausted' || result.kind === 'all_exhausted')) {
     return { ...result, scan: isScanFeature(options?.usage?.feature) };
   }
@@ -649,12 +546,12 @@ const FALLBACK_STATUSES = new Set([429, 500, 502, 503, 504]);
 /** Plan 701: with `fallback`, a call worth moving to another model: network, timeout, 429 (not daily) or 5xx. */
 function isOverloaded(result) {
   if (result.kind === 'network' || result.kind === 'timeout') return true;
-  return result.kind === 'gemini_error' && FALLBACK_STATUSES.has(result.status);
+  return result.kind === 'provider_error' && FALLBACK_STATUSES.has(result.status);
 }
 
-/** Plan 730: with `fallback`, a model Google no longer serves: a 404, or a message saying "no longer available". Not a retry case. */
+/** Plan 730: with `fallback`, a model the provider no longer serves: a 404, or a message saying "no longer available". Not a retry case. */
 function isGone(result) {
-  return result.kind === 'gemini_error' && (result.status === 404 || /no longer available/i.test(result.message ?? ''));
+  return result.kind === 'provider_error' && (result.status === 404 || /no longer available/i.test(result.message ?? ''));
 }
 
 /** The next usable model after `current` in chain order, wrapping around; `current` itself when it is the only one. */
@@ -671,7 +568,7 @@ function nextUsableAfter(candidates, current, now) {
 async function slowTarget(candidates, current, now) {
   const next = nextUsableAfter(candidates, current, now);
   if (!next || next === current) return null;
-  const budget = MODEL_DAILY_BUDGETS[next] ?? 0;
+  const budget = dailyBudgetOf(next) ?? 0;
   if (budget < SLOW_SWITCH_MIN_BUDGET) return null;
   const used = (await readQuotaDoc(now)).calls?.[encodeModelKey(next)] ?? 0;
   return used >= budget * SLOW_SWITCH_BUDGET_SHARE ? null : next;
@@ -679,7 +576,7 @@ async function slowTarget(candidates, current, now) {
 
 /** Plan 701: the retry loop of a caller that passes `fallback` (the front desk). At most MAX_ATTEMPTS calls in all. */
 async function callWithFallback({
-  model, body, timeoutMs, deadlineMs, log, eventPrefix, apiKey, usage, meter, candidates, now, firstLimitMs, onCall,
+  model, request, timeoutMs, deadlineMs, log, eventPrefix, apiKey, usage, meter, candidates, now, firstLimitMs, onCall,
 }) {
   const startedAt = Date.now();
   const hasDeadline = typeof deadlineMs === 'number';
@@ -693,7 +590,7 @@ async function callWithFallback({
     const cuts = attempt === 1 && !!slowTo;
     const limit = Math.min(cuts ? firstLimitMs : timeoutMs, remaining);
     result = await callOnce({
-      model: current, body, timeoutMs: limit, log, eventPrefix, apiKey, usage, meter, candidates, now, onCall,
+      model: current, request, timeoutMs: limit, log, eventPrefix, apiKey, usage, meter, candidates, now, onCall,
       slowLimit: cuts && limit === firstLimitMs,
     });
     if (attempt === MAX_ATTEMPTS) break;
@@ -721,7 +618,7 @@ async function callWithFallback({
       break;
     }
     // A request whose first call was cut never reaches a small bucket: back to its first model, which was only slow.
-    if (slowed && next && (MODEL_DAILY_BUDGETS[next] ?? 0) < SLOW_SWITCH_MIN_BUDGET) next = model;
+    if (slowed && next && (dailyBudgetOf(next) ?? 0) < SLOW_SWITCH_MIN_BUDGET) next = model;
     if (!next) break;
     if (hasDeadline && deadlineMs - (Date.now() - startedAt) - wait < MIN_CALL_MS) break;
     let kind = result.kind;
@@ -740,20 +637,20 @@ const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 /** 0.5 s, 1 s, 2 s between attempts; no wait under the test runner. */
 const retryDelayMs = attempt => (process.env.VITEST ? 0 : 500 * 2 ** (attempt - 1));
 
-/** True for a failure worth another try: a network drop, or Google answering 429 (not the daily quota) or 5xx. */
+/** True for a failure worth another try: a network drop, or the provider answering 429 (not the daily quota) or 5xx. */
 function isTransient(result) {
   if (result.kind === 'network') return true;
-  return result.kind === 'gemini_error' && TRANSIENT_STATUSES.has(result.status);
+  return result.kind === 'provider_error' && TRANSIENT_STATUSES.has(result.status);
 }
 
 /** One real HTTP call: one usage count and one ledger row (plan 566), whatever the outcome. */
 async function callOnce({
-  model, body, timeoutMs, log, eventPrefix, apiKey, usage, meter, candidates, now, slowLimit = false, onCall,
+  model, request, timeoutMs, log, eventPrefix, apiKey, usage, meter, candidates, now, slowLimit = false, onCall,
 }) {
   const startedAt = Date.now();
-  const record = (ok, errorCode, data) => {
+  const record = (ok, errorCode, tokens) => {
     if (!meter) return;
-    recordAiUsage({ usage, model, ok, errorCode, data, body, latencyMs: Date.now() - startedAt, log });
+    recordAiUsage({ usage, model, ok, errorCode, tokens, request, latencyMs: Date.now() - startedAt, log });
   };
   /** Plan 754: every way out tells `onCall` about this call. */
   const done = result => {
@@ -770,14 +667,16 @@ async function callOnce({
     return result;
   };
 
+  const { buildRequest, parseResponse, classifyError } = adapter();
+  const { url, headers, body } = buildRequest(request, { model, apiKey });
   await incrementUsage(model);
   log.info({ event: `${eventPrefix}.gemini_call`, model });
 
   let res;
   try {
-    res = await fetch(`${modelUrl(model)}?key=${apiKey}`, {
+    res = await fetch(url, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers,
       body: JSON.stringify(body),
       signal: AbortSignal.timeout(timeoutMs),
     });
@@ -800,7 +699,8 @@ async function callOnce({
 
   if (!res.ok) {
     const errBody = await res.json().catch(() => ({}));
-    if (res.status === 429 && isDailyQuota(errBody)) {
+    const { message, dailyQuota } = classifyError(res.status, errBody);
+    if (dailyQuota) {
       record(false, 'quota');
       const resetAt = markExhausted(model, now);
       const nextModel = firstUsable(candidates, now);
@@ -809,9 +709,8 @@ async function callOnce({
       return done({ kind: 'model_exhausted', model, nextModel, resetAt: resetAt.toISOString() });
     }
     record(false, `http_${res.status}`);
-    const message = errBody?.error?.message ?? '';
     log.error({ event: `${eventPrefix}.gemini_failed`, model, status: res.status, geminiMessage: message });
-    return done({ kind: 'gemini_error', model, status: res.status, message });
+    return done({ kind: 'provider_error', model, status: res.status, message });
   }
 
   let data;
@@ -820,28 +719,11 @@ async function callOnce({
   } catch {
     record(false, 'unreadable');
     log.error({ event: `${eventPrefix}.gemini_failed`, model, status: res.status, geminiMessage: 'unreadable response body' });
-    return done({ kind: 'gemini_error', model, status: res.status, message: 'unreadable response body' });
+    return done({ kind: 'provider_error', model, status: res.status, message: 'unreadable response body' });
   }
-  record(true, undefined, data);
-  return done({ kind: 'ok', model, data });
-}
-
-/** The text of the first candidate's first part, or '' — what every route parses. */
-function responseText(data) {
-  return data?.candidates?.[0]?.content?.parts?.[0]?.text ?? '';
-}
-
-/** The picture types a model's picture answer may have. */
-const ANSWER_IMAGE_TYPES = ['image/png', 'image/jpeg'];
-
-/** The first candidate's last picture as `{ mimeType, base64 }`, or null; a "thought" draft picture is not the answer. */
-function responseImage(data) {
-  const parts = data?.candidates?.[0]?.content?.parts;
-  if (!Array.isArray(parts)) return null;
-  const part = parts.findLast(
-    p => !p?.thought && p?.inlineData?.data && ANSWER_IMAGE_TYPES.includes(p.inlineData.mimeType)
-  );
-  return part ? { mimeType: part.inlineData.mimeType, base64: part.inlineData.data } : null;
+  const answer = parseResponse(data);
+  record(true, undefined, answer.usage);
+  return done({ kind: 'ok', model, answer });
 }
 
 /** Test-only: forget all exhausted state and reload from Mongo on the next call. */
@@ -850,7 +732,8 @@ function resetForTests() {
   goneUntil.clear();
   adminSettings = null;
   loadPromise = null;
-  baseUrlLogged = false;
+  config.resetForTests();
+  adapter().resetForTests();
 }
 
 /** Test-only: set the admin's chain without Mongo. */
@@ -859,30 +742,22 @@ function setChainSettingsForTests(models) {
 }
 
 module.exports = {
-  DEFAULT_MODELS,
-  IMAGE_OUTPUT_MODELS,
-  MODEL_DAILY_BUDGETS,
-  callGemini,
-  geminiBaseUrl,
+  adapter,
+  callAi,
   getChainSettings,
   getModelStatus,
   saveChainSettings,
   validateChainSettings,
   getUsageCount,
   isCatalogModel,
-  isDailyQuota,
   isVisionModel,
-  MODEL_MEDIA,
   modelTakes,
   modelCatalog,
   modelChain,
-  modelUrl,
   nextResetAt,
   removedModels,
   quotaDayKey,
   summarizeBudget,
-  responseImage,
-  responseText,
   todayKey,
   resetForTests,
   setChainSettingsForTests,

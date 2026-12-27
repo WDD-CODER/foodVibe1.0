@@ -17,7 +17,6 @@ const {
   MENU_DESIGN_PENDING_IMAGE_URL, MENU_DESIGN_WORDS_CHOICES,
 } = require('../generated/schemas/ai-menu-design.schema')
 const { extractJsonPayload } = require('../services/ai-recipe-helpers')
-const { responseImage, responseText } = require('../services/gemini-client')
 
 const quoted = values => values.map(value => `"${value}"`).join(' | ')
 
@@ -181,19 +180,23 @@ function cleanRefinedDesign(raw, current) {
 }
 
 /** The request that asks the image model for one picture back. */
-function pictureBody(parts) {
+function pictureRequest(parts) {
   return {
-    contents: [{ role: 'user', parts }],
-    generationConfig: { responseModalities: ['IMAGE'] },
+    messages: [{ role: 'user', parts }],
+    imageOutput: true,
   }
 }
 
 /** Plan 773: the request that asks a text model for the colors and the font character of a picture. */
-function pictureLookBody(picture) {
+function pictureLookRequest(picture) {
   return {
-    system_instruction: { parts: [{ text: menuDesignPrompt('look') }] },
-    contents: [{ role: 'user', parts: [{ text: 'Read the look of the attached menu.' }, { inlineData: picture }] }],
-    generationConfig: { temperature: 0.2, maxOutputTokens: 8192 },
+    system: menuDesignPrompt('look'),
+    messages: [{
+      role: 'user',
+      parts: [{ type: 'text', text: 'Read the look of the attached menu.' }, { type: 'image', ...picture }],
+    }],
+    temperature: 0.2,
+    maxOutputTokens: 8192,
   }
 }
 
@@ -222,23 +225,23 @@ function designOnPicture(answer) {
  * and fonts are the ones of a new design.
  */
 async function readLook(picture, ask) {
-  const look = await ask('look', pictureLookBody(picture))
-  const answer = look.kind === 'ok' ? extractJsonPayload(responseText(look.data)).value : undefined
+  const look = await ask('look', pictureLookRequest(picture))
+  const answer = look.kind === 'ok' ? extractJsonPayload(look.answer.text).value : undefined
   return { draft: designOnPicture(answer), lookRead: isObject(answer) }
 }
 
 /**
  * Plan 773: one design from a picture of the chef's own menu, in two model calls: the picture without its text, then
- * (only when a picture came back) its colors and fonts. `ask(step, body)` makes the call and answers a callGemini
+ * (only when a picture came back) its colors and fonts. `ask(step, request)` makes the call and answers a callAi
  * result; `step` is 'clean' (the image model) or 'look' (a text model). Nothing is stored here.
  * `failure` = the picture call did not answer; `image: null` = it answered without a picture; `lookRead: false` = the
  * colors and fonts are the base ones.
  * @returns {Promise<{ failure?: object, image?: object | null, draft?: object, lookRead?: boolean }>}
  */
 async function designFromMenuPicture(picture, ask) {
-  const cleaned = await ask('clean', pictureBody([{ text: TEXT_REMOVAL_PROMPT }, { inlineData: picture }]))
+  const cleaned = await ask('clean', pictureRequest([{ type: 'text', text: TEXT_REMOVAL_PROMPT }, { type: 'image', ...picture }]))
   if (cleaned.kind !== 'ok') return { failure: cleaned }
-  const image = responseImage(cleaned.data)
+  const { image } = cleaned.answer
   if (!image) return { image: null }
   // The look is read from the chef's own picture, which still has its text and so its fonts.
   return { image, ...(await readLook(picture, ask)) }
@@ -247,7 +250,7 @@ async function designFromMenuPicture(picture, ask) {
 /**
  * Plan 775: empty menu pictures from the chef's words, each with a design on it. The image model is asked once for each
  * picture, side by side; every picture that comes back then gets its colors and fonts from a text model.
- * `ask(step, body, i)` makes the call and answers a callGemini result; `step` is 'picture' (the image model, picture
+ * `ask(step, request, i)` makes the call and answers a callAi result; `step` is 'picture' (the image model, picture
  * number `i`) or 'look' (a text model). Nothing is stored here.
  * `answers` holds each picture call with the picture it gave or null; `choices` only the pictures that came.
  * @returns {Promise<{ answers: { call: object, image: object | null }[],
@@ -255,10 +258,10 @@ async function designFromMenuPicture(picture, ask) {
  */
 async function designsFromWords(words, ask) {
   // A function as the replacement: a "$" in the chef's words stays as typed.
-  const body = pictureBody([{ text: WORDS_PICTURE_PROMPT.replace('<words>', () => words) }])
+  const request = pictureRequest([{ type: 'text', text: WORDS_PICTURE_PROMPT.replace('<words>', () => words) }])
   const answers = await Promise.all(Array.from({ length: MENU_DESIGN_WORDS_CHOICES }, async (_, i) => {
-    const call = await ask('picture', body, i)
-    return { call, image: call.kind === 'ok' ? responseImage(call.data) : null }
+    const call = await ask('picture', request, i)
+    return { call, image: call.kind === 'ok' ? call.answer.image : null }
   }))
   const choices = await Promise.all(answers.filter(answer => answer.image).map(async ({ image }) => ({
     image,

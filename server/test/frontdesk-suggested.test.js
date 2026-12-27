@@ -6,7 +6,7 @@
 const request = require('supertest');
 const { buildTestApp, teardownTestApp, signTestToken, testDb } = require('./helpers/app');
 const { seedBusiness, seedConversation } = require('./helpers/conversation-fixtures');
-const { resetForTests } = require('../services/gemini-client');
+const { resetForTests } = require('../services/ai/ai-client');
 const { clearCapCache } = require('../services/ai-cap');
 const { clearModuleCache } = require('../middleware/require-module');
 const { handleInbound } = require('../services/inbound');
