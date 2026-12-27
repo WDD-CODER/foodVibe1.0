@@ -4,7 +4,7 @@ date: 2026-12-27
 review-by: 2027-06-27
 ---
 
-# 0039. The owner's rules for reading an amount: VAT, a counted unit, a till total, held stock
+# 0040. The owner's rules for reading an amount: VAT, a counted unit, a till total, held stock
 
 ## Context
 
