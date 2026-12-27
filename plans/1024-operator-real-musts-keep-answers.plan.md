@@ -104,10 +104,10 @@ Runs only when `scope-check.mjs --drift` reports `REALITY: drift`. Symbols: `CRE
 
 ## Atomic Sub-tasks
 
-- [ ] B1: Give each type the defaults its own form gives so only real musts are asked — per-type create defaults read from the forms; required only for what the member must give; member value wins — server/operator/registry.js, server/test/operator-registry.test.js
-- [ ] B2: Teach the skills and the prompt to keep answers, act on yes and propose as soon as they may — musts, top 3 optional details, accept words — server/operator/skills/**, server/services/operator-prompt.js, server/services/operator-turn.js
-- [ ] B3: Stop mass deletes from walking around the never row — more than 3 trash steps answer action_off X3 with the Trash link — the propose-tools file, server/operator/policy.js, server/test/operator-write-tools.test.js
-- [ ] B4: Keep the existing tests and recorded answers passing without weakening them — update a recorded answer only where the behaviour changed, noted in Execution Notes — server/operator/evals/recorded/**, server/test/**
+- [x] B1: Give each type the defaults its own form gives so only real musts are asked — per-type create defaults read from the forms; required only for what the member must give; member value wins — server/operator/registry.js, server/test/operator-registry.test.js
+- [x] B2: Teach the skills and the prompt to keep answers, act on yes and propose as soon as they may — musts, top 3 optional details, accept words — server/operator/skills/**, server/services/operator-prompt.js, server/services/operator-turn.js
+- [x] B3: Stop mass deletes from walking around the never row — more than 3 trash steps answer action_off X3 with the Trash link — the propose-tools file, server/operator/policy.js, server/test/operator-write-tools.test.js
+- [x] B4: Keep the existing tests and recorded answers passing without weakening them — update a recorded answer only where the behaviour changed, noted in Execution Notes — server/operator/evals/recorded/**, server/test/**
 
 ## Technical Considerations
 - Taken from plan 1022 (A3, A4, A6, A7).
@@ -120,3 +120,11 @@ The missing unit as a card step, the menu photo link and new phrasings (plan 102
 - Q: May the assistant trash a few items on one card? A: up to 3 trash steps; more is a bulk delete and refused (decided in plan 1022).
 
 ## Execution Notes
+
+- 2026-12-27 build: the plan's files taken from origin/park/run-1010-1022-was-813e91c; the plan 1025 parts left out (pendingTerms in operator-turn.js, the menu-photo prompt line, the new-unit and menu-link rules of products.md). server/services/operator-write-tools.js is unchanged: the parked bulk guard lives in operator-turn.js and policy.js.
+- products.md (not on the plan's take list, in scope as skills/**) rewritten for musts, 3 optional details, accept words and the bulk refusal; the accept words line added to all five covered skills.
+- Reviewer finding fixed: "a member value wins over a default" now runs runWriteTool then confirmPlan and checks what is posted.
+- Existing assertions changed (server/test/operator-policy.test.js): suppliers.deliveryDays required true → false; createDefaults('products') {} → the form defaults. No other existing assertion changed; no recorded answer changed.
+- npx vitest run test/operator (in server/) → exit 0, 20 files, 216 passed (before the accept-words lines; skills and turn tests rerun after).
+- node scripts/operator-sim/run-evals.mjs --model replay → exit 0, EVALS: pass 73/73. node scripts/operator-coverage.mjs → exit 0.
+- pnpm run test:server not run here: the gate runs it.

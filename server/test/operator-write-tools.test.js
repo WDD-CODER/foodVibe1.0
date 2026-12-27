@@ -86,6 +86,42 @@ const writes = writeApi => [writeApi.post, writeApi.put, writeApi.delete].flatMa
 
 beforeEach(() => _resetUsedForTests());
 
+const call = (name, args) => ({ functionCall: { name, args } });
+const trashItems = count => Object.fromEntries(Array.from({ length: count }, (_, i) => [
+  '/data/suppliers/s' + i, { ...storedSupplier, _id: 's' + i },
+]));
+/** A whole turn of one skill: the model loads it, makes `calls` in one answer, then answers in words. */
+const skillTurn = async (skill, calls, { api, user = owner }) => {
+  const ask = vi.fn()
+    .mockResolvedValueOnce(reply([call('load_skill', { id: skill })]))
+    .mockResolvedValueOnce(reply(calls))
+    .mockResolvedValueOnce(reply([{ text: 'בסדר' }]));
+  const messages = [{ role: 'user', text: 'בבקשה' }];
+  const turn = await runOperatorTurn({ messages, ask, api, log: fakeLog(), user });
+  return { turn, heard: heard(ask, 2) };
+};
+
+describe('plan 1024', () => {
+  const trashes = count => Array.from({ length: count }, (_, i) => call('propose_trash', { type: 'suppliers', id: 's' + i }));
+
+  it('many trash steps are refused as a bulk delete', async () => {
+    const api = apiOf(trashItems(5));
+    const three = await skillTurn('suppliers', trashes(3), { api });
+    expect(three.turn.plan.steps).toHaveLength(3);
+    const five = await skillTurn('suppliers', trashes(5), { api });
+    expect(five.turn.plan).toBeUndefined();
+    expect(five.turn.proposal).toBeUndefined();
+    expect(five.heard[3]).toEqual({ error: 'action_off', action: 'X3', page: '/trash' });
+    expect(five.heard[4]).toEqual({ error: 'action_off', action: 'X3', page: '/trash' });
+  });
+
+  it('the same step proposed twice is one step', async () => {
+    const [once] = trashes(1);
+    const { turn } = await skillTurn('suppliers', [once, once], { api: apiOf(trashItems(1)) });
+    expect(turn.plan.steps).toHaveLength(1);
+  });
+});
+
 describe('operator write tools', () => {
   it('declares the four propose tools and no tool that writes', () => {
     const declared = writeDeclarations({ user: owner });
