@@ -60,7 +60,6 @@ server/test/operator-turn.test.js
 server/operator/registry.js
 server/test/operator-registry.test.js
 docs/operator/**
-docs/workflow-kit/manifest.json
 server/test/operator-policy.test.js
 server/test/operator-evals-format.test.js
 ```
