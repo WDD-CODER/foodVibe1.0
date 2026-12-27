@@ -123,3 +123,4 @@ New skills (recipes, purchase orders, menus); changes to the action list; the Ge
 - `vitest run test/operator-` (server) → 20 files, 220 tests passed. `node --test scripts/test/operator-coverage.test.mjs` → 12 pass. `node scripts/operator-coverage.mjs` → `COVERAGE: ok`.
 - Stand-in, the three transcript cases → `EVALS: FAIL 8/9` (`product-answers-carried #2`: no card, the reply said the product tools were not available).
 - `[human]` widget check: a bare "כן" gets the gram-rate question again; answer "כן, 330" for the three-step card.
+- Fix round 1: the 133 server test files `TEST_SERVER_DRY=1 node scripts/test-server.mjs` lists for this branch, run one at a time with `vitest run` → all exit 0; among them `test/operator-write-tools.test.js` 30 passed, `test/operator-evals-replay.test.js` 8 passed. `node --test` on the 10 listed `scripts/test/` files → 66 pass, 0 fail. `pnpm run test:server` as one command was not run by the builder (the gate runs it).
