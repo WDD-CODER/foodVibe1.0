@@ -222,8 +222,10 @@ export class SupplierOrdersComponent {
           ? ''
           : this.t_('supplier_terms_next_delivery').replace('{when}', this.whenText(schedule.nextDelivery))
       const min = formatMoney(supplier.minOrderMov)
-      const minimumText =
-        minimum.kind === 'below'
+      // Plan 1028: the minimum is an amount, so a user whose prices are hidden gets no line about it.
+      const minimumText = this.hideMoney_()
+        ? ''
+        : minimum.kind === 'below'
           ? this.t_('supplier_terms_below_min').replace('{min}', min).replace('{gap}', formatMoney(minimum.gap))
           : minimum.kind === 'unknown'
             ? this.t_('supplier_terms_min_unknown').replace('{min}', min)

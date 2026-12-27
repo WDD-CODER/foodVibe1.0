@@ -1,4 +1,5 @@
 import { formatQty } from '../engine/rounding'
+import { isPriceHidden } from '../engine/supplier-choice'
 import { parFor, type ParDay } from './par-level.util'
 import { formatDate, priceAtSupplier, unitLabel } from './supplier-orders.util'
 import { receivingUnitOf } from '@schemas/receiving/receiving-input.schema'
@@ -70,25 +71,33 @@ function roundNoise(n: number): number {
   return Math.round(n * 1e6) / 1e6
 }
 
-/** The lowest-priced source with a price above 0 whose supplier still exists; the first of equals; null when none. */
+/** A source a line can be ordered from: a price above 0, or one hidden from this user (plan 1028). */
+function isOrderable(s: ProductSource): boolean {
+  return s.price > 0 || isPriceHidden(s)
+}
+
+/**
+ * The lowest-priced source with a price above 0 whose supplier still exists; the first of equals; null when none.
+ * With hidden prices: the first such supplier (the server sends them cheapest first).
+ */
 export function chooseReorderSupplier(
   product: Pick<Product, 'sources'>,
   supplierIds: ReadonlySet<string>
 ): string | null {
   let best: ProductSource | null = null
   for (const s of product.sources ?? []) {
-    if (!s.supplierId || !(s.price > 0) || !supplierIds.has(s.supplierId)) continue
+    if (!s.supplierId || !isOrderable(s) || !supplierIds.has(s.supplierId)) continue
     if (!best || s.price < best.price) best = s
   }
   return best?.supplierId ?? null
 }
 
-/** The sources of a product that a line can be moved to (priced, supplier still exists), one per supplier. */
+/** The sources of a product that a line can be moved to (orderable, supplier still exists), one per supplier. */
 export function reorderSourcesOf(product: Pick<Product, 'sources'>, supplierIds: ReadonlySet<string>): ProductSource[] {
   const seen = new Set<string>()
   const rows: ProductSource[] = []
   for (const s of product.sources ?? []) {
-    if (!s.supplierId || !(s.price > 0) || !supplierIds.has(s.supplierId) || seen.has(s.supplierId)) continue
+    if (!s.supplierId || !isOrderable(s) || !supplierIds.has(s.supplierId) || seen.has(s.supplierId)) continue
     seen.add(s.supplierId)
     rows.push(s)
   }
@@ -120,13 +129,14 @@ export function onOrderOf(productId: string, orders: readonly PurchaseOrder[], r
 
 /**
  * The line as the event cards would order it at this supplier (plans 843 and 881: the supplier's purchase unit, else
- * the source's own pack fields; whole packs, at the pack price when it has one). Null without a price or a quantity.
+ * the source's own pack fields; whole packs, at the pack price when it has one). Null without a supplier or a
+ * quantity; the cost is null without a price there.
  */
 function pricedAt(
   product: Product,
   supplierId: string | null,
   qty: number
-): { pack: ReorderItem['pack']; cost: number } | null {
+): { pack: ReorderItem['pack']; cost: number | null } | null {
   if (!supplierId || !(qty > 0)) return null
   const priced = priceAtSupplier(
     {
@@ -144,7 +154,7 @@ function pricedAt(
     },
     new Map([[product._id, product]])
   )
-  return priced.lineCost === null ? null : { pack: priced.pack ?? null, cost: priced.lineCost }
+  return { pack: priced.pack ?? null, cost: priced.lineCost }
 }
 
 /** The quantity rounded up to whole packs at this supplier (the quantity itself when it has no pack). */

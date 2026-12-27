@@ -16,7 +16,7 @@ import type {
 } from './event-plan.types'
 import { PRICE_CHOICE_FROM } from '@models/menu-event.model'
 import { roundPortions } from './rounding'
-import { cheapestSupplier, chooseSupplier } from './supplier-choice'
+import { cheapestSupplier, chooseSupplier, isPriceHidden } from './supplier-choice'
 import { normalizeUnit, toBase, toYield } from './units'
 
 /** One ingredient row's amount, before it is merged into a raw line. */
@@ -62,6 +62,11 @@ interface ItemContext {
   dish: Recipe
   contributions: Contribution[]
   errored: boolean
+}
+
+/** The source an event move or price choice may point at: priced, or its price hidden from this user (plan 1028). */
+function targetSource(product: Product, supplierId: string) {
+  return (product.sources ?? []).find((s) => s.supplierId === supplierId && (s.price > 0 || isPriceHidden(s)))
 }
 
 function isDish(recipe: Recipe): boolean {
@@ -111,17 +116,17 @@ export function computeEventPlan(input: EventPlanInput): EventPlan {
         }
       }
     }
-    // Plan 536: an event move applies only when the target supplier still has a positive price on the product.
+    // Plan 536: an event move applies only when the target supplier still has a positive (or hidden) price on the product.
     const recipeSupplier = price.recipeSupplierId
     const move = recipeSupplier
       ? moves.find((m) => m.productId === product._id && m.fromSupplierId === recipeSupplier)
       : undefined
     if (move) {
-      const target = (product.sources ?? []).find((src) => src.supplierId === move.toSupplierId && src.price > 0)
+      const target = targetSource(product, move.toSupplierId)
       if (target) {
         price = {
           supplierId: move.toSupplierId,
-          perBase: target.price,
+          perBase: target.price ?? null,
           recipeSupplierId: recipeSupplier,
           movedFrom: recipeSupplier
         }
@@ -130,9 +135,7 @@ export function computeEventPlan(input: EventPlanInput): EventPlan {
     // Plan 805: the event's price choice for this product («ממוצע» is the default = no entry). A regular move above wins.
     if (!price.movedFrom) {
       const pick = moves.find((m) => m.productId === product._id && m.fromSupplierId === PRICE_CHOICE_FROM)
-      const target = pick
-        ? (product.sources ?? []).find((src) => src.supplierId === pick.toSupplierId && src.price > 0)
-        : null
+      const target = pick ? targetSource(product, pick.toSupplierId) : null
       if (pick && pick.toSupplierId === PRICE_CHOICE_FROM) {
         // Plan 815: a stored average choice (from 811) reads as no pick: the line orders at the cheapest supplier's price.
         const cheapest = cheapestSupplier(product)
@@ -147,7 +150,7 @@ export function computeEventPlan(input: EventPlanInput): EventPlan {
       } else if (pick && target) {
         price = {
           supplierId: pick.toSupplierId,
-          perBase: target.price,
+          perBase: target.price ?? null,
           recipeSupplierId: price.recipeSupplierId,
           movedFrom: null
         }
