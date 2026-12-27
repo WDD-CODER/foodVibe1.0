@@ -586,6 +586,39 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 - [ ] A4: Buttons the provider cannot serve are blurred and say why
 - [ ] A5: Tests and records
 
-### Plan 1021 — Any OpenAI-style provider works as an AI provider
-- [ ] A1: Any OpenAI-style service can answer the app's AI requests
-- [ ] A2: Tests and a short how-to for switching providers
+### Plan 1021 — An OpenAI-style provider is registered as a skeleton, ready to be filled in later
+- [ ] A1: Register an OpenAI-style provider as a skeleton that refuses honestly
+- [ ] A2: Test the skeleton and note it
+
+### Plan 1022 — The assistant asks only what it must, keeps every answer, offers missing units on the card, and passes its Hebrew scenarios with Claude
+- [ ] A1: Keep the assistant's reply in every eval report row
+- [ ] A2: Let a case answer the assistant's one question
+- [ ] A3: Make the skills propose as soon as they may
+- [ ] A4: Stop bulk delete from walking around the never row
+- [ ] A5: Fix the eval cases that were too strict
+- [ ] A6: Give each type the defaults its own form gives, so only real musts are asked
+- [ ] A7: Teach the skills to keep answers and act on "yes"
+- [ ] A8: Offer a missing unit or category as a step on the same card
+- [ ] A9: Send menu, invoice and price-list photos to their import page
+- [ ] A10: Add the Human's transcript and many more phrasings as eval cases
+- [ ] A11: Record the evidence
+
+### Plan 1023 — The scenario tests keep the assistant reply, answer its one question and accept every valid answer
+- [ ] A1: Keep the assistant's reply in every scenario report row so a failure shows what it said
+- [ ] A2: Let a test case answer the assistant's one question with a second message
+- [ ] A3: Write the test strength rule down and keep every case at least as strict as before
+- [ ] A4: Fix the cases that refused valid answers
+- [ ] A5: Record the result in the program notes
+
+### Plan 1024 — The assistant asks only what an item cannot be saved without, keeps every answer and refuses mass deletes
+- [ ] B1: Give each type the defaults its own form gives so only real musts are asked
+- [ ] B2: Teach the skills and the prompt to keep answers, act on yes and propose as soon as they may
+- [ ] B3: Stop mass deletes from walking around the never row
+- [ ] B4: Keep the existing tests and recorded answers passing without weakening them
+
+### Plan 1025 — A missing unit joins the product on one card, menu photos get a link, and many more phrasings are tested
+- [ ] C1: Put a missing unit or category on the same card before the product
+- [ ] C2: Send menu, invoice and price-list photos to their import page with a link button
+- [ ] C3: Turn the Human's conversation into scenario tests
+- [ ] C4: Add at least ten new phrasings per skill so wording changes are caught
+- [ ] C5: Record the evidence
