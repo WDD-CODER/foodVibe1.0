@@ -119,6 +119,10 @@ append the path to the scope block above and retry.
 ## UI/UX Notes
 - Page recipe: none — no screen: no page or panel frame changes; existing buttons get a state.
 - Hebrew RTL; new keys in `dictionary.json`: `ai_unavailable_provider` = `ספק ה-AI הנוכחי לא תומך בפעולה הזו`.
+- Design in this run: never stop or ask for a design. Build the approved mockups as drawn, from the app's own pieces. For anything visible they do not cover, use the closest existing piece, go on, and log it as `behaviour: [design] <what> — why: <why>`.
+
+## Mockups
+- none — no new page or piece: a button the AI provider cannot serve keeps its place, size and icon, and only looks faded and slightly blurred; hover, or a tap on a phone, shows the usual tooltip with the reason, and pressing it does nothing else.
 
 ## Atomic Sub-tasks
 
