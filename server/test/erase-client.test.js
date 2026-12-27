@@ -128,7 +128,7 @@ describe('runErase', () => {
 
   it('dry run changes nothing and the output lists counts only', async () => {
     const result = await runErase(db, { businessId: 'b1', phone: '+972 52 123 4567', write: false });
-    expect(result.counts).toEqual({ clients: 4, requests: 2, bookings: 2, conversations: 0, messages: 0, runs: 0, events: 2 });
+    expect(result.counts).toEqual({ clients: 4, requests: 2, bookings: 2, conversations: 0, messages: 0, runs: 0, actions: 0, events: 2 });
     expect(await db.collection('clients').countDocuments()).toBe(6);
     expect(await db.collection('menuEvents').countDocuments({ clientPhone: { $exists: true } })).toBe(4);
     const out = formatResult(result, false).join('\n');

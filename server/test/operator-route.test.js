@@ -11,6 +11,10 @@ const { resetForTests } = require('../services/gemini-client');
 const { clearCapCache } = require('../services/ai-cap');
 const { clearModuleCache } = require('../middleware/require-module');
 const { _waitForUsageWritesForTests } = require('../services/ai-usage');
+const { _resetUsedForTests } = require('../services/operator-confirm');
+const policy = require('../operator/policy');
+const ACTIONS = require('../operator/actions.json');
+const { operatorProposalSchema, operatorTurnResponseSchema } = require('../generated/schemas/ai-operator.schema');
 
 let app;
 let server;
@@ -49,11 +53,12 @@ beforeEach(async () => {
   }));
   await _waitForUsageWritesForTests();
   const db = testDb();
-  for (const c of ['aiUsage', 'GEMINI_USAGE', 'businesses', 'products', 'clients']) await db.collection(c).deleteMany({});
+  for (const c of ['aiUsage', 'GEMINI_USAGE', 'businesses', 'products', 'clients', 'suppliers', 'assistantActions']) await db.collection(c).deleteMany({});
 });
 
 afterEach(async () => {
   await _waitForUsageWritesForTests();
+  policy._resetForTests();
   vi.unstubAllGlobals();
 });
 
@@ -194,6 +199,90 @@ describe('POST /api/v1/ai/operator/turn', () => {
     const busy = await ask('bCredit');
     expect(busy.status).toBe(502);
     expect(busy.body).toMatchObject({ code: 'ai_error', geminiStatus: 503 });
+  });
+
+  it('the turn answer carries the names', async () => {
+    await testDb().collection('clients').insertOne({
+      _id: 'clDana', businessId: 'bNames', userId: 'seed', name: 'דנה כהן', phone: '0500000001',
+      tags: [], kinds: [], createdBy: 'seed', createdAt: 1, updatedAt: 1,
+    });
+    await testDb().collection('menuEvents').insertOne({
+      _id: 'evNames', businessId: 'bNames', userId: 'seed', name: 'חתונה', createdAt: 1, updatedAt: 1,
+    });
+    queue = [
+      modelCall('load_skill', { id: 'events-intake' }),
+      modelCall('propose_update', { type: 'menuEvents', id: 'evNames', fields: { clientId: 'clDana' } }),
+      modelText('לאשר?'),
+    ];
+    const res = await ask('bNames');
+    expect(res.status).toBe(200);
+    expect(res.body.plan.steps[0].names).toEqual({ clientId: 'דנה כהן' });
+    expect(res.body.proposal).toEqual(res.body.plan.steps[0]);
+    expect(operatorProposalSchema.safeParse(res.body.proposal).success).toBe(true);
+    await testDb().collection('menuEvents').deleteMany({});
+  });
+
+  it('an action that is off answers with a link to its page', async () => {
+    policy._useRowsForTests(ACTIONS.map(row => (row.id === 'E9.equipment.create' ? { ...row, mode: 'off' } : row)));
+    queue = [
+      modelCall('load_skill', { id: 'suppliers' }),
+      modelCall('propose_create', { type: 'equipment', fields: { nameHebrew: 'א' } }),
+      modelText('זה כבוי אצלי'),
+    ];
+    const res = await ask('bOff');
+    expect(res.status).toBe(200);
+    expect(res.body.links).toEqual([{ label: 'הוספת ציוד', page: '/inventory/equipment' }]);
+    expect(operatorTurnResponseSchema.safeParse(res.body).success).toBe(true);
+  });
+
+  it('a spending cap reaches the caller', async () => {
+    const refused = message => Array.from({ length: 4 }, () => jsonResponse(429, { error: { message } }));
+    queue = refused('Your project has exceeded its monthly spending cap.');
+    const capped = await ask('bCap');
+    expect(capped.status).toBe(502);
+    expect(capped.body).toMatchObject({ code: 'ai_error', geminiStatus: 429, spendCap: true });
+
+    queue = refused('Resource has been exhausted (e.g. check quota).');
+    const busy = await ask('bCap');
+    expect(busy.status).toBe(502);
+    expect(busy.body).toMatchObject({ code: 'ai_error', geminiStatus: 429 });
+    expect(busy.body).not.toHaveProperty('spendCap');
+  });
+
+  it('the undo button takes back the step it stands next to, once', async () => {
+    _resetUsedForTests();
+    const token = signTestToken({ userId: 'opUndo', businessId: 'bUndo' });
+    const post = (url, body) => request(app).post('/api/v1/ai/operator' + url).set('Authorization', `Bearer ${token}`).send(body);
+    const create = (id, name) => ({
+      id, action: 'C1', kind: 'create', type: 'suppliers', label: name, fields: { nameHebrew: name },
+      // The display fields come back with the plan and are not written.
+      names: { x: 'y' },
+    });
+    const confirmed = await post('/confirm', {
+      plan: { planId: 'plan-undo-1', steps: [create('step-undo-1', 'ירקות'), create('step-undo-2', 'דגים')] },
+    });
+    expect(confirmed.status).toBe(200);
+    const names = async () => (await testDb().collection('suppliers').find({ businessId: 'bUndo', deletedAt: null }).toArray()).map(d => d.nameHebrew).sort();
+    expect(await names()).toEqual(['דגים', 'ירקות']);
+    expect((await testDb().collection('suppliers').findOne({ nameHebrew: 'דגים' }))).not.toHaveProperty('names');
+
+    const early = await post('/undo', { stepId: 'step-undo-1' });
+    expect([early.status, early.body]).toEqual([404, { error: 'nothing_to_undo' }]);
+    const undone = await post('/undo', { stepId: 'step-undo-2' });
+    expect(undone.status).toBe(200);
+    expect(undone.body.undone).toMatchObject({ kind: 'trash', type: 'suppliers', label: 'דגים' });
+    expect(await names()).toEqual(['ירקות']);
+    expect((await post('/undo', { stepId: 'step-undo-2' })).body).toEqual({ error: 'nothing_to_undo' });
+
+    // Refused because the item changed; when it is as it was again, the same button works.
+    const suppliers = testDb().collection('suppliers');
+    const { _id, updatedAt } = await suppliers.findOne({ nameHebrew: 'ירקות' });
+    await suppliers.updateOne({ _id }, { $set: { updatedAt: updatedAt + 1 } });
+    const changed = await post('/undo', { stepId: 'step-undo-1' });
+    expect([changed.status, changed.body]).toEqual([409, { error: 'changed_since' }]);
+    await suppliers.updateOne({ _id }, { $set: { updatedAt } });
+    expect((await post('/undo', { stepId: 'step-undo-1' })).status).toBe(200);
+    expect(sent).toHaveLength(0);
   });
 
   it('refuses a body whose last message is not from the user', async () => {

@@ -1,0 +1,826 @@
+{
+  "run": "op-1023",
+  "branch": "orch/op-1023",
+  "base": "main",
+  "startedAt": "2026-12-27T09:58:29.151Z",
+  "mainShaAtStart": "9f83a4908979f26020374b5f094af72e123ebe65",
+  "plans": {
+    "1023": {
+      "nnn": "1023",
+      "title": "The scenario tests keep the assistant reply, answer its one question and accept every valid answer",
+      "branch": "feat/1023-operator-evals-reply-then",
+      "state": "merged",
+      "round": 0,
+      "tier": "build",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-27T10:00:59.838Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-27T10:10:57.804Z"
+        }
+      },
+      "humanItems": [],
+      "history": [
+        {
+          "at": "2026-12-27T10:00:59.218Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-27T10:00:59.839Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-27T10:07:41.338Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-27T10:10:44.050Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-27T10:10:57.807Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-27T10:12:02.768Z",
+          "state": "merging",
+          "round": 0
+        },
+        {
+          "at": "2026-12-27T10:12:15.175Z",
+          "state": "merged",
+          "round": 0
+        }
+      ],
+      "tiers": [
+        "build"
+      ],
+      "freeDiskGb": 11.2,
+      "sha": "6ee05fe5b38646071f131515e1d187eb25593edc",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 398.2,
+          "tokens": {
+            "input": 3653038,
+            "output": 33658
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 60.2,
+          "tokens": {
+            "input": 428153,
+            "output": 8135
+          },
+          "exit": 0
+        }
+      ],
+      "checkedHead": "c0098332a76f81cdee085e475b276090a953e34b"
+    },
+    "1024": {
+      "nnn": "1024",
+      "title": "The assistant asks only what an item cannot be saved without, keeps every answer and refuses mass deletes",
+      "branch": "feat/1024-operator-real-musts-keep",
+      "state": "merged",
+      "round": 1,
+      "tier": "build",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-27T10:15:37.053Z"
+        },
+        "builder fix": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-27T10:23:41.730Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-27T10:33:10.992Z"
+        }
+      },
+      "humanItems": [],
+      "history": [
+        {
+          "at": "2026-12-27T10:15:36.462Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-27T10:15:37.055Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-27T10:23:40.350Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-27T10:23:40.899Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-27T10:23:41.149Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-27T10:23:41.731Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-27T10:29:58.863Z",
+          "state": "gate",
+          "round": 1
+        },
+        {
+          "at": "2026-12-27T10:32:57.067Z",
+          "state": "checking",
+          "round": 1
+        },
+        {
+          "at": "2026-12-27T10:33:10.997Z",
+          "state": "checking",
+          "round": 1
+        },
+        {
+          "at": "2026-12-27T10:34:17.221Z",
+          "state": "merging",
+          "round": 1
+        },
+        {
+          "at": "2026-12-27T10:34:27.421Z",
+          "state": "merged",
+          "round": 1
+        }
+      ],
+      "tiers": [
+        "build"
+      ],
+      "freeDiskGb": 11.2,
+      "sha": "9ed52bd1e83d129cfb419df8d9bd66753ce10d99",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 479.7,
+          "tokens": {
+            "input": 1142122,
+            "output": 14034
+          },
+          "exit": 0
+        },
+        {
+          "stage": "builder fix",
+          "model": "sonnet",
+          "seconds": 373.2,
+          "tokens": {
+            "input": 652559,
+            "output": 11492
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 63.2,
+          "tokens": {
+            "input": 634467,
+            "output": 7786
+          },
+          "exit": 0
+        }
+      ],
+      "lastFailure": {
+        "fp": "Done-when item left undone: [auto] `pnpm run test:server` → exit 0, and its output names `server/test/operator-registry.test.js`, `server/test/operator-write-tools.test.js`, `server/test/operator-policy.test.js` and `server/test :: [auto] p",
+        "tree": "9607538b02d5834c0b6fdcbd28db9222972677f2",
+        "at": "2026-12-27T10:23:40.896Z"
+      },
+      "failureLedger": [
+        {
+          "fp": "Done-when item left undone: [auto] `pnpm run test:server` → exit 0, and its output names `server/test/operator-registry.test.js`, `server/test/operator-write-tools.test.js`, `server/test/operator-policy.test.js` and `server/test :: [auto] p",
+          "tree": "9607538b02d5834c0b6fdcbd28db9222972677f2",
+          "at": "2026-12-27T10:23:40.896Z"
+        }
+      ],
+      "roundCauses": [
+        "round 1: Done-when item left undone: [auto] `pnpm run test:server` → exit 0, and its output names `server/test/operator-registry.test.js`, `server/test/operator-write-tools.test.js`, `server/test/operator-policy.test.js` and `server/test"
+      ],
+      "checkedHead": "b3d57b3c2350be473c55274dd0125cd1129824d5"
+    },
+    "1025": {
+      "nnn": "1025",
+      "title": "A missing unit joins the product on one card, menu photos get a link, and many more phrasings are tested",
+      "branch": "feat/1025-operator-unit-on-card",
+      "state": "parked",
+      "round": 2,
+      "tier": "judgment",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-27T10:37:47.776Z"
+        },
+        "builder fix": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-27T11:02:46.251Z"
+        },
+        "judgment builder": {
+          "model": "opus",
+          "tier": "judgment",
+          "at": "2026-12-27T11:25:06.926Z"
+        }
+      },
+      "humanItems": [
+        "slot wt-1 with the real AI key · in the widget type \"תוסיף לי מוצר בשם ניסיון 123 יחידה בקבוקון קטגוריה יבשים\", then answer \"כן\" · one card with three steps (new unit \"בקבוקון\", new category \"יבשים\", the product) and no question about minimum stock, waste or shelf life.",
+        "Dandan's PC, the PC signed in to Claude · run `node scripts/operator-sim/run-evals.mjs --model standin` in the slot folder · the last line says `EVALS: pass` with at least 90% of the phrasings, and the report shows a `reply` for every failed one."
+      ],
+      "history": [
+        {
+          "at": "2026-12-27T10:37:47.245Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-27T10:37:47.777Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-27T11:02:45.264Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-27T11:02:45.572Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-27T11:02:45.779Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-27T11:02:46.253Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-27T11:24:53.620Z",
+          "state": "gate",
+          "round": 1
+        },
+        {
+          "at": "2026-12-27T11:24:53.982Z",
+          "state": "gate",
+          "round": 1
+        },
+        {
+          "at": "2026-12-27T11:25:06.331Z",
+          "state": "fixing",
+          "round": 2
+        },
+        {
+          "at": "2026-12-27T11:25:06.928Z",
+          "state": "fixing",
+          "round": 2
+        },
+        {
+          "at": "2026-12-27T11:46:57.976Z",
+          "state": "gate",
+          "round": 2
+        },
+        {
+          "at": "2026-12-27T11:46:58.298Z",
+          "state": "gate",
+          "round": 2
+        },
+        {
+          "at": "2026-12-27T11:46:58.592Z",
+          "state": "parked",
+          "round": 2
+        },
+        {
+          "at": "2026-12-27T11:47:00.860Z",
+          "state": "asking",
+          "round": 2
+        },
+        {
+          "at": "2026-12-27T11:47:02.336Z",
+          "state": "parked",
+          "round": 2
+        }
+      ],
+      "tiers": [
+        "build",
+        "judgment"
+      ],
+      "freeDiskGb": 10.8,
+      "sha": "6bb0d786a337ad30f150606269190cb0551858cc",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 1493.8,
+          "tokens": {
+            "input": 4191321,
+            "output": 36963
+          },
+          "exit": 0
+        },
+        {
+          "stage": "builder fix",
+          "model": "sonnet",
+          "seconds": 1323.9,
+          "tokens": {
+            "input": 971304,
+            "output": 13320
+          },
+          "exit": 0
+        },
+        {
+          "stage": "judgment builder",
+          "model": "opus",
+          "seconds": 1307.7,
+          "tokens": {
+            "input": 3282273,
+            "output": 49911
+          },
+          "exit": 0
+        }
+      ],
+      "lastFailure": {
+        "fp": "Done-when item left undone: [auto] `pnpm run test:server` → exit 0, and its output names `server/test/operator-write-tools.test.js` and `server/test/operator-evals-replay.test.js` with no failed test. :: [auto] pnpm run test:server as one c",
+        "tree": "6e1d275b09fc7b68861562328aa9cc02cb68a03e",
+        "at": "2026-12-27T11:46:58.296Z"
+      },
+      "failureLedger": [
+        {
+          "fp": "Done-when item left undone: [auto] `pnpm run test:server` → exit 0, and its output names `server/test/operator-write-tools.test.js` and `server/test/operator-evals-replay.test.js` with no failed test. :: pnpm run test:server, test:ci, lint",
+          "tree": "ac5916be6bebf6b5ce1657d3351d22b5946f9521",
+          "at": "2026-12-27T11:02:45.571Z"
+        },
+        {
+          "fp": "Done-when item left undone: [auto] `pnpm run test:server` → exit 0, and its output names `server/test/operator-write-tools.test.js` and `server/test/operator-evals-replay.test.js` with no failed test. :: `pnpm run test:server` as a single c",
+          "tree": "6a2feec462276456275dc9094716488f60158b00",
+          "at": "2026-12-27T11:24:53.980Z"
+        },
+        {
+          "fp": "Done-when item left undone: [auto] `pnpm run test:server` → exit 0, and its output names `server/test/operator-write-tools.test.js` and `server/test/operator-evals-replay.test.js` with no failed test. :: [auto] pnpm run test:server as one c",
+          "tree": "6e1d275b09fc7b68861562328aa9cc02cb68a03e",
+          "at": "2026-12-27T11:46:58.296Z"
+        }
+      ],
+      "roundCauses": [
+        "round 1: Done-when item left undone: [auto] `pnpm run test:server` → exit 0, and its output names `server/test/operator-write-tools.test.js` and `server/test/operator-evals-replay.test.js` with no failed test.",
+        "round 2: Done-when item left undone: [auto] `pnpm run test:server` → exit 0, and its output names `server/test/operator-write-tools.test.js` and `server/test/operator-evals-replay.test.js` with no failed test.",
+        "round 3: Done-when item left undone: [auto] `pnpm run test:server` → exit 0, and its output names `server/test/operator-write-tools.test.js` and `server/test/operator-evals-replay.test.js` with no failed test."
+      ],
+      "escalations": [
+        {
+          "step": "round 2",
+          "check": "done-when"
+        }
+      ],
+      "replan": "no — the builder gave no planChange",
+      "resetToBase": "4de745e0870d960d1271b95de41adbe94d103869",
+      "resetFrom": "a023a2a0b8d38b2a24a93efc998fd17436c87578",
+      "resetSaved": "park/op-1023-1025-was-a023a2a",
+      "reason": "Done-when item left undone: [auto] `pnpm run test:server` → exit 0, and its output names `server/test/operator-write-tools.test.js` and `server/test/operator-evals-replay.test.js` with no failed test. (fix rounds used: 2 of 2) — needs the Human — ask 1025-1 answered: park (by the advisor)"
+    }
+  },
+  "notes": [
+    {
+      "at": "2026-12-27T09:58:44.535Z",
+      "plan": "1023",
+      "text": "decided without the Human: plan file copied: plans/1023-operator-evals-reply-then.plan.md was on main but not on orch/op-1023: the run copied it there (one commit) instead of asking"
+    },
+    {
+      "at": "2026-12-27T10:00:58.953Z",
+      "plan": "1023",
+      "text": "the folder foodVibe1.0-orch-op-1023-1023 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-27T10:07:43.247Z",
+      "plan": "1023",
+      "text": "GATE: skip pnpm run test:ci — no change under src/**, public/**, shared/**, angular.json, tsconfig*.json, karma.conf.*"
+    },
+    {
+      "at": "2026-12-27T10:07:43.515Z",
+      "plan": "1023",
+      "text": "GATE: whole suites — left to the final gate (3 plans in this run)"
+    },
+    {
+      "at": "2026-12-27T10:07:43.728Z",
+      "plan": "1023",
+      "text": "GATE: the plan's own Done-when names the whole suite pnpm run test:server — its run in the final gate is that item's evidence"
+    },
+    {
+      "at": "2026-12-27T10:12:14.860Z",
+      "plan": "1023",
+      "text": "merge check: skipped — clean merge"
+    },
+    {
+      "at": "2026-12-27T10:13:40.056Z",
+      "plan": "1024",
+      "text": "decided without the Human: plan file copied: plans/1024-operator-real-musts-keep-answers.plan.md was on main but not on orch/op-1023: the run copied it there (one commit) instead of asking"
+    },
+    {
+      "at": "2026-12-27T10:15:36.231Z",
+      "plan": "1024",
+      "text": "the folder foodVibe1.0-orch-op-1023-1024 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-27T10:23:37.011Z",
+      "plan": "1024",
+      "text": "builder left undone (round 0): [auto] pnpm run test:server: not run here, the gate runs it; The Angular specs printed by FOCUSED_TESTS: not run. They matched on words such as 'registry' and 'policy', the diff changes no client code, and the gate's test:ci covers them"
+    },
+    {
+      "at": "2026-12-27T10:30:00.651Z",
+      "plan": "1024",
+      "text": "GATE: skip pnpm run test:ci — no change under src/**, public/**, shared/**, angular.json, tsconfig*.json, karma.conf.*"
+    },
+    {
+      "at": "2026-12-27T10:30:00.986Z",
+      "plan": "1024",
+      "text": "GATE: whole suites — left to the final gate (3 plans in this run)"
+    },
+    {
+      "at": "2026-12-27T10:30:01.269Z",
+      "plan": "1024",
+      "text": "GATE: the plan's own Done-when names the whole suite pnpm run test:server — its run in the final gate is that item's evidence"
+    },
+    {
+      "at": "2026-12-27T10:34:27.162Z",
+      "plan": "1024",
+      "text": "merge check: skipped — clean merge"
+    },
+    {
+      "at": "2026-12-27T10:35:44.564Z",
+      "plan": "1025",
+      "text": "decided without the Human: plan file copied: plans/1025-operator-unit-on-card-more-phrasings.plan.md was on main but not on orch/op-1023: the run copied it there (one commit) instead of asking"
+    },
+    {
+      "at": "2026-12-27T10:37:47.064Z",
+      "plan": "1025",
+      "text": "the folder foodVibe1.0-orch-op-1023-1025 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-27T11:02:41.816Z",
+      "plan": "1025",
+      "text": "builder left undone (round 0): The two [human] items: they need the Human's slot, real key and signed-in PC; pnpm run test:server, test:ci, lint and build: left to the gate; override-check, lint:icons, lint:no-native-select, plan-ledger-check, breadcrumbs-check and ci-scope-check: the shell hook refused them as whole suites; FOCU"
+    },
+    {
+      "at": "2026-12-27T11:24:50.299Z",
+      "plan": "1025",
+      "text": "builder left undone (round 1): `pnpm run test:server` as a single command: not run, because a builder may not run a whole-suite command; the gate runs it; `pnpm run test:ci`, `pnpm run lint` and `pnpm run build`: left to the gate; the Angular spec files and e2e specs listed by FOCUSED_TESTS were not run"
+    },
+    {
+      "at": "2026-12-27T11:25:06.157Z",
+      "plan": "1025",
+      "text": "escalated to a fresh judgment-tier builder (round 2): Done-when item left undone: [auto] `pnpm run test:server` → exit 0, and its output names `server/test/operator-write-tools.test.js` and `server/test/operator-evals-replay.test.js` with no failed test."
+    },
+    {
+      "at": "2026-12-27T11:46:54.785Z",
+      "plan": "1025",
+      "text": "builder left undone (round 2): [auto] pnpm run test:server as one command: not run, the shell hook refuses whole suites; the gate runs it; Five CHECKS entries (override-check, lint:icons, lint:no-native-select, breadcrumbs-check, ci-scope-check): the shell hook (BUILDER_SHELL) refused them as whole suites; left to the gate; FOCUS"
+    },
+    {
+      "at": "2026-12-27T11:47:01.123Z",
+      "plan": "1025",
+      "text": "ask 1025-1 (technical, the Human or the advisor answers): Plan 1025 used its fix rounds (2 of 2) and still fails: Done-when item left undone: [auto] `pnpm run test:server` → exit 0, and its output names `server/test/operator-write-tools.test.js` and `server/test/operator-evals-replay.test.js` with no failed test.. Leave it parked, or retry it?"
+    },
+    {
+      "at": "2026-12-27T11:47:01.581Z",
+      "plan": "1025",
+      "text": "decided without the Human: advisor · technical: ask 1025-1 (\"Plan 1025 used its fix rounds (2 of 2) and still fails: Done-when item left undone: [auto] `pnpm run test:server` → exit 0, and its output names `server/test/op\") answered: park: leave the plan parked for the Human to replan"
+    },
+    {
+      "at": "2026-12-27T11:47:02.132Z",
+      "plan": "1025",
+      "text": "ask 1025-1 answered by the advisor: park: leave the plan parked for the Human to replan"
+    },
+    {
+      "at": "2026-12-27T11:47:02.540Z",
+      "plan": "1025",
+      "text": "ask 1025-1 answered: park (by the advisor) — plan 1025 parked; the question was: Plan 1025 used its fix rounds (2 of 2) and still fails: Done-when item left undone: [auto] `pnpm run test:server` → exit 0, and its output names `server/test/operator-write-tools.test.js` and `server/test/operator-evals-replay.test.js` with no failed test.. Leave it parked, or retry it?"
+    },
+    {
+      "at": "2026-12-27T11:47:12.779Z",
+      "text": "the folder foodVibe1.0-orch-merge-op-1023 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-27T12:21:12.087Z",
+      "text": "builders at once: at most 1"
+    },
+    {
+      "at": "2026-12-27T12:21:12.660Z",
+      "text": "make this a default? added an anyOrder flag for lookup calls in eval cases (event-create, waste-log-expired), so order is free among lookups but they still precede the card. Reverse: remove the flag from the two yaml file (trigger: destructive-action) — reply: default yes run-destructive-action"
+    }
+  ],
+  "attempts": 1,
+  "phase": "finished",
+  "freeDiskGb": 10.8,
+  "updatedAt": "2026-12-27T12:21:14.842Z",
+  "selfDecided": [
+    {
+      "plan": "1023",
+      "kind": "plan file copied",
+      "what": "plans/1023-operator-evals-reply-then.plan.md was on main but not on orch/op-1023: the run copied it there (one commit) instead of asking",
+      "why": "the plan was saved after the run branch was cut",
+      "undo": "nothing to undo: the same file as on main",
+      "at": "2026-12-27T09:58:44.346Z",
+      "id": "S1"
+    },
+    {
+      "plan": "1024",
+      "kind": "plan file copied",
+      "what": "plans/1024-operator-real-musts-keep-answers.plan.md was on main but not on orch/op-1023: the run copied it there (one commit) instead of asking",
+      "why": "the plan was saved after the run branch was cut",
+      "undo": "nothing to undo: the same file as on main",
+      "at": "2026-12-27T10:13:39.843Z",
+      "id": "S2"
+    },
+    {
+      "plan": "1025",
+      "kind": "plan file copied",
+      "what": "plans/1025-operator-unit-on-card-more-phrasings.plan.md was on main but not on orch/op-1023: the run copied it there (one commit) instead of asking",
+      "why": "the plan was saved after the run branch was cut",
+      "undo": "nothing to undo: the same file as on main",
+      "at": "2026-12-27T10:35:44.315Z",
+      "id": "S3"
+    },
+    {
+      "plan": "1025",
+      "kind": "advisor · technical",
+      "what": "ask 1025-1 (\"Plan 1025 used its fix rounds (2 of 2) and still fails: Done-when item left undone: [auto] `pnpm run test:server` → exit 0, and its output names `server/test/op\") answered: park: leave the plan parked for the Human to replan",
+      "why": "technical: the judgment-tier builder already failed — INV-1: no third builder, parked for the Human",
+      "undo": "replan it, or answer with a new approach and relaunch the run — the work is kept on park/op-1023-1025",
+      "at": "2026-12-27T11:47:01.370Z",
+      "id": "S4"
+    }
+  ],
+  "decisions": [
+    {
+      "id": "D1",
+      "plan": "1023",
+      "type": "behaviour",
+      "text": "behaviour: added an anyOrder flag for lookup calls in eval cases (event-create, waste-log-expired), so order is free among lookups but they still precede the card. Reverse: remove the flag from the two yaml files and from eval-check.mjs and eval-format.mjs",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D2",
+      "plan": "1023",
+      "type": "behaviour",
+      "text": "behaviour: added then: to client-create, product-create-unit, supplier-create-days and supplier-create-contact, which each leave optional details out, so one question is now accepted there. Reverse: delete those then: lines and rewrite their recorded answers with --write-scripted",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D3",
+      "plan": "1023",
+      "type": "behaviour",
+      "text": "behaviour: kept the load_skill demand in product-unknown-unit and client-duplicate-phone and resolve_item in event-create, although the 2026-12-26 stand-in run failed some phrasings on them, because widening would remove an assertion. Reverse: add noSkill: true or drop the entry",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D4",
+      "plan": "1023",
+      "type": "behaviour",
+      "text": "behaviour: left out the new reads cases of the parked attempt (count-clients, find-supplier-phone, count-products) for plan 1025. Reverse: take them from origin/park/run-1010-1022-was-813e91c",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D5",
+      "plan": "1023",
+      "type": "seen",
+      "text": "seen: server/operator/resolvers.js:200 matchKey does not know the wording 'פג התוקף' for wasteReason (returns unknown), so that waste-log-expired phrasing can still fail although the matcher now accepts it",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D6",
+      "plan": "1023",
+      "type": "seen",
+      "text": "seen: scripts/lib/builder-tests.mjs:174 the shell hook refuses quick static checks from CHECKS (override-check, breadcrumbs-check, plan-ledger-check, lint:icons) as whole suites, and the focused list for this small diff names hundreds of test files",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D7",
+      "plan": "1024",
+      "type": "behaviour",
+      "text": "behaviour: the same change proposed twice in one turn becomes one card step (part of the parked operator-turn.js; the plan does not name it) — reverse: remove sameStep in server/services/operator-turn.js",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D8",
+      "plan": "1024",
+      "type": "behaviour",
+      "text": "behaviour: when a turn goes over 3 trash steps, the whole card is dropped, including its other changes, and later proposals in that turn are refused — reverse: drop only the trash steps in take() in server/services/operator-turn.js",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D9",
+      "plan": "1024",
+      "type": "seen",
+      "text": "seen: scripts/scope-check.mjs:80 — run from the main folder's path with a worktree as the current folder, it checks the main folder's diff instead of the worktree's",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D10",
+      "plan": "1024",
+      "type": "seen",
+      "text": "seen: scripts/lib/builder-tests.mjs — the builder shell hook refused `node scripts/override-check.mjs`, `pnpm run lint:icons`, `pnpm run lint:no-native-select`, `node scripts/breadcrumbs-check.mjs` and `node scripts/ci-scope-check.mjs --checkout-branch` as whole suites, although CHECKS tells the builder to run them",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D11",
+      "plan": "1024",
+      "type": "seen",
+      "text": "seen: C:/coding projects/Cursor/foodVibe1.0/scripts/scope-check.mjs — run from a plan worktree it reports SCOPE: out on files that are not the plan's changes, while the worktree's own copy reports SCOPE: ok",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D12",
+      "plan": "1025",
+      "type": "behaviour",
+      "text": "behaviour: a new unit is never saved without its gram rate, so a bare \"כן\" gets the rate question again and the [human] widget check needs \"כן, 330\" for the three-step card (the plan asks for both) — reverse: drop the needsRate check and the gram-rate line in products.md",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D13",
+      "plan": "1025",
+      "type": "seen",
+      "text": "seen: scripts/lib/builder-tests.mjs:99 — the builder shell hook refuses quick CHECKS entries (override-check, lint:icons, breadcrumbs-check, ci-scope-check and others) as whole suites",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D14",
+      "plan": "1025",
+      "type": "seen",
+      "text": "seen: scripts/lib/builder-tests.mjs:72 — the focused test list for this diff held hundreds of unrelated files, matched by name only",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D15",
+      "plan": "1025",
+      "type": "seen",
+      "text": "seen: scripts/lib/builder-tests.mjs:186 — the builder shell hook refuses commands that are in the builder's own CHECKS list (override-check, lint:icons, lint:no-native-select, plan-ledger-check, breadcrumbs-check, ci-scope-check) as whole suites, so a builder cannot run them",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D16",
+      "plan": "1025",
+      "type": "seen",
+      "text": "seen: C:/coding projects/Cursor/foodVibe1.0/scripts/scope-check.mjs:80 — the kit copy takes the repo root from its own folder, so from a worktree it checks the main checkout and reported SCOPE: out for files this branch does not change",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D17",
+      "plan": "1025",
+      "type": "behaviour",
+      "text": "behaviour: a bare \"כן\" to the offer of a new unit does not give the card yet; the assistant first asks how many grams one holds, because the plan forbids a made-up rate. The Human's first card therefore needs an answer like \"כן, 330 גרם\" — reverse: drop needsRate in proposeCreate and rule 3's gram question in products.md",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D18",
+      "plan": "1025",
+      "type": "seen",
+      "text": "seen: scripts/operator-sim/README.md says not to commit a stand-in cache made from real data, but scripts/operator-sim/cache/ is not in .gitignore, and while it exists kit-manifest-check fails with 'unclassified'. Steps: run any --model standin case, then the manifest check. I deleted the cache my run made",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    }
+  ],
+  "finishedAt": "2026-12-27T12:21:14.840Z",
+  "finalGate": {
+    "ok": true,
+    "command": null,
+    "at": "2026-12-27T12:21:14.841Z",
+    "attempt": 1,
+    "blamed": []
+  }
+}

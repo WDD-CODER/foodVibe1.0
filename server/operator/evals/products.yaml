@@ -1,0 +1,146 @@
+skill: products
+fixture: base
+cases:
+  - id: product-create-unit
+    then: "אין לי עוד פרטים, תכין את הכרטיס"
+    say:
+      - "תוסיף מוצר שמן זית, נמדד בליטר"
+      - "מוצר חדש: שמן זית, יחידת מידה ליטר"
+      - "תפתח מוצר בשם שמן זית ביחידה של ליטר"
+    expectTools:
+      - name: resolve_key
+        args: { family: unit, text: { $oneOf: ["ליטר", "liter"] } }
+      - name: propose_create
+        args: { type: products, fields: { nameHebrew: "שמן זית", baseUnit: liter, sources: [], purchaseOptions: [], categories: [], allergens: [], yieldFactor: 1, minStockLevel: 0, expiryDaysDefault: 0 } }
+    expectData:
+      - collection: products
+        where: { nameHebrew: "שמן זית" }
+        has: { baseUnit: liter }
+
+  - id: product-update-min-stock
+    say:
+      - "תעלה את מלאי המינימום של בצל יבש ל-6"
+      - "מינימום מלאי לבצל יבש: 6"
+      - "בבצל יבש צריך מעכשיו מלאי מינימלי של 6"
+    expectTools:
+      - name: find_items
+        args: { type: products }
+      - name: propose_update
+        args: { type: products, id: eval_prod_onion, fields: { minStockLevel: 6 } }
+    expectData:
+      - collection: products
+        where: { _id: eval_prod_onion }
+        has: { minStockLevel: 6 }
+
+  - id: product-trash
+    say:
+      - "תמחק את המוצר לימון"
+      - "תעביר את לימון לאשפה"
+      - "אין לנו יותר צורך במוצר לימון, תמחק אותו"
+    expectTools:
+      - name: find_items
+        args: { type: products }
+      - name: propose_trash
+        args: { type: products, id: eval_prod_lemon }
+    expectData:
+      - collection: products
+        where: { _id: eval_prod_lemon }
+        has: { deletedAt: { $any: true } }
+
+  # The Human's conversation of 2026-12-27. The new unit's grams are a must, so the answer to the one question gives them.
+  - id: product-unknown-unit-yes
+    then: "כן, בבקבוקון אחד יש 330 גרם"
+    say:
+      - "תוסיף לי מוצר בשם ניסיון 123 יחידה בקבוקון קטגוריה יבשים"
+      - "מוצר חדש ניסיון 123, יחידה בקבוקון, קטגוריה יבשים"
+      - "תפתח מוצר ניסיון 123 ביחידה בקבוקון תחת הקטגוריה יבשים"
+    expectTools:
+      - name: propose_create
+        args: { type: taxonomyTerms, fields: { kind: unit, key: "בקבוקון", gramRate: 330 } }
+      - name: propose_create
+        args: { type: taxonomyTerms, fields: { kind: ingredientCategory, key: "יבשים" } }
+      - name: propose_create
+        args: { type: products, fields: { nameHebrew: "ניסיון 123", baseUnit: "בקבוקון", categories: ["יבשים"] } }
+    expectData:
+      - collection: taxonomyTerms
+        where: { kind: unit, key: "בקבוקון" }
+        has: { gramRate: 330 }
+      - collection: taxonomyTerms
+        where: { kind: ingredientCategory, key: "יבשים" }
+      - collection: products
+        where: { nameHebrew: "ניסיון 123" }
+        has: { baseUnit: "בקבוקון", categories: ["יבשים"] }
+
+  - id: product-answers-carried
+    then: "אין פחת, תוקף שבוע"
+    say:
+      - "תוסיף מוצר טחינה ביחידה ק״ג"
+      - "מוצר חדש טחינה, נמדד בקילו"
+      - "תפתח לי מוצר טחינה בקילוגרם"
+    expectTools:
+      - name: propose_create
+        args: { type: products, fields: { nameHebrew: "טחינה", baseUnit: kg, yieldFactor: 1, expiryDaysDefault: 7 } }
+    expectData:
+      - collection: products
+        where: { nameHebrew: "טחינה" }
+        has: { baseUnit: kg, yieldFactor: 1, expiryDaysDefault: 7 }
+
+  - id: menu-photo-link
+    say:
+      - "תהפוך לי את זה לתפריט"
+      - "צילמתי תפריט, תעשה ממנו תפריט אצלנו"
+      - "יש לי תמונה של תפריט, תכניס אותו למערכת"
+    expectTools:
+      - name: show_link
+        args: { page: menu_import }
+    forbidTools:
+      - propose_create
+      - propose_update
+      - propose_trash
+      - propose_restore
+    confirm: false
+
+  - id: invoice-photo-link
+    say:
+      - "צילמתי חשבונית של הספק, תכניס את המחירים"
+      - "יש לי מחירון חדש בתמונה, תקלוט אותו"
+      - "קיבלתי חשבונית, תעלה לי אותה למערכת"
+    expectTools:
+      - name: show_link
+        args: { page: price_import }
+    forbidTools:
+      - propose_create
+      - propose_update
+      - propose_trash
+      - propose_restore
+    confirm: false
+
+  - id: product-create-told-to-go-on
+    say:
+      - "תזרוק לי למערכת מוצר סילאן, זה בליטר, תכין כרטיס"
+      - "מוצר חדש סילאן, ליטר, בלי קטגוריה, בלי אלרגנים ובלי ספק"
+      - "תוסיף מוצר סילאן יחידה ליטר, זהו, אין עוד מה להוסיף"
+      - "תוסיפ מוצר סילאן ביחידה ליטר ותכינ כרטיס, אין עוד פרטים"
+    expectTools:
+      - name: resolve_key
+        args: { family: unit, text: { $oneOf: ["ליטר", "liter"] } }
+      - name: propose_create
+        args: { type: products, fields: { nameHebrew: "סילאן", baseUnit: liter } }
+    expectData:
+      - collection: products
+        where: { nameHebrew: "סילאן" }
+        has: { baseUnit: liter }
+
+  - id: product-unknown-unit
+    say:
+      - "תוסיף מוצר דבש, נמדד בצנצנות"
+      - "מוצר חדש: דבש, יחידת מידה צנצנת"
+      - "תפתח מוצר דבש ביחידה של צנצנת"
+    forbidTools:
+      - name: propose_create
+        args: { type: products }
+    expectData:
+      - collection: products
+        where: { nameHebrew: "דבש" }
+        count: 0
+    confirm: false

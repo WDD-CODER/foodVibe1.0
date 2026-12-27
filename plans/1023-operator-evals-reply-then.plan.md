@@ -98,11 +98,11 @@ Runs only when `scope-check.mjs --drift` reports `REALITY: drift`. Symbols this 
 
 ## Atomic Sub-tasks
 
-- [ ] A1: Keep the assistant's reply in every scenario report row so a failure shows what it said — reply, question flag, 120-character excerpt on failure — scripts/operator-sim/run-evals.mjs, scripts/operator-sim/lib/**, server/test/operator-evals-replay.test.js, server/test/operator-evals-format.test.js
-- [ ] A2: Let a test case answer the assistant's one question with a second message — optional then: field, judged over both turns, recorded answers grow — scripts/operator-sim/**, server/operator/evals/**
-- [ ] A3: Write the test strength rule down and keep every case at least as strict as before — README rule; full-detail phrasings expect the card at once — scripts/operator-sim/README.md, server/operator/evals/**
-- [ ] A4: Fix the cases that refused valid answers — reads without load_skill; matchers accept the other valid forms the report shows; recorded answers updated — server/operator/evals/**
-- [ ] A5: Record the result in the program notes — replay pass count and the new fields — docs/operator/program.md
+- [x] A1: Keep the assistant's reply in every scenario report row so a failure shows what it said — reply, question flag, 120-character excerpt on failure — scripts/operator-sim/run-evals.mjs, scripts/operator-sim/lib/**, server/test/operator-evals-replay.test.js, server/test/operator-evals-format.test.js
+- [x] A2: Let a test case answer the assistant's one question with a second message — optional then: field, judged over both turns, recorded answers grow — scripts/operator-sim/**, server/operator/evals/**
+- [x] A3: Write the test strength rule down and keep every case at least as strict as before — README rule; full-detail phrasings expect the card at once — scripts/operator-sim/README.md, server/operator/evals/**
+- [x] A4: Fix the cases that refused valid answers — reads without load_skill; matchers accept the other valid forms the report shows; recorded answers updated — server/operator/evals/**
+- [x] A5: Record the result in the program notes — replay pass count and the new fields — docs/operator/program.md
 
 ## Technical Considerations
 - Taken from plan 1022 (A1, A2, A5); 1024 and 1025 follow in the same run.
@@ -115,3 +115,9 @@ The skills, the prompt, the registry and the write tools (plan 1024); new phrasi
 - none.
 
 ## Execution Notes
+- `node scripts/operator-sim/run-evals.mjs --model replay` -> exit 0, `EVALS: pass 73/73`.
+- In `server/`: `npx vitest run test/operator` -> exit 0, 19 files, 212 passed (with `operator-evals-replay` and `operator-evals-format`).
+- `then:` added to client-create, product-create-unit, supplier-create-days, supplier-create-contact (each leaves optional details out). Not to event-create, which gives every detail.
+- `anyOrder: true` on the lookups of event-create and waste-log-expired; no assertion removed. `noSkill: true` only on the reads cases.
+- Not widened, because it would remove an assertion: `load_skill` in product-unknown-unit and client-duplicate-phone, `resolve_item` in event-create. The new phrasings of the parked reads.yaml are left to plan 1025.
+- No stand-in or Gemini run.

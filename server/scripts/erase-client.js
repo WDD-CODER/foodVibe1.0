@@ -3,7 +3,7 @@
  * erase-client.js — Plan 558 (privacy: erase one customer of one business by phone).
  *
  * Deletes every client (live, in Trash or merged into it), request, booking, conversation, message and assistant run
- * record of that person, and anonymises their events (unsets clientId, clientName, clientPhone; the event, its money and history stay).
+ * record of that person, and the assistant's action log rows about that client (plan 1012), and anonymises their events (unsets clientId, clientName, clientPhone; the event, its money and history stay).
  * decisionLog is not touched (no personal fields). Free-text event notes may still name the person: check by hand.
  * Hard deletes are irreversible. Dry run by default (counts only); add --write to apply:
  *   node server/scripts/erase-client.js --target=local --business=<businessId> --phone=<number> [--db=<scratch>] [--write]
@@ -56,6 +56,20 @@ function parseArgs(argv) {
 
 const readAll = (db, name, businessId) => db.collection(name).find({ businessId }).toArray();
 
+/** Does any text inside `value` hold the phone? Separators are ignored. The text is never logged. */
+function holdsPhone(value, key) {
+  if (typeof value === 'string') return value.replace(/[\s\-().+]/g, '').includes(key);
+  if (value === null || typeof value !== 'object') return false;
+  return Object.values(value).some((inner) => holdsPhone(inner, key));
+}
+
+/** Plan 1012: the action log rows of one business that are about an erased client. */
+function actionsAbout(rows, clientIds, key) {
+  const erased = new Set(clientIds);
+  return rows.filter((row) => (row.type === 'clients' && erased.has(row.targetId))
+    || [row.args, row.before, row.after].some((values) => holdsPhone(values, key)));
+}
+
 /** Loads one business's data, plans, and with `write` applies. Returns the counts and the anonymised event ids. */
 async function runErase(db, { businessId, phone, write }) {
   const key = keyOf(phone);
@@ -73,6 +87,7 @@ async function runErase(db, { businessId, phone, write }) {
     const col = db.collection('assistantRuns');
     runs = write ? (await col.deleteMany(theirs)).deletedCount : await col.countDocuments(theirs);
   }
+  const actionIds = actionsAbout(await readAll(db, 'assistantActions', businessId), plan.deleteClients, key).map((r) => r._id);
   if (write) {
     const del = async (name, ids) => { if (ids.length) await db.collection(name).deleteMany({ businessId, _id: { $in: ids } }); };
     await del('clients', plan.deleteClients);
@@ -80,6 +95,7 @@ async function runErase(db, { businessId, phone, write }) {
     await del('bookings', plan.deleteBookings);
     await del('conversations', plan.deleteConversations);
     await del('messages', plan.deleteMessages);
+    await del('assistantActions', actionIds);
     if (plan.anonymiseEvents.length) {
       await db.collection('menuEvents').updateMany(
         { businessId, _id: { $in: plan.anonymiseEvents } },
@@ -95,6 +111,7 @@ async function runErase(db, { businessId, phone, write }) {
       conversations: plan.deleteConversations.length,
       messages: plan.deleteMessages.length,
       runs,
+      actions: actionIds.length,
       events: plan.anonymiseEvents.length,
     },
     anonymisedEventIds: plan.anonymiseEvents,
@@ -112,6 +129,7 @@ function formatResult(result, write) {
     `conversations: ${verb} ${c.conversations}`,
     `messages: ${verb} ${c.messages}`,
     `assistant runs: ${verb} ${c.runs}`,
+    `assistant actions: ${verb} ${c.actions}`,
     `events: ${write ? 'anonymised' : 'would anonymise'} ${c.events}${ids}`,
     'Check by hand: free-text event notes may still name this person.',
     write ? 'Done.' : 'Dry run, nothing written; add --write to apply.',

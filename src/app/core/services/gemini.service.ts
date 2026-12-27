@@ -10,6 +10,7 @@ import {
   type GeminiUsage
 } from '../utils/gemini-usage.util'
 import { downscaleImage } from '../utils/downscale-image.util'
+import { OPERATOR_IMAGE_MAX_BASE64, OPERATOR_IMAGE_MIME_TYPES, type OperatorImage } from '@schemas/ai-operator.schema'
 import type { ParsedResult } from '@models/parsed-result.model'
 import { environment } from '../../../environments/environment'
 import { API } from './http-storage.adapter'
@@ -32,7 +33,12 @@ import type {
   LogisticsExtractResponse
 } from '@schemas/logistics/extract.schema'
 import { INVOICE_FILE_MAX_BASE64, INVOICE_FILE_MIME_TYPES } from '@schemas/ai-invoice-read.schema'
-import type { OperatorConfirmResponse, OperatorProposal, OperatorTurnResponse } from '@schemas/ai-operator.schema'
+import type {
+  OperatorConfirmResponse,
+  OperatorPlan,
+  OperatorTurnResponse,
+  OperatorUndoResponse
+} from '@schemas/ai-operator.schema'
 
 export type MenuImportMime = 'image/jpeg' | 'image/png' | 'image/webp'
 export type VoicePurpose = VoiceTranscribeRequest['purpose']
@@ -285,10 +291,14 @@ export class GeminiService {
   }
 
   /** Plan 1007: one turn of the operator assistant. No retry: a person presses it. Throws the HTTP error as it is. */
-  async operatorTurn(messages: { role: 'user' | 'assistant'; text: string }[]): Promise<OperatorTurnResponse> {
+  async operatorTurn(
+    messages: { role: 'user' | 'assistant'; text: string }[],
+    image?: OperatorImage
+  ): Promise<OperatorTurnResponse> {
     const data = await firstValueFrom(
       this.http_.post<OperatorTurnResponse>(`${this.authBase_}${API.ai('operator/turn')}`, {
         messages,
+        ...(image && { image }),
         ...this.modelParam_()
       })
     )
@@ -296,10 +306,29 @@ export class GeminiService {
     return data
   }
 
-  /** Plan 1007: writes the change the member confirmed (no model call, so no usage count). */
-  operatorConfirm(proposal: OperatorProposal): Promise<OperatorConfirmResponse> {
+  /**
+   * Plan 1018: a photo ready to ride with an operator turn, shrunk once more when it is still too big.
+   * Throws `image_type` for anything but JPEG, PNG or WEBP and `image_too_large` when shrinking was not enough.
+   */
+  async encodeOperatorImage(file: File): Promise<OperatorImage> {
+    if (!OPERATOR_IMAGE_MIME_TYPES.some((type) => type === file.type)) throw new Error('image_type')
+    let image = await this.encodeImage_(file)
+    if (image.imageBase64.length > OPERATOR_IMAGE_MAX_BASE64) image = await this.encodeImage_(file, 900, 0.6)
+    if (image.imageBase64.length > OPERATOR_IMAGE_MAX_BASE64) throw new Error('image_too_large')
+    return { mimeType: image.mimeType as OperatorImage['mimeType'], base64: image.imageBase64 }
+  }
+
+  /** Plans 1007, 1014: writes the plan the member confirmed (no model call, so no usage count). */
+  operatorConfirm(plan: OperatorPlan): Promise<OperatorConfirmResponse> {
     return firstValueFrom(
-      this.http_.post<OperatorConfirmResponse>(`${this.authBase_}${API.ai('operator/confirm')}`, { proposal })
+      this.http_.post<OperatorConfirmResponse>(`${this.authBase_}${API.ai('operator/confirm')}`, { plan })
+    )
+  }
+
+  /** Plan 1014: takes the assistant's last step back; `stepId` is the id of its confirmed proposal (no model call). */
+  operatorUndo(stepId: string): Promise<OperatorUndoResponse> {
+    return firstValueFrom(
+      this.http_.post<OperatorUndoResponse>(`${this.authBase_}${API.ai('operator/undo')}`, { stepId })
     )
   }
 

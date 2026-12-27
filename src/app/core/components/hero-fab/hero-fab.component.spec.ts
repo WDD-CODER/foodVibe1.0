@@ -21,6 +21,10 @@ const CHAT = {
   errorKey: signal(null),
   isUnavailable: signal(false),
   pending: signal(null),
+  result: signal(null),
+  isUndoing: signal(false),
+  links: signal([]),
+  attachment: signal(null),
   canRetry: signal(false),
   draft: signal('')
 }

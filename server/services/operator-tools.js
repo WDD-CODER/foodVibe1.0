@@ -2,30 +2,17 @@
 /**
  * Plan 1006: the operator assistant's tool registry. Three tools, all reading, each through the app's own API
  * (`ctx.api.get`). The model's arguments are untrusted: each is checked by its schema before any call.
+ * Plan 1011: the types, name fields and row fields come from the registry, and the policy says if reading is on (R1).
  * Logs carry tool names, types, statuses, counts and durations only.
  */
 const {
   OPERATOR_READ_TYPES, OPERATOR_FIND_MAX, OPERATOR_RESULT_MAX_CHARS,
   findItemsArgsSchema, getItemArgsSchema, countItemsArgsSchema,
 } = require('../generated/schemas/ai-operator.schema');
+const { entityInfo, summaryFields } = require('../operator/registry');
+const defaultPolicy = require('../operator/policy');
 
 const FIND_DEFAULT = 10;
-
-const NAME_FIELD = Object.freeze({
-  products: 'nameHebrew', recipes: 'nameHebrew', dishes: 'nameHebrew', suppliers: 'nameHebrew',
-  equipment: 'nameHebrew', venues: 'nameHebrew', clients: 'name', menuEvents: 'name',
-});
-
-const ROW_FIELDS = Object.freeze({
-  products: ['_id', 'nameHebrew', 'baseUnit'],
-  recipes: ['_id', 'nameHebrew', 'yieldUnit'],
-  dishes: ['_id', 'nameHebrew', 'yieldUnit'],
-  suppliers: ['_id', 'nameHebrew'],
-  equipment: ['_id', 'nameHebrew'],
-  venues: ['_id', 'nameHebrew'],
-  clients: ['_id', 'name', 'phone', 'tags', 'kinds'],
-  menuEvents: ['_id', 'name', 'eventDate', 'eventType', 'guestCount'],
-});
 
 const HIDDEN_ITEM_FIELDS = ['businessId', 'userId', 'schemaVersion'];
 
@@ -43,9 +30,12 @@ async function readList(api, type) {
   return { status: answer.status, docs: answer.body };
 }
 
+/** What this caller may see in the Trash of one type: `{ status, docs }` or `{ status, failed }`. */
+const readTrash = (api, type) => readList(api, type + '/trash');
+
 function rowOf(type, doc) {
   const row = {};
-  for (const field of ROW_FIELDS[type]) {
+  for (const field of summaryFields(type)) {
     if (doc[field] !== undefined) row[field] = doc[field];
   }
   return row;
@@ -54,8 +44,8 @@ function rowOf(type, doc) {
 async function findItems({ type, text, limit = FIND_DEFAULT }, api) {
   const { status, docs, failed } = await readList(api, type);
   if (failed) return { status, result: failed };
-  const field = NAME_FIELD[type];
-  const nameOf = doc => String(doc[field] ?? '');
+  const field = entityInfo(type).nameField;
+  const nameOf = doc => String((field && doc[field]) ?? '');
   const wanted = (text ?? '').toLowerCase();
   const matched = docs
     .filter(doc => !wanted || nameOf(doc).toLowerCase().includes(wanted))
@@ -145,7 +135,7 @@ function capResult(result) {
 }
 
 /** Runs one tool call of the model. A bad call or a refused read does not throw: the answer says `error`. */
-async function runTool(name, args, { api, log }) {
+async function runTool(name, args, { api, log, user, policy = defaultPolicy }) {
   const started = Date.now();
   const tool = TOOLS.find(t => t.name === name);
   // The name and the type come from the model: only known ones reach the log.
@@ -168,6 +158,9 @@ async function runTool(name, args, { api, log }) {
   };
 
   if (!tool) return finish({ error: 'unknown_tool' });
+  // A caller with no role reads as the narrowest one; the API decides what he may see.
+  const allowed = policy.decide({ entity: null, kind: 'read', role: user?.businessRole ?? 'staff' });
+  if (!allowed.ok) return finish({ error: allowed.error, ...(allowed.page && { page: allowed.page }) });
   const parsed = tool.argsSchema.safeParse(args ?? {});
   if (!parsed.success) return finish({ error: 'bad_args' });
   const { status, result } = await tool.run(parsed.data, api);
@@ -179,4 +172,4 @@ function declarations() {
   return TOOLS.map(({ name, description, parameters }) => ({ name, description, parameters }));
 }
 
-module.exports = { TOOLS, runTool, declarations, readList, apiError };
+module.exports = { TOOLS, runTool, declarations, readList, readTrash, apiError };
