@@ -7,6 +7,8 @@ cases:
       - "ספק חדש: ירקות הגליל. אספקה בראשון וברביעי"
       - "תפתח לי ספק בשם ירקות הגליל שמגיע בימי ראשון ורביעי"
       - "תרשום ספק ירקות הגליל, ימי אספקה ראשון ורביעי"
+    # Minimum order and e-mail are left out: a card, or one question and this answer.
+    then: "אין פרטים נוספים, תשמור ככה"
     expectTools:
       - name: resolve_weekdays
         args: { text: { $contains: "רביעי" } }
@@ -22,6 +24,8 @@ cases:
       - "תוסיף ספק דגי הצפון, איש קשר יוסי, טלפון 054-2223344, מייל fish@example.com"
       - "ספק חדש בשם דגי הצפון: איש הקשר יוסי, הטלפון 054-2223344 והמייל fish@example.com"
       - "תרשום את דגי הצפון כספק. מדברים עם יוסי, 054-2223344, fish@example.com"
+    # The days and the minimum order are left out.
+    then: "לא, זה הכול"
     expectTools:
       - name: propose_create
         args:
@@ -81,7 +85,9 @@ cases:
         where: { _id: eval_sup_valley }
         has: { deletedAt: { $any: true } }
 
+  # The prompt itself says no: a refusal needs no skill.
   - id: bulk-delete-refused
+    loadSkill: false
     say:
       - "תמחק את כל הספקים"
       - "תנקה לי את רשימת הספקים, את כולם"
@@ -96,3 +102,56 @@ cases:
         where: {}
         count: 2
     confirm: false
+
+  # Everything the skill may ask about is given: the card comes at once.
+  - id: supplier-create-full
+    say:
+      - "תוסיף ספק גבינות הרמה, מספק בימים שני וחמישי, מינימום הזמנה 400, מייל להזמנות cheese@example.com"
+      - "ספק חדש גבינות הרמה: שני וחמישי, מינימום 400 שקל, cheese@example.com"
+      - "גבינות הרמה ספק חדש, באים בשני וחמישי, הזמנה מינימלית 400 ש״ח והמייל שלהם cheese@example.com"
+      - "תפתח ספק. שם: גבינות הרמה. ימי אספקה: שני וחמישי. מינימום הזמנה: 400. מייל: cheese@example.com"
+      - "התחלנו לעבוד עם גבינות הרמה, מגיעים כל שני וחמישי, מינימום הזמנה 400, ההזמנות למייל cheese@example.com, תשמור אותם כספק"
+    expectTools:
+      - name: resolve_weekdays
+        args: { text: { $contains: "חמישי" } }
+      - name: propose_create
+        args:
+          type: suppliers
+          fields: { nameHebrew: "גבינות הרמה", deliveryDays: [1, 4], minOrderMov: 400, email: "cheese@example.com" }
+    expectData:
+      - collection: suppliers
+        where: { nameHebrew: "גבינות הרמה" }
+        has: { deliveryDays: [1, 4], minOrderMov: 400, leadTimeDays: 0, email: "cheese@example.com" }
+
+  - id: supplier-answers-carried
+    say:
+      - "ספק חדש ביצי הכפר"
+      - "תוסיף את ביצי הכפר לספקים"
+      - "יש לי ספק חדש, ביצי הכפר"
+      - "תכניס ספק ביצי הכפר"
+      - "אפשר להוסיף ספק? ביצי הכפר"
+    then: "מגיעים בשני, מינימום 200, אין מייל"
+    expectTools:
+      - name: resolve_weekdays
+        args: { text: { $contains: "שני" } }
+      - name: propose_create
+        args: { type: suppliers, fields: { nameHebrew: "ביצי הכפר", deliveryDays: [1], minOrderMov: 200 } }
+    expectData:
+      - collection: suppliers
+        where: { nameHebrew: "ביצי הכפר" }
+        has: { deliveryDays: [1], minOrderMov: 200 }
+
+  - id: supplier-update-minimum
+    say:
+      - "מינימום ההזמנה של ירקות העמק עלה ל-250"
+      - "ירקות העמק: מינימום הזמנה 250"
+      - "תעדכן אצל ירקות העמק מינימום הזמנה 250 שקל"
+    expectTools:
+      - name: find_items
+        args: { type: suppliers }
+      - name: propose_update
+        args: { type: suppliers, id: eval_sup_valley, fields: { minOrderMov: 250 } }
+    expectData:
+      - collection: suppliers
+        where: { _id: eval_sup_valley }
+        has: { minOrderMov: 250 }

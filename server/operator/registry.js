@@ -62,9 +62,36 @@ const ALLOWED_VALUES = Object.freeze({ purchaseOrders: { status: ['draft'] } });
 /** Text fields where '' is a value of its own: no station means the general one. */
 const EMPTY_IS_A_VALUE = new Set(['recipes.defaultStation', 'dishes.defaultStation']);
 
+const NEW_RECIPE = { steps: [], defaultStation: '', isApproved: false };
+
+/**
+ * What the app's own form saves when the member leaves a field alone (plan 1022): a field here is never asked for as a
+ * must. The musts are what is left: what the form refuses to save without.
+ */
 const CREATE_DEFAULTS = Object.freeze({
   suppliers: () => ({ deliveryDays: [], minOrderMov: 0, leadTimeDays: 0 }),
+  // product-form.component.ts and util.service.ts `getEmptyProduct`
+  products: () => ({
+    sources: [], purchaseOptions: [], categories: [], allergens: [], yieldFactor: 1, minStockLevel: 0, expiryDaysDefault: 0,
+  }),
+  // client-form.component.ts
+  clients: () => ({ clientType: 'private' }),
+  // recipe-form.service.ts; the form does not save a recipe without ingredients, nor a preparation without its yield
+  recipes: () => ({ ...NEW_RECIPE, yieldUnit: 'gram' }),
+  dishes: () => ({ ...NEW_RECIPE, yieldAmount: 1, yieldUnit: 'מנה' }),
+  // new-inquiry-dialog.component.ts
+  menuEvents: () => ({ eventType: '', servingType: '', guestCount: 0, sections: [] }),
+  // equipment-form.component.ts, venue-form.component.ts
+  equipment: () => ({ category: 'tool', ownedQuantity: 1, isConsumable: false }),
+  venues: () => ({ environmentType: 'outdoor_field', availableInfrastructure: [] }),
+  taxonomyTerms: () => ({ sortOrder: 0 }),
 });
+
+/** A new unit weighs 1 gram until the owner sets its weight: what the app counts for a unit with no rate. */
+const NEW_UNIT_RATE = 1;
+
+/** What a new item gets beyond the member's values. */
+const createDefaults = type => CREATE_DEFAULTS[type]?.() ?? {};
 
 const MONEY_ROLES = new Set(['owner', 'consultant']);
 const PLAIN_KINDS = Object.freeze({ string: 'text', number: 'number', boolean: 'boolean' });
@@ -150,11 +177,13 @@ function fieldsOf(type, shapes) {
     return Object.fromEntries(Object.entries(shape).map(([name, schema]) => [name, describe(schema, prefix + name)]));
   }
 
+  const defaults = createDefaults(type);
   const members = shapes.map(shape => walk(shape));
   const names = [...new Set(members.flatMap(member => Object.keys(member)))];
   return Object.fromEntries(names.map(name => {
     const all = members.filter(member => member[name]).map(member => member[name]);
-    const field = { ...all[0], required: all.length === members.length && all.every(f => f.required) };
+    const isMust = all.length === members.length && all.every(f => f.required) && !Object.hasOwn(defaults, name);
+    const field = { ...all[0], required: isMust };
     if (all.length > 1 && all.every(f => f.values)) field.values = [...new Set(all.flatMap(f => f.values))];
     const allowed = ALLOWED_VALUES[type]?.[name];
     return [name, allowed ? { ...field, values: allowed } : field];
@@ -193,9 +222,6 @@ function writableFields(type, role) {
   return Object.fromEntries(Object.entries(fields)
     .filter(([name, field]) => !isServerField(type, name) && (!field.money || MONEY_ROLES.has(role))));
 }
-
-/** What a new item gets beyond the member's values. */
-const createDefaults = type => CREATE_DEFAULTS[type]?.() ?? {};
 
 const isBlank = value => value === null || (typeof value === 'string' && value.trim() === '');
 
@@ -257,8 +283,9 @@ function checkFields({ type, fields, mode, role }) {
   }
   if (mode !== 'create') return { ok: true, fields: clean };
 
-  const defaults = createDefaults(type);
-  const missing = Object.keys(writable).filter(name => writable[name].required && !(name in clean) && !(name in defaults));
+  // Only a unit has a rate, so this default cannot be one of the whole type.
+  if (type === 'taxonomyTerms' && clean.kind === 'unit') clean.gramRate ??= NEW_UNIT_RATE;
+  const missing = Object.keys(writable).filter(name => writable[name].required && !(name in clean));
   const broken = missing.length === 0 ? brokenRule(type, clean) : null;
   if (broken) return { ok: false, error: 'bad_args', field: broken, reason: 'does not fit the other values' };
   return { ok: true, fields: clean, missing };
@@ -302,9 +329,7 @@ function describeField(name, field) {
 /** One line per type for the model: the fields it may write, their kind, `*` for a required one. */
 function describeForPrompt(types, role) {
   return types.map(type => {
-    const defaults = createDefaults(type);
-    const fields = Object.entries(writableFields(type, role))
-      .map(([name, field]) => describeField(name, { ...field, required: field.required && !(name in defaults) }));
+    const fields = Object.entries(writableFields(type, role)).map(([name, field]) => describeField(name, field));
     return `${type}: ${fields.join(', ')}`;
   }).join('\n');
 }

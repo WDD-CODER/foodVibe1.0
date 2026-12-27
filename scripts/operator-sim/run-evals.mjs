@@ -73,7 +73,9 @@ function writeScripted(chosen) {
 /** The key and the spend rules of `gemini` mode. The key is never printed. */
 function geminiKey(flags, chosen) {
   const { OPERATOR_TOOL_ROUNDS } = require(join(ROOT, 'server/generated/schemas/ai-operator.schema.js'))
-  const calls = chosen.length * (OPERATOR_TOOL_ROUNDS + 1)
+  // A case with `then` may take two turns.
+  const turns = chosen.reduce((sum, { evalCase }) => sum + (evalCase.then === undefined ? 1 : 2), 0)
+  const calls = turns * (OPERATOR_TOOL_ROUNDS + 1)
   console.log(`gemini: ${chosen.length} phrasings, at most ${calls} model calls`)
   const key = qaCredential('GEMINI_API_KEY', ROOT)
   if (!key) throw new Error('GEMINI_API_KEY is not set (environment or server/.env)')

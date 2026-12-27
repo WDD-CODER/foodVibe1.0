@@ -72,13 +72,21 @@ async function resetBusiness({ db, businessId, buildFixture }, fixture) {
 async function play({ file, evalCase, text }, { baseUrl, db, signToken, proxy, businessId }) {
   const token = signToken({ userId: `eval_user_${++users}`, businessId, businessRole: 'owner' })
   const url = `${baseUrl}/api/v1/ai/operator`
-  const turn = await post(`${url}/turn`, token, { messages: [{ role: 'user', text }] })
+  const messages = [{ role: 'user', text }]
+  const first = await post(`${url}/turn`, token, { messages })
+  let turn = first
+  // The assistant may ask one question before the card; `then` is the member's answer to it.
+  const isTextOnly = first.status === 200 && !first.body?.plan && !first.body?.proposal && Boolean(first.body?.reply)
+  if (evalCase.then !== undefined && isTextOnly) {
+    messages.push({ role: 'assistant', text: first.body.reply }, { role: 'user', text: evalCase.then })
+    turn = await post(`${url}/turn`, token, { messages })
+  }
   const { plan, proposal } = turn.body ?? {}
   const confirmed = evalCase.confirm && turn.status === 200 && (plan || proposal)
     ? await post(`${url}/confirm`, token, plan ? { plan } : { proposal })
     : null
   const observed = proxy.observed()
-  const steps = turn.body?.steps ?? []
+  const steps = [first, ...(turn === first ? [] : [turn])].flatMap(({ body }) => body?.steps ?? [])
   const actionLog = (await collectionNames(db)).includes('assistantActions')
     ? await db.collection('assistantActions').countDocuments({ businessId })
     : null
@@ -87,6 +95,7 @@ async function play({ file, evalCase, text }, { baseUrl, db, signToken, proxy, b
   })
   return {
     ...checked, calls: observed, answers: proxy.answers(), steps, proposal, plan, actionLog,
+    reply: turn.body?.reply, ...(turn !== first && { firstReply: first.body.reply }),
     limited: turn.status === 429 || confirmed?.status === 429,
   }
 }

@@ -154,6 +154,31 @@ describe('operator skills', () => {
     }
   });
 
+  it('a skill asks for at most three optional details and none of them is internal', () => {
+    for (const { id, slots } of allSkills().filter(skill => skill.tools.includes('propose_create'))) {
+      const optional = slots.filter(slot => !slot.required).map(slot => slot.name);
+      // An event's client is asked for as a must (rule 4 of the skill); a serving type is taken when it is said.
+      const asked = optional.filter(name => id !== 'events-intake' || !['clientId', 'servingType'].includes(name));
+      expect(asked.length, id).toBeLessThanOrEqual(3);
+      for (const name of ['yieldFactor', 'minStockLevel', 'expiryDaysDefault', 'purchaseOptions']) expect(optional, id).not.toContain(name);
+    }
+  });
+
+  it('the required slots of a skill are the musts of the registry', () => {
+    const typeOf = { products: 'products', suppliers: 'suppliers', clients: 'clients', 'events-intake': 'menuEvents' };
+    for (const [id, type] of Object.entries(typeOf)) {
+      const slots = allSkills().find(skill => skill.id === id).slots.filter(slot => slot.required).map(slot => slot.name);
+      const musts = Object.entries(writableFields(type, 'owner')).filter(([, field]) => field.required).map(([name]) => name);
+      expect(slots.sort(), id).toEqual(musts.sort());
+    }
+  });
+
+  it('the skills that delete refuse many at once', () => {
+    for (const id of ['suppliers', 'clients', 'products']) {
+      expect(allSkills().find(skill => skill.id === id).body).toMatch(/delete all the .* is refused: propose nothing/);
+    }
+  });
+
   it('an action belongs to one skill', () => {
     const owned = allSkills().flatMap(skill => skill.actions);
     expect(new Set(owned).size).toBe(owned.length);

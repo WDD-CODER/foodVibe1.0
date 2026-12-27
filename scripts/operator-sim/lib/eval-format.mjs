@@ -109,10 +109,11 @@ function dataRow(row, fail) {
   return row
 }
 
-function parseCase(raw, fileName, seen) {
+function parseCase(raw, fileName, { seen, loadSkill }) {
   const id = isObject(raw) && typeof raw.id === 'string' ? raw.id : undefined
   const fail = reason => { throw new Error(`${fileName}: ${id ?? 'file'}: ${reason}`) }
-  checkKeys(raw, ['id', 'say', 'expectTools', 'expectData', 'forbidTools', 'expectReply', 'confirm'], 'a case', fail)
+  checkKeys(raw, ['id', 'say', 'then', 'expectTools', 'expectData', 'forbidTools', 'expectReply', 'confirm', 'loadSkill'], 'a case',
+    fail)
   if (!id) fail('a case has no id')
   if (!KEBAB.test(id)) fail('the id is not kebab-case')
   if (seen.has(id)) fail('duplicate id')
@@ -122,6 +123,8 @@ function parseCase(raw, fileName, seen) {
   if (say.length < SAY_MIN || say.length > SAY_MAX) fail(`say holds ${SAY_MIN} to ${SAY_MAX} phrasings`)
   if (!say.every(text => typeof text === 'string' && HEBREW.test(text))) fail('every say is a Hebrew text')
 
+  if (raw.then !== undefined && !(typeof raw.then === 'string' && HEBREW.test(raw.then))) fail('then is not a Hebrew text')
+
   const expectTools = listOf(raw.expectTools, 'expectTools', fail).map(entry => toolEntry(entry, 'expectTools', fail))
   if (expectTools.length > TOOLS_MAX) fail(`at most ${TOOLS_MAX} expectTools`)
 
@@ -130,10 +133,14 @@ function parseCase(raw, fileName, seen) {
   const expectData = listOf(raw.expectData, 'expectData', fail).map(row => dataRow(row, fail))
 
   if (raw.expectReply !== undefined) checkMatchers(raw.expectReply, fail)
-  if (raw.confirm !== undefined && typeof raw.confirm !== 'boolean') fail('confirm is not a boolean')
+  for (const name of ['confirm', 'loadSkill']) {
+    if (raw[name] !== undefined && typeof raw[name] !== 'boolean') fail(`${name} is not a boolean`)
+  }
 
   return {
     id, say, expectTools, expectData, forbidTools,
+    loadSkill: raw.loadSkill ?? loadSkill,
+    ...(raw.then !== undefined && { then: raw.then }),
     expectReply: raw.expectReply,
     confirm: raw.confirm ?? expectData.length > 0,
   }
@@ -148,12 +155,16 @@ export function parseEvalFile(text, fileName, { seen = new Set() } = {}) {
   } catch (err) {
     fail(`not YAML (${err.reason ?? 'parse error'})`)
   }
-  checkKeys(doc, ['skill', 'fixture', 'cases'], 'the file', fail)
+  checkKeys(doc, ['skill', 'fixture', 'loadSkill', 'cases'], 'the file', fail)
   if (typeof doc.skill !== 'string' || !doc.skill) fail('no skill')
   if (typeof doc.fixture !== 'string' || !doc.fixture) fail('no fixture')
+  // Plan 1022: `loadSkill: false`, on the file or on one case, is for what needs no skill: reading, or a plain refusal.
+  const { loadSkill = true } = doc
+  if (typeof loadSkill !== 'boolean') fail('loadSkill is not a boolean')
   const cases = listOf(doc.cases, 'cases', fail)
   if (cases.length === 0) fail('no cases')
-  return { skill: doc.skill, fixture: doc.fixture, fileName, cases: cases.map(one => parseCase(one, fileName, seen)) }
+  const context = { seen, loadSkill }
+  return { skill: doc.skill, fixture: doc.fixture, fileName, cases: cases.map(one => parseCase(one, fileName, context)) }
 }
 
 /** The skill ids the assistant has (plan 1013), as an owner sees them. */

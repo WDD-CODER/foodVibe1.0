@@ -129,7 +129,9 @@ describe('operator policy', () => {
 
   it('the registry knows the writable types', () => {
     const suppliers = entityInfo('suppliers');
-    expect(suppliers.fields.deliveryDays).toMatchObject({ kind: 'weekdays', required: true });
+    // Plan 1022: the supplier form saves without days, so they are not a must.
+    expect(suppliers.fields.deliveryDays).toMatchObject({ kind: 'weekdays', required: false });
+    expect(suppliers.fields.nameHebrew.required).toBe(true);
     expect(suppliers.fields.minOrderMov.kind).toBe('number');
     expect(entityInfo('clients').fields.phone.required).toBe(true);
     expect(entityInfo('products').fields.baseUnit).toMatchObject({ kind: 'key', keyFamily: 'unit' });
@@ -188,7 +190,11 @@ describe('operator policy', () => {
 
   it('a create names what is missing, without the fixed defaults', () => {
     expect(createDefaults('suppliers')).toEqual({ deliveryDays: [], minOrderMov: 0, leadTimeDays: 0 });
-    expect(createDefaults('products')).toEqual({});
+    expect(createDefaults('products')).toEqual({
+      sources: [], purchaseOptions: [], categories: [], allergens: [], yieldFactor: 1, minStockLevel: 0, expiryDaysDefault: 0,
+    });
+    expect(createDefaults('purchaseOrders')).toEqual({});
+    expect(check('products', { minStockLevel: 3 }, 'create').missing).toEqual(['nameHebrew', 'baseUnit']);
     expect(check('suppliers', { phone: '050' }, 'create').missing).toEqual(['nameHebrew']);
     expect(check('clients', { name: 'דנה' }, 'create').missing).toEqual(['phone']);
     // The general station is the empty text, so a recipe without one can still be made.

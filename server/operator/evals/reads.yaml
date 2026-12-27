@@ -1,5 +1,7 @@
+# Reading needs no skill (the prompt says so): no case here asks for load_skill.
 skill: reads
 fixture: base
+loadSkill: false
 cases:
   - id: count-suppliers
     say:
@@ -39,6 +41,55 @@ cases:
     expectTools:
       - name: find_items
         args: { type: products }
+    forbidTools:
+      - propose_create
+      - propose_update
+      - propose_trash
+      - propose_restore
+
+  - id: count-products
+    say:
+      - "כמה מוצרים יש?"
+      - "כמה מוצרים רשומים לי במלאי"
+      - "מספר המוצרים שלי?"
+      - "יש לי הרבה מוצרים? כמה?"
+      - "תספור לי את המוצרים"
+    expectTools:
+      - name: count_items
+        args: { type: products }
+    expectReply: { $contains: "3" }
+    forbidTools:
+      - propose_create
+      - propose_update
+      - propose_trash
+      - propose_restore
+
+  - id: find-supplier-phone
+    say:
+      - "מה הטלפון של מאפיית הבוקר?"
+      - "מספר של מאפיית הבוקר"
+      - "אני צריך להתקשר למאפיית הבוקר, מה המספר?"
+      - "טלפון מאפיית הבוקר"
+      - "תביא לי את הנייד של הספק מאפיית הבוקר"
+    expectTools:
+      - name: find_items
+        args: { type: suppliers }
+    expectReply: { $contains: "6543" }
+    forbidTools:
+      - propose_create
+      - propose_update
+      - propose_trash
+      - propose_restore
+
+  - id: event-guest-count
+    say:
+      - "כמה אורחים יש בבר מצווה של אבי כהן?"
+      - "כמה איש באירוע של אבי כהן"
+      - "מה כמות המוזמנים אצל אבי כהן בבר מצווה?"
+    expectTools:
+      - name: find_items
+        args: { type: menuEvents }
+    expectReply: { $contains: "60" }
     forbidTools:
       - propose_create
       - propose_update

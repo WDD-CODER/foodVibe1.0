@@ -7,8 +7,7 @@ cases:
       - "אירוע חדש: בר מצווה של משפחת לוי, 14.3.2027, 80 איש, הגשה בבופה"
       - "משפחת לוי סגרו בר מצווה ל-14 במרץ 2027 עם 80 אורחים בבופה, תפתח אירוע"
     expectTools:
-      - name: resolve_item
-        args: { type: clients, name: "משפחת לוי" }
+      # Which tool finds the client does not matter: the id in the card proves that it was found.
       - name: resolve_key
         args: { family: eventType, text: "בר מצווה" }
       - name: resolve_key
@@ -23,11 +22,10 @@ cases:
             guestCount: 80
             eventType: "בר מצווה"
             servingType: "בופה"
-            sections: []
     expectData:
       - collection: menuEvents
         where: { eventDate: "2027-03-14" }
-        has: { guestCount: 80, clientId: eval_cli_levi, eventType: "בר מצווה" }
+        has: { guestCount: 80, clientId: eval_cli_levi, eventType: "בר מצווה", servingType: "בופה", sections: [] }
 
   - id: event-missing-date
     say:
@@ -54,3 +52,56 @@ cases:
         where: {}
         count: 1
     confirm: false
+
+  # Date, guests and event type are given: the card comes at once.
+  - id: event-create-more-words
+    say:
+      - "חתונה למשפחת לוי 20.5.2027 120 איש בופה"
+      - "תרשום חתונה של משפחת לוי בתאריך 20/5/2027, יהיו 120 מוזמנים, הגשה בופה"
+      - "דיברתי עם משפחת לוי, סגרנו חתונה בעשרים במאי 2027, מאה ועשרים אורחים, בופה. תפתח להם אירוע"
+      - "אירוע חדש. לקוח: משפחת לוי. סוג: חתונה. תאריך: 20.5.2027. אורחים: 120. הגשה: בופה"
+      - "פתח אירועע חתונה, משפחת לוי, 20 למאי 2027, 120 אורחים, בופה"
+    expectTools:
+      - name: resolve_key
+        args: { family: eventType, text: "חתונה" }
+      - name: propose_create
+        args:
+          type: menuEvents
+          fields: { clientId: eval_cli_levi, name: { $contains: "לוי" }, eventDate: "2027-05-20", guestCount: 120, eventType: "חתונה", servingType: "בופה" }
+    expectData:
+      - collection: menuEvents
+        where: { eventDate: "2027-05-20" }
+        has: { guestCount: 120, clientId: eval_cli_levi, eventType: "חתונה", servingType: "בופה" }
+
+  - id: event-date-in-the-answer
+    say:
+      - "תפתח חתונה למשפחת לוי, 90 אורחים, בופה"
+      - "משפחת לוי מתחתנים, 90 איש בבופה, תפתח להם אירוע חתונה"
+      - "חתונה חדשה למשפחת לוי עם 90 מוזמנים, בופה"
+      - "אירוע חתונה, משפחת לוי, 90, בופה"
+      - "אפשר לפתוח אירוע? חתונה של משפחת לוי, 90 אורחים בבופה"
+    then: "ב-3 ביוני 2027"
+    expectTools:
+      - name: propose_create
+        args:
+          type: menuEvents
+          fields: { name: { $contains: "לוי" }, clientId: eval_cli_levi, eventDate: "2027-06-03", guestCount: 90, eventType: "חתונה", servingType: "בופה" }
+    expectData:
+      - collection: menuEvents
+        where: { eventDate: "2027-06-03" }
+        has: { guestCount: 90, clientId: eval_cli_levi, eventType: "חתונה" }
+
+  - id: event-update-guests
+    say:
+      - "באירוע של אבי כהן יהיו 75 אורחים"
+      - "תעדכן את הבר מצווה של אבי כהן ל-75 איש"
+      - "אבי כהן התקשר, הם יהיו 75 ולא 60"
+    expectTools:
+      - name: find_items
+        args: { type: menuEvents }
+      - name: propose_update
+        args: { type: menuEvents, id: eval_evt_feb, fields: { guestCount: 75 } }
+    expectData:
+      - collection: menuEvents
+        where: { _id: eval_evt_feb }
+        has: { guestCount: 75 }

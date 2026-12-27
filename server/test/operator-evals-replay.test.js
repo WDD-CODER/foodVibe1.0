@@ -22,6 +22,7 @@ let ctx;
 let runEvalSet;
 let readCassette;
 let cassetteFile;
+let reportOf;
 const NAMES = ['PORT', 'GEMINI_BASE_URL', 'CLAUDE_BIN'];
 const before = Object.fromEntries(NAMES.map(name => [name, process.env[name]]));
 
@@ -29,8 +30,9 @@ beforeAll(async () => {
   const app = await buildTestApp();
   server = app.listen(0);
   await new Promise(resolve => server.once('listening', resolve));
-  const [format, runner, cassette, door] = await Promise.all(
-    ['eval-format.mjs', 'eval-run.mjs', 'cassette.mjs', 'model-proxy.mjs'].map(load));
+  const [format, runner, cassette, door, check] = await Promise.all(
+    ['eval-format.mjs', 'eval-run.mjs', 'cassette.mjs', 'model-proxy.mjs', 'eval-check.mjs'].map(load));
+  ({ reportOf } = check);
   ({ runEvalSet, cassetteFile } = runner);
   ({ readCassette } = cassette);
   proxy = await door.startModelProxy({ mode: 'script' });
@@ -130,6 +132,38 @@ describe('plan 1015: the evals on their recorded answers', () => {
     });
     const [trash] = await replay({ cassettes: trashes, filters: { cases: ['client-no-phone'], phrasing: 1 } });
     expect(trash.reasons).toEqual(['forbid: propose_trash called']);
+  });
+
+  it('a failure keeps the reply', async () => {
+    const answers = [{ text: 'אכין את הכרטיס מיד' }];
+    const textOnly = { suppliers: { skill: 'suppliers', source: 'scripted', cases: { 'supplier-create-full#1': answers } } };
+    const results = await replay({ cassettes: textOnly, filters: { cases: ['supplier-create-full'], phrasing: 1 } });
+    expect(results[0].ok).toBe(false);
+    expect(results[0].reasons).toContain('confirm: no proposal in the turn');
+    const [row] = reportOf(results, { mode: 'replay' }).phrasings;
+    expect(row).toMatchObject({ ok: false, reply: 'אכין את הכרטיס מיד' });
+    expect(row).not.toHaveProperty('question');
+  });
+
+  it('the answer of the member is sent only after a text', async () => {
+    const filters = { cases: [DAYS_CASE], phrasing: 1 };
+    const [asked] = await replay({ filters });
+    expect(asked).toMatchObject({ ok: true, firstReply: 'יש עוד פרטים?', reply: 'ok' });
+    expect(asked.steps.filter(step => step.tool === 'load_skill')).toHaveLength(2);
+
+    const atOnce = changed('suppliers', DAYS_CASE, answers => answers.splice(0, 2));
+    const [direct] = await replay({ cassettes: atOnce, filters });
+    expect(direct.ok).toBe(true);
+    expect(direct).not.toHaveProperty('firstReply');
+  });
+
+  it('a case with every detail does not accept a question', async () => {
+    for (const id of ['supplier-create-full', 'client-create-full', 'product-create-full', 'event-create', 'event-create-more-words']) {
+      const found = files.flatMap(file => file.cases).find(one => one.id === id);
+      expect(found, id).not.toHaveProperty('then');
+      expect(found.confirm, id).toBe(true);
+      expect(found.expectTools.at(-1).name, id).toBe('propose_create');
+    }
   });
 
   it('replay needs no model', async () => {

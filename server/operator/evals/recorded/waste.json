@@ -301,6 +301,496 @@
       {
         "text": "ok"
       }
+    ],
+    "waste-log-more-words#1": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "waste"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "resolve_item",
+            "args": {
+              "type": "products",
+              "name": "לימון"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "resolve_key",
+            "args": {
+              "family": "wasteReason",
+              "text": "התקלקל"
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "waste-log-more-words#2": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "waste"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "resolve_item",
+            "args": {
+              "type": "products",
+              "name": "לימון"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "resolve_key",
+            "args": {
+              "family": "wasteReason",
+              "text": "התקלקל"
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "waste-log-more-words#3": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "waste"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "resolve_item",
+            "args": {
+              "type": "products",
+              "name": "לימון"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "resolve_key",
+            "args": {
+              "family": "wasteReason",
+              "text": "התקלקל"
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "waste-log-more-words#4": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "waste"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "resolve_item",
+            "args": {
+              "type": "products",
+              "name": "לימון"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "resolve_key",
+            "args": {
+              "family": "wasteReason",
+              "text": "התקלקל"
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "waste-log-more-words#5": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "waste"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "resolve_item",
+            "args": {
+              "type": "products",
+              "name": "לימון"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "resolve_key",
+            "args": {
+              "family": "wasteReason",
+              "text": "התקלקל"
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "waste-answers-carried#1": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "waste"
+            }
+          }
+        ]
+      },
+      {
+        "text": "יש עוד פרטים?"
+      },
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "waste"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "resolve_item",
+            "args": {
+              "type": "products",
+              "name": "עגבניות שרי"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "resolve_key",
+            "args": {
+              "family": "unit",
+              "text": "קילו"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "resolve_key",
+            "args": {
+              "family": "wasteReason",
+              "text": "פג תוקף"
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "waste-answers-carried#2": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "waste"
+            }
+          }
+        ]
+      },
+      {
+        "text": "יש עוד פרטים?"
+      },
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "waste"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "resolve_item",
+            "args": {
+              "type": "products",
+              "name": "עגבניות שרי"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "resolve_key",
+            "args": {
+              "family": "unit",
+              "text": "קילו"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "resolve_key",
+            "args": {
+              "family": "wasteReason",
+              "text": "פג תוקף"
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "waste-answers-carried#3": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "waste"
+            }
+          }
+        ]
+      },
+      {
+        "text": "יש עוד פרטים?"
+      },
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "waste"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "resolve_item",
+            "args": {
+              "type": "products",
+              "name": "עגבניות שרי"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "resolve_key",
+            "args": {
+              "family": "unit",
+              "text": "קילו"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "resolve_key",
+            "args": {
+              "family": "wasteReason",
+              "text": "פג תוקף"
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "waste-answers-carried#4": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "waste"
+            }
+          }
+        ]
+      },
+      {
+        "text": "יש עוד פרטים?"
+      },
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "waste"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "resolve_item",
+            "args": {
+              "type": "products",
+              "name": "עגבניות שרי"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "resolve_key",
+            "args": {
+              "family": "unit",
+              "text": "קילו"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "resolve_key",
+            "args": {
+              "family": "wasteReason",
+              "text": "פג תוקף"
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "waste-answers-carried#5": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "waste"
+            }
+          }
+        ]
+      },
+      {
+        "text": "יש עוד פרטים?"
+      },
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "waste"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "resolve_item",
+            "args": {
+              "type": "products",
+              "name": "עגבניות שרי"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "resolve_key",
+            "args": {
+              "family": "unit",
+              "text": "קילו"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "resolve_key",
+            "args": {
+              "family": "wasteReason",
+              "text": "פג תוקף"
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
     ]
   }
 }

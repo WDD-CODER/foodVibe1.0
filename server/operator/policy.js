@@ -35,6 +35,10 @@ function pageFor(entity, kind) {
 /** Plan 1017: emptying the Trash, permanent delete and bulk delete. No file may turn one of them on. */
 const NEVER_IDS = Object.freeze(['X1', 'X2', 'X3']);
 
+/** Plan 1022: more moves to the Trash than this in one turn are a bulk delete (X3), however they are asked for. */
+const TRASH_STEPS_MAX = 3;
+const bulkDeleteRefusal = () => ({ error: 'action_off', action: 'X3', page: '/trash' });
+
 function checkNeverRows(rows) {
   const refuse = (id, why) => {
     throw Object.assign(new Error(`policy_invalid: ${id}: ${why}`), { code: 'policy_invalid' });
@@ -87,6 +91,8 @@ let current = createPolicy(FILE_ROWS);
 
 module.exports = {
   createPolicy,
+  TRASH_STEPS_MAX,
+  bulkDeleteRefusal,
   pageFor,
   policyFor: id => current.policyFor(id),
   actionsFor: query => current.actionsFor(query),

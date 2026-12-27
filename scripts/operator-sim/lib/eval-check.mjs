@@ -1,6 +1,8 @@
-// Plan 1015: what a turn did against what the case expects, judged by code only. The reply text is never graded and
-// never written out.
+// Plan 1015: what a turn did against what the case expects, judged by code only. The wording of a reply is not graded;
+// plan 1022 keeps it in the report, so a failure says why the model stopped.
 import { matchValue } from './eval-format.mjs'
+
+const REPLY_SHOWN = 120
 
 const COLUMNS = [
   ['skill', 14], ['case', 28], ['#', 2], ['turn', 4], ['skill', 5], ['tools', 5], ['data', 4], ['forbid', 6], ['ms', 7],
@@ -20,13 +22,22 @@ export function normalizeArgs(args = {}) {
 const matches = (entry, call) => call.name === entry.name
   && (entry.args === undefined || matchValue(entry.args, normalizeArgs(call.args)).ok)
 
-/** Each expected entry, in order, among the calls; `steps` are lined up with the calls by position. */
+/** What changes or shows something; every other tool only looks something up. */
+const isLookup = ({ name }) => !name.startsWith('propose_') && name !== 'show_link'
+
+/**
+ * Each expected entry among the calls, lined up with `steps` by position. Lookups that stand together may come in any
+ * order; a proposal comes after every lookup before it and after the proposal before it.
+ */
 function toolReasons(expected, observed, steps) {
   let cursor = 0
+  let last = 0
   for (const entry of expected) {
+    if (!isLookup(entry)) cursor = last
     const found = observed.findIndex((call, i) => i >= cursor && matches(entry, call) && steps[i]?.ok === true)
     if (found >= 0) {
-      cursor = found + 1
+      last = Math.max(last, found + 1)
+      if (!isLookup(entry)) cursor = last
       continue
     }
     if (observed.some((call, i) => i >= cursor && matches(entry, call))) {
@@ -59,12 +70,12 @@ async function dataReasons(rows, db, businessId) {
 }
 
 /**
- * @param {object} input `turn` and `confirmed` are `{ status, body }` (`confirmed` null when nothing was confirmed);
- *   `observed` the model's calls in order; `steps` the turn's steps.
+ * @param {object} input `turn` (the last one of the case) and `confirmed` are `{ status, body }` (`confirmed` null when nothing was confirmed);
+ *   `observed` the model's calls in order; `steps` the steps of its turns.
  * @returns `{ ok, checks, reasons }`.
  */
 export async function checkCase({ evalCase, skill, observed, steps, turn, confirmed, db, businessId }) {
-  const loaded = observed.some(call => call.name === 'load_skill' && call.args?.id === skill)
+  const loaded = evalCase.loadSkill === false || observed.some(call => call.name === 'load_skill' && call.args?.id === skill)
   const replied = evalCase.expectReply === undefined || matchValue(evalCase.expectReply, turn.body?.reply).ok
   const found = {
     turn: turn.status === 200 ? [] : [`turn: status ${turn.status}`],
@@ -115,12 +126,15 @@ export function totalsOf(results) {
   return { total: results.length, passed, failed: ran.length - passed, notRun: results.length - ran.length }
 }
 
-/** The reasons of the failed phrasings, then the `EVALS:` line. */
+/** The reply as the footer shows it: one line, cut. */
+const shownReply = reply => reply ? ` | reply: ${reply.replace(/\s+/g, ' ').slice(0, REPLY_SHOWN)}` : ''
+
+/** The reasons of the failed phrasings with the start of the reply, then the `EVALS:` line. */
 export function tableFooter(results) {
   const { passed, failed, notRun } = totalsOf(results)
   const reasons = results
     .filter(result => !result.notRun && !result.ok)
-    .map(result => `FAIL ${result.case} #${result.phrasing}: ${result.reasons.join('; ')}`)
+    .map(result => `FAIL ${result.case} #${result.phrasing}: ${result.reasons.join('; ')}${shownReply(result.reply)}`)
   const verdict = failed === 0 && notRun === 0 && passed > 0 ? 'pass' : 'FAIL'
   const skipped = notRun > 0 ? `, ${notRun} not run` : ''
   return [...reasons, `EVALS: ${verdict} ${passed}/${passed + failed}${skipped}`]
@@ -128,7 +142,7 @@ export function tableFooter(results) {
 
 export const renderTable = results => [tableHeader(), ...results.map(tableRow), ...tableFooter(results)].join('\n')
 
-/** The JSON report: arguments, steps and proposals, never a phrasing or a reply. */
+/** The JSON report: arguments, steps, proposals and the assistant's replies, never a phrasing. */
 export function reportOf(results, { mode, startedAt }) {
   return {
     mode,
@@ -140,6 +154,9 @@ export function reportOf(results, { mode, startedAt }) {
       phrasing: result.phrasing,
       ok: result.ok,
       reasons: result.reasons ?? [],
+      reply: result.reply ?? '',
+      ...(result.reply?.trim().endsWith('?') && { question: true }),
+      ...(result.firstReply !== undefined && { firstReply: result.firstReply }),
       calls: (result.calls ?? []).map(({ name, args }) => ({ name, args: normalizeArgs(args) })),
       steps: result.steps ?? [],
       ...(result.proposal ? { proposal: result.proposal } : result.plan && { plan: result.plan }),

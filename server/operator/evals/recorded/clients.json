@@ -14,6 +14,19 @@
         ]
       },
       {
+        "text": "יש עוד פרטים?"
+      },
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "clients"
+            }
+          }
+        ]
+      },
+      {
         "calls": [
           {
             "name": "propose_create",
@@ -43,6 +56,19 @@
         ]
       },
       {
+        "text": "יש עוד פרטים?"
+      },
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "clients"
+            }
+          }
+        ]
+      },
+      {
         "calls": [
           {
             "name": "propose_create",
@@ -61,6 +87,19 @@
       }
     ],
     "client-create#3": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "clients"
+            }
+          }
+        ]
+      },
+      {
+        "text": "יש עוד פרטים?"
+      },
       {
         "calls": [
           {
@@ -288,6 +327,469 @@
             "name": "load_skill",
             "args": {
               "id": "clients"
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "client-create-full#1": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "clients"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "propose_create",
+            "args": {
+              "type": "clients",
+              "fields": {
+                "name": "עומר שגיא",
+                "phone": "052-8887766",
+                "clientType": "private",
+                "email": "omer@example.com"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "client-create-full#2": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "clients"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "propose_create",
+            "args": {
+              "type": "clients",
+              "fields": {
+                "name": "עומר שגיא",
+                "phone": "052-8887766",
+                "clientType": "private",
+                "email": "omer@example.com"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "client-create-full#3": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "clients"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "propose_create",
+            "args": {
+              "type": "clients",
+              "fields": {
+                "name": "עומר שגיא",
+                "phone": "052-8887766",
+                "clientType": "private",
+                "email": "omer@example.com"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "client-create-full#4": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "clients"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "propose_create",
+            "args": {
+              "type": "clients",
+              "fields": {
+                "name": "עומר שגיא",
+                "phone": "052-8887766",
+                "clientType": "private",
+                "email": "omer@example.com"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "client-create-full#5": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "clients"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "propose_create",
+            "args": {
+              "type": "clients",
+              "fields": {
+                "name": "עומר שגיא",
+                "phone": "052-8887766",
+                "clientType": "private",
+                "email": "omer@example.com"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "client-answers-carried#1": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "clients"
+            }
+          }
+        ]
+      },
+      {
+        "text": "יש עוד פרטים?"
+      },
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "clients"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "propose_create",
+            "args": {
+              "type": "clients",
+              "fields": {
+                "name": "נועם ברק",
+                "phone": "050-7778899",
+                "clientType": "business"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "client-answers-carried#2": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "clients"
+            }
+          }
+        ]
+      },
+      {
+        "text": "יש עוד פרטים?"
+      },
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "clients"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "propose_create",
+            "args": {
+              "type": "clients",
+              "fields": {
+                "name": "נועם ברק",
+                "phone": "050-7778899",
+                "clientType": "business"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "client-answers-carried#3": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "clients"
+            }
+          }
+        ]
+      },
+      {
+        "text": "יש עוד פרטים?"
+      },
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "clients"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "propose_create",
+            "args": {
+              "type": "clients",
+              "fields": {
+                "name": "נועם ברק",
+                "phone": "050-7778899",
+                "clientType": "business"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "client-answers-carried#4": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "clients"
+            }
+          }
+        ]
+      },
+      {
+        "text": "יש עוד פרטים?"
+      },
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "clients"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "propose_create",
+            "args": {
+              "type": "clients",
+              "fields": {
+                "name": "נועם ברק",
+                "phone": "050-7778899",
+                "clientType": "business"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "client-answers-carried#5": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "clients"
+            }
+          }
+        ]
+      },
+      {
+        "text": "יש עוד פרטים?"
+      },
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "clients"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "propose_create",
+            "args": {
+              "type": "clients",
+              "fields": {
+                "name": "נועם ברק",
+                "phone": "050-7778899",
+                "clientType": "business"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "client-tag-vip#1": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "clients"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "propose_update",
+            "args": {
+              "type": "clients",
+              "id": "eval_cli_ronit",
+              "fields": {
+                "tags": [
+                  "vip"
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "client-tag-vip#2": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "clients"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "propose_update",
+            "args": {
+              "type": "clients",
+              "id": "eval_cli_ronit",
+              "fields": {
+                "tags": [
+                  "vip"
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "client-tag-vip#3": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "clients"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "propose_update",
+            "args": {
+              "type": "clients",
+              "id": "eval_cli_ronit",
+              "fields": {
+                "tags": [
+                  "vip"
+                ]
+              }
             }
           }
         ]

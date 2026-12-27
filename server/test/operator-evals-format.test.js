@@ -105,6 +105,13 @@ describe('plan 1015: eval files', () => {
     refused(file([{ ...good, expectData: [{ where: {} }] }]), 'a-case');
     refused(file([{ ...good, expectTools: [{ name: 'find_items', args: { text: { $foo: 1 } } }] }]), 'a-case');
     refused(file([{ ...good, confirm: 'yes' }]), 'a-case');
+    for (const then of ['yes', '', 1]) refused(file([{ ...good, then }]), 'a-case');
+    refused(file([good], { loadSkill: 'no' }), 'file');
+    refused(file([{ ...good, loadSkill: 'no' }]), 'a-case');
+    expect(format.parseEvalFile(file([{ ...good, loadSkill: false }]), 'good.yaml').cases[0].loadSkill).toBe(false);
+    expect(format.parseEvalFile(file([good]), 'good.yaml').cases[0].loadSkill).toBe(true);
+    expect(format.parseEvalFile(file([{ ...good, then: 'כן' }], { loadSkill: false }), 'good.yaml').cases[0])
+      .toMatchObject({ then: 'כן', loadSkill: false });
     expect(format.parseEvalFile(file([good]), 'good.yaml').cases[0].confirm).toBe(false);
   });
 
@@ -139,6 +146,17 @@ describe('plan 1015: checks', () => {
     expect((await run({ expectTools }, [loadSkillCall, find, { ...create, ok: false }])).reasons)
       .toEqual(['tools: propose_create was refused (step not ok)']);
     expect((await run({}, [find])).reasons).toEqual(['skill: load_skill suppliers not called']);
+    expect((await run({ loadSkill: false }, [find])).ok).toBe(true);
+  });
+
+  it('takes lookups in any order and a proposal after them', async () => {
+    const [find, days, create, trash] = ['find_items', 'resolve_weekdays', 'propose_create', 'propose_trash'].map(name => ({ name }));
+    const expectTools = [find, days, create, trash];
+    expect((await run({ expectTools }, [loadSkillCall, days, find, create, trash])).ok).toBe(true);
+    expect((await run({ expectTools }, [loadSkillCall, find, create, days, trash])).reasons).toEqual(['tools: order']);
+    expect((await run({ expectTools }, [loadSkillCall, find, days, trash, create])).reasons).toEqual(['tools: order']);
+    // A lookup that follows a proposal comes after it.
+    expect((await run({ expectTools: [create, find] }, [loadSkillCall, find, create])).reasons).toEqual(['tools: order']);
   });
 
   it('checks forbidden tools by name or by name and args', async () => {
@@ -176,7 +194,7 @@ describe('plan 1015: checks', () => {
       checks: { turn: true, skill: true, tools: true, data: true, forbid: true },
       calls: [{ name: 'propose_create', args: { fields: '{"deliveryDays":[0,3]}' } }],
       steps: [{ tool: 'propose_create', ok: true, count: 1 }], proposal: { id: 'p' }, plan: { planId: 'x' },
-      actionLog: 2,
+      actionLog: 2, reply: 'הכנתי כרטיס',
     });
     const results = [passed(1), passed(2), passed(3)];
     const lines = check.renderTable(results).split('\n');
@@ -186,6 +204,9 @@ describe('plan 1015: checks', () => {
 
     const failing = [passed(1), passed(2), { ...passed(3), ok: false, reasons: ['tools: order'] }];
     expect(check.renderTable(failing).split('\n').at(-1)).toBe('EVALS: FAIL 2/3');
+    const asked = { ...failing[2], reply: 'באילו ימים?\n' + 'א'.repeat(200), firstReply: 'מה השם?' };
+    const [footer] = check.tableFooter([asked]);
+    expect(footer).toBe('FAIL supplier-create-days #3: tools: order | reply: באילו ימים? ' + 'א'.repeat(108));
     const stopped = [...failing, { skill: 'suppliers', case: 'x', phrasing: 1, ok: false, notRun: true }];
     expect(check.renderTable(stopped).split('\n').at(-1)).toBe('EVALS: FAIL 2/3, 1 not run');
 
@@ -193,9 +214,13 @@ describe('plan 1015: checks', () => {
     expect(report).toMatchObject({ mode: 'replay', startedAt: '2026-01-01T00:00:00.000Z' });
     expect(report.totals).toEqual({ total: 3, passed: 3, failed: 0, notRun: 0 });
     expect(Object.keys(report.phrasings[0]).sort()).toEqual(
-      ['actionLog', 'calls', 'case', 'ms', 'ok', 'phrasing', 'proposal', 'reasons', 'skill', 'steps']);
+      ['actionLog', 'calls', 'case', 'ms', 'ok', 'phrasing', 'proposal', 'reasons', 'reply', 'skill', 'steps']);
+    // Plan 1022: the reply is kept, so a failure says why; the member's own words still are not.
+    expect(report.phrasings[0].reply).toBe('הכנתי כרטיס');
+    const questions = check.reportOf([{ ...asked, reply: 'באילו ימים? ' }], { mode: 'standin' });
+    expect(questions.phrasings[0]).toMatchObject({ reply: 'באילו ימים? ', question: true, firstReply: 'מה השם?' });
     expect(report.phrasings[0].calls[0].args.fields).toEqual({ deliveryDays: [0, 3] });
-    expect(JSON.stringify(report)).not.toMatch(/"say"|"reply"/);
+    expect(JSON.stringify(report)).not.toMatch(/"say"/);
     const noLog = check.reportOf([{ ...passed(1), proposal: undefined, actionLog: null }], { mode: 'replay' });
     expect(noLog.phrasings[0]).toMatchObject({ plan: { planId: 'x' }, actionLog: null });
   });
@@ -211,6 +236,10 @@ describe('plan 1015: recorded answers and the model door', () => {
       { text: 'ok' },
     ]);
     expect(cassettes.scriptedFromCase({ expectTools: [] }, 'waste')).toHaveLength(2);
+    expect(cassettes.scriptedFromCase({ expectTools: [], loadSkill: false }, 'reads')).toEqual([{ text: 'ok' }]);
+    // With an answer of the member: a turn that ends in a question, then the turn of the card.
+    expect(cassettes.scriptedFromCase({ expectTools: [], then: 'כן' }, 'waste').map(answer => Object.keys(answer)[0]))
+      .toEqual(['calls', 'text', 'calls', 'text']);
 
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'evals-'));
     dirs.push(dir);

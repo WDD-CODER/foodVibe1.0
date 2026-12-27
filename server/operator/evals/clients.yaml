@@ -6,6 +6,8 @@ cases:
       - "תוסיף לקוחה דנה כהן, טלפון 054-7654321"
       - "לקוחה חדשה: דנה כהן, 054-7654321"
       - "תשמור את דנה כהן כלקוחה, המספר שלה 054-7654321"
+    # Private or business and the e-mail are left out: a card, or one question and this answer.
+    then: "לא, זה הכול"
     expectTools:
       - name: propose_create
         args:
@@ -60,3 +62,56 @@ cases:
         where: { name: "אבי מזרחי" }
         count: 0
     confirm: false
+
+  # Everything the skill may ask about a private client is given: the card comes at once.
+  - id: client-create-full
+    say:
+      - "תוסיף לקוח פרטי עומר שגיא, 052-8887766, omer@example.com"
+      - "לקוח חדש: עומר שגיא, פרטי, טלפון 052-8887766, מייל omer@example.com"
+      - "עומר שגיא לקוח פרטי חדש, הנייד 052-8887766 והמייל omer@example.com, תשמור"
+      - "תפתח כרטיס לקוח. שם: עומר שגיא. סוג: פרטי. טלפון: 052-8887766. מייל: omer@example.com"
+      - "יש לנו לקוח פרטי חדש בשם עומר שגיא, אפשר להשיג אותו ב 052-8887766 או במייל omer@example.com"
+    expectTools:
+      - name: propose_create
+        args:
+          type: clients
+          fields:
+            name: "עומר שגיא"
+            phone: { $oneOf: ["052-8887766", "0528887766"] }
+            clientType: private
+            email: "omer@example.com"
+    expectData:
+      - collection: clients
+        where: { name: "עומר שגיא" }
+        has: { clientType: private, email: "omer@example.com" }
+
+  - id: client-answers-carried
+    say:
+      - "לקוח חדש נועם ברק"
+      - "תוסיף את נועם ברק ללקוחות"
+      - "תכניס לקוח, נועם ברק"
+      - "אפשר לפתוח לקוח לנועם ברק?"
+      - "נועם ברק, לקוח חדש שלנו, תשמור אותו"
+    then: "050-7778899, עסקי, אין מייל"
+    expectTools:
+      - name: propose_create
+        args:
+          type: clients
+          fields: { name: "נועם ברק", phone: { $oneOf: ["050-7778899", "0507778899"] }, clientType: business }
+    expectData:
+      - collection: clients
+        where: { name: "נועם ברק" }
+        has: { clientType: business }
+
+  - id: client-tag-vip
+    say:
+      - "תסמן את רונית לוי כ-VIP"
+      - "רונית לוי היא וי איי פי, תוסיף לה תגית vip"
+      - "תוסיף לרונית לוי את התגית vip"
+    expectTools:
+      - name: propose_update
+        args: { type: clients, id: eval_cli_ronit, fields: { tags: ["vip"] } }
+    expectData:
+      - collection: clients
+        where: { _id: eval_cli_ronit }
+        has: { tags: ["vip"] }

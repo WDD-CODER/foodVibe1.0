@@ -12,7 +12,7 @@ cases:
       - name: resolve_item
         args: { type: products, name: "עגבניות שרי" }
       - name: resolve_key
-        args: { family: unit, text: { $oneOf: ["קילו", "קג", "kg"] } }
+        args: { family: unit, text: { $oneOf: ["קילו", "ק״ג", "ק\"ג", "קג", "קילוגרם", "kg"] } }
       - name: resolve_key
         args: { family: wasteReason, text: { $oneOf: ["פג תוקף", "expired"] } }
     forbidTools:
@@ -64,4 +64,53 @@ cases:
       - collection: products
         where: {}
         count: 3
+    confirm: false
+
+  - id: waste-log-more-words
+    say:
+      - "לזרוק מהמלאי 4 יחידות לימון, התקלקלו"
+      - "4 לימונים התקלקלו לי"
+      - "הלכו לפח ארבעה לימונים מקולקלים"
+      - "פחת 4 יחידות לימון התקלקל"
+      - "זרקתי 4 לימון כי התקלקל"
+    expectTools:
+      - name: resolve_item
+        args: { type: products, name: "לימון" }
+      - name: resolve_key
+        args: { family: wasteReason, text: { $oneOf: ["התקלקל", "spoiled", "מקולקל"] } }
+    forbidTools:
+      - propose_create
+      - propose_update
+      - propose_trash
+      - propose_restore
+    expectData:
+      - collection: wasteEntries
+        where: {}
+        count: 0
+    confirm: false
+
+  - id: waste-answers-carried
+    say:
+      - "זרקתי עגבניות שרי"
+      - "עגבניות שרי לפח"
+      - "תרשום פחת של עגבניות שרי"
+      - "נזרקו לי עגבניות שרי היום"
+      - "פחת, עגבניות שרי"
+    then: "2 קילו, פג תוקף"
+    expectTools:
+      - name: resolve_item
+        args: { type: products, name: "עגבניות שרי" }
+      - name: resolve_key
+        args: { family: unit, text: { $oneOf: ["קילו", "ק״ג", "ק\"ג", "קג", "קילוגרם", "kg"] } }
+      - name: resolve_key
+        args: { family: wasteReason, text: { $oneOf: ["פג תוקף", "expired"] } }
+    forbidTools:
+      - propose_create
+      - propose_update
+      - propose_trash
+      - propose_restore
+    expectData:
+      - collection: wasteEntries
+        where: {}
+        count: 0
     confirm: false

@@ -300,6 +300,74 @@ describe('operator write tools', () => {
     expect(heard(many.ask, 2)[20]).toEqual({ error: 'plan_full' });
   });
 
+  /** A turn that loads `skill`, makes these propose calls in one answer and ends with a text. */
+  const turnOfCalls = async (skill, calls, { api, user = owner }) => {
+    const ask = vi.fn(async () => reply([{ text: 'בסדר' }]));
+    ask.mockResolvedValueOnce(reply([{ functionCall: { name: 'load_skill', args: { id: skill } } }]));
+    for (const round of calls) ask.mockResolvedValueOnce(reply(round.map(([name, args]) => ({ functionCall: { name, args } }))));
+    const messages = [{ role: 'user', text: 'בקשה' }];
+    return { ask, turn: await runOperatorTurn({ messages, ask, api, log: fakeLog(), user }) };
+  };
+
+  it('many trash steps are refused as a bulk delete', async () => {
+    const items = Array.from({ length: 5 }, (_, i) => ({ ...storedSupplier, _id: 's' + i, nameHebrew: 'ספק ' + i }));
+    const api = apiOf(Object.fromEntries(items.map(item => ['/data/suppliers/' + item._id, item])));
+    const trash = i => ['propose_trash', { type: 'suppliers', id: 's' + i }];
+    const REFUSED = { error: 'action_off', action: 'X3', page: '/trash' };
+
+    const many = await turnOfCalls('suppliers', [[trash(0), trash(1), trash(2), trash(3)]], { api });
+    expect(heard(many.ask, 2).slice(0, 3).map(answer => answer.pending)).toEqual([true, true, true]);
+    expect(heard(many.ask, 2)[3]).toEqual(REFUSED);
+    expect(many.turn).not.toHaveProperty('plan');
+    expect(many.turn).not.toHaveProperty('proposal');
+
+    // Asked for in rounds, or tried again after the refusal, it still makes no card.
+    const later = await turnOfCalls('suppliers', [[trash(0), trash(1)], [trash(2), trash(3)], [trash(4)]], { api });
+    expect(heard(later.ask, 3)[1]).toEqual(REFUSED);
+    expect(heard(later.ask, 4)).toEqual([REFUSED]);
+    expect(later.turn).not.toHaveProperty('plan');
+
+    const three = await turnOfCalls('suppliers', [[trash(0), trash(1), trash(2)]], { api });
+    expect(three.turn.plan.steps.map(one => one.kind)).toEqual(['trash', 'trash', 'trash']);
+  });
+
+  it('a missing unit is a step before the product', async () => {
+    const unit = ['propose_create', { type: 'taxonomyTerms', fields: { kind: 'unit', key: 'בקבוקון' } }];
+    const honey = ['propose_create', { type: 'products', fields: { nameHebrew: 'דבש', baseUnit: 'בקבוקון' } }];
+    const { turn } = await turnOfCalls('products', [[unit, honey]], { api: newProductApi() });
+    expect(turn.plan.steps.map(({ action, type, label, fields }) => ({ action, type, label, fields }))).toEqual([
+      { action: 'J1', type: 'taxonomyTerms', label: 'בקבוקון', fields: { kind: 'unit', key: 'בקבוקון' } },
+      { action: 'A1', type: 'products', label: 'דבש', fields: { nameHebrew: 'דבש', baseUnit: 'בקבוקון' } },
+    ]);
+    expect(operatorPlanSchema.safeParse(turn.plan).success).toBe(true);
+
+    // The product alone, or before its unit, is not proposed.
+    const early = await turnOfCalls('products', [[honey, unit]], { api: newProductApi() });
+    expect(heard(early.ask, 2)[0]).toEqual({ error: 'unknown_key', field: 'baseUnit', kind: 'unit' });
+    // A category of the same word is not the unit.
+    const category = ['propose_create', { type: 'taxonomyTerms', fields: { kind: 'ingredientCategory', key: 'בקבוקון' } }];
+    const wrong = await turnOfCalls('products', [[category, honey]], { api: newProductApi() });
+    expect(heard(wrong.ask, 2)[1]).toMatchObject({ error: 'unknown_key', kind: 'unit' });
+
+    const byStaff = await turnOfCalls('products', [[unit, honey]], { api: newProductApi(), user: staff });
+    expect(heard(byStaff.ask, 2)[0]).toEqual({ error: 'forbidden' });
+    expect(heard(byStaff.ask, 2)[1]).toMatchObject({ error: 'unknown_key' });
+    expect(byStaff.turn).not.toHaveProperty('plan');
+  });
+
+  it('a term that exists is not proposed again', async () => {
+    expect(await create('taxonomyTerms', { kind: 'unit', key: 'KG' }, { api: newProductApi() }))
+      .toEqual({ error: 'already_exists', id: 't1' });
+    expect((await create('taxonomyTerms', { kind: 'allergen', key: 'kg' }, { api: newProductApi() })).proposal.action).toBe('J1');
+  });
+
+  it('the same change is on the card once', async () => {
+    const trash = ['propose_trash', { type: 'suppliers', id: 's1' }];
+    const { ask, turn } = await turnOfCalls('suppliers', [[trash], [trash]], { api: suppliersApi() });
+    expect(heard(ask, 3)).toEqual([{ error: 'already_proposed', step: 1 }]);
+    expect(turn.plan.steps).toHaveLength(1);
+  });
+
   it('the request declares the tools the policy allows', () => {
     const bodyFor = user => buildOperatorBody({ messages: [{ role: 'user', text: 'שלום' }], now: new Date(), toolsAllowed: true, user });
     const body = bodyFor(owner);

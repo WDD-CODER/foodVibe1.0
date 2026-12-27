@@ -15,9 +15,12 @@ const { can, moneyFieldsChanged } = require('../utils/permissions');
 const { normalizeProductName } = require('../utils/price-list-import');
 const { newId } = require('../utils/id');
 const defaultPolicy = require('../operator/policy');
+const { TRASH_STEPS_MAX, bulkDeleteRefusal } = defaultPolicy;
 const { entityInfo, checkFields, weekdays, keyRefs, linkRefs } = require('../operator/registry');
 const { readList, readTrash, apiError } = require('./operator-tools');
 
+/** Two terms are one only within their kind. */
+const termId = ({ kind, key }) => kind + ' ' + sameName(key);
 const sameName = value => String(value ?? '').trim().toLowerCase();
 const matchPhone = value => phoneKey(normalizePhone(value ?? ''));
 
@@ -54,6 +57,10 @@ async function readItem(api, type, id) {
  * already has is not checked. @returns `{ status, id? }` or `{ status, failed }`.
  */
 async function findDuplicate(api, type, fields, current) {
+  if (type === 'taxonomyTerms' && !current) {
+    const { status, docs, failed } = await readList(api, type);
+    return failed ? { status, failed } : { status, id: docs.find(term => termId(term) === termId(fields))?._id };
+  }
   if (!DUPLICATE_BY[type]) return { status: null };
   const [field, keyOf] = DUPLICATE_BY[type];
   const wanted = fields[field] === undefined ? '' : keyOf(fields[field]);
@@ -65,16 +72,18 @@ async function findDuplicate(api, type, fields, current) {
 }
 
 /**
- * Does every taxonomy key and every linked item in `fields` exist? What `current` already holds is not checked again.
+ * Does every taxonomy key and every linked item in `fields` exist? What `current` already holds is not checked again, and
+ * a term that an earlier step of the same plan adds (`planned`) counts as there.
  * @returns `{ status }` or `{ status, failed }`.
  */
-async function checkRefs(api, type, fields, current = {}) {
+async function checkRefs(api, type, fields, current = {}, planned = []) {
   const heldKeys = keyRefs(type, current);
   const keys = keyRefs(type, fields).filter(ref => !heldKeys.some(held => held.kind === ref.kind && held.key === ref.key));
   if (keys.length > 0) {
     const { status, docs, failed } = await readList(api, 'taxonomyTerms');
     if (failed) return { status, failed };
-    const unknown = keys.find(ref => !docs.some(term => term.kind === ref.kind && term.key === ref.key));
+    const terms = [...docs, ...planned];
+    const unknown = keys.find(ref => !terms.some(term => term.kind === ref.kind && term.key === ref.key));
     if (unknown) return { status, failed: { error: 'unknown_key', field: unknown.path, kind: unknown.kind } };
   }
   const heldLinks = linkRefs(type, current);
@@ -109,7 +118,12 @@ function isSameValue(type, key, value, stored) {
 
 const refused = ({ error, page }) => ({ result: { error, ...(page && { page }) } });
 
-async function proposeCreate({ type, fields }, { api, user, policy, action }) {
+/** The taxonomy terms the turn's earlier steps add. */
+const plannedTerms = proposals => proposals
+  .filter(step => step.kind === 'create' && step.type === 'taxonomyTerms')
+  .map(step => step.fields);
+
+async function proposeCreate({ type, fields }, { api, user, policy, action, proposals }) {
   const checked = checkFields({ type, fields, mode: 'create', role: user.businessRole });
   if (!checked.ok) return { result: { error: checked.error } };
   const values = checked.fields;
@@ -119,18 +133,20 @@ async function proposeCreate({ type, fields }, { api, user, policy, action }) {
   action(allowed.action.id);
   if (!mayWrite(user, 'create', type)) return { result: { error: 'forbidden' } };
   if (checked.missing.length > 0) return { result: { error: 'missing_fields', fields: checked.missing } };
-  const refs = await checkRefs(api, type, values);
+  const refs = await checkRefs(api, type, values, {}, plannedTerms(proposals));
   if (refs.failed) return { status: refs.status, result: refs.failed };
   const { status, id, failed } = await findDuplicate(api, type, values);
   if (failed) return { status, result: failed };
   if (id !== undefined) return { status, result: { error: 'already_exists', id } };
+  // The card shows what the member gave; the confirm adds the defaults.
+  const given = Object.fromEntries(Object.entries(values).filter(([name]) => Object.hasOwn(fields, name)));
   const proposal = {
-    id: newId(), action: allowed.action.id, kind: 'create', type, label: labelOf(type, values), fields: values,
+    id: newId(), action: allowed.action.id, kind: 'create', type, label: labelOf(type, values), fields: given,
   };
   return { status: status ?? refs.status, result: { proposal } };
 }
 
-async function proposeUpdate({ type, id, fields }, { api, user, policy, action }) {
+async function proposeUpdate({ type, id, fields }, { api, user, policy, action, proposals }) {
   const checked = checkFields({ type, fields, mode: 'update', role: user.businessRole });
   if (!checked.ok) return { result: { error: checked.error } };
   const { status, item, failed } = await readItem(api, type, id);
@@ -144,7 +160,7 @@ async function proposeUpdate({ type, id, fields }, { api, user, policy, action }
   const changed = Object.fromEntries(Object.entries(checked.fields)
     .filter(([key, value]) => !isSameValue(type, key, value, item[key])));
   if (Object.keys(changed).length === 0) return { status, result: { error: 'no_change' } };
-  const refs = await checkRefs(api, type, changed, item);
+  const refs = await checkRefs(api, type, changed, item, plannedTerms(proposals));
   if (refs.failed) return { status: refs.status, result: refs.failed };
   const twin = await findDuplicate(api, type, changed, item);
   if (twin.failed) return { status: twin.status, result: twin.failed };
@@ -255,8 +271,15 @@ function decideKind({ policy, type, kind, role }) {
   return money.ok ? money : plain;
 }
 
-/** Runs one propose call of the model. A bad call or a refusal does not throw: the answer says `error`. */
-async function runWriteTool(name, args, { api, log, user, policy = defaultPolicy, stepsMade = 0 }) {
+/** The step of the plan that already makes this very change: a second one would fail at the confirm. */
+const sameStep = (proposals, { kind, type, targetId, fields }) => proposals.findIndex(step =>
+  step.kind === kind && step.type === type && step.targetId === targetId && isDeepStrictEqual(step.fields, fields)) + 1;
+
+/**
+ * Runs one propose call of the model. A bad call or a refusal does not throw: the answer says `error`.
+ * `proposals` are the steps the turn already made, in order; `bulk` says the turn was refused as a bulk delete.
+ */
+async function runWriteTool(name, args, { api, log, user, policy = defaultPolicy, proposals = [], bulk = false }) {
   const started = Date.now();
   const tool = WRITE_TOOLS.find(t => t.name === name);
   // The name and the type come from the model: only known ones reach the log.
@@ -280,7 +303,9 @@ async function runWriteTool(name, args, { api, log, user, policy = defaultPolicy
   };
 
   if (!tool) return finish({ error: 'unknown_tool' });
-  if (stepsMade >= OPERATOR_PLAN_MAX_STEPS) return finish({ error: 'plan_full' });
+  const trashSteps = proposals.filter(step => step.kind === 'trash').length;
+  if (bulk || (tool.kind === 'trash' && trashSteps >= TRASH_STEPS_MAX)) return finish(bulkDeleteRefusal());
+  if (proposals.length >= OPERATOR_PLAN_MAX_STEPS) return finish({ error: 'plan_full' });
   const parsed = tool.argsSchema.safeParse(args ?? {});
   if (!parsed.success) return finish({ error: 'bad_args' });
   if (!user) return finish({ error: 'forbidden' });
@@ -295,8 +320,9 @@ async function runWriteTool(name, args, { api, log, user, policy = defaultPolicy
     if (!call.fields) return finish({ error: 'bad_args' });
   }
   const setAction = id => { logged.action = id; };
-  const { status, result } = await tool.run(call, { api, user, policy, row: allowed.action, action: setAction });
-  return finish(result, status);
+  const { status, result } = await tool.run(call, { api, user, policy, row: allowed.action, action: setAction, proposals });
+  const step = result.proposal ? sameStep(proposals, result.proposal) : 0;
+  return finish(step > 0 ? { error: 'already_proposed', step } : result, status);
 }
 
 /** The types of one kind of change that are on for this role, in the order of `OPERATOR_WRITE_TYPES`. */

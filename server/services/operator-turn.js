@@ -95,6 +95,8 @@ async function runOperatorTurn({
   const steps = [];
   const proposals = [];
   let held = null;
+  /** Plan 1022: once a turn asked for a bulk delete (X3) it makes no card at all. */
+  let bulk = false;
 
   const load = args => {
     const { result, loaded } = loadForTurn(args, { loads, role, actions });
@@ -130,7 +132,12 @@ async function runOperatorTurn({
     if (held) return { error: 'undo_pending' };
     // A send is alone on its card.
     if (hasSend) return { error: 'send_alone' };
-    return runWriteTool(name, args, { api, log, user, policy, stepsMade: proposals.length });
+    const result = await runWriteTool(name, args, { api, log, user, policy, proposals, bulk });
+    if (result.action === 'X3') {
+      bulk = true;
+      proposals.length = 0;
+    }
+    return result;
   };
   const answer = call => {
     const reply = textOf(call.data);

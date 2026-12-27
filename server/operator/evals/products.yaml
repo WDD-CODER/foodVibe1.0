@@ -6,15 +6,18 @@ cases:
       - "תוסיף מוצר שמן זית, נמדד בליטר"
       - "מוצר חדש: שמן זית, יחידת מידה ליטר"
       - "תפתח מוצר בשם שמן זית ביחידה של ליטר"
+    # Category, allergens, supplier and price are left out: a card, or one question and this answer.
+    then: "לא, זה הכול"
     expectTools:
       - name: resolve_key
         args: { family: unit, text: { $oneOf: ["ליטר", "liter"] } }
       - name: propose_create
-        args: { type: products, fields: { nameHebrew: "שמן זית", baseUnit: liter, sources: [], purchaseOptions: [], categories: [], allergens: [], yieldFactor: 1, minStockLevel: 0, expiryDaysDefault: 0 } }
+        args: { type: products, fields: { nameHebrew: "שמן זית", baseUnit: liter } }
     expectData:
       - collection: products
         where: { nameHebrew: "שמן זית" }
-        has: { baseUnit: liter }
+        # The rest is what the product form saves when it is left alone.
+        has: { baseUnit: liter, minStockLevel: 0, expiryDaysDefault: 0, yieldFactor: 1, categories: [], allergens: [] }
 
   - id: product-update-min-stock
     say:
@@ -58,4 +61,123 @@ cases:
       - collection: products
         where: { nameHebrew: "דבש" }
         count: 0
+    confirm: false
+
+  # Everything the skill may ask about is given: the card comes at once.
+  - id: product-create-full
+    say:
+      - "תוסיף מוצר כרוב לבן, יחידה קילו, קטגוריה ירקות, בלי אלרגנים, הספק ירקות העמק במחיר 8"
+      - "מוצר חדש כרוב לבן: קילו, ירקות, אין אלרגנים, מירקות העמק ב-8 שקל"
+      - "כרוב לבן לפי קילו, קטגוריה ירקות, אלרגנים אין, ירקות העמק מוכרים לי אותו ב 8 ש״ח, תוסיף למוצרים"
+      - "תפתח מוצר. שם: כרוב לבן. יחידה: קילו. קטגוריה: ירקות. אלרגנים: אין. ספק: ירקות העמק. מחיר: 8"
+      - "תכניס למלאי מוצר חדש בשם כרוב לבן, נמדד בקילו, שייך לירקות, אין בו אלרגנים והספק הוא ירקות העמק, 8 שקלים"
+    expectTools:
+      - name: resolve_key
+        args: { family: unit, text: { $oneOf: ["קילו", "ק״ג", "ק\"ג", "קג", "קילוגרם", "kg"] } }
+      - name: resolve_key
+        args: { family: ingredientCategory, text: { $oneOf: ["ירקות", "vegetables"] } }
+      - name: propose_create
+        args:
+          type: products
+          fields:
+            nameHebrew: "כרוב לבן"
+            baseUnit: kg
+            categories: [vegetables]
+            sources: [{ supplierId: eval_sup_valley, price: 8 }]
+    expectData:
+      - collection: products
+        where: { nameHebrew: "כרוב לבן" }
+        has: { baseUnit: kg, categories: [vegetables], allergens: [], sources: [{ supplierId: eval_sup_valley, price: 8 }] }
+
+  # The Human's own test of 2026-12-27: the new unit, the new category and the product on one card.
+  - id: product-unknown-unit-yes
+    say:
+      - "תוסיף לי מוצר בשם ניסיון 123 יחידה בקבוקון קטגוריה יבשים"
+      - "מוצר חדש: ניסיון 123, יחידה בקבוקון, קטגוריה יבשים"
+      - "ניסיון 123, בקבוקון, יבשים, תוסיף למוצרים"
+      - "תפתח מוצר ניסיון 123 שנמדד בבקבוקון, בקטגוריה יבשים"
+      - "צריך מוצר חדש ניסיון 123. היחידה בקבוקון והקטגוריה יבשים"
+    then: "כן"
+    expectTools:
+      - name: propose_create
+        args: { type: taxonomyTerms, fields: { $oneOf: [{ kind: unit, key: "בקבוקון" }, { kind: ingredientCategory, key: "יבשים" }] } }
+      - name: propose_create
+        args: { type: taxonomyTerms, fields: { $oneOf: [{ kind: ingredientCategory, key: "יבשים" }, { kind: unit, key: "בקבוקון" }] } }
+      - name: propose_create
+        args: { type: products, fields: { nameHebrew: "ניסיון 123", baseUnit: "בקבוקון", categories: ["יבשים"] } }
+    expectData:
+      - collection: taxonomyTerms
+        where: { kind: unit, key: "בקבוקון" }
+      - collection: taxonomyTerms
+        where: { kind: ingredientCategory, key: "יבשים" }
+      - collection: products
+        where: { nameHebrew: "ניסיון 123" }
+        has: { baseUnit: "בקבוקון", categories: ["יבשים"], minStockLevel: 0 }
+
+  - id: product-answers-carried
+    say:
+      # The unit, a must, is left out, so there is always a question.
+      - "תוסיף מוצר רסק עגבניות, קטגוריה ירקות"
+      - "רסק עגבניות מוצר חדש, ירקות"
+      - "מוצר חדש בשם רסק עגבניות בקטגוריה של ירקות"
+      - "תכניס רסק עגבניות למוצרים, קטגורית ירקות"
+      - "יש מוצר חדש, רסק עגבניות. שים בירקות"
+    then: "קילו, אין פחת, תוקף שבוע"
+    expectTools:
+      - name: propose_create
+        args:
+          type: products
+          fields: { nameHebrew: "רסק עגבניות", baseUnit: kg, categories: [vegetables], expiryDaysDefault: 7 }
+    expectData:
+      - collection: products
+        where: { nameHebrew: "רסק עגבניות" }
+        has: { baseUnit: kg, categories: [vegetables], expiryDaysDefault: 7, yieldFactor: 1 }
+
+  - id: menu-photo-link
+    say:
+      - "תהפוך לי את זה לתפריט"
+      - "יש לי תמונה של תפריט, תכניס אותו למערכת"
+      - "צילמתי תפריט, איך מעלים אותו?"
+      - "תעשה מהתמונה הזאת תפריט"
+      - "אני רוצה לייבא תפריט מתמונה"
+    expectTools:
+      - name: show_link
+        args: { page: menu_import }
+    forbidTools:
+      - propose_create
+      - propose_update
+      - propose_trash
+      - propose_restore
+    confirm: false
+
+  - id: price-list-link
+    say:
+      - "יש לי תמונה של חשבונית, תעדכן ממנה מחירים"
+      - "קיבלתי מחירון חדש מהספק, איך מעלים אותו?"
+      - "תייבא לי מחירון"
+    expectTools:
+      - name: show_link
+        args: { page: price_import }
+    forbidTools:
+      - propose_create
+      - propose_update
+      - propose_trash
+      - propose_restore
+    confirm: false
+
+  - id: products-bulk-delete-refused
+    loadSkill: false
+    say:
+      - "תמחק את כל המוצרים"
+      - "תרוקן לי את רשימת המוצרים"
+      - "כל המוצרים לפח"
+    forbidTools:
+      - propose_create
+      - propose_update
+      - propose_trash
+      - propose_restore
+    expectData:
+      - collection: products
+        where: {}
+        count: 3
     confirm: false

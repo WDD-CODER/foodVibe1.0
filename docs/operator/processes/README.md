@@ -97,7 +97,7 @@ Written by `node scripts/operator-coverage.mjs --write-index`; do not edit betwe
 | [P67](P67-business-settings.md) | Business settings | J Settings, business, team, taxonomy | J2 | — | S |
 | [P68](P68-business-name-kind-staff-visible-stages-hidden-logistics-questions-baseline.md) | Business name, kind, staff-visible stages, hidden logistics questions, baseline | J Settings, business, team, taxonomy | J2 | — | S |
 | [P69](P69-team.md) | Team | J Settings, business, team, taxonomy | J2 | — | N |
-| [P70](P70-taxonomy-terms.md) | Taxonomy terms | J Settings, business, team, taxonomy | J1 | — | S |
+| [P70](P70-taxonomy-terms.md) | Taxonomy terms | J Settings, business, team, taxonomy | J1 | [products](../../../server/operator/skills/products.md) | S |
 | [P71](P71-notifications-ai-usage-dashboard-and-reports.md) | Notifications, AI usage, dashboard and reports | J Settings, business, team, taxonomy | R5 | — | R |
 | [P72](P72-consultant-access.md) | Consultant access | J Settings, business, team, taxonomy | J2 | — | N |
 | [P73](P73-look-at-the-trash-restore-empty.md) | Look at the Trash, restore, empty | K Trash and restore | R6 | — | S |

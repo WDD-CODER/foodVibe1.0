@@ -94,7 +94,9 @@ The server's terminal:
 
 Scenario evals (plan 1015): Hebrew sentences a chef types, played against the real `/turn` and `/confirm` routes on a
 small made-up business in an in-memory database. A case is judged by code (the skill loaded, the tools and their
-arguments, the stored documents), never by the wording of the reply. One file per skill in `server/operator/evals/`.
+arguments, the stored documents), never by the wording of the reply. The reply is kept in the JSON report (`reply`,
+`question: true` when it ends with a question mark, `firstReply` of a case with `then`), and the first 120 characters are
+printed for a failure, so a failure says why the model stopped. One file per skill in `server/operator/evals/`.
 
 Run it in the slot's folder (`pnpm run build:schemas` once, if `server/generated/` is missing):
 
@@ -137,10 +139,14 @@ run of the same cases replays Claude's answers.
 free tier is about 20 calls a day and one phrasing is 2 to 5 calls, so a whole run does not fit: use `--skill` and
 `--case`. The run prints the most calls it can make before it starts, and stops at the first limit answer.
 
-**Add a case.** In the skill's file add `{ id, say, expectTools, expectData?, forbidTools?, expectReply?, confirm? }`:
-3 to 5 Hebrew phrasings, at most 4 expected tools. Matchers: a literal, `{ $contains }`, `{ $regex }`, `{ $any: true }`,
+**Add a case.** In the skill's file add `{ id, say, then?, expectTools, expectData?, forbidTools?, expectReply?, confirm?, loadSkill? }`:
+3 to 5 Hebrew phrasings, at most 4 expected tools. Lookups that stand together may come in any order; a proposal comes
+after them. Matchers: a literal, `{ $contains }`, `{ $regex }`, `{ $any: true }`,
 `{ $oneOf: [...] }`; `expectTools` arguments take no `$regex` (no answer can be made from it). `confirm` is on when the
-case has `expectData`. The business it runs in is `server/operator/evals/fixtures.js`. Then run
+case has `expectData`. `then` is the member's answer to the one question the assistant may ask: it is sent only when the
+first turn made no card, and both turns are judged together. Give it to a case that leaves optional details out; a case
+that gives every detail has no `then`, so a question there is a failure. `loadSkill: false`, at the top of a file or on
+a case, is for what needs no skill: reading, or a plain refusal. The business it runs in is `server/operator/evals/fixtures.js`. Then run
 `--model replay --write-scripted --case <id>` and `--model replay --case <id>`.
 
 **After a real run**, `--save-cassette` replaces the scripted answers with what the model really did. A saved answer

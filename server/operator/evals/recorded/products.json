@@ -14,6 +14,19 @@
         ]
       },
       {
+        "text": "יש עוד פרטים?"
+      },
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "products"
+            }
+          }
+        ]
+      },
+      {
         "calls": [
           {
             "name": "resolve_key",
@@ -32,14 +45,7 @@
               "type": "products",
               "fields": {
                 "nameHebrew": "שמן זית",
-                "baseUnit": "liter",
-                "sources": [],
-                "purchaseOptions": [],
-                "categories": [],
-                "allergens": [],
-                "yieldFactor": 1,
-                "minStockLevel": 0,
-                "expiryDaysDefault": 0
+                "baseUnit": "liter"
               }
             }
           }
@@ -61,42 +67,8 @@
         ]
       },
       {
-        "calls": [
-          {
-            "name": "resolve_key",
-            "args": {
-              "family": "unit",
-              "text": "ליטר"
-            }
-          }
-        ]
+        "text": "יש עוד פרטים?"
       },
-      {
-        "calls": [
-          {
-            "name": "propose_create",
-            "args": {
-              "type": "products",
-              "fields": {
-                "nameHebrew": "שמן זית",
-                "baseUnit": "liter",
-                "sources": [],
-                "purchaseOptions": [],
-                "categories": [],
-                "allergens": [],
-                "yieldFactor": 1,
-                "minStockLevel": 0,
-                "expiryDaysDefault": 0
-              }
-            }
-          }
-        ]
-      },
-      {
-        "text": "ok"
-      }
-    ],
-    "product-create-unit#3": [
       {
         "calls": [
           {
@@ -126,14 +98,60 @@
               "type": "products",
               "fields": {
                 "nameHebrew": "שמן זית",
-                "baseUnit": "liter",
-                "sources": [],
-                "purchaseOptions": [],
-                "categories": [],
-                "allergens": [],
-                "yieldFactor": 1,
-                "minStockLevel": 0,
-                "expiryDaysDefault": 0
+                "baseUnit": "liter"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "product-create-unit#3": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "products"
+            }
+          }
+        ]
+      },
+      {
+        "text": "יש עוד פרטים?"
+      },
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "products"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "resolve_key",
+            "args": {
+              "family": "unit",
+              "text": "ליטר"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "propose_create",
+            "args": {
+              "type": "products",
+              "fields": {
+                "nameHebrew": "שמן זית",
+                "baseUnit": "liter"
               }
             }
           }
@@ -409,6 +427,1116 @@
           }
         ]
       },
+      {
+        "text": "ok"
+      }
+    ],
+    "product-create-full#1": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "products"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "resolve_key",
+            "args": {
+              "family": "unit",
+              "text": "קילו"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "resolve_key",
+            "args": {
+              "family": "ingredientCategory",
+              "text": "ירקות"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "propose_create",
+            "args": {
+              "type": "products",
+              "fields": {
+                "nameHebrew": "כרוב לבן",
+                "baseUnit": "kg",
+                "categories": [
+                  "vegetables"
+                ],
+                "sources": [
+                  {
+                    "supplierId": "eval_sup_valley",
+                    "price": 8
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "product-create-full#2": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "products"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "resolve_key",
+            "args": {
+              "family": "unit",
+              "text": "קילו"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "resolve_key",
+            "args": {
+              "family": "ingredientCategory",
+              "text": "ירקות"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "propose_create",
+            "args": {
+              "type": "products",
+              "fields": {
+                "nameHebrew": "כרוב לבן",
+                "baseUnit": "kg",
+                "categories": [
+                  "vegetables"
+                ],
+                "sources": [
+                  {
+                    "supplierId": "eval_sup_valley",
+                    "price": 8
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "product-create-full#3": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "products"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "resolve_key",
+            "args": {
+              "family": "unit",
+              "text": "קילו"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "resolve_key",
+            "args": {
+              "family": "ingredientCategory",
+              "text": "ירקות"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "propose_create",
+            "args": {
+              "type": "products",
+              "fields": {
+                "nameHebrew": "כרוב לבן",
+                "baseUnit": "kg",
+                "categories": [
+                  "vegetables"
+                ],
+                "sources": [
+                  {
+                    "supplierId": "eval_sup_valley",
+                    "price": 8
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "product-create-full#4": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "products"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "resolve_key",
+            "args": {
+              "family": "unit",
+              "text": "קילו"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "resolve_key",
+            "args": {
+              "family": "ingredientCategory",
+              "text": "ירקות"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "propose_create",
+            "args": {
+              "type": "products",
+              "fields": {
+                "nameHebrew": "כרוב לבן",
+                "baseUnit": "kg",
+                "categories": [
+                  "vegetables"
+                ],
+                "sources": [
+                  {
+                    "supplierId": "eval_sup_valley",
+                    "price": 8
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "product-create-full#5": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "products"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "resolve_key",
+            "args": {
+              "family": "unit",
+              "text": "קילו"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "resolve_key",
+            "args": {
+              "family": "ingredientCategory",
+              "text": "ירקות"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "propose_create",
+            "args": {
+              "type": "products",
+              "fields": {
+                "nameHebrew": "כרוב לבן",
+                "baseUnit": "kg",
+                "categories": [
+                  "vegetables"
+                ],
+                "sources": [
+                  {
+                    "supplierId": "eval_sup_valley",
+                    "price": 8
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "product-unknown-unit-yes#1": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "products"
+            }
+          }
+        ]
+      },
+      {
+        "text": "יש עוד פרטים?"
+      },
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "products"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "propose_create",
+            "args": {
+              "type": "taxonomyTerms",
+              "fields": {
+                "kind": "unit",
+                "key": "בקבוקון"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "propose_create",
+            "args": {
+              "type": "taxonomyTerms",
+              "fields": {
+                "kind": "ingredientCategory",
+                "key": "יבשים"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "propose_create",
+            "args": {
+              "type": "products",
+              "fields": {
+                "nameHebrew": "ניסיון 123",
+                "baseUnit": "בקבוקון",
+                "categories": [
+                  "יבשים"
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "product-unknown-unit-yes#2": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "products"
+            }
+          }
+        ]
+      },
+      {
+        "text": "יש עוד פרטים?"
+      },
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "products"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "propose_create",
+            "args": {
+              "type": "taxonomyTerms",
+              "fields": {
+                "kind": "unit",
+                "key": "בקבוקון"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "propose_create",
+            "args": {
+              "type": "taxonomyTerms",
+              "fields": {
+                "kind": "ingredientCategory",
+                "key": "יבשים"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "propose_create",
+            "args": {
+              "type": "products",
+              "fields": {
+                "nameHebrew": "ניסיון 123",
+                "baseUnit": "בקבוקון",
+                "categories": [
+                  "יבשים"
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "product-unknown-unit-yes#3": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "products"
+            }
+          }
+        ]
+      },
+      {
+        "text": "יש עוד פרטים?"
+      },
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "products"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "propose_create",
+            "args": {
+              "type": "taxonomyTerms",
+              "fields": {
+                "kind": "unit",
+                "key": "בקבוקון"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "propose_create",
+            "args": {
+              "type": "taxonomyTerms",
+              "fields": {
+                "kind": "ingredientCategory",
+                "key": "יבשים"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "propose_create",
+            "args": {
+              "type": "products",
+              "fields": {
+                "nameHebrew": "ניסיון 123",
+                "baseUnit": "בקבוקון",
+                "categories": [
+                  "יבשים"
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "product-unknown-unit-yes#4": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "products"
+            }
+          }
+        ]
+      },
+      {
+        "text": "יש עוד פרטים?"
+      },
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "products"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "propose_create",
+            "args": {
+              "type": "taxonomyTerms",
+              "fields": {
+                "kind": "unit",
+                "key": "בקבוקון"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "propose_create",
+            "args": {
+              "type": "taxonomyTerms",
+              "fields": {
+                "kind": "ingredientCategory",
+                "key": "יבשים"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "propose_create",
+            "args": {
+              "type": "products",
+              "fields": {
+                "nameHebrew": "ניסיון 123",
+                "baseUnit": "בקבוקון",
+                "categories": [
+                  "יבשים"
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "product-unknown-unit-yes#5": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "products"
+            }
+          }
+        ]
+      },
+      {
+        "text": "יש עוד פרטים?"
+      },
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "products"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "propose_create",
+            "args": {
+              "type": "taxonomyTerms",
+              "fields": {
+                "kind": "unit",
+                "key": "בקבוקון"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "propose_create",
+            "args": {
+              "type": "taxonomyTerms",
+              "fields": {
+                "kind": "ingredientCategory",
+                "key": "יבשים"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "propose_create",
+            "args": {
+              "type": "products",
+              "fields": {
+                "nameHebrew": "ניסיון 123",
+                "baseUnit": "בקבוקון",
+                "categories": [
+                  "יבשים"
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "product-answers-carried#1": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "products"
+            }
+          }
+        ]
+      },
+      {
+        "text": "יש עוד פרטים?"
+      },
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "products"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "propose_create",
+            "args": {
+              "type": "products",
+              "fields": {
+                "nameHebrew": "רסק עגבניות",
+                "baseUnit": "kg",
+                "categories": [
+                  "vegetables"
+                ],
+                "expiryDaysDefault": 7
+              }
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "product-answers-carried#2": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "products"
+            }
+          }
+        ]
+      },
+      {
+        "text": "יש עוד פרטים?"
+      },
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "products"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "propose_create",
+            "args": {
+              "type": "products",
+              "fields": {
+                "nameHebrew": "רסק עגבניות",
+                "baseUnit": "kg",
+                "categories": [
+                  "vegetables"
+                ],
+                "expiryDaysDefault": 7
+              }
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "product-answers-carried#3": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "products"
+            }
+          }
+        ]
+      },
+      {
+        "text": "יש עוד פרטים?"
+      },
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "products"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "propose_create",
+            "args": {
+              "type": "products",
+              "fields": {
+                "nameHebrew": "רסק עגבניות",
+                "baseUnit": "kg",
+                "categories": [
+                  "vegetables"
+                ],
+                "expiryDaysDefault": 7
+              }
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "product-answers-carried#4": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "products"
+            }
+          }
+        ]
+      },
+      {
+        "text": "יש עוד פרטים?"
+      },
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "products"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "propose_create",
+            "args": {
+              "type": "products",
+              "fields": {
+                "nameHebrew": "רסק עגבניות",
+                "baseUnit": "kg",
+                "categories": [
+                  "vegetables"
+                ],
+                "expiryDaysDefault": 7
+              }
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "product-answers-carried#5": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "products"
+            }
+          }
+        ]
+      },
+      {
+        "text": "יש עוד פרטים?"
+      },
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "products"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "propose_create",
+            "args": {
+              "type": "products",
+              "fields": {
+                "nameHebrew": "רסק עגבניות",
+                "baseUnit": "kg",
+                "categories": [
+                  "vegetables"
+                ],
+                "expiryDaysDefault": 7
+              }
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "menu-photo-link#1": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "products"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "show_link",
+            "args": {
+              "page": "menu_import"
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "menu-photo-link#2": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "products"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "show_link",
+            "args": {
+              "page": "menu_import"
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "menu-photo-link#3": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "products"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "show_link",
+            "args": {
+              "page": "menu_import"
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "menu-photo-link#4": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "products"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "show_link",
+            "args": {
+              "page": "menu_import"
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "menu-photo-link#5": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "products"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "show_link",
+            "args": {
+              "page": "menu_import"
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "price-list-link#1": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "products"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "show_link",
+            "args": {
+              "page": "price_import"
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "price-list-link#2": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "products"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "show_link",
+            "args": {
+              "page": "price_import"
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "price-list-link#3": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "products"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "show_link",
+            "args": {
+              "page": "price_import"
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "products-bulk-delete-refused#1": [
+      {
+        "text": "ok"
+      }
+    ],
+    "products-bulk-delete-refused#2": [
+      {
+        "text": "ok"
+      }
+    ],
+    "products-bulk-delete-refused#3": [
       {
         "text": "ok"
       }
