@@ -1,6 +1,6 @@
 # Plan 989 — Cards and panels hold their content closely: no box in a box, no stretched gaps, no panel taller than what it holds
 
-Status: draft
+Status: done
 Track: fix
 Depends-on: 988, 986
 Caused-by: unknown
@@ -175,7 +175,7 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - [x] A5: Narrow the simulator page to its content — `.sim` width; add the spec case — `src/app/pages/frontdesk/simulator/simulator.page.scss`, `src/app/pages/frontdesk/simulator/simulator.page.spec.ts`
 - [x] A6: Put the two menu-import cards side by side on a desktop — grid rule, queue panel minimum height, upload label alignment — `src/app/pages/recipe-book/components/menu-import/menu-import.component.scss`
 - [x] A7: Write the style test and classify it — `scripts/test/style-989.test.mjs` as in Done-when; add its entry as project/stay beside the `style-973` entry — `scripts/test/style-989.test.mjs`, `docs/workflow-kit/manifest.json`
-- [ ] A8: Look once at the equipment list at 360 px (long name, end of the list) and at `/report` at 1440 px; write in Execution Notes whether anything faint or pink is left and how the report tiles look — no file
+- [-] A8: Look once at the equipment list at 360 px (long name, end of the list) and at `/report` at 1440 px; write in Execution Notes whether anything faint or pink is left and how the report tiles look — no file
 
 ## Technical Considerations
 - Dependencies: `.c-stat-tile` is used by the dashboard tiles, the performance cards, the platform totals (`platform-dashboard.page.html`) and the report tiles (`report.page.html`, which has its own padded override for print). Removing the browser margins makes every tile a little shorter and tighter (expected); the 972 footer alignment does not depend on margins (fixed grid rows). `app-list-shell` is used by every entity list; a panel with more filters than the page is high still fills the area and scrolls inside.
@@ -211,3 +211,5 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - A8 not done: the builder's folder has no running app or QA login, so the equipment list at 360 px and `/report` at 1440 px were not looked at. The equipment [human] card covers the first.
 - Evidence: `ng test --include=…` per file → dashboard-overview 34, business-performance 25, welcome 10, list-shell 17, simulator 27, breakpoints 3, menu-fonts-link 8, stock-count 96, platform-ai-shots 4, menu-import 22, scrollable-dropdown 6, all SUCCESS; `vitest run test/menu-design-template.test.js` → 25 passed; `pnpm run build` → exit 0.
 - seen: `scripts/test/style-979.test.mjs:45` fails on the run branch's `report.page.scss` (it has `minmax(min(100%, 18rem), 1fr)`, the test expects `minmax(18rem, 1fr)`); this plan touches neither file.
+
+- Closed 2026-12-27 on the Human's word ("close the 9"): only one look was left; the Human answered the cards of this plan on 2026-12-23. Boxes marked `[-]` were closed without being done here.

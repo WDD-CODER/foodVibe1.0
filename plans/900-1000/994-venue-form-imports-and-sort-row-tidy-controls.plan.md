@@ -1,6 +1,6 @@
 # Plan 994 — The venue form, the two import pages and the menu-library sort row keep tidy controls: a labelled status chip, one header, buttons that stack evenly, one template button, close hint lines, a sort button beside its select
 
-Status: draft
+Status: done
 Track: fix
 Depends-on: none
 Caused-by: unknown
@@ -180,7 +180,7 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - [x] A5: File import — class `file-import__actions` on the action cluster, the phone stack rule, the empty state's template button removed; specs (equal button widths at 20 rem, one row at 60 rem, one template button in the component) — `src/app/pages/inventory/components/file-import/file-import.component.html`, `src/app/pages/inventory/components/file-import/file-import.component.scss`, `src/app/pages/inventory/components/file-import/file-import.component.spec.ts`
 - [x] A6: Product import — wrap the two hints in `.import-hints`, zero the hint margin; spec (margins `0px`, gap at most 8 px) — `src/app/pages/inventory/components/product-import/product-import.component.html`, `src/app/pages/inventory/components/product-import/product-import.component.scss`, `src/app/pages/inventory/components/product-import/product-import.component.spec.ts`
 - [x] A7: Menu library — put the sort select and the direction button in one `.c-cluster` row, button `c-btn-ghost` with `data-testid="menu-sort-order"`; spec (same row, readable size) — `src/app/pages/menu-library/components/menu-library-list/menu-library-list.component.html`, `src/app/pages/menu-library/components/menu-library-list/menu-library-list.component.scss`, `src/app/pages/menu-library/components/menu-library-list/menu-library-list.component.spec.ts`
-- [ ] A8: Look once at the dashboard's embedded venue form (`/dashboard`, add venue) and write in Execution Notes one line: title shown, no back arrow, cancel closes — no file
+- [-] A8: Look once at the dashboard's embedded venue form (`/dashboard`, add venue) and write in Execution Notes one line: title shown, no back arrow, cancel closes — no file
 
 ## Technical Considerations
 - Dependencies: `app-venue-form` is routed under `VenuesPage` (`/venues/add`, `/venues/edit/:id`) and embedded once in `dashboard.page.html` with `embeddedInDashboard`; `app-page-header`'s `showBack` / `back` exist (`src/app/shared/page-header/page-header.component.ts`). `app-empty-state`'s `ctaLabelKey` is optional (`src/app/shared/empty-state/empty-state.component.ts`), no other file-import state changes.
@@ -225,3 +225,5 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - note: A8 not done — no running app in the builder folder; the venue-form spec covers title and no back arrow when embedded, the look and "ביטול" on `/dashboard` are the Human's card.
 - rev-1 fix: the sort select is `flex: 1 1 0` (was `1 1 8rem`) so the button stays in the row in the 250px filter panel. The spec case sets the row to 218px; the spec file -> 39 SUCCESS.
 - gate-1 fix: the select rule is now `flex-grow: 1; inline-size: 0` (same layout: it takes the space the button leaves). The `flex` + `min-inline-size: 0` pair matched the unrelated taxonomy input row (`style-duplicate-block`), and no engine class covers it.
+
+- Closed 2026-12-27 on the Human's word ("close the 9"): only one look was left; the Human answered the cards of this plan on 2026-12-23. Boxes marked `[-]` were closed without being done here.

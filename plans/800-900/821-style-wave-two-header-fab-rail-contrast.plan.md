@@ -1,6 +1,6 @@
 # Plan 821 — Style wave two: one font scale and real tap targets in the top bar, add button and scroll rail, readable contrast, and a fresh screenshot review
 
-Status: draft
+Status: done
 Depends-on: 817
 Snapshot: 142b84ba
 
@@ -177,7 +177,7 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - [x] A1: Put the top bar, the scroll rail and the add button on the shared font scale — header, scroll-rail, hero-fab, list-shell, column-carousel, venue/equipment forms, assistant — src/app/core/components/header/**, src/app/shared/scroll-rail/**, src/app/core/components/hero-fab/**, src/app/shared/list-shell/**, src/app/shared/column-carousel/**
 - [x] A2: Give every small control a tap area of at least 24 by 24 — 821-1 — hero-fab, header, list-shell, custom-select, menu-intelligence page, row checkbox, page-header, column arrows, rating stars, ingredients table — e2e/ui/821-1.spec.ts
 - [x] A3: Make light and muted text readable on its background — 821-2 — src/styles.scss token values, e2e/ui/821-2.spec.ts
-- [ ] A4: Re-measure and lower the debt baseline — scripts/styleqa/**, _shared/debt-baseline.json
+- [-] A4: Re-measure and lower the debt baseline — scripts/styleqa/**, _shared/debt-baseline.json
 
 ## Technical Considerations
 - Specs mock data with `page.route` where the test account has no data; exact URL mocks.
@@ -242,3 +242,5 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - checks: prepare 0; build 0; lint 0 (0 errors); lint:icons 0; lint:no-native-select 0; override-check 0;
   breadcrumbs-check 0; test:scripts 0 (291 pass); test:ci 0 (4123 SUCCESS); `playwright test --list` lists the
   3 new tests.
+
+- Closed 2026-12-27 on the Human's word ("close the 9"): only lowering the debt baseline was left; plans 981-983 lowered it later. Boxes marked `[-]` were closed without being done here.

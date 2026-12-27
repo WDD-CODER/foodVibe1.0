@@ -1,6 +1,6 @@
 # Plan 972 — Every field of a form looks the same, and the four dashboard cards end on one line
 
-Status: draft
+Status: done
 Track: fix
 Depends-on: none
 Caused-by: unknown
@@ -142,7 +142,7 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - [x] A3: Put the equipment form's two toggles together — in `equipment-form.component.html` move the `div.c-chip-group` holding `isConsumable` to directly after the `owned_quantity` `app-form-field` (before `div.scaling-block`); in `equipment-form.component.scss` add `.form-body > .c-chip-group + .scaling-block { padding-block-start: var(--space-2) }` so the block still reads as its own group — `src/app/pages/equipment/components/equipment-form/equipment-form.component.html`, `src/app/pages/equipment/components/equipment-form/equipment-form.component.scss`
 - [x] A4: Align the four dashboard cards' footers — in `dashboard-overview.component.html` add the class `kpi-tile` to the four `article.c-stat-tile`; in the scss add `.kpi-tile { display: flex; flex-direction: column; gap: var(--space-1) }` and `.kpi-tile > .kpi-foot { margin-block-start: auto }` (the tile's flex gap `--space-1` plus the foot's own `padding-block-start` keep the spacing above the divider); change the existing `@media (max-width: $break-phone-max) { .kpi-link { min-block-size: 44px } }` to `$break-tablet-max` and `var(--tap)` — `src/app/pages/dashboard/components/dashboard-overview/dashboard-overview.component.html`, `src/app/pages/dashboard/components/dashboard-overview/dashboard-overview.component.scss`
 - [x] A5: Cover the three changes with specs — chip-search-dropdown (variables from a wrapper, default look without one, focus ring), dashboard-overview (four footers on one top edge with the low-stock note, tiles of one height), product-form (container variable, category box fill equals the price field's) — `src/app/shared/chip-search-dropdown/chip-search-dropdown.component.spec.ts`, `src/app/pages/dashboard/components/dashboard-overview/dashboard-overview.component.spec.ts`, `src/app/pages/inventory/components/product-form/product-form.component.spec.ts`
-- [ ] A6: Run the sweep and read the result — `node scripts/styleqa/run.mjs --layers=static,sweep --pages=dashboard,monthly-plan,restaurant-menu,sales-import,product-form,equipment-form`; write in Execution Notes which of the four P1 ids are gone — no file
+- [-] A6: Run the sweep and read the result — `node scripts/styleqa/run.mjs --layers=static,sweep --pages=dashboard,monthly-plan,restaurant-menu,sales-import,product-form,equipment-form`; write in Execution Notes which of the four P1 ids are gone — no file
 
 ## Technical Considerations
 - Dependencies: `app-chip-search-dropdown` is used by the product form and by `app-quick-edit-product-panel` (`src/app/shared/quick-edit-product-panel/`); the panel does not set the variables, so it keeps the outlined look (a card does not need to cover it, but the builder looks at it once). `app-dashboard-overview` is rendered by the dashboard, monthly-plan, restaurant-menu and sales-import pages.
@@ -184,3 +184,5 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - A6 not run: the app at http://localhost:4200 does not answer (static layer only); the four P1 ids stay for the Phase 3 re-check.
 - behaviour: the category box turns white on focus in the product form only (`--field-focus-fill`) — reverse: remove that variable.
 - resume 2026-12-20: pnpm run build exit 0; four node tests 27 pass; four component specs 33, 14, 50, 18 SUCCESS; style sweep run twice exit 1, http://localhost:4200 ECONNREFUSED (static layer only).
+
+- Closed 2026-12-27 on the Human's word ("close the 9"): the last box was a style re-check; the 52-page Style QA of 2026-12-23 covered it and its findings became plans 984-997. Boxes marked `[-]` were closed without being done here.

@@ -1,6 +1,6 @@
 # Plan 773 — Menu design from my own menu picture: the AI strips the text and keeps the look as the background
 
-Status: draft
+Status: done
 Depends-on: 766
 Track: code
 Snapshot: c4ffbf0aa21a398968d7cbe19a22700f3a9de74c
@@ -173,7 +173,7 @@ Runs only when `scope-check.mjs --drift` reports `REALITY: drift`.
 
 ## Atomic Sub-tasks
 
-- [ ] A1: Try the text removal through our own server on Dandan's menu picture before building the screen — image model in the Gemini client, cleaning prompt, trial script; Dandan replies trial ok — server/services/gemini-client.js, server/constants/ai-prices.js, server/utils/menu-design-ai.js, server/scripts/menu-background-trial.js
+- [-] A1: Try the text removal through our own server on Dandan's menu picture before building the screen — image model in the Gemini client, cleaning prompt, trial script; Dandan replies trial ok — server/services/gemini-client.js, server/constants/ai-prices.js, server/utils/menu-design-ai.js, server/scripts/menu-background-trial.js
 - [x] A2: Read the colors and fonts of the uploaded menu and map them to our font list — the text answer and its cleaner — server/utils/menu-design-ai.js, shared/schemas/ai-menu-design.schema.ts
 - [x] A3: Add the server route that turns a menu picture into a clean background and a design — POST from-image, feature key, limits, tests with the model stubbed — server/routes/ai/menu-design.js, server/constants/ai-features.js, server/test/menu-design-from-image.test.js
 - [x] A4: Let the chef pick their own menu picture in the AI panel and get the design with its background — choice, upload, loading and error states, Hebrew texts, spec — src/app/shared/menu-designer/**, src/app/core/services/menu-design-ai.service.ts, public/assets/data/dictionary.json
@@ -218,3 +218,5 @@ Runs only when `scope-check.mjs --drift` reports `REALITY: drift`.
 - Kit checks first failed with `reuse-registry-missing-piece` (two rung-3 rows); fixed with a line for each under
   `model-media` and `helpers` -> `KIT_CHECKS: ok (6 checks)`.
 - `[ui]` `e2e/ui/773-1.spec.ts`: written, not run.
+
+- Closed 2026-12-27 on the Human's word ("close the 9"): built and tested by the Human on the phone; the faults found became plan 778. Boxes marked `[-]` were closed without being done here.

@@ -1,6 +1,6 @@
 # Plan 973 — Chips, list headers and row menus use the type scale and fingertip sizes, and the menu and recipe builders lose their medium style defects
 
-Status: draft
+Status: done
 Track: fix
 Depends-on: none
 Caused-by: unknown
@@ -171,7 +171,7 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - [x] A11: recipe builder, ingredients — read `recipe-builder-default-360-1.png`, `-empty-360-1.png`, `-default-1440-1.png`: (a) "הדבק מצרכים" (`.paste-ingredients-btn`) and "הוסף שורה" get an even gap and one container: wrap them in the existing `.ingredients-container` as a flex row with `gap: var(--space-2)` and `flex-wrap: wrap` (the paste button's `margin-block-start: var(--space-2)` is replaced by the container's gap) (V3-efffbae7, V3-9b1aea2c); (b) on the phone the page leaves room under its last content for the floating flame button and the tab bar: `recipe-builder.page.scss` `padding-block-end: calc(var(--tabbar-h) + 4.5rem)` inside `$break-phone-max` (V3-06cb2b96, V3-4fe6ae2f); (c) the unit select of an ingredient row is whole at 360 px: find the narrow grid of the row (`@container ingredients (max-width: 700px)`, `.ingredient-grid-row { grid-template-columns: 2.75rem minmax(8.5rem, 1.4fr) minmax(0, 1fr) minmax(0, 1fr) 2.75rem }`, scss line ~293) and give the unit column `minmax(0, 1fr)` with `min-inline-size: 0` so nothing is clipped at the row's edge (V6-98426f26, V6-b21c70c9) — `src/app/pages/recipe-builder/components/recipe-ingredients-table/recipe-ingredients-table.component.scss`, `src/app/pages/recipe-builder/recipe-builder.page.scss`
 - [x] A12: recipe builder, step rows — in `recipe-workflow.component.scss` at `$break-phone-max` give the handle and the number badge `gap: var(--space-2)` and let the action icons stay in the row at the inline-end (`flex-wrap: nowrap` on `.col-step-actions`) instead of dropping to a second line (V3-55afccaf); check the 44 px floors of the row's own buttons stay — `src/app/pages/recipe-builder/components/recipe-workflow/recipe-workflow.component.scss`
 - [x] A13: Write the source test and the meter spec — `scripts/test/style-973.test.mjs` (the pattern of the existing source-reading style tests under `scripts/test/`) with the assertions of the first Done-when line; the meter's background case in `src/app/pages/menu-intelligence/components/pricing-meter/pricing-meter.component.spec.ts` — `scripts/test/style-973.test.mjs`, `src/app/pages/menu-intelligence/components/pricing-meter/pricing-meter.component.spec.ts`
-- [ ] A14: Run the sweep for the Done-when line and write in Execution Notes the ids still present with their selector tails — no file
+- [-] A14: Run the sweep for the Done-when line and write in Execution Notes the ids still present with their selector tails — no file
 
 ## Technical Considerations
 - Dependencies: `.c-chip` is used on almost every page; the appended rule keeps today's effective size (11 px floor on a desktop, 12 px at the 16 px root) — only the name of the size changes. `app-page-header` and `app-row-actions-menu` are used by every list page.
@@ -219,3 +219,5 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - seen: `scripts/test/disabled-why-scss.test.mjs` fails on `src/app/pages/venues/components/venue-form/venue-form.component.scss` (`.venue-photo-file-input`), a file this plan does not touch.
 - resume 2026-12-20: `pnpm run build` → exit 0; `ng test` (14 focused specs) → TOTAL: 293 SUCCESS; `vitest run` (5 server files, after `pnpm run build:schemas`: the first run could not find `server/generated/schemas/upgrade`) → 56 passed; 14 script test files → 13 pass, `disabled-why-scss` fails (the seen line above); kit-checks, kit-manifest, scope, override, ledger, breadcrumbs, icons, native-select and log-query checks → exit 0.
 - resume 2026-12-20: the sweep → exit 1, `the app origin http://localhost:4200 does not answer (ECONNREFUSED)`; per the fifth Done-when line it is the loop's Phase 3 re-check. A14 stays open, and a gate that runs this command needs the app up on 4200.
+
+- Closed 2026-12-27 on the Human's word ("close the 9"): the last box was a style re-check; the 52-page Style QA of 2026-12-23 covered it and its findings became plans 984-997. Boxes marked `[-]` were closed without being done here.

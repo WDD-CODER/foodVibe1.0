@@ -1,6 +1,6 @@
 # Plan 971 — A red notice no longer covers the page header and title on a phone
 
-Status: draft
+Status: done
 Track: fix
 Depends-on: none
 Caused-by: unknown
@@ -124,7 +124,7 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - [x] A2: Keep the safe-area at the top for devices with a notch on a tablet — the base rule keeps `env(safe-area-inset-top, 0px)` inside the calc: `calc(env(safe-area-inset-top, 0px) + var(--topnav-h) + var(--space-3))` — `src/app/core/components/user-msg/user-msg.component.scss`
 - [x] A3: Prove the placement with a source test — `scripts/test/style-971.test.mjs` (the pattern of the existing source-reading style tests under `scripts/test/`: read the scss file, cut the rule bodies with a regex, assert the lines named in Done-when, assert no physical `top|left|right|bottom` property) — `scripts/test/style-971.test.mjs`
 - [x] A4: Add the spec case for an error notice with an undo button — in `src/app/core/components/user-msg/user-msg.component.spec.ts` set `msgSignal` to `{ txt: 'x', type: 'error', undo: spy }`, check the text, the `.error` class and one `.undo-btn` — `src/app/core/components/user-msg/user-msg.component.spec.ts`
-- [ ] A5: Run the Style QA sweep on the two pages and read the result — `node scripts/styleqa/run.mjs --layers=static,sweep --pages=restaurant-menu,dashboard` (when the builder cannot run it because the app is not up, the line stays as the loop's Phase 3 re-check) — no file
+- [-] A5: Run the Style QA sweep on the two pages and read the result — `node scripts/styleqa/run.mjs --layers=static,sweep --pages=restaurant-menu,dashboard` (when the builder cannot run it because the app is not up, the line stays as the loop's Phase 3 re-check) — no file
 
 ## Technical Considerations
 - Dependencies: `UserMsgService` (`src/app/core/services/user-msg.service.ts`) and `app-user-msg` in the app root; the bottom tab bar (`header.component.scss`, `.bottom-nav`, `z-index: 200`, height `--tabbar-h` 3.5rem) and the top bar (`.header-nav`, 3.875rem, `z-index: 160`); the box is above both (`z-index: 9999`).
@@ -159,3 +159,5 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - resume (question 971-1, answered by the Human): the four server tests in FOCUSED_TESTS were not run; they are left to the gate's test run.
 - evidence (second resume, code at 4b406595): `pnpm run build` -> exit 0; `ng test` on user-msg + app specs -> TOTAL: 20 SUCCESS; `node --test scripts/test/style-971.test.mjs` -> pass 3, fail 0; scope-check (worktree copy), kit-manifest-check, kit-checks -> ok. No hand-off file was present; the plan and the branch diff were used.
 - evidence (resume, code at 22738bc8): `pnpm run build` -> exit 0; `ng test` on user-msg.component.spec.ts + app.component.spec.ts -> TOTAL: 20 SUCCESS; `node --test scripts/test/style-971.test.mjs` -> pass 3, fail 0; styleqa sweep -> exit 1, http://localhost:4200 ECONNREFUSED (A5 stays for the Phase 3 re-check).
+
+- Closed 2026-12-27 on the Human's word ("close the 9"): the last box was a style re-check; the 52-page Style QA of 2026-12-23 covered it and its findings became plans 984-997. Boxes marked `[-]` were closed without being done here.

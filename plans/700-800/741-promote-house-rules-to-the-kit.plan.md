@@ -1,6 +1,6 @@
 # Plan 741 — Move the proven house-rules mechanism into the workflow kit so every project gets it
 
-Status: draft
+Status: superseded
 Depends-on: 740
 Track: code
 Snapshot: 72a33e4c7cc77199563b28ba9fa9adde21844ebc
@@ -136,13 +136,13 @@ line or file this plan names was removed, renamed or rewritten).
 These are the plan's milestones: a Worker does them in order and ticks each one after it is checked. A1–A4 are
 Planner steps in the main folder and the kit repository; A5–A7 run in a FoodVibe slot.
 
-- [ ] A1: Check that the rules really worked on three new pages before anything moves to the kit — count the Pilot log rows with no fix-up; stop when fewer than three — docs/agent/house-style.md
-- [ ] A2: Sort what the pilot built into what every project needs and what is only FoodVibe's — the mechanism / content list under Execution Notes — this plan file
-- [ ] A3: Write the kit's own plan for the mechanism in the kit repository — the seven items of P0, through a kit branch and pull request — ../ai-workflow-kit/plans (the kit's next number)
-- [ ] A4: Get Dandan's approval of the kit plan, then build and release it the kit's way — the kit plan card; the release tag under Execution Notes — this plan file
-- [ ] A5: Bring the released kit version into FoodVibe and drop the pilot text the kit now owns — kit-sync with the release tag, the plan-checks pointer line, the config key — docs/agent/plan-checks.md, kit.config.json, docs/workflow-kit/**
-- [ ] A6: Record the decision so the next project knows how the rules got into the kit — the ADR and its index line — docs/brain/decisions/**, docs/brain/index.md
-- [ ] A7: Run every check and hand Dandan the gate card — outputs under Execution Notes — this plan file
+- [-] A1: Check that the rules really worked on three new pages before anything moves to the kit — count the Pilot log rows with no fix-up; stop when fewer than three — docs/agent/house-style.md
+- [-] A2: Sort what the pilot built into what every project needs and what is only FoodVibe's — the mechanism / content list under Execution Notes — this plan file
+- [-] A3: Write the kit's own plan for the mechanism in the kit repository — the seven items of P0, through a kit branch and pull request — ../ai-workflow-kit/plans (the kit's next number)
+- [-] A4: Get Dandan's approval of the kit plan, then build and release it the kit's way — the kit plan card; the release tag under Execution Notes — this plan file
+- [-] A5: Bring the released kit version into FoodVibe and drop the pilot text the kit now owns — kit-sync with the release tag, the plan-checks pointer line, the config key — docs/agent/plan-checks.md, kit.config.json, docs/workflow-kit/**
+- [-] A6: Record the decision so the next project knows how the rules got into the kit — the ADR and its index line — docs/brain/decisions/**, docs/brain/index.md
+- [-] A7: Run every check and hand Dandan the gate card — outputs under Execution Notes — this plan file
 
 ## Technical Considerations
 - Dependencies: plan 740 merged; the kit repository at `../ai-workflow-kit`; `kit-sync`.
@@ -164,3 +164,5 @@ Planner steps in the main folder and the kit repository; A5–A7 run in a FoodVi
 - Q: How many clean new pages prove it? A: three, each built after plan 740 with no style fix-up (Dandan approved the design, 2026-11-25).
 
 ## Execution Notes
+
+- Closed 2026-12-27 on the Human's word ("close the 9"): the page-recipe check and its template line reached the kit through plan 958; the pilot proof (three clean pages) was never logged. Boxes marked `[-]` were closed without being done here.
