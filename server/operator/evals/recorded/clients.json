@@ -304,6 +304,464 @@
       {
         "text": "ok"
       }
+    ],
+    "client-create-everything#1": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "clients"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "propose_create",
+            "args": {
+              "type": "clients",
+              "fields": {
+                "name": "משה פרץ",
+                "phone": "054-9998877",
+                "clientType": "business",
+                "companyName": "טעמים",
+                "email": "moshe@example.com"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "client-create-everything#2": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "clients"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "propose_create",
+            "args": {
+              "type": "clients",
+              "fields": {
+                "name": "משה פרץ",
+                "phone": "054-9998877",
+                "clientType": "business",
+                "companyName": "טעמים",
+                "email": "moshe@example.com"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "client-create-everything#3": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "clients"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "propose_create",
+            "args": {
+              "type": "clients",
+              "fields": {
+                "name": "משה פרץ",
+                "phone": "054-9998877",
+                "clientType": "business",
+                "companyName": "טעמים",
+                "email": "moshe@example.com"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "client-create-everything#4": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "clients"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "propose_create",
+            "args": {
+              "type": "clients",
+              "fields": {
+                "name": "משה פרץ",
+                "phone": "054-9998877",
+                "clientType": "business",
+                "companyName": "טעמים",
+                "email": "moshe@example.com"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "client-create-business#1": [
+      {
+        "text": "להמשיך?"
+      },
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "clients"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "propose_create",
+            "args": {
+              "type": "clients",
+              "fields": {
+                "name": "אולמי הגן",
+                "phone": "03-5556677",
+                "clientType": "business"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "client-create-business#2": [
+      {
+        "text": "להמשיך?"
+      },
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "clients"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "propose_create",
+            "args": {
+              "type": "clients",
+              "fields": {
+                "name": "אולמי הגן",
+                "phone": "03-5556677",
+                "clientType": "business"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "client-create-business#3": [
+      {
+        "text": "להמשיך?"
+      },
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "clients"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "propose_create",
+            "args": {
+              "type": "clients",
+              "fields": {
+                "name": "אולמי הגן",
+                "phone": "03-5556677",
+                "clientType": "business"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "client-tag-vip#1": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "clients"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "find_items",
+            "args": {
+              "type": "clients"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "propose_update",
+            "args": {
+              "type": "clients",
+              "id": "eval_cli_ronit",
+              "fields": {
+                "tags": [
+                  "vip"
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "client-tag-vip#2": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "clients"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "find_items",
+            "args": {
+              "type": "clients"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "propose_update",
+            "args": {
+              "type": "clients",
+              "id": "eval_cli_ronit",
+              "fields": {
+                "tags": [
+                  "vip"
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "client-tag-vip#3": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "clients"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "find_items",
+            "args": {
+              "type": "clients"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "propose_update",
+            "args": {
+              "type": "clients",
+              "id": "eval_cli_ronit",
+              "fields": {
+                "tags": [
+                  "vip"
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "client-trash#1": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "clients"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "find_items",
+            "args": {
+              "type": "clients"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "propose_trash",
+            "args": {
+              "type": "clients",
+              "id": "eval_cli_ronit"
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "client-trash#2": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "clients"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "find_items",
+            "args": {
+              "type": "clients"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "propose_trash",
+            "args": {
+              "type": "clients",
+              "id": "eval_cli_ronit"
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "client-trash#3": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "clients"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "find_items",
+            "args": {
+              "type": "clients"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "propose_trash",
+            "args": {
+              "type": "clients",
+              "id": "eval_cli_ronit"
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
     ]
   }
 }

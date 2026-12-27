@@ -122,6 +122,63 @@ describe('plan 1024', () => {
   });
 });
 
+describe('plan 1025', () => {
+  const NEW_UNIT = { kind: 'unit', key: 'בקבוקון', gramRate: 330 };
+  const NEW_CATEGORY = { kind: 'ingredientCategory', key: 'יבשים' };
+  const NEW_PRODUCT = { nameHebrew: 'ניסיון 123', baseUnit: 'בקבוקון', categories: ['יבשים'] };
+  const UNKNOWN_UNIT = { error: 'unknown_key', field: 'baseUnit', kind: 'unit' };
+  const creating = (type, fields) => call('propose_create', { type, fields: JSON.stringify(fields) });
+
+  it('a missing unit is a step before the product', async () => {
+    const calls = [
+      creating('taxonomyTerms', NEW_UNIT), creating('taxonomyTerms', NEW_CATEGORY), creating('products', NEW_PRODUCT),
+    ];
+    const { turn } = await skillTurn('products', calls, { api: newProductApi() });
+    expect(turn.plan.steps.map(one => [one.action, one.type])).toEqual([
+      ['J1', 'taxonomyTerms'], ['J1', 'taxonomyTerms'], ['A1', 'products'],
+    ]);
+    expect(turn.plan.steps.map(one => one.fields)).toEqual([NEW_UNIT, NEW_CATEGORY, NEW_PRODUCT]);
+
+    const asStaff = await skillTurn('products', calls, { api: newProductApi(), user: staff });
+    expect(asStaff.heard.slice(0, 2)).toEqual([{ error: 'forbidden' }, { error: 'forbidden' }]);
+    expect(asStaff.heard[2]).toMatchObject({ error: 'unknown_key' });
+    expect(asStaff.turn.plan).toBeUndefined();
+  });
+
+  it('a product before its missing unit is refused', async () => {
+    const calls = [creating('products', { nameHebrew: 'ניסיון', baseUnit: 'בקבוקון' }), creating('taxonomyTerms', NEW_UNIT)];
+    const { turn, heard } = await skillTurn('products', calls, { api: newProductApi() });
+    expect(heard[0]).toEqual(UNKNOWN_UNIT);
+    expect(turn.plan.steps.map(one => one.type)).toEqual(['taxonomyTerms']);
+  });
+
+  it('a term of one turn is not known to the next', async () => {
+    const api = newProductApi();
+    await skillTurn('products', [creating('taxonomyTerms', NEW_UNIT)], { api });
+    const product = creating('products', { nameHebrew: 'ניסיון', baseUnit: 'בקבוקון' });
+    const { heard } = await skillTurn('products', [product], { api });
+    expect(heard[0]).toEqual(UNKNOWN_UNIT);
+  });
+
+  it('a new unit asks its gram rate', async () => {
+    const { turn, heard } = await skillTurn('products', [
+      creating('taxonomyTerms', { kind: 'unit', key: 'בקבוקון' }),
+      creating('products', { nameHebrew: 'ניסיון', baseUnit: 'בקבוקון' }),
+    ], { api: newProductApi() });
+    expect(heard).toEqual([{ error: 'missing_fields', fields: ['gramRate'] }, UNKNOWN_UNIT]);
+    expect(turn.plan).toBeUndefined();
+  });
+
+  it('a product update may use a term of an earlier step', async () => {
+    const calls = [
+      creating('taxonomyTerms', NEW_CATEGORY),
+      call('propose_update', { type: 'products', id: 'p1', fields: JSON.stringify({ categories: ['יבשים'] }) }),
+    ];
+    const { turn } = await skillTurn('products', calls, { api: productsApi() });
+    expect(turn.plan.steps.map(one => one.kind)).toEqual(['create', 'update']);
+  });
+});
+
 describe('operator write tools', () => {
   it('declares the four propose tools and no tool that writes', () => {
     const declared = writeDeclarations({ user: owner });

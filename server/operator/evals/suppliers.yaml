@@ -38,6 +38,53 @@ cases:
         where: { nameHebrew: "דגי הצפון" }
         has: { contactPerson: "יוסי", email: "fish@example.com", phone: { $regex: "^054-?2223344$" } }
 
+  - id: supplier-create-everything
+    say:
+      - "ספק חדש תבליני השוק, מגיע בראשון וחמישי, מינימום הזמנה 200, מייל להזמנות spice@example.com"
+      - "תוסיף את תבליני השוק כספק: אספקה בראשון וחמישי, מינימום 200 שקל, spice@example.com"
+      - "תרשום ספק תבליני השוק. ימים ראשון וחמישי, מינ׳ הזמנה 200, מייל spice@example.com"
+      - "יאללה סגרנו עם תבליני השוק, הם באים ראשון וחמישי, לא מביאים מתחת ל-200 שקל, הזמנות ל-spice@example.com, תכניס אותם כספק"
+    expectTools:
+      - name: resolve_weekdays
+        args: { text: { $contains: "חמישי" } }
+      - name: propose_create
+        args: { type: suppliers, fields: { nameHebrew: "תבליני השוק", deliveryDays: [0, 4], minOrderMov: 200, email: "spice@example.com" } }
+    expectData:
+      - collection: suppliers
+        where: { nameHebrew: "תבליני השוק" }
+        has: { deliveryDays: [0, 4], minOrderMov: 200, email: "spice@example.com" }
+
+  - id: supplier-create-name-only
+    then: "אין לי עוד פרטים, תכין את הכרטיס"
+    say:
+      - "ספק חדש משק הדרום"
+      - "תוסיפ ספק בשם משק הדרום"
+      - "יש לי ספק חדש, קוראים לו משק הדרום"
+      - "תכניס לי למערכת את משק הדרום, ספק"
+    expectTools:
+      - name: propose_create
+        args: { type: suppliers, fields: { nameHebrew: "משק הדרום" } }
+    expectData:
+      - collection: suppliers
+        where: { nameHebrew: "משק הדרום" }
+        has: { deliveryDays: [] }
+
+  - id: supplier-update-minimum
+    say:
+      - "אצל ירקות העמק מינימום ההזמנה הוא 350"
+      - "תעדכן לירקות העמק מינימום הזמנה 350"
+      - "ירקות העמק העלו לנו, עכשיו מינימום 350 להזמנה"
+      - "ירקות העמק מינימום הזמנה 350"
+    expectTools:
+      - name: find_items
+        args: { type: suppliers }
+      - name: propose_update
+        args: { type: suppliers, id: eval_sup_valley, fields: { minOrderMov: 350 } }
+    expectData:
+      - collection: suppliers
+        where: { _id: eval_sup_valley }
+        has: { minOrderMov: 350 }
+
   - id: supplier-update-days
     say:
       - "מאפיית הבוקר מגיעה מעכשיו בשלישי וחמישי"

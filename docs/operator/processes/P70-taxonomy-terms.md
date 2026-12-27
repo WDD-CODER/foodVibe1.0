@@ -6,7 +6,7 @@ actions: ["J1"]
 entities: ["taxonomyTerms"]
 routes: ["POST|PUT|DELETE /data/taxonomyTerms"]
 risk: "S"
-skill: null
+skill: "products"
 ---
 # P70 Taxonomy terms: units, categories, allergens, labels, courses, stations, event types, serving types, section categories, preparation categories, logistics questions…
 - UI: settings/metadata screens (`metadata_serving_types_title` "סוגי הגשה"), "add" rows in every picker (add-option rule, `standards-domain.md`). Data: `POST|PUT|DELETE /data/taxonomyTerms` — **owner only for every kind** (`editTaxonomy`, `generic.js:217`, `permissions.js:20`). Term fields: `kind`, `key` (≥1), `sortOrder` (≥0 int) plus per kind: label `color #rrggbb` + `autoTriggers[]`; course `color?`; unit `gramRate>0`; preparation `categoryKey?`; eventType `coefficient?` (portions multiplier >0, ≤2 decimals); menuType `fields[]` (subset of `sell_price, food_cost_money, food_cost_pct, serving_portions, serving_portions_pct`) + `coefficient?`; logisticsItem `phase, section, answerType, environments?, hint?, removedAt?`.

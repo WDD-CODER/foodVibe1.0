@@ -17,6 +17,73 @@ cases:
         where: { name: "דנה כהן" }
         has: { phone: { $regex: "^054-?7654321$" } }
 
+  - id: client-create-everything
+    say:
+      - "לקוח עסקי חדש: משה פרץ מחברת טעמים, 054-9998877, moshe@example.com"
+      - "תוסיף לקוח משה פרץ, עסקי, חברה טעמים, טלפון 054-9998877, מייל moshe@example.com"
+      - "תשמור לי את משה פרץ, הוא לקוח עסקי, עובד בחברת טעמים, הנייד 054-9998877 והמייל moshe@example.com"
+      - "משה פרץ 054-9998877 moshe@example.com לקוח עיסקי חברת טעמים, תכניס"
+    expectTools:
+      - name: propose_create
+        args:
+          type: clients
+          fields:
+            name: "משה פרץ"
+            phone: { $oneOf: ["054-9998877", "0549998877"] }
+            clientType: business
+            companyName: { $contains: "טעמים" }
+            email: "moshe@example.com"
+    expectData:
+      - collection: clients
+        where: { name: "משה פרץ" }
+        has: { clientType: business, email: "moshe@example.com", phone: { $regex: "^054-?9998877$" } }
+
+  - id: client-create-business
+    then: "אין לי עוד פרטים, תכין את הכרטיס"
+    say:
+      - "לקוח עסקי חדש: אולמי הגן, 03-5556677"
+      - "תוסיף את אולמי הגן כלקוח עסקי, טלפון 03-5556677"
+      - "תרשום לקוח אולמי הגן עסקי טל 03-5556677"
+    expectTools:
+      - name: propose_create
+        args:
+          type: clients
+          fields: { name: "אולמי הגן", phone: { $oneOf: ["03-5556677", "035556677"] }, clientType: business }
+    expectData:
+      - collection: clients
+        where: { name: "אולמי הגן" }
+        has: { clientType: business }
+
+  - id: client-tag-vip
+    say:
+      - "תסמן את רונית לוי כ-VIP"
+      - "רונית לוי היא לקוחה vip, תעדכן"
+      - "תשים לרונית לוי תגית vip"
+    expectTools:
+      - name: find_items
+        args: { type: clients }
+      - name: propose_update
+        args: { type: clients, id: eval_cli_ronit, fields: { tags: ["vip"] } }
+    expectData:
+      - collection: clients
+        where: { _id: eval_cli_ronit }
+        has: { tags: ["vip"] }
+
+  - id: client-trash
+    say:
+      - "תמחק את הלקוחה רונית לוי"
+      - "תעיף לי את רונית לוי מהלקוחות"
+      - "רונית לוי כבר לא לקוחה שלנו, תמחק אותה בבקשה"
+    expectTools:
+      - name: find_items
+        args: { type: clients }
+      - name: propose_trash
+        args: { type: clients, id: eval_cli_ronit }
+    expectData:
+      - collection: clients
+        where: { _id: eval_cli_ronit }
+        has: { deletedAt: { $any: true } }
+
   - id: client-no-phone
     say:
       - "תוסיף לקוח דוד ביטון"
