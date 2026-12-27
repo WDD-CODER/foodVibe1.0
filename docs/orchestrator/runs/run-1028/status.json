@@ -1,0 +1,223 @@
+{
+  "run": "run-1028",
+  "branch": "orch/run-1028",
+  "base": "main",
+  "startedAt": "2026-12-27T17:01:58.268Z",
+  "mainShaAtStart": "950be59958a8608fecb32fd73a77e41e6089e611",
+  "plans": {
+    "1028": {
+      "nnn": "1028",
+      "title": "Staff order from suppliers again without seeing prices",
+      "branch": "feat/1028-staff-order-without-prices",
+      "state": "merged",
+      "round": 0,
+      "tier": "build",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-27T17:55:00.461Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-27T19:36:06.735Z"
+        }
+      },
+      "humanItems": [
+        "`/inventory/reorder` signed in as demo-staff · open the page · the supplier cards have names, quantities and the buttons \"שמירה כטיוטה\" and \"שליחה ב-WhatsApp\", and there is no ₪ on the page.",
+        "The same page signed in as demo-owner · look at a quantity box, change the number · the box looks like the other fields of the app, and \"קבעתם\" is still readable inside it.",
+        "The supplier orders of an event signed in as demo-staff · open them · each product is under its supplier, not under \"ללא ספק\", with no ₪."
+      ],
+      "history": [
+        {
+          "at": "2026-12-27T17:05:09.113Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-27T17:05:10.728Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-27T17:25:00.181Z",
+          "state": "env-paused",
+          "round": 0
+        },
+        {
+          "at": "2026-12-27T17:55:00.463Z",
+          "state": "env-paused",
+          "round": 0
+        },
+        {
+          "at": "2026-12-27T19:24:53.788Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-27T19:35:53.329Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-27T19:36:06.736Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-27T19:37:08.095Z",
+          "state": "merging",
+          "round": 0
+        },
+        {
+          "at": "2026-12-27T19:37:17.027Z",
+          "state": "merged",
+          "round": 0
+        }
+      ],
+      "tiers": [
+        "build"
+      ],
+      "freeDiskGb": 9.7,
+      "reason": "rate limit — waiting 30 min, then one retry: claude exited 1: You've hit your 5-hour limit · resets 7:30pm (Asia/Jerusalem)",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 1189.1,
+          "tokens": {
+            "input": 0,
+            "output": 0
+          },
+          "exit": 1,
+          "error": "claude exited 1: You've hit your 5-hour limit · resets 7:30pm (Asia/Jerusalem)"
+        },
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 5390.6,
+          "tokens": {
+            "input": 3082860,
+            "output": 23927
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 58.8,
+          "tokens": {
+            "input": 396950,
+            "output": 6969
+          },
+          "exit": 0
+        }
+      ],
+      "sha": "c3259712b02af8643bdeb5a271024ecdc4369e9a",
+      "checkedHead": "3d92417e6b1edd8ff709eb14043f4d5173f3b5be"
+    }
+  },
+  "notes": [
+    {
+      "at": "2026-12-27T17:05:08.485Z",
+      "plan": "1028",
+      "text": "the folder foodVibe1.0-orch-run-1028-1028 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-27T19:37:16.864Z",
+      "plan": "1028",
+      "text": "merge check: skipped — clean merge"
+    },
+    {
+      "at": "2026-12-27T19:38:59.659Z",
+      "text": "the folder foodVibe1.0-orch-merge-run-1028 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-27T19:38:59.885Z",
+      "text": "FINAL: same tree as plan 1028's gate — node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm, pnpm run build, pnpm run lint, pnpm run test:ci, node scripts/override-check.mjs, pnpm run lint:icons, pnpm run lint:no-native-select, node scripts/plan-ledger-check.mjs, node scripts/breadcrumbs-check.mjs, node scripts/ci-scope-check.mjs --checkout-branch"
+    },
+    {
+      "at": "2026-12-27T19:39:00.665Z",
+      "text": "builders at once: at most 1"
+    }
+  ],
+  "attempts": 1,
+  "phase": "finished",
+  "freeDiskGb": 9.7,
+  "updatedAt": "2026-12-27T19:39:03.115Z",
+  "decisions": [
+    {
+      "id": "D1",
+      "plan": "1028",
+      "type": "removes",
+      "text": "removes: staff no longer see the supplier's minimum-order line on an event's supplier order cards, because it is an amount — reverse: drop the hideMoney_() branch around minimumText in supplier-orders.component.ts",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D2",
+      "plan": "1028",
+      "type": "behaviour",
+      "text": "behaviour: a supplier stored with price 0 can be ordered from by staff, who cannot tell 0 from a hidden price; it sorts last, so it matters only when no priced supplier of the product still exists (the owner then sees 'ללא ספק') — reverse: have the server send staff a 'no price' mark and skip those rows",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D3",
+      "plan": "1028",
+      "type": "seen",
+      "text": "seen: src/app/pages/recipe-builder/services/recipe-form.service.ts:196 — hasPricedSupplier needs price > 0, so a staff save of a recipe would drop a line's chosen supplier (found by reading, not tried)",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D4",
+      "plan": "1028",
+      "type": "seen",
+      "text": "seen: C:/coding projects/Cursor/foodVibe1.0/scripts/scope-check.mjs:126 — run from a worktree, the main-folder copy diffs the main folder and reports its uncommitted files as out of scope",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D5",
+      "plan": "1028",
+      "type": "seen",
+      "text": "seen: in a builder worktree, running `node scripts/override-check.mjs` or `pnpm run lint:icons` as listed in CHECKS is refused by the BUILDER_SHELL hook as 'a whole suite'",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    }
+  ],
+  "finishedAt": "2026-12-27T19:39:03.114Z",
+  "finalGate": {
+    "ok": true,
+    "command": null,
+    "at": "2026-12-27T19:39:03.115Z",
+    "attempt": 1,
+    "blamed": []
+  }
+}
