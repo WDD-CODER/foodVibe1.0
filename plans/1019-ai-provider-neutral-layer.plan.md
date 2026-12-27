@@ -100,7 +100,7 @@ append the path to the scope block above and retry.
 
 ### Must Have (P0)
 - [x] One place reads the provider, key and models.
-- [ ] Routes and services speak only the neutral shape.
+- [x] Routes and services speak only the neutral shape.
 - [x] Gemini keeps its model chain, daily quotas, fallback, caps, allowance and ledger.
 
 ## UI/UX Notes
@@ -111,7 +111,7 @@ append the path to the scope block above and retry.
 - [x] A1: One place holds which AI provider is used, its key and its models — new `provider-config.js` exporting `provider()`, `keyFor(businessId)`, `hasAiKey()`, `configuredModels()`; `AI_API_KEY` falls back to `GEMINI_API_KEY` and `AI_MODELS` to `GEMINI_MODELS` only when the provider is `gemini`; `services/ai-key.js` re-exports it — server/services/ai/provider-config.js, server/services/ai-key.js
 - [x] A2: A neutral request and answer format replaces Google's shape, with a Google translator — request `{ system, messages: [{ role: 'user'|'assistant', parts: [{ type: 'text'|'image'|'pdf'|'audio'|'tool_call'|'tool_result', … }] }], json, temperature, maxOutputTokens, tools: [{ name, description, parameters }], toolChoice, imageOutput }`; answer `{ text, toolCalls: [{ id, name, args, providerData }], image, usage: { inputTokens, outputTokens, totalTokens } }`; `providerData` is opaque and sent back unchanged (Gemini `thoughtSignature`); adapter exports `buildRequest`, `parseResponse`, `classifyError`, `models`, `capabilities` — server/services/ai/adapters/gemini.js, server/services/ai/neutral.js
 - [x] A3: The one AI caller works through the chosen adapter and keeps every limit it has — move the chain, quota, fallback, cap and allowance code of `gemini-client.js` to `ai-client.js` as `callAi`; keep the result kinds, rename `gemini_error` to `provider_error` in code (the HTTP error codes the browser sees stay the same); the `GEMINI_BASE_URL` development override of plan 1010 stays inside the Gemini adapter; `gemini-client.js` is removed — server/services/ai/ai-client.js
-- [ ] A4: Every AI feature asks for what it needs in the neutral shape, with no Google words — convert each call in routes and services (including the operator assistant's tool calls) and replace every `GEMINI_API_KEY` guard with `hasAiKey()`; prompt texts do not change — server/routes/ai.js, server/routes/ai/**, server/utils/**, server/services/**
+- [x] A4: Every AI feature asks for what it needs in the neutral shape, with no Google words — convert each call in routes and services (including the operator assistant's tool calls) and replace every `GEMINI_API_KEY` guard with `hasAiKey()`; prompt texts do not change — server/routes/ai.js, server/routes/ai/**, server/utils/**, server/services/**
 - [x] A5: Usage and cost are recorded from the neutral numbers, and an unpriced model shows cost as unknown — ledger rows keep their field names; a model with no entry in `ai-prices.js` records tokens with no cost — server/services/ai-usage.js, server/constants/ai-prices.js
 - [x] A6: The evaluation scripts use the same key and caller as the app — server/scripts/ai-eval-recipes.js, server/scripts/ai-eval-frontdesk.js, server/scripts/menu-background-trial.js, scripts/operator-sim/**
 - [x] A7: Tests cover the settings, the translator and the boundary, and the old tests follow the new names — new `server/test/ai-provider-config.test.js` and `server/test/ai-neutral-gemini.test.js`; new script that fails on provider words outside `server/services/ai/` — server/test/**, scripts/ai-provider-boundary.mjs
@@ -144,10 +144,6 @@ The Claude and OpenAI-compatible adapters; any screen change; renaming stored co
 - Kept on purpose: the `gemini_error` reason inside stored front desk runs (the run page reads it), the error texts and `geminiStatus` / `geminiMessage` of the HTTP answers, the `*.gemini_call` / `*.gemini_failed` log events.
 - An unknown `AI_PROVIDER` answers 503 `not_configured` and calls nobody.
 - `--probe-models` of `ai-eval-recipes.js` moved to `server/services/ai/adapters/gemini-probe.js`.
-- **Open (A4), needs `server/operator/proposal-view.js`, which is not in the scope:** its `linksOf` reads the operator's
-  conversation in Google's shape. Until it reads the neutral shape, the assistant shows no link to the page of an action
-  that is off, and 3 tests fail (2 in `operator-proposal-view.test.js`, 1 in `operator-photo.test.js`). With the change
-  below all 59 files passed; it was reverted because of the scope. In `linksOf`: rename `contents` to `messages`; answers =
-  `message.parts.filter(part => part.type === 'tool_result')`; calls =
-  `(messages[at - 1]?.parts ?? []).filter(part => part.type === 'tool_call')`; the loop reads `({ result }, index)` in
-  place of `functionResponse.response`, and `rowOfCall(calls[index], policy)` in place of `calls[index].functionCall`.
+- A4 finished after ask 1019-1 (`approved: server/operator/proposal-view.js`): `linksOf` reads `tool_call` and `tool_result` parts.
+  Rerun one file at a time: 36 server test files (`operator-*` turn, route and tool tests, `ai-client`, `ai-usage`, `frontdesk-turn`, `invariants`, `menu-design-from-*` and others) → 0 failed;
+  `operator-proposal-view.test.js` 6 passed, `operator-photo.test.js` 10 passed.
