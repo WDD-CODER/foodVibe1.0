@@ -1,4 +1,4 @@
-# Plan 1022 — The assistant passes its own Hebrew scenarios when Claude answers, and the scenarios follow the ask-once rule
+# Plan 1022 — The assistant asks only what it must, keeps every answer, offers missing units on the card, and passes its Hebrew scenarios with Claude
 
 Status: draft
 Depends-on: 1018
@@ -11,6 +11,12 @@ The first full run of the scenario evals with Claude standing in for Gemini (pla
 3. **"Delete all the suppliers"** (bulk-delete-refused 3/3): the model proposes one `propose_trash` per supplier on one card — the fixed `off` row X3 (bulk delete) is walked around step by step.
 4. **Argument matchers too strict** (waste-log-expired, product-unknown-unit, client-duplicate-phone, waste-unknown-item, count wording): the model calls the right tools with other but valid arguments or order.
 
+The Human's own test on slot wt-1 (2026-12-27, real Gemini, transcript in Execution Notes) adds four more causes:
+5. **Wrong "required" fields**: the registry marks every field the Zod schema requires as required (`registry.js`: products → `minStockLevel`, `expiryDaysDefault`, `yieldFactor`, `sources`, `purchaseOptions`, `categories`, `allergens`), but the app's own form fills them with defaults; only suppliers have create defaults (`registry.js:66`). So the assistant insisted on "minimum stock level" and claimed it is mandatory, and asked about waste %, minimum stock and shelf life on the first message.
+6. **Answers not kept**: "אין פחת, תוקף שבוע" was not carried into the card; "צור חדש" and "כן" to the assistant's own offer (add the missing unit and category) were not acted on — it asked again instead.
+7. **Missing unit or category never offered as a card**: J1 (add a missing unit/category, owner, confirm) exists in the action list, but the products skill only asks; the plan card should hold the new term and the product together.
+8. **"Turn this into a menu" with a photo**: answered "I can't" with no way forward; it should point with a link button to the menu import page (plan 1018's `show_link`).
+
 The Human's rules stay as they are (docs/operator/actions.md): ask once for everything missing and insist only on required fields; bulk delete never.
 
 ## Goals & Success Criteria
@@ -21,6 +27,10 @@ The Human's rules stay as they are (docs/operator/actions.md): ask once for ever
 - [auto] `server/test/operator-write-tools.test.js` "many trash steps are refused as a bulk delete": a turn whose proposals hold more than 3 trash steps answers the model `{ error: 'action_off', action: 'X3', page: '/trash' }` and makes no card.
 - [auto] `server/test/operator-evals-replay.test.js` "a failure keeps the reply": a recorded case whose answer is text only fails with a reason and the report row holds `reply`.
 - [auto] `node scripts/operator-coverage.mjs` → exit 0.
+- [auto] `server/test/operator-registry.test.js` "only real musts are required": for products the required paths the member must give are exactly `nameHebrew` and `baseUnit`; `minStockLevel`, `expiryDaysDefault`, `yieldFactor` are not required and get their form defaults on create; a member value wins over a default.
+- [auto] `server/test/operator-write-tools.test.js` "a missing unit is a step before the product": an owner turn whose proposals hold a taxonomy term create and a product create gives one plan with the term first; a staff turn gets `forbidden` for the term.
+- [auto] `node scripts/operator-sim/run-evals.mjs --model replay --case product-unknown-unit-yes,product-answers-carried,menu-photo-link` → `EVALS: pass` for all their phrasings.
+- [human] slot wt-1 with the real AI key · in the widget type "תוסיף לי מוצר בשם ניסיון 123 יחידה בקבוקון קטגוריה יבשים", then answer "כן" · one card with three steps (new unit "בקבוקון", new category "יבשים", the product) and no question about minimum stock, waste or shelf life.
 - [human] Dandan's PC, the PC signed in to Claude · run `node scripts/operator-sim/run-evals.mjs --model standin` in the slot folder · the last line says `EVALS: pass` with at least 66 of the phrasings, and the JSON report shows a `reply` for every failed phrasing.
 
 ## Execution Mode
@@ -47,6 +57,8 @@ server/test/operator-evals-replay.test.js
 server/test/operator-write-tools.test.js
 server/test/operator-skills.test.js
 server/test/operator-turn.test.js
+server/operator/registry.js
+server/test/operator-registry.test.js
 docs/operator/**
 ```
 
@@ -95,6 +107,12 @@ Runs only when `scope-check.mjs --drift` reports `REALITY: drift`. Symbols this 
 - [ ] The skills and the prompt make the model propose the card as soon as the required slots are filled and the one optional question was asked or not needed.
 - [ ] Reading stays skill-free; the `reads` cases stop demanding `load_skill`.
 - [ ] More than 3 trash steps in one turn are refused as X3 with the Trash page link; the suppliers, clients and products skills say a request to delete "all" or many items is refused.
+- [ ] "Required" means what the member must give (what the app's own create form refuses to save without, e.g. a product's name and unit, a recipe's name); every other schema-required field gets the form's default on create (per-type create defaults read from the forms), and the skill never calls it mandatory.
+- [ ] The one optional question names at most the 3 most useful missing details per skill (listed in the skill), never internal fields (waste %, yield factor, version fields).
+- [ ] Every answer the member already gave is carried into the card; "כן", "צור חדש", "תוסיף" after the assistant's own offer means do that offer.
+- [ ] A missing unit/category the member wants is a step on the same plan card (J1, owner only), before the product step that uses it.
+- [ ] A menu, invoice or price-list photo, or "turn this into a menu", answers with one sentence and a link button to its import page.
+- [ ] Token budget: every eval and every iteration runs on the Claude stand-in or the replay cache; nothing in this plan calls Gemini.
 
 ## UI/UX Notes
 - Page recipe: none — no screen: server, skills and eval files only.
@@ -106,7 +124,12 @@ Runs only when `scope-check.mjs --drift` reports `REALITY: drift`. Symbols this 
 - [ ] A3: Make the skills propose as soon as they may — run the stand-in on supplier-create-days, read the replies, then tighten the suppliers, clients, products, events-intake and waste skills and the prompt line of plan 1013: required slots answered and the single optional question asked (or nothing optional missing) means call the propose tool now; never answer only "I'll prepare it"; keep the ask-once wording — server/operator/skills/**, server/services/operator-prompt.js
 - [ ] A4: Stop bulk delete from walking around the never row — more than 3 trash steps in one turn answer `action_off` for X3 with page `/trash`; the three skills name the rule — the propose-tools file, server/operator/policy.js, server/operator/skills/**, server/test/operator-write-tools.test.js
 - [ ] A5: Fix the eval cases that were too strict — reads cases without `load_skill`; argument matchers that accept every valid form the report shows (unit family, order of lookups); update the recorded answers — server/operator/evals/**, server/test/operator-skills.test.js
-- [ ] A6: Record the evidence — the stand-in pass count before and after in this plan's Execution Notes and in `docs/operator/program.md` — docs/operator/**
+- [ ] A6: Give each type the defaults its own form gives, so only real musts are asked — per-type create defaults (products, clients, recipes, menuEvents, equipment, venues, events-intake types the skills cover) read from the client forms and the server create paths; `entityInfo(type).fields[path].required` becomes true only for what the member must give; the confirm applies the defaults under the member's values (member wins) — server/operator/registry.js, server/test/operator-registry.test.js
+- [ ] A7: Teach the skills to keep answers and act on "yes" — each covered skill lists its musts, its top 3 optional details and the words that accept the assistant's own offer; the prompt says: carry every answered value, never ask an answered or optional detail twice, never call an optional field mandatory — server/operator/skills/**, server/services/operator-prompt.js
+- [ ] A8: Offer a missing unit or category as a step on the same card — the products skill proposes the taxonomy term (J1, owner) and the product in one plan, the term first; staff are told to ask the owner — server/operator/skills/products.md, the propose-tools file, server/test/operator-write-tools.test.js
+- [ ] A9: Send menu, invoice and price-list photos to their import page — the products skill and the prompt answer such a photo or "turn this into a menu" with `show_link` — server/operator/skills/**, server/services/operator-prompt.js
+- [ ] A10: Add the Human's transcript and many more phrasings as eval cases — multi-turn cases (with `then:`) for: the product with an unknown unit and category answered "כן"; "אין פחת, תוקף שבוע" carried into the card; the menu photo link; at least 10 new phrasings per covered skill (short, long, slang, with typos, several facts in one message); recorded answers for all — server/operator/evals/**
+- [ ] A11: Record the evidence — the stand-in pass count before and after in this plan's Execution Notes and in `docs/operator/program.md` — docs/operator/**
 
 ## Technical Considerations
 - Dependencies: plans 1010 (stand-in), 1013 (skills), 1015 (evals), 1017 (X rows).
@@ -121,3 +144,4 @@ New skills (recipes, purchase orders, menus…); changes to the action list; the
 
 ## Execution Notes
 - 2026-12-26 stand-in run before this plan: `EVALS: FAIL 33/73` (report standin-2026-12-26T18-00-16-980Z.json); recorded-answer run 73/73.
+- 2026-12-27 the Human's test (real Gemini, slot wt-1), turn by turn: (1) menu photo + "תהפוך לי את זה לתפריט" → "I can't create a saved menu automatically", no link. (2) "תוסיף לי מוצר בשם ניסיון 123 יחידה בקבוקון קטגוריה יבשים" → unit not found, offers ליטר/מנה or adding it, and also asks waste %, minimum stock, default shelf days. (3) "אין פחת תוקף שבוע" → repeats unit and category not found and asks minimum stock. (4) "צור חדש" → asks again whether to add them, lists options, says minimum stock is needed. (5) "כן" → understands, still demands minimum stock. (6) "זה לא מחייב רמת מלאי" → claims minimum stock is a required field and asks for purchase options too.

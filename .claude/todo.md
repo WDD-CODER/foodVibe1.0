@@ -590,10 +590,15 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 - [ ] A1: Register an OpenAI-style provider as a skeleton that refuses honestly
 - [ ] A2: Test the skeleton and note it
 
-### Plan 1022 — The assistant passes its own Hebrew scenarios when Claude answers, and the scenarios follow the ask-once rule
+### Plan 1022 — The assistant asks only what it must, keeps every answer, offers missing units on the card, and passes its Hebrew scenarios with Claude
 - [ ] A1: Keep the assistant's reply in every eval report row
 - [ ] A2: Let a case answer the assistant's one question
 - [ ] A3: Make the skills propose as soon as they may
 - [ ] A4: Stop bulk delete from walking around the never row
 - [ ] A5: Fix the eval cases that were too strict
-- [ ] A6: Record the evidence
+- [ ] A6: Give each type the defaults its own form gives, so only real musts are asked
+- [ ] A7: Teach the skills to keep answers and act on "yes"
+- [ ] A8: Offer a missing unit or category as a step on the same card
+- [ ] A9: Send menu, invoice and price-list photos to their import page
+- [ ] A10: Add the Human's transcript and many more phrasings as eval cases
+- [ ] A11: Record the evidence
