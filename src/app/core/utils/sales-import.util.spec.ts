@@ -1,10 +1,11 @@
+import { isVatIncludedHeader } from './import-file.util'
 import {
+  amountIncludesVat,
   applyLinks,
   buildDays,
   buildSalesLines,
   cleanFactor,
   guessSalesColumns,
-  isVatIncludedHeader,
   nameKeyOf,
   parseSalesDate,
   parseSalesNumber,
@@ -50,6 +51,23 @@ describe('an amount column that includes VAT', () => {
       ''
     ])
       expect(isVatIncludedHeader(h)).withContext(h).toBeFalse()
+  })
+
+  it('a plain total includes VAT, unless its header or the VAT column of the file says it does not', () => {
+    const includes = (header: string[], ...rows: string[][]): boolean => amountIncludesVat({ header, rows }, 0, 18)
+    for (const h of ['סה"כ', 'סכום', 'Total', 'סה"כ כולל מע"מ']) {
+      expect(includes([h], ['590']))
+        .withContext(h)
+        .toBeTrue()
+    }
+    for (const h of ['סה"כ לפני מע"מ', 'מכירות נטו', 'Net sales', 'Total excl. VAT']) {
+      expect(includes([h], ['500']))
+        .withContext(h)
+        .toBeFalse()
+    }
+    expect(includes(['סכום', 'מע"מ', 'סה"כ'], ['500', '90', '590'], ['100', '18', '118'])).toBeFalse()
+    expect(includes(['סה"כ', 'מע"מ'], ['590', '90'])).toBeTrue()
+    expect(includes(['סה"כ', 'מע"מ'], ['590', ''])).toBeTrue()
   })
 
   it('10 burgers for 590 with VAT are stored as 500, and 590 for an exempt dealer', () => {

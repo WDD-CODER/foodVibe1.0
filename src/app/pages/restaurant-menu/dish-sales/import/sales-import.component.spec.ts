@@ -222,14 +222,16 @@ describe('SalesImportComponent', () => {
       expect(sentNet()).toBe(590)
     })
 
-    it('a plain total is saved as it is until the owner ticks the box', async () => {
+    it('a plain total includes VAT by default, and the owner can say it does not', async () => {
       await setup()
       await choose('תאריך,פריט,כמות,"סה""כ"\n2024-01-01,Burger,3,590\n')
-      expect(box().checked).toBeFalse()
+      expect(box().checked).toBeTrue()
+      expect(text('sales-import-vat-note')).toContain('500')
       await click('sales-import-with-vat')
+      expect(box().checked).toBeFalse()
       await click('sales-import-confirm-0')
       await click('sales-import-save')
-      expect(sentNet()).toBe(500)
+      expect(sentNet()).toBe(590)
     })
 
     it('an exempt dealer is not asked and keeps the amount', async () => {

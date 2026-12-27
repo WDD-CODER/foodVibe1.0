@@ -29,7 +29,7 @@ import {
   buildSalesLines,
   cleanFactor,
   guessSalesColumns,
-  isVatIncludedHeader,
+  amountIncludesVat,
   nameKeyOf,
   SALES_MAX_LINES,
   splitIntoBatches,
@@ -103,7 +103,7 @@ export class SalesImportComponent {
   protected readonly fields = FIELDS
   protected readonly table_ = signal<ImportTable | null>(null)
   protected readonly mapping_ = signal<SalesMapping>({ date: -1, item: -1, qty: -1, amount: -1 })
-  /** The owner's own tick of "the amount includes VAT"; null = as the column's header says. */
+  /** The owner's own tick of "the amount includes VAT"; null = as the file says (`amountIncludesVat`). */
   private readonly includesVatChoice_ = signal<boolean | null>(null)
   protected readonly isReading_ = signal(false)
   protected readonly readErrorKey_ = signal<string | null>(null)
@@ -160,10 +160,11 @@ export class SalesImportComponent {
   })
   /** An exempt dealer's sales carry no VAT, so the question is not asked. */
   protected readonly canTakeVatOff_ = computed(() => this.mapping_().amount >= 0 && this.vat_().dealerType !== 'patur')
-  /** The amount column includes VAT: the owner's tick, else what its header says. */
+  /** The amount column includes VAT: the owner's tick, else what the file says; a plain total does. */
   protected readonly includesVat_ = computed(() => {
-    const header = this.table_()?.header[this.mapping_().amount] ?? ''
-    return this.canTakeVatOff_() && (this.includesVatChoice_() ?? isVatIncludedHeader(header))
+    const table = this.table_()
+    if (!table || !this.canTakeVatOff_()) return false
+    return this.includesVatChoice_() ?? amountIncludesVat(table, this.mapping_().amount, this.vat_().ratePct)
   })
   private readonly withoutVat_ = (sum: number): number => netPriceOf(sum, this.vat_().ratePct, this.vat_().dealerType)
 

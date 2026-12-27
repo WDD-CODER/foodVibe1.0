@@ -3,9 +3,7 @@
  * columns, read dates and quantities, link printed item names to dishes, total per day and dish. Nothing here talks to
  * the server and nothing runs a cell's text.
  */
-import { headerSubject, headerVat, normalizeName } from './import-file.util'
-
-export { isVatIncludedHeader } from './import-file.util'
+import { headerSubject, headerVat, normalizeName, type ImportTable } from './import-file.util'
 
 export const SALES_MIN_DATE = '2020-01-01'
 export const SALES_BATCH_DAYS = 31
@@ -113,7 +111,7 @@ function amountRank(header: string): number {
   const vat = headerVat(header)
   if (vat === 'only' || NOT_SALES.test(headerSubject(header))) return -1
   if (vat === 'with') return 1
-  return vat === 'without' || /נטו|\bnet\b/i.test(header) ? 0 : 2
+  return vat === 'without' || NET_WORD.test(header) ? 0 : 2
 }
 
 function guessAmount(header: string[], used: ReadonlySet<number>): number {
@@ -141,6 +139,26 @@ export function guessSalesColumns(header: string[]): SalesMapping {
     }
   }
   return result
+}
+
+const NET_WORD = /נטו|\bnet\b/i
+
+/**
+ * Does the amount column include VAT. Its header says so, or says it does not; a plain total is what the customers paid,
+ * so it does (the owner's rule), unless the file's own VAT column shows that the VAT comes on top of it.
+ */
+export function amountIncludesVat(table: ImportTable, amountIndex: number, ratePct: number): boolean {
+  const said = headerVat(table.header[amountIndex] ?? '')
+  if (said === 'with') return true
+  if (said === 'without' || NET_WORD.test(table.header[amountIndex] ?? '')) return false
+  const vatIndex = table.header.findIndex((h, i) => i !== amountIndex && headerVat(h) === 'only')
+  if (vatIndex < 0) return true
+  const sumOf = (index: number): number =>
+    table.rows.reduce((sum, row) => sum + (parseSalesNumber(row[index] ?? '') ?? 0), 0)
+  // 18% on top of the amount, or 18/118 of it: which of the two is the printed VAT nearer to.
+  const share = sumOf(vatIndex) / sumOf(amountIndex)
+  const rate = ratePct / 100
+  return !(share > (rate + rate / (1 + rate)) / 2)
 }
 
 const TIME = String.raw`(?:[ T,]+\d{1,2}:\d{2}(?::\d{2})?(?:\.\d+)?)?`
