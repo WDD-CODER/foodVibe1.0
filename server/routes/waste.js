@@ -87,7 +87,7 @@ router.post('/', verifyToken, async (req, res) => {
 
     let baseQuantity
     if (input.kind === 'product') {
-      const result = toBase(input.quantity, input.unit, item, await loadUnitRates(req))
+      const result = toBase(input.quantity, input.unit, item, await loadUnitRates(req), input.supplierId)
       if (result === null || !Number.isFinite(result) || result < 0) return res.status(400).json({ error: 'UNIT_NOT_CONVERTIBLE' })
       baseQuantity = Math.round(result * 1e6) / 1e6
       if (baseQuantity > MAX_MOVEMENT) return res.status(400).json({ error: 'BAD_QUANTITY' })
@@ -97,6 +97,7 @@ router.post('/', verifyToken, async (req, res) => {
       _id: newId(), schemaVersion: 2, updatedAt: now,
       kind: input.kind, itemId: input.itemId, itemName: item.nameHebrew ?? '',
       quantity: input.quantity, unit: input.unit,
+      ...(input.kind === 'product' && input.supplierId && { supplierId: input.supplierId }),
       ...(baseQuantity !== undefined && { baseQuantity }),
       reason: input.reason,
       ...(input.station && { station: input.station }),

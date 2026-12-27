@@ -1,5 +1,6 @@
 import type { ApplyInvoice, InvoiceReadResult, ReviewReason } from '@services/product-import.service'
 import { netCostOfVat } from '@schemas/dish-analysis/net-price'
+import { isZeroRatedProduct, type VatInvoice, type VatProduct } from '@schemas/dish-analysis/purchase-vat'
 import type { DealerType } from '@schemas/entities'
 import { formatPct1 } from 'src/app/core/engine/rounding'
 import { buildInvoiceLines, type KeptRow } from '@utils/invoice-lines.util'
@@ -29,6 +30,8 @@ export interface PreviewRow {
   supplierChoice: 'update' | 'add' | null
   /** Plan 881: base units in one of the new purchase unit, as typed; null = not known yet. */
   unitAmount: number | null
+  /** The owner's choice of "no VAT" for this line; null = as the invoice, the product or the category says. */
+  vatZeroRated: boolean | null
 }
 
 /** Plan 890: the dictionary key that explains a row's «לבדיקה» flag; null when the row is not flagged. */
@@ -179,6 +182,37 @@ export function positiveNumber(value: string | number | null): number | null {
             .replace(',', '.')
         )
   return Number.isFinite(n) && n > 0 ? n : null
+}
+
+/** Is a row bought with no VAT: the owner's choice, else its product or its own category. */
+export function isRowZeroRated(
+  row: Pick<PreviewRow, 'vatZeroRated' | 'category' | 'name'>,
+  product: VatProduct | null | undefined
+): boolean {
+  return row.vatZeroRated ?? isZeroRatedProduct(product ?? { categories: [row.category], nameHebrew: row.name })
+}
+
+/** The invoice as the VAT rule reads it: its printed totals, and each kept row's line with the mark it will be saved with. */
+export function vatInvoiceOf(state: InvoiceState, rows: { row: PreviewRow; isZeroRated: boolean }[]): VatInvoice {
+  const lines = withMinusSigns(
+    buildInvoiceLines(
+      rows.map(({ row }) => row),
+      state.printed
+    ),
+    state.printed
+  )
+  const { vatIncluded, vatAmount, total } = state.header
+  return {
+    vatIncluded,
+    vatAmount,
+    total,
+    lines: lines.map((line, i) => ({ ...line, vatZeroRated: vatMarkOf(rows[i].row, rows[i].isZeroRated) }))
+  }
+}
+
+/** The mark a row's line is saved with; undefined = it carries VAT and the owner did not say so. */
+export function vatMarkOf(row: Pick<PreviewRow, 'vatZeroRated'>, isZeroRated: boolean): boolean | undefined {
+  return isZeroRated || row.vatZeroRated === false ? isZeroRated : undefined
 }
 
 /** Plan 844: the price to save for a printed price: without VAT when the invoice says prices include it (an exempt dealer keeps the gross). */

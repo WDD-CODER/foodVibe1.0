@@ -7,6 +7,7 @@ import type { Invoice } from '@schemas/entities'
 import { BusinessService } from '@services/business.service'
 import { currentMonthKey, shiftMonthKey } from 'src/app/core/utils/month-key.util'
 import { InvoiceDataService } from '@services/invoice-data.service'
+import { KitchenStateService } from '@services/kitchen-state.service'
 import { PermissionService } from '@services/permission.service'
 import { SourceFileService } from '@services/source-file.service'
 import { TranslationService } from '@services/translation.service'
@@ -32,6 +33,7 @@ describe('InvoicesListComponent', () => {
   let isOwner: boolean
   let loadState: ReturnType<typeof signal<string>>
   let retryLoad: jasmine.Spy
+  const products = signal<object[]>([])
 
   async function setup(list: Invoice[], owner = true): Promise<void> {
     isOwner = owner
@@ -52,6 +54,7 @@ describe('InvoicesListComponent', () => {
         { provide: SourceFileService, useValue: { open: openFile, info: () => Promise.resolve({ openable: true }) } },
         { provide: BusinessService, useValue: { business_: signal(null) } },
         { provide: PermissionService, useValue: { can: () => isOwner } },
+        { provide: KitchenStateService, useValue: { products_: products } },
         {
           provide: TranslationService,
           useValue: {
@@ -195,6 +198,18 @@ describe('InvoicesListComponent', () => {
       fixture.detectChanges()
       expect(byId('export-dialog')).not.toBeNull()
       expect(byId('export-counts')?.textContent).toBe('I=2 L=1 C=0')
+    })
+
+    it('an old invoice of fresh produce with no mark is listed to check', async () => {
+      const veg = priced('veg')
+      veg.lines[0].productId = 'p1'
+      products.set([{ _id: 'p1', nameHebrew: 'עגבנייה', categories: ['vegetables'] }])
+      await setup([priced('a'), veg])
+      byId('invoices-export')!.click()
+      fixture.detectChanges()
+      expect(byId('export-counts')?.textContent).toBe('I=2 L=0 C=1')
+      expect(byId('export-dialog')?.textContent).toContain('accounting_export_check_fresh')
+      products.set([])
     })
 
     it('does not download when the period holds no invoice', async () => {

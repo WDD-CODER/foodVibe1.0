@@ -283,3 +283,50 @@ describe('monthPurchases VAT', () => {
     expect(monthPurchases([one], '2026-10', 'murshe', 18).total).toBe(7.5)
   })
 })
+
+describe('monthPurchases: credit notes and goods with no VAT', () => {
+  const line = (lineTotal, extra = {}) => ({ printedName: 'x', lineTotal, needsReview: false, ...extra })
+  const inv = (lines, extra = {}) => ({ _id: 'i', supplierName: 's', invoiceDate: '2026-12-05', vatIncluded: false, lines, ...extra })
+  const total = (list, dealer = 'murshe') => monthPurchases(list, '2026-12', dealer, 18).total
+  const zero = { vatZeroRated: true }
+
+  it('a credit note is taken off the month, printed with a minus or without one', () => {
+    const bought = inv([line(1000)])
+    expect(total([bought, inv([line(300)], { isCreditNote: true })])).toBe(700)
+    expect(total([bought, inv([line(-300)], { isCreditNote: true })])).toBe(700)
+    expect(total([bought, inv([line(-300)])])).toBe(700)
+    expect(total([bought, inv([line(354)], { isCreditNote: true, vatIncluded: true })])).toBe(700)
+    expect(total([bought, inv([line(300)], { isCreditNote: true })], 'patur')).toBe(826)
+  })
+
+  it('an unfinished line of a credit note is listed as what closing it takes off', () => {
+    const credit = inv([line(200), line(100, { needsReview: true })], { isCreditNote: true })
+    const res = monthPurchases([credit], '2026-12', 'murshe', 18)
+    expect(res.total).toBe(-200)
+    expect(res.unfinishedLines[0].amount).toBe(-100)
+  })
+
+  it('an exempt dealer counts 1,000 for a 1,000 produce invoice, and VAT only on the other goods of a mixed one', () => {
+    expect(total([inv([line(1000, zero)])], 'patur')).toBe(1000)
+    expect(total([inv([line(1000)], { vatAmount: 0, total: 1000 })], 'patur')).toBe(1000)
+    expect(total([inv([line(1000, zero), line(500)])], 'patur')).toBe(1590)
+  })
+
+  it('a dealer who claims VAT nets only the lines that carry it', () => {
+    expect(total([inv([line(1000, zero), line(590)], { vatIncluded: true })])).toBe(1500)
+    expect(total([inv([line(1000)], { vatIncluded: true, vatAmount: 0 })])).toBe(1000)
+  })
+
+  it('a discount line of a produce invoice carries no VAT either', () => {
+    expect(total([inv([line(1000, zero), line(-100)])], 'patur')).toBe(900)
+  })
+
+  it('no VAT printed: a line nobody marked keeps its VAT; prices proven to include it are netted', () => {
+    expect(total([inv([line(1000)], { total: 1000 })], 'patur')).toBe(1180)
+    expect(total([inv([line(1180)], { vatIncluded: undefined, vatAmount: 180, total: 1180 })])).toBe(1000)
+  })
+
+  it('uses the VAT rate the invoice was made with, like the accountant file (plan 921)', () => {
+    expect(total([inv([line(117)], { vatIncluded: true, vatRatePct: 17 })])).toBe(100)
+  })
+})

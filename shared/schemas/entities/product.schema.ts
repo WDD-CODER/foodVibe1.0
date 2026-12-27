@@ -47,6 +47,8 @@ export const productSchema = z.strictObject({
     invoiceId: z.string().optional()
   })).max(50).optional(),
   categories: z.array(z.string()),
+  /** Bought with no VAT: the owner's own choice. Absent = decided by the category (`isZeroRatedProduct`). */
+  vatZeroRated: z.boolean().optional(),
   yieldFactor: z.number(),
   allergens: z.array(z.string()),
   minStockLevel: z.number(),

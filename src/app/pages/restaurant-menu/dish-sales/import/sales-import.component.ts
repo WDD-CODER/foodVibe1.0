@@ -2,7 +2,8 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 import { FormsModule } from '@angular/forms'
 import { RouterLink } from '@angular/router'
 import { LucideAngularModule } from 'lucide-angular'
-import type { DishSalesAlias } from '@schemas/entities'
+import { netPriceOf } from '@schemas/dish-analysis/net-price'
+import { BUSINESS_SETTINGS_DEFAULTS, type DishSalesAlias } from '@schemas/entities'
 
 import { TranslatePipe } from 'src/app/core/pipes/translation-pipe.pipe'
 import { CustomSelectComponent } from 'src/app/shared/custom-select/custom-select.component'
@@ -13,12 +14,14 @@ import { PageHeaderComponent } from 'src/app/shared/page-header/page-header.comp
 import { SourceFileButtonComponent } from 'src/app/shared/source-file-button/source-file-button.component'
 import { DisabledWhyDirective } from 'src/app/shared/tooltip/disabled-why.directive'
 import { TooltipDirective } from 'src/app/shared/tooltip/tooltip.directive'
+import { BusinessService } from '@services/business.service'
 import { DishSalesMonthDataService } from '@services/dish-sales-month-data.service'
 import { MenuDishDataService } from '@services/menu-dish-data.service'
 import { PermissionService } from '@services/permission.service'
 import { SourceFileService } from '@services/source-file.service'
 import { TranslationService } from '@services/translation.service'
 import { warnBeforeUnload } from '@utils/leave-warning.util'
+import { formatMoney } from 'src/app/core/engine/rounding'
 import { ImportFileError, readImportFile, type ImportTable } from 'src/app/core/utils/import-file.util'
 import {
   applyLinks,
@@ -26,6 +29,7 @@ import {
   buildSalesLines,
   cleanFactor,
   guessSalesColumns,
+  isVatIncludedHeader,
   nameKeyOf,
   SALES_MAX_LINES,
   splitIntoBatches,
@@ -49,6 +53,9 @@ interface LinkDraft {
   preselected: boolean
   failed: boolean
 }
+
+/** The columns kept for this session, by header text. */
+type SavedColumns = Partial<Record<FieldKey, string>> & { includesVat?: boolean }
 
 const FIELDS: { key: FieldKey; labelKey: string; required: boolean }[] = [
   { key: 'date', labelKey: 'sales_import_field_date', required: true },
@@ -91,10 +98,13 @@ export class SalesImportComponent {
   private readonly months_ = inject(DishSalesMonthDataService)
   private readonly service_ = inject(DishSalesDayService)
   private readonly sourceFiles_ = inject(SourceFileService)
+  private readonly business_ = inject(BusinessService)
 
   protected readonly fields = FIELDS
   protected readonly table_ = signal<ImportTable | null>(null)
   protected readonly mapping_ = signal<SalesMapping>({ date: -1, item: -1, qty: -1, amount: -1 })
+  /** The owner's own tick of "the amount includes VAT"; null = as the column's header says. */
+  private readonly includesVatChoice_ = signal<boolean | null>(null)
   protected readonly isReading_ = signal(false)
   protected readonly readErrorKey_ = signal<string | null>(null)
   protected readonly loadFailed_ = signal(false)
@@ -139,6 +149,32 @@ export class SalesImportComponent {
     const table = this.table_()
     if (!table || this.missingKey_()) return []
     return buildSalesLines(table.rows, this.mapping_(), todayLocal())
+  })
+
+  private readonly vat_ = computed(() => {
+    const settings = this.business_.business_()?.settings
+    return {
+      ratePct: settings?.vatRatePct ?? BUSINESS_SETTINGS_DEFAULTS.vatRatePct,
+      dealerType: settings?.dealerType ?? BUSINESS_SETTINGS_DEFAULTS.dealerType
+    }
+  })
+  /** An exempt dealer's sales carry no VAT, so the question is not asked. */
+  protected readonly canTakeVatOff_ = computed(() => this.mapping_().amount >= 0 && this.vat_().dealerType !== 'patur')
+  /** The amount column includes VAT: the owner's tick, else what its header says. */
+  protected readonly includesVat_ = computed(() => {
+    const header = this.table_()?.header[this.mapping_().amount] ?? ''
+    return this.canTakeVatOff_() && (this.includesVatChoice_() ?? isVatIncludedHeader(header))
+  })
+  private readonly withoutVat_ = (sum: number): number => netPriceOf(sum, this.vat_().ratePct, this.vat_().dealerType)
+
+  /** What is done with the amounts, with the sum of the file before and after. */
+  protected readonly vatText_ = computed(() => {
+    const sum = this.lines_().reduce((all, l) => all + (l.reasons.length ? 0 : (l.amount ?? 0)), 0)
+    return this.translation_
+      .translate('sales_import_vat_taken_off')
+      .replace('{rate}', String(this.vat_().ratePct))
+      .replace('{gross}', formatMoney(sum))
+      .replace('{net}', formatMoney(this.withoutVat_(sum)))
   })
 
   protected readonly tooMany_ = computed(() => this.lines_().length > SALES_MAX_LINES)
@@ -199,7 +235,9 @@ export class SalesImportComponent {
   })
 
   private readonly applied_ = computed(() => applyLinks(this.lines_(), this.links_(), this.dishIds_()))
-  protected readonly days_ = computed<SalesDay[]>(() => buildDays(this.applied_().linked))
+  protected readonly days_ = computed<SalesDay[]>(() =>
+    buildDays(this.applied_().linked, this.includesVat_() ? this.withoutVat_ : undefined)
+  )
   protected readonly problems_ = computed(() => this.lines_().filter((l) => l.reasons.length > 0))
   protected readonly unlinkedCount_ = computed(() => this.applied_().unlinked.length)
 
@@ -400,19 +438,20 @@ export class SalesImportComponent {
     }
   }
 
-  /** The guess, then the column names the owner chose last time in this session (P1). */
+  /** The guess, then the column names (and the VAT tick) the owner chose last time in this session (P1). */
   private rememberedMapping_(header: string[]): SalesMapping {
     const guess = guessSalesColumns(header)
+    this.includesVatChoice_.set(null)
     try {
-      const saved = JSON.parse(sessionStorage.getItem(SESSION_KEY) ?? 'null') as Partial<
-        Record<FieldKey, string>
-      > | null
+      const saved = JSON.parse(sessionStorage.getItem(SESSION_KEY) ?? 'null') as SavedColumns | null
       if (!saved) return guess
       for (const f of FIELDS) {
         const name = saved[f.key]
         const at = name ? header.indexOf(name) : -1
         if (at >= 0) guess[f.key] = at
       }
+      if (typeof saved.includesVat === 'boolean' && saved.amount && header[guess.amount] === saved.amount)
+        this.includesVatChoice_.set(saved.includesVat)
     } catch {
       /* no session value */
     }
@@ -422,8 +461,10 @@ export class SalesImportComponent {
   private rememberMapping_(): void {
     const header = this.table_()?.header ?? []
     const m = this.mapping_()
-    const saved: Partial<Record<FieldKey, string>> = {}
+    const saved: SavedColumns = {}
     for (const f of FIELDS) if (m[f.key] >= 0 && header[m[f.key]]) saved[f.key] = header[m[f.key]]
+    const choice = this.includesVatChoice_()
+    if (choice !== null) saved.includesVat = choice
     try {
       sessionStorage.setItem(SESSION_KEY, JSON.stringify(saved))
     } catch {
@@ -470,9 +511,15 @@ export class SalesImportComponent {
       next[field] = index
       return next
     })
+    if (field === 'amount') this.includesVatChoice_.set(null)
     this.rememberMapping_()
     this.seedMissingDrafts_()
     void this.loadStored_()
+  }
+
+  protected toggleIncludesVat(): void {
+    this.includesVatChoice_.set(!this.includesVat_())
+    this.rememberMapping_()
   }
 
   private seedMissingDrafts_(): void {

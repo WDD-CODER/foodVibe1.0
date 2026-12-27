@@ -39,6 +39,12 @@ export interface RawLine {
   recipeSupplierId: string | null
   /** Plan 536: the supplier the event moved this item away from; null = not moved. */
   movedFrom: string | null
+  /** True when nobody chose this supplier (no recipe pick, no event move or choice): it was the cheapest for `buyQty`. */
+  isAutoSupplier?: boolean
+  /** The `fromSupplierId` a move of this line is stored under, one per recipe pick in it (UNPICKED_FROM = no pick). */
+  moveKeys?: string[]
+  /** The lines this one was joined from (`joinLines`); none on a line that was not joined. */
+  parts?: RawLine[]
   lineCost: number | null
   dishIds: string[]
   status: RawLineStatus

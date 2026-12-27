@@ -410,6 +410,38 @@ describe('computeEventPlan supplier choice and moves (plan 536)', () => {
     })
   })
 
+  it('a price choice wins over a move that no longer fits, and a chosen supplier is not marked automatic', () => {
+    const event = {
+      ...makeEvent([{ recipeId: 'salad', derivedPortions: 1 }]),
+      supplierMoves: [
+        { productId: 'onion', fromSupplierId: 'gone', toSupplierId: 'grocery' },
+        { productId: 'onion', fromSupplierId: 'average', toSupplierId: 'shuk' }
+      ]
+    }
+    const [line] = computeEventPlan(makeInput(event, [onion()], [salad])).rawLines
+    expect(line.supplierId).toBe('shuk')
+    expect(line.isAutoSupplier).toBeUndefined()
+    expect(plan(makeEvent([{ recipeId: 'salad', derivedPortions: 1 }])).rawLines[0].isAutoSupplier).toBeTrue()
+  })
+
+  it('joining a picked and an unpicked line of one supplier keeps each dish cost', () => {
+    const pickDavid = { ...soup, ingredients: [{ ...productIng('onion', 2, 'kg', 'בצל'), supplierId: 'david' }] }
+    const p = computeEventPlan(
+      makeInput(
+        makeEvent([
+          { recipeId: 'soup', derivedPortions: 1 },
+          { recipeId: 'salad', derivedPortions: 1 }
+        ]),
+        [onion()],
+        [pickDavid, salad]
+      )
+    )
+    expect(p.rawLines.length).toBe(1)
+    // 2 kg at david's 4 + 1 kg at the average 5
+    expect(p.dishCosts.map((d) => d.cost)).toEqual([8, 5])
+    expect(p.rawLines[0]).toEqual(jasmine.objectContaining({ supplierId: 'david', buyQty: 3, lineCost: 13 }))
+  })
+
   it('a prep sub-recipe line keeps its own supplier', () => {
     const prep = makeRecipe({
       _id: 'prep',

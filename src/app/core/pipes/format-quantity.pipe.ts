@@ -10,14 +10,14 @@ const KNOWN_FRACTIONS: FractionEntry[] = [
   { value: 1 / 3, unicode: '⅓' },
   { value: 0.5, unicode: '½' },
   { value: 2 / 3, unicode: '⅔' },
-  { value: 0.75, unicode: '¾' },
+  { value: 0.75, unicode: '¾' }
 ]
 
 const FRACTION_TOLERANCE = 0.04
 
 @Pipe({
   name: 'formatQuantity',
-  standalone: true,
+  standalone: true
 })
 export class FormatQuantityPipe implements PipeTransform {
   transform(value: number | undefined | null): string {
@@ -27,9 +27,7 @@ export class FormatQuantityPipe implements PipeTransform {
     const frac = value - whole
 
     // Check if fractional part matches a known Unicode fraction
-    const match = KNOWN_FRACTIONS.find(
-      f => Math.abs(frac - f.value) <= FRACTION_TOLERANCE
-    )
+    const match = KNOWN_FRACTIONS.find((f) => Math.abs(frac - f.value) <= FRACTION_TOLERANCE)
 
     if (match) {
       if (whole > 0) {
@@ -41,6 +39,11 @@ export class FormatQuantityPipe implements PipeTransform {
     // Integer: no decimal places
     if (frac === 0) {
       return new Intl.NumberFormat('he-IL', { maximumFractionDigits: 0 }).format(value)
+    }
+
+    // Below 0.001 three decimals would print 0
+    if (value > 0 && value < 0.001) {
+      return new Intl.NumberFormat('he-IL', { maximumSignificantDigits: 2 }).format(value)
     }
 
     // Decimal fallback

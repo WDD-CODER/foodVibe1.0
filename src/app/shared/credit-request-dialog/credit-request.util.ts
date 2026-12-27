@@ -122,7 +122,8 @@ function fill(template: string, values: Record<string, string>): string {
 function pricedQtyText(qty: number, unit: string): string {
   const shown = formatQty(qty, unit)
   const perBase = formatQty(1, unit).unit
-  return String(shown.unit === perBase ? shown.qty : Math.round(qty))
+  // Under 0.1 kg formatQty switches to grams, but this line's price is per kg: keep the kg with 4 decimals.
+  return String(shown.unit === perBase ? shown.qty : Math.round(qty) || cleanFloat(qty, 4))
 }
 
 function lineText(line: CreditLine, t: Translate): string {

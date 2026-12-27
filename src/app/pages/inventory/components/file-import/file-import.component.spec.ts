@@ -3,6 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing'
 import { provideRouter } from '@angular/router'
 import { FileText, LucideAngularModule } from 'lucide-angular'
 import { TEST_LUCIDE_ICONS } from 'src/testing/test-lucide-icons'
+import { BusinessService } from '@services/business.service'
 import { ConfirmModalService } from '@services/confirm-modal.service'
 import { KitchenStateService } from '@services/kitchen-state.service'
 import { LoggingService } from '@services/logging.service'
@@ -48,6 +49,7 @@ describe('FileImportComponent', () => {
   let upload: jasmine.Spy
   let suppliers: ReturnType<typeof signal<Supplier[]>>
   let allowed: boolean
+  let dealerType = 'murshe'
 
   async function setup(can = true): Promise<void> {
     allowed = can
@@ -74,6 +76,10 @@ describe('FileImportComponent', () => {
       imports: [FileImportComponent, LucideAngularModule.pick({ ...TEST_LUCIDE_ICONS, FileText })],
       providers: [
         provideRouter([]),
+        {
+          provide: BusinessService,
+          useValue: { business_: () => ({ settings: { vatRatePct: 18, dealerType } }) }
+        },
         { provide: PermissionService, useValue: { can: () => allowed } },
         { provide: SourceFileService, useValue: { upload, info: () => Promise.resolve({ openable: true }) } },
         { provide: UserMsgService, useValue: {} },
@@ -183,6 +189,43 @@ describe('FileImportComponent', () => {
     ;(fixture.componentInstance as unknown as { supplierId_: { set(v: string): void } }).supplierId_.set('sup1')
     fixture.detectChanges()
     expect(text('file-import-counts')).toBe('0 חדשים · 1 שינוי מחיר · 1 ללא שינוי · 0 דורשות בדיקה')
+  })
+
+  describe('a price column that includes VAT', () => {
+    const FILE = 'שם,יחידה,"מחיר כולל מע""מ",קטגוריה\nסוכר,kg,11.8,יבשים\nפלפל,kg,10,ירקות\n'
+    const box = () => fixture.nativeElement.querySelector('[data-testid="file-import-with-vat"]') as HTMLInputElement
+    const sentPrices = () => (applyProducts.calls.mostRecent().args[1] as { price: number }[]).map((r) => r.price)
+    afterEach(() => (dealerType = 'murshe'))
+
+    it('saves the price without VAT, and fresh produce at the price of the file', async () => {
+      await setup()
+      await choose(FILE)
+      expect(box().checked).toBeTrue()
+      expect(text('file-import-vat-note')).not.toBe('')
+      saveButton().click()
+      await settle()
+      expect(sentPrices()).toEqual([10, 10])
+    })
+
+    it('the owner can untick it', async () => {
+      await setup()
+      await choose(FILE)
+      box().click()
+      await settle()
+      saveButton().click()
+      await settle()
+      expect(sentPrices()).toEqual([11.8, 10])
+    })
+
+    it('an exempt dealer keeps the prices and is not asked', async () => {
+      dealerType = 'patur'
+      await setup()
+      await choose(FILE)
+      expect(box()).toBeNull()
+      saveButton().click()
+      await settle()
+      expect(sentPrices()).toEqual([11.8, 10])
+    })
   })
 
   it('creates the suppliers the file names before it saves the products, one batch per supplier', async () => {

@@ -1,4 +1,7 @@
-import type { Product } from '@models/product.model'
+import type { Product, ProductSource } from '@models/product.model'
+import { UNPICKED_FROM } from '@models/menu-event.model'
+import type { RawLine } from './event-plan.types'
+import { isRecipeMeasureUnit } from '../utils/supplier-unit.util'
 
 export type PriceBasis = 'supplier' | 'average' | 'single' | 'general' | 'none'
 
@@ -48,12 +51,180 @@ export function chooseSupplier(
   return { supplierId: null, pricePerBaseUnit: null, basis: 'none' }
 }
 
-/** Cheapest positive price among the product's named suppliers (a tie keeps the earlier source), or null. Orders use it. */
-export function cheapestSupplier(product: Pick<Product, 'sources'>): { supplierId: string; price: number } | null {
-  let best: PricedSource | null = null
-  for (const s of product.sources ?? []) {
-    if (!s.supplierId || !(s.price > 0)) continue
-    if (best == null || s.price < best.price) best = { supplierId: s.supplierId, price: s.price }
+/** What the order rules read of a product. */
+export type OrderedProduct = Pick<Product, 'sources'> & Partial<Pick<Product, 'purchaseOptions' | 'baseUnit'>>
+
+/** Whole packs of `size` for `qty` base units: float noise is dropped before rounding up (plan 843); no need, no pack. */
+export function packCount(qty: number, size: number): number {
+  return qty > 0 ? Math.max(1, Math.ceil(Math.round((qty / size) * 1e6) / 1e6)) : 0
+}
+
+interface SupplierPack {
+  size: number
+  unit: string
+  price?: number
+}
+
+/**
+ * Plan 881: the packs a supplier sells in: the purchase units that list the supplier and are measured in the base
+ * unit, else the legacy fields of the source (data migration 0013 has not reached yet).
+ */
+function packsOf(product: OrderedProduct, source: ProductSource): SupplierPack[] {
+  // Plan 930: a recipe measure is never a pack; an option that lists no supplier is sold by every supplier.
+  const real = (product.purchaseOptions ?? []).filter(
+    (o) => !isRecipeMeasureUnit(o.unitSymbol) && o.uom === product.baseUnit && o.conversionRate > 0
+  )
+  const listed = real.filter((o) => o.supplierIds?.includes(source.supplierId))
+  const options = listed.length ? listed : real.filter((o) => !o.supplierIds?.length)
+  if (options.length) {
+    return options.map((o) => ({ size: o.conversionRate, unit: o.unitSymbol, price: o.priceOverride }))
   }
-  return best
+  const size = source.packSize
+  if (typeof size !== 'number' || !(size > 0)) return []
+  return [{ size, unit: source.packUnit ?? '', price: source.packPrice }]
+}
+
+/**
+ * An order of `qty` base units at this source: the pack kind that costs least for it (the same money: fewer packs),
+ * or no pack and the exact amount. A line is ordered in one kind of pack, never in a mix.
+ */
+export function orderAtSource(
+  product: OrderedProduct,
+  source: ProductSource,
+  qty: number
+): { cost: number; pack: { count: number; size: number; unit: string } | null } {
+  let best: { cost: number; pack: { count: number; size: number; unit: string } } | null = null
+  for (const { size, unit, price } of packsOf(product, source)) {
+    const count = packCount(qty, size)
+    const cost = price && price > 0 ? count * price : count * size * source.price
+    const gap = best ? cost - best.cost : -1
+    if (!best || gap < -1e-9 || (gap <= 1e-9 && count < best.pack.count)) best = { cost, pack: { count, size, unit } }
+  }
+  return best ?? { cost: Math.max(0, qty) * source.price, pack: null }
+}
+
+export interface CheapestOptions {
+  /** The base-unit quantity to buy. Unknown (or 0): the price per base unit decides. */
+  qty?: number
+  /** What the same order already buys from each supplier (base units): packs opened for it are not paid twice. */
+  already?: ReadonlyMap<string, number>
+  /** Only these suppliers are considered. */
+  only?: ReadonlySet<string>
+}
+
+/**
+ * The supplier an order goes to when none was chosen by hand: the one where `qty` really costs least in whole packs,
+ * or the lowest price per base unit when no quantity is known. A tie goes to the lower price per unit, then to the
+ * earlier source. Null when no named supplier has a positive price. `price` is always per base unit.
+ */
+export function cheapestSupplier(
+  product: OrderedProduct,
+  { qty = 0, already, only }: CheapestOptions = {}
+): { supplierId: string; price: number } | null {
+  let best: (PricedSource & { cost: number }) | null = null
+  const seen = new Set<string>()
+  for (const s of product.sources ?? []) {
+    if (!s.supplierId || !(s.price > 0) || (only && !only.has(s.supplierId))) continue
+    // An order is priced at a supplier's first price (priceAtSupplier).
+    if (qty > 0 && seen.has(s.supplierId)) continue
+    seen.add(s.supplierId)
+    const has = already?.get(s.supplierId) ?? 0
+    const cost = qty > 0 ? orderAtSource(product, s, has + qty).cost - orderAtSource(product, s, has).cost : 0
+    const gap = best ? cost - best.cost : 0
+    if (!best || gap < -1e-9 || (gap <= 1e-9 && s.price < best.price)) {
+      best = { supplierId: s.supplierId, price: s.price, cost }
+    }
+  }
+  return best && { supplierId: best.supplierId, price: best.price }
+}
+
+/** The lines a joined line is made of; the line itself when it was not joined. */
+export const partsOf = (line: RawLine): RawLine[] => line.parts ?? [line]
+
+/** One product from one supplier is one order line, whoever picked the supplier: its packs are rounded up once. */
+export function joinLines(a: RawLine, b: RawLine): RawLine {
+  const parts = [...partsOf(a), ...partsOf(b)]
+  // A move of a supplier some recipe picked is the one the line speaks of.
+  const moved = [a, b].find((l) => l.movedFrom && !l.moveKeys?.includes(UNPICKED_FROM)) ?? (a.movedFrom ? a : b)
+  const picked = moved.movedFrom ? moved : a.isAutoSupplier ? b : a
+  const { isAutoSupplier: _auto, purchase, ...line } = a
+  void _auto
+  return {
+    ...line,
+    netQty: a.netQty + b.netQty,
+    buyQty: a.buyQty + b.buyQty,
+    recipeSupplierId: picked.recipeSupplierId,
+    movedFrom: moved.movedFrom,
+    lineCost: a.lineCost == null || b.lineCost == null ? null : a.lineCost + b.lineCost,
+    dishIds: [...new Set([...a.dishIds, ...b.dishIds])],
+    ...(purchase ? { purchase: { ...purchase, count: purchase.count + (b.purchase?.count ?? 0) } } : {}),
+    ...(a.isAutoSupplier && b.isAutoSupplier ? { isAutoSupplier: true } : {}),
+    moveKeys: [...new Set([...(a.moveKeys ?? []), ...(b.moveKeys ?? [])])],
+    parts
+  }
+}
+
+/** Joins the `ok` lines of one product (in one unit) at one supplier; everything else stays as it is, in order. */
+export function joinSameSupplier(lines: readonly RawLine[]): RawLine[] {
+  const out: RawLine[] = []
+  const at = new Map<string, number>()
+  for (const line of lines) {
+    const key = line.status === 'ok' ? `${line.productId}|${line.unit}|${line.supplierId ?? ''}` : null
+    const same = key === null ? undefined : at.get(key)
+    if (same !== undefined) {
+      out[same] = joinLines(out[same], line)
+      continue
+    }
+    if (key !== null) at.set(key, out.length)
+    out.push(line)
+  }
+  return out
+}
+
+/**
+ * The supplier of every amount nobody chose one for, set again for what is really left to buy: one supplier per
+ * product over all the events in `plans` (events bought together), after the shelf stock in `free` (base units per
+ * product). Amounts with a chosen supplier use the stock first. A chosen supplier never changes.
+ */
+export function settleAutoSuppliers(
+  plans: readonly (readonly RawLine[])[],
+  productsById: ReadonlyMap<string, OrderedProduct>,
+  free: ReadonlyMap<string, number> = new Map()
+): RawLine[][] {
+  const isAuto = (l: RawLine): boolean => !!l.isAutoSupplier && l.status === 'ok' && !!l.supplierId
+  const needs = new Map<string, { auto: number; chosen: { supplierId: string; qty: number }[] }>()
+  for (const part of plans.flat().flatMap(partsOf)) {
+    if (!part.productId || !part.supplierId || part.status !== 'ok') continue
+    const need = needs.get(part.productId) ?? { auto: 0, chosen: [] }
+    if (isAuto(part)) need.auto += part.buyQty
+    else need.chosen.push({ supplierId: part.supplierId, qty: part.buyQty })
+    needs.set(part.productId, need)
+  }
+  const supplierOf = new Map<string, string>()
+  for (const [productId, need] of needs) {
+    const product = productsById.get(productId)
+    if (!product || !(need.auto > 0)) continue
+    let stock = free.get(productId) ?? 0
+    const already = new Map<string, number>()
+    for (const { supplierId, qty } of need.chosen) {
+      const used = Math.min(stock, qty)
+      stock -= used
+      already.set(supplierId, (already.get(supplierId) ?? 0) + qty - used)
+    }
+    const left = need.auto - stock
+    // Nothing left to buy: the supplier for the whole need, so the covered amount is still one line.
+    const best = cheapestSupplier(product, { qty: left > 1e-9 ? left : need.auto, already })
+    if (best) supplierOf.set(productId, best.supplierId)
+  }
+  return plans.map((lines) => {
+    const settled = lines.flatMap((line) =>
+      supplierOf.has(line.productId ?? '')
+        ? partsOf(line).map((part) => {
+            const supplierId = isAuto(part) ? supplierOf.get(part.productId ?? '') : null
+            return supplierId ? { ...part, supplierId, recipeSupplierId: supplierId } : part
+          })
+        : [line]
+    )
+    return joinSameSupplier(settled)
+  })
 }

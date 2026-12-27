@@ -1,5 +1,6 @@
-import { cheapestSupplier, chooseSupplier } from '../engine/supplier-choice'
+import { cheapestSupplier, chooseSupplier, type CheapestOptions, type OrderedProduct } from '../engine/supplier-choice'
 import type { Product } from '@models/product.model'
+import { toBase, type UnitRates } from '@schemas/units/to-base'
 
 /** One supplier's part of a recipe's shopping list; `supplierId` is null on the «no supplier» section. */
 export interface SupplierSection<T> {
@@ -11,14 +12,48 @@ export interface SupplierSection<T> {
 /**
  * Plan 897 — the supplier a product is bought from for a recipe's list: the same choice the menu's supplier orders use
  * (`event-plan.engine` `priceOf`): the supplier chosen on the ingredient line when it prices the product, else the
- * cheapest positively priced named supplier. null when the product has no supplier source.
+ * supplier where the quantity really costs least in whole packs (`qty` and `already` as in `cheapestSupplier`; without
+ * them the lowest price per unit). null when the product has no supplier source.
  */
 export function supplierIdOfProduct(
-  product: Pick<Product, 'sources'> | undefined,
-  chosenSupplierId?: string | null
+  product: OrderedProduct | undefined,
+  chosenSupplierId?: string | null,
+  need?: Pick<CheapestOptions, 'qty' | 'already'>
 ): string | null {
   if (!product) return null
-  return chooseSupplier(product, chosenSupplierId).supplierId ?? cheapestSupplier(product)?.supplierId ?? null
+  return chooseSupplier(product, chosenSupplierId).supplierId ?? cheapestSupplier(product, need)?.supplierId ?? null
+}
+
+/** One product row of a recipe's list, its amount in `unit`. */
+export interface SupplierSplitRow {
+  productId?: string
+  chosenSupplierId?: string
+  amount: number
+  unit: string
+}
+
+/** The supplier of every row, from the whole list's quantity to buy of each product (trim loss included). */
+export function supplierIdsOfRows(
+  rows: readonly SupplierSplitRow[],
+  productsById: ReadonlyMap<string, Product>,
+  units: UnitRates
+): (row: SupplierSplitRow) => string | null {
+  const needs = new Map<string, { qty: number; already: Map<string, number> }>()
+  for (const row of rows) {
+    const product = row.productId ? productsById.get(row.productId) : undefined
+    const base = product ? toBase(row.amount, row.unit, product, units) : null
+    if (!product || base == null) continue
+    const qty = base / (product.yieldFactor > 0 ? product.yieldFactor : 1)
+    const need = needs.get(product._id) ?? { qty: 0, already: new Map<string, number>() }
+    const chosen = chooseSupplier(product, row.chosenSupplierId).supplierId
+    if (chosen) need.already.set(chosen, (need.already.get(chosen) ?? 0) + qty)
+    else need.qty += qty
+    needs.set(product._id, need)
+  }
+  return (row) =>
+    row.productId
+      ? supplierIdOfProduct(productsById.get(row.productId), row.chosenSupplierId, needs.get(row.productId))
+      : null
 }
 
 /**

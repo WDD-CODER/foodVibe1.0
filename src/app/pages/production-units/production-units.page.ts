@@ -26,6 +26,7 @@ import {
 } from 'src/app/core/utils/supplier-orders.util'
 import { cleanFloat, formatMoney, formatQty } from 'src/app/core/engine/rounding'
 import { useSavingState } from 'src/app/core/utils/saving-state.util'
+import { stockTakenByOthers } from 'src/app/core/utils/stock-offset.util'
 import type { MenuEvent } from '@models/menu-event.model'
 import type { ProductionUnit } from '@models/production-unit.model'
 import { BusinessService } from '@services/business.service'
@@ -61,6 +62,8 @@ interface CardView {
     /** Plan 940: the line price; null for staff or when the price is unknown. */
     price: string | null
     covered: boolean
+    /** Stock that earlier events outside the unit use; null when none. */
+    taken: string | null
   }[]
   /** Plan 940: the card total for a money role ('≥' first when a line has no price); null for staff. */
   total: string | null
@@ -189,9 +192,21 @@ export class ProductionUnitsPage {
   protected readonly purchases_ = computed(() =>
     mergePurchases(this.entries_(), this.kitchen_.productsById_(), this.kitchen_.suppliersById_(), this.t_, {
       onHand: this.onHand_(),
-      now: Date.now()
+      now: Date.now(),
+      taken: this.taken_()
     })
   )
+  /** Shelf stock that events outside the unit use before the unit's own events. */
+  private readonly taken_ = computed(() => {
+    const all = this.events_.allMenuEvents_()
+    const plans = new Map(this.entries_().map((e) => [e.eventId, e.plan]))
+    return stockTakenByOthers(
+      this.onHand_(),
+      all.filter((e) => plans.has(e._id)),
+      all,
+      (e) => plans.get(e._id) ?? this.eventPlan_.planFor(e)
+    )
+  })
 
   protected readonly missingText_ = computed(() =>
     this.t_('production_unit_missing_events').replace('{n}', String(this.missingCount_()))
@@ -221,7 +236,12 @@ export class ProductionUnitsPage {
             purchase: view.purchase,
             split: this.split_(line.perEvent, line.unit, line.buyQty),
             price: money && line.lineCost != null ? formatMoney(line.lineCost) : null,
-            covered: line.stock?.covered === true
+            covered: line.stock?.covered === true,
+            taken: line.stock?.taken
+              ? this.t_('stock_offset_taken')
+                  .replace('{qty}', this.qtyText_(line.stock.taken.qty, line.unit))
+                  .replace('{events}', line.stock.taken.events.join(', '))
+              : null
           }
         }),
         total: money ? this.totalText_(card.total, card.partial) : null,

@@ -1,11 +1,11 @@
 import type { Product } from '@models/product.model'
 import type { Supplier } from '@models/supplier.model'
 import type { ProductionUnitSent } from '@models/production-unit.model'
-import { buildSupplierOrders, type SupplierOrderCard } from '../utils/supplier-orders.util'
+import { buildSupplierOrders, priceAtSupplier, type SupplierOrderCard } from '../utils/supplier-orders.util'
 import type { EventPlan, PrepLine, RawLine } from './event-plan.types'
 import { cleanFloat } from './rounding'
-import type { OnHandRow } from '@schemas/stock/stock-count-input.schema'
-import { applyStockOffset, type StockOffsetResult } from '../utils/stock-offset.util'
+import { partsOf } from './supplier-choice'
+import { applyStockOffset, plansAfterStock, type StockInput, type StockOffsetResult } from '../utils/stock-offset.util'
 
 /** Plan 850: several events' plans added up. It sums what the engine computed per event; it never recomputes a quantity. */
 export interface MergedEntry {
@@ -87,32 +87,24 @@ function sortByEntries(shares: EventShare[], entries: MergedEntry[]): EventShare
 
 const byName = (a: string, b: string): number => a.localeCompare(b, 'he')
 
-/** Plan 930: a merged line with a pack gets `ceil(merged quantity / pack size)` once; its cost is one pack × the count. */
-function roundMergedPacks(line: MergedLine): MergedLine {
-  const pack = line.pack
-  if (!pack || !(pack.size > 0) || !(pack.count > 0) || line.buyQty <= 0) return line
-  const count = Math.max(1, Math.ceil(Math.round((line.buyQty / pack.size) * 1e6) / 1e6))
-  if (count === pack.count && line.purchase?.count === count) return line
-  return {
-    ...line,
-    pack: { ...pack, count },
-    purchase: line.purchase ? { ...line.purchase, count } : { unit: pack.unit, count },
-    lineCost: line.lineCost == null ? null : (line.lineCost / pack.count) * count
-  }
-}
-
 export function mergePurchases(
   entries: MergedEntry[],
   productsById: Map<string, Product>,
   suppliersById: Map<string, Supplier>,
   t: Translate = (key) => key,
-  stock?: { onHand: readonly OnHandRow[]; now: number }
+  stock?: Omit<StockInput, 'ignored'>
 ): MergedPurchases {
   const cards = new Map<string, MergedCard>()
   const review = new Map<string, MergedReviewLine>()
 
-  for (const entry of entries) {
-    const orders = buildSupplierOrders(entry.plan, productsById, suppliersById, t)
+  // Events bought together: an amount whose supplier nobody chose goes to one supplier for all of them.
+  const plans = plansAfterStock(
+    entries.map((e) => e.plan),
+    productsById,
+    stock
+  )
+  for (const [i, entry] of entries.entries()) {
+    const orders = buildSupplierOrders(plans[i], productsById, suppliersById, t)
     for (const card of orders.cards) {
       const key = card.supplierId ?? 'none'
       let merged = cards.get(key)
@@ -130,14 +122,11 @@ export function mergePurchases(
           })
           continue
         }
+        existing.parts = [...partsOf(existing), ...partsOf(line)]
         existing.buyQty = cleanFloat(existing.buyQty + line.buyQty)
         existing.netQty = cleanFloat(existing.netQty + line.netQty)
         if (existing.purchase && line.purchase) {
           existing.purchase = { ...existing.purchase, count: cleanFloat(existing.purchase.count + line.purchase.count) }
-        }
-        // Plan 930: the summed pack count is only a start; `roundMergedPacks` recounts it once on the merged quantity.
-        if (existing.pack && line.pack) {
-          existing.pack = { ...existing.pack, count: existing.pack.count + line.pack.count }
         }
         existing.lineCost =
           existing.lineCost == null || line.lineCost == null ? null : existing.lineCost + line.lineCost
@@ -163,7 +152,8 @@ export function mergePurchases(
 
   const list = [...cards.values()]
   for (const card of list) {
-    card.lines = card.lines.map(roundMergedPacks)
+    // Plan 930: packs are counted once, on the merged quantity.
+    if (card.supplierId) card.lines = card.lines.map((l) => ({ ...l, ...priceAtSupplier(l, productsById) }))
     card.lines.sort((a, b) => byName(a.name, b.name))
     card.total = card.lines.reduce((sum, l) => sum + (l.lineCost ?? 0), 0)
     card.partial = card.lines.some((l) => l.lineCost == null)
@@ -172,7 +162,7 @@ export function mergePurchases(
   list.sort((a, b) => (a.key === 'none' ? 1 : b.key === 'none' ? -1 : byName(a.name, b.name)))
   if (stock && stock.onHand.length > 0) {
     // Plan 854: the same single call as the sheet; one merged line per product, so its stock is spent once.
-    const offset = applyStockOffset(list, stock.onHand, new Set(), stock.now)
+    const offset = applyStockOffset(list, stock.onHand, new Set(), stock.now, stock.taken, productsById)
     offset.cards.forEach((card, i) => {
       const target = list[i]
       target.total = card.total
@@ -221,7 +211,11 @@ export function mergePrep(entries: MergedEntry[]): MergedPrepLine[] {
     .sort((a, b) => byName(a.name, b.name))
 }
 
-/** The card's lines against what was sent: a quantity that differs by more than 0.01, a line added, a line removed. */
+/** More than 0.01, or on a small quantity more than 0.2% of it (4 g to 12 g is a change). */
+const isQtyChanged = (a: number, b: number): boolean =>
+  Math.abs(a - b) > Math.min(0.01, 0.002 * Math.max(Math.abs(a), Math.abs(b)))
+
+/** The card's lines against what was sent: a quantity that changed (`isQtyChanged`), a line added, a line removed. */
 export function changedSinceSent(
   card: { lines: { productId?: string | null; name: string; unit: string; buyQty: number }[] },
   sent: ProductionUnitSent | undefined
@@ -235,7 +229,7 @@ export function changedSinceSent(
     const old = before.get(k)
     if (!old)
       diffs.push({ key: lineKey(line), name: line.name, unit: line.unit, sent: null, now: cleanFloat(line.buyQty) })
-    else if (Math.abs(old.qty - line.buyQty) > 0.01) {
+    else if (isQtyChanged(old.qty, line.buyQty)) {
       diffs.push({ key: lineKey(line), name: line.name, unit: line.unit, sent: old.qty, now: cleanFloat(line.buyQty) })
     }
   }

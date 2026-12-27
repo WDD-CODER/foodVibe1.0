@@ -138,6 +138,54 @@ describe('ProductFormComponent', () => {
     })
   })
 
+  describe('goods bought with no VAT', () => {
+    const box = () =>
+      (fixture.nativeElement as HTMLElement).querySelector<HTMLInputElement>('[data-testid="product-vat-zero"]')!
+    const old = (over: Partial<Product> = {}) =>
+      ({
+        _id: 'p1',
+        nameHebrew: 'עגבנייה',
+        baseUnit: 'kg',
+        categories: ['vegetables'],
+        sources: [],
+        purchaseOptions: [],
+        yieldFactor: 1,
+        allergens: [],
+        minStockLevel: 0,
+        expiryDaysDefault: 0,
+        ...over
+      }) as unknown as Product
+    const load = (product: Product) => {
+      component['hydrateForm'](product)
+      fixture.detectChanges()
+    }
+    const savedProduct = async (): Promise<Product> => {
+      const save = spyOn(TestBed.inject(KitchenStateService), 'saveProduct').and.returnValue(
+        Promise.resolve(null as unknown as Product)
+      )
+      expect(await component.saveAndWait()).toBeTrue()
+      return save.calls.mostRecent().args[0] as Product
+    }
+
+    it('an old product follows its category, and saving it stores no choice', async () => {
+      load(old({ categories: ['meat'] }))
+      expect(box().checked).toBeFalse()
+      load(old())
+      expect(box().checked).toBeTrue()
+      expect('vatZeroRated' in (await savedProduct())).toBeFalse()
+    })
+
+    it('the choice of the owner wins over the category and is saved', async () => {
+      load(old())
+      box().click()
+      fixture.detectChanges()
+      expect(box().checked).toBeFalse()
+      expect((await savedProduct()).vatZeroRated).toBeFalse()
+      load(old({ vatZeroRated: false }))
+      expect(box().checked).toBeFalse()
+    })
+  })
+
   describe('plan 712: shared frame and action row', () => {
     it('renders the title in the page header on the shared frame', () => {
       const el = fixture.nativeElement as HTMLElement

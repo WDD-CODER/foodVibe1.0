@@ -1,6 +1,7 @@
 import type { OnHandRow } from '@schemas/stock/stock-count-input.schema'
+import type { EventStage } from '@models/menu-event.model'
 import type { RawLine } from '../engine/event-plan.types'
-import { applyStockOffset, nothingToOrder, STOCK_STALE_DAYS } from './stock-offset.util'
+import { applyStockOffset, nothingToOrder, STOCK_STALE_DAYS, stockTakenByOthers } from './stock-offset.util'
 import type { SupplierOrderCard } from './supplier-orders.util'
 
 const NOW = Date.UTC(2026, 11, 7)
@@ -141,5 +142,110 @@ describe('applyStockOffset (plan 854)', () => {
     expect(nothingToOrder(out.cards[0])).toBeTrue()
     const half = applyStockOffset([card([line(), line({ productId: 'p2' })])], [row('p1', 20)], new Set(), NOW)
     expect(nothingToOrder(half.cards[0])).toBeFalse()
+  })
+})
+
+describe('stockTakenByOthers: the shelf is shared out by event date', () => {
+  const at = (iso: string): number => new Date(iso).getTime()
+  const COUNT = at('2030-01-01T08:00:00Z')
+  const shelf = (qty: number, countedAt = COUNT): OnHandRow[] => [
+    { productId: 'p1', baseQuantity: qty, countedAt },
+    { productId: 'other', baseQuantity: 3, countedAt }
+  ]
+  type Ev = { _id: string; name: string; eventDate?: string; stage?: EventStage; need: number }
+  const ev = (_id: string, eventDate: string | undefined, need: number, stage?: Ev['stage']): Ev => ({
+    _id,
+    name: _id.toUpperCase(),
+    eventDate,
+    need,
+    stage
+  })
+  const taken = (onHand: OnHandRow[], mine: Ev[], all: Ev[], now = COUNT) =>
+    stockTakenByOthers(onHand, mine, all, (e) => ({ rawLines: [line({ buyQty: e.need })] }), now)
+  const order = (onHand: OnHandRow[], mine: Ev, all: Ev[]): number =>
+    applyStockOffset([card([line({ buyQty: mine.need })])], onHand, new Set(), COUNT, taken(onHand, [mine], all))
+      .cards[0].lines[0].buyQty
+
+  it('10 kg on the shelf and two events of 10 kg: the first orders 0, the second 10', () => {
+    const a = ev('a', '2030-01-05', 10)
+    const b = ev('b', '2030-01-06', 10)
+    expect(order(shelf(10), a, [a, b])).toBe(0)
+    expect(order(shelf(10), b, [a, b])).toBe(10)
+    expect(taken(shelf(10), [b], [a, b]).get('p1')).toEqual({ qty: 10, events: ['A'] })
+  })
+
+  it('a third event gets only what the first two left', () => {
+    const all = [ev('a', '2030-01-05', 4), ev('b', '2030-01-06', 3), ev('c', '2030-01-07', 5)]
+    expect(order(shelf(10), all[2], all)).toBe(2)
+    expect(all.reduce((sum, e) => sum + order(shelf(10), e, all), 0)).toBe(2)
+  })
+
+  it('a lost event and an event before the last count take nothing; a finished one after the count does', () => {
+    const me = ev('m', '2030-01-10', 10)
+    expect(order(shelf(10), me, [ev('lost', '2030-01-05', 10, 'not_closed'), me])).toBe(0)
+    expect(order(shelf(10), me, [ev('old', '2029-12-30', 10), me])).toBe(0)
+    expect(order(shelf(10), me, [ev('done', '2030-01-05', 10, 'finished'), me])).toBe(10)
+  })
+
+  it('an event with no date comes last; on one date the older record is first', () => {
+    const dated = ev('z', '2030-01-05', 10)
+    const undated = ev('a', undefined, 10)
+    expect(order(shelf(10), dated, [undated, dated])).toBe(0)
+    expect(order(shelf(10), undated, [undated, dated])).toBe(10)
+    const twin = ev('y', '2030-01-05', 10)
+    expect([order(shelf(10), twin, [dated, twin]), order(shelf(10), dated, [dated, twin])]).toEqual([0, 10])
+  })
+
+  it('a unit of events keeps its own shares around an outside event', () => {
+    const [a, x, b] = [ev('a', '2030-01-05', 6), ev('x', '2030-01-06', 3), ev('b', '2030-01-07', 6)]
+    // 10 on the shelf: a takes 6, x 3, b is left with 1
+    expect(taken(shelf(10), [a, b], [a, x, b]).get('p1')).toEqual({ qty: 3, events: ['X'] })
+  })
+
+  it('a count between two events of a unit: the shelf is used once', () => {
+    const count = shelf(10, at('2029-12-20T10:00:00Z'))
+    const [m1, m2] = [ev('m1', '2029-12-18', 6), ev('m2', '2029-12-25', 6)]
+    const out = ev('out', '2029-12-22', 6, 'deposit_paid')
+    const later = ev('later', '2029-12-28', 6)
+    const used = (mine: Ev[], all: Ev[]): number => {
+      const need = mine.reduce((sum, e) => sum + e.need, 0)
+      const offset = applyStockOffset(
+        [card([line({ buyQty: need })])],
+        count,
+        new Set(),
+        COUNT,
+        taken(count, mine, all, at('2029-12-20T12:00:00Z'))
+      )
+      return need - offset.cards[0].lines[0].buyQty
+    }
+    expect(used([m1, m2], [m1, out, m2])).toBe(4)
+    expect(used([out], [m1, out, m2])).toBe(6)
+    // with nobody in between, only the event after the count uses the shelf: 6 for the unit, 4 for the next one
+    expect(used([m1, m2], [m1, m2, later])).toBe(6)
+    expect(used([later], [m1, m2, later])).toBe(4)
+  })
+
+  it('a past event that was never confirmed stops holding stock; a confirmed one, or one still ahead, does not', () => {
+    const me = ev('m', '2030-01-10', 10)
+    const qty = (stage: EventStage | undefined, now: string): number =>
+      taken(shelf(10), [me], [ev('x', '2030-01-05', 10, stage), me], at(now)).get('p1')?.qty ?? 0
+    for (const stage of [undefined, 'inquiry', 'quote_sent'] as const) {
+      expect(qty(stage, '2030-01-06T08:00:00Z')).toBe(0)
+      expect(qty(stage, '2030-01-05T08:00:00Z')).toBe(10)
+    }
+    expect(qty('deposit_paid', '2030-01-06T08:00:00Z')).toBe(10)
+  })
+
+  it('reads no plan without a count', () => {
+    const planOf = jasmine.createSpy('planOf')
+    stockTakenByOthers([], [ev('b', '2030-01-06', 1)], [ev('a', '2030-01-05', 1)], planOf)
+    expect(planOf).not.toHaveBeenCalled()
+  })
+
+  it('a line put back to its full amount shows no taken stock', () => {
+    const map = new Map([['p1', { qty: 4, events: ['A'] }]])
+    const out = applyStockOffset([card([line()])], shelf(10), new Set(['p1']), COUNT, map)
+    expect(out.lines[0][0]?.taken).toBeUndefined()
+    expect(applyStockOffset([card([line()])], shelf(10), new Set(), COUNT, map).lines[0][0]?.inStock).toBe(6)
   })
 })

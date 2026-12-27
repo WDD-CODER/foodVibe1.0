@@ -56,6 +56,24 @@ function build(
 }
 
 describe('reorder-suggestions.util', () => {
+  it('orders 3 kg missing in 1 kg bags for 13.20, not in a 25 kg sack for 100', () => {
+    const flour = product({
+      sources: [
+        { supplierId: 's1', price: 4 },
+        { supplierId: 's2', price: 4.4 }
+      ],
+      purchaseOptions: [
+        { unitSymbol: 'שק', conversionRate: 25, uom: 'kg', supplierIds: ['s1'] },
+        { unitSymbol: 'שקית', conversionRate: 1, uom: 'kg', supplierIds: ['s2'] }
+      ]
+    })
+    const [line] = build([flour], [{ productId: 'p1', baseQuantity: 7, countedAt: NOW }]).lines
+    expect(line.supplierId).toBe('s2')
+    expect(itemFor(line, line.supplierId, null).cost).toBeCloseTo(13.2, 9)
+    // never counted: no quantity is known, so the price per unit decides
+    expect(build([flour], []).lines[0].supplierId).toBe('s1')
+  })
+
   it('suggests par minus on hand', () => {
     const { lines } = build([product()], [{ productId: 'p1', baseQuantity: 4, countedAt: NOW }])
     expect(lines).toHaveSize(1)

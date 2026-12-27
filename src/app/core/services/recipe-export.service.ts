@@ -24,6 +24,7 @@ import {
   exportDateStr,
   heHeader,
   heUnit,
+  roundExportAmount,
   roundExportNumber,
   type ExportPayload,
   type ExportSection
@@ -40,7 +41,7 @@ import {
 import {
   groupRowsBySupplier,
   mergeSameRows,
-  supplierIdOfProduct,
+  supplierIdsOfRows,
   type SupplierSection
 } from '../utils/recipe-supplier-split.util'
 import { formatDate } from '../utils/supplier-orders.util'
@@ -145,7 +146,7 @@ export class RecipeExportService {
       rows: sortedPrep.map((pr) => [
         pr.name,
         heCategoryLabel(this.translation_, pr.categoryName),
-        roundExportNumber(pr.amount),
+        roundExportAmount(pr.amount),
         heUnit(pr.unit)
       ]),
       widths: [28, 16, 12, 10]
@@ -184,7 +185,7 @@ export class RecipeExportService {
           return [
             it.category,
             it.name,
-            roundExportNumber(it.amount),
+            roundExportAmount(it.amount),
             heUnit(it.unit),
             roundExportNumber(it.unitPrice),
             { formula: `C${r}*E${r}` }
@@ -271,7 +272,7 @@ export class RecipeExportService {
       const cost = ing ? this.recipeCost_.getCostForIngredient(ing) : 0
       const unitPrice = row.amount > 0 ? cost / row.amount : 0
       const lineTotal = money ? [roundExportNumber(cost)] : []
-      return [row.name, roundExportNumber(row.amount), heUnit(row.unit), roundExportNumber(unitPrice), ...lineTotal]
+      return [row.name, roundExportAmount(row.amount), heUnit(row.unit), roundExportNumber(unitPrice), ...lineTotal]
     })
 
     return {
@@ -310,7 +311,7 @@ export class RecipeExportService {
     const factor = this.scaling_.getScaleFactor(recipe, quantity)
     const ingredientRows: (string | number)[][] = this.scaling_
       .getScaledIngredients(recipe, factor)
-      .map((row) => [row.name, roundExportNumber(row.amount), heUnit(row.unit)])
+      .map((row) => [row.name, roundExportAmount(row.amount), heUnit(row.unit)])
     const steps = this.sortedSteps_(recipe).filter((s) => (s.instruction ?? '').trim())
     const stepRows: (string | number)[][] = steps.map((s, i) => [
       `${i + 1}.`,
@@ -373,7 +374,7 @@ export class RecipeExportService {
     const rows: (string | number)[][] = sortedPrep.map((pr) => [
       pr.name,
       heCategoryLabel(this.translation_, pr.categoryName),
-      roundExportNumber(pr.amount),
+      roundExportAmount(pr.amount),
       heUnit(pr.unit)
     ])
     return {
@@ -391,7 +392,7 @@ export class RecipeExportService {
     const rows: (string | number)[][] = this.recipeShoppingRows_(recipe, quantity).map((it) => [
       it.category,
       it.name,
-      roundExportNumber(it.amount),
+      roundExportAmount(it.amount),
       heUnit(it.unit)
     ])
     return {
@@ -409,7 +410,7 @@ export class RecipeExportService {
     const sections: ExportSection[] = this.supplierSections_(recipe, quantity).map((section) => ({
       title: section.name,
       headerRow: [heHeader('category'), heHeader('ingredient'), heHeader('amount'), heHeader('unit')],
-      rows: section.rows.map((it) => [it.category, it.name, roundExportNumber(it.amount), heUnit(it.unit)])
+      rows: section.rows.map((it) => [it.category, it.name, roundExportAmount(it.amount), heUnit(it.unit)])
     }))
     return {
       title: `${this.recipeName_(recipe)} — ${heHeader('shopping_list')} — ${this.t_('export_shopping_by_supplier')}`,
@@ -509,7 +510,7 @@ export class RecipeExportService {
         return [
           it.category,
           it.name,
-          roundExportNumber(it.amount),
+          roundExportAmount(it.amount),
           heUnit(it.unit),
           roundExportNumber(it.unitPrice),
           { formula: `C${r}*E${r}` }
@@ -622,9 +623,10 @@ export class RecipeExportService {
     )
     const productsById = this.kitchenState_.productsById_()
     const suppliersById = this.kitchenState_.suppliersById_()
+    const bought = flat.filter((row) => !row.heldReason)
     const sections = groupRowsBySupplier(
-      flat.filter((row) => !row.heldReason),
-      (row) => (row.productId ? supplierIdOfProduct(productsById.get(row.productId), row.chosenSupplierId) : null),
+      bought,
+      supplierIdsOfRows(bought, productsById, this.units_()),
       (id) => suppliersById.get(id)?.nameHebrew ?? id,
       this.t_('export_no_supplier')
     )

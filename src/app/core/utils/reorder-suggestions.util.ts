@@ -1,4 +1,5 @@
 import { formatQty } from '../engine/rounding'
+import { cheapestSupplier, type OrderedProduct } from '../engine/supplier-choice'
 import { parFor, type ParDay } from './par-level.util'
 import { formatDate, priceAtSupplier, unitLabel } from './supplier-orders.util'
 import { receivingUnitOf } from '@schemas/receiving/receiving-input.schema'
@@ -70,17 +71,16 @@ function roundNoise(n: number): number {
   return Math.round(n * 1e6) / 1e6
 }
 
-/** The lowest-priced source with a price above 0 whose supplier still exists; the first of equals; null when none. */
+/**
+ * The existing supplier where the missing quantity really costs least in whole packs; without a known quantity
+ * (a product never counted) the lowest price per unit. Null when none has a price.
+ */
 export function chooseReorderSupplier(
-  product: Pick<Product, 'sources'>,
-  supplierIds: ReadonlySet<string>
+  product: OrderedProduct,
+  supplierIds: ReadonlySet<string>,
+  need = 0
 ): string | null {
-  let best: ProductSource | null = null
-  for (const s of product.sources ?? []) {
-    if (!s.supplierId || !(s.price > 0) || !supplierIds.has(s.supplierId)) continue
-    if (!best || s.price < best.price) best = s
-  }
-  return best?.supplierId ?? null
+  return cheapestSupplier(product, { qty: need, only: supplierIds })?.supplierId ?? null
 }
 
 /** The sources of a product that a line can be moved to (priced, supplier still exists), one per supplier. */
@@ -171,6 +171,7 @@ export function buildReorderSuggestions(
     if (!(par > 0)) continue
     const row = counted.get(product._id)
     const onOrder = onOrderOf(product._id, orders, remaining)
+    const need = row ? Math.max(0, roundNoise(par - row.baseQuantity - onOrder)) : 0
     const age = row ? Math.floor((now - row.countedAt) / DAY_MS) : 0
     const line: ReorderLine = {
       productId: product._id,
@@ -179,12 +180,12 @@ export function buildReorderSuggestions(
       par,
       onHand: row ? row.baseQuantity : null,
       onOrder,
-      need: row ? Math.max(0, roundNoise(par - row.baseQuantity - onOrder)) : 0,
+      need,
       countedAt: row ? row.countedAt : null,
       staleDays: row && age > STALE_COUNT_DAYS ? age : null,
       product,
       sources: reorderSourcesOf(product, supplierIds),
-      supplierId: chooseReorderSupplier(product, supplierIds)
+      supplierId: chooseReorderSupplier(product, supplierIds, need)
     }
     if (!row) uncounted.push(line)
     else if (line.need > 0) needed.push(line)

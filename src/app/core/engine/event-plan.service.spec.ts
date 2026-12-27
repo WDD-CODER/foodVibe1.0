@@ -56,6 +56,19 @@ describe('EventPlanService', () => {
     expect(service.planFor(doubled).eventFoodCost).toBeCloseTo(service.planFor(base).eventFoodCost * 2, 6)
   })
 
+  it('planFor plans a stored event once while nothing changed, and a draft each time', () => {
+    const units = { ...SYSTEM_UNITS }
+    ;(TestBed.inject(UnitRegistryService) as unknown as { globalUnits_: () => object }).globalUnits_ = () => units
+    const stored = { ...viaFormula(input.event), _id: 'kept' }
+    storedEvents = [stored]
+    const first = service.planFor(stored)
+    expect(service.planFor(stored)).toBe(first)
+    expect(service.planFor({ ...stored })).not.toBe(first)
+    const kitchen = TestBed.inject(KitchenStateService) as unknown as { products_: () => unknown[] }
+    kitchen.products_ = () => []
+    expect(service.planFor(stored).eventFoodCost).not.toBe(first.eventFoodCost)
+  })
+
   it('planFor accepts an unsaved event without an id', () => {
     const { _id, ...unsaved } = viaFormula(input.event)
     expect(_id).toBe(ID.event)

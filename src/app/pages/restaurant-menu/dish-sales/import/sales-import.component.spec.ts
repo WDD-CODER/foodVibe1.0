@@ -3,6 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing'
 import { provideRouter } from '@angular/router'
 import { AlertTriangle, Check, FileText, Info, LucideAngularModule, Lock, Upload } from 'lucide-angular'
 import { TEST_LUCIDE_ICONS } from 'src/testing/test-lucide-icons'
+import { BusinessService } from '@services/business.service'
 import { DishSalesMonthDataService } from '@services/dish-sales-month-data.service'
 import { MenuDishDataService } from '@services/menu-dish-data.service'
 import { PermissionService } from '@services/permission.service'
@@ -18,7 +19,8 @@ const TEXTS: Record<string, string> = {
   sales_import_counts: '{n} שורות · {days} ימים · {units} יחידות · {unlinked} לא מקושרים · {problems} דורשות בדיקה',
   sales_import_partial_failed: 'נעצרה אחרי {n} ימים',
   sales_import_saved: 'נשמרו {days} ימים',
-  sales_import_field_none: 'ללא'
+  sales_import_field_none: 'ללא',
+  sales_import_vat_taken_off: '{rate}% {gross} {net}'
 }
 
 const DISHES = [
@@ -33,6 +35,7 @@ describe('SalesImportComponent', () => {
   let saveAlias: jasmine.Spy
   let upload: jasmine.Spy
   let calls: string[]
+  let dealerType = 'murshe'
 
   async function setup(can = true, dishes: MenuDish[] = DISHES): Promise<void> {
     allowed = can
@@ -53,6 +56,10 @@ describe('SalesImportComponent', () => {
       ],
       providers: [
         provideRouter([]),
+        {
+          provide: BusinessService,
+          useValue: { business_: () => ({ settings: { vatRatePct: 18, dealerType } }) }
+        },
         { provide: PermissionService, useValue: { can: () => allowed } },
         {
           provide: MenuDishDataService,
@@ -179,6 +186,61 @@ describe('SalesImportComponent', () => {
     expect(fixture.nativeElement.querySelector('[data-testid="sales-import-alias-failed"]')).not.toBeNull()
     await click('sales-import-save')
     expect(importDays).toHaveBeenCalledTimes(1)
+  })
+
+  describe('an amount column that includes VAT', () => {
+    const FILE = 'תאריך,פריט,כמות,"סה""כ כולל מע""מ"\n2024-01-01,Burger,3,590\n'
+    const box = () => fixture.nativeElement.querySelector('[data-testid="sales-import-with-vat"]') as HTMLInputElement
+    const sentNet = () =>
+      (importDays.calls.mostRecent().args[0] as { rows: { netSales?: number }[] }[])[0].rows[0].netSales
+    beforeEach(() => sessionStorage.clear())
+    afterEach(() => {
+      dealerType = 'murshe'
+      sessionStorage.clear()
+    })
+
+    it('saves 590 as 500 and says what was done', async () => {
+      await setup()
+      await choose(FILE)
+      expect(box().checked).toBeTrue()
+      expect(text('sales-import-vat-note')).toContain('18%')
+      expect(text('sales-import-vat-note')).toContain('590')
+      expect(text('sales-import-vat-note')).toContain('500')
+      await click('sales-import-confirm-0')
+      await click('sales-import-save')
+      expect(sentNet()).toBe(500)
+    })
+
+    it('the owner can untick it, and the amount is saved as in the file', async () => {
+      await setup()
+      await choose(FILE)
+      await click('sales-import-with-vat')
+      expect(box().checked).toBeFalse()
+      expect(text('sales-import-vat-note')).toBe('')
+      await click('sales-import-confirm-0')
+      await click('sales-import-save')
+      expect(sentNet()).toBe(590)
+    })
+
+    it('a plain total is saved as it is until the owner ticks the box', async () => {
+      await setup()
+      await choose('תאריך,פריט,כמות,"סה""כ"\n2024-01-01,Burger,3,590\n')
+      expect(box().checked).toBeFalse()
+      await click('sales-import-with-vat')
+      await click('sales-import-confirm-0')
+      await click('sales-import-save')
+      expect(sentNet()).toBe(500)
+    })
+
+    it('an exempt dealer is not asked and keeps the amount', async () => {
+      dealerType = 'patur'
+      await setup()
+      await choose(FILE)
+      expect(box()).toBeNull()
+      await click('sales-import-confirm-0')
+      await click('sales-import-save')
+      expect(sentNet()).toBe(590)
+    })
   })
 
   interface Internals {

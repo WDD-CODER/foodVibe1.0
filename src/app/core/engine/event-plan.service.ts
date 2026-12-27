@@ -14,8 +14,21 @@ export class EventPlanService {
   private readonly unitRegistry_ = inject(UnitRegistryService)
   private readonly menuEventData_ = inject(MenuEventDataService)
 
+  /** Plans of stored events (sharing the shelf plans many of them), kept while products, recipes and units stay. */
+  private readonly storedPlans_ = new WeakMap<object, { plan: EventPlan; inputs: readonly unknown[] }>()
+
   /** The full plan of an event; accepts the unsaved shape the menu page builds. */
   planFor(event: MenuEvent | Omit<MenuEvent, '_id'>): EventPlan {
+    if (!('_id' in event) || !this.menuEventData_.allMenuEvents_().includes(event)) return this.compute(event)
+    const inputs = [this.kitchenState_.products_(), this.kitchenState_.recipes_(), this.unitRegistry_.globalUnits_()]
+    const kept = this.storedPlans_.get(event)
+    if (kept && kept.inputs.every((input, i) => input === inputs[i])) return kept.plan
+    const plan = this.compute(event)
+    this.storedPlans_.set(event, { plan, inputs })
+    return plan
+  }
+
+  private compute(event: MenuEvent | Omit<MenuEvent, '_id'>): EventPlan {
     const full: MenuEvent = { ...event, _id: '_id' in event ? event._id : '' }
     // Plan 536: the menu page's draft carries no supplierMoves; use the stored event's (a signal, so a move re-plans).
     if (full._id && !('supplierMoves' in event)) {

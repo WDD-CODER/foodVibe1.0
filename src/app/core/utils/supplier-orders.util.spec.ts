@@ -1,16 +1,28 @@
 import { computeEventPlan } from '../engine/event-plan.engine'
 import type { EventPlan, RawLine } from '../engine/event-plan.types'
-import { FIXTURE_IDS as ID, FIXTURE_SUPPLIERS, buildFixtureInput } from '../engine/testing/event-plan.fixture'
+import {
+  FIXTURE_IDS as ID,
+  FIXTURE_SUPPLIERS,
+  buildFixtureInput,
+  makeEvent,
+  makeInput,
+  makeProduct,
+  makeRecipe,
+  productIng
+} from '../engine/testing/event-plan.fixture'
 import type { Product } from '@models/product.model'
 import type { Supplier } from '@models/supplier.model'
+import { buildOrdersAfterStock } from './stock-offset.util'
 import {
   buildAllOrdersMessage,
   buildOrderMessage,
   buildSupplierOrders,
   cardSavings,
   cheaperElsewhere,
+  moveWholeLine,
   priceAtSupplier,
   toWhatsAppPhone,
+  undoWholeLine,
   withMove,
   withoutMove,
   type OrderHeader
@@ -499,5 +511,245 @@ describe('messages leave out lines with nothing to order (plan 854)', () => {
     expect(text).not.toContain('גזר')
     expect(text).toContain('ספקב')
     expect(text).toContain('שום – 2 kg')
+  })
+})
+
+describe('what is really paid, in whole packs', () => {
+  const flour = makeProduct({
+    _id: 'flour',
+    nameHebrew: 'קמח',
+    sources: [
+      { supplierId: 'sack', price: 4 },
+      { supplierId: 'bag', price: 4.4 }
+    ],
+    purchaseOptions: [
+      { unitSymbol: 'שק', conversionRate: 25, uom: 'kg', supplierIds: ['sack'] },
+      { unitSymbol: 'שקית', conversionRate: 1, uom: 'kg', supplierIds: ['bag'] }
+    ]
+  })
+  const oil = makeProduct({
+    _id: 'oil',
+    nameHebrew: 'שמן',
+    baseUnit: 'liter',
+    sources: [
+      { supplierId: 'can', price: 10 },
+      { supplierId: 'other', price: 12 }
+    ],
+    purchaseOptions: [{ unitSymbol: 'פח', conversionRate: 18, uom: 'liter' }]
+  })
+  const rice = makeProduct({
+    _id: 'rice',
+    nameHebrew: 'rice',
+    sources: [
+      { supplierId: 'A', price: 10 },
+      { supplierId: 'C', price: 5 },
+      { supplierId: 'D', price: 9 }
+    ]
+  })
+  const salt = makeProduct({
+    _id: 'salt',
+    nameHebrew: 'salt',
+    sources: [
+      { supplierId: 'A', price: 10.68 },
+      { supplierId: 'B', price: 8.89 },
+      { supplierId: 'C', price: 6.82 }
+    ],
+    purchaseOptions: [
+      { unitSymbol: 'a', conversionRate: 10, uom: 'kg', supplierIds: ['A'] },
+      { unitSymbol: 'b', conversionRate: 2, uom: 'kg', supplierIds: ['B'] },
+      { unitSymbol: 'c', conversionRate: 5, uom: 'kg', supplierIds: ['C'] }
+    ]
+  })
+  const suppliersById = new Map(
+    ['sack', 'bag', 'can', 'other', 'A', 'B', 'C', 'D'].map((id) => [
+      id,
+      { _id: id, nameHebrew: id } as unknown as Supplier
+    ])
+  )
+  type Row = { product: Product; amount: number; supplierId?: string }
+  type Moves = { productId: string; fromSupplierId: string; toSupplierId: string }[]
+  const planOf = (rows: Row[], supplierMoves: Moves = []) => {
+    const recipes = rows.map((r, i) =>
+      makeRecipe({
+        _id: `d${i}`,
+        nameHebrew: `מנה ${i}`,
+        recipeType: 'dish',
+        ingredients: [
+          {
+            ...productIng(r.product._id, r.amount, r.product.baseUnit),
+            ...(r.supplierId && { supplierId: r.supplierId })
+          }
+        ]
+      })
+    )
+    const event = { ...makeEvent(recipes.map((r) => ({ recipeId: r._id, derivedPortions: 1 }))), supplierMoves }
+    return computeEventPlan(makeInput(event, [flour, oil, rice, salt], recipes))
+  }
+  const productsById = new Map([
+    ['flour', flour],
+    ['oil', oil],
+    ['rice', rice],
+    ['salt', salt]
+  ])
+  const cardsOf = (rows: Row[], moves?: Moves) =>
+    buildSupplierOrders(planOf(rows, moves), productsById, suppliersById, t).cards
+
+  it('3 kg of flour is ordered in 1 kg bags for 13.20, not in a 25 kg sack for 100', () => {
+    const cards = cardsOf([{ product: flour, amount: 3 }])
+    expect(cards.map((c) => c.supplierId)).toEqual(['bag'])
+    expect(cards[0].total).toBeCloseTo(13.2, 9)
+  })
+
+  it('24 kg goes to the sack: 100 is less than 105.60', () => {
+    const cards = cardsOf([{ product: flour, amount: 24 }])
+    expect(cards.map((c) => c.supplierId)).toEqual(['sack'])
+    expect(cards[0].total).toBe(100)
+  })
+
+  it('a supplier the recipe names by hand stays, and the hint says what is really saved', () => {
+    const [card] = cardsOf([{ product: flour, amount: 3, supplierId: 'sack' }])
+    expect(card.supplierId).toBe('sack')
+    const hint = cheaperElsewhere(card.lines[0], productsById, suppliersById)
+    expect(hint?.supplierId).toBe('bag')
+    expect(hint?.cost).toBeCloseTo(13.2, 9)
+    expect(hint?.currentCost).toBe(100)
+    expect(hint?.saving).toBeCloseTo(86.8, 9)
+  })
+
+  it('never advises a move from 13.20 of bags to a sack for 100', () => {
+    const [card] = cardsOf([{ product: flour, amount: 3, supplierId: 'bag' }])
+    expect(cheaperElsewhere(card.lines[0], productsById, suppliersById)).toBeNull()
+  })
+
+  it('a move made by hand on an unpicked item holds when the quantity changes the automatic supplier', () => {
+    const moves = [{ productId: 'flour', fromSupplierId: 'unpicked', toSupplierId: 'bag' }]
+    const [card] = cardsOf([{ product: flour, amount: 24 }], moves)
+    expect(card.supplierId).toBe('bag')
+    expect(card.lines[0].movedFrom).toBe('sack')
+    const reverse = [{ productId: 'flour', fromSupplierId: 'unpicked', toSupplierId: 'sack' }]
+    const [small] = cardsOf([{ product: flour, amount: 3 }], reverse)
+    expect([small.supplierId, small.lines[0].movedFrom]).toEqual(['sack', 'bag'])
+  })
+
+  it('a move left from a dish that is gone does not take an item nobody picked a supplier for', () => {
+    const { rows, moves } = {
+      rows: [
+        { product: rice, amount: 3, supplierId: 'A' },
+        { product: rice, amount: 4 }
+      ],
+      moves: [{ productId: 'rice', fromSupplierId: 'A', toSupplierId: 'D' }]
+    }
+    expect(cardsOf(rows, moves).map((c) => [c.supplierId, c.total])).toEqual([
+      ['C', 20],
+      ['D', 27]
+    ])
+    const left = [rows[1]]
+    expect(cardsOf(left, moves).map((c) => [c.supplierId, c.total])).toEqual([['C', 20]])
+    expect(planOf(left, moves).eventFoodCost).toBeCloseTo(32, 9)
+  })
+
+  it('moving a joined line moves all of it, and it stays whole when the guests grow', () => {
+    const rows = (n: number) => [
+      { product: salt, amount: 5 * n, supplierId: 'A' },
+      { product: salt, amount: 2 * n }
+    ]
+    const [before, ...none] = cardsOf(rows(1))
+    expect(none).toEqual([])
+    expect([before.supplierId, before.lines[0].buyQty]).toEqual(['A', 7])
+    const saved = moveWholeLine([], before.lines[0], 'C', productsById)
+    for (const n of [1, 2, 3, 7]) {
+      const cards = cardsOf(rows(n), saved)
+      expect(cards.map((c) => [c.supplierId, c.lines.length, c.lines[0].buyQty])).toEqual([['C', 1, 7 * n]])
+      expect(cards[0].lines[0].movedFrom).toBe('A')
+    }
+    const moved = cardsOf(rows(1), saved)[0].lines[0]
+    expect(undoWholeLine(saved, moved, productsById)).toEqual([])
+  })
+
+  it('a line two dishes picked and a price choice joined moves whole too', () => {
+    const rows = [
+      { product: rice, amount: 1, supplierId: 'A' },
+      { product: rice, amount: 1, supplierId: 'D' }
+    ]
+    const choice = [{ productId: 'rice', fromSupplierId: 'average', toSupplierId: 'D' }]
+    const [line] = cardsOf(rows, choice)[0].lines
+    expect(line.buyQty).toBe(2)
+    const cards = cardsOf(rows, moveWholeLine(choice, line, 'C', productsById))
+    expect(cards.map((c) => [c.supplierId, c.total])).toEqual([['C', 10]])
+  })
+
+  it('a supplier that sells a 25 kg sack and a 1 kg bag gives 3 kg in bags: 12, not 100', () => {
+    const both = makeProduct({
+      _id: 'both',
+      nameHebrew: 'both',
+      sources: [{ supplierId: 'A', price: 4 }],
+      purchaseOptions: [
+        { unitSymbol: 'שק', conversionRate: 25, uom: 'kg', supplierIds: ['A'] },
+        { unitSymbol: 'שקית', conversionRate: 1, uom: 'kg', supplierIds: ['A'] }
+      ]
+    })
+    const at = (buyQty: number) =>
+      priceAtSupplier(rawLine({ productId: 'both', supplierId: 'A', buyQty }), new Map([['both', both]]))
+    expect([at(3).pack, at(3).lineCost]).toEqual([{ count: 3, size: 1, unit: 'שקית' }, 12])
+    // the same money: fewer packs
+    expect([at(25).pack, at(25).lineCost]).toEqual([{ count: 1, size: 25, unit: 'שק' }, 100])
+  })
+
+  it('a picked amount uses the shelf first; what is left of the unpicked one goes where it is cheapest', () => {
+    const plan = planOf([
+      { product: salt, amount: 5, supplierId: 'A' },
+      { product: salt, amount: 2 }
+    ])
+    const at = (qty: number) =>
+      buildOrdersAfterStock(plan, productsById, suppliersById, t, {
+        onHand: [{ productId: 'salt', baseQuantity: qty, countedAt: 1 }],
+        now: 1
+      }).cards.map((c) => [c.supplierId, c.lines[0].buyQty, Math.round(c.total * 100) / 100])
+    // A still opens a 10 kg pack for 2 kg of its own: the unpicked 2 kg stay in it
+    expect(at(3)).toEqual([['A', 4, 106.8]])
+    // nothing left for A: 2 kg from B, not a whole pack at A
+    expect(at(5)).toEqual([
+      ['A', 0, 0],
+      ['B', 2, 17.78]
+    ])
+  })
+
+  it('a need of 0 kg orders no pack', () => {
+    const [line] = cardsOf([{ product: flour, amount: 0, supplierId: 'sack' }])[0].lines
+    expect([line.pack?.count, line.purchase?.count, line.lineCost]).toEqual([0, 0, 0])
+  })
+
+  it('5 L + 5 L of oil in 18 L cans is one line of 1 can (180), also when only one dish names the supplier', () => {
+    const [card, ...rest] = cardsOf([
+      { product: oil, amount: 5, supplierId: 'can' },
+      { product: oil, amount: 5 }
+    ])
+    expect(rest).toEqual([])
+    expect(card.lines.length).toBe(1)
+    expect(card.lines[0].buyQty).toBe(10)
+    expect(card.lines[0].pack?.count).toBe(1)
+    expect(card.lines[0].dishIds.sort()).toEqual(['d0', 'd1'])
+    expect(card.total).toBe(180)
+  })
+
+  it('an unpicked amount joins the can a dish already buys from a dearer supplier', () => {
+    const cards = cardsOf([
+      { product: oil, amount: 5, supplierId: 'other' },
+      { product: oil, amount: 5 }
+    ])
+    expect(cards.map((c) => c.supplierId)).toEqual(['other'])
+    expect(cards[0].total).toBe(216)
+  })
+
+  it('writes 4 g of saffron as 4 grams, never 0 kg', () => {
+    const card = {
+      supplierId: 's',
+      name: 's',
+      phone: null,
+      total: 0,
+      partial: false,
+      lines: [rawLine({ name: 'זעפרן', buyQty: 0.004 })]
+    }
+    expect(buildOrderMessage(header, card, t)).toContain(`${RLM}זעפרן – 4 גרם`)
   })
 })

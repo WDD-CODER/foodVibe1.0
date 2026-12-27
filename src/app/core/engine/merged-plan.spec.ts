@@ -288,6 +288,13 @@ describe('changedSinceSent', () => {
     expect(changedSinceSent({ lines: [{ ...card.lines[0], buyQty: 10.005 }] }, sent).changed).toBe(false)
   })
 
+  it('marks a change of a few grams on a small quantity', () => {
+    const saffron = (buyQty: number) => ({ lines: [{ productId: 's', name: 'זעפרן', unit: 'kg', buyQty }] })
+    const was = { at: 1, name: 'ירקות', lines: snapshotLines(saffron(0.004)) }
+    expect(changedSinceSent(saffron(0.012), was).diffs.map((d) => [d.sent, d.now])).toEqual([[0.004, 0.012]])
+    expect(changedSinceSent(saffron(0.004), was).changed).toBe(false)
+  })
+
   it('marks a line added and a line removed', () => {
     const added = changedSinceSent(
       { lines: [...card.lines, { productId: 'p2', name: 'בצל', unit: 'kg', buyQty: 1 }] },
@@ -300,5 +307,71 @@ describe('changedSinceSent', () => {
 
   it('names a line with no product by name and unit', () => {
     expect(lineKey({ productId: null, name: 'x', unit: 'kg' })).toBe('x|kg')
+  })
+})
+
+describe('mergePurchases supplier nobody chose', () => {
+  const flour = {
+    _id: 'p1',
+    nameHebrew: 'קמח',
+    baseUnit: 'kg',
+    sources: [
+      { supplierId: 's1', price: 4 },
+      { supplierId: 's2', price: 4.4 }
+    ],
+    purchaseOptions: [
+      { unitSymbol: 'שק', conversionRate: 25, uom: 'kg', supplierIds: ['s1'] },
+      { unitSymbol: 'שקית', conversionRate: 1, uom: 'kg', supplierIds: ['s2'] }
+    ]
+  } as unknown as Product
+  const products = new Map([['p1', flour]])
+  const bags = (qty: number, isAutoSupplier = true) =>
+    plan([
+      raw({ buyQty: qty, supplierId: 's2', recipeSupplierId: 's2', ...(isAutoSupplier ? { isAutoSupplier } : {}) })
+    ])
+
+  it('12 + 12 kg, each in bags alone, are one sack together', () => {
+    const cards = mergePurchases([entry('a', bags(12)), entry('b', bags(12))], products, SUPPLIERS).cards
+    expect(cards.map((c) => c.key)).toEqual(['s1'])
+    expect(cards[0].lines[0].pack?.count).toBe(1)
+    expect(cards[0].total).toBe(100)
+  })
+
+  it('25 kg needed with 22 on the shelf: 3 bags for 13.20, not a sack for 100', () => {
+    const now = Date.parse('2030-01-01T08:00:00Z')
+    const stock = (qty: number) => ({ onHand: [{ productId: 'p1', baseQuantity: qty, countedAt: now }], now })
+    const sacks = [entry('a', plan([raw({ buyQty: 25, isAutoSupplier: true })]))]
+    const [card, ...rest] = mergePurchases(sacks, products, SUPPLIERS, undefined, stock(22)).cards
+    expect(rest).toEqual([])
+    expect(card.key).toBe('s2')
+    expect(card.lines[0].pack?.count).toBe(3)
+    expect(card.total).toBeCloseTo(13.2, 9)
+    expect(card.lines[0].stock?.toOrder).toBe(3)
+    // a hand choice stays
+    const chosen = [entry('a', plan([raw({ buyQty: 25 })]))]
+    expect(mergePurchases(chosen, products, SUPPLIERS, undefined, stock(22)).cards.map((c) => c.total)).toEqual([100])
+    // nothing left to buy: still one covered line
+    const covered = mergePurchases([...sacks, entry('b', bags(3))], products, SUPPLIERS, undefined, stock(50)).cards
+    expect(covered.map((c) => [c.lines.length, c.total])).toEqual([[1, 0]])
+  })
+
+  it('a unit rounds in the pack that is cheapest for the merged quantity', () => {
+    const both = {
+      ...flour,
+      sources: [{ supplierId: 's1', price: 4 }],
+      purchaseOptions: [
+        { unitSymbol: 'שקית', conversionRate: 1, uom: 'kg', supplierIds: ['s1'] },
+        { unitSymbol: 'שק', conversionRate: 25, uom: 'kg', supplierIds: ['s1'], priceOverride: 90 }
+      ]
+    } as unknown as Product
+    const at = (qty: number) => plan([raw({ buyQty: qty })])
+    const [card] = mergePurchases([entry('a', at(12)), entry('b', at(13))], new Map([['p1', both]]), SUPPLIERS).cards
+    expect(card.lines[0].pack).toEqual({ count: 1, size: 25, unit: 'שק' })
+    expect(card.total).toBe(90)
+  })
+
+  it('a chosen supplier stays', () => {
+    const cards = mergePurchases([entry('a', bags(12, false)), entry('b', bags(12, false))], products, SUPPLIERS).cards
+    expect(cards.map((c) => c.key)).toEqual(['s2'])
   })
 })

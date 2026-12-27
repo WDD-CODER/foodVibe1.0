@@ -330,7 +330,8 @@ export class MonthlyPlanPage {
         this.invoiceLine_.set(this.translation_.translate('mp_invoices_none'))
         return
       }
-      this.draft_.update((d) => ({ ...d, purchases: sum.total }))
+      // A month whose credits are above its purchases has no purchases (the box and the server take no minus).
+      this.draft_.update((d) => ({ ...d, purchases: Math.max(0, sum.total) }))
       this.purchasesSource_.set('invoices')
       this.invoiceLine_.set(
         this.translation_
@@ -524,7 +525,7 @@ export class MonthlyPlanPage {
     if (month.status !== 'closed' || month.purchases?.source !== 'invoices') return
     try {
       const sum = await this.service_.invoicePurchases(month.month)
-      if (this.open_() === month) this.closedLiveSum_.set(sum.total)
+      if (this.open_() === month) this.closedLiveSum_.set(Math.max(0, sum.total))
     } catch (err) {
       // Information only: the closed month stays as it is, with no line.
       this.logging_.warn('Closed month invoices could not be read', { status: (err as { status?: number }).status })

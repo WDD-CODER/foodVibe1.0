@@ -730,6 +730,54 @@ describe('RecipeIngredientsTableComponent', () => {
       expect(row().get('total_cost')?.value).toBe(160)
     })
 
+    it('a line whose unit differs between suppliers asks for the supplier until one is picked', () => {
+      const can = spyOn(TestBed.inject(PermissionService), 'can').and.returnValue(true)
+      const note = () => (fixture.nativeElement as HTMLElement).querySelector('[data-testid="rb-row-pick-supplier"]')
+      const shown = (unit: string, supplierId: string | null): boolean => {
+        setRow(unit, 2, supplierId)
+        fixture.detectChanges()
+        return note() !== null
+      }
+      expect(shown('שק', null)).toBeTrue()
+      expect(note()!.classList).toContain('c-chip--amber')
+      expect(shown('שק', 'gone')).toBeTrue()
+      expect(shown('שק', 'a')).toBeFalse()
+      expect(shown('kg', null)).toBeFalse()
+      can.and.returnValue(false)
+      expect(shown('שק', null)).toBeFalse()
+    })
+
+    it('a preparation row costs what the recipe total and the event count for it', () => {
+      const sauce = {
+        _id: 'sauce',
+        nameHebrew: 'רוטב',
+        recipeType: 'preparation',
+        yieldAmount: 2,
+        yieldUnit: 'kg',
+        ingredients: [{ _id: 'i', referenceId: 'rice', type: 'product', amount: 2, unit: 'kg', supplierId: 'c' }]
+      }
+      spyOn(TestBed.inject(KitchenStateService), 'recipes_').and.returnValue([sauce] as never)
+      spyOn(TestBed.inject(KitchenStateService), 'recipesById_').and.returnValue(new Map([['sauce', sauce]]) as never)
+      for (const [unit, expected] of [
+        ['kg', 3.5],
+        ['gram', 0.0035],
+        ['mystery', 0]
+      ] as [string, number][]) {
+        setRow(unit, 0.5)
+        row().patchValue({ referenceId: 'sauce', item_type: 'recipe' })
+        component.updateLineCalculations(0)
+        const cost = TestBed.inject(RecipeCostService).getCostForIngredient({
+          _id: '',
+          referenceId: 'sauce',
+          type: 'recipe',
+          amount: 0.5,
+          unit
+        })
+        expect(cost).withContext(unit).toBeCloseTo(expected, 8)
+        expect(row().get('total_cost')?.value).withContext(unit).toBe(cost)
+      }
+    })
+
     it('a staff member (no money rights) cannot pick', () => {
       spyOn(TestBed.inject(PermissionService), 'can').and.returnValue(false)
       setRow('kg', 20)

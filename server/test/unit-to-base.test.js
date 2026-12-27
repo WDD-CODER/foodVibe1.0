@@ -1,6 +1,6 @@
 'use strict'
 /** Plan 635 - the shared unit rule as the server loads it. */
-const { toBase, unitRatesFrom, isUnitRecognised } = require('../generated/schemas/units/to-base')
+const { toBase, unitRatesFrom, isUnitRecognised, unitNeedsSupplier } = require('../generated/schemas/units/to-base')
 
 const rates = unitRatesFrom([])
 const kgProduct = {
@@ -19,6 +19,27 @@ describe('toBase', () => {
   it('converts a jar typed in grams on a kilo product', () => expect(toBase(2, 'צנצנת', kgProduct, rates)).toBe(1))
   it('never converts mass to volume', () => expect(toBase(1, 'liter', kgProduct, rates)).toBeNull())
   it('answers null for an unknown unit', () => expect(toBase(1, 'zzz', kgProduct, rates)).toBeNull())
+})
+
+describe('a unit name two suppliers use for different sizes', () => {
+  const boxes = (...options) => ({
+    baseUnit: 'kg',
+    purchaseOptions: options.map(([conversionRate, ...supplierIds]) => ({ unitSymbol: 'ארגז', conversionRate, supplierIds })),
+  })
+  const salmon = boxes([5, 'a'], [10, 'b'])
+  it('converts by the supplier it belongs to', () => {
+    expect(toBase(1, 'ארגז', salmon, rates, 'a')).toBe(5)
+    expect(toBase(1, 'ארגז', salmon, rates, 'b')).toBe(10)
+  })
+  it('a supplier with no box of its own gets the one anyone sells', () => {
+    expect(toBase(1, 'ארגז', boxes([5, 'a'], [8]), rates, 'c')).toBe(8)
+  })
+  it('needs the supplier only when the sizes differ and nobody sells an open one', () => {
+    expect(unitNeedsSupplier(salmon, 'ארגז', rates)).toBe(true)
+    expect(unitNeedsSupplier(boxes([5, 'a'], [5, 'b']), 'ארגז', rates)).toBe(false)
+    expect(unitNeedsSupplier(boxes([5, 'a'], [8]), 'ארגז', rates)).toBe(false)
+    expect(unitNeedsSupplier(salmon, 'kg', rates)).toBe(false)
+  })
 })
 
 describe('unitRatesFrom', () => {

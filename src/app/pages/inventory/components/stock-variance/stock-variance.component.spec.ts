@@ -75,7 +75,7 @@ describe('StockVarianceComponent', () => {
           useValue: { allDishes_: signal([]), loadState_: signal('ready'), load: () => Promise.resolve() }
         },
         { provide: MenuDishCostService, useValue: { netPrice: () => null } },
-        { provide: RecipeCostService, useValue: { getCostForIngredient: () => 5 } },
+        { provide: RecipeCostService, useValue: { getCostAsBought: () => 5 } },
         { provide: UnitRegistryService, useValue: { getConversion: () => 1, globalUnits_: signal({}) } },
         { provide: PermissionService, useValue: { isOwner_: signal(options.owner ?? true) } },
         { provide: LoggingService, useValue: { warn, error: () => undefined } },

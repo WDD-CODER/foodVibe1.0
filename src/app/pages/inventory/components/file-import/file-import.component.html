@@ -165,6 +165,24 @@
                     </p>
                   }
                 }
+                @if (canTakeVatOff_()) {
+                  <label
+                    class="c-chip c-chip--toggle"
+                    [appTooltip]="'file_import_price_with_vat_hint' | translatePipe"
+                    tabindex="0"
+                  >
+                    <input
+                      type="checkbox"
+                      data-testid="file-import-with-vat"
+                      [checked]="priceIncludesVat_()"
+                      (change)="toggleIncludesVat()"
+                    />
+                    <span>{{ 'file_import_price_with_vat' | translatePipe }}</span>
+                  </label>
+                  @if (priceIncludesVat_()) {
+                    <p class="c-note" data-testid="file-import-vat-note">{{ priceVatText_() }}</p>
+                  }
+                }
               </div>
             }
           </fieldset>

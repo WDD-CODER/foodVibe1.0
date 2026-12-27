@@ -157,6 +157,7 @@
                     <app-supplier-picker
                       [product]="product"
                       [value]="priceChoice(line)"
+                      [qty]="line.buyQty"
                       [showAuto]="false"
                       [plainTitle]="true"
                       [canEdit]="canMove_() && canSaveMove_()"
@@ -169,6 +170,9 @@
                   <span class="so-line-hint so-stock">
                     @if (useStock_() && !isIgnored(line)) {
                       <span class="so-stock-line" dir="ltr">{{ stockLineText(st, line) }}</span>
+                      @if (st.taken; as taken) {
+                        <bdi data-testid="stock-taken">{{ takenText(taken, line) }}</bdi>
+                      }
                       @if (st.covered) {
                         <span class="c-chip c-chip--tag c-chip--sm" data-testid="stock-covered">{{
                           'stock_offset_covered' | translatePipe

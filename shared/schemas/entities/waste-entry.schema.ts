@@ -11,6 +11,8 @@ export const wasteEntrySchema = z.strictObject({
   itemName: z.string(),
   quantity: z.number().gt(0),
   unit: z.string().min(1).max(80),
+  /** Products only: whose unit it is, when suppliers use one unit name for different sizes. */
+  supplierId: z.string().max(64).optional(),
   /** Products only: the amount in the product's base unit. */
   baseQuantity: z.number().min(0).optional(),
   reason: z.enum(WASTE_REASONS),

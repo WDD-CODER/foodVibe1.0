@@ -149,6 +149,11 @@ $ingredients-grid-template: max(1.5rem, 24px) minmax(0, 2.5fr) minmax(0, 1fr) mi
   color: var(--color-text-muted);
 }
 
+/* The «pick a supplier» warning sits under the name, so a narrow row keeps the name readable. */
+.rb-row-note {
+  margin-block-start: var(--space-1);
+}
+
 // Plan 976: the host draws no box of its own; the select's trigger carries the one outline (rest and focus).
 .grid-select {
   inline-size: 100%;

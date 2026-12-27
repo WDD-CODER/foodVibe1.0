@@ -99,3 +99,79 @@ describe('apply with a VAT-inclusive invoice', () => {
     expect(await storedPrices()).toEqual([14.16, 17.7])
   })
 })
+
+describe('goods with no VAT on a VAT-inclusive invoice', () => {
+  const veg = extra => line('עגבניות', 10, { category: 'vegetables', ...extra })
+  const oil = line('שמן', 11.8)
+  const included = (rows, extra = {}) => invoice({ vatIncluded: true, ...extra }, rows)
+  const savedLines = async () => (await col('invoices').findOne({})).lines
+  const product = name => col('products').findOne({ nameHebrew: name })
+
+  it('a 10 tomato price stays 10, the oil next to it is netted, and the line is marked', async () => {
+    const res = await apply({ supplierId: 'supA', rows: [veg(), oil], invoice: included(2) })
+    expect(res.status).toBe(200)
+    expect([await priceOf('עגבניות'), await priceOf('שמן')]).toEqual([10, 10])
+    const [tomato, other] = await savedLines()
+    expect(tomato).toMatchObject({ price: 10, vatZeroRated: true })
+    expect(other).not.toHaveProperty('vatZeroRated')
+    expect(await product('עגבניות')).not.toHaveProperty('vatZeroRated')
+  })
+
+  it('reads the category and the mark of the existing product, and the owner mark wins over the category', async () => {
+    const put = (id, name, extra) => col('products').insertOne(stored(productBody({ nameHebrew: name, baseUnit: 'kg', sources: [], ...extra }), { _id: id, userId: 'own1', businessId: 'b1' }))
+    await put('p1', 'מלפפון', { categories: ['vegetables'] })
+    await put('p2', 'חסה שטופה', { categories: ['vegetables'], vatZeroRated: false })
+    await put('p3', 'ביצים', { categories: ['other'], vatZeroRated: true })
+    const rows = ['מלפפון', 'חסה שטופה', 'ביצים'].map(name => line(name, 11.8))
+    await apply({ supplierId: 'supA', rows, invoice: included(3) })
+    expect([await priceOf('מלפפון'), await priceOf('חסה שטופה'), await priceOf('ביצים')]).toEqual([11.8, 10, 11.8])
+  })
+
+  it('the owner choice on the row wins, and a new product keeps it when it differs from its category', async () => {
+    await apply({ supplierId: 'supA', rows: [veg({ vatZeroRated: false, price: 11.8 }), { ...oil, vatZeroRated: true }], invoice: included(2) })
+    expect([await priceOf('עגבניות'), await priceOf('שמן')]).toEqual([10, 11.8])
+    expect((await product('עגבניות')).vatZeroRated).toBe(false)
+    expect((await product('שמן')).vatZeroRated).toBe(true)
+    expect((await savedLines()).map(l => l.vatZeroRated)).toEqual([false, true])
+  })
+
+  it('a printed VAT of 0 is stored, but goods that are not fresh stay unmarked until the owner says so', async () => {
+    await apply({ supplierId: 'supA', rows: [veg(), oil], invoice: included(2, { vatAmount: 0, total: 21.8 }) })
+    expect([await priceOf('עגבניות'), await priceOf('שמן')]).toEqual([10, 10])
+    expect(await col('invoices').findOne({})).toMatchObject({ vatAmount: 0 })
+    expect((await savedLines()).map(l => l.vatZeroRated)).toEqual([true, undefined])
+  })
+
+  it('the owner says the whole invoice has no VAT: the price is kept, and the product learns nothing from it', async () => {
+    await apply({ supplierId: 'supA', rows: [{ ...oil, vatZeroRated: true }], invoice: included(1, { vatAmount: 0, total: 11.8 }) })
+    expect(await priceOf('שמן')).toBe(11.8)
+    expect((await savedLines())[0].vatZeroRated).toBe(true)
+    expect(await product('שמן')).not.toHaveProperty('vatZeroRated')
+  })
+
+  it('the choice on a row of an existing product is kept on the product, also when its price is the same', async () => {
+    const put = (id, name, category) => col('products').insertOne(stored(productBody({ nameHebrew: name, baseUnit: 'kg', categories: [category], sources: [{ supplierId: 'supA', price: 10 }] }), { _id: id, userId: 'own1', businessId: 'b1' }))
+    await put('p1', 'עגבניות', 'vegetables')
+    await put('p2', 'ביצים', 'other')
+    await put('p3', 'מלפפון', 'vegetables')
+    const rows = [veg({ price: 11.8, vatZeroRated: false }), line('ביצים', 10, { vatZeroRated: true }), line('מלפפון', 10, { vatZeroRated: true })]
+    const res = await apply({ supplierId: 'supA', rows, invoice: included(3) })
+    expect(res.body.skippedRows.map(r => r.reason)).toEqual(['same_price', 'same_price', 'same_price'])
+    expect((await product('עגבניות')).vatZeroRated).toBe(false)
+    expect((await product('ביצים')).vatZeroRated).toBe(true)
+    // the same as its category says: nothing to remember
+    expect(await product('מלפפון')).not.toHaveProperty('vatZeroRated')
+  })
+
+  it('a credit note changes no product', async () => {
+    await col('products').insertOne(stored(productBody({ nameHebrew: 'עגבניות', baseUnit: 'kg', categories: ['vegetables'], sources: [] }), { _id: 'p1', userId: 'own1', businessId: 'b1' }))
+    await apply({ supplierId: 'supA', rows: [veg({ vatZeroRated: false })], invoice: included(1, { isCreditNote: true }) })
+    expect(await product('עגבניות')).not.toHaveProperty('vatZeroRated')
+  })
+
+  it('the printed totals say whether the prices include VAT when the header does not', async () => {
+    const lines = [{ printedName: 'שמן', needsReview: false, row: 0, lineTotal: 1180 }]
+    await apply({ supplierId: 'supA', rows: [line('שמן', 1180)], invoice: invoice({ vatAmount: 180, total: 1180, lines }) })
+    expect(await priceOf('שמן')).toBe(1000)
+  })
+})

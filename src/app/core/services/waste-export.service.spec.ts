@@ -39,7 +39,7 @@ describe('WasteExportService', () => {
           provide: KitchenStateService,
           useValue: { productsById_: signal(new Map([['p1', {}]])), recipesById_: signal(new Map()) }
         },
-        { provide: RecipeCostService, useValue: { getCostForIngredient: () => 7 } },
+        { provide: RecipeCostService, useValue: { getCostAsBought: () => 7, getCostForIngredient: () => 7 } },
         { provide: PermissionService, useValue: { isOwner_: owner } },
         { provide: TranslationService, useValue: { translate: (k: string) => WORDS[k] ?? k } }
       ]

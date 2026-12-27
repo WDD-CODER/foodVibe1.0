@@ -3,7 +3,9 @@
  * columns, read dates and quantities, link printed item names to dishes, total per day and dish. Nothing here talks to
  * the server and nothing runs a cell's text.
  */
-import { normalizeName } from './import-file.util'
+import { headerSubject, headerVat, normalizeName } from './import-file.util'
+
+export { isVatIncludedHeader } from './import-file.util'
 
 export const SALES_MIN_DATE = '2020-01-01'
 export const SALES_BATCH_DAYS = 31
@@ -99,13 +101,40 @@ const WORDS: Record<keyof SalesMapping, RegExp[]> = {
   amount: [/^סה["״]?כ/, /^סכום/, /^מכירות נטו/, /^total/i, /^amount/i, /^net/i, /^sales$/i]
 }
 
+/** Totals of something else than the sales: a discount, a tip, service, items, rounding, cost. */
+const NOT_SALES =
+  /(?:^| )(?:ה?(?:הנחה|הנחות|הנחת|טיפ|טיפים|תשר|שירות|פריטים|מוצרים|כמות|כמויות|יחידות|מנות|עיגול|עלות|רווח)|discounts?|disc|tips?|gratuity|service|items|units?|qty|quantity|count|rounding|cost|profit)(?= |$)/
+
+/**
+ * Which amount column to take: one that says it is without VAT, then one that says it includes it (the VAT is taken
+ * off), then a plain total. The VAT itself, and a total of something else than the sales, is never the amount.
+ */
+function amountRank(header: string): number {
+  const vat = headerVat(header)
+  if (vat === 'only' || NOT_SALES.test(headerSubject(header))) return -1
+  if (vat === 'with') return 1
+  return vat === 'without' || /נטו|\bnet\b/i.test(header) ? 0 : 2
+}
+
+function guessAmount(header: string[], used: ReadonlySet<number>): number {
+  let best = -1
+  for (const [i, h] of header.entries()) {
+    if (used.has(i) || amountRank(h) < 0 || !WORDS.amount.some((re) => re.test(h))) continue
+    if (best < 0 || amountRank(h) < amountRank(header[best])) best = i
+  }
+  return best
+}
+
 /** A guess for each field from the Hebrew and English header words; each column is given to one field at most. */
 export function guessSalesColumns(header: string[]): SalesMapping {
   const result: SalesMapping = { date: -1, item: -1, qty: -1, amount: -1 }
   const used = new Set<number>()
   const clean = header.map((h) => String(h ?? '').trim())
   for (const field of ['date', 'item', 'qty', 'amount'] as const) {
-    const index = clean.findIndex((h, i) => !used.has(i) && h !== '' && WORDS[field].some((re) => re.test(h)))
+    const index =
+      field === 'amount'
+        ? guessAmount(clean, used)
+        : clean.findIndex((h, i) => !used.has(i) && h !== '' && WORDS[field].some((re) => re.test(h)))
     if (index >= 0) {
       result[field] = index
       used.add(index)
@@ -226,8 +255,11 @@ export function applyLinks(
   }
 }
 
-/** Sums the linked lines per date and dish (2 decimals); a total below 0 becomes 0 and is listed in `floored`. */
-export function buildDays(linked: LinkedLine[]): SalesDay[] {
+/**
+ * Sums the linked lines per date and dish (2 decimals); a total below 0 becomes 0 and is listed in `floored`.
+ * `withoutVat` is given when the amounts include VAT: it takes it off each sum.
+ */
+export function buildDays(linked: LinkedLine[], withoutVat?: (sum: number) => number): SalesDay[] {
   const days = new Map<string, Map<string, { sold: number; amount: number; hasAmount: boolean }>>()
   for (const line of linked) {
     const dishes = days.get(line.date) ?? new Map()
@@ -250,7 +282,7 @@ export function buildDays(linked: LinkedLine[]): SalesDay[] {
         return {
           menuDishId,
           sold: Math.max(0, sold),
-          ...(sum.hasAmount ? { netSales: Math.max(0, round2(sum.amount)) } : {})
+          ...(sum.hasAmount ? { netSales: Math.max(0, round2(withoutVat ? withoutVat(sum.amount) : sum.amount)) } : {})
         }
       })
       return { date, rows, floored }

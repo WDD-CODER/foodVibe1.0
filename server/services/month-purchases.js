@@ -3,22 +3,16 @@
  * Plan 868: adds up the approved invoices of one month (the purchases box of the monthly plan). Pure: the route reads
  * the invoices and calls this. An invoice counts by its own `invoiceDate` (never the day it was saved); a line with no
  * amount or flagged `needsReview` is left out and counted. VAT follows the month's dealer type: a murshe business
- * counts net, a patur business counts gross.
+ * counts net, a patur business counts gross. The VAT of each line and the sign of a credit note come from the same rule
+ * as the accountant file (`purchase-vat`), so the two agree.
  */
 
-const round2 = n => Math.round((n + Number.EPSILON) * 100) / 100
+const { invoiceVatRule, lineAgorot, splitLines } = require('../generated/schemas/dish-analysis/purchase-vat')
 
-function lineAmount(line) {
-  if (typeof line.lineTotal === 'number') return line.lineTotal
-  if (typeof line.quantity === 'number' && typeof line.unitPrice === 'number') return line.quantity * line.unitPrice
-  return null
-}
-
-/** The invoice amount as the month counts it. */
-function netOfVat(sum, invoice, dealerType, vatRatePct) {
-  const factor = 1 + vatRatePct / 100
-  if (dealerType === 'patur') return invoice.vatIncluded === true ? sum : sum * factor
-  return invoice.vatIncluded === true ? sum / factor : sum
+/** These lines of the invoice as the month counts them, in agorot: a credit note is below 0. */
+function countedAgorot(lines, rule, dealerType) {
+  const { netAgorot, grossAgorot } = splitLines(lines, rule)
+  return dealerType === 'patur' ? grossAgorot : netAgorot
 }
 
 /** Plan 924: at most this many lines are named; `unfinished` still counts them all. */
@@ -29,7 +23,7 @@ const isInMonth = (invoice, month) =>
   !!invoice.invoiceDate && invoice.invoiceDate >= `${month}-01` && invoice.invoiceDate <= `${month}-31`
 
 /** Plan 924: a line the owner can close by confirming its price: flagged for review, with an amount. */
-const isClosableLine = line => !!line && line.needsReview === true && lineAmount(line) !== null
+const isClosableLine = line => !!line && line.needsReview === true && lineAgorot(line) !== null
 
 /**
  * Plan 924: `unfinishedLines` names the lines left out. `amount` is what closing the line adds to the total (the same
@@ -50,10 +44,11 @@ function monthPurchases(invoices, month, dealerType, vatRatePct) {
       continue
     }
     if (!isInMonth(invoice, month)) continue
-    let sum = 0
+    const rule = invoiceVatRule(invoice, vatRatePct)
+    const kept = []
     for (const [index, line] of (invoice.lines ?? []).entries()) {
-      const amount = lineAmount(line)
-      if (amount === null || line.needsReview) {
+      const hasAmount = lineAgorot(line) !== null
+      if (!hasAmount || line.needsReview) {
         unfinished++
         if (unfinishedLines.length < UNFINISHED_LINES_MAX) {
           unfinishedLines.push({
@@ -61,19 +56,19 @@ function monthPurchases(invoices, month, dealerType, vatRatePct) {
             invoiceNumber: invoice.invoiceNumber ?? null,
             supplierName: invoice.supplierName,
             printedName: line.printedName,
-            amount: amount === null ? null : round2(netOfVat(amount, invoice, dealerType, vatRatePct)),
+            amount: hasAmount ? countedAgorot([line], rule, dealerType) / 100 : null,
             line: index
           })
         }
         continue
       }
-      sum += amount
+      kept.push(line)
       lines++
     }
     counted++
-    total += round2(netOfVat(sum, invoice, dealerType, vatRatePct))
+    total += countedAgorot(kept, rule, dealerType)
   }
-  return { total: round2(total), invoices: counted, lines, undated, unfinished, unfinishedLines }
+  return { total: total / 100, invoices: counted, lines, undated, unfinished, unfinishedLines }
 }
 
 module.exports = { monthPurchases, isInMonth, isClosableLine }

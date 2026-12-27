@@ -226,6 +226,9 @@
       <span class="pu-line-price" dir="ltr" data-testid="line-price">{{ row.price }}</span>
       }
       <span class="pu-line-split">{{ row.split }}</span>
+      @if (row.taken) {
+      <span class="pu-line-split" data-testid="stock-taken">{{ row.taken }}</span>
+      }
     </li>
     }
   </ul>

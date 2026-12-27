@@ -3,7 +3,11 @@
  * The unit rule itself stays the shared one (`@schemas/units/to-base`); nothing here converts on its own.
  */
 import type { Product, PurchaseOption_ } from '@models/product.model'
-import { isUnitRecognised, normalizeUnit, optionRateInBase, type UnitRates } from '@schemas/units/to-base'
+import type { UnitRates } from '@schemas/units/to-base'
+import { lineInBase } from './product-line-cost.util'
+
+export { purchaseOptionFor } from '@schemas/units/to-base'
+export { pricedSupplierIds } from './product-line-cost.util'
 
 /** The registry as the shared unit rule reads it: rates plus "is this key known". */
 export type UnitLookup = UnitRates & { has(key: string): boolean }
@@ -53,31 +57,9 @@ function lists(option: PurchaseOption_, supplierId: string | null | undefined): 
   return !!supplierId && !!option.supplierIds?.includes(supplierId)
 }
 
-/**
- * The purchase option of this symbol for this supplier: the one whose `supplierIds` lists the supplier, else the one
- * with no suppliers (sold by anyone), else the first of that symbol; null when no option has the symbol.
- */
-export function purchaseOptionFor(
-  product: WithOptions,
-  unit: string,
-  supplierId: string | null | undefined
-): PurchaseOption_ | null {
-  const same = (product.purchaseOptions ?? []).filter((o) => o.unitSymbol === unit)
-  return same.find((o) => lists(o, supplierId)) ?? same.find((o) => !o.supplierIds?.length) ?? same[0] ?? null
-}
-
 /** The purchase option this supplier sells in (the first when several), else null — it sells in the base unit. */
 export function supplierUnitOf(product: WithOptions, supplierId: string | null | undefined): PurchaseOption_ | null {
   return (product.purchaseOptions ?? []).find((o) => lists(o, supplierId)) ?? null
-}
-
-/** The suppliers with a positive price on the product, once each, in source order. */
-export function pricedSupplierIds(product: Pick<Product, 'sources'>): string[] {
-  const ids: string[] = []
-  for (const s of product.sources ?? []) {
-    if (s.supplierId && s.price > 0 && !ids.includes(s.supplierId)) ids.push(s.supplierId)
-  }
-  return ids
 }
 
 /** The suppliers named by the options of one symbol when two or more options share it; else empty. */
@@ -85,17 +67,6 @@ export function sharedSymbolSupplierIds(product: WithOptions, unit: string): str
   const same = (product.purchaseOptions ?? []).filter((o) => o.unitSymbol === unit)
   if (same.length < 2) return []
   return [...new Set(same.flatMap((o) => o.supplierIds ?? []))]
-}
-
-/** Base units in one of this line unit, or null when the product cannot read the unit. */
-function rateInBase(product: Product, line: LineUnit, units: UnitLookup): number | null {
-  if (!isUnitRecognised(line.unit, product, units)) return null
-  const option = purchaseOptionFor(product, line.unit, line.supplierId)
-  const rate = option
-    ? optionRateInBase(product, option, units)
-    : units.getConversion(normalizeUnit(line.unit)) /
-      (units.getConversion(normalizeUnit(product.baseUnit || 'gram')) || 1)
-  return rate > 0 ? rate : null
 }
 
 /**
@@ -109,8 +80,8 @@ export function convertLineAmount(
   to: LineUnit,
   units: UnitLookup
 ): number | null {
-  const fromRate = rateInBase(product, from, units)
-  const toRate = rateInBase(product, to, units)
-  if (fromRate == null || toRate == null) return null
+  const fromRate = lineInBase(product, { amount: 1, ...from }, units)
+  const toRate = lineInBase(product, { amount: 1, ...to }, units)
+  if (!fromRate || !toRate) return null
   return Math.round(((amount * fromRate) / toRate) * 10000) / 10000
 }

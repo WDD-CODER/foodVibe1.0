@@ -384,20 +384,9 @@ export class StockVarianceComponent implements OnInit {
     })
   }
 
-  /**
-   * Money for one base unit as bought, by the recipe cost rule. That rule prices an amount after trim, so the
-   * yield factor is asked for to get one whole unit (a price typed on the base unit itself has no trim).
-   */
+  /** Money for one base unit as bought: a shelf amount is not trimmed yet. */
   private unitPrice_(product: Product): number | null {
-    const unit = product.baseUnit || 'gram'
-    const hasUnitPrice = !!product.purchaseOptions?.find((o) => o.unitSymbol === unit)?.priceOverride
-    const price = this.recipeCost_.getCostForIngredient({
-      _id: product._id,
-      type: 'product',
-      referenceId: product._id,
-      amount: hasUnitPrice ? 1 : product.yieldFactor || 1,
-      unit
-    })
+    const price = this.recipeCost_.getCostAsBought(product._id, { amount: 1, unit: product.baseUnit || 'gram' })
     return price > 0 ? price : null
   }
 
