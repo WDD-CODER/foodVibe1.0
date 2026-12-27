@@ -166,7 +166,8 @@ describe('generic reads', () => {
 })
 
 describe('supplier order (plan 1028)', () => {
-  const sources = [{ supplierId: 'A', price: 5 }, { supplierId: 'B', price: 3 }, { supplierId: 'C' }]
+  // The stored schema always has a number: a supplier with no price is stored as 0.
+  const sources = [{ supplierId: 'A', price: 5 }, { supplierId: 'B', price: 3 }, { supplierId: 'C', price: 0 }]
   beforeEach(async () => {
     await testDb().collection('products').updateOne({ _id: 'p-tom' }, { $set: { sources } })
   })
