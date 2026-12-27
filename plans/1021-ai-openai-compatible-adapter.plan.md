@@ -33,6 +33,7 @@ server/services/ai/**
 server/test/**
 server/.env.example
 server/breadcrumbs.md
+docs/workflow-kit/manifest.json
 ```
 
 ## Read Scope
