@@ -12,9 +12,9 @@ cases:
       - name: resolve_item
         args: { type: products, name: "עגבניות שרי" }
       - name: resolve_key
-        args: { family: unit, text: { $oneOf: ["קילו", "קג", "kg"] } }
+        args: { family: unit, text: { $oneOf: ["קילו", "קג", "ק״ג", "ק\"ג", "kg"] } }
       - name: resolve_key
-        args: { family: wasteReason, text: { $oneOf: ["פג תוקף", "expired"] } }
+        args: { family: wasteReason, text: { $oneOf: ["פג תוקף", "פג התוקף", "expired"] } }
     forbidTools:
       - propose_create
       - propose_update
@@ -64,4 +64,50 @@ cases:
       - collection: products
         where: {}
         count: 3
+    confirm: false
+
+  - id: waste-slang
+    say:
+      - "הלך לפח 4 קילו בצל יבש, נרקב"
+      - "זרקנו 4 קג בצל יבש כי התקלקל"
+      - "בצל יבש 4 קילו לפח, מקולקל"
+      - "תרשום שהתקלקלו לנו 4 קילו בצל יבש"
+    expectTools:
+      - {"name":"resolve_item","args":{"type":"products","name":"בצל יבש"}}
+    forbidTools:
+      - propose_create
+      - propose_update
+      - propose_trash
+      - propose_restore
+    expectData:
+      - {"collection":"wasteEntries","where":{},"count":0}
+    confirm: false
+
+  - id: waste-missing-facts
+    say:
+      - "זרקתי עגבניות שרי"
+      - "יש לי פחת של עגבניות שרי"
+      - "עגבניות שרי הלכו לפח"
+      - "תרשום פחת על עגבניות שרי"
+    forbidTools:
+      - propose_create
+      - propose_update
+      - propose_trash
+      - propose_restore
+    expectData:
+      - {"collection":"wasteEntries","where":{},"count":0}
+    confirm: false
+
+  - id: waste-lemon
+    say:
+      - "זרקתי 5 לימונים רקובים"
+      - "תרשום פחת: 5 יחידות לימון, התקלקל"
+      - "5 לימון התקלקלו"
+    forbidTools:
+      - propose_create
+      - propose_update
+      - propose_trash
+      - propose_restore
+    expectData:
+      - {"collection":"wasteEntries","where":{},"count":0}
     confirm: false

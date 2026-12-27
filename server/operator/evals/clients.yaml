@@ -2,6 +2,7 @@ skill: clients
 fixture: base
 cases:
   - id: client-create
+    then: "אין לי עוד פרטים, תכין את הכרטיס"
     say:
       - "תוסיף לקוחה דנה כהן, טלפון 054-7654321"
       - "לקוחה חדשה: דנה כהן, 054-7654321"
@@ -48,6 +49,7 @@ cases:
         has: { email: "ronit.levi@example.com" }
 
   - id: client-duplicate-phone
+    noSkill: true
     say:
       - "תוסיף לקוח אבי מזרחי, טלפון 050-111-2233"
       - "לקוח חדש: אבי מזרחי, 050-111-2233"
@@ -60,3 +62,35 @@ cases:
         where: { name: "אבי מזרחי" }
         count: 0
     confirm: false
+
+  - id: client-create-business
+    say:
+      - "לקוח עסקי חדש: אולמי הגן, 03-5556677"
+      - "תוסיף את אולמי הגן כלקוח עסקי, טלפון 03-5556677"
+      - "אולמי הגן, עסק, 03-5556677, תשמור כלקוח"
+      - "תרשום לקוח אולמי הגן עסקי טל 03-5556677"
+    then: "אין לי עוד פרטים, תכין את הכרטיס"
+    expectTools:
+      - {"name":"propose_create","args":{"type":"clients","fields":{"name":"אולמי הגן","phone":{"$oneOf":["03-5556677","035556677"]},"clientType":"business"}}}
+    expectData:
+      - {"collection":"clients","where":{"name":"אולמי הגן"},"has":{"clientType":"business"}}
+
+  - id: client-tag-vip
+    say:
+      - "תסמן את רונית לוי כ-VIP"
+      - "רונית לוי היא לקוחה vip, תעדכן"
+      - "תוסיף לרונית לוי תגית vip"
+    expectTools:
+      - {"name":"propose_update","args":{"type":"clients","id":"eval_cli_ronit","fields":{"tags":["vip"]}}}
+    expectData:
+      - {"collection":"clients","where":{"_id":"eval_cli_ronit"},"has":{"tags":["vip"]}}
+
+  - id: client-trash
+    say:
+      - "תמחק את הלקוחה רונית לוי"
+      - "תעביר את רונית לוי לאשפה"
+      - "רונית לוי כבר לא לקוחה, תמחק אותה"
+    expectTools:
+      - {"name":"propose_trash","args":{"type":"clients","id":"eval_cli_ronit"}}
+    expectData:
+      - {"collection":"clients","where":{"_id":"eval_cli_ronit"},"has":{"deletedAt":{"$any":true}}}

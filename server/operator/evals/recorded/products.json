@@ -4,6 +4,9 @@
   "cases": {
     "product-create-unit#1": [
       {
+        "text": "להמשיך?"
+      },
+      {
         "calls": [
           {
             "name": "load_skill",
@@ -32,14 +35,7 @@
               "type": "products",
               "fields": {
                 "nameHebrew": "שמן זית",
-                "baseUnit": "liter",
-                "sources": [],
-                "purchaseOptions": [],
-                "categories": [],
-                "allergens": [],
-                "yieldFactor": 1,
-                "minStockLevel": 0,
-                "expiryDaysDefault": 0
+                "baseUnit": "liter"
               }
             }
           }
@@ -51,6 +47,9 @@
     ],
     "product-create-unit#2": [
       {
+        "text": "להמשיך?"
+      },
+      {
         "calls": [
           {
             "name": "load_skill",
@@ -79,14 +78,7 @@
               "type": "products",
               "fields": {
                 "nameHebrew": "שמן זית",
-                "baseUnit": "liter",
-                "sources": [],
-                "purchaseOptions": [],
-                "categories": [],
-                "allergens": [],
-                "yieldFactor": 1,
-                "minStockLevel": 0,
-                "expiryDaysDefault": 0
+                "baseUnit": "liter"
               }
             }
           }
@@ -98,6 +90,9 @@
     ],
     "product-create-unit#3": [
       {
+        "text": "להמשיך?"
+      },
+      {
         "calls": [
           {
             "name": "load_skill",
@@ -126,14 +121,7 @@
               "type": "products",
               "fields": {
                 "nameHebrew": "שמן זית",
-                "baseUnit": "liter",
-                "sources": [],
-                "purchaseOptions": [],
-                "categories": [],
-                "allergens": [],
-                "yieldFactor": 1,
-                "minStockLevel": 0,
-                "expiryDaysDefault": 0
+                "baseUnit": "liter"
               }
             }
           }
@@ -370,41 +358,502 @@
     ],
     "product-unknown-unit#1": [
       {
-        "calls": [
-          {
-            "name": "load_skill",
-            "args": {
-              "id": "products"
-            }
-          }
-        ]
-      },
-      {
         "text": "ok"
       }
     ],
     "product-unknown-unit#2": [
-      {
-        "calls": [
-          {
-            "name": "load_skill",
-            "args": {
-              "id": "products"
-            }
-          }
-        ]
-      },
       {
         "text": "ok"
       }
     ],
     "product-unknown-unit#3": [
       {
+        "text": "ok"
+      }
+    ],
+    "product-unknown-unit-yes#1": [
+      {
+        "text": "להמשיך?"
+      },
+      {
         "calls": [
           {
             "name": "load_skill",
             "args": {
               "id": "products"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "propose_create",
+            "args": {
+              "type": "taxonomyTerms",
+              "fields": {
+                "kind": "unit",
+                "key": "בקבוקון"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "propose_create",
+            "args": {
+              "type": "taxonomyTerms",
+              "fields": {
+                "kind": "ingredientCategory",
+                "key": "יבשים"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "propose_create",
+            "args": {
+              "type": "products",
+              "fields": {
+                "nameHebrew": "ניסיון 123",
+                "baseUnit": "בקבוקון",
+                "categories": [
+                  "יבשים"
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "product-unknown-unit-yes#2": [
+      {
+        "text": "להמשיך?"
+      },
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "products"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "propose_create",
+            "args": {
+              "type": "taxonomyTerms",
+              "fields": {
+                "kind": "unit",
+                "key": "בקבוקון"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "propose_create",
+            "args": {
+              "type": "taxonomyTerms",
+              "fields": {
+                "kind": "ingredientCategory",
+                "key": "יבשים"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "propose_create",
+            "args": {
+              "type": "products",
+              "fields": {
+                "nameHebrew": "ניסיון 123",
+                "baseUnit": "בקבוקון",
+                "categories": [
+                  "יבשים"
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "product-unknown-unit-yes#3": [
+      {
+        "text": "להמשיך?"
+      },
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "products"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "propose_create",
+            "args": {
+              "type": "taxonomyTerms",
+              "fields": {
+                "kind": "unit",
+                "key": "בקבוקון"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "propose_create",
+            "args": {
+              "type": "taxonomyTerms",
+              "fields": {
+                "kind": "ingredientCategory",
+                "key": "יבשים"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "propose_create",
+            "args": {
+              "type": "products",
+              "fields": {
+                "nameHebrew": "ניסיון 123",
+                "baseUnit": "בקבוקון",
+                "categories": [
+                  "יבשים"
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "product-answers-carried#1": [
+      {
+        "text": "להמשיך?"
+      },
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "products"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "propose_create",
+            "args": {
+              "type": "products",
+              "fields": {
+                "nameHebrew": "טחינה",
+                "baseUnit": "kg",
+                "expiryDaysDefault": 7
+              }
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "product-answers-carried#2": [
+      {
+        "text": "להמשיך?"
+      },
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "products"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "propose_create",
+            "args": {
+              "type": "products",
+              "fields": {
+                "nameHebrew": "טחינה",
+                "baseUnit": "kg",
+                "expiryDaysDefault": 7
+              }
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "product-answers-carried#3": [
+      {
+        "text": "להמשיך?"
+      },
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "products"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "propose_create",
+            "args": {
+              "type": "products",
+              "fields": {
+                "nameHebrew": "טחינה",
+                "baseUnit": "kg",
+                "expiryDaysDefault": 7
+              }
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "menu-photo-link#1": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "products"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "show_link",
+            "args": {
+              "page": "menu_import"
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "menu-photo-link#2": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "products"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "show_link",
+            "args": {
+              "page": "menu_import"
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "menu-photo-link#3": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "products"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "show_link",
+            "args": {
+              "page": "menu_import"
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "product-slang-and-typos#1": [
+      {
+        "text": "להמשיך?"
+      },
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "products"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "propose_create",
+            "args": {
+              "type": "products",
+              "fields": {
+                "nameHebrew": "סילאן",
+                "baseUnit": "liter"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "product-slang-and-typos#2": [
+      {
+        "text": "להמשיך?"
+      },
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "products"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "propose_create",
+            "args": {
+              "type": "products",
+              "fields": {
+                "nameHebrew": "סילאן",
+                "baseUnit": "liter"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "product-slang-and-typos#3": [
+      {
+        "text": "להמשיך?"
+      },
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "products"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "propose_create",
+            "args": {
+              "type": "products",
+              "fields": {
+                "nameHebrew": "סילאן",
+                "baseUnit": "liter"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "product-slang-and-typos#4": [
+      {
+        "text": "להמשיך?"
+      },
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "products"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "propose_create",
+            "args": {
+              "type": "products",
+              "fields": {
+                "nameHebrew": "סילאן",
+                "baseUnit": "liter"
+              }
             }
           }
         ]

@@ -139,3 +139,18 @@ describe('plan 1015: the evals on their recorded answers', () => {
     expect(failures(results)).toEqual([]);
   });
 });
+
+describe('plan 1022: the report', () => {
+  it('a failure keeps the reply', async () => {
+    const textOnly = changed('suppliers', 'supplier-trash', answers => {
+      answers.splice(0, answers.length, { text: 'מה למחוק?' });
+    });
+    const results = await replay({ cassettes: textOnly, filters: { cases: ['supplier-trash'], phrasing: 1 } });
+    expect(results[0].ok).toBe(false);
+    expect(results[0].reasons).toContain('tools: missing find_items');
+    const { reportOf, tableFooter } = await load('eval-check.mjs');
+    const [row] = reportOf(results, { mode: 'replay', startedAt: 'now' }).phrasings;
+    expect(row).toMatchObject({ reply: 'מה למחוק?', question: true });
+    expect(tableFooter(results)[0]).toContain('| reply: מה למחוק?');
+  });
+});

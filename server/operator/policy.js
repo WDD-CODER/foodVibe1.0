@@ -48,6 +48,10 @@ function checkNeverRows(rows) {
   }
 }
 
+/** Plan 1022: more trash steps than this in one turn is a bulk delete, which is the never row X3. */
+const BULK_TRASH_MAX = 3;
+const BULK_TRASH_REFUSAL = Object.freeze({ error: 'action_off', action: 'X3', page: '/trash' });
+
 /** @param {{ id: string, entity: string | null, kind: string, mode: string, roles: string[], money: boolean, route?: string, label: string }[]} rows */
 function createPolicy(rows) {
   checkNeverRows(rows);
@@ -86,6 +90,8 @@ function createPolicy(rows) {
 let current = createPolicy(FILE_ROWS);
 
 module.exports = {
+  BULK_TRASH_MAX,
+  BULK_TRASH_REFUSAL,
   createPolicy,
   pageFor,
   policyFor: id => current.policyFor(id),

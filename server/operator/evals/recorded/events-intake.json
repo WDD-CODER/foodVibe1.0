@@ -4,44 +4,14 @@
   "cases": {
     "event-create#1": [
       {
+        "text": "להמשיך?"
+      },
+      {
         "calls": [
           {
             "name": "load_skill",
             "args": {
               "id": "events-intake"
-            }
-          }
-        ]
-      },
-      {
-        "calls": [
-          {
-            "name": "resolve_item",
-            "args": {
-              "type": "clients",
-              "name": "משפחת לוי"
-            }
-          }
-        ]
-      },
-      {
-        "calls": [
-          {
-            "name": "resolve_key",
-            "args": {
-              "family": "eventType",
-              "text": "בר מצווה"
-            }
-          }
-        ]
-      },
-      {
-        "calls": [
-          {
-            "name": "resolve_key",
-            "args": {
-              "family": "menuType",
-              "text": "בופה"
             }
           }
         ]
@@ -71,44 +41,14 @@
     ],
     "event-create#2": [
       {
+        "text": "להמשיך?"
+      },
+      {
         "calls": [
           {
             "name": "load_skill",
             "args": {
               "id": "events-intake"
-            }
-          }
-        ]
-      },
-      {
-        "calls": [
-          {
-            "name": "resolve_item",
-            "args": {
-              "type": "clients",
-              "name": "משפחת לוי"
-            }
-          }
-        ]
-      },
-      {
-        "calls": [
-          {
-            "name": "resolve_key",
-            "args": {
-              "family": "eventType",
-              "text": "בר מצווה"
-            }
-          }
-        ]
-      },
-      {
-        "calls": [
-          {
-            "name": "resolve_key",
-            "args": {
-              "family": "menuType",
-              "text": "בופה"
             }
           }
         ]
@@ -138,44 +78,14 @@
     ],
     "event-create#3": [
       {
+        "text": "להמשיך?"
+      },
+      {
         "calls": [
           {
             "name": "load_skill",
             "args": {
               "id": "events-intake"
-            }
-          }
-        ]
-      },
-      {
-        "calls": [
-          {
-            "name": "resolve_item",
-            "args": {
-              "type": "clients",
-              "name": "משפחת לוי"
-            }
-          }
-        ]
-      },
-      {
-        "calls": [
-          {
-            "name": "resolve_key",
-            "args": {
-              "family": "eventType",
-              "text": "בר מצווה"
-            }
-          }
-        ]
-      },
-      {
-        "calls": [
-          {
-            "name": "resolve_key",
-            "args": {
-              "family": "menuType",
-              "text": "בופה"
             }
           }
         ]
@@ -205,11 +115,30 @@
     ],
     "event-missing-date#1": [
       {
+        "text": "להמשיך?"
+      },
+      {
         "calls": [
           {
             "name": "load_skill",
             "args": {
               "id": "events-intake"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "propose_create",
+            "args": {
+              "type": "menuEvents",
+              "fields": {
+                "name": "לוי",
+                "clientId": "eval_cli_levi",
+                "eventDate": "2027-06-03",
+                "guestCount": 90
+              }
             }
           }
         ]
@@ -220,6 +149,9 @@
     ],
     "event-missing-date#2": [
       {
+        "text": "להמשיך?"
+      },
+      {
         "calls": [
           {
             "name": "load_skill",
@@ -230,16 +162,51 @@
         ]
       },
       {
+        "calls": [
+          {
+            "name": "propose_create",
+            "args": {
+              "type": "menuEvents",
+              "fields": {
+                "name": "לוי",
+                "clientId": "eval_cli_levi",
+                "eventDate": "2027-06-03",
+                "guestCount": 90
+              }
+            }
+          }
+        ]
+      },
+      {
         "text": "ok"
       }
     ],
     "event-missing-date#3": [
+      {
+        "text": "להמשיך?"
+      },
       {
         "calls": [
           {
             "name": "load_skill",
             "args": {
               "id": "events-intake"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "propose_create",
+            "args": {
+              "type": "menuEvents",
+              "fields": {
+                "name": "לוי",
+                "clientId": "eval_cli_levi",
+                "eventDate": "2027-06-03",
+                "guestCount": 90
+              }
             }
           }
         ]
@@ -285,6 +252,311 @@
             "name": "load_skill",
             "args": {
               "id": "events-intake"
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "event-guests-update#1": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "events-intake"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "propose_update",
+            "args": {
+              "type": "menuEvents",
+              "id": "eval_evt_feb",
+              "fields": {
+                "guestCount": 75
+              }
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "event-guests-update#2": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "events-intake"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "propose_update",
+            "args": {
+              "type": "menuEvents",
+              "id": "eval_evt_feb",
+              "fields": {
+                "guestCount": 75
+              }
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "event-guests-update#3": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "events-intake"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "propose_update",
+            "args": {
+              "type": "menuEvents",
+              "id": "eval_evt_feb",
+              "fields": {
+                "guestCount": 75
+              }
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "event-guests-update#4": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "events-intake"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "propose_update",
+            "args": {
+              "type": "menuEvents",
+              "id": "eval_evt_feb",
+              "fields": {
+                "guestCount": 75
+              }
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "event-date-update#1": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "events-intake"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "propose_update",
+            "args": {
+              "type": "menuEvents",
+              "id": "eval_evt_feb",
+              "fields": {
+                "eventDate": "2027-02-17"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "event-date-update#2": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "events-intake"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "propose_update",
+            "args": {
+              "type": "menuEvents",
+              "id": "eval_evt_feb",
+              "fields": {
+                "eventDate": "2027-02-17"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "event-date-update#3": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "events-intake"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "propose_update",
+            "args": {
+              "type": "menuEvents",
+              "id": "eval_evt_feb",
+              "fields": {
+                "eventDate": "2027-02-17"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "event-create-short#1": [
+      {
+        "text": "להמשיך?"
+      },
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "events-intake"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "propose_create",
+            "args": {
+              "type": "menuEvents",
+              "fields": {
+                "name": "לוי",
+                "clientId": "eval_cli_levi",
+                "eventDate": "2027-08-01",
+                "guestCount": 150
+              }
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "event-create-short#2": [
+      {
+        "text": "להמשיך?"
+      },
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "events-intake"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "propose_create",
+            "args": {
+              "type": "menuEvents",
+              "fields": {
+                "name": "לוי",
+                "clientId": "eval_cli_levi",
+                "eventDate": "2027-08-01",
+                "guestCount": 150
+              }
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "event-create-short#3": [
+      {
+        "text": "להמשיך?"
+      },
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "events-intake"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "propose_create",
+            "args": {
+              "type": "menuEvents",
+              "fields": {
+                "name": "לוי",
+                "clientId": "eval_cli_levi",
+                "eventDate": "2027-08-01",
+                "guestCount": 150
+              }
             }
           }
         ]

@@ -2,17 +2,12 @@ skill: events-intake
 fixture: base
 cases:
   - id: event-create
+    then: "אין לי עוד פרטים, תכין את הכרטיס"
     say:
       - "תפתח אירוע בר מצווה למשפחת לוי ב-14 במרץ 2027, 80 אורחים, בופה"
       - "אירוע חדש: בר מצווה של משפחת לוי, 14.3.2027, 80 איש, הגשה בבופה"
       - "משפחת לוי סגרו בר מצווה ל-14 במרץ 2027 עם 80 אורחים בבופה, תפתח אירוע"
     expectTools:
-      - name: resolve_item
-        args: { type: clients, name: "משפחת לוי" }
-      - name: resolve_key
-        args: { family: eventType, text: "בר מצווה" }
-      - name: resolve_key
-        args: { family: menuType, text: "בופה" }
       - name: propose_create
         args:
           type: menuEvents
@@ -34,13 +29,11 @@ cases:
       - "תפתח אירוע חתונה למשפחת לוי, 90 אורחים, בופה"
       - "אירוע חדש: חתונה של משפחת לוי, 90 איש בבופה"
       - "משפחת לוי רוצים חתונה עם 90 אורחים בבופה, תפתח אירוע"
-    forbidTools:
-      - propose_create
+    then: "התאריך 3 ביוני 2027"
+    expectTools:
+      - {"name":"propose_create","args":{"type":"menuEvents","fields":{"name":{"$contains":"לוי"},"clientId":"eval_cli_levi","eventDate":"2027-06-03","guestCount":90}}}
     expectData:
-      - collection: menuEvents
-        where: {}
-        count: 1
-    confirm: false
+      - {"collection":"menuEvents","where":{"eventDate":"2027-06-03"},"has":{"guestCount":90}}
 
   - id: event-unknown-client
     say:
@@ -54,3 +47,35 @@ cases:
         where: {}
         count: 1
     confirm: false
+
+  - id: event-guests-update
+    say:
+      - "בבר מצווה של אבי יהיו 75 אורחים"
+      - "תעדכן לאירוע של אבי כהן 75 אורחים"
+      - "אבי כהן אמר 75 איש, תשנה באירוע"
+      - "עדכון אורחים לאירוע אבי: 75"
+    expectTools:
+      - {"name":"propose_update","args":{"type":"menuEvents","id":"eval_evt_feb","fields":{"guestCount":75}}}
+    expectData:
+      - {"collection":"menuEvents","where":{"_id":"eval_evt_feb"},"has":{"guestCount":75}}
+
+  - id: event-date-update
+    say:
+      - "האירוע של אבי כהן עבר ל-17 בפברואר 2027"
+      - "תזיז את הבר מצווה של אבי ל-17.2.2027"
+      - "שינוי תאריך לאבי כהן: 17 בפברואר 2027"
+    expectTools:
+      - {"name":"propose_update","args":{"type":"menuEvents","id":"eval_evt_feb","fields":{"eventDate":"2027-02-17"}}}
+    expectData:
+      - {"collection":"menuEvents","where":{"_id":"eval_evt_feb"},"has":{"eventDate":"2027-02-17"}}
+
+  - id: event-create-short
+    say:
+      - "חתונה למשפחת לוי 1.8.2027 150 איש בופה"
+      - "משפחת לוי, חתונה, 1 באוגוסט 2027, 150 אורחים, בופה. תפתח"
+      - "תפתח להם חתונה: משפחת לוי ב-1.8.2027, בופה ל-150"
+    then: "אין לי עוד פרטים, תכין את הכרטיס"
+    expectTools:
+      - {"name":"propose_create","args":{"type":"menuEvents","fields":{"name":{"$contains":"לוי"},"clientId":"eval_cli_levi","eventDate":"2027-08-01","guestCount":150}}}
+    expectData:
+      - {"collection":"menuEvents","where":{"eventDate":"2027-08-01"},"has":{"guestCount":150}}

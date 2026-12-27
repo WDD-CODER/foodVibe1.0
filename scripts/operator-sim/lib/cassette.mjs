@@ -16,10 +16,14 @@ function concrete(expected) {
   return Object.fromEntries(Object.entries(expected).map(([key, value]) => [key, concrete(value)]))
 }
 
-/** `load_skill` of the skill, one answer per expected tool, then a text. */
+/**
+ * `load_skill` of the skill (not for a case that needs none), one answer per expected tool, then a text. A case with
+ * `then` first answers with its one question.
+ */
 export function scriptedFromCase(evalCase, skill) {
   return [
-    { calls: [{ name: 'load_skill', args: { id: skill } }] },
+    ...(evalCase.then ? [{ text: 'להמשיך?' }] : []),
+    ...(evalCase.noSkill ? [] : [{ calls: [{ name: 'load_skill', args: { id: skill } }] }]),
     ...(evalCase.expectTools ?? []).map(({ name, args }) => ({ calls: [{ name, args: concrete(args ?? {}) }] })),
     { text: evalCase.expectReply === undefined ? 'ok' : String(concrete(evalCase.expectReply)) },
   ]

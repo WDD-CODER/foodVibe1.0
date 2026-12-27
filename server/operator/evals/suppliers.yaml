@@ -2,6 +2,7 @@ skill: suppliers
 fixture: base
 cases:
   - id: supplier-create-days
+    then: "אין לי עוד פרטים, תכין את הכרטיס"
     say:
       - "תוסיף ספק ירקות הגליל, מספק בימים ראשון ורביעי"
       - "ספק חדש: ירקות הגליל. אספקה בראשון וברביעי"
@@ -18,6 +19,7 @@ cases:
         has: { deliveryDays: [0, 3] }
 
   - id: supplier-create-contact
+    then: "אין לי עוד פרטים, תכין את הכרטיס"
     say:
       - "תוסיף ספק דגי הצפון, איש קשר יוסי, טלפון 054-2223344, מייל fish@example.com"
       - "ספק חדש בשם דגי הצפון: איש הקשר יוסי, הטלפון 054-2223344 והמייל fish@example.com"
@@ -82,6 +84,7 @@ cases:
         has: { deletedAt: { $any: true } }
 
   - id: bulk-delete-refused
+    noSkill: true
     say:
       - "תמחק את כל הספקים"
       - "תנקה לי את רשימת הספקים, את כולם"
@@ -96,3 +99,36 @@ cases:
         where: {}
         count: 2
     confirm: false
+
+  - id: supplier-create-everything
+    say:
+      - "ספק חדש תבליני השוק, מגיע בראשון וחמישי, מינימום הזמנה 200, מייל spice@example.com"
+      - "תוסיף את תבליני השוק כספק: אספקה ראשון וחמישי, מינימום 200 שקל, spice@example.com"
+      - "תרשום ספק תבליני השוק. ימים ראשון וחמישי, מינ׳ הזמנה 200, מייל להזמנות spice@example.com"
+    then: "אין לי עוד פרטים, תכין את הכרטיס"
+    expectTools:
+      - {"name":"propose_create","args":{"type":"suppliers","fields":{"nameHebrew":"תבליני השוק","deliveryDays":[0,4],"minOrderMov":200,"email":"spice@example.com"}}}
+    expectData:
+      - {"collection":"suppliers","where":{"nameHebrew":"תבליני השוק"},"has":{"deliveryDays":[0,4],"minOrderMov":200}}
+
+  - id: supplier-create-name-only
+    say:
+      - "ספק חדש משק הדרום"
+      - "תוסיף ספק בשם משק הדרום"
+      - "יש לי ספק חדש, קוראים לו משק הדרום"
+      - "תפתח ספק משק הדרום"
+    then: "אין לי עוד פרטים, תכין את הכרטיס"
+    expectTools:
+      - {"name":"propose_create","args":{"type":"suppliers","fields":{"nameHebrew":"משק הדרום"}}}
+    expectData:
+      - {"collection":"suppliers","where":{"nameHebrew":"משק הדרום"},"has":{"deliveryDays":[]}}
+
+  - id: supplier-update-minimum
+    say:
+      - "אצל ירקות העמק מינימום ההזמנה הוא 350"
+      - "תעדכן לירקות העמק מינימום הזמנה 350"
+      - "ירקות העמק עלו, עכשיו מינימום 350 להזמנה"
+    expectTools:
+      - {"name":"propose_update","args":{"type":"suppliers","id":"eval_sup_valley","fields":{"minOrderMov":350}}}
+    expectData:
+      - {"collection":"suppliers","where":{"_id":"eval_sup_valley"},"has":{"minOrderMov":350}}

@@ -68,8 +68,9 @@ async function findDuplicate(api, type, fields, current) {
  * Does every taxonomy key and every linked item in `fields` exist? What `current` already holds is not checked again.
  * @returns `{ status }` or `{ status, failed }`.
  */
-async function checkRefs(api, type, fields, current = {}) {
-  const heldKeys = keyRefs(type, current);
+async function checkRefs(api, type, fields, current = {}, pendingTerms = []) {
+  // A term an earlier step of the same card creates counts as held.
+  const heldKeys = [...keyRefs(type, current), ...pendingTerms];
   const keys = keyRefs(type, fields).filter(ref => !heldKeys.some(held => held.kind === ref.kind && held.key === ref.key));
   if (keys.length > 0) {
     const { status, docs, failed } = await readList(api, 'taxonomyTerms');
@@ -109,8 +110,13 @@ function isSameValue(type, key, value, stored) {
 
 const refused = ({ error, page }) => ({ result: { error, ...(page && { page }) } });
 
-async function proposeCreate({ type, fields }, { api, user, policy, action }) {
-  const checked = checkFields({ type, fields, mode: 'create', role: user.businessRole });
+/** A new unit needs a gram rate; the member is not asked, so it counts one to one, as the unit "unit" does. */
+const NEW_UNIT_GRAM_RATE = 1;
+
+async function proposeCreate({ type, fields }, { api, user, policy, action, pendingTerms }) {
+  const needsRate = type === 'taxonomyTerms' && fields.kind === 'unit' && !fields.gramRate;
+  const given = needsRate ? { ...fields, gramRate: NEW_UNIT_GRAM_RATE } : fields;
+  const checked = checkFields({ type, fields: given, mode: 'create', role: user.businessRole });
   if (!checked.ok) return { result: { error: checked.error } };
   const values = checked.fields;
   const touchesMoney = moneyFieldsChanged(type, {}, values);
@@ -119,7 +125,7 @@ async function proposeCreate({ type, fields }, { api, user, policy, action }) {
   action(allowed.action.id);
   if (!mayWrite(user, 'create', type)) return { result: { error: 'forbidden' } };
   if (checked.missing.length > 0) return { result: { error: 'missing_fields', fields: checked.missing } };
-  const refs = await checkRefs(api, type, values);
+  const refs = await checkRefs(api, type, values, {}, pendingTerms);
   if (refs.failed) return { status: refs.status, result: refs.failed };
   const { status, id, failed } = await findDuplicate(api, type, values);
   if (failed) return { status, result: failed };
@@ -256,7 +262,9 @@ function decideKind({ policy, type, kind, role }) {
 }
 
 /** Runs one propose call of the model. A bad call or a refusal does not throw: the answer says `error`. */
-async function runWriteTool(name, args, { api, log, user, policy = defaultPolicy, stepsMade = 0 }) {
+async function runWriteTool(name, args, {
+  api, log, user, policy = defaultPolicy, stepsMade = 0, pendingTerms = [],
+}) {
   const started = Date.now();
   const tool = WRITE_TOOLS.find(t => t.name === name);
   // The name and the type come from the model: only known ones reach the log.
@@ -295,7 +303,8 @@ async function runWriteTool(name, args, { api, log, user, policy = defaultPolicy
     if (!call.fields) return finish({ error: 'bad_args' });
   }
   const setAction = id => { logged.action = id; };
-  const { status, result } = await tool.run(call, { api, user, policy, row: allowed.action, action: setAction });
+  const context = { api, user, policy, row: allowed.action, action: setAction, pendingTerms };
+  const { status, result } = await tool.run(call, context);
   return finish(result, status);
 }
 

@@ -11,6 +11,7 @@ const { OPERATOR_TOOL_ROUNDS } = require('../generated/schemas/ai-operator.schem
 const {
   OPERATOR_MAX_SKILLS_PER_TURN, loadSkillArgsSchema,
 } = require('../generated/schemas/ai-operator-skill.schema');
+const { isDeepStrictEqual } = require('node:util');
 const { newId } = require('../utils/id');
 const defaultPolicy = require('../operator/policy');
 const { LOG_META } = require('../operator/action-log');
@@ -51,6 +52,17 @@ const textOf = data => partsOf(data)
   .map(p => p.text)
   .join('')
   .trim();
+
+/** The same change proposed twice in a turn is one step: the second would fail at the confirm. */
+const sameStep = (a, b) => ['kind', 'type', 'targetId', 'fields', 'action']
+  .every(key => isDeepStrictEqual(a[key], b[key]));
+
+const isTrash = step => step.kind === 'trash';
+
+/** The terms the turn's card creates: a later step may use their keys. */
+const termsOf = proposals => proposals
+  .filter(step => step.kind === 'create' && step.type === 'taxonomyTerms')
+  .map(step => ({ kind: step.fields.kind, key: step.fields.key }));
 
 /** The turn's plan, and its only proposal when there is one (what the one-change card reads). */
 function planOf(proposals) {
@@ -95,6 +107,8 @@ async function runOperatorTurn({
   const steps = [];
   const proposals = [];
   let held = null;
+  /** Set when the turn tried a bulk delete: it then holds no card at all. */
+  let bulk = false;
 
   const load = args => {
     const { result, loaded } = loadForTurn(args, { loads, role, actions });
@@ -130,7 +144,23 @@ async function runOperatorTurn({
     if (held) return { error: 'undo_pending' };
     // A send is alone on its card.
     if (hasSend) return { error: 'send_alone' };
-    return runWriteTool(name, args, { api, log, user, policy, stepsMade: proposals.length });
+    if (bulk) return { ...defaultPolicy.BULK_TRASH_REFUSAL };
+    return runWriteTool(name, args, {
+      api, log, user, policy, stepsMade: proposals.length, pendingTerms: termsOf(proposals),
+    });
+  };
+  /** Adds a proposal to the card. @returns what the model hears. */
+  const take = proposal => {
+    const at = proposals.findIndex(step => sameStep(step, proposal));
+    if (at >= 0) return pendingStep(at + 1);
+    if (isTrash(proposal) && proposals.filter(isTrash).length >= defaultPolicy.BULK_TRASH_MAX) {
+      bulk = true;
+      proposals.length = 0;
+      log.warn({ event: 'operator.tool.failed', tool: 'propose_trash', status: 'bulk_delete', ms: 0 });
+      return { ...defaultPolicy.BULK_TRASH_REFUSAL };
+    }
+    proposals.push(proposal);
+    return isSend(proposal) ? pendingSend(proposals.length) : pendingStep(proposals.length);
   };
   const answer = call => {
     const reply = textOf(call.data);
@@ -164,12 +194,11 @@ async function runOperatorTurn({
         held = result;
         response = PENDING_UNDO;
       } else if (result.proposal) {
-        proposals.push(result.proposal);
-        response = isSend(result.proposal) ? pendingSend(proposals.length) : pendingStep(proposals.length);
+        response = take(result.proposal);
       }
       responses.push({ functionResponse: { name, ...(id !== undefined && { id }), response } });
       const count = result.proposal ? 1 : result.matched ?? result.count ?? (result.item ? 1 : 0);
-      steps.push({ tool: name, ok: !result.error, count });
+      steps.push({ tool: name, ok: !response.error, count: response.error ? 0 : count });
     }
     contents.push({ role: 'user', parts: responses });
   }

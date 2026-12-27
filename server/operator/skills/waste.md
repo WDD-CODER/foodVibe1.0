@@ -1,7 +1,7 @@
 ---
 id: "waste"
 title: "Waste"
-version: 1
+version: 2
 useWhen: ["רישום פחת", "זרקתי, התקלקל, פג תוקף", "log waste", "something was thrown away or spoiled"]
 actions: ["D1"]
 tools: ["resolve_item", "resolve_key", "find_items", "get_item"]
@@ -15,7 +15,7 @@ There is no tool that records waste yet. Check the words, then say in one senten
 1. The item: resolve_item with type products, then recipes (preparations) or dishes. On not_found, ask.
 2. The unit: resolve_key family unit.
 3. The reason: resolve_key family wasteReason. On unknown, ask and offer the suggestions.
-4. Name what is still missing in one question: what, how much, which unit, why.
+4. Name what is still missing in one question: what, how much, which unit, why. Never ask what was already said.
 
 Example. "זרקתי 2 ק״ג עגבניות, התקלקל"
 call: resolve_item {"type": "products", "name": "עגבניות"}

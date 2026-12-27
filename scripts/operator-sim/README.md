@@ -94,7 +94,7 @@ The server's terminal:
 
 Scenario evals (plan 1015): Hebrew sentences a chef types, played against the real `/turn` and `/confirm` routes on a
 small made-up business in an in-memory database. A case is judged by code (the skill loaded, the tools and their
-arguments, the stored documents), never by the wording of the reply. One file per skill in `server/operator/evals/`.
+arguments, the stored documents), never by the wording of the reply. One file per skill in `server/operator/evals/`. A case may answer the one question with `then:` and may need no skill (`noSkill: true`); the report keeps every reply.
 
 Run it in the slot's folder (`pnpm run build:schemas` once, if `server/generated/` is missing):
 

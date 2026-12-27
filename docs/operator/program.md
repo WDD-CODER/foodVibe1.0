@@ -62,3 +62,8 @@ Gemini before Gemini tokens are spent.
 - Soft delete: on with confirm for the 12 Trash types; the 11 hard-delete types: off.
 - Language: the assistant answers in the member's language; stored text as typed; keys canonical.
 - The assistant option stays hidden in production builds until a module key plan.
+
+## Scenario evals with Claude standing in (plan 1022)
+- Before (2026-12-26): 33 of 73 phrasings passed with Claude; the recorded answers passed 73 of 73.
+- After (2026-12-27): the recorded answers pass 137 of 137. With Claude, only chosen cases were run (7 of 7 in the first set); the full run is the Human's check in plan 1022.
+- Rules added: only what the app itself refuses to save without is a must; one question for the rest; a missing unit or category is a step on the same card (owner); more than 3 moves to the Trash in one turn is bulk delete (X3).

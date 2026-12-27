@@ -62,8 +62,29 @@ const ALLOWED_VALUES = Object.freeze({ purchaseOrders: { status: ['draft'] } });
 /** Text fields where '' is a value of its own: no station means the general one. */
 const EMPTY_IS_A_VALUE = new Set(['recipes.defaultStation', 'dishes.defaultStation']);
 
+/**
+ * Plan 1022: what the app's own form (or the server's create path) fills in when the member says nothing. A schema-required
+ * field listed here is not asked for; what is left is what the member must give.
+ */
+const recipeDefaults = (yieldAmount, yieldUnit) => () => ({
+  ingredients: [], steps: [], yieldAmount, yieldUnit, defaultStation: '', isApproved: false,
+});
+const eventDefaults = () => ({ sections: [], eventType: '', servingType: '', guestCount: 0 });
 const CREATE_DEFAULTS = Object.freeze({
+  products: () => ({
+    sources: [], purchaseOptions: [], categories: [], allergens: [], yieldFactor: 1, minStockLevel: 0,
+    expiryDaysDefault: 0,
+  }),
+  recipes: recipeDefaults(0, 'gram'),
+  dishes: recipeDefaults(1, 'מנה'),
   suppliers: () => ({ deliveryDays: [], minOrderMov: 0, leadTimeDays: 0 }),
+  clients: () => ({ clientType: 'private' }),
+  menuEvents: eventDefaults,
+  eventTemplates: eventDefaults,
+  equipment: () => ({ category: 'tool', ownedQuantity: 1, isConsumable: false }),
+  venues: () => ({ environmentType: 'outdoor_field', availableInfrastructure: [] }),
+  stockAreas: () => ({ productIds: [] }),
+  taxonomyTerms: () => ({ sortOrder: 0 }),
 });
 
 const MONEY_ROLES = new Set(['owner', 'consultant']);
@@ -168,7 +189,9 @@ function entityInfo(type) {
   if (infoCache.has(type)) return infoCache.get(type);
   const shapes = readableTypes().includes(type) ? shapesOf(SCHEMA_BY_COLLECTION[type]) : [];
   if (shapes.length === 0) return null;
-  const fields = fieldsOf(type, shapes);
+  const defaults = createDefaults(type);
+  const fields = Object.fromEntries(Object.entries(fieldsOf(type, shapes)).map(([name, field]) =>
+    [name, { ...field, required: field.required && !isServerField(type, name) && !Object.hasOwn(defaults, name) }]));
   const info = Object.freeze({
     type,
     softDelete: SOFT_DELETE_TYPES.includes(type),
@@ -257,8 +280,7 @@ function checkFields({ type, fields, mode, role }) {
   }
   if (mode !== 'create') return { ok: true, fields: clean };
 
-  const defaults = createDefaults(type);
-  const missing = Object.keys(writable).filter(name => writable[name].required && !(name in clean) && !(name in defaults));
+  const missing = Object.keys(writable).filter(name => writable[name].required && !(name in clean));
   const broken = missing.length === 0 ? brokenRule(type, clean) : null;
   if (broken) return { ok: false, error: 'bad_args', field: broken, reason: 'does not fit the other values' };
   return { ok: true, fields: clean, missing };
@@ -302,9 +324,8 @@ function describeField(name, field) {
 /** One line per type for the model: the fields it may write, their kind, `*` for a required one. */
 function describeForPrompt(types, role) {
   return types.map(type => {
-    const defaults = createDefaults(type);
     const fields = Object.entries(writableFields(type, role))
-      .map(([name, field]) => describeField(name, { ...field, required: field.required && !(name in defaults) }));
+      .map(([name, field]) => describeField(name, field));
     return `${type}: ${fields.join(', ')}`;
   }).join('\n');
 }

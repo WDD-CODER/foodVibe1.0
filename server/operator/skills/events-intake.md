@@ -1,21 +1,23 @@
 ---
 id: "events-intake"
 title: "Event intake"
-version: 1
+version: 2
 useWhen: ["פתיחת אירוע חדש", "עדכון תאריך או מספר אורחים באירוע", "open a new event", "change the date or the guests of an event"]
 actions: ["E1", "E2", "E3"]
 tools: ["resolve_item", "resolve_key", "find_items", "get_item", "propose_create", "propose_update"]
-slots: [{"name": "name", "required": true}, {"name": "clientId", "required": false, "resolver": "resolve_item"}, {"name": "eventDate", "required": false}, {"name": "guestCount", "required": true}, {"name": "eventType", "required": true, "resolver": "resolve_key"}, {"name": "servingType", "required": true, "resolver": "resolve_key"}]
+slots: [{"name": "name", "required": true}, {"name": "clientId", "required": false, "resolver": "resolve_item"}, {"name": "eventDate", "required": false}, {"name": "guestCount", "required": false}, {"name": "eventType", "required": false, "resolver": "resolve_key"}, {"name": "servingType", "required": false, "resolver": "resolve_key"}]
 processes: ["P30", "P31", "P32"]
 ---
 Use it to open an event or to change its details.
+Musts: a name (make it from the event type and the client). Optional, asked once: date, guests, serving type.
 
-1. The client first: resolve_item with type clients. On not_found, ask who the client is.
+1. A client named: resolve_item with type clients. On not_found, ask who the client is; make no card.
 2. The date is YYYY-MM-DD, from the member's words and today's date. Unsure of the day: ask.
 3. Event type and serving type go through resolve_key (families eventType and menuType).
-4. A new event has sections []. Never write prices, payments, costs or any other money field.
-5. Moving an event to another stage has no tool yet: say so and point to the page /menu-library.
-6. From the deposit stage on an event needs its date: relay the answer of the data API.
+4. No optional question left (all given, already asked, or "תכין"/"כן"): call propose_create now, never just say you will. Carry every answer of earlier turns. A new event has sections [].
+5. Never write prices, payments, costs or any other money field.
+6. Moving an event to another stage has no tool yet: say so and point to the page /menu-library.
+7. From the deposit stage on an event needs its date: relay the answer of the data API.
 
 Example. "תפתח אירוע חתונה לדנה לוי ב-2027-05-20, 120 אורחים, בופה"
 call: resolve_item {"type": "clients", "name": "דנה לוי"}

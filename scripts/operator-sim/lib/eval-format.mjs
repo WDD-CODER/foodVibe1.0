@@ -112,7 +112,8 @@ function dataRow(row, fail) {
 function parseCase(raw, fileName, seen) {
   const id = isObject(raw) && typeof raw.id === 'string' ? raw.id : undefined
   const fail = reason => { throw new Error(`${fileName}: ${id ?? 'file'}: ${reason}`) }
-  checkKeys(raw, ['id', 'say', 'expectTools', 'expectData', 'forbidTools', 'expectReply', 'confirm'], 'a case', fail)
+  const keys = ['id', 'say', 'then', 'noSkill', 'expectTools', 'expectData', 'forbidTools', 'expectReply', 'confirm']
+  checkKeys(raw, keys, 'a case', fail)
   if (!id) fail('a case has no id')
   if (!KEBAB.test(id)) fail('the id is not kebab-case')
   if (seen.has(id)) fail('duplicate id')
@@ -121,6 +122,9 @@ function parseCase(raw, fileName, seen) {
   const say = listOf(raw.say, 'say', fail)
   if (say.length < SAY_MIN || say.length > SAY_MAX) fail(`say holds ${SAY_MIN} to ${SAY_MAX} phrasings`)
   if (!say.every(text => typeof text === 'string' && HEBREW.test(text))) fail('every say is a Hebrew text')
+
+  if (raw.then !== undefined && !(typeof raw.then === 'string' && HEBREW.test(raw.then))) fail('then is a Hebrew text')
+  if (raw.noSkill !== undefined && typeof raw.noSkill !== 'boolean') fail('noSkill is not a boolean')
 
   const expectTools = listOf(raw.expectTools, 'expectTools', fail).map(entry => toolEntry(entry, 'expectTools', fail))
   if (expectTools.length > TOOLS_MAX) fail(`at most ${TOOLS_MAX} expectTools`)
@@ -134,6 +138,8 @@ function parseCase(raw, fileName, seen) {
 
   return {
     id, say, expectTools, expectData, forbidTools,
+    then: raw.then,
+    noSkill: raw.noSkill ?? false,
     expectReply: raw.expectReply,
     confirm: raw.confirm ?? expectData.length > 0,
   }
