@@ -246,4 +246,47 @@ describe('reorder-suggestions.util', () => {
     })
     expect(reorderOrderLines([item], true)[0].expectedPrice).toBe(5 * 25)
   })
+
+  it("staff get the owner's cards (plan 1028)", () => {
+    const owned = [
+      product({
+        sources: [
+          { supplierId: 's1', price: 7 },
+          { supplierId: 's2', price: 5, packSize: 25, packUnit: 'שק', packPrice: 100 }
+        ]
+      }),
+      product({
+        _id: 'p2',
+        nameHebrew: 'שמן',
+        sources: [
+          { supplierId: 'gone', price: 1 },
+          { supplierId: 's1', price: 3 }
+        ],
+        purchaseOptions: [{ unitSymbol: 'box', conversionRate: 4, uom: 'kg', priceOverride: 10 }]
+      })
+    ]
+    // As the server sends them to staff: suppliers cheapest first, no price keys.
+    const staff = owned.map((p) => ({
+      ...p,
+      sources: [...p.sources]
+        .sort((a, b) => a.price - b.price)
+        .map(({ price: _price, packPrice: _pack, ...rest }) => rest as Product['sources'][number]),
+      purchaseOptions: p.purchaseOptions.map(({ priceOverride: _override, ...rest }) => rest)
+    }))
+    const onHand = [
+      { productId: 'p1', baseQuantity: 4, countedAt: NOW },
+      { productId: 'p2', baseQuantity: 5, countedAt: NOW }
+    ]
+    const cardsOf = (products: Product[]) =>
+      build(products, onHand).lines.map((line) => itemFor(line, line.supplierId, null))
+    const seen = (items: ReturnType<typeof cardsOf>) =>
+      items.map((i) => ({ id: i.line.productId, supplierId: i.supplierId, qty: i.qty, pack: i.pack }))
+
+    expect(seen(cardsOf(staff))).toEqual(seen(cardsOf(owned)))
+    expect(seen(cardsOf(staff))).toEqual([
+      { id: 'p1', supplierId: 's2', qty: 25, pack: { count: 1, size: 25, unit: 'שק' } },
+      { id: 'p2', supplierId: 's1', qty: 8, pack: { count: 2, size: 4, unit: 'box' } }
+    ])
+    expect(cardsOf(staff).map((i) => i.cost)).toEqual([null, null])
+  })
 })
