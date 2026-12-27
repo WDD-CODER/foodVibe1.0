@@ -67,6 +67,28 @@ src/app/pages/menu-intelligence/components/supplier-orders/supplier-orders.compo
 src/app/pages/menu-intelligence/components/supplier-orders/supplier-orders.component.spec.ts
 docs/brain/gotchas.md
 docs/brain/component-families.md
+server/test/event-payments.test.js
+server/test/restaurant-registry.test.js
+src/app/core/engine/event-plan.service.spec.ts
+src/app/core/engine/plan-snapshot.spec.ts
+src/app/core/engine/portions-plan.spec.ts
+src/app/core/resolvers/product.resolver.spec.ts
+src/app/core/services/export.service.spec.ts
+src/app/core/services/kitchen-state.service.spec.ts
+src/app/core/services/menu-dish-cost.service.spec.ts
+src/app/core/services/menu-export.service.spec.ts
+src/app/core/services/menu-intelligence.service.spec.ts
+src/app/core/services/metadata-registry.service.spec.ts
+src/app/core/services/plan-snapshot.service.spec.ts
+src/app/core/services/product-data.service.spec.ts
+src/app/core/services/recipe-cost.service.spec.ts
+src/app/core/services/recipe-export.service.spec.ts
+src/app/core/services/scaling.service.spec.ts
+src/app/core/utils/data-quality.util.spec.ts
+src/app/core/utils/prep-sheet-groups.util.spec.ts
+src/app/core/utils/purchase-orders.util.spec.ts
+src/app/core/utils/shopping-list-table.util.spec.ts
+src/app/core/utils/stock-offset.util.spec.ts
 ```
 
 ## Read Scope
