@@ -35,7 +35,7 @@ const TEXTS: Record<string, string> = {
 }
 
 function event(_id: string, name: string, eventDate: string): MenuEvent {
-  return { _id, name, eventDate, guestCount: 50, stage: 'confirmed' } as unknown as MenuEvent
+  return { _id, name, eventDate, guestCount: 50, stage: 'deposit_paid' } as unknown as MenuEvent
 }
 
 let planLineCost: number | null = 99.5

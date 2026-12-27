@@ -41,13 +41,10 @@ export class PlanSnapshotService {
     const pricing = computeEventPricing(full, toPricingEvent(event, portions), settings)
     // Plan 925: the order card with the counted stock taken off (sheet default: stock on, nothing put back to full).
     const now = Date.now()
-    const self = { ...event, _id: '_id' in event ? event._id : '' }
-    const taken = stockTakenByOthers(
-      onHand,
-      [self],
-      this.menuEventData_.allMenuEvents_(),
-      (e) => (e === self ? full : this.eventPlan_.planFor(e)),
-      now
+    // A snapshot is stored when ordering starts, so its event is an approved one (its stage may still be the old one).
+    const self = { ...event, _id: '_id' in event ? event._id : '', stage: 'ordering' as const }
+    const taken = stockTakenByOthers(onHand, [self], this.menuEventData_.allMenuEvents_(), (e) =>
+      e === self ? full : this.eventPlan_.planFor(e)
     )
     const orders = buildOrdersAfterStock(
       full,

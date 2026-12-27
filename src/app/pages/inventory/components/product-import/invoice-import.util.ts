@@ -189,7 +189,7 @@ export function isRowZeroRated(
   row: Pick<PreviewRow, 'vatZeroRated' | 'category' | 'name'>,
   product: VatProduct | null | undefined
 ): boolean {
-  return row.vatZeroRated ?? isZeroRatedProduct(product ?? { categories: [row.category], nameHebrew: row.name })
+  return row.vatZeroRated ?? isZeroRatedProduct(product ?? { categories: [row.category] }, row.name)
 }
 
 /** The invoice as the VAT rule reads it: its printed totals, and each kept row's line with the mark it will be saved with. */

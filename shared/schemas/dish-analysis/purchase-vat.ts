@@ -1,6 +1,6 @@
 /**
  * The VAT of what the business buys. One rule for the accountant file, the month's purchases and the prices an invoice
- * saves. Some goods carry no VAT (in Israel: fresh fruit, vegetables and herbs that were not processed), so VAT belongs
+ * saves. Some goods carry no VAT (in Israel: fresh fruit, vegetables and herbs, whole and with no work done on them), so VAT belongs
  * to a line, not to a whole invoice. Pure functions.
  */
 
@@ -36,6 +36,21 @@ const PROCESSED_NAME = new RegExp(
   ].join('|'),
   'i'
 )
+/** Any work done on it before it was sold (cut, peeled, washed, cooked) counts as processed (the owner's rule). */
+const WORKED_NAME = new RegExp(
+  [
+    'חתוכ|חתוך|קצוצ|קצוץ|קלופ|קלוף|מקולפ|מקולף|שטופ|שטוף|רחוצ|רחוץ|פרוס|חצוי|מגולע|מגורענ|מבושל|מאודה|חלוט|צלוי|מעושן|ואקום',
+    words(
+      [
+        "נקי|נקייה|נקיה|נקיים|נקיות|מנוקה|מנוקים|מנוקות|מפורק|מפורקת|מפורקים|מפורקות|חתיכות|קוביות|רצועות|טבעות|פלח|פלחים|פלחי|גפרורים|ג'וליאן",
+        'peeled|cut|precut|sliced|diced|cubed|chopped|minced|shredded|grated|julienned?|washed|prewashed|trimmed|halved|cooked|roasted'
+      ].join('|')
+    ).source
+  ].join('|'),
+  'i'
+)
+/** "Not peeled" is the whole vegetable. */
+const NOT_WORKED = /(?:^|\s)(?:לא|ללא|בלי|not)\s+[^\s,]+/gi
 /** Sour is pickled, except a fruit that is sour by nature. */
 const SOUR = words('חמוץ|חמוצה|חמוצים|חמוצות')
 const SOUR_BUT_FRESH = words('תפוח|תפוחי|תפוחים|דובדבן|דובדבנים|אוכמניות')
@@ -57,18 +72,28 @@ export interface VatProduct {
 export function isFreshProduce(categories: readonly string[] | undefined, name = ''): boolean {
   const list = (categories ?? []).map((c) => c.replace(/_/g, ' '))
   if (!list.some((c) => FRESH_CATEGORY.test(c)) || list.some((c) => PROCESSED_CATEGORY.test(c))) return false
+  return !isProcessedName(name)
+}
+
+/** Does a name say that the goods are more than the whole, raw fruit, vegetable or herb? */
+function isProcessedName(name: string): boolean {
   const text = name
     .replace(/[׳’‘`]/g, "'")
     .replace(/["״]/g, '')
     .replace(SALAD_LEAVES, 'עלים')
-  if (PROCESSED_NAME.test(text) || DISCOUNT.test(text)) return false
-  if (SOUR.test(text) && !SOUR_BUT_FRESH.test(text)) return false
-  return !DRY.test(text) || DRY_BUT_FRESH.test(text)
+  if (PROCESSED_NAME.test(text) || DISCOUNT.test(text) || WORKED_NAME.test(text.replace(NOT_WORKED, ' '))) return true
+  if (SOUR.test(text) && !SOUR_BUT_FRESH.test(text)) return true
+  return DRY.test(text) && !DRY_BUT_FRESH.test(text)
 }
 
-/** Is the product bought with no VAT: the owner's choice, else the default of its category. */
-export function isZeroRatedProduct(product: VatProduct): boolean {
-  return product.vatZeroRated ?? isFreshProduce(product.categories, product.nameHebrew)
+/**
+ * Is the product bought with no VAT: the owner's choice, else the default of its category and name. `printedName` is
+ * what an invoice line calls it: "peeled carrot" carries VAT, also when it was matched to the product "carrot".
+ */
+export function isZeroRatedProduct(product: VatProduct, printedName = ''): boolean {
+  return (
+    product.vatZeroRated ?? (isFreshProduce(product.categories, product.nameHebrew) && !isProcessedName(printedName))
+  )
 }
 
 export interface VatLine {

@@ -62,7 +62,7 @@ interface CardView {
     /** Plan 940: the line price; null for staff or when the price is unknown. */
     price: string | null
     covered: boolean
-    /** Stock that earlier events outside the unit use; null when none. */
+    /** Stock that approved events outside the unit use first; null when none. */
     taken: string | null
   }[]
   /** Plan 940: the card total for a money role ('≥' first when a line has no price); null for staff. */

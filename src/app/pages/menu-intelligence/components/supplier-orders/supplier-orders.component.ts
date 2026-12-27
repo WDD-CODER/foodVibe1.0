@@ -184,14 +184,10 @@ export class SupplierOrdersComponent {
   protected readonly canSaveMove_ = computed(() => !!this.event()._id && !!this.stored_())
   /** Plan 836: the stored event's id for the shopping sheet; null while the event is not saved. */
   protected readonly shoppingEventId_ = computed(() => this.stored_()?._id ?? null)
-  /** Shelf stock that earlier events use: it is not offered to this one. */
+  /** Shelf stock that approved events use first: it is not offered to this one. */
   private readonly taken_ = computed(() =>
-    stockTakenByOthers(
-      this.onHand_(),
-      [this.event()],
-      this.menuEventData_.allMenuEvents_(),
-      (e) => (e._id === this.event()._id ? this.plan_() : this.eventPlan_.planFor(e)),
-      this.now_().getTime()
+    stockTakenByOthers(this.onHand_(), [this.event()], this.menuEventData_.allMenuEvents_(), (e) =>
+      e._id === this.event()._id ? this.plan_() : this.eventPlan_.planFor(e)
     )
   )
   /** The stock this sheet takes off, with the chef's switches; the self-shopping list reads the same. */
@@ -362,7 +358,7 @@ export class SupplierOrdersComponent {
     return `${q.qty} ${unitLabel(q.unit, this.t_)}`
   }
 
-  /** The stock earlier events use, and which events. */
+  /** The stock approved events use first, and which events. */
   protected takenText(taken: StockTaken, line: RawLine): string {
     return this.t_('stock_offset_taken')
       .replace('{qty}', this.qtyText(taken.qty, line.unit))

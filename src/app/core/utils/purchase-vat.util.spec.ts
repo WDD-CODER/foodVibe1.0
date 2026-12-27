@@ -49,6 +49,13 @@ describe('purchase VAT', () => {
     expect(isZeroRatedProduct({ vatZeroRated: true, categories: ['meat'] })).toBeTrue()
   })
 
+  it('a printed name that says peeled or cut carries VAT, also when the matched product is the whole vegetable', () => {
+    const carrot = { categories: ['vegetables'], nameHebrew: 'גזר' }
+    expect(isZeroRatedProduct(carrot, 'גזר טרי')).toBe(true)
+    expect(isZeroRatedProduct(carrot, 'גזר קלוף')).toBe(false)
+    expect(isZeroRatedProduct({ ...carrot, vatZeroRated: true }, 'גזר קלוף')).toBe(true)
+  })
+
   it('a mixed invoice is right by its lines, by its printed VAT, and with prices that include VAT', () => {
     expect(split({ lines: [zero(1000), std(500)], vatIncluded: false })).toEqual([1500, 1590])
     expect(split({ lines: [std(1000), std(500)], vatIncluded: false, vatAmount: 90, total: 1590 })).toEqual([

@@ -136,7 +136,7 @@ export class InvoicesListComponent implements OnInit {
       vatRatePct: settings?.vatRatePct ?? BUSINESS_SETTINGS_DEFAULTS.vatRatePct,
       dealerType: settings?.dealerType ?? BUSINESS_SETTINGS_DEFAULTS.dealerType,
       codes: { purchases: this.codePurchases_(), inputVat: this.codeVat_(), supplier: this.codeSupplier_() },
-      isFreshLine: (line) => isZeroRatedProduct(products.get(line.productId ?? '') ?? {})
+      isFreshLine: (line) => isZeroRatedProduct(products.get(line.productId ?? '') ?? {}, line.printedName)
     })
   })
   protected readonly exportCounts_ = computed(() => this.journal_().counts)

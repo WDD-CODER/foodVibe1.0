@@ -153,15 +153,15 @@ describe('stockTakenByOthers: the shelf is shared out by event date', () => {
     { productId: 'other', baseQuantity: 3, countedAt }
   ]
   type Ev = { _id: string; name: string; eventDate?: string; stage?: EventStage; need: number }
-  const ev = (_id: string, eventDate: string | undefined, need: number, stage?: Ev['stage']): Ev => ({
+  const ev = (_id: string, eventDate: string | undefined, need: number, stage: EventStage = 'deposit_paid'): Ev => ({
     _id,
     name: _id.toUpperCase(),
     eventDate,
     need,
     stage
   })
-  const taken = (onHand: OnHandRow[], mine: Ev[], all: Ev[], now = COUNT) =>
-    stockTakenByOthers(onHand, mine, all, (e) => ({ rawLines: [line({ buyQty: e.need })] }), now)
+  const taken = (onHand: OnHandRow[], mine: Ev[], all: Ev[]) =>
+    stockTakenByOthers(onHand, mine, all, (e) => ({ rawLines: [line({ buyQty: e.need })] }))
   const order = (onHand: OnHandRow[], mine: Ev, all: Ev[]): number =>
     applyStockOffset([card([line({ buyQty: mine.need })])], onHand, new Set(), COUNT, taken(onHand, [mine], all))
       .cards[0].lines[0].buyQty
@@ -214,7 +214,7 @@ describe('stockTakenByOthers: the shelf is shared out by event date', () => {
         count,
         new Set(),
         COUNT,
-        taken(count, mine, all, at('2029-12-20T12:00:00Z'))
+        taken(count, mine, all)
       )
       return need - offset.cards[0].lines[0].buyQty
     }
@@ -225,15 +225,21 @@ describe('stockTakenByOthers: the shelf is shared out by event date', () => {
     expect(used([later], [m1, m2, later])).toBe(4)
   })
 
-  it('a past event that was never confirmed stops holding stock; a confirmed one, or one still ahead, does not', () => {
+  it('only an event the client approved holds stock, whatever its date', () => {
     const me = ev('m', '2030-01-10', 10)
-    const qty = (stage: EventStage | undefined, now: string): number =>
-      taken(shelf(10), [me], [ev('x', '2030-01-05', 10, stage), me], at(now)).get('p1')?.qty ?? 0
-    for (const stage of [undefined, 'inquiry', 'quote_sent'] as const) {
-      expect(qty(stage, '2030-01-06T08:00:00Z')).toBe(0)
-      expect(qty(stage, '2030-01-05T08:00:00Z')).toBe(10)
+    const qty = (stage: EventStage | undefined): number =>
+      taken(shelf(10), [me], [{ ...ev('x', '2030-01-05', 10), stage }, me]).get('p1')?.qty ?? 0
+    for (const stage of [undefined, 'inquiry', 'quote_sent', 'not_closed'] as const) expect(qty(stage)).toBe(0)
+    for (const stage of ['deposit_paid', 'ordering', 'execution', 'post_production', 'finished'] as const) {
+      expect(qty(stage)).toBe(10)
     }
-    expect(qty('deposit_paid', '2030-01-06T08:00:00Z')).toBe(10)
+  })
+
+  it('a menu made to try is offered only what the approved events leave, also a later one', () => {
+    const draft = ev('draft', '2030-01-05', 10, 'inquiry')
+    const sold = ev('sold', '2030-01-08', 8)
+    expect(order(shelf(10), draft, [draft, sold])).toBe(8)
+    expect(order(shelf(10), sold, [draft, sold])).toBe(0)
   })
 
   it('reads no plan without a count', () => {

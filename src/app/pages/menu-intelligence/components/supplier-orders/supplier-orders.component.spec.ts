@@ -836,10 +836,11 @@ describe('SupplierOrdersComponent', () => {
       expect(tomatoLine().querySelector('.so-stock-line')?.textContent).toContain('13.75')
     })
 
-    it('stock an earlier event uses is not offered again, and the line says who took it', async () => {
+    it('stock an approved event uses is not offered again, and the line says who took it', async () => {
       storedEvents = [
         { ...makeEvent([]), _id: 'earlier', name: 'חתונה', eventDate: '2026-11-19', stage: 'deposit_paid' },
         { ...makeEvent([]), _id: 'lost', name: 'אבוד', eventDate: '2026-11-18', stage: 'not_closed' },
+        { ...makeEvent([]), _id: 'quote', name: 'טיוטה', eventDate: '2026-11-18', stage: 'quote_sent' },
         { ...makeEvent([]), _id: 'later', name: 'מאוחר', eventDate: '2026-11-21' }
       ]
       const countedAt = new Date('2026-11-15T08:00:00Z').getTime()
@@ -851,6 +852,7 @@ describe('SupplierOrdersComponent', () => {
       expect(taken).toContain('18.75')
       expect(taken).toContain('חתונה')
       expect(taken).not.toContain('אבוד')
+      expect(taken).not.toContain('טיוטה')
       expect(taken).not.toContain('מאוחר')
     })
 

@@ -127,6 +127,13 @@ describe('goods with no VAT on a VAT-inclusive invoice', () => {
     expect([await priceOf('מלפפון'), await priceOf('חסה שטופה'), await priceOf('ביצים')]).toEqual([11.8, 10, 11.8])
   })
 
+  it('a line that says the goods were peeled or cut carries VAT; the owner can still say it does not', async () => {
+    const rows = [veg({ name: 'גזר קלוף' }), veg({ name: 'בצל קצוץ', vatZeroRated: true }), veg()].map(r => ({ ...r, price: 11.8 }))
+    await apply({ supplierId: 'supA', rows, invoice: included(3) })
+    expect([await priceOf('גזר קלוף'), await priceOf('בצל קצוץ'), await priceOf('עגבניות')]).toEqual([10, 11.8, 11.8])
+    expect((await product('בצל קצוץ')).vatZeroRated).toBe(true)
+  })
+
   it('the owner choice on the row wins, and a new product keeps it when it differs from its category', async () => {
     await apply({ supplierId: 'supA', rows: [veg({ vatZeroRated: false, price: 11.8 }), { ...oil, vatZeroRated: true }], invoice: included(2) })
     expect([await priceOf('עגבניות'), await priceOf('שמן')]).toEqual([10, 11.8])

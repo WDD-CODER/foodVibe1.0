@@ -178,7 +178,7 @@ router.post('/apply', verifyToken, (req, res, next) => {
       if (!invoice) return false
       if (typeof row?.vatZeroRated === 'boolean') return row.vatZeroRated
       const product = byName.get(normalizeProductName(nameOf(row)))
-      return product ? isZeroRatedProduct(product) : freshRow(row)
+      return product ? isZeroRatedProduct(product, nameOf(row)) : freshRow(row)
     })
 
     /** The mark an invoice line is stored with: none when it carries VAT and the owner did not say so. */

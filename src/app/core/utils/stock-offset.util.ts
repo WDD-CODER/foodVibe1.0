@@ -6,7 +6,6 @@ import type { Supplier } from '@models/supplier.model'
 import { CLOSED_FROM_INDEX, EVENT_STAGES } from '@schemas/entities'
 import { cleanFloat } from '../engine/rounding'
 import { packCount, partsOf, settleAutoSuppliers } from '../engine/supplier-choice'
-import { isListedByDefault } from './event-stage-ui.util'
 import { buildSupplierOrders, priceAtSupplier, supplierCardOrder, type SupplierOrderCard } from './supplier-orders.util'
 
 /** Plan 854: a count older than this many days is flagged as possibly out of date (it is still applied). */
@@ -27,11 +26,11 @@ export interface StockOffsetResult {
   ignored: boolean
   /** Stock covers the whole need: nothing is left to order. */
   covered: boolean
-  /** The part of the counted stock that earlier events use; `inStock` is already without it. */
+  /** The part of the counted stock that approved events use first; `inStock` is already without it. */
   taken?: StockTaken
 }
 
-/** Shelf stock (base units) that events before this one use, and their names by date. */
+/** Shelf stock (base units) that approved events use before this one, and their names by date. */
 export interface StockTaken {
   qty: number
   events: string[]
@@ -41,42 +40,41 @@ export interface StockTaken {
 
 type ClaimEvent = Pick<MenuEvent, '_id' | 'name' | 'eventDate' | 'stage'>
 
-/** Events take stock by date; one with no date comes last, and a tie goes to the older record (an unsaved one last). */
-const claimOrder = (e: ClaimEvent): string => `${e.eventDate || '9999-12-31'}|${e._id || '~'}`
+/** Approved by the client: the deposit was paid, or the event is already past that. A lost event is not. */
+const isApproved = (e: ClaimEvent): boolean =>
+  e.stage !== undefined && e.stage !== 'not_closed' && EVENT_STAGES.indexOf(e.stage) >= CLOSED_FROM_INDEX
+
+/**
+ * Approved events take stock before the others, each group by date; one with no date comes last, and a tie goes to the
+ * older record (an unsaved one last).
+ */
+const claimOrder = (e: ClaimEvent): string => `${isApproved(e) ? 0 : 1}|${e.eventDate || '9999-12-31'}|${e._id || '~'}`
 
 /** The calendar day of a count, in Israel, as an event date is written. */
 const israelDay = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jerusalem' })
 
 /**
  * What the shelf no longer has for the events in `mine` (one event, or the events of a production unit), per product.
- * The shelf is shared out by event date: each event takes what it needs from what the events before it left. Nothing
- * is stored; it is computed from the events themselves. Every event that was not lost takes its share, a finished one
- * too, because event use is never written to the stock; an event dated before the product's last count does not: that
- * count already saw what it used (an event in `mine` as well, when the group also has later ones). An event whose day
- * has passed and that was never confirmed (still a request or a quote) takes nothing either.
+ * Only events the client approved (deposit paid, or later) hold stock: a menu made to try, or a quote that was sent,
+ * holds nothing, and its own list is offered only what the approved events leave. The shelf is shared out by event date:
+ * each event takes what it needs from what the events before it left. Nothing is stored; it is computed from the events
+ * themselves. A finished event takes its share too, because event use is never written to the stock; an event dated
+ * before the product's last count does not: that count already saw what it used (an event in `mine` as well, when the
+ * group also has later ones).
  */
 export function stockTakenByOthers<E extends ClaimEvent>(
   onHand: readonly OnHandRow[],
   mine: readonly E[],
   all: readonly E[],
-  planOf: (event: E) => Pick<EventPlan, 'rawLines'>,
-  now: number = Date.now()
+  planOf: (event: E) => Pick<EventPlan, 'rawLines'>
 ): Map<string, StockTaken> {
   const taken = new Map<string, StockTaken>()
   if (onHand.length === 0 || mine.length === 0) return taken
   const mineIds = new Set(mine.map((e) => e._id))
-  const today = israelDay.format(now)
-  const isStale = (e: E): boolean =>
-    !!e.eventDate && e.eventDate < today && EVENT_STAGES.indexOf(e.stage ?? 'inquiry') < CLOSED_FROM_INDEX
   const last = mine.map(claimOrder).sort().at(-1) ?? ''
   const oldestCount = israelDay.format(Math.min(...onHand.map((r) => r.countedAt)))
   const others = all.filter(
-    (e) =>
-      !mineIds.has(e._id) &&
-      isListedByDefault(e.stage) &&
-      !isStale(e) &&
-      claimOrder(e) < last &&
-      (!e.eventDate || e.eventDate >= oldestCount)
+    (e) => !mineIds.has(e._id) && isApproved(e) && claimOrder(e) < last && (!e.eventDate || e.eventDate >= oldestCount)
   )
   if (others.length === 0 && mine.length === 1) return taken
   const claims = [...others, ...mine]
@@ -173,7 +171,7 @@ const autoQtyOf = (line: RawLine): number =>
  * touched. A product's stock is spent once, in list order; the later line gets what is left, and amounts whose
  * supplier nobody chose come after all the others (as `settleAutoSuppliers` reckons). A product in
  * `ignoredProductIds` keeps its full amount and spends nothing. `taken` (see `stockTakenByOthers`) is stock that
- * earlier events use: it is not offered here. With `productsById` a changed line is priced again in the pack that is
+ * approved events use first: it is not offered here. With `productsById` a changed line is priced again in the pack that is
  * cheapest for what is left to buy.
  */
 export function applyStockOffset(
