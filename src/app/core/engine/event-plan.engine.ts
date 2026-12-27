@@ -5,9 +5,9 @@ import { optionRateInBase } from '../utils/purchase-option-rate.util'
 import {
   isLineCostEstimated,
   lineInBase,
+  lineToBuy,
   recipeLineCost,
   recipeLineCostAt,
-  trimYield,
   type ProductLine
 } from '../utils/product-line-cost.util'
 import type {
@@ -33,7 +33,10 @@ interface Contribution {
   product: Product | null
   name: string
   unit: string
+  /** The amount as the recipe writes it, in `unit`. */
   net: number
+  /** What has to be bought for it, in `unit` (trim included). */
+  buy: number
   /** The recipe's own product row, priced after the walk; missing = not a product with a known amount. */
   line?: ProductLine
   status: RawLineStatus
@@ -50,6 +53,7 @@ interface LineAcc {
   name: string
   unit: string
   net: number
+  buy: number
   /** The sum of its contributions' costs; null as soon as one has none. */
   cost: number | null
   status: RawLineStatus
@@ -109,7 +113,7 @@ export function computeEventPlan(input: EventPlanInput): EventPlan {
   const boughtOf = (product: Product): { chosen: string | null; qty: number }[] =>
     [...lines.values()]
       .filter((l) => l.status === 'ok' && l.productId === product._id)
-      .map((l) => ({ chosen: l.recipeSupplierId, qty: l.net / trimYield(product) }))
+      .map((l) => ({ chosen: l.recipeSupplierId, qty: l.buy }))
 
   /**
    * The supplier for the unpicked amount: where it adds least to what the event already buys there, in whole packs.
@@ -263,6 +267,7 @@ export function computeEventPlan(input: EventPlanInput): EventPlan {
         name,
         unit,
         net: amount,
+        buy: amount,
         status: 'unlinked',
         recipeId: recipe._id,
         recipeSupplierId: null
@@ -282,6 +287,7 @@ export function computeEventPlan(input: EventPlanInput): EventPlan {
           name: product.nameHebrew,
           unit,
           net: amount,
+          buy: amount,
           status: 'no_conversion',
           recipeId: recipe._id,
           recipeSupplierId: null
@@ -295,6 +301,7 @@ export function computeEventPlan(input: EventPlanInput): EventPlan {
           name: product.nameHebrew,
           unit: product.baseUnit || 'gram',
           net: base,
+          buy: lineToBuy(product, line, units) ?? base,
           line,
           status: 'ok',
           recipeId: recipe._id,
@@ -342,6 +349,7 @@ export function computeEventPlan(input: EventPlanInput): EventPlan {
       name: (ing.nameSnapshot ?? '').trim() || ref,
       unit,
       net: amount,
+      buy: amount,
       status: 'deleted',
       recipeId: recipe._id,
       recipeSupplierId: null
@@ -404,6 +412,7 @@ export function computeEventPlan(input: EventPlanInput): EventPlan {
         const acc = lines.get(c.key)
         if (acc) {
           acc.net += c.net
+          acc.buy += c.buy
         } else {
           lines.set(c.key, {
             key: c.key,
@@ -412,6 +421,7 @@ export function computeEventPlan(input: EventPlanInput): EventPlan {
             name: c.name,
             unit: c.unit,
             net: c.net,
+            buy: c.buy,
             cost: 0,
             status: c.status,
             dishIds: new Set(),
@@ -470,7 +480,7 @@ export function computeEventPlan(input: EventPlanInput): EventPlan {
       continue
     }
     const product = acc.product
-    const buyQty = acc.net / trimYield(product)
+    const buyQty = acc.buy
     const price = priceOf(product, acc.recipeSupplierId)
     const line: RawLine = {
       productId: acc.productId,

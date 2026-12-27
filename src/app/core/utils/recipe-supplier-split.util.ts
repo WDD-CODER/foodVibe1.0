@@ -1,7 +1,7 @@
 import { cheapestSupplier, chooseSupplier, type CheapestOptions, type OrderedProduct } from '../engine/supplier-choice'
 import type { Product } from '@models/product.model'
 import type { UnitRates } from '@schemas/units/to-base'
-import { lineInBase, trimYield } from './product-line-cost.util'
+import { lineToBuy } from './product-line-cost.util'
 
 /** One supplier's part of a recipe's shopping list; `supplierId` is null on the «no supplier» section. */
 export interface SupplierSection<T> {
@@ -42,9 +42,8 @@ export function supplierIdsOfRows(
   const needs = new Map<string, { qty: number; already: Map<string, number> }>()
   for (const row of rows) {
     const product = row.productId ? productsById.get(row.productId) : undefined
-    const base = product ? lineInBase(product, { ...row, supplierId: row.chosenSupplierId }, units) : null
-    if (!product || base == null) continue
-    const qty = base / trimYield(product)
+    const qty = product ? lineToBuy(product, { ...row, supplierId: row.chosenSupplierId }, units) : null
+    if (!product || qty == null) continue
     const need = needs.get(product._id) ?? { qty: 0, already: new Map<string, number>() }
     const chosen = chooseSupplier(product, row.chosenSupplierId).supplierId
     if (chosen) need.already.set(chosen, (need.already.get(chosen) ?? 0) + qty)

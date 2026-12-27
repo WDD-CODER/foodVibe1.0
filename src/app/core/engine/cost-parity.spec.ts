@@ -130,7 +130,7 @@ const sauce = makeRecipe({
   ],
   ingredients: [at(productIng('tomato', 1, 'box'), 'B'), productIng('tahini', 1, 'jar')]
 })
-/** Marinade, 1000 g: 500 g of sauce (16.25) and one whole fish (350 / 0.6). */
+/** Marinade, 1000 g: 500 g of sauce (16.25) and one whole fish as bought (350). */
 const marinade = makeRecipe({
   _id: 'marinade',
   nameHebrew: 'מרינדה',
@@ -145,12 +145,13 @@ interface Case {
   ingredients: Ingredient[]
   /** The cost of one dish, worked out by hand. */
   cost: number
-  /** Kilos (or the base unit) to buy of the first product, trim included. */
+  /** Kilos (or the base unit) to buy of the first product, with the trim of a weighed amount. */
   buy?: number
   partial?: boolean
 }
 
-const FISH = 350 / 0.6
+/** A counted amount is as bought: 1 fish is one fish, whatever is left of it after trimming. */
+const FISH = 350
 const CASES: Case[] = [
   { name: 'a box of 10 kg from supplier B', ingredients: [at(productIng('tomato', 1, 'box'), 'B')], cost: 50, buy: 10 },
   { name: 'a box of 5 kg from supplier A', ingredients: [at(productIng('tomato', 1, 'box'), 'A')], cost: 25, buy: 5 },
@@ -165,7 +166,7 @@ const CASES: Case[] = [
     name: 'a whole fish with its own price, 60% yield',
     ingredients: [productIng('salmon', 1, 'fish')],
     cost: FISH,
-    buy: 5 / 0.6
+    buy: 5
   },
   { name: 'the same fish by kg', ingredients: [productIng('salmon', 5, 'kg')], cost: 400 / 0.6, buy: 5 / 0.6 },
   { name: 'the same fish by gram', ingredients: [productIng('salmon', 600, 'gram')], cost: 80, buy: 1 },
@@ -173,7 +174,7 @@ const CASES: Case[] = [
     name: 'one fish and one kg of it in the same dish',
     ingredients: [productIng('salmon', 1, 'fish'), productIng('salmon', 1, 'kg')],
     cost: FISH + 80 / 0.6,
-    buy: 10
+    buy: 5 + 1 / 0.6
   },
   {
     name: "a sack at the listed supplier's own price",
@@ -194,20 +195,20 @@ const CASES: Case[] = [
     cost: 7,
     buy: 1
   },
-  { name: 'eggs by the piece', ingredients: [productIng('egg', 9, 'unit')], cost: 15, buy: 10 },
+  { name: 'eggs by the piece', ingredients: [productIng('egg', 9, 'unit')], cost: 13.5, buy: 9 },
   {
     name: 'eggs by the tray, with its own price',
     ingredients: [productIng('egg', 1, 'tray')],
-    cost: 30,
-    buy: 30 / 0.9
+    cost: 27,
+    buy: 30
   },
   { name: 'a jar written in grams', ingredients: [productIng('tahini', 2, 'jar')], cost: 30, buy: 1 },
   { name: 'a crate price is the only price: by kg', ingredients: [productIng('lemon', 0.4, 'kg')], cost: 4, buy: 0.8 },
   {
     name: 'a crate price is the only price: by crate',
     ingredients: [productIng('lemon', 1, 'crate')],
-    cost: 100,
-    buy: 20
+    cost: 50,
+    buy: 10
   },
   { name: 'a price with no supplier, in gr', ingredients: [productIng('salt', 250, 'gr')], cost: 0.5, buy: 0.25 },
   {
@@ -342,6 +343,25 @@ describe('cost parity: recipe page and event', () => {
     expect(planOf(dish, 1).rawLines[0].purchase).toEqual({ unit: 'box', count: 1 })
   })
 
+  it('one whole fish orders one fish, and 40 dishes order 40', () => {
+    const dish = dishOf({ name: 'fish', ingredients: [productIng('salmon', 1, 'fish')], cost: FISH })
+    expect(planOf(dish, 1).rawLines[0].purchase).toEqual({ unit: 'fish', count: 1 })
+    expect(planOf(dish, 40).rawLines[0].purchase).toEqual({ unit: 'fish', count: 40 })
+  })
+
+  it('a spoon of a trimmed product is a measure, not a whole piece, also when the product says how much it weighs', () => {
+    const garlic = makeProduct({
+      ...lemon,
+      _id: 'garlic',
+      purchaseOptions: [{ unitSymbol: 'כף', conversionRate: 10, uom: 'gram' }],
+      sources: [from('A', 20)]
+    })
+    const dish = dishOf({ name: 'garlic', ingredients: [productIng('garlic', 5, 'כף')], cost: 2 })
+    const plan = computeEventPlan(makeInput(makeEvent([{ recipeId: 'dish', derivedPortions: 1 }]), [garlic], [dish]))
+    expect(plan.rawLines[0].buyQty).toBeCloseTo(0.1, 8)
+    expect(plan.eventFoodCost).toBeCloseTo(2, 8)
+  })
+
   it('the order names no pack that its supplier does not sell', () => {
     const dish = dishOf({ name: 'order', ingredients: [productIng('rice', 4, 'kg')], cost: 28 })
     const [line] = planOf(dish, 1).rawLines
@@ -376,6 +396,9 @@ describe('cost parity: recipe page and event', () => {
     expect(
       recipeCost.computeTotalBrutoWeightG([{ amount_net: 3, unit: 'kg', referenceId: 'salmon', item_type: 'product' }])
     ).toBeCloseTo(5000, 8)
+    const fish = { amount_net: 1, unit: 'fish', referenceId: 'salmon', item_type: 'product' }
+    expect(recipeCost.computeTotalBrutoWeightG([fish])).toBeCloseTo(5000, 8)
+    expect(recipeCost.computeTotalWeightG([fish])).toBeCloseTo(3000, 8)
   })
 
   /** Random products with unpriced and deleted suppliers: the food that is ordered × its price is the cost shown. */
@@ -422,8 +445,9 @@ describe('cost parity: recipe page and event', () => {
       const shares = list.length
         ? list.map((s) => ({ kg: kgAt(s.supplierId), price: s.price || average }))
         : [{ kg: kgAt(picked), price: 0 }]
-      const mean = (values: number[]): number =>
-        values.reduce((sum, v) => sum + v, 0) / values.length / product.yieldFactor
+      // A box is as bought; a weight is what is left after trimming.
+      const left = unit === 'box' ? 1 : product.yieldFactor
+      const mean = (values: number[]): number => values.reduce((sum, v) => sum + v, 0) / values.length / left
       const food = mean(shares.map((s) => s.kg))
       const cost = priced.length ? mean(shares.map((s) => s.kg * s.price)) : 0
       const partial = !priced.length || (chosen.length > 0 && !(chosen[0].price > 0))

@@ -4,10 +4,10 @@
  */
 import type { Product, PurchaseOption_ } from '@models/product.model'
 import type { UnitRates } from '@schemas/units/to-base'
-import { lineInBase } from './product-line-cost.util'
+import { lineToBuy } from './product-line-cost.util'
 
 export { purchaseOptionFor } from '@schemas/units/to-base'
-export { pricedSupplierIds } from './product-line-cost.util'
+export { isRecipeMeasureUnit, pricedSupplierIds } from './product-line-cost.util'
 
 /** The registry as the shared unit rule reads it: rates plus "is this key known". */
 export type UnitLookup = UnitRates & { has(key: string): boolean }
@@ -16,39 +16,6 @@ export type UnitLookup = UnitRates & { has(key: string): boolean }
 export interface LineUnit {
   unit: string
   supplierId?: string | null
-}
-
-const RECIPE_MEASURES = new Set([
-  'tablespoon',
-  'tbsp',
-  'teaspoon',
-  'tsp',
-  'cup',
-  'pinch',
-  'gram',
-  'gr',
-  'grams',
-  'g',
-  'kg',
-  'ml',
-  'milliliter',
-  'liter',
-  'l',
-  'כף',
-  'כפית',
-  'כוס',
-  'קורט',
-  'גרם',
-  'ק"ג',
-  'קילו',
-  'ליטר',
-  'מ"ל',
-  'מיליליטר'
-])
-
-/** Plan 930: true for a recipe measure (spoon, cup, pinch, gram, kg, ml, liter): never an order pack. */
-export function isRecipeMeasureUnit(symbol: string | null | undefined): boolean {
-  return RECIPE_MEASURES.has((symbol ?? '').trim().toLowerCase())
 }
 
 type WithOptions = Pick<Product, 'purchaseOptions'>
@@ -71,7 +38,8 @@ export function sharedSymbolSupplierIds(product: WithOptions, unit: string): str
 
 /**
  * The same quantity of food in another unit, rounded to 4 decimals (20 kg → 2 sacks of 10 kg); null when either
- * unit is one the product does not know, so the caller keeps the amount.
+ * unit is one the product does not know, so the caller keeps the amount. The food that is bought stays the same: 1 whole
+ * fish of 5 kg with 60% left after trimming is 3 kg.
  */
 export function convertLineAmount(
   product: Product,
@@ -80,8 +48,8 @@ export function convertLineAmount(
   to: LineUnit,
   units: UnitLookup
 ): number | null {
-  const fromRate = lineInBase(product, { amount: 1, ...from }, units)
-  const toRate = lineInBase(product, { amount: 1, ...to }, units)
+  const fromRate = lineToBuy(product, { amount: 1, ...from }, units)
+  const toRate = lineToBuy(product, { amount: 1, ...to }, units)
   if (!fromRate || !toRate) return null
   return Math.round(((amount * fromRate) / toRate) * 10000) / 10000
 }

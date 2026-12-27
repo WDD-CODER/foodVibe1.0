@@ -4,10 +4,11 @@
  * - A unit is read by the supplier the line belongs to (`toBase`). With none picked, the food and the money are both the
  *   mean over the same suppliers (`lineSuppliers`), so the cost is always the price of the food that is ordered.
  *   Which suppliers those are never depends on prices: staff get no prices, and must cook the same amount of food.
- * - A recipe amount is what is left after trimming: buying it takes amount ÷ yield, whatever the unit or its price.
+ * - A weight or a volume in a recipe is what is left after trimming, so buying it takes amount ÷ yield. Anything counted
+ *   (1 fish, 1 box, 3 onions) is taken as it is bought, so it is never divided (the owner's rule).
  */
 import type { Product } from '@models/product.model'
-import { purchaseOptionFor, optionRateInBase, toBase, type UnitRates } from '@schemas/units/to-base'
+import { normalizeUnit, purchaseOptionFor, optionRateInBase, toBase, type UnitRates } from '@schemas/units/to-base'
 import { chooseSupplier } from '../engine/supplier-choice'
 
 /** An amount as typed, and the supplier picked for it (null / absent = none). */
@@ -20,6 +21,44 @@ export interface ProductLine {
 /** The share of a bought amount that is left after trimming (0 or missing = all of it). */
 export function trimYield(product: Pick<Product, 'yieldFactor'>): number {
   return product.yieldFactor > 0 ? product.yieldFactor : 1
+}
+
+const RECIPE_MEASURES = new Set([
+  'tablespoon',
+  'tbsp',
+  'teaspoon',
+  'tsp',
+  'cup',
+  'pinch',
+  'gram',
+  'gr',
+  'grams',
+  'g',
+  'kg',
+  'ml',
+  'milliliter',
+  'liter',
+  'l',
+  'כף',
+  'כפית',
+  'כוס',
+  'קורט',
+  'גרם',
+  'ק"ג',
+  'קילו',
+  'ליטר',
+  'מ"ל',
+  'מיליליטר'
+])
+
+/** Plan 930: true for a recipe measure (spoon, cup, pinch, gram, kg, ml, liter): never an order pack. */
+export function isRecipeMeasureUnit(symbol: string | null | undefined): boolean {
+  return RECIPE_MEASURES.has((symbol ?? '').trim().toLowerCase())
+}
+
+/** What a recipe amount in this unit is divided by to buy it: the trim for a measure (gram, liter, spoon), nothing for a count. */
+function lineYield(product: Product, unit: string): number {
+  return isRecipeMeasureUnit(normalizeUnit(unit)) ? trimYield(product) : 1
 }
 
 function unique(ids: string[]): string[] {
@@ -50,9 +89,15 @@ function mean(values: (number | null)[]): number | null {
   return known.reduce((sum, v) => sum + v, 0) / known.length
 }
 
-/** The line in the product's base unit; null when the product has no size for the unit. */
+/** The line in the product's base unit, as it is written (a count is not trimmed yet); null when the product has no size for the unit. */
 export function lineInBase(product: Product, line: ProductLine, units: UnitRates): number | null {
   return mean(lineSuppliers(product, line.supplierId).map((id) => toBase(line.amount, line.unit, product, units, id)))
+}
+
+/** What has to be bought for a recipe line, in the product's base unit; null when the product has no size for the unit. */
+export function lineToBuy(product: Product, line: ProductLine, units: UnitRates): number | null {
+  const base = lineInBase(product, line, units)
+  return base == null ? null : base / lineYield(product, line.unit)
 }
 
 /** True when the line's amount and cost are an average of different sizes: the supplier should be picked. */
@@ -142,10 +187,10 @@ export function isLineCostEstimated(product: Product, line: ProductLine): boolea
   )
 }
 
-/** What a recipe's amount (after trimming) costs. null = no price, or no size for the unit. */
+/** What a recipe's amount costs, trim included. null = no price, or no size for the unit. */
 export function recipeLineCost(product: Product, line: ProductLine, units: UnitRates): number | null {
   const cost = mean(lineSuppliers(product, line.supplierId).map((id) => costAtSupplier(product, line, id, units)))
-  return cost == null ? null : cost / trimYield(product)
+  return cost == null ? null : cost / lineYield(product, line.unit)
 }
 
 /** The same food as `line`, bought from another supplier: its own price of that unit when it has one, else its base price. */
@@ -156,5 +201,5 @@ export function recipeLineCostAt(
   units: UnitRates
 ): number | null {
   const cost = costOfFood(product, lineInBase(product, line, units), line.unit, supplierId, units)
-  return cost == null ? null : cost / trimYield(product)
+  return cost == null ? null : cost / lineYield(product, line.unit)
 }

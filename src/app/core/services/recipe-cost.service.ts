@@ -10,6 +10,7 @@ import {
   isLineCostEstimated,
   boughtCost,
   lineInBase,
+  lineToBuy,
   recipeLineCost,
   trimYield,
   type ProductLine
@@ -292,8 +293,9 @@ export class RecipeCostService {
           const baseKey = (UNIT_ALIASES[product.baseUnit] ?? product.baseUnit).toLowerCase()
           if (baseKey === 'gram' || baseKey === 'kg' || MASS_UNITS.has(baseKey)) {
             const line = { amount: net, unit: symbol, supplierId: row.supplierId }
-            const amountInBaseUnits = lineInBase(product, line, this.unitRegistry_)
-            if (amountInBaseUnits != null) return amountInBaseUnits * (baseKey === 'kg' ? 1000 : 1)
+            // A whole fish or box is as bought: its weight here is what is left of it after trimming.
+            const toBuy = lineToBuy(product, line, this.unitRegistry_)
+            if (toBuy != null) return toBuy * trimYield(product) * (baseKey === 'kg' ? 1000 : 1)
           }
         }
       }

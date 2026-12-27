@@ -25,7 +25,9 @@ export interface RawLine {
   name: string
   /** The product's base unit (the ingredient's own unit on an unlinked, deleted or no_conversion line). */
   unit: string
+  /** The recipes' amounts as they are written: a weight after trimming, a whole fish or box as bought. */
   netQty: number
+  /** What has to be bought, trim included. */
   buyQty: number
   purchase?: { unit: string; count: number }
   /** Plan 843: the whole packs this line is ordered in at its supplier ('' unit = no pack name; shown as the default word). */

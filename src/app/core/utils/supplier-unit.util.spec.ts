@@ -73,6 +73,16 @@ describe('supplier-unit util (plan 889)', () => {
   })
 
   describe('convertLineAmount', () => {
+    it('one whole fish of 5 kg with 60% left is 3 kg of cleaned fish: the same food is bought', () => {
+      const fish = {
+        ...rice(),
+        yieldFactor: 0.6,
+        purchaseOptions: [{ unitSymbol: 'fish', conversionRate: 5, uom: 'kg' }]
+      } as Product
+      expect(convertLineAmount(fish, 1, { unit: 'fish' }, { unit: 'kg' }, units)).toBe(3)
+      expect(convertLineAmount(fish, 3000, { unit: 'gram' }, { unit: 'fish' }, units)).toBe(1)
+    })
+
     it('turns 20 kg into 2 sacks of 10 kg', () => {
       expect(convertLineAmount(rice(), 20, { unit: 'kg' }, { unit: 'שק', supplierId: 'a' }, units)).toBe(2)
     })
