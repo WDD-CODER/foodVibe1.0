@@ -68,3 +68,8 @@ Gemini before Gemini tokens are spent.
 - Each report row now keeps `reply` and `question`; a case may carry `then:` (the answer to the one question),
   `noSkill: true` (reads) and `anyOrder: true` on lookups. The test strength rule heads `scripts/operator-sim/README.md`.
 - The last full Claude stand-in run (2026-12-26, before this plan) passed 33 of 73.
+
+## Unit on the card, more phrasings (plan 1025)
+- A missing unit or category is a step on the same card, before the product (J1, owner only). A new unit asks its gram rate.
+- Recorded answers: `EVALS: pass 138/138` (`node scripts/operator-sim/run-evals.mjs --model replay`), 65 new phrasings.
+- Claude stand-in on the three transcript cases only (2026-12-27): `EVALS: FAIL 8/9`. `product-answers-carried #2` made no card: the reply said the product tools were not available.

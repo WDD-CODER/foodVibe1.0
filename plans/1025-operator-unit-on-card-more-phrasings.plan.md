@@ -98,11 +98,11 @@ Runs only when `scope-check.mjs --drift` reports `REALITY: drift`. Symbols: the 
 
 ## Atomic Sub-tasks
 
-- [ ] C1: Put a missing unit or category on the same card before the product — owner only, gram rate asked, term usable by the product step — server/operator/skills/products.md, the propose-tools file, server/test/operator-write-tools.test.js
-- [ ] C2: Send menu, invoice and price-list photos to their import page with a link button — show_link — server/operator/skills/**, server/services/operator-prompt.js
-- [ ] C3: Turn the Human's conversation into scenario tests — three multi-turn cases with recorded answers — server/operator/evals/**
-- [ ] C4: Add at least ten new phrasings per skill so wording changes are caught — short, long, slang, typos, many facts — server/operator/evals/**
-- [ ] C5: Record the evidence — replay count, the stand-in count on the transcript cases — this plan's Execution Notes, docs/operator/program.md
+- [x] C1: Put a missing unit or category on the same card before the product — owner only, gram rate asked, term usable by the product step — server/operator/skills/products.md, the propose-tools file, server/test/operator-write-tools.test.js
+- [x] C2: Send menu, invoice and price-list photos to their import page with a link button — show_link — server/operator/skills/**, server/services/operator-prompt.js
+- [x] C3: Turn the Human's conversation into scenario tests — three multi-turn cases with recorded answers — server/operator/evals/**
+- [x] C4: Add at least ten new phrasings per skill so wording changes are caught — short, long, slang, typos, many facts — server/operator/evals/**
+- [x] C5: Record the evidence — replay count, the stand-in count on the transcript cases — this plan's Execution Notes, docs/operator/program.md
 
 ## Technical Considerations
 - Taken from plan 1022 (A8, A9, A10, A11).
@@ -115,3 +115,11 @@ New skills (recipes, purchase orders, menus); changes to the action list; the Ge
 - none.
 
 ## Execution Notes
+
+- C1: `server/services/operator-write-tools.js` keeps the terms of the card per API caller (one per request), because `operator-turn.js` is outside the scope. `products.md` version 4 lists J1; P70 and the coverage pending list follow.
+- C2: one line in the system prompt and in the photo rules (load the products skill, then `show_link`); prompt version 7.
+- C3/C4: 65 new phrasings (suppliers 13, clients 12, products 19, events-intake 10, waste 11). No existing case changed. `product-unknown-unit-yes` answers "כן" together with the gram rate, so its `then:` covers a must, not an optional detail.
+- `node scripts/operator-sim/run-evals.mjs --model replay` → exit 0, `EVALS: pass 138/138`; with `--case product-unknown-unit-yes,product-answers-carried,menu-photo-link` → `EVALS: pass 9/9`.
+- `vitest run test/operator-` (server) → 20 files, 220 tests passed. `node --test scripts/test/operator-coverage.test.mjs` → 12 pass. `node scripts/operator-coverage.mjs` → `COVERAGE: ok`.
+- Stand-in, the three transcript cases → `EVALS: FAIL 8/9` (`product-answers-carried #2`: no card, the reply said the product tools were not available).
+- `[human]` widget check: a bare "כן" gets the gram-rate question again; answer "כן, 330" for the three-step card.
