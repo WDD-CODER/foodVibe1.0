@@ -62,3 +62,9 @@ Gemini before Gemini tokens are spent.
 - Soft delete: on with confirm for the 12 Trash types; the 11 hard-delete types: off.
 - Language: the assistant answers in the member's language; stored text as typed; keys canonical.
 - The assistant option stays hidden in production builds until a module key plan.
+
+## Scenario evals (plan 1023)
+- Recorded answers: `EVALS: pass 73/73` (`node scripts/operator-sim/run-evals.mjs --model replay`).
+- Each report row now keeps `reply` and `question`; a case may carry `then:` (the answer to the one question),
+  `noSkill: true` (reads) and `anyOrder: true` on lookups. The test strength rule heads `scripts/operator-sim/README.md`.
+- The last full Claude stand-in run (2026-12-26, before this plan) passed 33 of 73.

@@ -139,3 +139,37 @@ describe('plan 1015: the evals on their recorded answers', () => {
     expect(failures(results)).toEqual([]);
   });
 });
+
+describe('plan 1023: the report and the one question', () => {
+  it('a failure keeps the reply', async () => {
+    const textOnly = changed('suppliers', 'supplier-trash', answers => {
+      answers.splice(0, answers.length, { text: 'מה למחוק?' });
+    });
+    const results = await replay({ cassettes: textOnly, filters: { cases: ['supplier-trash'], phrasing: 1 } });
+    expect(results[0].ok).toBe(false);
+    expect(results[0].reasons).toContain('tools: missing find_items');
+    const { reportOf, tableFooter } = await load('eval-check.mjs');
+    const [row] = reportOf(results, { mode: 'replay', startedAt: 'now' }).phrasings;
+    expect(row).toMatchObject({ reply: 'מה למחוק?', question: true });
+    expect(tableFooter(results)[0]).toContain('| reply: מה למחוק?');
+  });
+
+  it('a case answers the one question', async () => {
+    const filters = { cases: [DAYS_CASE], phrasing: 1 };
+    const answers = readCassette(cassetteFile('suppliers')).cases[`${DAYS_CASE}#1`];
+    expect(answers[0].text).toMatch(/\?$/);
+
+    const [answered] = await replay({ filters });
+    expect(failures([answered])).toEqual([]);
+    expect(answered.proposal).toBeDefined();
+
+    const unanswered = files.map(file => ({
+      ...file, cases: file.cases.map(one => ({ ...one, then: undefined })),
+    }));
+    const [silent] = await replay({ files: unanswered, filters });
+    expect(silent.ok).toBe(false);
+    expect(silent.reasons).toContain('tools: missing resolve_weekdays');
+    expect(silent.reasons).toContain('confirm: no proposal in the turn');
+    expect(silent.question).toBe(true);
+  });
+});

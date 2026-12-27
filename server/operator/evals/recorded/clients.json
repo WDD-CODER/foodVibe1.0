@@ -4,6 +4,9 @@
   "cases": {
     "client-create#1": [
       {
+        "text": "להמשיך?"
+      },
+      {
         "calls": [
           {
             "name": "load_skill",
@@ -33,6 +36,9 @@
     ],
     "client-create#2": [
       {
+        "text": "להמשיך?"
+      },
+      {
         "calls": [
           {
             "name": "load_skill",
@@ -61,6 +67,9 @@
       }
     ],
     "client-create#3": [
+      {
+        "text": "להמשיך?"
+      },
       {
         "calls": [
           {

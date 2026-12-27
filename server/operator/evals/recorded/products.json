@@ -4,6 +4,9 @@
   "cases": {
     "product-create-unit#1": [
       {
+        "text": "להמשיך?"
+      },
+      {
         "calls": [
           {
             "name": "load_skill",
@@ -51,6 +54,9 @@
     ],
     "product-create-unit#2": [
       {
+        "text": "להמשיך?"
+      },
+      {
         "calls": [
           {
             "name": "load_skill",
@@ -97,6 +103,9 @@
       }
     ],
     "product-create-unit#3": [
+      {
+        "text": "להמשיך?"
+      },
       {
         "calls": [
           {

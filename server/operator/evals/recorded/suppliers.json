@@ -4,6 +4,9 @@
   "cases": {
     "supplier-create-days#1": [
       {
+        "text": "להמשיך?"
+      },
+      {
         "calls": [
           {
             "name": "load_skill",
@@ -45,6 +48,9 @@
       }
     ],
     "supplier-create-days#2": [
+      {
+        "text": "להמשיך?"
+      },
       {
         "calls": [
           {
@@ -88,6 +94,9 @@
     ],
     "supplier-create-days#3": [
       {
+        "text": "להמשיך?"
+      },
+      {
         "calls": [
           {
             "name": "load_skill",
@@ -129,6 +138,9 @@
       }
     ],
     "supplier-create-days#4": [
+      {
+        "text": "להמשיך?"
+      },
       {
         "calls": [
           {
@@ -172,6 +184,9 @@
     ],
     "supplier-create-contact#1": [
       {
+        "text": "להמשיך?"
+      },
+      {
         "calls": [
           {
             "name": "load_skill",
@@ -203,6 +218,9 @@
     ],
     "supplier-create-contact#2": [
       {
+        "text": "להמשיך?"
+      },
+      {
         "calls": [
           {
             "name": "load_skill",
@@ -233,6 +251,9 @@
       }
     ],
     "supplier-create-contact#3": [
+      {
+        "text": "להמשיך?"
+      },
       {
         "calls": [
           {

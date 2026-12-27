@@ -1,5 +1,12 @@
 # Operator stand-in: Claude answers instead of Gemini (plan 1010)
 
+## Test strength rule (every scenario case keeps it)
+
+- A phrasing that gives everything a card needs expects the card on the first message: no `then:`.
+- `then:` is allowed only where an optional detail is missing.
+- A matcher may be widened only to another valid form of the same call.
+- No assertion is removed.
+
 Development only. It lets you run the real app, the real route and the real tools while the `claude` program on this
 PC answers the model calls, so trying a phrasing, a prompt change or a new tool costs no Gemini tokens.
 
@@ -137,11 +144,21 @@ run of the same cases replays Claude's answers.
 free tier is about 20 calls a day and one phrasing is 2 to 5 calls, so a whole run does not fit: use `--skill` and
 `--case`. The run prints the most calls it can make before it starts, and stops at the first limit answer.
 
-**Add a case.** In the skill's file add `{ id, say, expectTools, expectData?, forbidTools?, expectReply?, confirm? }`:
+**Add a case.** In the skill's file add `{ id, say, then?, noSkill?, expectTools, expectData?, forbidTools?, expectReply?, confirm? }`:
 3 to 5 Hebrew phrasings, at most 4 expected tools. Matchers: a literal, `{ $contains }`, `{ $regex }`, `{ $any: true }`,
 `{ $oneOf: [...] }`; `expectTools` arguments take no `$regex` (no answer can be made from it). `confirm` is on when the
 case has `expectData`. The business it runs in is `server/operator/evals/fixtures.js`. Then run
 `--model replay --write-scripted --case <id>` and `--model replay --case <id>`.
+
+**One question.** Under the ask-once rule the assistant may ask one question before the card. `then:` is the member's
+second message: it is sent only after a first turn that proposed nothing, and the tools of both turns are judged
+together. `noSkill: true` is for a case that only reads: the prompt says reading needs no skill.
+
+**Lookups in any order.** Neighbouring `expectTools` entries with `anyOrder: true` may be called in any order among
+themselves; the entry after them must still come after all of them.
+
+**The report.** Each row keeps `reply` (the last turn's text) and `question` (it ends with a question mark); a failure
+prints the reply's first 120 characters.
 
 **After a real run**, `--save-cassette` replaces the scripted answers with what the model really did. A saved answer
 that failed makes the CI test fail, so save only a run you accept.
