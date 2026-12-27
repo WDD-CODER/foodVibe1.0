@@ -1,6 +1,6 @@
 # Plan 678 — The simulator: a phone chat as a test guest, with buttons, the window clock and clear test data
 
-Status: draft
+Status: done
 Depends-on: 675, 676, 677, 687
 Snapshot: 28359b6d54b0c77e288c52702a850daef92ccf07
 
@@ -370,7 +370,7 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - [x] A8: Link the simulator and the inbox to each other — the owner-only header link on the inbox, the open-in-inbox link on the phone frame; the inbox spec case — src/app/pages/inbox/inbox.page.ts, src/app/pages/inbox/inbox.page.html, src/app/pages/inbox/inbox.page.spec.ts
 - [x] A9: Record the new pieces where the next plan looks for them — the registry lines, the inventory row, the folder map, the map's extension line — docs/brain/component-families.md, docs/brain/inventory.md, src/app/pages/breadcrumbs.md, docs/restaurant/restaurant-map.md
 - [x] A10: Write the three screen checks that run in the real app — signInQa, stateful answers of the sim and conversation calls; screenshots — e2e/ui/678-1.spec.ts, e2e/ui/678-2.spec.ts, e2e/ui/678-3.spec.ts
-- [ ] A11: Run every check of this plan and hand Dandan the hand checks — test:ci, build, lint, lint:icons, lint:reuse, the arch gate, log-query; evidence into Execution Notes; then the human cards
+- [x] A11: Run every check of this plan and hand Dandan the hand checks — test:ci, build, lint, lint:icons, lint:reuse, the arch gate, log-query; evidence into Execution Notes; then the human cards
 
 ## Technical Considerations
 - Dependencies: `server/routes/sim.js` (675: inbound, test-data; 676: clock), the conversations reads (687),
@@ -414,3 +414,5 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - The server already honours `peek=1` (server/routes/conversations.js:86), so no `approved:` for the server route was needed.
 - decision: the client picker filters with the exported `isTestClient` (same rule as `realClients_`) instead of reading `realClients_`, because the specs of other pickers' hosts mock `ClientDataService` with `allClients_` only and are outside this plan's scope — reverse: read `realClients_` in `client-picker.component.ts` and add it to those mocks.
 - Reuse Check of this plan edited: the chat row is now rung 2 (family `chat-thread`, registered by 677) and one row names the page-local `.sim-*` classes; family `simulator-page` added to `docs/brain/component-families.md`.
+
+- Closed 2026-12-27: the Human answered the cards with `done`; e2e/ui/678-1..3 pass on main (678-1 on its second try, after a dropped connection at sign-in).

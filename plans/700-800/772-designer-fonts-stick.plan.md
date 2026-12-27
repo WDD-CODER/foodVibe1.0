@@ -1,6 +1,6 @@
 # Plan 772 — Menu designer: a picked title or dish font stays on the sample menu
 
-Status: draft
+Status: done
 Depends-on: 765
 Track: code
 Snapshot: e17fb6a9f0d728b07dcece8644c7d1d82724409e
@@ -96,9 +96,9 @@ Runs only when `scope-check.mjs --drift` reports `REALITY: drift`.
 
 ## Atomic Sub-tasks
 
-- [ ] A1: Reproduce the reverting title and dish font in a spec and the browser test before fixing — failing spec + e2e/ui/772-1.spec.ts — src/app/shared/menu-designer/menu-designer.component.spec.ts, e2e/ui/772-1.spec.ts
-- [ ] A2: Fix the root cause so a picked title or dish font stays on the sample menu — per the cause found — src/app/shared/menu-designer/**, src/app/shared/menu-preview/**, shared/schemas/menu-design/**, src/app/core/utils/menu-fonts-link.util.ts
-- [ ] A3: Lock it with a template test and note the trap for the next builder — server/test/menu-design-template.test.js, docs/brain/gotchas.md
+- [-] A1: Reproduce the reverting title and dish font in a spec and the browser test before fixing — failing spec + e2e/ui/772-1.spec.ts — src/app/shared/menu-designer/menu-designer.component.spec.ts, e2e/ui/772-1.spec.ts
+- [-] A2: Fix the root cause so a picked title or dish font stays on the sample menu — per the cause found — src/app/shared/menu-designer/**, src/app/shared/menu-preview/**, shared/schemas/menu-design/**, src/app/core/utils/menu-fonts-link.util.ts
+- [-] A3: Lock it with a template test and note the trap for the next builder — server/test/menu-design-template.test.js, docs/brain/gotchas.md
 
 ## Technical Considerations
 - Dependencies: plan 765 designer, plan 764 template.
@@ -114,3 +114,5 @@ Runs only when `scope-check.mjs --drift` reports `REALITY: drift`.
 - none
 
 ## Execution Notes
+
+- Closed 2026-12-27: the Human answered the card with `done`; picked title and dish fonts stay after 5 s at 1366 and 390 px. The font picker was rebuilt by plan 774 after this report, so nothing was built here.

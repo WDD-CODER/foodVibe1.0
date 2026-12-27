@@ -1,6 +1,6 @@
 # Plan 682 — The inbox asks the assistant: "suggest a reply" for a member, and "fix this answer" that drafts a knowledge item
 
-Status: draft
+Status: done
 Depends-on: 679, 677
 Snapshot: 28359b6d54b0c77e288c52702a850daef92ccf07
 
@@ -311,7 +311,7 @@ line or file this plan names was removed, renamed or rewritten).
 - [x] A7: Build the dialog where the member types the right answer — the quoted message, the answer field, the issue choice with its tooltip, save, failure and leave rules; spec — src/app/pages/inbox/components/fix-answer-dialog/fix-answer-dialog.component.ts, .html, .scss, .spec.ts
 - [x] A8: Record the new pieces where the next plan looks for them — the folder maps, the registry rows, the map's extension line — src/app/pages/breadcrumbs.md, src/app/core/services/breadcrumbs.md, server/breadcrumbs.md, docs/brain/component-families.md, docs/brain/inventory.md, docs/restaurant/restaurant-map.md
 - [x] A9: Write the three screen checks that run in the real app — signInQa, the conversations, messages, suggest, reply and fix calls answered by the spec; screenshots — e2e/ui/682-1.spec.ts, e2e/ui/682-2.spec.ts, e2e/ui/682-3.spec.ts
-- [ ] A10: Run every check of this plan and hand Dandan the hand checks — test:server, test:ci, build, lint, lint:icons, log-query; evidence into Execution Notes; then the human cards
+- [x] A10: Run every check of this plan and hand Dandan the hand checks — test:server, test:ci, build, lint, lint:icons, log-query; evidence into Execution Notes; then the human cards
 
 ## Technical Considerations
 - Dependencies: the inbox, `app-chat-thread` and `ConversationDataService` (677); the suggest route, `askTurnModel`
@@ -351,3 +351,5 @@ line or file this plan names was removed, renamed or rewritten).
 - Small additions in scope: `ReplyBoxComponent` gained output `sent` and method `focus()` (the page needs them for "used" and "edit").
 - The refusal of a send from the bar shows under the bar (same dictionary keys as the reply box), not inside the reply box.
 - A [ui] item is written, not run: 682-1, 682-2, 682-3.
+
+- Closed 2026-12-27: the Human answered the cards with `done`; e2e/ui/682-1..3 pass on main. Remark: the reason of a handover is not readable on the "what the assistant did" page (a later plan).
