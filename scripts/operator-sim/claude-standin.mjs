@@ -42,6 +42,8 @@ export function buildClaudeArgs({ model, schema }) {
     '--model', model,
     '--output-format', 'json',
     '--no-session-persistence',
+    // Not the developer's own settings: their hooks (a sound on every answer) would fire on every phrasing.
+    '--setting-sources', 'local',
     '--json-schema', JSON.stringify(schema),
     '--tools', '',
     '--disable-slash-commands',

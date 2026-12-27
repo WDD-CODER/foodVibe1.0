@@ -384,7 +384,7 @@ describe('the claude program', () => {
 
   it('builds the claude command and never calls it in a test', async () => {
     expect(standin.buildClaudeArgs({ model: 'haiku', schema })).toEqual([
-      '-p', '--model', 'haiku', '--output-format', 'json', '--no-session-persistence', '--json-schema',
+      '-p', '--model', 'haiku', '--output-format', 'json', '--no-session-persistence', '--setting-sources', 'local', '--json-schema',
       JSON.stringify(schema), '--tools', '', '--disable-slash-commands', '--system-prompt', standin.STANDIN_SYSTEM_PROMPT,
     ]);
 
