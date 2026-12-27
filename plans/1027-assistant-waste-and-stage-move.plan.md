@@ -184,5 +184,6 @@ STOP for a go only on a `conflict`. Merged plans 1019, 1020, 1021 and 1026 are e
 - Q: Can the member undo from the chat? A: approved by the Human 2026-12-27 ("1027 ok"): not in this plan; the assistant says so and names the page.
 
 ## Execution Notes
+- Planner 2026-12-27, for the builder: the whole test suites and the build named in the Done-when are run by the gate, after you. List each one only in checksRun, with status not-run. Never put them in notDone: the runner reads that as unfinished work and sends the plan back before the gate runs.
 - origin: the open tasks A8 and A9 of plan 1013; the Human, 2026-12-27: "Relevant, but needs rewriting (3) - execute the rewrit".
 - The number is 1027 by hand: `next-plan-number.mjs` answers 1000 (reported to the kit on 2026-12-27).

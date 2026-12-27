@@ -135,3 +135,4 @@ More than one fallback; choosing the fallback per feature by hand; a settings sc
 - Q: Does the fallback also answer when the main provider is down? A: yes — the Human chose `fallback on both` (2026-12-27).
 
 ## Execution Notes
+- Planner 2026-12-27, for the builder: the whole test suites and the build named in the Done-when are run by the gate, after you. List each one only in checksRun, with status not-run. Never put them in notDone: the runner reads that as unfinished work and sends the plan back before the gate runs.
