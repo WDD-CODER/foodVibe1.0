@@ -2,11 +2,10 @@
 
 One row per orchestrator run, written by `node scripts/orch-state.mjs finish` from the run's `status.json` — never by hand. `orch-readiness` reads the last three rows (a reason that parked a plan in two of them is asked about before the run starts), and the run report ends with a trend line from them (`node scripts/orch-state.mjs trend`). The `✗` columns of a run are filled by the next `finish`, from `decision-log.md` (a log row belongs to the run whose plan list holds its plan number); the newest run's stay `-` until then. The table keeps the 20 newest rows; older ones are rolled into one `Earlier (N runs): …` line above it.
 
-Earlier (162 runs): plans 413 · merged 368 · parked 28 · fix rounds 158 · escalations 95 · gate fails 64 · ✗ 21 · checker misses 7 — per run: plans 2.55 · parked 0.17 · fix rounds 0.98 · ✗ per plan 0.05
+Earlier (163 runs): plans 413 · merged 368 · parked 28 · fix rounds 158 · escalations 95 · gate fails 64 · ✗ 21 · checker misses 7 — per run: plans 2.53 · parked 0.17 · fix rounds 0.97 · ✗ per plan 0.05
 
 | Date | Run | Plans | Merged | Parked | Parked reasons | Fix rounds | Escalations | Gate fails | Final gate | ✗ | Checker misses | ✗ per plan | Merged plans | Caused by |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Date | Run | Plans | Merged | Parked | Parked reasons | Fix rounds | Escalations | Gate fails | Final gate | 0 | 0 | - | - | - |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | 0 | 0 | - | - | - |
 | 2026-11-25 | live-ready | 736,737,738 | 2 | 1 | fix-rounds | 6 | 3 | 2 | ok | 0 | 0 | 0 | - | - |
 | 2026-11-27 | live-fix | 761 | 1 | 0 | - | 0 | 0 | 0 | ok | 0 | 0 | 0 | - | - |
@@ -25,4 +24,5 @@ Earlier (162 runs): plans 413 · merged 368 · parked 28 · fix rounds 158 · es
 | 2026-12-24 | style-fixes-1 | 1000,1001,1002,1003,984,985,986,987,988,989,990,991,992,993,994,995,996,997,998,999 | 20 | 0 | - | 3 | 1 | 1 | failed | 1 | 1 | 0.05 | 1000,1001,1002,1003,984,985,986,987,988,989,990,991,992,993,994,995,996,997,998,999 | 932,989 |
 | 2026-12-24 | run-1004 | 1004,1005 | 2 | 0 | - | 0 | 0 | 0 | ok | 0 | 0 | 0 | 1004,1005 | 999 |
 | 2026-12-25 | run-1006 | 1006,1007,1008,1009 | 3 | 1 | fix-rounds | 2 | 1 | 1 | - | 0 | 0 | 0 | 1006,1007,1008 | - |
-| 2026-12-26 | run-1010 | 1010,1011,1012,1013,1014,1015,1016,1017,1018 | 9 | 0 | - | 7 | 2 | 0 | ok | - | - | - | 1010,1011,1012,1013,1014,1015,1016,1017,1018 | - |
+| 2026-12-26 | run-1010 | 1010,1011,1012,1013,1014,1015,1016,1017,1018 | 9 | 0 | - | 7 | 2 | 0 | ok | 0 | 0 | 0 | 1010,1011,1012,1013,1014,1015,1016,1017,1018 | - |
+| 2026-12-27 | op-1023 | 1023,1024,1025 | 2 | 1 | fix-rounds | 3 | 1 | 0 | ok | - | - | - | 1023,1024 | - |
