@@ -68,3 +68,13 @@ Gemini before Gemini tokens are spent.
 - Each report row now keeps `reply` and `question`; a case may carry `then:` (the answer to the one question),
   `noSkill: true` (reads) and `anyOrder: true` on lookups. The test strength rule heads `scripts/operator-sim/README.md`.
 - The last full Claude stand-in run (2026-12-26, before this plan) passed 33 of 73.
+
+## A missing unit on the card, and more phrasings (plan 1025)
+- Recorded answers: `EVALS: pass 135/135` (62 new phrasings: 12 suppliers, 13 clients, 16 products, 11 events, 10 waste).
+- The new recorded answers are scripted from the expected calls: they prove the tools, the confirm and the data, not a
+  model.
+- A missing unit or category is a step (J1, owner only) before the product on the same card. A new unit must say how many
+  grams one holds; the assistant asks and never makes the number up.
+- A menu, invoice or price-list photo is answered with a link to its import page.
+- With Claude standing in (2026-12-27), the three cases of the owner's conversation pass 9 of 9 phrasings. The full
+  stand-in run is the owner's check in plan 1025.

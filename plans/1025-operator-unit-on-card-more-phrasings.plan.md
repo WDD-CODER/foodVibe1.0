@@ -98,11 +98,11 @@ Runs only when `scope-check.mjs --drift` reports `REALITY: drift`. Symbols: the 
 
 ## Atomic Sub-tasks
 
-- [ ] C1: Put a missing unit or category on the same card before the product — owner only, gram rate asked, term usable by the product step — server/operator/skills/products.md, the propose-tools file, server/test/operator-write-tools.test.js
-- [ ] C2: Send menu, invoice and price-list photos to their import page with a link button — show_link — server/operator/skills/**, server/services/operator-prompt.js
-- [ ] C3: Turn the Human's conversation into scenario tests — three multi-turn cases with recorded answers — server/operator/evals/**
-- [ ] C4: Add at least ten new phrasings per skill so wording changes are caught — short, long, slang, typos, many facts — server/operator/evals/**
-- [ ] C5: Record the evidence — replay count, the stand-in count on the transcript cases — this plan's Execution Notes, docs/operator/program.md
+- [x] C1: Put a missing unit or category on the same card before the product — owner only, gram rate asked, term usable by the product step — server/operator/skills/products.md, the propose-tools file, server/test/operator-write-tools.test.js
+- [x] C2: Send menu, invoice and price-list photos to their import page with a link button — show_link — server/operator/skills/**, server/services/operator-prompt.js
+- [x] C3: Turn the Human's conversation into scenario tests — three multi-turn cases with recorded answers — server/operator/evals/**
+- [x] C4: Add at least ten new phrasings per skill so wording changes are caught — short, long, slang, typos, many facts — server/operator/evals/**
+- [x] C5: Record the evidence — replay count, the stand-in count on the transcript cases — this plan's Execution Notes, docs/operator/program.md
 
 ## Technical Considerations
 - Taken from plan 1022 (A8, A9, A10, A11).
@@ -115,3 +115,12 @@ New skills (recipes, purchase orders, menus); changes to the action list; the Ge
 - none.
 
 ## Execution Notes
+- Built from the base (round 2, 2026-12-27).
+- `node scripts/operator-sim/run-evals.mjs --model replay` → `EVALS: pass 135/135` (73 + 62 new). The new recorded answers are scripted from `expectTools` (`--write-scripted`): they prove tools, confirm and data, not a model.
+- `node scripts/operator-sim/run-evals.mjs --model replay --case product-unknown-unit-yes,product-answers-carried,menu-photo-link` → exit 0, `EVALS: pass 9/9`.
+- Same three cases with `--model standin` (Claude) → exit 0, `EVALS: pass 9/9`. No Gemini call. The answers were not saved as recorded answers.
+- `vitest run test/operator-write-tools.test.js` → 31 passed; every other `server/test/operator-*.test.js` file, `taxonomy-terms-api` and `invariants` pass, one file at a time.
+- `node scripts/operator-coverage.mjs` → exit 0, `COVERAGE: ok (69 actions, 7 skills, 74 pages, 33 pending)`.
+- `pnpm run test:server`: not run here; the shell hook leaves whole suites to the gate.
+- A step may use a term proposed earlier in the same turn: `operator-write-tools.js` remembers it by the turn's API caller, because `operator-turn.js` is outside the scope. The confirm still checks every key against the stored terms.
+- For the Human's first card: the assistant's question also asks how many grams one "בקבוקון" holds. A bare "כן" is answered with that one question; "כן, 330 גרם" gives the card with three steps.
