@@ -316,19 +316,6 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 - [ ] Inbox: the conversation list scrolls with the page, not inside its own area (seen by run D4/D6, older than plan 1001)
 - [ ] Stop wt-1's servers (served orch/style-fixes-1) and remove ../foodVibe1.0-orch-merge-style-fixes-1 once the grade above is done
 
-### Plan 1013 — The assistant picks a skill first, works with only that skill's tools, and turns Hebrew words into the app's keys
-- [x] A1: Define the shapes of a skill and of the new tools
-- [x] A2: Write the resolvers as plain functions
-- [x] A3: Write the skill loader
-- [x] A4: Write the skill tools
-- [x] A5: Teach the prompt about skills
-- [x] A6: Make the turn two-stage and log the version
-- [x] A7: Write the suppliers and clients skills
-- [ ] A8: Write the products and waste skills
-- [ ] A9: Write the events-intake and reads skills
-- [x] A10: Prove it
-- [x] A11: Record the new pieces
-
 ### Plan 1019 — One neutral AI layer with a single key, and Gemini moved onto it
 - [ ] A1: One place holds which AI provider is used, its key and its models
 - [ ] A2: A neutral request and answer format replaces Google's shape, with a Google translator
@@ -357,3 +344,13 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 - [ ] A4: Restart a whole assistant turn on the fallback so providers never mix inside one turn
 - [ ] A5: Record which provider answered, count both under one monthly cap, and show a small note in the widget
 - [ ] A6: Tests with fake providers for every rule above, and the written settings
+
+### Plan 1027 — The assistant records waste and moves an event to its next stage
+- [ ] A1: Teach the server the two new actions: what each needs, who may, and which route does it
+- [ ] A2: Let the assistant prepare them, alone or several on one card
+- [ ] A3: Write them after the confirm, checked again from the start
+- [ ] A4: Stop "undo that" from undoing an older change after one of these
+- [ ] A5: Show both on the card in Hebrew and never call them sent
+- [ ] A6: Change the two skills from "I cannot yet" to doing it
+- [ ] A7: Test the rules, the card and the Hebrew requests
+- [ ] A8: Record what the assistant can do now
