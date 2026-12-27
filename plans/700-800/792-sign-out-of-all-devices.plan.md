@@ -1,6 +1,6 @@
 # Plan 792 — A "sign out of all devices" button for every signed-in person
 
-Status: draft
+Status: done
 Lane: lite
 Depends-on: 791
 Snapshot: 92d6e11d
@@ -52,3 +52,5 @@ New keys (append only): `sign_out_everywhere` "יציאה מכל המכשירי�
 - Built: header icon button (desktop, in `.user-chip`; no scss change, header.component.scss is outside scope) + phone profile-menu item, `signOutEverywhere()` with confirm, nav step shared with `logout()`, 3 dictionary keys, header specs, `e2e/ui/792-1.spec.ts` (written, not run). The plan-632 phone-menu spec now expects the new item.
 - pnpm run build -> 0; pnpm run lint -> 0 errors; test:ci first run 1 failed (plan-632 menu rows, fixed); header specs rerun 30 SUCCESS.
 - Program: pilot-readiness wave 1, run 1a. Source: audit-P.md "Gaps the report missed" (no "sign out of all devices"). Decisions: Human 2026-12-02.
+
+- Closed by the Planner 2026-12-27: merged to main earlier; the Human replied "792 and 883 verified".
