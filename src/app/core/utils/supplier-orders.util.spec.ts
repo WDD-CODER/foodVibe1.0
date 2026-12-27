@@ -714,6 +714,81 @@ describe('what is really paid, in whole packs', () => {
     ])
   })
 
+  describe('a supplier set again after the stock', () => {
+    const stockOf = (id: string, qty: number) => ({
+      onHand: [{ productId: id, baseQuantity: qty, countedAt: 1 }],
+      now: 1
+    })
+    const loose = (options: Product['purchaseOptions']) =>
+      makeProduct({
+        _id: 'loose',
+        nameHebrew: 'loose',
+        sources: [
+          { supplierId: 'A', price: 10 },
+          { supplierId: 'B', price: 9 }
+        ],
+        purchaseOptions: options
+      })
+    const boxB = { unitSymbol: 'box', conversionRate: 10, uom: 'kg', supplierIds: ['B'] }
+    const orderOf = (product: Product) => {
+      const dish = makeRecipe({
+        _id: 'd',
+        nameHebrew: 'd',
+        recipeType: 'dish',
+        ingredients: [productIng('loose', 10, 'kg')]
+      })
+      const plan = computeEventPlan(makeInput(makeEvent([{ recipeId: 'd', derivedPortions: 1 }]), [product], [dish]))
+      expect(plan.rawLines[0].supplierId).toBe('B')
+      return buildOrdersAfterStock(plan, new Map([['loose', product]]), suppliersById, t, stockOf('loose', 7)).cards
+    }
+
+    it('the order never names the box of the supplier it left', () => {
+      const [card] = orderOf(loose([boxB]))
+      expect([card.supplierId, card.lines[0].buyQty, card.lines[0].purchase]).toEqual(['A', 3, undefined])
+      expect(buildOrderMessage(header, card, t)).toContain(`${RLM}loose – 3 ק"ג\n`)
+    })
+
+    it('names the new supplier’s own box when it has one', () => {
+      const [card] = orderOf(loose([boxB, { unitSymbol: 'box', conversionRate: 500, uom: 'gram', supplierIds: ['A'] }]))
+      expect([card.supplierId, card.lines[0].purchase]).toEqual(['A', { unit: 'box', count: 6 }])
+    })
+
+    it('two picked amounts use the shelf in one order, whichever dish comes first', () => {
+      const tea = makeProduct({
+        _id: 'tea',
+        nameHebrew: 'tea',
+        sources: [
+          { supplierId: 'A', price: 10 },
+          { supplierId: 'B', price: 16 },
+          { supplierId: 'C', price: 15 }
+        ],
+        purchaseOptions: [{ unitSymbol: 'box', conversionRate: 18, uom: 'kg', supplierIds: ['B'] }]
+      })
+      const picks: [number, string?][] = [[12, 'B'], [15, 'A'], [5]]
+      const totals = [picks, [picks[1], picks[0], picks[2]]].map((rows) => {
+        const dishes = rows.map(([amount, supplierId], i) =>
+          makeRecipe({
+            _id: `t${i}`,
+            nameHebrew: 't',
+            recipeType: 'dish',
+            ingredients: [{ ...productIng('tea', amount, 'kg'), ...(supplierId && { supplierId }) }]
+          })
+        )
+        const event = makeEvent(dishes.map((d) => ({ recipeId: d._id, derivedPortions: 1 })))
+        const plan = computeEventPlan(makeInput(event, [tea], dishes))
+        return buildOrdersAfterStock(plan, new Map([['tea', tea]]), suppliersById, t, stockOf('tea', 22)).cards.map(
+          (c) => [c.supplierId, c.lines[0].buyQty, c.total]
+        )
+      })
+      // A's 15 kg first, then 7 of B's 12: B still opens a box of 18, and the unpicked 5 kg fit in it
+      expect(totals[0]).toEqual([
+        ['A', 0, 0],
+        ['B', 10, 288]
+      ])
+      expect(totals[1]).toEqual(totals[0])
+    })
+  })
+
   it('a need of 0 kg orders no pack', () => {
     const [line] = cardsOf([{ product: flour, amount: 0, supplierId: 'sack' }])[0].lines
     expect([line.pack?.count, line.purchase?.count, line.lineCost]).toEqual([0, 0, 0])

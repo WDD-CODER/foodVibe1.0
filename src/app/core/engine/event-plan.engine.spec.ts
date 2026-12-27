@@ -424,6 +424,30 @@ describe('computeEventPlan supplier choice and moves (plan 536)', () => {
     expect(plan(makeEvent([{ recipeId: 'salad', derivedPortions: 1 }])).rawLines[0].isAutoSupplier).toBeTrue()
   })
 
+  it('an unpicked item keeps a move saved from the supplier that is cheapest per kg, and only that one', () => {
+    const at = (fromSupplierId: string, dishes: string[]) => ({
+      ...makeEvent(dishes.map((recipeId) => ({ recipeId, derivedPortions: 1 }))),
+      supplierMoves: [{ productId: 'onion', fromSupplierId, toSupplierId: 'grocery' }]
+    })
+    // Saved before moves of unpicked items had their own key: david was the automatic supplier
+    const saved = plan(at('david', ['salad']))
+    expect(saved.rawLines[0]).toEqual(
+      jasmine.objectContaining({ supplierId: 'grocery', movedFrom: 'david', moveKeys: ['david'], lineCost: 5 })
+    )
+    expect(saved.eventFoodCost).toBe(5)
+    // Left by a dish that picked shuk: never the automatic supplier
+    expect(plan(at('shuk', ['salad'])).rawLines[0]).toEqual(
+      jasmine.objectContaining({ supplierId: 'david', movedFrom: null })
+    )
+    // A dish picks david now, so the move is that dish's
+    const pickDavid = { ...soup, ingredients: [{ ...productIng('onion', 2, 'kg', 'בצל'), supplierId: 'david' }] }
+    const both = computeEventPlan(makeInput(at('david', ['soup', 'salad']), [onion()], [pickDavid, salad]))
+    expect(both.rawLines.map((l) => [l.supplierId, l.buyQty])).toEqual([
+      ['grocery', 2],
+      ['david', 1]
+    ])
+  })
+
   it('joining a picked and an unpicked line of one supplier keeps each dish cost', () => {
     const pickDavid = { ...soup, ingredients: [{ ...productIng('onion', 2, 'kg', 'בצל'), supplierId: 'david' }] }
     const p = computeEventPlan(

@@ -355,6 +355,32 @@ describe('mergePurchases supplier nobody chose', () => {
     expect(covered.map((c) => [c.lines.length, c.total])).toEqual([[1, 0]])
   })
 
+  it('counts the unpicked amount of the merged events once, so the shelf never covers a line it cannot', () => {
+    const cheapA = {
+      ...flour,
+      sources: [
+        { supplierId: 's1', price: 4 },
+        { supplierId: 's2', price: 10 }
+      ],
+      purchaseOptions: []
+    } as unknown as Product
+    const auto = () => plan([raw({ buyQty: 10, isAutoSupplier: true })])
+    const units = [entry('a', auto()), entry('b', auto()), entry('c', plan([raw({ buyQty: 5, supplierId: 's2' })]))]
+    const buy = (qty: number) =>
+      mergePurchases(units, new Map([['p1', cheapA]]), SUPPLIERS, undefined, {
+        onHand: [{ productId: 'p1', baseQuantity: qty, countedAt: 1 }],
+        now: 1
+      }).cards.map((c) => [c.key, c.lines[0].buyQty, c.lines[0].stock?.covered])
+    expect(buy(0)).toEqual([
+      ['s1', 20, false],
+      ['s2', 5, false]
+    ])
+    expect(buy(4)).toEqual([
+      ['s1', 20, false],
+      ['s2', 1, false]
+    ])
+  })
+
   it('a unit rounds in the pack that is cheapest for the merged quantity', () => {
     const both = {
       ...flour,

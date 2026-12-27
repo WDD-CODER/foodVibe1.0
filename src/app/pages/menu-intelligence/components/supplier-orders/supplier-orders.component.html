@@ -353,5 +353,5 @@
   }
 </app-modal-shell>
 @if (shoppingOpen_() && shoppingEventId_(); as storedId) {
-  <app-shopping-trip [eventId]="storedId" (close)="shoppingOpen_.set(false)" />
+  <app-shopping-trip [eventId]="storedId" [stock]="stock_()" (close)="shoppingOpen_.set(false)" />
 }

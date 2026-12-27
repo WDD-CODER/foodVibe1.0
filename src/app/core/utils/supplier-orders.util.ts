@@ -42,6 +42,15 @@ function byName(a: string, b: string): number {
   return a.localeCompare(b, 'he')
 }
 
+/** The order of the supplier cards: by name (one name twice: by id), then the suppliers that no longer exist. */
+export function supplierCardOrder(suppliersById: ReadonlyMap<string, Supplier>): (a: string, b: string) => number {
+  return (a, b) => {
+    const [first, second] = [suppliersById.get(a), suppliersById.get(b)]
+    if (!first || !second) return Number(!first) - Number(!second)
+    return byName(first.nameHebrew, second.nameHebrew) || (a < b ? -1 : a > b ? 1 : 0)
+  }
+}
+
 /** The first of the supplier's numbers WhatsApp can open, else the first number written, else null. */
 function pickPhone(supplier: Supplier): string | null {
   const numbers = [supplier.phone, supplier.phone2].map((p) => (p ?? '').trim()).filter((p) => p !== '')
@@ -102,12 +111,13 @@ export function buildSupplierOrders(
     }
   }
 
+  const order = supplierCardOrder(suppliersById)
   const cards = [...bySupplier.entries()]
+    .sort(([a], [b]) => order(a, b))
     .map(([id, lines]) => {
       const supplier = suppliersById.get(id) as Supplier
       return makeCard(id, supplier.nameHebrew, pickPhone(supplier), lines)
     })
-    .sort((a, b) => byName(a.name, b.name))
   if (noSupplier.length > 0) cards.push(makeCard(null, t('no_supplier'), null, noSupplier))
 
   review.sort((a, b) => byName(a.name, b.name))

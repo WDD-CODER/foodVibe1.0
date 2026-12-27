@@ -7,7 +7,7 @@ import { CLOSED_FROM_INDEX, EVENT_STAGES } from '@schemas/entities'
 import { cleanFloat } from '../engine/rounding'
 import { packCount, partsOf, settleAutoSuppliers } from '../engine/supplier-choice'
 import { isListedByDefault } from './event-stage-ui.util'
-import { buildSupplierOrders, priceAtSupplier, type SupplierOrderCard } from './supplier-orders.util'
+import { buildSupplierOrders, priceAtSupplier, supplierCardOrder, type SupplierOrderCard } from './supplier-orders.util'
 
 /** Plan 854: a count older than this many days is flagged as possibly out of date (it is still applied). */
 export const STOCK_STALE_DAYS = 7
@@ -266,16 +266,21 @@ export interface StockInput {
   ignored?: ReadonlySet<string>
 }
 
-/** Each plan with the suppliers nobody chose set for what is left to buy after the stock (`settleAutoSuppliers`). */
+/**
+ * Each plan with the suppliers nobody chose set for what is left to buy after the stock (`settleAutoSuppliers`); the
+ * amounts stay whole. Every list that names a supplier reads its plan through this, so all name the same one.
+ */
 export function plansAfterStock<P extends EventPlan>(
   plans: readonly P[],
   productsById: Map<string, Product>,
+  suppliersById: Map<string, Supplier>,
   { onHand, ignored = new Set(), taken = new Map() }: Omit<StockInput, 'now'> = { onHand: [] }
 ): P[] {
   const settled = settleAutoSuppliers(
     plans.map((p) => p.rawLines),
     productsById,
-    freeStock(onHand, ignored, taken)
+    freeStock(onHand, ignored, taken),
+    supplierCardOrder(suppliersById)
   )
   return plans.map((plan, i) => ({ ...plan, rawLines: settled[i] }))
 }
@@ -288,7 +293,7 @@ export function buildOrdersAfterStock(
   t: (key: string) => string,
   stock: StockInput
 ): StockOffsetOutput & { review: RawLine[] } {
-  const [settled] = plansAfterStock([plan], productsById, stock)
+  const [settled] = plansAfterStock([plan], productsById, suppliersById, stock)
   const { cards, review } = buildSupplierOrders(settled, productsById, suppliersById, t)
   const offset = applyStockOffset(cards, stock.onHand, stock.ignored ?? new Set(), stock.now, stock.taken, productsById)
   return { ...offset, review }

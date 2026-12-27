@@ -57,6 +57,28 @@ describe('recipe-supplier-split.util', () => {
     expect(pick(24)).toEqual(['sack', 'sack'])
   })
 
+  it('reads a box by the supplier picked on the row, as the event does', () => {
+    const tea = {
+      _id: 't',
+      baseUnit: 'kg',
+      yieldFactor: 1,
+      sources: [
+        { supplierId: 'a', price: 10 },
+        { supplierId: 'b', price: 9 }
+      ],
+      purchaseOptions: [
+        { unitSymbol: 'box', conversionRate: 2, uom: 'kg', supplierIds: ['a'] },
+        { unitSymbol: 'box', conversionRate: 5, uom: 'kg', supplierIds: ['b'] }
+      ]
+    } as unknown as Product
+    const rows = [
+      { productId: 't', amount: 1, unit: 'kg' },
+      { productId: 't', amount: 1, unit: 'box', chosenSupplierId: 'b' }
+    ]
+    // b's box is 5 kg and full, so 1 kg more costs 45 there and 20 at a (a 2 kg reading leaves 3 kg of room at b)
+    expect(supplierIdsOfRows(rows, new Map([['t', tea]]), { getConversion: () => 1 })(rows[0])).toBe('a')
+  })
+
   it('groups by supplier name, puts the no-supplier section last and keeps every row', () => {
     const rows = [
       { productId: 'p1', n: 1 },

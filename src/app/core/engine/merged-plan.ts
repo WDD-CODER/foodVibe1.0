@@ -1,10 +1,15 @@
 import type { Product } from '@models/product.model'
 import type { Supplier } from '@models/supplier.model'
 import type { ProductionUnitSent } from '@models/production-unit.model'
-import { buildSupplierOrders, priceAtSupplier, type SupplierOrderCard } from '../utils/supplier-orders.util'
+import {
+  buildSupplierOrders,
+  priceAtSupplier,
+  supplierCardOrder,
+  type SupplierOrderCard
+} from '../utils/supplier-orders.util'
 import type { EventPlan, PrepLine, RawLine } from './event-plan.types'
 import { cleanFloat } from './rounding'
-import { partsOf } from './supplier-choice'
+import { addPurchases, partsOf } from './supplier-choice'
 import { applyStockOffset, plansAfterStock, type StockInput, type StockOffsetResult } from '../utils/stock-offset.util'
 
 /** Plan 850: several events' plans added up. It sums what the engine computed per event; it never recomputes a quantity. */
@@ -101,6 +106,7 @@ export function mergePurchases(
   const plans = plansAfterStock(
     entries.map((e) => e.plan),
     productsById,
+    suppliersById,
     stock
   )
   for (const [i, entry] of entries.entries()) {
@@ -118,6 +124,8 @@ export function mergePurchases(
         if (!existing) {
           merged.lines.push({
             ...line,
+            // Its own amount, kept apart: `buyQty` below grows with the next events.
+            parts: [...partsOf(line)],
             perEvent: [{ eventId: entry.eventId, eventName: entry.eventName, qty: cleanFloat(line.buyQty) }]
           })
           continue
@@ -125,9 +133,9 @@ export function mergePurchases(
         existing.parts = [...partsOf(existing), ...partsOf(line)]
         existing.buyQty = cleanFloat(existing.buyQty + line.buyQty)
         existing.netQty = cleanFloat(existing.netQty + line.netQty)
-        if (existing.purchase && line.purchase) {
-          existing.purchase = { ...existing.purchase, count: cleanFloat(existing.purchase.count + line.purchase.count) }
-        }
+        const purchase = addPurchases(existing.purchase, line.purchase)
+        if (purchase) existing.purchase = { ...purchase, count: cleanFloat(purchase.count) }
+        else delete existing.purchase
         existing.lineCost =
           existing.lineCost == null || line.lineCost == null ? null : existing.lineCost + line.lineCost
         existing.dishIds = [...new Set([...existing.dishIds, ...line.dishIds])]
@@ -159,7 +167,8 @@ export function mergePurchases(
     card.partial = card.lines.some((l) => l.lineCost == null)
   }
   // Supplier cards by name, the "no supplier" card last (as the single-event screen).
-  list.sort((a, b) => (a.key === 'none' ? 1 : b.key === 'none' ? -1 : byName(a.name, b.name)))
+  const order = supplierCardOrder(suppliersById)
+  list.sort((a, b) => order(a.key, b.key))
   if (stock && stock.onHand.length > 0) {
     // Plan 854: the same single call as the sheet; one merged line per product, so its stock is spent once.
     const offset = applyStockOffset(list, stock.onHand, new Set(), stock.now, stock.taken, productsById)

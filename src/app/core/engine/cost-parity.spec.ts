@@ -247,8 +247,8 @@ const CASES: Case[] = [
   {
     name: 'a box with no pick, one supplier has no price',
     ingredients: [productIng('pepper', 1, 'box')],
-    cost: 25,
-    buy: 5
+    cost: 37.5,
+    buy: 7.5
   },
   { name: 'a box from a deleted supplier', ingredients: [at(productIng('carrot', 1, 'box'), 'B')], cost: 25, buy: 5 },
   {
@@ -326,6 +326,17 @@ describe('cost parity: recipe page and event', () => {
     })
   }
 
+  it('the kitchen reads the same amount of food with and without prices', () => {
+    const line = productIng('pepper', 2, 'box')
+    const noPrices = { ...pepper, sources: pepper.sources.map(({ supplierId, addedAt }) => ({ supplierId, addedAt })) }
+    const kg = [pepper, noPrices as Product].map((product) => {
+      const dish = dishOf({ name: 'staff', ingredients: [line], cost: 0 })
+      const event = makeEvent([{ recipeId: 'dish', derivedPortions: 1 }])
+      return computeEventPlan(makeInput(event, [product], [dish])).ingredientLines?.[0].qty
+    })
+    expect(kg).toEqual([15, 15])
+  })
+
   it('the order counts the boxes of the supplier it goes to', () => {
     const dish = dishOf({ name: 'order', ingredients: [at(productIng('tomato', 10, 'kg'), 'B')], cost: 50 })
     expect(planOf(dish, 1).rawLines[0].purchase).toEqual({ unit: 'box', count: 1 })
@@ -396,11 +407,12 @@ describe('cost parity: recipe page and event', () => {
       const picked = pick([undefined, 'A', 'B', 'C', 'gone'])
       const amount = num(0.1, 9)
 
-      // The rule, written again without the app's code: one list of suppliers for the food and for the money.
+      // The rule, written again without the app's code: one list of suppliers for the food and for the money, the same
+      // whether prices are known or not (staff get none).
       const priced = product.sources.filter((s) => s.price > 0)
       const average = priced.reduce((sum, s) => sum + s.price, 0) / priced.length
       const chosen = product.sources.filter((s) => s.supplierId === picked)
-      const list = chosen.length ? chosen : priced.length ? priced : product.sources
+      const list = chosen.length ? chosen : product.sources
       const kgAt = (id?: string): number => {
         if (unit !== 'box') return unit === 'kg' ? amount : amount / 1000
         const box =
@@ -426,10 +438,15 @@ describe('cost parity: recipe page and event', () => {
       const page = recipeCost.computeRecipeCostStatus(dish)
       const plan = computeEventPlan(makeInput(makeEvent([{ recipeId: 'dish', derivedPortions: 1 }]), [product], [dish]))
       const near = (a: number, b: number): boolean => Math.abs(a - b) <= 1e-6 * Math.max(1, Math.abs(b))
+      const asStaff = { ...product, sources: product.sources.map((s) => ({ ...s, price: 0 })) }
+      const staffPlan = computeEventPlan(
+        makeInput(makeEvent([{ recipeId: 'dish', derivedPortions: 1 }]), [asStaff], [dish])
+      )
       const ok =
         near(page.cost, cost) &&
         near(plan.eventFoodCost, cost) &&
         near(plan.rawLines[0].buyQty, food) &&
+        near(staffPlan.rawLines[0].buyQty, food) &&
         page.partial === partial &&
         plan.partial === partial
       if (!ok) {

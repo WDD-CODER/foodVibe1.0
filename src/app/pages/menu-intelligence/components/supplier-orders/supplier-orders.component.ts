@@ -46,6 +46,7 @@ import {
   buildOrdersAfterStock,
   nothingToOrder,
   stockTakenByOthers,
+  type StockInput,
   type StockOffsetResult,
   type StockTaken
 } from 'src/app/core/utils/stock-offset.util'
@@ -193,25 +194,29 @@ export class SupplierOrdersComponent {
       this.now_().getTime()
     )
   )
+  /** The stock this sheet takes off, with the chef's switches; the self-shopping list reads the same. */
+  protected readonly stock_ = computed<StockInput>(() => {
+    const onHand = this.onHand_()
+    return {
+      onHand,
+      now: this.now_().getTime(),
+      taken: this.taken_(),
+      ignored: this.useStock_() ? this.ignored_() : new Set(onHand.map((r) => r.productId))
+    }
+  })
   /**
    * Plan 854: the orders with the counted stock taken off (the full amounts until the counts arrive). A supplier nobody
    * chose is the cheapest one for what is left to buy.
    */
-  protected readonly orders_ = computed(() => {
-    const onHand = this.onHand_()
-    return buildOrdersAfterStock(
+  protected readonly orders_ = computed(() =>
+    buildOrdersAfterStock(
       this.plan_(),
       this.kitchenState_.productsById_(),
       this.kitchenState_.suppliersById_(),
       this.t_,
-      {
-        onHand,
-        now: this.now_().getTime(),
-        taken: this.taken_(),
-        ignored: this.useStock_() ? this.ignored_() : new Set(onHand.map((r) => r.productId))
-      }
+      this.stock_()
     )
-  })
+  )
   /** Plan 854: at least one line has a count row: the sheet switch shows. */
   protected readonly hasStockLines_ = computed(() => this.orders_().products.size > 0)
   /** Plan 854: per card, whether every line is covered by stock. */

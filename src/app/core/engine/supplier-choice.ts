@@ -1,6 +1,14 @@
 import type { Product, ProductSource } from '@models/product.model'
 import { UNPICKED_FROM } from '@models/menu-event.model'
 import type { RawLine } from './event-plan.types'
+import {
+  convertWithinFamily,
+  normalizeUnit,
+  optionOfSupplier,
+  optionSoldBy,
+  unitRatesFrom,
+  type UnitOption
+} from '@schemas/units/to-base'
 import { isRecipeMeasureUnit } from '../utils/supplier-unit.util'
 
 export type PriceBasis = 'supplier' | 'average' | 'single' | 'general' | 'none'
@@ -138,6 +146,35 @@ export function cheapestSupplier(
   return best && { supplierId: best.supplierId, price: best.price }
 }
 
+const SYSTEM_RATES = unitRatesFrom([])
+
+/** Base units in one purchase unit, by the fixed rates alone (kg, gram, liter, ml); null for a unit the kitchen made. */
+function fixedRate(product: OrderedProduct, option: UnitOption): number | null {
+  const base = normalizeUnit(product.baseUnit || 'gram')
+  const uom = normalizeUnit(option.uom || base)
+  return uom === base ? option.conversionRate : convertWithinFamily(option.conversionRate, uom, base, SYSTEM_RATES)
+}
+
+/** `qty` base units in the purchase unit this supplier sells (none known: any of the product's); none when it has none. */
+export function purchaseAt(
+  product: OrderedProduct,
+  supplierId: string | null,
+  qty: number,
+  rateOf: (option: UnitOption) => number | null = (option) => fixedRate(product, option)
+): { unit: string; count: number } | undefined {
+  const baseKey = normalizeUnit(product.baseUnit || 'gram')
+  const packs = (product.purchaseOptions ?? []).filter(
+    (o) => normalizeUnit(o.unitSymbol) !== baseKey && !isRecipeMeasureUnit(o.unitSymbol) && (rateOf(o) ?? 0) > 0
+  )
+  const pack = supplierId ? optionSoldBy(packs, supplierId) : optionOfSupplier(packs)
+  return pack ? { unit: pack.unitSymbol, count: qty / (rateOf(pack) as number) } : undefined
+}
+
+/** Two amounts of one line in its purchase unit; none unless both are counted in the same one. */
+export function addPurchases(a: RawLine['purchase'], b: RawLine['purchase']): RawLine['purchase'] {
+  return a && b && a.unit === b.unit ? { ...a, count: a.count + b.count } : undefined
+}
+
 /** The lines a joined line is made of; the line itself when it was not joined. */
 export const partsOf = (line: RawLine): RawLine[] => line.parts ?? [line]
 
@@ -147,8 +184,10 @@ export function joinLines(a: RawLine, b: RawLine): RawLine {
   // A move of a supplier some recipe picked is the one the line speaks of.
   const moved = [a, b].find((l) => l.movedFrom && !l.moveKeys?.includes(UNPICKED_FROM)) ?? (a.movedFrom ? a : b)
   const picked = moved.movedFrom ? moved : a.isAutoSupplier ? b : a
-  const { isAutoSupplier: _auto, purchase, ...line } = a
+  const { isAutoSupplier: _auto, purchase: _purchase, ...line } = a
   void _auto
+  void _purchase
+  const purchase = addPurchases(a.purchase, b.purchase)
   return {
     ...line,
     netQty: a.netQty + b.netQty,
@@ -157,7 +196,7 @@ export function joinLines(a: RawLine, b: RawLine): RawLine {
     movedFrom: moved.movedFrom,
     lineCost: a.lineCost == null || b.lineCost == null ? null : a.lineCost + b.lineCost,
     dishIds: [...new Set([...a.dishIds, ...b.dishIds])],
-    ...(purchase ? { purchase: { ...purchase, count: purchase.count + (b.purchase?.count ?? 0) } } : {}),
+    ...(purchase ? { purchase } : {}),
     ...(a.isAutoSupplier && b.isAutoSupplier ? { isAutoSupplier: true } : {}),
     moveKeys: [...new Set([...(a.moveKeys ?? []), ...(b.moveKeys ?? [])])],
     parts
@@ -184,12 +223,14 @@ export function joinSameSupplier(lines: readonly RawLine[]): RawLine[] {
 /**
  * The supplier of every amount nobody chose one for, set again for what is really left to buy: one supplier per
  * product over all the events in `plans` (events bought together), after the shelf stock in `free` (base units per
- * product). Amounts with a chosen supplier use the stock first. A chosen supplier never changes.
+ * product). Amounts with a chosen supplier use the stock first, supplier by supplier in the order of `compare`: the
+ * order of the cards, so `applyStockOffset` spends it on the same lines. A chosen supplier never changes.
  */
 export function settleAutoSuppliers(
   plans: readonly (readonly RawLine[])[],
   productsById: ReadonlyMap<string, OrderedProduct>,
-  free: ReadonlyMap<string, number> = new Map()
+  free: ReadonlyMap<string, number> = new Map(),
+  compare: (a: string, b: string) => number = () => 0
 ): RawLine[][] {
   const isAuto = (l: RawLine): boolean => !!l.isAutoSupplier && l.status === 'ok' && !!l.supplierId
   const needs = new Map<string, { auto: number; chosen: { supplierId: string; qty: number }[] }>()
@@ -206,7 +247,7 @@ export function settleAutoSuppliers(
     if (!product || !(need.auto > 0)) continue
     let stock = free.get(productId) ?? 0
     const already = new Map<string, number>()
-    for (const { supplierId, qty } of need.chosen) {
+    for (const { supplierId, qty } of need.chosen.sort((a, b) => compare(a.supplierId, b.supplierId))) {
       const used = Math.min(stock, qty)
       stock -= used
       already.set(supplierId, (already.get(supplierId) ?? 0) + qty - used)
@@ -220,8 +261,14 @@ export function settleAutoSuppliers(
     const settled = lines.flatMap((line) =>
       supplierOf.has(line.productId ?? '')
         ? partsOf(line).map((part) => {
+            const product = productsById.get(part.productId ?? '')
             const supplierId = isAuto(part) ? supplierOf.get(part.productId ?? '') : null
-            return supplierId ? { ...part, supplierId, recipeSupplierId: supplierId } : part
+            if (!product || !supplierId || supplierId === part.supplierId) return part
+            // The old supplier's box is not the new one's.
+            const { purchase: _left, ...rest } = part
+            void _left
+            const purchase = purchaseAt(product, supplierId, part.buyQty)
+            return { ...rest, supplierId, recipeSupplierId: supplierId, ...(purchase ? { purchase } : {}) }
           })
         : [line]
     )

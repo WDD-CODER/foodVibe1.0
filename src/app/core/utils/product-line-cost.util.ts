@@ -3,6 +3,7 @@
  * both read it, so the same dish costs the same on both.
  * - A unit is read by the supplier the line belongs to (`toBase`). With none picked, the food and the money are both the
  *   mean over the same suppliers (`lineSuppliers`), so the cost is always the price of the food that is ordered.
+ *   Which suppliers those are never depends on prices: staff get no prices, and must cook the same amount of food.
  * - A recipe amount is what is left after trimming: buying it takes amount ÷ yield, whatever the unit or its price.
  */
 import type { Product } from '@models/product.model'
@@ -31,16 +32,14 @@ export function pricedSupplierIds(product: Pick<Product, 'sources'>): string[] {
 }
 
 /**
- * The suppliers a recipe line is read by, for its food and for its money: the picked one while it still sells the product
- * (with or without a price), else the priced ones, else all of them (staff get products without prices). A deleted
- * supplier is not in `sources`, so it never counts, though a purchase unit may still name it.
+ * The suppliers a recipe line is read by, for its food and for its money: the picked one while it still sells the
+ * product, else all of them, with or without a price (one with no price counts its own unit size at the average price).
+ * A deleted supplier is not in `sources`, so it never counts, though a purchase unit may still name it.
  */
 function lineSuppliers(product: Product, supplierId: string | null | undefined): (string | null)[] {
   const sellers = unique((product.sources ?? []).map((s) => s.supplierId))
   // With no suppliers on the product at all, its purchase units are the only word on who sells what.
-  if (!sellers.length || (supplierId && sellers.includes(supplierId))) return [supplierId ?? null]
-  const priced = pricedSupplierIds(product)
-  return priced.length ? priced : sellers
+  return !sellers.length || (supplierId && sellers.includes(supplierId)) ? [supplierId ?? null] : sellers
 }
 
 /** The mean of the known values; equal values come back as they are. null when none is known. */
@@ -132,10 +131,11 @@ export function boughtCost(product: Product, line: ProductLine, units: UnitRates
  * (A product with no price at all is the caller's `isProductUnpriced`.)
  */
 export function isLineCostEstimated(product: Product, line: ProductLine): boolean {
-  const [supplierId] = lineSuppliers(product, line.supplierId)
+  const { supplierId } = line
   const priced = pricedSupplierIds(product)
   return (
     !!supplierId &&
+    (product.sources ?? []).some((s) => s.supplierId === supplierId) &&
     priced.length > 0 &&
     !priced.includes(supplierId) &&
     ownUnitPrice(product, line.unit, supplierId) == null

@@ -1712,7 +1712,7 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 ### stock-offset — counted stock taken off a purchase list (plan 854)
 
 - Status: stable — plan 854
-- Use: one event's orders with the stock off are `buildOrdersAfterStock(plan, products, suppliers, t, stock)` (sheet, planning snapshot), a unit's are `mergePurchases`: both set the supplier nobody chose for what is left to buy. Inside them: `applyStockOffset(cards, onHand, ignoredProductIds, now, taken, products)`, `stockTakenByOthers`, `nothingToOrder(card)` and `STOCK_STALE_DAYS` in `src/app/core/utils/stock-offset.util.ts`; pure. Callers: the supplier orders sheet (`SupplierOrdersComponent`, rows from `StockCountService.loadOnHand()`); the merged purchase list (plan 850) must make the same one call.
+- Use: one event's orders with the stock off are `buildOrdersAfterStock(plan, products, suppliers, t, stock)` (sheet, planning snapshot), a unit's are `mergePurchases`: both set the supplier nobody chose for what is left to buy. A list that names a supplier but keeps whole amounts (shopping trip, prep sheets by supplier) reads its plan through `plansAfterStock`. Inside them: `applyStockOffset(cards, onHand, ignoredProductIds, now, taken, products)`, `stockTakenByOthers`, `nothingToOrder(card)` and `STOCK_STALE_DAYS` in `src/app/core/utils/stock-offset.util.ts`; pure. Callers: the supplier orders sheet (`SupplierOrdersComponent`, rows from `StockCountService.loadOnHand()`); the merged purchase list (plan 850) must make the same one call.
 - Pieces: src/app/core/utils/stock-offset.util.ts.
 - When: anything that shows or sends what to buy and should respect the last count — call it on the cards; never subtract stock in a second place.
 - Known copies: none.

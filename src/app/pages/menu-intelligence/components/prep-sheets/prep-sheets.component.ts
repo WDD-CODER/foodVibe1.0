@@ -25,6 +25,9 @@ import {
   type PrepSheetGroup
 } from 'src/app/core/utils/prep-sheet-groups.util'
 import { buildSupplierOrders } from 'src/app/core/utils/supplier-orders.util'
+import { plansAfterStock, stockTakenByOthers } from 'src/app/core/utils/stock-offset.util'
+import { StockCountService } from 'src/app/pages/inventory/services/stock-count.service'
+import type { OnHandRow } from '@schemas/stock/stock-count-input.schema'
 import type { MenuEvent } from '@models/menu-event.model'
 import { ExportService } from '@services/export.service'
 import { KitchenStateService } from '@services/kitchen-state.service'
@@ -88,6 +91,7 @@ export class PrepSheetsComponent {
   private readonly prepSheets_ = inject(PrepSheetService)
   private readonly userMsg_ = inject(UserMsgService)
   private readonly menuEvents_ = inject(MenuEventDataService)
+  private readonly stockCounts_ = inject(StockCountService)
 
   // 2. INPUTS
   readonly event = input.required<MenuEvent>()
@@ -112,17 +116,30 @@ export class PrepSheetsComponent {
   /** Plan 848: whether the event already has a live sheet; null while it is read. */
   protected readonly hasLiveSheet_ = signal<boolean | null>(null)
   protected readonly savingLive_ = signal(false)
+  /** The counted stock; empty until it arrives, or when it cannot be read. */
+  private readonly onHand_ = signal<OnHandRow[]>([])
 
   // 5. COMPUTED
   protected readonly activeMode_ = computed(() => this.pickedMode_() ?? this.mode())
 
   private readonly plan_ = computed(() => this.eventPlan_.planFor(this.event()))
 
+  /** The plan with the suppliers the order sheet names once the stock is off (its default); the amounts stay whole. */
+  private readonly settledPlan_ = computed(() => {
+    const onHand = this.onHand_()
+    const event = this.event()
+    const taken = stockTakenByOthers(onHand, [event], this.menuEvents_.allMenuEvents_(), (e) =>
+      e._id === event._id ? this.plan_() : this.eventPlan_.planFor(e)
+    )
+    const products = this.kitchenState_.productsById_()
+    return plansAfterStock([this.plan_()], products, this.kitchenState_.suppliersById_(), { onHand, taken })[0]
+  })
+
   protected readonly groups_ = computed<PrepSheetGroup[]>(() => {
     const mode = this.activeMode_()
     if (mode === 'by_supplier') {
       const orders = buildSupplierOrders(
-        this.plan_(),
+        this.settledPlan_(),
         this.kitchenState_.productsById_(),
         this.kitchenState_.suppliersById_(),
         this.t_
@@ -183,6 +200,7 @@ export class PrepSheetsComponent {
       const eventId = this.event()._id
       untracked(() => void this.readLiveSheet(eventId))
     })
+    void this.loadStock()
     this.document_.body.classList.add(BODY_CLASS)
     const style = this.renderer_.createElement('style') as HTMLStyleElement
     this.renderer_.appendChild(this.document_.head, style)
@@ -275,6 +293,14 @@ export class PrepSheetsComponent {
   private currentEventUpdatedAt_(event: MenuEvent): number {
     const stored = this.menuEvents_.allMenuEvents_().find((e) => e._id === event._id)?.updatedAt ?? 0
     return Math.max(stored, event.updatedAt ?? 0)
+  }
+
+  private async loadStock(): Promise<void> {
+    try {
+      this.onHand_.set(await this.stockCounts_.loadOnHand())
+    } catch (err) {
+      this.logging_.warn('prep sheets: stock counts did not load, full amounts used', { error: String(err) })
+    }
   }
 
   private async readLiveSheet(eventId: string): Promise<void> {
