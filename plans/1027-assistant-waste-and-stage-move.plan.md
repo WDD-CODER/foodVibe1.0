@@ -180,8 +180,8 @@ STOP for a go only on a `conflict`. Merged plans 1019, 1020, 1021 and 1026 are e
 - The other special actions (stock count, prices, recipes, bookings).
 
 ## Critical Questions
-- Q: Which stages may the assistant move an event to? A: decided by Planner (recommended): the four that need no planning snapshot; later stages get the page.
-- Q: Can the member undo from the chat? A: decided by Planner (recommended): not in this plan; the assistant says so and names the page.
+- Q: Which stages may the assistant move an event to? A: approved by the Human 2026-12-27 ("1027 ok"): the four that need no planning snapshot; later stages get the page.
+- Q: Can the member undo from the chat? A: approved by the Human 2026-12-27 ("1027 ok"): not in this plan; the assistant says so and names the page.
 
 ## Execution Notes
 - origin: the open tasks A8 and A9 of plan 1013; the Human, 2026-12-27: "Relevant, but needs rewriting (3) - execute the rewrit".
