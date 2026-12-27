@@ -147,3 +147,4 @@ The Claude and OpenAI-compatible adapters; any screen change; renaming stored co
 - A4 finished after ask 1019-1 (`approved: server/operator/proposal-view.js`): `linksOf` reads `tool_call` and `tool_result` parts.
   Rerun one file at a time: 36 server test files (`operator-*` turn, route and tool tests, `ai-client`, `ai-usage`, `frontdesk-turn`, `invariants`, `menu-design-from-*` and others) → 0 failed;
   `operator-proposal-view.test.js` 6 passed, `operator-photo.test.js` 10 passed.
+- Fix round 1: every server test file this branch changed was run with vitest, one file at a time: 56 files, 0 failed. The branch changes no file under src/, so no browser spec changed. The whole suites test:server and test:ci were not run here (the shell hook refuses them; the gate runs them).
