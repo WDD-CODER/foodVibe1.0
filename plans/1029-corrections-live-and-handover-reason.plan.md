@@ -178,3 +178,4 @@ STOP for a go only on a `conflict`. Merged plans 1019 and 1020 are expected: the
 ## Execution Notes
 - origin: the Human's reply to the cards of plans 678 and 682, 2026-12-27.
 - The number is 1029 by hand: `next-plan-number.mjs` answers 1000 (reported to the kit on 2026-12-27).
+- Planner 2026-12-27, for the builder: the whole test suites and the build named in the Done-when are run by the gate, after you. List each one only in checksRun, with status not-run. Never put them in notDone: the runner reads that as unfinished work and sends the plan back before the gate runs.

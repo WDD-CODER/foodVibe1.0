@@ -162,3 +162,4 @@ STOP for a go only on a `conflict`.
 ## Execution Notes
 - origin: the Planner's check of plan 860's staff card, 2026-12-27; the Human: "write the fix plan".
 - The number is 1028 by hand: `next-plan-number.mjs` answers 1000 (reported to the kit on 2026-12-27).
+- Planner 2026-12-27, for the builder: the whole test suites and the build named in the Done-when are run by the gate, after you. List each one only in checksRun, with status not-run. Never put them in notDone: the runner reads that as unfinished work and sends the plan back before the gate runs.
