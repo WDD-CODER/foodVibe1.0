@@ -472,102 +472,18 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 - [ ] Inbox: the conversation list scrolls with the page, not inside its own area (seen by run D4/D6, older than plan 1001)
 - [ ] Stop wt-1's servers (served orch/style-fixes-1) and remove ../foodVibe1.0-orch-merge-style-fixes-1 once the grade above is done
 
-### Plan 1010 — Claude stands in for the model while the operator assistant is developed
-- [ ] A1: Let a developer set the model's address and how long the assistant waits
-- [ ] A2: Turn a Gemini request into one prompt and a Claude answer back into a Gemini answer
-- [ ] A3: Remember answers so a repeat costs nothing
-- [ ] A4: Run the stand-in server and ask the local Claude program
-- [ ] A5: Write the how-to and the script names
-- [ ] A6: Prove the pieces with no server and no Claude
-- [ ] A7: Prove the real route through the stand-in
-- [ ] A8: Record the new pieces
-
-### Plan 1011 — The assistant works from one action policy and one entity registry, proposes any change as JSON (lists, numbers, nested rows), trashes and restores, and runs a plan of up to 20 steps
-- [ ] A1: Write down what the assistant may do, and teach the server what each item looks like
-- [ ] A2: Widen the shapes to JSON
-- [ ] A3: Make the read tools generic
-- [ ] A4: Make the propose tools generic
-- [ ] A5: Let the turn collect a plan and the prompt tell the truth
-- [ ] A6: Write after the confirm, step by step
-- [ ] A7: Keep the widget building
-- [ ] A8: Prove it
-- [ ] A9: Record the new pieces
-
-### Plan 1012 — Every assistant action is logged with what it changed, and the member can undo the last one
-- [ ] A1: Define the log row and register the collection
-- [ ] A2: Write the log service
-- [ ] A3: Log what the confirm step does
-- [ ] A4: Clean up with the business and the client
-- [ ] A5: Teach the assistant to take a step back
-- [ ] A6: Let the turn and the prompt know the two tools
-- [ ] A7: Put the item back after the confirm
-- [ ] A8: Prove it
-- [ ] A9: Record the new pieces
-
 ### Plan 1013 — The assistant picks a skill first, works with only that skill's tools, and turns Hebrew words into the app's keys
-- [ ] A1: Define the shapes of a skill and of the new tools
-- [ ] A2: Write the resolvers as plain functions
-- [ ] A3: Write the skill loader
-- [ ] A4: Write the skill tools
-- [ ] A5: Teach the prompt about skills
-- [ ] A6: Make the turn two-stage and log the version
-- [ ] A7: Write the suppliers and clients skills
+- [x] A1: Define the shapes of a skill and of the new tools
+- [x] A2: Write the resolvers as plain functions
+- [x] A3: Write the skill loader
+- [x] A4: Write the skill tools
+- [x] A5: Teach the prompt about skills
+- [x] A6: Make the turn two-stage and log the version
+- [x] A7: Write the suppliers and clients skills
 - [ ] A8: Write the products and waste skills
 - [ ] A9: Write the events-intake and reads skills
-- [ ] A10: Prove it
-- [ ] A11: Record the new pieces
-
-### Plan 1014 — The assistant's card shows a plan of steps in words, reports each step, and can undo the last one
-- [ ] A1: Add the display fields and the shared tables to the schema
-- [ ] A2: Let the server name what a card links to
-- [ ] A3: Mark the spending-cap answer
-- [ ] A4: Write the card's formatting as pure functions
-- [ ] A5: Add the words
-- [ ] A6: Make the service hold a plan, its result and the undo
-- [ ] A7: Draw the plan and the result in the widget
-- [ ] A8: Prove the server half
-- [ ] A9: Prove the card in a real browser with stubbed answers
-- [ ] A10: Record the changes
-
-### Plan 1015 — Scenario evals: Hebrew requests played against the real assistant, checked by what it did
-- [ ] A1: Declare the YAML reader and the two command names
-- [ ] A2: Define the eval file and read it
-- [ ] A3: Check what happened against what was expected
-- [ ] A4: Put the model behind one recording door and keep recorded answers
-- [ ] A5: Run a phrasing against the real app
-- [ ] A6: Add the command
-- [ ] A7: Write the fixture and the six first eval files
-- [ ] A8: Prove the format, the checks, the door and the recorded answers
-- [ ] A9: Prove the replay with the real app
-- [ ] A10: Write the how-to and record the new pieces
-
-### Plan 1016 — One page per process, and a check that no action the assistant may do is missing its skill or its page
-- [ ] A1: Split the catalog into pages with a throwaway script
-- [ ] A2: Check that nothing was lost
-- [ ] A3: Turn the catalog into a pointer
-- [ ] A4: Write the check script
-- [ ] A5: Write the pending list and link the skills
-- [ ] A6: Wire the npm script
-- [ ] A7: Prove the check with temporary trees
-- [ ] A8: Record the new files
-
-### Plan 1017 — The assistant sends an order, a quote, a request answer or a WhatsApp reply only after the member confirms its exact text, the three "never" rows cannot be switched on
-- [ ] A1: Follow the owner's list and make the three never rows unswitchable
-- [ ] A2: Let an order and a quote show their e-mail before it is sent
-- [ ] A3: Describe the four sends once
-- [ ] A4: Give the model the tool that prepares a send
-- [ ] A5: Send only after the confirm and never offer an undo
-- [ ] A6: Write the sends skill and link its process pages
-- [ ] A7: Show the message on the card and say "sent"
-- [ ] A8: Prove the sends
-- [ ] A9: Record the new pieces and the owner's rule
-
-### Plan 1018 — The member can attach a photo to the assistant chat, and the assistant reads it, fills what it can and asks once for the rest
-- [ ] A1: Let a turn carry one photo
-- [ ] A2: Teach the products skill to read a photo
-- [ ] A3: Let the member attach a photo in the chat
-- [ ] A4: Prove the photo
-- [ ] A5: Record the new piece
+- [x] A10: Prove it
+- [x] A11: Record the new pieces
 
 ### Plan 1019 — One neutral AI layer with a single key, and Gemini moved onto it
 - [ ] A1: One place holds which AI provider is used, its key and its models
@@ -602,23 +518,3 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 - [ ] A9: Send menu, invoice and price-list photos to their import page
 - [ ] A10: Add the Human's transcript and many more phrasings as eval cases
 - [ ] A11: Record the evidence
-
-### Plan 1023 — The scenario tests keep the assistant reply, answer its one question and accept every valid answer
-- [ ] A1: Keep the assistant's reply in every scenario report row so a failure shows what it said
-- [ ] A2: Let a test case answer the assistant's one question with a second message
-- [ ] A3: Write the test strength rule down and keep every case at least as strict as before
-- [ ] A4: Fix the cases that refused valid answers
-- [ ] A5: Record the result in the program notes
-
-### Plan 1024 — The assistant asks only what an item cannot be saved without, keeps every answer and refuses mass deletes
-- [ ] B1: Give each type the defaults its own form gives so only real musts are asked
-- [ ] B2: Teach the skills and the prompt to keep answers, act on yes and propose as soon as they may
-- [ ] B3: Stop mass deletes from walking around the never row
-- [ ] B4: Keep the existing tests and recorded answers passing without weakening them
-
-### Plan 1025 — A missing unit joins the product on one card, menu photos get a link, and many more phrasings are tested
-- [ ] C1: Put a missing unit or category on the same card before the product
-- [ ] C2: Send menu, invoice and price-list photos to their import page with a link button
-- [ ] C3: Turn the Human's conversation into scenario tests
-- [ ] C4: Add at least ten new phrasings per skill so wording changes are caught
-- [ ] C5: Record the evidence
