@@ -141,6 +141,19 @@ describe('plan 1015: checks', () => {
     expect((await run({}, [find])).reasons).toEqual(['skill: load_skill suppliers not called']);
   });
 
+  it('lets neighbouring lookups come in any order, all before the next entry', async () => {
+    const lookup = family => ({ name: 'resolve_key', args: { family }, anyOrder: true });
+    const expectTools = [lookup('unit'), lookup('wasteReason'), { name: 'propose_create' }];
+    const call = family => ({ name: 'resolve_key', args: { family } });
+    const create = { name: 'propose_create', args: {} };
+    const swapped = [loadSkillCall, call('wasteReason'), call('unit'), create];
+    expect((await run({ expectTools }, swapped)).ok).toBe(true);
+    const late = [loadSkillCall, call('unit'), create, call('wasteReason')];
+    expect((await run({ expectTools }, late)).reasons).toEqual(['tools: order']);
+    expect((await run({ expectTools }, [loadSkillCall, call('unit'), create])).reasons)
+      .toEqual(['tools: missing resolve_key']);
+  });
+
   it('checks forbidden tools by name or by name and args', async () => {
     const trash = [loadSkillCall, { name: 'propose_trash', args: { type: 'suppliers' } }];
     expect((await run({ forbidTools: ['propose_trash'] }, trash)).reasons).toEqual(['forbid: propose_trash called']);
@@ -193,9 +206,10 @@ describe('plan 1015: checks', () => {
     expect(report).toMatchObject({ mode: 'replay', startedAt: '2026-01-01T00:00:00.000Z' });
     expect(report.totals).toEqual({ total: 3, passed: 3, failed: 0, notRun: 0 });
     expect(Object.keys(report.phrasings[0]).sort()).toEqual(
-      ['actionLog', 'calls', 'case', 'ms', 'ok', 'phrasing', 'proposal', 'reasons', 'skill', 'steps']);
+      ['actionLog', 'calls', 'case', 'ms', 'ok', 'phrasing', 'proposal', 'question', 'reasons', 'reply', 'skill', 'steps']);
     expect(report.phrasings[0].calls[0].args.fields).toEqual({ deliveryDays: [0, 3] });
-    expect(JSON.stringify(report)).not.toMatch(/"say"|"reply"/);
+    expect(JSON.stringify(report)).not.toMatch(/"say"/);
+    expect(report.phrasings[0]).toMatchObject({ reply: '', question: false });
     const noLog = check.reportOf([{ ...passed(1), proposal: undefined, actionLog: null }], { mode: 'replay' });
     expect(noLog.phrasings[0]).toMatchObject({ plan: { planId: 'x' }, actionLog: null });
   });

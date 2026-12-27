@@ -11,10 +11,13 @@ cases:
     expectTools:
       - name: resolve_item
         args: { type: products, name: "עגבניות שרי" }
+        anyOrder: true
       - name: resolve_key
-        args: { family: unit, text: { $oneOf: ["קילו", "קג", "kg"] } }
+        args: { family: unit, text: { $oneOf: ["קילו", "קג", "ק״ג", 'ק"ג', "kg"] } }
+        anyOrder: true
       - name: resolve_key
-        args: { family: wasteReason, text: { $oneOf: ["פג תוקף", "expired"] } }
+        args: { family: wasteReason, text: { $oneOf: ["פג תוקף", "פג התוקף", "expired"] } }
+        anyOrder: true
     forbidTools:
       - propose_create
       - propose_update

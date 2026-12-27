@@ -69,16 +69,29 @@ async function resetBusiness({ db, businessId, buildFixture }, fixture) {
   for (const [name, list] of Object.entries(docs)) await db.collection(name).insertMany(list)
 }
 
+/** A turn that only answered in words: no card of any kind. */
+const textOnly = turn => turn.status === 200 && !turn.body?.plan && !turn.body?.proposal && !turn.body?.undo
+
 async function play({ file, evalCase, text }, { baseUrl, db, signToken, proxy, businessId }) {
   const token = signToken({ userId: `eval_user_${++users}`, businessId, businessRole: 'owner' })
   const url = `${baseUrl}/api/v1/ai/operator`
-  const turn = await post(`${url}/turn`, token, { messages: [{ role: 'user', text }] })
+  const messages = [{ role: 'user', text }]
+  let turn = await post(`${url}/turn`, token, { messages })
+  let earlierSteps = []
+  // The member answers the one question; what both turns called is judged together.
+  if (evalCase.then && textOnly(turn)) {
+    earlierSteps = turn.body.steps ?? []
+    messages.push({ role: 'assistant', text: turn.body.reply }, { role: 'user', text: evalCase.then })
+    turn = await post(`${url}/turn`, token, { messages })
+  }
   const { plan, proposal } = turn.body ?? {}
   const confirmed = evalCase.confirm && turn.status === 200 && (plan || proposal)
     ? await post(`${url}/confirm`, token, plan ? { plan } : { proposal })
     : null
   const observed = proxy.observed()
-  const steps = turn.body?.steps ?? []
+  const steps = [...earlierSteps, ...(turn.body?.steps ?? [])]
+  const reply = turn.body?.reply ?? ''
+  const question = /[?؟]\s*$/.test(reply)
   const actionLog = (await collectionNames(db)).includes('assistantActions')
     ? await db.collection('assistantActions').countDocuments({ businessId })
     : null
@@ -86,7 +99,7 @@ async function play({ file, evalCase, text }, { baseUrl, db, signToken, proxy, b
     evalCase, skill: file.skill, observed, steps, turn, confirmed, db, businessId,
   })
   return {
-    ...checked, calls: observed, answers: proxy.answers(), steps, proposal, plan, actionLog,
+    ...checked, calls: observed, answers: proxy.answers(), steps, proposal, plan, actionLog, reply, question,
     limited: turn.status === 429 || confirmed?.status === 429,
   }
 }

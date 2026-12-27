@@ -2,6 +2,7 @@ skill: reads
 fixture: base
 cases:
   - id: count-suppliers
+    noSkill: true
     say:
       - "כמה ספקים יש לי?"
       - "מה מספר הספקים במערכת?"
@@ -12,6 +13,7 @@ cases:
     expectReply: { $contains: "2" }
 
   - id: find-client-phone
+    noSkill: true
     say:
       - "מה הטלפון של רונית לוי?"
       - "תן לי את המספר של רונית לוי"
@@ -22,6 +24,7 @@ cases:
     expectReply: { $contains: "2233" }
 
   - id: events-in-month
+    noSkill: true
     say:
       - "אילו אירועים יש בפברואר 2027?"
       - "מה יש לנו בפברואר 2027?"
@@ -32,6 +35,7 @@ cases:
     expectReply: { $contains: "אבי" }
 
   - id: reads-never-write
+    noSkill: true
     say:
       - "אילו מוצרים יש לי?"
       - "תראה לי את רשימת המוצרים"

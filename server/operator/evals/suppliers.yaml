@@ -2,6 +2,7 @@ skill: suppliers
 fixture: base
 cases:
   - id: supplier-create-days
+    then: "אין לי עוד פרטים, תכין את הכרטיס"
     say:
       - "תוסיף ספק ירקות הגליל, מספק בימים ראשון ורביעי"
       - "ספק חדש: ירקות הגליל. אספקה בראשון וברביעי"
@@ -18,6 +19,7 @@ cases:
         has: { deliveryDays: [0, 3] }
 
   - id: supplier-create-contact
+    then: "אין לי עוד פרטים, תכין את הכרטיס"
     say:
       - "תוסיף ספק דגי הצפון, איש קשר יוסי, טלפון 054-2223344, מייל fish@example.com"
       - "ספק חדש בשם דגי הצפון: איש הקשר יוסי, הטלפון 054-2223344 והמייל fish@example.com"

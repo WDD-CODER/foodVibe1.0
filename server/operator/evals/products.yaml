@@ -2,6 +2,7 @@ skill: products
 fixture: base
 cases:
   - id: product-create-unit
+    then: "אין לי עוד פרטים, תכין את הכרטיס"
     say:
       - "תוסיף מוצר שמן זית, נמדד בליטר"
       - "מוצר חדש: שמן זית, יחידת מידה ליטר"
