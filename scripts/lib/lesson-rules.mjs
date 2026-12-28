@@ -1,13 +1,10 @@
 /**
- * A lesson is a hypothesis with a source, a signal and an end — one set of rules for project lessons
- * (docs/brain/agent-lessons/<role>.md, written by `decision-log.mjs lessons --add`) and kit lessons
- * (docs/agent/kit-lessons/<role>.md, written by the kit's tools/kit-lessons.mjs).
+ * A lesson is a hypothesis with a source, a signal and an end — the rules of the kit's own lessons
+ * (docs/agent/kit-lessons/<role>.md, written only by the kit's tools/kit-lessons.mjs after the Human's yes).
  *
- * - The line: `- L<n>: <text> — role <role> — scope <globs | stage X | -> — signal <cause key> — source <runs …| grade D…>
- *   — added <YYYY-MM-DD> — why: <one line>`. A kit line is `- K<n>: <text> — scope … — signal … — added … — why: … (issue
- *   I<n>, since v<x.y.z>)`. A legacy line (`- <date> <run>: <fact>`, one event per line) is never read and is stripped.
- * - Never from one event: a lesson is proposed only when the same stable cause key recurs 3 times in at least 2 runs, or on
- *   one ✗ grade. A park of class `infra` (the PC's, not the plan's) and a finding id never count.
+ * - The line: `- K<n>: <text> — scope <globs | stage X | -> — signal <cause key> — added <YYYY-MM-DD> — why: … (issue I<n>, since v<x.y.z>)`.
+ * - Never from one event: a lesson is proposed only when the same stable cause key recurs 3 times in at least 2 runs. A
+ *   park of class `infra` (the PC's, not the plan's) and a finding id never count.
  * - The always-read text of a role (scope `-`) is capped at ALWAYS_CAP characters; a scoped line does not count.
  * - A lesson whose signal did not get rarer over 20 exposures than in the 20 runs before it was added is proposed for
  *   retirement (`retire? …`), never retired by a script.
@@ -51,8 +48,7 @@ const reasonPrefix = (reason) => oneLine(reason).split(/:| — | - |[([<]/)[0].t
 
 /**
  * The stable cause key of one event, or null when it has none: a gate failure → `gate-fail:<command kind>:<folder>`,
- * a park → `park:<reason prefix>` (null for an infra park), an INV question → `inv:<id>`, a wrong grade →
- * `grade:<kind>`, a Human ask → `ask:<kind>`, a timeout → `timeout:<command kind>`. A finding id is never a key.
+ * a park → `park:<reason prefix>` (null for an infra park), an INV question → `inv:<id>`, a Human ask → `ask:<kind>`, a timeout → `timeout:<command kind>`. A finding id is never a key.
  */
 export function causeKey(ev) {
   if (!ev || ev.parkClass === 'infra') return null
@@ -66,7 +62,6 @@ export function causeKey(ev) {
     return p && p !== 'stopped' ? `park:${p}` : null
   }
   if (kind === 'inv') return /^INV-\d+$/.test(String(ev.inv ?? '')) ? `inv:${ev.inv}` : null
-  if (kind === 'grade') return ev.gradeKind ? `grade:${String(ev.gradeKind).toLowerCase()}` : null
   if (kind === 'ask') return ev.askKind ? `ask:${String(ev.askKind).toLowerCase()}` : null
   // An env-fail is the PC's, never the plan's; a timeout keys on its command (`timed out: npm run e2e` → timeout:e2e).
   if (kind === 'timeout') {
@@ -76,13 +71,13 @@ export function causeKey(ev) {
   return null
 }
 
-const ROLE_OF = { 'gate-fail': 'builder', park: 'builder', timeout: 'builder', 'env-fail': 'builder', inv: 'planner', ask: 'planner', grade: 'builder' }
+const ROLE_OF = { 'gate-fail': 'builder', park: 'builder', timeout: 'builder', 'env-fail': 'builder', inv: 'planner', ask: 'planner' }
 
 /**
  * Proposed lessons (never written): { id, role, scope, source, reason, signal, added, text } for every cause key seen
- * PROPOSE_TIMES times in at least PROPOSE_RUNS runs, and for every ✗ grade. A key an `existing` lesson watches is skipped.
+ * PROPOSE_TIMES times in at least PROPOSE_RUNS runs. A key an `existing` lesson watches is skipped.
  */
-export function proposeLessons({ causes = [], grades = [], existing = [], now = new Date().toISOString() }) {
+export function proposeLessons({ causes = [], existing = [], now = new Date().toISOString() }) {
   const watched = new Set(existing.map((l) => l.signal).filter(Boolean))
   const added = String(now).slice(0, 10)
   const groups = new Map()
@@ -103,54 +98,16 @@ export function proposeLessons({ causes = [], grades = [], existing = [], now = 
       reason: `${list.length} times in ${runs.length} runs (${key})`, signal: key, added, text: `before the gate, prevent ${key}`,
     })
   }
-  const graded = new Set()
-  for (const g of grades) {
-    if (g?.humanVerdict !== '✗') continue
-    const key = causeKey({ kind: 'grade', gradeKind: g.kind ?? g.type ?? g.id })
-    if (!key || watched.has(key) || graded.has(key)) continue
-    graded.add(key)
-    out.push({
-      role: g.role ?? 'builder', scope: '-', source: `grade ${g.id}`, reason: `✗ on ${g.id}${g.humanChoice ? `: the Human chose ${oneLine(g.humanChoice).slice(0, 80)}` : ''}`,
-      signal: key, added, text: `decide ${key.slice(6)} as the Human did on ${g.id}`,
-    })
-  }
   return out.map((p, i) => ({ id: `P${i + 1}`, ...p }))
 }
 
-const LINE_RE = /^(L\d+):\s+(.*?) — role (\S+) — scope (.+?) — signal (.+?) — source (.+?) — added (\d{4}-\d{2}-\d{2}) — why: (.*)$/
-
-/** One project lesson line from its fields. */
-export const formatLesson = (l) => `- ${l.id}: ${oneLine(l.text)} — role ${l.role} — scope ${oneLine(l.scope) || '-'} — signal ${l.signal} — source ${oneLine(l.source)} — added ${l.added} — why: ${oneLine(l.why)}`
-
-/** The fields of a project lesson line ({ id, text, role, scope, signal, source, added, why, raw }), or null. */
-export function parseLesson(line) {
-  const m = LINE_RE.exec(bare(line))
-  if (!m) return null
-  const [, id, text, role, scope, signal, source, added, why] = m
-  return { id, text, role, scope, signal, source, added, why, raw: String(line).trim() }
-}
-
-/** A legacy single-event line: `- <YYYY-MM-DD> <run>: <fact>`. */
-export const isLegacy = (line) => /^\d{4}-\d{2}-\d{2}\s+\S+?:\s/.test(bare(line))
-
-/** The scope of a lesson line (project or kit), or null when the line has none. */
+/** The scope of a lesson line, or null when the line has none. */
 export const scopeOf = (line) => / — scope (.+?) — /.exec(bare(line))?.[1]?.trim() ?? null
 
-/** Characters of the always-read lines (scope `-`) among `lines`, one newline each. */
 /** A scope read in every plan: `-`, or a glob with no fixed folder (`**`, `*.md`) — it counts against the cap too. */
 export const isAlwaysScope = (scope) => scope === null || scope === undefined || scope === '-' || (!/^stage\s/.test(scope) && String(scope).split(',').some((g) => staticPrefix(g) === ''))
 
-/** Characters of the always-read lines among `lines`, one newline each. */
-export const alwaysChars = (lines) => lines.filter((l) => !isLegacy(l) && scopeOf(l) !== null && isAlwaysScope(scopeOf(l))).reduce((n, l) => n + String(l).trim().length + 1, 0)
-
 export const capMessage = (role) => `LESSON_CAP: ${role} full — merge or retire a line first`
-
-/** { lines } with `line` appended, or { error } when it is always-read and the role's always-read text would pass ALWAYS_CAP. */
-export function addLessonLine(lines, line, role) {
-  const next = [...lines, line]
-  if (isAlwaysScope(scopeOf(line)) && alwaysChars(next) > ALWAYS_CAP) return { error: capMessage(role) }
-  return { lines: next }
-}
 
 /** The static part of a glob, before the first wildcard. */
 const staticPrefix = (glob) => String(glob).trim().replace(/\\/g, '/').replace(/^\.\//, '').split(/[*?[{]/)[0]
@@ -163,12 +120,12 @@ export const globsMeet = (a, b) => {
 
 /**
  * The lines a role reads for one plan, without the leading dash: every always-read line (scope `-`, or a kit line with no
- * scope yet), the glob-scoped lines whose globs meet `planScope`, and `stage X` lines when `stage` is X. Legacy lines never.
+ * scope yet), the glob-scoped lines whose globs meet `planScope`, and `stage X` lines when `stage` is X.
  */
 export function lessonsFor(lines, planScope = [], { stage = null } = {}) {
   const scope = (planScope ?? []).filter(Boolean)
   return (lines ?? []).map(bare).filter((l) => {
-    if (!l || isLegacy(l)) return false
+    if (!l) return false
     const s = scopeOf(l)
     if (s === null || s === '-') return true
     if (/^stage\s/.test(s)) return Boolean(stage) && s.replace(/^stage\s+/, '').split(',').map((x) => x.trim()).includes(stage)

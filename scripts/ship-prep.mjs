@@ -40,7 +40,7 @@ function sensitiveTests() {
 }
 const SENSITIVE_TESTS = sensitiveTests()
 const isSensitive = (f) => SENSITIVE_TESTS.some((re) => re.test(f))
-// Exported: scripts/run-plans.mjs reviews a sensitive diff as gate with this same check.
+// Exported: scripts/run-plans.mjs has a plan with a sensitive diff tested before its merge, by this same check.
 export { isSensitive }
 // Build and CI files take the REGULAR lane whatever security.sensitivePaths says: a project regex replaces the default
 // list above, and one that left these out once sent a 22-file package-manager move down the FAST lane.
@@ -312,21 +312,24 @@ export async function recordShipGatePasses({ root = repoRoot, gate, extra = [] }
 // ---- Phase 2 end: the job's minutes line (--score) — written by code, never by the model ---------------------------
 const GATE_SECONDS_PATH = join(repoRoot, '.claude', 'sessions', '.ship-gate-seconds')
 
-/** Token total of a session transcript (.jsonl, one JSON entry per line): input + output of every usage entry. '?' when unreadable. */
+/** Token total of a session transcript (.jsonl, one JSON entry per line): input (cached input
+ * included) + output of every message, each message once — a message is written on one line per content block. '?' when
+ * unreadable. */
 export function transcriptTokens(path) {
   try {
     if (!path || path === true) return '?'
-    let total = 0
-    let seen = false
+    const messages = new Map()
     for (const line of readFileSync(path, 'utf8').split(/\r?\n/)) {
       if (!line.trim()) continue
-      let u
-      try { const e = JSON.parse(line); u = e?.message?.usage ?? e?.usage } catch { continue }
+      let e
+      try { e = JSON.parse(line) } catch { continue }
+      const u = e?.message?.usage ?? e?.usage
       if (!u || typeof u !== 'object') continue
-      const n = (Number(u.input_tokens) || 0) + (Number(u.output_tokens) || 0)
-      if (n > 0) { total += n; seen = true }
+      const n = ['input_tokens', 'cache_creation_input_tokens', 'cache_read_input_tokens', 'output_tokens'].reduce((sum, k) => sum + (Number(u[k]) || 0), 0)
+      const id = e.message?.id ?? e.uuid ?? messages.size
+      if (n > 0) messages.set(id, Math.max(n, messages.get(id) ?? 0))
     }
-    return seen ? total : '?'
+    return messages.size ? [...messages.values()].reduce((a, b) => a + b, 0) : '?'
   } catch {
     return '?'
   }
@@ -552,15 +555,6 @@ if (!isMain) {
     mkdirSync(dirname(GATE_SECONDS_PATH), { recursive: true })
     writeFileSync(GATE_SECONDS_PATH, String(Math.round((Date.now() - gateStart) / 1000)))
   } catch { /* the score line says "?" */ }
-  // The receipt for the single reviewer (review.ship = reviewer): what the checks printed, in this checkout's git
-  // folder, written atomically and bound to HEAD + the tree, so a stale or foreign receipt is never read as this one.
-  const { writeShipGateReceipt } = await import('./lib/plan-review.mjs')
-  try {
-    const receiptPath = writeShipGateReceipt(repoRoot, { lane, at: new Date().toISOString(), results: gate.results })
-    console.log(`GATE_RECEIPT: ${receiptPath}`)
-  } catch (e) {
-    console.log(`GATE_RECEIPT: not written (${e.message})`)
-  }
   // Local CI on the PR does not run these again when the pushed commit has exactly this tree.
   let branchNow = ''
   try { branchNow = execFileSync('git', ['branch', '--show-current'], { cwd: repoRoot, encoding: 'utf8' }).trim() } catch { /* detached */ }

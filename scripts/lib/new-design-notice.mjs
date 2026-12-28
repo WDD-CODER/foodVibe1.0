@@ -3,7 +3,7 @@
  * an engine class (`reuse.enginePrefix`, e.g. `.c-*`) or a design token, the piece is rendered on the project's catalog
  * page (`ui.catalogRoute`) or, without one, on the plan's own page; one screenshot is saved under the run folder and one
  * notice (desktop, and the phone with ORCH_PUSH_URL) names the piece, the plan, the nearest existing family and the image
- * path. Nothing here waits for an answer and nothing here fails a plan: the item goes on the end-of-run exception list as
+ * path. Nothing here waits for an answer and nothing here fails a plan: the item goes on the run's list of decisions as
  * a `design` item (tag `[design:<family-id>]`), so a `✗` there becomes a design remark. A family on a page with no
  * `layout:` line for a breakpoint is shown the same way, with a proposed line the Human's `ok` writes.
  *
@@ -12,14 +12,14 @@
  *   await showNewDesigns({ nnn, run, runDir, items, catalogRoute, planRoute, shoot, notify, decided })
  *
  * shoot({ route, out, item }) -> { ok, path?, error? } is the caller's browser step; notify({ title, text }) is
- * notifyHuman; decided(row) records the exception-list entry ({ plan, kind: 'design', what, why, undo }).
+ * notifyHuman; decided(row) records the entry of the run's list ({ plan, kind: 'design', what, why, undo }).
  */
 import { join } from 'node:path'
 import { spawnSync } from 'node:child_process'
 import { nearest, nameTokens } from './reuse-check.mjs'
 
 export const DESIGN_KIND = 'design'
-/** The marker an exception-list item carries for a proposed layout line (decision-log.mjs reads it on `ok`). */
+/** The marker an item of the run's list carries for a proposed layout line (decision-log.mjs reads it on `ok`). */
 export const layoutMarker = (family, breakpoint) => `[layout:${family}:${breakpoint}]`
 const slug = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60) || 'piece'
 
@@ -72,11 +72,11 @@ const noticeOf = ({ nnn, run, item, image }) => ({
   text: `New ${item.kind} ${item.name} (plan ${nnn}); nearest existing family: ${item.nearest ?? 'none'}; picture: ${image}. The run keeps going.`,
 })
 
-/** The text of the exception-list entry of a new design piece. */
+/** The text of the entry of the run's list of a new design piece. */
 export const designWhat = ({ item, image }) => `${familyOf(item) ? `[design:${familyOf(item)}] ` : ''}new ${item.kind} ${item.name} (nearest family: ${item.nearest ?? 'none'}) — picture: ${image}`
 
 /**
- * Shows every item: a screenshot, a notice, an exception-list entry. Never throws, never waits for the Human.
+ * Shows every item: a screenshot, a notice, an entry of that list. Never throws, never waits for the Human.
  * → { shown: [{ item, image, route }], lines: [report lines] }.
  */
 export async function showNewDesigns({ nnn, run, runDir, items = [], catalogRoute = '', planRoute = '', shoot, notify, decided }) {

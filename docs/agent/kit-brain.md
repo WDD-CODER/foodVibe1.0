@@ -8,8 +8,8 @@ nothing: the documents wait in a local queue and go out with the next send.
 
 | Where | What | Who can see it |
 | --- | --- | --- |
-| The project's own files (`docs/brain/` and each run's `status.json`) | The project's rules, lessons, run log, grade rows | The project |
-| The kit brain (one dedicated free cluster at a hosted database provider) | Run facts of every project: runs, plans, events, grades, the Planner's by-hand toil, lessons on their way to the kit | The kit owner only |
+| The project's own files (`docs/brain/` and each run's `status.json`) | The project's rules, run log, card answers | The project |
+| The kit brain (one dedicated free cluster at a hosted database provider) | Run facts of every project: runs, plans, events, the Planner's by-hand toil, lessons on their way to the kit | The kit owner only |
 | The kit repository (public) | Decisions: plans, kit-owned lessons, fixtures | Everyone |
 
 Evidence with product detail never goes to the kit repository. Projects insert into the brain; they receive the kit through
@@ -23,18 +23,17 @@ All are `node scripts/brain.mjs <command>`; `send` always exits 0 (a failure que
 | --- | --- |
 | `digest --run <name>` | Prints the documents of a run as JSON lines; sends nothing |
 | `send --run <name>` | Runs, plans and events of a run. `finish` runs it after the report is written |
-| `send --grades --run <name>` | The run's rows of `decision-grades.jsonl` (in `docs/brain/`), `ok` and `✗` alike. `decision-log.mjs grade` runs it |
 | `send --toil --run <name>` | The Planner's by-hand lines of `.claude/sessions/toil-<run>.json` (at most 8) |
 | `send --lesson-file <file>` | One lesson `{ role, title, text, why }` for the kit. `kit-feedback.mjs` runs it when `KIT_BRAIN_URI` is set |
 | `send --ship <record.json>` | A solo `/ship`'s record (`ship-prep.mjs --record solo` runs it): lane, wall minutes, gate seconds, review minutes, tokens (`null` without a transcript, never 0) |
-| `backfill [--root <project>] [--dry-run]` | Every past run of the project once (its `calls.csv` costs too, as `planStages`), and its grade rows. Prints `BACKFILL: <runs> runs, <rows> plan rows` first; idempotent by `_id` |
+| `backfill [--root <project>] [--dry-run]` | Every past run of the project once (its `calls.csv` costs too, as `planStages`). Prints `BACKFILL: <runs> runs, <rows> plan rows` first; idempotent by `_id` |
 | `setup [--dry-run]` | Installs the driver into `<home>/.kit-brain` (no project folder is touched) |
 | `check` | Connects with `KIT_BRAIN_URI`, inserts one `setup-check` event, tries one read |
 | `queue` | Lists the documents still waiting |
 
 One line per send: `BRAIN: sent 14, queue drained 0` or `BRAIN: queued 14 (<first line of the error>)`. Without
 `KIT_BRAIN_URI` the line is `BRAIN: queued <n> (KIT_BRAIN_URI not set)`. A send that has not finished after 10 s is queued;
-`finish` and `grade` kill it after 15 s. Nothing here can change a run's exit code or its report.
+`finish` kills it after 15 s. Nothing here can change a run's exit code or its report.
 
 The kit side reads with `node tools/brain-query.mjs runs | events | trend --by kitVersion|project` (kit repository only,
 never rendered into a project; it needs `KIT_BRAIN_READER_URI`).
@@ -51,10 +50,9 @@ changes nothing (`E11000` = already there, counted as sent).
 | `runs` | run | `startedAt`, `finishedAt`, `minutes`, `finalGate`, `counts` (plans, merged, parked, skipped, fixRounds, flakes, decisions, notes), `tokens`, `tokensNote` |
 | `plans` | plan in the run | `state`, `round`, `tier`, `reason`, `signature`, `models` per role, `attempts`, `flakes`, `minutes` per phase |
 | `events` | problem | `kind`, `plan`, `signature`, `text` (redacted, 300 characters), `at` |
-| `grades` | graded decision | the row of `decision-grades.jsonl`: `kind`, `triageVerdict`, `humanVerdict`, `humanChoice`, `kitVersion` |
 | `toil` | by-hand line | `step`, `minutes`, `script` (yes/no: could a script do it) |
 | `lessonsIn` | lesson | `role`, `title`, `text`, `why` |
-| `planStages` | plan in the run, plus one run row (`kind` `plan` or `run`; `_id` `…:planStages:<NNN>` or `…:planStages:run`) | `stages` (builder, builder fix, judgment builder, reviewer, gates, final gate, merge check: calls, seconds, input, output), `tokensIn`, `tokensOut`, `seconds`, `fixRounds`, `escalated`, `parkedReason`, `parkClass` (`plan` or `infra`), `firstPass`, `selfDecided`, `models`; the run row: the final gate, `stops` with their class, `wallMinutes` |
+| `planStages` | plan in the run, plus one run row (`kind` `plan` or `run`; `_id` `…:planStages:<NNN>` or `…:planStages:run`) | `stages` (builder, builder fix, judgment builder, tester, gates, final gate, merge check: calls, seconds, input, output), `tokensIn`, `tokensOut`, `seconds`, `fixRounds`, `escalated`, `parkedReason`, `parkClass` (`plan` or `infra`), `firstPass`, `selfDecided`, `models`; the run row: the final gate, `stops` with their class, `wallMinutes` |
 | `solo` | `/ship` of a branch (`_id` `<project>:ship-<NNN>:solo:-`) | `lane`, `wallMinutes`, `gateSeconds`, `reviewMinutes`, `tokens` (`null` when not measured) |
 
 `minutes` per phase come from `plans[].history[].at`: readiness (`queued`), building (`building`, `fixing`), gate, checks
@@ -69,7 +67,7 @@ that is no longer a worktree, low memory, a rate limit, a program not found) and
 parks out of fix rounds and the first-round pass rate. Kit side: `node tools/kit-learn.mjs trend --per-plan` prints one line
 per kit version (tokens per merged plan, minutes per merged plan, gate minutes per plan, fix rounds per plan, stops per plan,
 first-round pass rate, infra parks; solo `/ship` records on their own `solo` line) and `node tools/kit-learn.mjs scorecard`
-writes the kit repository's scorecard from the same rows.
+writes the kit repository's scorecard (`scorecard.md`) from the same rows.
 
 **Event kinds:** `park`, `timeout`, `env-fail`, `flake`, `runner-retry`, `model-fallback`, `main-check-dropped`, `stuck`,
 `final-gate-fail`.
@@ -142,22 +140,19 @@ an unknown token with this list. A plan from a brain issue carries a test that r
 `node tools/kit-learn.mjs plan-check <plan>` exits 1 without a sub-task naming a path under `tools/test/` or
 `tools/fixtures/` (the `/plan` review runs it in the kit), and `apply` refuses `planned` for an amended plan that carries the issue and fails it.
 
-**Kit lessons and project lessons.** Lessons true for every project live in the kit: `docs/agent/kit-lessons/<role>.md`
+**Kit lessons.** Lessons true for every project live in the kit: `docs/agent/kit-lessons/<role>.md`
 (managed, installed into every project), one file per role, lines
 `- K<n>: <lesson> — scope <globs | stage X | -> — signal <cause key> — added <date> — why: <reason> (issue <id>, since v<x.y.z>)`,
-at most 1,600 characters of always-read lines (scope `-`; `LESSON_CAP` past it), and a `## Retired` section — the same shape
-and rules as a project lesson (`scripts/lib/lesson-rules.mjs`). `tools/kit-lessons.mjs add | update | retire | restore | check` applies every change by id and never rewrites another line; a model
+at most 1,600 characters of always-read lines (scope `-`; `LESSON_CAP` past it), and a `## Retired` section (rules: `scripts/lib/lesson-rules.mjs`). `tools/kit-lessons.mjs add | update | retire | restore | check` applies every change by id and never rewrites another line; a model
 only proposes the text. A line is retired only for a positive reason (`enforced:<path>` or `gone:<why>`), and a line whose text
-or reason names auth, security, secrets or data loss (`safety`) only with `--human`. The project's own lessons stay in
-`docs/brain/agent-lessons/` (project-owned). The orchestrator hands a role `LESSONS` = the kit's lines first, then the project's,
+or reason names auth, security, secrets or data loss (`safety`) only with `--human`. A role gets as `LESSONS`
 only the always-read ones and the scoped ones whose globs meet the plan's Read-Write Scope (`orch-state.mjs context`
-answers `kitLessons`); `/plan`'s review reads `planner.md` from both folders.
+answers `kitLessons`); `/plan`'s review reads `planner.md`.
 `kit-learn.mjs lessons` prints per kit lesson its exposures (runs where the role ran on a kit that had it) and the recurrences of
-its issue's signature, then lesson proposals (`propose …`: a cause key seen 3 times in at least 2 runs, or one `✗` grade;
+its issue's signature, then lesson proposals (`propose …`: a cause key seen 3 times in at least 2 runs;
 an infra park never) and `retire? <id> exposures 20 signal before x/20 after y/20` lines; both become cards. 2+ recurrences is `drift → enforce` (a card next time: a repeat of a covered error means the rule does
 not work, so it is enforced in code); a lesson whose issue is `fixed` with a fixture and did not recur in 20 exposures is
-`retire? enforced by <fixture>`. It never retires by itself. `kit-learn.mjs triage-prior` writes the agreement per decision kind
-over every project's `grades` to `docs/agent/kit-lessons/triage-calibration.md`, so a new project's triage starts calibrated.
+`retire? enforced by <fixture>`. It never retires by itself.
 
 **Protected paths.** A card's recommendation may name these only as `human-only` (the proposal gets `protected: true`, and no
 later automation touches it): `tools/agent-eval.mjs`, `tools/lib/agent-eval/**`, `tools/test/**` assertions on existing
@@ -166,7 +161,7 @@ behaviour, `core/scripts/lib/brain-doc.mjs` (signatures, minutes), `tools/lib/ki
 
 **Never automated here:** drafting or merging a plan without the Human's reply, retiring a lesson, an edit to a protected path,
 the database role below. `kit-learn.mjs trend [--line]` shows whether the kit gets better per kit version: minutes lost to kit
-problems per run, parked per run, fix rounds per plan, decisions to grade per plan, `✗` per plan, and (when known) round trips
+problems per run, parked per run, fix rounds per plan, decisions per plan, and (when known) round trips
 per run and tokens per plan.
 
 ### Scheduled loop
@@ -211,7 +206,7 @@ Done once by the Human (the kit never does it, and never writes an environment v
 1. **Cluster.** At the hosted database provider create one dedicated free cluster (the document database the driver
    speaks to; the kit's own choice is a free-tier cluster, one per provider project).
 2. **Role.** Create a custom database role `brainInsert` with the `INSERT` privilege on the collections `runs`, `plans`,
-   `grades`, `events`, `toil`, `lessonsIn`, `planStages`, `solo`, `cards` and `notes` of database `kitbrain`. (Custom roles
+   `events`, `toil`, `lessonsIn`, `planStages` and `solo` of database `kitbrain`. (Custom roles
    are created in the provider's web UI; a free cluster has no `createRole`.) A kit version that adds a collection says so in
    its CHANGELOG; until the role has it, `send` keeps those documents queued and names the collection.
 3. **Users.** One writer user per machine, `kit-brain-writer-<pc>`, with only the `brainInsert` role and a long random
@@ -219,7 +214,7 @@ Done once by the Human (the kit never does it, and never writes an environment v
    One reader user, `kit-brain-reader`, with `read` on `kitbrain`.
 4. **Network.** Add the IP access entry `0.0.0.0/0` (machine addresses change); least privilege is what protects the store.
 5. **Indexes.** With a temporary admin user, once: `events` on `{ signature: 1 }` and `{ kind: 1, at: 1 }`, `runs` on
-   `{ kitVersion: 1 }`, `plans` on `{ run: 1 }`, `grades` on `{ kitVersion: 1 }`. An insert-only user cannot create indexes,
+   `{ kitVersion: 1 }`, `plans` on `{ run: 1 }`. An insert-only user cannot create indexes,
    and the ids are deterministic, so nothing else is needed. Delete the temporary user afterwards.
 6. **Environment variables**, in PowerShell, on each machine (the reader string only on machines that run kit sessions):
 
@@ -241,8 +236,8 @@ install and sync refuse a value that looks like a connection string.
 
 ## Limits
 
-- The free cluster holds 0.5 GB and throttles at about 100 operations per second. A run is ~2–4 KB, a plan ~1 KB, a grade
-  ~0.5 KB: a thousand runs of five plans with forty decisions is about 30 MB. A run writes one `insertMany` per collection.
+- The free cluster holds 0.5 GB and throttles at about 100 operations per second. A run is ~2–4 KB, a plan ~1 KB: a
+  thousand runs of five plans is under 10 MB. A run writes one `insertMany` per collection.
 - A cluster with no connection for 30 days is paused. A run or the nightly job keeps it awake.
 - The provider's HTTP data API is gone; a driver is required. It lives per machine in `<home>/.kit-brain/node_modules`, not in a
   project, so `brain.mjs` stays Node built-ins only when the brain is off.

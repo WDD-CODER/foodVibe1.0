@@ -22,7 +22,7 @@
  *                <main folder>`); `SKIP git longpaths: not Windows` elsewhere (ORCH_PLATFORM replaces the platform, tests only)
  *   remote       origin/<main branch> is known (a fetch has run)
  *   main folder  on the main branch with no uncommitted tracked file (a run never writes it; plans are committed first)
- *   settings     the /orchestrate command, run-plans.mjs, the builder and reviewer agents and the state script are installed
+ *   settings     the /orchestrate command, run-plans.mjs, the builder and tester agents and the state script are installed
  *   run          --run <name>: no run of that name is live (status.json phase running, updated in the last 2 hours);
  *                with --plans, no live run holds one of these plans or a plan whose scope overlaps one of them
  *   plan guards  each --plans plan's prescribed code (fenced blocks and inline code) run through the project's commit
@@ -58,8 +58,8 @@
 import { existsSync, readFileSync, readdirSync, statfsSync } from 'fs'
 import { spawnSync } from 'child_process'
 import { resolve, dirname, join, isAbsolute } from 'path'
-import { fileURLToPath, pathToFileURL } from 'url'
-import { planGuardHits, guardParkReason } from './lib/plan-guard-scan.mjs'
+import { fileURLToPath } from 'url'
+import { commitGuards, planGuardHits, guardParkReason } from './lib/plan-guard-scan.mjs'
 import net from 'net'
 import { freeGb, runNameProblem, serverProblem, loginProblem, crossOriginProblem, watchModeProblem } from './lib/orch-run.mjs'
 import { findOpenPlan } from './lib/plan-paths.mjs'
@@ -317,7 +317,7 @@ function mainFolder() {
 
 function settings() {
   const need = ['.claude/commands/orchestrate.md', 'scripts/run-plans.mjs', 'scripts/orch-state.mjs', 'scripts/plan-order.mjs',
-    '.claude/agents/orch-builder.md', '.claude/agents/plan-reviewer.md']
+    '.claude/agents/orch-builder.md', '.claude/agents/run-tester.md']
   const missing = need.filter((f) => !existsSync(join(root, f)))
   if (missing.length) return bad('settings', `not installed: ${missing.join(', ')} — run the kit sync`)
   ok('settings')
@@ -342,24 +342,12 @@ const park = (nnn, why) => {
   results.push({ name: `plan ${nnn}`, status: 'PARK', why })
 }
 
-// The project's commit guards (scripts/pre-commit-*.mjs that export scanGuardText), run over the code each plan
-// prescribes: a plan that asks for a line a guard refuses is parked with the guard's rule and line.
-async function commitGuards() {
-  const dir = join(root, 'scripts')
-  const names = existsSync(dir) ? readdirSync(dir).filter((f) => /^pre-commit-[\w-]+\.mjs$/.test(f)).sort() : []
-  const guards = []
-  for (const name of names) {
-    try {
-      const mod = await import(pathToFileURL(join(dir, name)).href)
-      if (typeof mod.scanGuardText === 'function') guards.push({ name, scan: mod.scanGuardText })
-    } catch { /* a guard that cannot be loaded is the commit hook's business */ }
-  }
-  return guards
-}
+// The project's commit guards, run over the code each plan prescribes: a plan that asks for a line a guard refuses is
+// parked with the guard's rule and line.
 async function planGuards() {
   const plans = planNumbers()
   if (!plans.length) return
-  const guards = await commitGuards()
+  const guards = (await commitGuards(join(root, 'scripts'))).map(({ name, mod }) => ({ name, scan: mod.scanGuardText }))
   if (!guards.length) return skip('plan guards', 'no commit guard exports scanGuardText')
   let parked = 0
   for (const nnn of plans) {

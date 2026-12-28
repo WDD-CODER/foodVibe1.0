@@ -23,25 +23,22 @@
  *   node scripts/orch-state.mjs set        --run <name> --plan <NNN> [--state s] [--round n] [--tier t] [--sha x]
  *                                          [--role r --model m --effort e | --roles r=m/e,r2=m2/e2] [--reason "<text>"]
  *                                          [--card "<title>" --card-status s --page <url> --shots a.png,b.png --via script|browser]
- *                                          facts for the lessons: [--candidates m --refuted n --refuted-rules "a|b" --verify-by "role=m/n/a|b;…"
- *                                          --late-low "a|b" --reappeared "a|b"] [--miss "<what>"] [--round-cause "round 2: <why>"]
- *                                          [--gate-event "<text>"] [--asked "q1 || q2" --ready yes|no]
+ *                                          [--round-cause "round 2: <why>"]
  *                                          [--last-failure "<fingerprint>" --last-failure-tree <sha>] (plans[NNN].lastFailure, failureLedger[])
  *                                          [--calls-b64 <base64 JSON list of { stage, model, seconds, input, output, exit }>]
  *   node scripts/orch-state.mjs flake     --run <name> [--plan <NNN>] --command "<cmd>" [--round n] --via rerun|same-commit --where gate|main|final [--sha x]
  *                                          records a check that passed only on a rerun (plans[NNN].flakes[], run-level flakes[])
+ *   node scripts/orch-state.mjs tester    --run <name>                     status.tester from the run folder's tester/record.json
  *   node scripts/orch-state.mjs limit     --run <name> --plan <NNN> --kind sameFailure|shellTimeouts|builderCalls|builderMinutes --count n --limit n [--form "<cmd>"]
- *                                          records a limit a plan reached (plans[NNN].limits[], the learning loop's evidence)
+ *                                          records a limit a plan reached (plans[NNN].limits[], evidence for /kit-learn)
  *   node scripts/orch-state.mjs handoff    --run <name> --plan <NNN> --step s --check c --tail t --tried x [--failed t] [--replan yes|no --replan-why t --not-done t]
  *                                          the hand-off file a fresh judgment-tier builder reads (the escalation is recorded);
  *                                          its Done: line is derived here (ticked sub-task ids in the plan + the branch diff)
  *                                          [--reset-base]: then the plan's folder goes back to the branch's base (clean,
  *                                          origin/<branch> follows with a lease); status.json keeps resetToBase / resetFrom
- *   node scripts/orch-state.mjs context    [--run <name>]                   LESSONS / RULES / RECENT_RUNS for the roles (read-only) and their size
- *   node scripts/orch-state.mjs lessons    --run <name>                     lesson lines from status.json into docs/brain/agent-lessons/ (no model call)
+ *   node scripts/orch-state.mjs context                                     the kit's lessons per role (read-only)
  *   node scripts/orch-state.mjs note       --run <name> [--plan <NNN>] --text "<decision>"
- *   node scripts/orch-state.mjs decision   --run <name> --plan <NNN> --id D<n> --text "<line>" [--verdict v --kind k --confidence n
- *                                          --rec "<text>" --why "<text>" --forced f]   record one decision (upsert by id), or
+ *   node scripts/orch-state.mjs decision   --run <name> --plan <NNN> --id D<n> --text "<line>"   record one decision (upsert by id), or
  *                                          --plan <NNN> --dup-of D<n> --text "<line>" --role r --round n   a duplicate of one
  *   node scripts/orch-state.mjs decisions  --run <name> --b64 <base64 of a JSON list of decision objects>   every decision in one call, all-or-nothing
  *   node scripts/orch-state.mjs brain-commit --run <name>                   commit docs/brain in the merge folder, push the run branch
@@ -59,6 +56,7 @@
  *                                          not consumed yet); the run resumes the plan
  *   node scripts/orch-state.mjs disk       [--min <gb>]                     free disk vs orchestrator.minFreeDiskGb
  *   node scripts/orch-state.mjs clean      --run <name>                     the merge folder has no uncommitted file
+ *   node scripts/orch-state.mjs designs    --run <name> [--ok <S3,S4|all>] [--failed <S5> --note <text>]   the run's design cards
  *   node scripts/orch-state.mjs merge-main --run <name>                     after the run: main merged into the run branch and
  *                                          pushed; plan files and append-only files resolve themselves, any other
  *                                          conflict aborts and names the files
@@ -92,11 +90,9 @@ import { ensureDeps, idleSlot, claimSlot, releaseSlot, releaseRunSlots, retryGit
 import { removeMergedBuilder, workChanges } from './worktree-clean.mjs'
 import { runProcesses, stopRunProcesses } from './lib/run-procs.mjs'
 import { heavyLockUse } from './lib/heavy-lock.mjs'
-import { agreementStats, stripLegacy, lessonParts, ruleLines, LESSON_ROLES } from './decision-log.mjs'
-import { isLegacy } from './lib/lesson-rules.mjs'
-import { failingLines, planWithoutNotes, triageForce, triageView, decisionsInView, mergePlanFile, decisionType, runNameProblem, PLAN_STATES, planBranch, planBranchProblem, startTier, humanItems, freeGb, formatReport, addedCodeFiles, uiCardProblem, watchLine, planLines, logQueryArgs, runLogRow, updateRunLog, parseRunLog, parseDecisionRows, trendOf, contextBudget, INJECTED_ROLES, askCard, ASK_ID_RE, scorecard, numberSelfDecided } from './lib/orch-run.mjs'
+import { failingLines, planWithoutNotes, mergePlanFile, decisionType, designCardsOf, runNameProblem, PLAN_STATES, planBranch, planBranchProblem, startTier, humanItems, freeGb, formatReport, addedCodeFiles, uiCardProblem, watchLine, planLines, logQueryArgs, runLogRow, updateRunLog, parseRunLog, trendOf, INJECTED_ROLES, askCard, ASK_ID_RE, scorecard, numberSelfDecided } from './lib/orch-run.mjs'
 import { selfDecidedSection } from './lib/ask-advisor.mjs'
-import { measureRun, measureLines } from './lib/run-measure.mjs'
+import { measureRun, measureLines, testerLines } from './lib/run-measure.mjs'
 import { isAppendOnlyFile, resolveAppendOnly, mergeMainIntoRun } from './lib/plan-merge.mjs'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
@@ -119,11 +115,6 @@ const STALE_MIN = 10
 // The project's log query (commands.logQuery, optional): `finish` runs it once from the main folder for the report's
 // "App errors since the run started" section, with --since=plan-start replaced by the run's start time.
 const LOG_QUERY = "node scripts/log-query.mjs --since=plan-start --level=error"
-// The decision triage (docs/agent/decision-review.md §5): how the report shows the decisions, and when a kind collapses.
-// Fixed since the triage keys left the config (scripts/run-plans.mjs runs no triage; the report shows every decision).
-const TRIAGE = "shadow"
-const TRIAGE_MIN_AGREEMENT = 0.9
-const TRIAGE_MIN_GRADED = 20
 // Minutes one `prepare` script may run before it is stopped (orchestrator.gateTimeoutMin, the gate's own limit).
 const GATE_TIMEOUT_MIN = 45
 // Sensitive paths (the security reviewer runs on them): the same reading as ship-prep — a regex string replaces the
@@ -138,9 +129,9 @@ const SENSITIVE_CODE_RE = /auth|permission|password|jwt|session[_-]?id|tokens?\b
 // Every flag takes a value. run-plans.mjs passes `--key=value` (one token, so a value can never become a flag); a
 // human may write `--key value`, where a value starting with "-" is refused. An unknown flag (--root among them: the
 // folder is always this script's own project) or a second positional word stops the command.
-const FLAGS = new Set(['from', 'run', 'started', 'plans', 'plan', 'state', 'round', 'tier', 'sha', 'checked-head','role', 'model', 'effort', 'roles', 'reason', 'card', 'card-status', 'page', 'shots', 'via', 'step', 'check', 'tail', 'tried', 'text', 'min', 'stale-min', 'files', 'cmd', 'id', 'verdict', 'kind', 'confidence', 'rec', 'why', 'forced', 'dup-of', 'command', 'where',
-  // facts recorded for the lessons (docs/agent/orchestrator.md "State rules"), and `finish` options
-  'candidates', 'refuted', 'refuted-rules', 'verify-by', 'late-low', 'reappeared', 'miss', 'round-cause', 'gate-event', 'last-failure', 'last-failure-tree', 'asked', 'ready', 'final-gate', 'final-gate-command', 'final-gate-command-b64', 'final-gate-tail-b64', 'final-gate-plans', 'final-gate-no-plan-file', 'result',
+const FLAGS = new Set(['from', 'run', 'started', 'plans', 'plan', 'state', 'round', 'tier', 'sha', 'checked-head','role', 'model', 'effort', 'roles', 'reason', 'card', 'card-status', 'page', 'shots', 'via', 'step', 'check', 'tail', 'tried', 'text', 'min', 'stale-min', 'files', 'cmd', 'id', 'kind', 'dup-of', 'command', 'where',
+  // facts of a plan (docs/agent/orchestrator.md "State rules"), and `finish` options
+  'round-cause', 'last-failure', 'last-failure-tree', 'final-gate', 'final-gate-command', 'final-gate-command-b64', 'final-gate-tail-b64', 'final-gate-plans', 'final-gate-no-plan-file', 'result',
   // the hand-off's replan verdict and the builder's receipt
   'replan', 'replan-why', 'not-done', 'failed',
   // `limit`: what a plan reached (orchestrator.limits)
@@ -162,7 +153,9 @@ const FLAGS = new Set(['from', 'run', 'started', 'plans', 'plan', 'state', 'roun
   // the plan-file change record (plan-changed) and the park branch a resumed plan is cut from (worktree, plan-info)
   'commit', 'author', 'subject', 'diff-b64', 'warning-b64', 'from-branch',
   // `answer`: the option number the Human picked (or --text)
-  'choice'])
+  'choice',
+  // `designs`: the cards the Human confirmed (with --failed and --note for the others)
+  'ok'])
 const SWITCHES = new Set(['no-notes', 'reset-base', 'replace', 'keep-processes'])
 function parseArgs(argv) {
   const out = { _: [] }
@@ -283,20 +276,9 @@ function applyDecision(status, a, where = '') {
   const at = status.decisions.findIndex((d) => d.id === a.id)
   const prev = at >= 0 ? status.decisions[at] : null
   const next = { ...(prev ?? {}), id: a.id, plan: plan ?? prev?.plan, type: decisionType(text), text, alsoFrom: prev?.alsoFrom ?? [], attempt: prev?.attempt ?? status.attempts ?? 1 }
-  if (a.verdict !== undefined || !prev) {
-    const confidence = a.confidence === undefined || a.confidence === '' || a.confidence === null ? null : Number(a.confidence)
-    const forced = triageForce({ type: next.type, text, verdict: a.verdict, confidence })
-    next.verdict = forced.verdict
-    if (forced.forced) next.forced = forced.forced
-    else delete next.forced
-    next.kind = /^[a-z0-9][a-z0-9-]*$/.test(String(a.kind ?? '')) ? a.kind : '-'
-    next.confidence = Number.isFinite(confidence) && confidence >= 0 && confidence <= 100 ? confidence : null
-    next.rec = String(a.rec ?? '').slice(0, 160)
-    next.why = String(a.why ?? '').slice(0, 120)
-  }
   if (at >= 0) status.decisions[at] = next
   else status.decisions.push(next)
-  return { ok: true, id: next.id, verdict: next.verdict, forced: next.forced ?? null, decisions: status.decisions.length }
+  return { ok: true, id: next.id, decisions: status.decisions.length }
 }
 
 function rawGit(cwd, ...a) {
@@ -452,7 +434,12 @@ function writeStatus(run, status) {
 function scoreOf(dir, status) {
   const calls = existsSync(join(dir, 'calls.csv')) ? readFileSync(join(dir, 'calls.csv'), 'utf8') : ''
   const asks = existsSync(join(dir, 'asks')) ? readdirSync(join(dir, 'asks')).filter((f) => ASK_ID_RE.test(f.replace(/\.json$/, ''))).length : 0
-  return scorecard({ status, calls, asks, finishedAt: status.finishedAt ?? null })
+  const score = scorecard({ status, calls, asks, finishedAt: status.finishedAt ?? null })
+  // The tester's cost and what it proved, in this run and in all of them, beside the cards the Human marked failed.
+  const project = resolve(dir, '..', '..', '..')
+  const runs = readdirSync(dirname(dir), { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => measureRun(join(dirname(dir), d.name), { root: project })?.run).filter(Boolean)
+  score.lines.push(...testerLines(runs, String(status.run), readRows(join(project, 'docs', 'brain', 'card-outcomes.jsonl'))))
+  return score
 }
 function needStatus(run) {
   const s = readStatus(run)
@@ -461,11 +448,11 @@ function needStatus(run) {
 }
 
 // ---- the final gate's result (status.finalGate: { ok, command, at, attempt, blamed }) ------------------------------------
-// One writer for run-plans.mjs (riding on `finish`) and the Human (`final-gate`): the lesson routing, the report and the run-log
+// One writer for run-plans.mjs (riding on `finish`) and the Human (`final-gate`): the report and the run-log
 // row all read this one place. A repeat of the stored outcome (same result, command, blamed plans) is a retry, not a new
 // attempt, so re-sending a call changes nothing.
 const cutText = (s, n) => String(s ?? '').replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, n).replace(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g, '')
-// ---- the facts the lessons name: written here by the script, from the code's own results, never a model's text ----
+// ---- facts of the run: written here by the script, from the code's own results, never a model's text ----
 /** The first path of `files` that the text names (a failing test or a lint line names the file it failed in). */
 const firstNamed = (files, text) => (files ?? []).find((f) => String(text ?? '').includes(f)) ?? null
 const fgWord = (status) => (status.finalGate ? (status.finalGate.ok ? 'ok' : 'failed') : 'none')
@@ -651,7 +638,7 @@ function renameParkedBranch(run, nnn) {
   return { renamed: true, parkBranch: park, what: `${branch} → ${park} (${target.slice(0, 7)}), local and origin` }
 }
 
-// ---- what the run learns (docs/agent/decision-review.md §0; no model call) ---------------------------------------------------
+// ---- the run log and the kit's lessons (no model call) ---------------------------------------------------
 const readIf = (file) => {
   try {
     return readFileSync(file, 'utf8')
@@ -659,27 +646,10 @@ const readIf = (file) => {
     return null
   }
 }
-// The folder the learning files are READ from (`context`): the run's merge folder (the run branch) when it
-// exists, else this folder (before `init` there is no merge folder yet). Nothing is ever written here: `lessons` and
-// `finish` write in the merge folder only.
-const learnBase = (run) => (run && existsSync(mergeFolder(run)) ? mergeFolder(run) : root)
-const LESSONS_REL = (role) => `docs/brain/agent-lessons/${role}.md`
 const RUN_LOG_REL = 'docs/brain/run-log.md'
-/** B9: a file a finished run's `finish` writes in the merge folder (the report, its status, the lessons, the run log). */
-const isReportFile = (f) => /^docs\/orchestrator\/runs\//.test(f) || f === RUN_LOG_REL || /^docs\/brain\/agent-lessons\//.test(f) || f === 'docs/brain/agent-rules.md'
+/** B9: a file a finished run's `finish` writes in the merge folder (the report, its status, the run log). */
+const isReportFile = (f) => /^docs\/orchestrator\/runs\//.test(f) || f === RUN_LOG_REL
 
-/**
- * The lesson lines of every role: the files under `base`, a path in `files` (not written yet) taking precedence. A legacy
- * single-event line (`- <date> <run>: …`) is never read; `finish` strips it from the file.
- */
-function lessonsIn(base, files = new Map()) {
-  const out = {}
-  for (const role of LESSON_ROLES) {
-    const text = files.get(LESSONS_REL(role)) ?? readIf(join(base, LESSONS_REL(role)))
-    out[role] = text ? lessonParts(text).body.filter((l) => !isLegacy(l)).map((l) => l.replace(/^-\s+/, '')) : []
-  }
-  return out
-}
 /**
  * The kit's own lessons: the live lines `- K<n>: …` (before `## Retired`) of docs/agent/kit-lessons/<role>.md,
  * without the leading dash, for the injected roles. A missing file is an empty list. The kit owns these files.
@@ -698,86 +668,21 @@ function kitLessonsIn(base) {
   }
   return out
 }
-/** The kit's triage prior (docs/agent/kit-lessons/triage-calibration.md): { kind: { graded, agree, agreement } } from its table. */
-function kitTriagePrior(base) {
-  const out = {}
-  for (const l of (readIf(join(base, 'docs', 'agent', 'kit-lessons', 'triage-calibration.md')) ?? '').split('\n')) {
-    const m = /^\|\s*([^|]+?)\s*\|\s*(\d+)\s*\|\s*(\d+)%\s*\|$/.exec(l)
-    if (!m) continue
-    // Values are clamped: graded and agree are whole numbers >= 0 (agree <= graded), agreement is within 0..1.
-    const graded = Math.max(0, Math.floor(Number(m[2])))
-    const agreement = Math.min(1, Math.max(0, Number(m[3]) / 100))
-    out[m[1]] = { graded, agree: Math.min(graded, Math.max(0, Math.round(graded * agreement))), agreement }
-  }
-  return out
+/** The run log with this run's row, computed in memory (the caller writes it), and the trend line over the last runs. */
+function runLogOf(status, base, merged) {
+  // A merged fix plan's `Caused-by:` plans: the run that merged one of them gets a Checker miss (fillMisses).
+  const causes = merged.flatMap((m) => {
+    try {
+      const rel = findOpenPlan(base, String(m.nnn))
+      return rel ? causedBy(readIf(join(base, rel)) ?? '').plans : []
+    } catch {
+      return []
+    }
+  })
+  const date = String(status.finishedAt ?? nowIso()).slice(0, 10)
+  const text = updateRunLog(readIf(join(base, RUN_LOG_REL)) ?? '', runLogRow({ status, merged, finalGate: fgWord(status), date, causes }))
+  return { text, trend: trendOf(parseRunLog(text).rows).line }
 }
-/**
- * The project's agreement per kind; a kind it graded fewer than `minGraded` times takes the kit's row when the kit has one —
- * except that the kit never raises a kind above the project's own graded rows: when the project has graded rows for it with
- * lower agreement, the project's row stays.
- */
-function withKitPrior(stats, prior, minGraded) {
-  const kinds = { ...stats.kinds }
-  for (const [kind, row] of Object.entries(prior)) {
-    const own = kinds[kind]
-    if ((own?.graded ?? 0) >= minGraded) continue
-    if (own && own.graded > 0 && own.agreement < row.agreement) continue
-    kinds[kind] = row
-  }
-  return { ...stats, kinds }
-}
-const rulesIn = (base) => {
-  const t = readIf(join(base, 'docs', 'brain', 'agent-rules.md')) ?? ''
-  return { checkers: ruleLines(t, 'checkers'), readiness: ruleLines(t, 'readiness'), ui: ruleLines(t, 'ui') }
-}
-/** The last three run-log rows as one line each, with their parked reasons (`context` RECENT_RUNS). */
-const recentRunsOf = (rows) => rows.slice(-3).map((r) => `${r.date} ${r.run}: ${String(r.plans).split(',').filter(Boolean).length} plans, ${r.merged} merged, ${r.parked} parked (${r.reasons}), fix rounds ${r.fixRounds}, escalations ${r.escalations}, gate fails ${r.gateFails}, final gate ${r.finalGate}`)
-
-/**
- * What a run changes in the learning files, computed in memory: { files: Map(path -> text), added, removed, budget, trend }.
- * A run writes no lesson line (one fix round, park or escalation is a fact for the run-log row and the brain, not a
- * lesson; lessons are proposed from counts). It strips the legacy single-event lines once, and with `runLog` adds the
- * run-log row. Nothing is written here; the caller writes `files` under `base`.
- */
-function learnRun(run, status, base, { merged = [], finalGate = 'none', finishedAt = null, runLog = false } = {}) {
-  const files = new Map()
-  const date = String(finishedAt ?? nowIso()).slice(0, 10)
-  const added = []
-  let removed = 0
-  for (const role of LESSON_ROLES) {
-    const rel = LESSONS_REL(role)
-    const text = readIf(join(base, rel))
-    if (!text) continue
-    const r = stripLegacy(text)
-    if (!r.removed) continue
-    files.set(rel, r.text)
-    removed += r.removed
-  }
-  let rows = parseRunLog(readIf(join(base, RUN_LOG_REL)) ?? '').rows
-  if (runLog) {
-    // A merged fix plan's `Caused-by:` plans: the run that merged one of them gets a Checker miss (fillGrades).
-    const causes = merged.flatMap((m) => {
-      try {
-        const rel = findOpenPlan(base, String(m.nnn))
-        return rel ? causedBy(readIf(join(base, rel)) ?? '').plans : []
-      } catch {
-        return []
-      }
-    })
-    const text = updateRunLog(readIf(join(base, RUN_LOG_REL)) ?? '', runLogRow({ status, merged, finalGate, date, causes }), parseDecisionRows(readIf(join(base, 'docs', 'brain', 'decision-log.md'))))
-    files.set(RUN_LOG_REL, text)
-    rows = parseRunLog(text).rows
-  }
-  const budget = contextBudget({ lessons: lessonsIn(base, files), rules: rulesIn(base), recent: recentRunsOf(rows) })
-  return { files, added, removed, budget, trend: trendOf(rows) }
-}
-function writeLearned(base, files) {
-  for (const [rel, text] of files) {
-    mkdirSync(dirname(join(base, rel)), { recursive: true })
-    writeFileSync(join(base, rel), text)
-  }
-}
-const budgetLines = (b) => [...b.blocks.map((x) => `CONTEXT ${x.name}: ${x.chars} chars`), `CONTEXT ${b.line}`]
 
 const commands = {
   init() {
@@ -812,7 +717,7 @@ const commands = {
       const head = git(mf, 'rev-parse', '--abbrev-ref', 'HEAD').out
       if (head !== branch) fail(`the merge folder ${mf} is on ${head || '(no branch)'}, not ${branch}`)
       let dirty = git(mf, 'status', '--porcelain').out
-      // B9: only the previous run's report files (the report, its status, the lessons and the run log) are committed and
+      // B9: only the previous run's report files (the report, its status, and the run log) are committed and
       // pushed here and the launch goes on; any other uncommitted file still refuses.
       if (dirty) {
         const files = git(mf, 'status', '--porcelain', '--untracked-files=all').out.split('\n').filter(Boolean).map((l) => l.slice(3).replace(/^"|"$/g, ''))
@@ -1255,7 +1160,7 @@ const commands = {
   // The merge pin (the script checks, then pushes — one push per merge): after `git merge --no-ff` of the plan branch in the merge folder and
   // before any push,
   //   node scripts/orch-state.mjs merge-verify --run <name> --plan <NNN>
-  // checks that the merge commit's second parent (HEAD^2) is the head that passed the gate and the review
+  // checks that the merge commit's second parent (HEAD^2) is the head that passed the gate
   // (plans[NNN].checkedHead). Equal → ok. Different → the merge folder is reset to HEAD^ (the run branch on origin never
   // saw the merge), the reason names both shas, exit 1. A plan with no checked head (an older status.json) is merged
   // unpinned and a run note says the pin was not checked.
@@ -1459,10 +1364,7 @@ const commands = {
     const planText = onBase.status === 0 ? onBase.out : (existsSync(join(root, rel)) ? readFileSync(join(root, rel), 'utf8') : '')
     const scopeGlobs = extractScopeGlobs(planText) ?? []
     const testsOutOfScope = testFilesOutOfScope(files.filter((f) => f !== rel && !f.startsWith('.claude/sessions/')), scopeGlobs, (g) => picomatch(g, { dot: true }))
-    // --no-notes: the checkers' copy of the plan (the same run-branch text, without ## Execution Notes), written next to
-    // the status file just before the checkers read it.
-    const reviewPath = args['no-notes'] !== undefined && planText ? writeReviewCopy(run, nnn, planText) : null
-    emit({ ok: true, files, sensitive, sensitiveFiles, sensitiveCode: codeFiles, testsOutOfScope, ...(unread ? { diffUnread: true } : {}), ...(reviewPath ? { reviewPath } : {}), head: git(root, 'rev-parse', head).out },
+    emit({ ok: true, files, sensitive, sensitiveFiles, sensitiveCode: codeFiles, testsOutOfScope, ...(unread ? { diffUnread: true } : {}), head: git(root, 'rev-parse', head).out },
       [`${files.length} file(s) changed, ${sensitiveFiles.length} sensitive by path, ${codeFiles.length} by added auth/permission code${testsOutOfScope.length ? `, ${testsOutOfScope.length} test file(s) outside the scope` : ''}${unread ? '; the diff could not be read in full: sensitive' : ''}`])
   },
 
@@ -1500,7 +1402,7 @@ const commands = {
     // --role <stage> --model <m> [--model-tier <tier>]: the model a call of this plan runs on, set when the call starts
     // (`at`), so `watch` and status.json show it while the call runs.
     if (args.role) p.models[String(args.role)] = { model: String(args.model ?? 'unknown'), ...(args.effort ? { effort: String(args.effort) } : {}), ...(args['model-tier'] && args['model-tier'] !== true ? { tier: String(args['model-tier']) } : {}), at: new Date().toISOString() }
-    // --roles orch-builder=sonnet/medium,plan-reviewer=sonnet/medium: the model each agent of this step echoed.
+    // --roles orch-builder=sonnet/medium,orch-verify=sonnet/medium: the model each agent of this step echoed.
     if (args.roles && args.roles !== true) {
       for (const item of String(args.roles).split(',').filter(Boolean)) {
         const m = /^([\w-]+)=([^/]+)(?:\/(.*))?$/.exec(item)
@@ -1517,51 +1419,20 @@ const commands = {
       const via = args.via && args.via !== true ? String(args.via) : 'browser'
       if (!['script', 'browser', 'none'].includes(via)) fail(`--via "${via}" — allowed: script, browser, none`)
       const card = { card: String(args.card), status, via, page: args.page && args.page !== true ? String(args.page) : '', screenshots: args.shots && args.shots !== true ? String(args.shots).split(',').filter(Boolean) : [], round: p.round }
-      // A card that passed earlier and fails now is marked: the `ui` lesson ("card failed after it had passed").
+      // A card that passed earlier and fails now is marked ("card failed after it had passed").
       const before = (p.uiCards ?? []).find((c) => c.card === card.card)
       if ((before?.status === 'pass' && status === 'fail') || before?.regressed) card.regressed = true
       p.uiCards = [...(p.uiCards ?? []).filter((c) => c.card !== card.card), card]
     }
-    // Facts of the run (lessonFacts in lib/orch-run.mjs; the run-log row and the brain carry them, no lesson line). `--candidates/--refuted/--refuted-rules/
-    // --verify-by/--late-low/--reappeared` are the verifier's totals so far for this plan (a later call replaces them);
-    // `--miss`, `--round-cause` and `--gate-event` add one line each (the same line twice is kept once); `--asked`
-    // ("q1 || q2") and `--ready yes|no` come from the readiness result.
     const text = (k) => (args[k] !== undefined && args[k] !== true ? String(args[k]).trim() : '')
-    const list = (v) => String(v).split('|').map((x) => x.trim()).filter(Boolean)
-    const count = (k) => {
-      if (!/^\d+$/.test(text(k))) fail(`--${k} takes a whole number`)
-      return Number(text(k))
-    }
-    if (['candidates', 'refuted', 'refuted-rules', 'verify-by', 'late-low', 'reappeared'].some((k) => args[k] !== undefined)) {
-      const v = (p.verify ??= { candidates: 0, refuted: 0, refutedRules: [], byRole: {}, lateLow: [], reappeared: [] })
-      if (args.candidates !== undefined) v.candidates = count('candidates')
-      if (args.refuted !== undefined) v.refuted = count('refuted')
-      if (args['refuted-rules'] !== undefined) v.refutedRules = list(text('refuted-rules'))
-      if (args['late-low'] !== undefined) v.lateLow = list(text('late-low'))
-      if (args.reappeared !== undefined) v.reappeared = list(text('reappeared'))
-      if (args['verify-by'] !== undefined) {
-        v.byRole = {}
-        // role=candidates/refuted/rule a|rule b;role2=… — an entry the 400-character argument cut short is skipped.
-        for (const item of text('verify-by').split(';')) {
-          const m = /^([\w-]+)=(\d+)\/(\d+)\/(.*)$/.exec(item.trim())
-          if (m) v.byRole[m[1]] = { candidates: Number(m[2]), refuted: Number(m[3]), rules: list(m[4]) }
-        }
-      }
-    }
     // The plan's last failure fingerprint (and the tree it failed on): a relaunch reads it, so "the same reason twice"
     // and the round budget hold across launches instead of starting again at every launch.
     if (text('last-failure')) {
       p.lastFailure = { fp: text('last-failure').slice(0, 240), ...(/^[0-9a-f]{40}$/.test(text('last-failure-tree')) ? { tree: text('last-failure-tree') } : {}), at: nowIso() }
       p.failureLedger = [...(p.failureLedger ?? []), p.lastFailure].slice(-20)
     }
-    for (const [flag, field] of [['miss', 'misses'], ['round-cause', 'roundCauses'], ['gate-event', 'gateEvents']]) {
-      if (text(flag)) p[field] = [...new Set([...(p[field] ?? []), ...text(flag).split(' || ').map((x) => x.trim().slice(0, 300)).filter(Boolean)])]
-    }
-    if (args.asked !== undefined) p.asked = text('asked').split(' || ').map((x) => x.trim()).filter(Boolean).slice(0, 5)
-    if (args.ready !== undefined) {
-      if (!['yes', 'no'].includes(text('ready'))) fail('--ready takes yes or no')
-      p.ready = text('ready') === 'yes'
-    }
+    // --round-cause: why the plan went back to a builder (the run-log row and the brain carry it); the same line twice is one.
+    if (text('round-cause')) p.roundCauses = [...new Set([...(p.roundCauses ?? []), ...text('round-cause').split(' || ').map((x) => x.trim().slice(0, 300)).filter(Boolean)])]
     // --note "a || b": run notes for this plan, in order (one call instead of one per note).
     // --calls-b64: the model calls run-plans.mjs made for this plan since its last `set`, appended to plans[NNN].calls.
     if (args['calls-b64'] !== undefined && args['calls-b64'] !== true) {
@@ -1684,7 +1555,7 @@ const commands = {
         if (p.status !== 0) fail(`handoff --reset-base: moving origin/${branch} to the base ${base.slice(0, 7)} failed: ${p.err.split('\n').pop()}`)
       }
     }
-    // The escalation is a fact of the run (lessonFacts, the run-log row): its step and the failing check.
+    // The escalation is a fact of the run (the run-log row): its step and the failing check.
     const st = readStatus(run)
     if (st?.plans?.[nnn]) {
       const e = { step: val('step'), check: val('check').slice(0, 200) }
@@ -1730,7 +1601,7 @@ const commands = {
   },
 
   // One decision of the run, kept in status.json (not a note: notes are capped per plan, decisions never are). With --id
-  // it upserts the decision by id (a runner retry is safe) and applies the hard triage rules once more; with --dup-of it
+  // it upserts the decision by id (a runner retry is safe); with --dup-of it
   // files a differently worded duplicate under the kept decision's alsoFrom.
   decision() {
     const run = runName()
@@ -1755,13 +1626,46 @@ const commands = {
     const status = needStatus(run)
     status.selfDecided ??= []
     for (const i of items) status.selfDecided.push({ plan: String(i.plan ?? ''), kind: String(i.kind ?? '').slice(0, 40), what: String(i.what).slice(0, 600), why: String(i.why ?? '').slice(0, 400), undo: String(i.undo ?? '').slice(0, 400), at: new Date().toISOString() })
-    // Every entry gets an id S<n> (older entries first, in order), so the Human can grade it; kept across a resume.
+    // Every entry gets an id S<n> (older entries first, in order), so the Human can name it; kept across a resume.
     numberSelfDecided(status.selfDecided)
     writeStatus(run, status)
     emit({ ok: true, count: items.length, selfDecided: status.selfDecided.length })
   },
+  // The tester's records (scripts/run-plans.mjs writes them to <run folder>/tester/record.json: too long for a command line).
+  tester() {
+    const run = runName()
+    const status = needStatus(run)
+    try {
+      status.tester = JSON.parse(readFileSync(join(runsDir(), run, 'tester', 'record.json'), 'utf8'))
+    } catch (e) {
+      fail(`no readable tester record: ${e.message}`)
+    }
+    writeStatus(run, status)
+    emit({ ok: true })
+  },
+  // The design cards of a run (what people see that no approved mockup covers), and the Human's answers to them:
+  //   node scripts/orch-state.mjs designs --run <name> [--ok S3,S4 | --ok all] [--failed S5 --note "<what the Human wants>"]
+  // The merge guard holds the run's pull request while one has no ok; after a fix, the Human's ok closes a failed one.
+  designs() {
+    const run = runName()
+    const status = needStatus(run)
+    const cards = designCardsOf(status)
+    const ids = (v) => (v === undefined || v === true ? [] : String(v).toLowerCase() === 'all' ? cards.map((c) => c.id) : String(v).split(',').map((x) => x.trim().toUpperCase()).filter(Boolean))
+    const ok = ids(args.ok)
+    const failed = ids(args.failed)
+    const unknown = [...ok, ...failed].filter((id) => !cards.some((c) => c.id === id))
+    if (unknown.length) fail(`run ${run} has no design card ${unknown.join(', ')}`)
+    if (failed.length && (args.note === undefined || args.note === true)) fail('--failed needs --note "<what the Human wants instead>"')
+    for (const c of cards) {
+      if (failed.includes(c.id)) c.seen = { answer: 'failed', note: String(args.note).slice(0, 400), at: new Date().toISOString() }
+      else if (ok.includes(c.id)) c.seen = { answer: 'ok', at: new Date().toISOString() }
+    }
+    if (ok.length || failed.length) writeStatus(run, status)
+    const open = designCardsOf(status, { open: true })
+    emit({ ok: true, cards: cards.length, open: open.length }, cards.length ? cards.map((c) => `${c.id} plan ${c.plan} · ${c.seen?.answer ?? 'open'} · ${c.what}`) : ['no design cards'])
+  },
   // Every decision (and repeat marker) of a run in one call: --b64 is the base64 of a JSON list; each item holds the
-  // flags of one `decision` call as keys (plan, id, text, verdict, kind, confidence, rec, why — or plan, dup-of, text,
+  // flags of one `decision` call as keys (plan, id, text — or plan, dup-of, text,
   // role, round). Same rules per item; one bad item exits 1 and writes nothing.
   decisions() {
     const run = runName()
@@ -1778,7 +1682,7 @@ const commands = {
     emit({ ok: true, count: out.length, decisions: status.decisions.length, ids: out.map((r) => r.id) })
   },
 
-  // The run's brain files (docs/brain: grades, calibration, follow-ups, rules) are committed on the run branch in the
+  // The run's brain files (docs/brain: card outcomes, notes, design corrections) are committed on the run branch in the
   // merge folder, so the pull request carries them — main takes only plan and todo pushes.
   'brain-commit'() {
     const run = runName()
@@ -1786,52 +1690,22 @@ const commands = {
     const mf = mergeFolder(run)
     if (!existsSync(mf)) fail(`no merge folder ${mf}`)
     if (!existsSync(join(mf, 'docs', 'brain'))) emit({ ok: true, committed: 0, branch }, ['BRAIN: nothing to commit'])
-    // docs/brain, and the eval cases the learning step scaffolds from a graded checker miss (`decision-log.mjs case`).
-    const paths = ['docs/brain', ...(existsSync(join(mf, 'docs', 'agent-evals', 'cases')) ? ['docs/agent-evals/cases'] : [])]
+    const paths = ['docs/brain']
     const add = git(mf, 'add', '--', ...paths)
     if (add.status !== 0) fail(`git add ${paths.join(' ')} in ${mf}: ${add.err}`)
     const staged = git(mf, 'diff', '--cached', '--name-only', '--', ...paths).out.split('\n').filter(Boolean)
     if (!staged.length) emit({ ok: true, committed: 0, branch }, ['BRAIN: nothing to commit'])
-    const c = git(mf, 'commit', '--quiet', '-m', `orch(${run}): decision grades`, '--', ...paths)
+    const c = git(mf, 'commit', '--quiet', '-m', `orch(${run}): card outcomes and notes`, '--', ...paths)
     if (c.status !== 0) fail(`git commit docs/brain in ${mf}: ${(c.err || c.out).split('\n').pop()}`, { envFailure: true })
     const p = git(mf, 'push', '--quiet', 'origin', branch)
     if (p.status !== 0) fail(`git push origin ${branch}: ${p.err.split('\n').pop()} — the commit is in ${mf}`, { envFailure: true })
     emit({ ok: true, committed: staged.length, branch }, [`BRAIN: committed ${staged.length} file(s) on ${branch}`])
   },
 
-  // What the workflow hands each role at launch (LESSONS, RULES, RECENT_RUNS): read-only, from the run's merge folder when
-  // it exists, else this folder. A missing file is an empty list — a project without the seeds starts with none.
+  // The kit's lessons for each role at launch, from the main checkout only: the merge folder is a branch a builder can edit.
   context() {
-    const run = args.run !== undefined ? runName() : null
-    const base = learnBase(run)
-    const all = lessonsIn(base)
-    const lessons = Object.fromEntries(INJECTED_ROLES.filter((r) => all[r].length).map((r) => [r, all[r]]))
-    const rules = rulesIn(base)
-    const recent = recentRunsOf(parseRunLog(readIf(join(base, RUN_LOG_REL)) ?? '').rows)
-    const budget = contextBudget({ lessons: all, rules, recent })
-    // The kit's lessons come from the main checkout only: the merge folder is a branch a builder can edit.
-    const kitLessons = kitLessonsIn(root)
-    emit({ ok: true, lessons, kitLessons, rules, recent, chars: budget.total, line: budget.line }, budgetLines(budget))
+    emit({ ok: true, kitLessons: kitLessonsIn(root) })
   },
-
-  // The lesson lines of the run, derived from status.json by code (no model call), appended to docs/brain/agent-lessons/
-  // (the run branch's merge folder). `finish` does the same and adds the run-log row. A merge folder that is gone (the run
-  // was merged and `free-merged-slots` removed it) is an error: the lessons are never written into the main checkout.
-  lessons() {
-    const run = runName()
-    const status = needStatus(run)
-    if (!existsSync(mergeFolder(run))) fail(`the merge folder ${mergeFolder(run)} of run ${run} is gone (a merged run's folder is removed) — lessons are written on the run branch, never in the main checkout`)
-    const base = mergeFolder(run)
-    const merged = mergedPlans(run)
-    // A `--final-gate ok|failed` argument is recorded first, so the lines are cut from the newest result.
-    const fa = fgArgs()
-    if (['ok', 'failed'].includes(fa.result) && applyFinalGate(status, fa.result, fa)) writeStatus(run, status)
-    const learned = learnRun(run, status, base, { merged, finalGate: fgWord(status) })
-    writeLearned(base, learned.files)
-    emit({ ok: true, base: base.replace(/\\/g, '/'), added: learned.added, removed: learned.removed, chars: learned.budget.total, line: learned.budget.line },
-      [`lessons: ${learned.added.length} line(s) added (a lesson is proposed from counts, never from one run)`, ...(learned.removed ? [`lessons: ${learned.removed} legacy line(s) removed`] : []), ...budgetLines(learned.budget)])
-  },
-
 
   stop() {
     const run = runName()
@@ -2169,7 +2043,7 @@ function openAsks(run, status) {
   return out.sort((a, b) => key(a.id)[0] - key(b.id)[0] || key(a.id)[1] - key(b.id)[1])
 }
 
-// The report, the lesson lines and the run-log row from status.json, then their commit: the tail of `finish`, and what a
+// The report and the run-log row from status.json, then their commit: the tail of `finish`, and what a
 // recorded final gate rewrites. `slots` is what giveSlotsBack returned (empty when the slots were given back already).
 function publishReport(run, status, { merged, slots, message, brain }) {
   const branch = runBranch(run)
@@ -2181,27 +2055,15 @@ function publishReport(run, status, { merged, slots, message, brain }) {
     const changed = status.mainShaAtStart && status.mainShaAtStart !== mainShaNow ? git(root, 'diff', '--name-only', status.mainShaAtStart, mainShaNow) : null
     const mainChangedFiles = changed && changed.status === 0 ? changed.out.split('\n').map((l) => l.trim()).filter(Boolean) : null
     const appErrors = runLogQuery(status.startedAt)
-    // The grade rows (docs/brain/decision-grades.jsonl) of the merge folder, else of the main folder: agreement per kind.
-    const gradeRows = readGradeRows([join(mf, 'docs', 'brain', 'decision-grades.jsonl'), join(root, 'docs', 'brain', 'decision-grades.jsonl')])
-    const triage = { mode: TRIAGE, stats: withKitPrior(agreementStats(gradeRows), kitTriagePrior(root), TRIAGE_MIN_GRADED), minAgreement: TRIAGE_MIN_AGREEMENT, minGraded: TRIAGE_MIN_GRADED }
-    // What the run teaches the next one: lesson lines from status.json, this run's row of the run log, and the trend line and
-    // character budget the report ends with. Computed here in memory (a failure never stops the report); the files are
-    // written and committed below, with the report, in the merge folder.
-    let learned = null
-    let learnError = null
+    // This run's row of the run log and the trend line the report ends with. A failure here never stops the report.
+    let log = null
+    let logError = null
     try {
-      learned = learnRun(run, status, existsSync(mf) ? mf : root, { merged, finalGate: fgWord(status), finishedAt: status.finishedAt, runLog: true })
+      log = runLogOf(status, existsSync(mf) ? mf : root, merged)
     } catch (e) {
-      learnError = e.message
+      logError = e.message
     }
-    const report = withSelfDecided(status, withPlansChanged(status, formatReport({ status, merged, mainShaNow, finishedAt: status.finishedAt, runBranch: branch, mainBranch: MAIN, mainChangedFiles, appErrors, decisions: status.decisions ?? [], triage, learning: learned ? { budget: learned.budget.line, trend: learned.trend.line } : null, score: (() => { try { return scoreOf(join(runsDir(), run), status) } catch { return null } })() })))
-    // What the command prints: this launch's decisions, and an earlier launch's that has no grade for this run yet.
-    const attempt = status.attempts ?? 1
-    const inView = decisionsInView(status.decisions ?? [], { attempt, run, gradeRows })
-    const earlier = inView.filter((d) => (d.attempt ?? 1) < attempt)
-    const view = triageView({ decisions: inView, ...triage })
-    const ids = (list) => list.map((d) => d.id)
-    const triageOut = { mode: TRIAGE, line: view.line, ask: ids(view.ask), askMore: ids(view.askMore), accepted: ids(view.accepted), followUps: ids(view.followUps), noise: ids(view.noise), none: ids(view.none), collapsed: ids(view.collapsed) }
+    const report = withSelfDecided(status, withPlansChanged(status, formatReport({ status, merged, mainShaNow, finishedAt: status.finishedAt, runBranch: branch, mainBranch: MAIN, mainChangedFiles, appErrors, decisions: status.decisions ?? [], trend: log?.trend, score: (() => { try { return scoreOf(join(runsDir(), run), status) } catch { return null } })() })))
     const local = join(runsDir(), `${run}.md`)
     mkdirSync(runsDir(), { recursive: true })
     writeFileSync(local, report)
@@ -2210,11 +2072,10 @@ function publishReport(run, status, { merged, slots, message, brain }) {
     const brainLine = brain ? brainSend(['--run', run, `--final-gate=${fgWord(status)}`]) : null
     const parked = Object.values(status.plans).filter((x) => x.state === 'parked' || x.state === 'left-run').map((x) => x.nnn)
     const rel = `docs/orchestrator/runs/${run}`
-    const learningOut = learned ? { lessonsAdded: learned.added.length, legacyRemoved: learned.removed, budget: learned.budget.line, chars: learned.budget.total, trend: learned.trend.line } : { error: learnError }
-    const learningLines = learned ? [`lessons: ${learned.added.length} line(s) added, ${learned.removed} legacy line(s) removed`, ...budgetLines(learned.budget), learned.trend.line] : [`lessons: not written (${learnError})`]
-    const base = { triage: triageOut, ...(earlier.length ? { earlierDecisions: earlier } : {}), report: `${rel}/report.md`, local: local.replace(/\\/g, '/'), merged: merged.map((m) => m.nnn), parked, phase: status.phase, slots: slots.lines, learning: learningOut, ...(brainLine ? { brain: brainLine } : {}) }
+    const logLine = log ? log.trend : `run log: not written (${logError})`
+    const base = { report: `${rel}/report.md`, local: local.replace(/\\/g, '/'), merged: merged.map((m) => m.nnn), parked, phase: status.phase, slots: slots.lines, runLog: logLine, ...(brainLine ? { brain: brainLine } : {}) }
     const notCommitted = (error, extra = {}) => emit({ ok: false, ...base, reportCommitted: false, error: `${error} — the report is in ${local}`, ...extra },
-      [...slots.lines, `report: local copy ${local} (not committed to ${branch}: ${error})`, ...learningLines, ...(brainLine ? [brainLine] : [])])
+      [...slots.lines, `report: local copy ${local} (not committed to ${branch}: ${error})`, logLine, ...(brainLine ? [brainLine] : [])])
     if (!existsSync(mf)) notCommitted(`no merge folder ${mf}`)
     const dirty = git(mf, 'status', '--porcelain').out
     if (dirty) notCommitted(`the merge folder ${mf} has uncommitted files: ${dirty.split('\n').map((l) => l.slice(3)).join(', ')}`)
@@ -2223,8 +2084,11 @@ function publishReport(run, status, { merged, slots, message, brain }) {
     mkdirSync(join(mf, rel), { recursive: true })
     writeFileSync(join(mf, rel, 'report.md'), report)
     writeFileSync(join(mf, rel, 'status.json'), `${JSON.stringify(status, null, 2)}\n`)
-    if (learned) writeLearned(mf, learned.files)
-    const add = git(mf, 'add', '--', `${rel}/report.md`, `${rel}/status.json`, ...(learned ? [...learned.files.keys()] : []))
+    if (log) {
+      mkdirSync(dirname(join(mf, RUN_LOG_REL)), { recursive: true })
+      writeFileSync(join(mf, RUN_LOG_REL), log.text)
+    }
+    const add = git(mf, 'add', '--', `${rel}/report.md`, `${rel}/status.json`, ...(log ? [RUN_LOG_REL] : []))
     if (add.status !== 0) notCommitted(`git add the report: ${add.err}`)
     const c = git(mf, 'commit', '--quiet', '-m', message)
     if (c.status !== 0 && !/nothing to commit/.test(c.out + c.err)) notCommitted(`git commit the report: ${(c.err || c.out).split('\n').pop()}`)
@@ -2232,7 +2096,7 @@ function publishReport(run, status, { merged, slots, message, brain }) {
     if (p.status !== 0) notCommitted(`git push origin ${branch}: ${p.err.split('\n').pop()}`, { envFailure: true })
     const left = git(mf, 'status', '--porcelain').out
     emit({ ok: !left, ...base, reportCommitted: true, ...(left ? { error: `merge folder not clean: ${left}` } : {}) },
-      [...slots.lines, `report: ${rel}/report.md on ${branch}; local copy ${local}`, `merged ${merged.length}: ${merged.map((m) => m.nnn).join(', ') || 'none'}; parked ${parked.length}: ${parked.join(', ') || 'none'}`, ...learningLines, ...(brainLine ? [brainLine] : [])])
+      [...slots.lines, `report: ${rel}/report.md on ${branch}; local copy ${local}`, `merged ${merged.length}: ${merged.map((m) => m.nnn).join(', ') || 'none'}; parked ${parked.length}: ${parked.join(', ') || 'none'}`, logLine, ...(brainLine ? [brainLine] : [])])
   }
 }
 
@@ -2252,10 +2116,9 @@ function brainSend(extra) {
   }
 }
 
-// The grade rows of the first file that exists (one JSON object per line); an unreadable line is skipped.
-function readGradeRows(files) {
-  const file = files.find((f) => existsSync(f))
-  if (!file) return []
+// One JSON object per line; a missing file is empty, an unreadable line is skipped.
+function readRows(file) {
+  if (!existsSync(file)) return []
   return readFileSync(file, 'utf8').split(/\r?\n/).filter(Boolean).flatMap((l) => {
     try {
       return [JSON.parse(l)]

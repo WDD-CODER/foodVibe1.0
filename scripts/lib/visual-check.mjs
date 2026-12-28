@@ -224,9 +224,6 @@ export async function visualStep(env) {
   return { failure: null, v }
 }
 
-/** The one-line summary of what a plan's visual check did, for status.json notes. */
-export const visualSummary = (v) => (v?.ran ? `visual check: ${v.pages.join(', ')} — ${v.clear.length} clear mismatch${v.clear.length === 1 ? '' : 'es'}, ${v.findings.length - v.clear.length} note${v.findings.length - v.clear.length === 1 ? '' : 's'}` : '')
-
 // ---- the real driver: the styleqa engine and the styleqa-reviewer, in the plan's own folder -------------------------------
 
 /**

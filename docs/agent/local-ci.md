@@ -42,9 +42,12 @@ orchestrator run, the run's merge folder `<repo>-orch-merge-<run>`).
    `origin/<main>`, `orchestrator.ciMirror`), every one-line step of the repo's pull-request workflows it can start (a
    step with `working-directory` runs in that folder), and the secret scan of the changed files. A step it cannot run
    (a multi-line shell block, a third-party action such as Semgrep, a step with `${{ … }}`) is printed
-   `LOCAL_CI: not run here — <workflow>/<job> · <step> — <why>`; nothing is left out silently. `node --test` runs with
-   `--test-concurrency=2` (`LOCAL_CI_TEST_CONCURRENCY`) so a full suite fits in this PC's memory. One step may take
-   90 minutes (`--timeout-min`).
+   `LOCAL_CI: not run here — <workflow>/<job> · <step> — <why>`; nothing is left out silently. A `node --test <globs>`
+   command whose only flag is the concurrency runs file by file (`scripts/lib/test-pool.mjs`): each test file is its own
+   `node --test <file>` with a temp folder of its own, so files running at once cannot remove each other's temp
+   folders. 4 files run at a time on a PC with 4+ cores and 6 GB free, else 2; `LOCAL_CI_TEST_CONCURRENCY` sets it. A
+   failed file is named with its last lines. Each file's seconds go to `<git common dir>/kit-local-ci/test-timing.json`.
+   One step may take 90 minutes (`--timeout-min`).
    - **Release-only checks.** A command listed in `ci.releaseOnly` (kit config; `[]` by default, so a project's PR runs
      everything) is left out: `LOCAL_CI: release only — <command>`. A release-only `node --test <glob>` gives way to one
      `node --test` of the tests the PR touches: the changed test files, plus each test whose text names a changed
@@ -63,8 +66,20 @@ Exit 0 = passed (or nothing to do), 1 = a command failed, 2 = refused (wrong fol
 ## `node scripts/local-ci.mjs --release`
 
 Before a release (the kit: before the tag), on a folder at `origin/<main>` with no tracked change: every check,
-release-only ones included, nothing reused. It posts the `local-ci` status on that commit and writes a receipt with
+release-only ones included. It posts the `local-ci` status on that commit and writes a receipt with
 `tier: "release"`. A HEAD that is not `origin/<main>` is refused (exit 2). `--dry-run` prints the list.
+
+What a release run reuses (`<git common dir>/kit-local-ci/release-state.json` keeps the commit each release-only check
+and each test file last passed on):
+- A release-only check other than the test suite is reused when only docs (`*.md`, `plans/`) and test files changed
+  since it passed: `LOCAL_CI: reused — passed on <sha7>; only docs and tests changed since`. A fixture or code change
+  runs it.
+- The test suite runs only the files the change since their last pass can reach: after a code change every file;
+  after a test-only change the changed test files and the tests whose text names a changed fixture or helper
+  (`LOCAL_CI: suite — <n> of <m> test file(s) run, <k> reused`). A failed file is never reused.
+- `--full` reuses nothing. The build, lint, the project's own test script and the other quick checks always run.
+- With 4 file places on a PC with 12 or more logical processors (a 4-core PC with hyper-threading reports 8), the long release-only checks (the e2e check, acceptance, the fake validation) run beside the
+  suite, which keeps one place fewer; with 2, everything runs one after another.
 
 ## Heavy jobs on this PC: counted places
 

@@ -17,7 +17,7 @@
  * retries it). Optional --role <role> and --why "<one line>" travel with it. Without KIT_BRAIN_URI nothing changes.
  *
  * --cause-key <key> names the stable cause the lesson answers (`gate-fail:lint:lib`, `park:fix rounds used up`,
- * `inv:INV-2`, `grade:<kind>` — core/scripts/lib/lesson-rules.mjs). It goes through the same refusals and travels with the
+ * `inv:INV-2` — core/scripts/lib/lesson-rules.mjs). It goes through the same refusals and travels with the
  * lesson (a `Cause key:` line in the entry; `(cause <key>)` at the end of `why` for the brain), so the kit's ledger groups
  * the lessons of every project by key and offers one to the kit once 2 projects sent it.
  *
