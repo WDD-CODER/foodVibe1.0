@@ -141,9 +141,9 @@ export interface VatSplit {
 /** How far a printed total may be from the lines (rounding of the lines and of the bill), in agorot. */
 const TOLERANCE = 100
 
-const agorot = (n: number): number => Math.round(n * 100)
-/** Half an agora is rounded the same way for a credit as for a purchase. */
-const roundAway = (n: number): number => Math.sign(n) * Math.round(Math.abs(n))
+/** Half an agora is rounded up, the same for a credit as for a purchase; float noise (3.4999999999999996) is dropped. */
+const roundAway = (n: number): number => Math.sign(n) * Math.round(Number(Math.abs(n).toPrecision(15)))
+const agorot = (n: number): number => roundAway(n * 100)
 const isNear = (a: number, b: number): boolean => Math.abs(a - b) <= TOLERANCE
 
 /** A line's amount in agorot: its total, else quantity x unit price; null when it has neither. */
@@ -202,19 +202,23 @@ interface Reading {
   onTop: number
   onTopOfAll: number
   total: number | null
+  /** Below 0 when it is money back while the goods are not: untaxed goods, less returned crates that carry VAT. */
   vat: number | null
 }
 
 function readingOf(invoice: VatInvoice, goods: Goods, ratePct: number): Reading {
   const { zero, standard } = sums(invoice.lines ?? [], goods)
   const all = Math.abs(zero + standard)
+  const total = invoice.total === undefined ? null : agorot(invoice.total)
+  const vat = invoice.vatAmount === undefined ? null : agorot(invoice.vatAmount)
+  const isOpposite = invoice.isCreditNote !== true && vat !== null && total !== null && vat * total < 0
   return {
     all,
     standard: Math.abs(standard),
     onTop: Math.abs(roundAway((standard * ratePct) / 100)),
     onTopOfAll: roundAway((all * ratePct) / 100),
-    total: invoice.total === undefined ? null : Math.abs(agorot(invoice.total)),
-    vat: invoice.vatAmount === undefined ? null : Math.abs(agorot(invoice.vatAmount))
+    total: total === null ? null : Math.abs(total),
+    vat: vat === null ? null : Math.abs(vat) * (isOpposite ? -1 : 1)
   }
 }
 
@@ -285,7 +289,7 @@ export function invoiceVatRule(invoice: VatInvoice, fallbackRatePct: number): In
   const vat = printedVat(invoice, reading, isIncluded, byLines)
   if (vat === 0) return { ...rule, ratePct: 0, doubt: unmarkedGoods(lines).length ? 'zero_vat' : null }
   if (vat !== null) {
-    const ignoresMarks = standard <= (isIncluded ? vat : 0)
+    const ignoresMarks = standard <= (isIncluded ? Math.max(0, vat) : 0)
     const base = ignoresMarks ? all : standard
     return { ...rule, ignoresMarks, ratePct: (vat / (isIncluded ? base - vat : base)) * 100 }
   }

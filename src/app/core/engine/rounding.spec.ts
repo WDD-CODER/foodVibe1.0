@@ -83,6 +83,11 @@ describe('rounding', () => {
     expect(cleanFloat(110.00000000000001, 2)).toBe(110)
     expect(cleanFloat(5.25, 2)).toBe(5.25)
   })
+
+  it('a half goes away from 0, for a loss as for a profit', () => {
+    expect(roundMoney(149.995)).toBe(150)
+    expect(roundMoney(-149.995)).toBe(-150)
+  })
 })
 
 describe('cookAmount (plan 942)', () => {

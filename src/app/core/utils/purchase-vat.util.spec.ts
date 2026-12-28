@@ -91,4 +91,21 @@ describe('purchase VAT', () => {
     })
     expect(printedVatGap({ ...invoice, lines: [zero(1000), std(500)] }, 18)).toBeNull()
   })
+
+  it('half an agora is rounded up, for a purchase and for a credit, also when the product has float noise', () => {
+    const line = (quantity: number, unitPrice: number) => ({ quantity, unitPrice, vatZeroRated: true })
+    expect(split({ lines: [line(2.5, 4.05)] })).toEqual([10.13, 10.13])
+    expect(split({ lines: [line(2.5, 4.05)], isCreditNote: true })).toEqual([-10.13, -10.13])
+    expect(split({ lines: [line(-2.5, 4.05)], isCreditNote: true })).toEqual([-10.13, -10.13])
+    expect(split({ lines: [line(0.1, 0.35)] })).toEqual([0.04, 0.04])
+  })
+
+  it('a VAT printed with a minus is money back: fruit with no VAT, less returned crates that carry it', () => {
+    const lines = [zero(1000), std(-100)]
+    // On top: 1000 - 100 - 18. Inside the prices: 100 of crates hold 15.25.
+    expect(split({ lines, vatIncluded: false, vatAmount: -18, total: 882 })).toEqual([900, 882])
+    expect(split({ lines, vatIncluded: true, vatAmount: -15.25, total: 900 })).toEqual([915.25, 900])
+    // The minus is misread: the totals do not fit it.
+    expect(split({ lines, vatIncluded: false, vatAmount: -18, total: 918 })).toEqual([900, 900])
+  })
 })

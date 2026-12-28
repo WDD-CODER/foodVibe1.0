@@ -1,9 +1,12 @@
 import { UNIT_ALIASES } from '../utils/recipe-cost.constants'
 
-/** Every decimal rounding goes through here (Number.EPSILON is too small: 93.745 * 100 is 9374.4999…). */
+/**
+ * Every decimal rounding goes through here (Number.EPSILON is too small: 93.745 * 100 is 9374.4999…).
+ * A half goes away from 0, so a loss is rounded like a profit.
+ */
 function roundTo(n: number, decimals: number): number {
   const f = 10 ** decimals
-  return Math.round(Number((n * f).toPrecision(15))) / f
+  return (Math.sign(n) * Math.round(Number(Math.abs(n * f).toPrecision(15)))) / f
 }
 
 /** Portions of a dish are whole: float noise (1.1 * 1.1 * 100) is dropped first, then rounded up. */
