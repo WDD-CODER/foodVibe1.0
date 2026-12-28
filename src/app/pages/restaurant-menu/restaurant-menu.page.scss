@@ -26,14 +26,11 @@
     white-space: nowrap;
   }
 
+  /* ADR 0041: the estimate tag goes under the name when there is no room beside it, so the name keeps the width. */
   .rm-row__cell--name {
+    flex-wrap: wrap;
     justify-content: flex-start;
     font-weight: 600;
-  }
-
-  /* ADR 0041: the estimate tag goes under the name when there is no room beside it, so the name keeps the width. */
-  .rm-row__cell--name:has(> .c-chip) {
-    flex-wrap: wrap;
   }
 
   .rm-row__num {
