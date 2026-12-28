@@ -1,0 +1,190 @@
+{
+  "run": "run-1030",
+  "branch": "orch/run-1030",
+  "base": "main",
+  "startedAt": "2026-12-28T08:32:23.987Z",
+  "mainShaAtStart": "da24d50e7d33a8f7510fe7d8c7eb86f9903bb9e5",
+  "plans": {
+    "1030": {
+      "nnn": "1030",
+      "title": "Staff can save their recipe after the owner chose a supplier on a line",
+      "branch": "feat/1030-staff-save-recipe-with",
+      "state": "merged",
+      "round": 0,
+      "tier": "build",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-28T08:35:13.481Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-28T09:45:51.668Z"
+        }
+      },
+      "humanItems": [
+        "`/recipe-builder/<a recipe demo-staff created, with a supplier the owner chose on one line>` signed in as demo-staff · change an amount and save · the recipe is saved and \"אין לך הרשאה לפעולה הזו\" does not appear.",
+        "The same recipe signed in as demo-owner · open the truck button on that line · the supplier the owner chose is still marked."
+      ],
+      "history": [
+        {
+          "at": "2026-12-28T08:35:12.540Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-28T08:35:13.483Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-28T09:35:34.670Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-28T09:45:41.429Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-28T09:45:51.669Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-28T09:46:37.823Z",
+          "state": "merging",
+          "round": 0
+        },
+        {
+          "at": "2026-12-28T09:46:45.248Z",
+          "state": "merged",
+          "round": 0
+        }
+      ],
+      "tiers": [
+        "build"
+      ],
+      "freeDiskGb": 10.7,
+      "sha": "b68892d6c8312280f45a6c9cb5f243e9eab83954",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 3618.6,
+          "tokens": {
+            "input": 436427,
+            "output": 3413
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 43.6,
+          "tokens": {
+            "input": 356632,
+            "output": 5157
+          },
+          "exit": 0
+        }
+      ],
+      "checkedHead": "2748d4d816ebe589f6a6e29b7a29ba8c6fbd97c2"
+    }
+  },
+  "notes": [
+    {
+      "at": "2026-12-28T08:32:46.646Z",
+      "plan": "1030",
+      "text": "decided without the Human: advisor · readiness: the question up front (tests and manifest the plan needs) answered: approved: server/test/event-payments.test.js, server/test/restaurant-registry.test.js, src/app/pages/recipe-builder/components/recipe-ingredients-table/recipe-ingredients-table.component.spec.ts, src/app/pages/recipe-builder/services/recipe-ai-flow.service.spec.ts"
+    },
+    {
+      "at": "2026-12-28T08:35:12.243Z",
+      "plan": "1030",
+      "text": "the folder foodVibe1.0-orch-run-1030-1030 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-28T09:46:45.094Z",
+      "plan": "1030",
+      "text": "merge check: skipped — clean merge"
+    },
+    {
+      "at": "2026-12-28T09:47:45.531Z",
+      "text": "the folder foodVibe1.0-orch-merge-run-1030 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-28T09:47:45.735Z",
+      "text": "FINAL: same tree as plan 1030's gate — node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm, pnpm run build, pnpm run lint, pnpm run test:ci, node scripts/override-check.mjs, pnpm run lint:icons, pnpm run lint:no-native-select, node scripts/plan-ledger-check.mjs, node scripts/breadcrumbs-check.mjs, node scripts/ci-scope-check.mjs --checkout-branch"
+    },
+    {
+      "at": "2026-12-28T09:47:46.273Z",
+      "text": "builders at once: at most 1"
+    }
+  ],
+  "attempts": 1,
+  "phase": "finished",
+  "freeDiskGb": 10.7,
+  "updatedAt": "2026-12-28T09:47:48.094Z",
+  "selfDecided": [
+    {
+      "plan": "1030",
+      "kind": "advisor · readiness",
+      "what": "the question up front (tests and manifest the plan needs) answered: approved: server/test/event-payments.test.js, server/test/restaurant-registry.test.js, src/app/pages/recipe-builder/components/recipe-ingredients-table/recipe-ingredients-table.component.spec.ts, src/app/pages/recipe-builder/services/recipe-ai-flow.service.spec.ts",
+      "why": "scope: 4 named file(s), none sensitive — the same rule as a scope ask",
+      "undo": "before merge it: on the run branch, drop those lines from the plan's scope block and git checkout origin/main -- server/test/event-payments.test.js server/test/restaurant-registry.test.js src/app/pages/recipe-builder/components/recipe-ingredients-table/recipe-ingredients-table.component.spec.ts src/app/pages/recipe-builder/services/recipe-ai-flow.service.spec.ts",
+      "at": "2026-12-28T08:32:46.200Z",
+      "id": "S1"
+    }
+  ],
+  "decisions": [
+    {
+      "id": "D1",
+      "plan": "1030",
+      "type": "behaviour",
+      "text": "behaviour: a staff save that sends `supplierId: null` on a line that keeps its product is treated like a missing supplier: the owner's choice stays and the save succeeds instead of getting 403 — reverse: in restoreLineSuppliers (server/utils/permissions.js) restore only when `row.supplierId === undefined`",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D2",
+      "plan": "1030",
+      "type": "seen",
+      "text": "seen: the builder shell hook refuses listed checks as 'a whole suite' (node scripts/override-check.mjs, plan-ledger-check.mjs, breadcrumbs-check.mjs, ci-scope-check.mjs, pnpm run lint:icons, lint:no-native-select); steps: run any of them bare in a builder worktree. I ran them in the form the hook's message gives, with a test file after `--`",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D3",
+      "plan": "1030",
+      "type": "seen",
+      "text": "seen: C:/coding projects/Cursor/foodVibe1.0/scripts/scope-check.mjs run from a worktree reports files that are not in the branch's diff (.vscode/settings.json, server/assets/menu-fonts/Untitled); steps: run it with --diff=origin/orch/run-1030 from this worktree and compare with the worktree's own scripts/scope-check.mjs, which says ok",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    }
+  ],
+  "finishedAt": "2026-12-28T09:47:48.092Z",
+  "finalGate": {
+    "ok": true,
+    "command": null,
+    "at": "2026-12-28T09:47:48.094Z",
+    "attempt": 1,
+    "blamed": []
+  }
+}
