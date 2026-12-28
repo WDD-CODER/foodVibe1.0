@@ -1,0 +1,12 @@
+---
+id: "P71"
+title: "Notifications, AI usage, dashboard and reports"
+area: "J Settings, business, team, taxonomy"
+actions: ["R5"]
+entities: ["notifications"]
+routes: ["/dashboard","GET /stats/business","/stats/report","GET /notifications","POST /notifications/read-all|:id/read","/report","GET /ai/usage","GET /business/usage-report"]
+risk: "R"
+skill: null
+---
+# P71 Notifications, AI usage, dashboard and reports (read)
+- `/dashboard` (`GET /stats/business`, `/stats/report`), bell (`GET /notifications`, `POST /notifications/read-all|:id/read`), `/report`, `GET /ai/usage`, `GET /business/usage-report`. Risk `R`.

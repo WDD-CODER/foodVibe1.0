@@ -58,7 +58,23 @@ Gemini before Gemini tokens are spent.
 - Money actions: on with confirm for owner/consultant; staff never.
 - Batches: yes, up to 20 steps per card.
 - Missing taxonomy term: the assistant may propose adding it (owner only).
-- External sends, irreversible actions, bulk delete, emptying the Trash: off.
+- Sends that leave the app (an order e-mail, a quote, a request answer, a WhatsApp reply): `confirm` only, the card shows the exact message and the recipient (owner, 2026-12-25). Irreversible actions stay off; bulk delete, permanent delete and emptying the Trash are fixed `off` rows (X1–X3).
 - Soft delete: on with confirm for the 12 Trash types; the 11 hard-delete types: off.
 - Language: the assistant answers in the member's language; stored text as typed; keys canonical.
 - The assistant option stays hidden in production builds until a module key plan.
+
+## Scenario evals (plan 1023)
+- Recorded answers: `EVALS: pass 73/73` (`node scripts/operator-sim/run-evals.mjs --model replay`).
+- Each report row now keeps `reply` and `question`; a case may carry `then:` (the answer to the one question),
+  `noSkill: true` (reads) and `anyOrder: true` on lookups. The test strength rule heads `scripts/operator-sim/README.md`.
+- The last full Claude stand-in run (2026-12-26, before this plan) passed 33 of 73.
+
+## A missing unit on the card, and more phrasings (plan 1025)
+- Recorded answers: `EVALS: pass 135/135` (62 new phrasings: 12 suppliers, 13 clients, 16 products, 11 events, 10 waste).
+- The new recorded answers are scripted from the expected calls: they prove the tools, the confirm and the data, not a
+  model.
+- A missing unit or category is a step (J1, owner only) before the product on the same card. A new unit must say how many
+  grams one holds; the assistant asks and never makes the number up.
+- A menu, invoice or price-list photo is answered with a link to its import page.
+- With Claude standing in (2026-12-27), the three cases of the owner's conversation pass 9 of 9 phrasings. The full
+  stand-in run is the owner's check in plan 1025.

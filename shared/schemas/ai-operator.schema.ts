@@ -1,16 +1,34 @@
 import { z } from 'zod';
 
+import { RECEIPT_IMAGE_MIME_TYPES } from './ai-receipt-photo.schema';
+
 // Plan 1006: the operator assistant's request and the arguments of its reading tools.
 
+// Plan 1011: every type of the data API but the app's own bookkeeping, in the order of server/constants/collections.js.
 export const OPERATOR_READ_TYPES = [
-  'products', 'recipes', 'dishes', 'suppliers', 'equipment', 'venues', 'clients', 'menuEvents',
+  'suppliers', 'products', 'recipes', 'dishes', 'equipment', 'venues', 'menuEvents', 'eventTemplates', 'menuDesigns',
+  'productionUnits', 'taxonomyTerms', 'clients', 'frontDeskProfiles', 'knowledgeItems', 'requests', 'bookings',
+  'invoices', 'diagnoses', 'stockCounts', 'menuDishes', 'dishSalesMonths', 'dishSalesAliases', 'purchaseOrders',
+  'goodsReceipts', 'stockMovements', 'wasteEntries', 'floorPlans', 'waitlistEntries', 'stockAreas', 'menuImports',
 ] as const;
+
+/** Plan 1017: a send may also be about a guest conversation, which the data API does not list. */
+export const OPERATOR_PROPOSAL_TYPES = [...OPERATOR_READ_TYPES, 'conversations'] as const;
 
 export const OPERATOR_MAX_MESSAGES = 40;
 export const OPERATOR_TEXT_MAX = 4000;
-export const OPERATOR_TOOL_ROUNDS = 4;
+export const OPERATOR_TOOL_ROUNDS = 6;
 export const OPERATOR_RESULT_MAX_CHARS = 6000;
 export const OPERATOR_FIND_MAX = 20;
+
+// Plan 1018: one photo may ride with a turn. The cap leaves room for the text history under the 2 MB body limit.
+export const OPERATOR_IMAGE_MAX_BASE64 = 1_500_000;
+export const OPERATOR_IMAGE_MIME_TYPES = RECEIPT_IMAGE_MIME_TYPES;
+
+const operatorImageSchema = z.strictObject({
+  mimeType: z.enum(OPERATOR_IMAGE_MIME_TYPES),
+  base64: z.string().min(1).max(OPERATOR_IMAGE_MAX_BASE64),
+});
 
 export const operatorTurnRequestSchema = z.strictObject({
   messages: z
@@ -18,6 +36,7 @@ export const operatorTurnRequestSchema = z.strictObject({
     .min(1)
     .max(OPERATOR_MAX_MESSAGES),
   model: z.string().max(80).optional(),
+  image: operatorImageSchema.optional(),
 }).refine(request => request.messages[request.messages.length - 1]?.role === 'user', {
   message: 'the last message must be from the user',
   path: ['messages'],
@@ -38,103 +57,225 @@ export const countItemsArgsSchema = z.strictObject({
   type: z.enum(OPERATOR_READ_TYPES),
 });
 
-// Plan 1007: the proposal of a change, the turn answer and the confirm step (the server side is plan 1008).
+// Plan 1011: the types the assistant may propose to change. Which change each type has is `server/operator/actions.json`.
+export const OPERATOR_WRITE_TYPES = [
+  'products', 'recipes', 'dishes', 'suppliers', 'purchaseOrders', 'stockAreas', 'menuEvents', 'venues', 'equipment',
+  'clients', 'eventTemplates', 'taxonomyTerms',
+] as const;
 
-export const OPERATOR_PROPOSAL_ACTIONS = ['create', 'update'] as const;
-export const OPERATOR_PROPOSAL_MAX_FIELDS = 12;
-export const OPERATOR_VALUE_MAX = 500;
+export const OPERATOR_PROPOSAL_KINDS = ['create', 'update', 'trash', 'restore', 'special'] as const;
+export const OPERATOR_PROPOSAL_MAX_FIELDS = 40;
+export const OPERATOR_PLAN_MAX_STEPS = 20;
+export const OPERATOR_LABEL_MAX = 200;
 
-const proposalValuesSchema = z.record(z.string().min(1).max(40), z.string().max(OPERATOR_VALUE_MAX));
+// Plan 1014: how the card shows a value; any other field is shown as plain text or a plain number.
+/** Fields that are lists of weekdays, 0 = Sunday to 6 = Saturday; a server test holds them equal to the registry. */
+export const OPERATOR_WEEKDAY_PATHS: readonly string[] = ['deliveryDays'];
+/** Numbers shown with a unit of their own. */
+export const OPERATOR_FIELD_UNITS: Readonly<Record<string, 'days' | 'money' | 'guests'>> = {
+  leadTimeDays: 'days', minOrderMov: 'money', guestCount: 'guests',
+};
+/** Numbers whose unit is the value of another field, shown as one row. */
+export const OPERATOR_UNIT_PAIRS: Readonly<Record<string, string>> = { quantity: 'unit' };
+
+/** Limits of one value of a proposal: each string, the whole value as JSON, and the levels of lists and rows. */
+export const OPERATOR_VALUE_MAX = 2000;
+export const OPERATOR_VALUE_JSON_MAX = 8000;
+export const OPERATOR_VALUE_DEPTH_MAX = 5;
+
+function valueFits(value: unknown, depth = 0): boolean {
+  if (typeof value === 'string') return value.length <= OPERATOR_VALUE_MAX;
+  if (value === null || typeof value !== 'object') return true;
+  return depth < OPERATOR_VALUE_DEPTH_MAX && Object.values(value).every(inner => valueFits(inner, depth + 1));
+}
+
+export const operatorValueSchema = z.json().refine(
+  value => valueFits(value) && JSON.stringify(value).length <= OPERATOR_VALUE_JSON_MAX,
+  { message: 'the value is too long or too deep' },
+);
+
+const proposalValuesSchema = z.record(z.string().min(1).max(40), operatorValueSchema);
+/** Plan 1017: a special action may hold one message text, as long as a WhatsApp reply may be. */
+const specialValueSchema = z.json().refine(
+  value => (typeof value === 'string' ? value.length <= OPERATOR_TEXT_MAX : operatorValueSchema.safeParse(value).success),
+  { message: 'the value is too long or too deep' },
+);
+const proposalFieldsSchema = z.record(z.string().min(1).max(40), specialValueSchema);
+
+/** Plan 1017, for the card of a send: the recipient and the exact message. The confirm only compares it. */
+const operatorPreviewSchema = z.strictObject({
+  channel: z.enum(['email', 'whatsapp', 'request']),
+  to: z.string().max(200),
+  subject: z.string().max(200).optional(),
+  text: z.string().max(OPERATOR_TEXT_MAX),
+  note: z.string().max(300).optional(),
+});
+
+const operatorIdSchema = z.string().min(8).max(64);
+const targetIdSchema = z.string().min(1).max(64);
+
+// Plan 1007: the proposal of a change, the turn answer and the confirm step. Plan 1011: values are JSON, and a turn may
+// prepare several changes (a plan).
 
 export const operatorProposalSchema = z.strictObject({
-  action: z.enum(OPERATOR_PROPOSAL_ACTIONS),
-  type: z.enum(OPERATOR_READ_TYPES),
-  id: z.string().min(1).max(64).optional(),
-  label: z.string().max(200),
-  fields: proposalValuesSchema,
+  id: operatorIdSchema,
+  /** The id of the row of `server/operator/actions.json`. */
+  action: z.string().min(1).max(40),
+  kind: z.enum(OPERATOR_PROPOSAL_KINDS),
+  type: z.enum(OPERATOR_PROPOSAL_TYPES),
+  targetId: targetIdSchema.optional(),
+  label: z.string().max(OPERATOR_LABEL_MAX),
+  fields: proposalFieldsSchema,
+  preview: operatorPreviewSchema.optional(),
   before: proposalValuesSchema.optional(),
   baseUpdatedAt: z.number().optional(),
-}).refine(proposal => {
-  const count = Object.keys(proposal.fields ?? {}).length;
-  return count >= 1 && count <= OPERATOR_PROPOSAL_MAX_FIELDS;
-}, {
-  message: 'a proposal has 1 to 12 fields',
+  /** Plan 1014, for the card only, never written: the name of each linked item by its path (an old one: `before.<path>`). */
+  names: z.record(z.string().min(1).max(60), z.string().max(OPERATOR_LABEL_MAX)).optional(),
+  /** Plan 1014, for the card only: the Hebrew label of a special action. */
+  actionLabel: z.string().max(60).optional(),
+  /** Plan 1012: what an undo card takes back. */
+  undoOf: z.strictObject({
+    kind: z.enum(OPERATOR_PROPOSAL_KINDS),
+    type: z.enum(OPERATOR_READ_TYPES),
+    label: z.string().max(OPERATOR_LABEL_MAX),
+  }).optional(),
+}).refine(({ kind, fields }) => kind === 'special'
+  || Object.values(fields ?? {}).every(value => operatorValueSchema.safeParse(value).success), {
+  message: 'the value is too long or too deep',
   path: ['fields'],
-}).refine(proposal => (proposal.action === 'update') === (proposal.id !== undefined), {
-  message: 'an update has an id and a create has none',
-  path: ['id'],
+}).refine(({ kind, fields }) => {
+  const count = Object.keys(fields ?? {}).length;
+  if (kind === 'create' || kind === 'update') return count >= 1 && count <= OPERATOR_PROPOSAL_MAX_FIELDS;
+  return kind === 'special' ? count <= OPERATOR_PROPOSAL_MAX_FIELDS : count === 0;
+}, {
+  message: 'a create or update has 1 to 40 fields, a trash or restore none, a special action at most 40',
+  path: ['fields'],
+}).refine(({ kind, targetId }) => kind === 'special' || (kind === 'create') === (targetId === undefined), {
+  message: 'a create has no targetId; an update, trash or restore has one',
+  path: ['targetId'],
+});
+
+export const operatorPlanSchema = z.strictObject({
+  planId: operatorIdSchema,
+  steps: z.array(operatorProposalSchema).min(1).max(OPERATOR_PLAN_MAX_STEPS),
+}).refine(({ steps }) => new Set(steps.map(step => step.id)).size === steps.length, {
+  message: 'each step has its own id',
+  path: ['steps'],
 });
 
 export const operatorTurnResponseSchema = z.strictObject({
   reply: z.string(),
   steps: z.array(z.strictObject({ tool: z.string(), ok: z.boolean(), count: z.number() })),
   model: z.string(),
+  plan: operatorPlanSchema.optional(),
+  /** Only when the plan has one step. */
   proposal: operatorProposalSchema.optional(),
+  /** Plan 1012: the card that takes the member's last change back; never together with a plan. */
+  undo: operatorProposalSchema.optional(),
+  /** Plan 1014: the pages where the member does by hand what is switched off for the assistant. */
+  links: z.array(z.strictObject({ label: z.string().min(1).max(60), page: z.string().regex(/^\/(?!\/)/).max(200) }))
+    .max(3)
+    .optional(),
+});
+
+export const operatorUndoRequestSchema = z.strictObject({ proposal: operatorProposalSchema });
+
+/** Plan 1014: the undo button of a result line; `stepId` is the id of the confirmed proposal it stands next to. */
+export const operatorUndoStepRequestSchema = z.strictObject({ stepId: operatorIdSchema });
+
+export const operatorUndoResponseSchema = z.strictObject({
+  ok: z.literal(true),
+  undone: z.strictObject({
+    kind: z.enum(OPERATOR_PROPOSAL_KINDS),
+    type: z.enum(OPERATOR_READ_TYPES),
+    targetId: z.string(),
+    label: z.string(),
+  }),
 });
 
 export const OPERATOR_CONFIRM_ERRORS = [
   'module_off', 'forbidden', 'not_found', 'changed_since', 'already_exists', 'invalid', 'unavailable',
+  'action_off', 'money_forbidden', 'missing_fields', 'unknown_key', 'unknown_link', 'already_used', 'in_use',
+  'not_restorable', 'conflict',
+  // Plan 1017: why a send did not happen.
+  'not_sent', 'no_recipient', 'too_soon', 'send_failed', 'window_closed', 'do_not_contact', 'not_live',
 ] as const;
 
-export const operatorConfirmRequestSchema = z.strictObject({
-  proposal: operatorProposalSchema,
+/** Plan 1012: what `/undo` may answer. The two codes of its own never come from `/confirm`. */
+export const OPERATOR_UNDO_ERRORS = [...OPERATOR_CONFIRM_ERRORS, 'nothing_to_undo', 'cannot_undo'] as const;
+
+export const operatorConfirmRequestSchema = z.union([
+  z.strictObject({ plan: operatorPlanSchema }),
+  z.strictObject({ proposal: operatorProposalSchema }),
+]);
+
+/** What the confirm step did for one step of the plan. */
+const operatorDoneStepSchema = z.strictObject({
+  id: operatorIdSchema,
+  action: z.string(),
+  kind: z.enum(OPERATOR_PROPOSAL_KINDS),
+  type: z.enum(OPERATOR_PROPOSAL_TYPES),
+  targetId: z.string().optional(),
+  label: z.string(),
 });
 
 export const operatorConfirmResponseSchema = z.strictObject({
   ok: z.literal(true),
-  action: z.enum(OPERATOR_PROPOSAL_ACTIONS),
-  type: z.enum(OPERATOR_READ_TYPES),
-  id: z.string(),
-  label: z.string(),
+  planId: operatorIdSchema,
+  steps: z.array(operatorDoneStepSchema),
 });
 
+export const operatorConfirmFailureSchema = z.strictObject({
+  error: z.enum(OPERATOR_CONFIRM_ERRORS),
+  failedStep: z.number().int().min(0).optional(),
+  /** The steps before the failed one: they stay saved. */
+  done: z.array(operatorDoneStepSchema).optional(),
+});
+
+export type OperatorImage = z.infer<typeof operatorImageSchema>;
 export type OperatorProposal = z.infer<typeof operatorProposalSchema>;
+export type OperatorPlan = z.infer<typeof operatorPlanSchema>;
 export type OperatorTurnResponse = z.infer<typeof operatorTurnResponseSchema>;
+export type OperatorTurnLink = NonNullable<OperatorTurnResponse['links']>[number];
 export type OperatorConfirmResponse = z.infer<typeof operatorConfirmResponseSchema>;
+export type OperatorConfirmFailure = z.infer<typeof operatorConfirmFailureSchema>;
+export type OperatorUndoResponse = z.infer<typeof operatorUndoResponseSchema>;
 export type OperatorConfirmError = (typeof OPERATOR_CONFIRM_ERRORS)[number];
 
-// Plan 1008: what the assistant may propose to write, and the arguments of its two propose tools.
+// Plan 1011: the arguments of the four propose tools. `fields` is a JSON text (Gemini has no free-form object type) or
+// an object.
 
-export const OPERATOR_WRITE_TYPES = ['suppliers', 'clients'] as const;
-
-const textValue = (max: number) => z.string().trim().min(1).max(max);
-const supplierEmailValue = textValue(200).regex(/^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/);
-const clientPhoneValue = z.string().trim().regex(/^[0-9+\-\s()]{7,20}$/);
-
-const supplierWriteShape = {
-  nameHebrew: textValue(200),
-  contactPerson: textValue(100).optional(),
-  phone: textValue(30).optional(),
-  phone2: textValue(30).optional(),
-  email: supplierEmailValue.optional(),
-};
-
-const clientWriteShape = {
-  name: textValue(200),
-  phone: clientPhoneValue,
-  email: textValue(200).optional(),
-  notes: textValue(500).optional(),
-};
-
-export const OPERATOR_CREATE_FIELDS = {
-  suppliers: z.strictObject(supplierWriteShape),
-  clients: z.strictObject(clientWriteShape),
-};
-
-const hasAField = (fields: object) => Object.keys(fields).length > 0;
-
-export const OPERATOR_UPDATE_FIELDS = {
-  suppliers: z.strictObject(supplierWriteShape).partial().refine(hasAField, { message: 'at least one field' }),
-  clients: z.strictObject(clientWriteShape).partial().refine(hasAField, { message: 'at least one field' }),
-};
+const proposedFieldsSchema = z.union([z.string().max(OPERATOR_VALUE_JSON_MAX), z.record(z.string(), z.unknown())]);
 
 export const proposeCreateArgsSchema = z.strictObject({
   type: z.enum(OPERATOR_WRITE_TYPES),
-  fields: z.record(z.string(), z.unknown()),
+  fields: proposedFieldsSchema,
 });
 
 export const proposeUpdateArgsSchema = z.strictObject({
   type: z.enum(OPERATOR_WRITE_TYPES),
-  id: z.string().min(1).max(64),
-  fields: z.record(z.string(), z.unknown()),
+  id: targetIdSchema,
+  fields: proposedFieldsSchema,
+});
+
+export const proposeTrashArgsSchema = z.strictObject({
+  type: z.enum(OPERATOR_WRITE_TYPES),
+  id: targetIdSchema,
+});
+
+export const proposeRestoreArgsSchema = proposeTrashArgsSchema;
+
+// Plan 1017: the arguments of the send tools.
+
+export const proposeActionArgsSchema = z.strictObject({
+  action: z.string().min(1).max(40),
+  targetId: targetIdSchema,
+  fields: proposedFieldsSchema.optional(),
+});
+
+export const findConversationsArgsSchema = z.strictObject({});
+
+// Plan 1018: the import pages a photo of more than one item is sent to.
+export const showLinkArgsSchema = z.strictObject({
+  page: z.enum(['price_import', 'menu_import']),
 });

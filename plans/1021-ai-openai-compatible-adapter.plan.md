@@ -92,3 +92,4 @@ The working adapter (HTTP calls, mapping, capabilities) — a later plan when th
 - Q: Full adapter or skeleton? A: skeleton only (the Human, 2026-12-26: "dont need for now just build the skeleton").
 
 ## Execution Notes
+- Planner 2026-12-27, for the builder: the whole test suites and the build named in the Done-when are run by the gate, after you. List each one only in checksRun, with status not-run. Never put them in notDone: the runner reads that as unfinished work and sends the plan back before the gate runs.

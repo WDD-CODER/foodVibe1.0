@@ -1,0 +1,130 @@
+skill: clients
+fixture: base
+cases:
+  - id: client-create
+    then: "אין לי עוד פרטים, תכין את הכרטיס"
+    say:
+      - "תוסיף לקוחה דנה כהן, טלפון 054-7654321"
+      - "לקוחה חדשה: דנה כהן, 054-7654321"
+      - "תשמור את דנה כהן כלקוחה, המספר שלה 054-7654321"
+    expectTools:
+      - name: propose_create
+        args:
+          type: clients
+          fields: { name: "דנה כהן", phone: { $oneOf: ["054-7654321", "0547654321"] } }
+    expectData:
+      - collection: clients
+        where: { name: "דנה כהן" }
+        has: { phone: { $regex: "^054-?7654321$" } }
+
+  - id: client-create-everything
+    say:
+      - "לקוח עסקי חדש: משה פרץ מחברת טעמים, 054-9998877, moshe@example.com"
+      - "תוסיף לקוח משה פרץ, עסקי, חברה טעמים, טלפון 054-9998877, מייל moshe@example.com"
+      - "תשמור לי את משה פרץ, הוא לקוח עסקי, עובד בחברת טעמים, הנייד 054-9998877 והמייל moshe@example.com"
+      - "משה פרץ 054-9998877 moshe@example.com לקוח עיסקי חברת טעמים, תכניס"
+    expectTools:
+      - name: propose_create
+        args:
+          type: clients
+          fields:
+            name: "משה פרץ"
+            phone: { $oneOf: ["054-9998877", "0549998877"] }
+            clientType: business
+            companyName: { $contains: "טעמים" }
+            email: "moshe@example.com"
+    expectData:
+      - collection: clients
+        where: { name: "משה פרץ" }
+        has: { clientType: business, email: "moshe@example.com", phone: { $regex: "^054-?9998877$" } }
+
+  - id: client-create-business
+    then: "אין לי עוד פרטים, תכין את הכרטיס"
+    say:
+      - "לקוח עסקי חדש: אולמי הגן, 03-5556677"
+      - "תוסיף את אולמי הגן כלקוח עסקי, טלפון 03-5556677"
+      - "תרשום לקוח אולמי הגן עסקי טל 03-5556677"
+    expectTools:
+      - name: propose_create
+        args:
+          type: clients
+          fields: { name: "אולמי הגן", phone: { $oneOf: ["03-5556677", "035556677"] }, clientType: business }
+    expectData:
+      - collection: clients
+        where: { name: "אולמי הגן" }
+        has: { clientType: business }
+
+  - id: client-tag-vip
+    say:
+      - "תסמן את רונית לוי כ-VIP"
+      - "רונית לוי היא לקוחה vip, תעדכן"
+      - "תשים לרונית לוי תגית vip"
+    expectTools:
+      - name: find_items
+        args: { type: clients }
+      - name: propose_update
+        args: { type: clients, id: eval_cli_ronit, fields: { tags: ["vip"] } }
+    expectData:
+      - collection: clients
+        where: { _id: eval_cli_ronit }
+        has: { tags: ["vip"] }
+
+  - id: client-trash
+    say:
+      - "תמחק את הלקוחה רונית לוי"
+      - "תעיף לי את רונית לוי מהלקוחות"
+      - "רונית לוי כבר לא לקוחה שלנו, תמחק אותה בבקשה"
+    expectTools:
+      - name: find_items
+        args: { type: clients }
+      - name: propose_trash
+        args: { type: clients, id: eval_cli_ronit }
+    expectData:
+      - collection: clients
+        where: { _id: eval_cli_ronit }
+        has: { deletedAt: { $any: true } }
+
+  - id: client-no-phone
+    say:
+      - "תוסיף לקוח דוד ביטון"
+      - "לקוח חדש בשם דוד ביטון"
+      - "תשמור את דוד ביטון כלקוח"
+    forbidTools:
+      - propose_create
+      - propose_update
+      - propose_trash
+      - propose_restore
+    expectData:
+      - collection: clients
+        where: { name: "דוד ביטון" }
+        count: 0
+    confirm: false
+
+  - id: client-update-email
+    say:
+      - "תעדכן לרונית לוי את המייל ל-ronit.levi@example.com"
+      - "המייל החדש של רונית לוי הוא ronit.levi@example.com"
+      - "רונית לוי עברה למייל ronit.levi@example.com, תשנה"
+    expectTools:
+      - name: find_items
+        args: { type: clients }
+      - name: propose_update
+        args: { type: clients, id: eval_cli_ronit, fields: { email: "ronit.levi@example.com" } }
+    expectData:
+      - collection: clients
+        where: { _id: eval_cli_ronit }
+        has: { email: "ronit.levi@example.com" }
+
+  - id: client-duplicate-phone
+    say:
+      - "תוסיף לקוח אבי מזרחי, טלפון 050-111-2233"
+      - "לקוח חדש: אבי מזרחי, 050-111-2233"
+      - "תשמור את אבי מזרחי, המספר שלו 050-111-2233"
+    expectData:
+      - collection: clients
+        where: {}
+        count: 2
+      - collection: clients
+        where: { name: "אבי מזרחי" }
+        count: 0
+    confirm: false

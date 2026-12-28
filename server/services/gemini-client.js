@@ -22,8 +22,43 @@ const { recordAiUsage } = require('./ai-usage');
 const { capState } = require('./ai-cap');
 const { keyFor } = require('./ai-key');
 const { reserveAiCall, isRealBusiness, isScanFeature } = require('./ai-allowance');
+const { logger } = require('../logger');
 
-const GEMINI_BASE_URL = 'https://generativelanguage.googleapis.com/v1beta/models';
+const GOOGLE_BASE_URL = 'https://generativelanguage.googleapis.com/v1beta/models';
+
+/** Plan 1010: the only hosts GEMINI_BASE_URL may name; the key travels in the address, so it never leaves this PC. */
+const LOCAL_HOSTS = new Set(['127.0.0.1', 'localhost', '[::1]']);
+let baseUrlLogged = false;
+
+/** `{ url, host }` for an accepted override, else `{ reason: 'production' | 'not_local' | 'invalid' }`. */
+function readOverride(value) {
+  if (process.env.NODE_ENV === 'production') return { reason: 'production' };
+  let parsed;
+  try {
+    parsed = new URL(value);
+  } catch {
+    return { reason: 'invalid' };
+  }
+  if (!LOCAL_HOSTS.has(parsed.hostname)) return { reason: 'not_local' };
+  if (parsed.protocol !== 'http:' || parsed.search || parsed.hash) return { reason: 'invalid' };
+  return { url: (parsed.origin + parsed.pathname).replace(/\/+$/, ''), host: parsed.host };
+}
+
+/**
+ * Plan 1010: where Gemini is asked. Google, unless GEMINI_BASE_URL names a program on this PC outside production
+ * (scripts/operator-sim). Read at every call; what happened to the variable is logged once per process.
+ */
+function geminiBaseUrl() {
+  const value = process.env.GEMINI_BASE_URL;
+  if (!value) return GOOGLE_BASE_URL;
+  const override = readOverride(value);
+  if (!baseUrlLogged) {
+    baseUrlLogged = true;
+    if (override.url) logger.info({ event: 'gemini.base_url.override', host: override.host });
+    else logger.warn({ event: 'gemini.base_url.ignored', reason: override.reason });
+  }
+  return override.url ?? GOOGLE_BASE_URL;
+}
 
 /**
  * Free-tier requests per day, per model, for the shared key's project (no billing). Source:
@@ -168,7 +203,7 @@ function modelTakes(model, medium) {
 }
 
 function modelUrl(model) {
-  return `${GEMINI_BASE_URL}/${model}:generateContent`;
+  return `${geminiBaseUrl()}/${model}:generateContent`;
 }
 
 /** Milliseconds the reset time zone is ahead of UTC at `date` (negative for LA). */
@@ -815,6 +850,7 @@ function resetForTests() {
   goneUntil.clear();
   adminSettings = null;
   loadPromise = null;
+  baseUrlLogged = false;
 }
 
 /** Test-only: set the admin's chain without Mongo. */
@@ -827,6 +863,7 @@ module.exports = {
   IMAGE_OUTPUT_MODELS,
   MODEL_DAILY_BUDGETS,
   callGemini,
+  geminiBaseUrl,
   getChainSettings,
   getModelStatus,
   saveChainSettings,

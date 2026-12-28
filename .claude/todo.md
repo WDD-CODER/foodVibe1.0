@@ -158,33 +158,6 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 
 - [ ] F600-1: Follow-up plan — AI menu examples (GEMINI_MENU_SHOTS) get the same saved-signal and shared pool (Human 2026-11-14: separate plan)
 
-### Plan 678 — The simulator: a phone chat as a test guest, with buttons, the window clock and clear test data (`plans/678-simulator-screen-phone-chat-as-a-test-guest.plan.md`)
-- [x] A1: Give the browser one client for the three test routes — guest sends, guest taps a button, run a job now, clear test data, with error codes returned as codes; the path entry; spec — src/app/pages/frontdesk/simulator/services/simulator.service.ts, src/app/pages/frontdesk/simulator/services/simulator.service.spec.ts, src/app/core/services/http-storage.adapter.ts
-- [x] A2: Let the simulator read a thread as the guest without clearing the business's unread number — the optional peek flag on the thread read and its spec case — src/app/core/services/conversation-data.service.ts, src/app/core/services/conversation-data.service.spec.ts
-- [x] A3: Open the simulator page for the owner only and say clearly that nothing is sent — the lazy route, the owner check with its message, the banner, the two-column and one-column layout, the two icons; all dictionary keys of this plan — src/app/app.routes.ts, src/app/app.config.ts, src/app/pages/frontdesk/simulator/simulator.page.ts, .html, .scss, public/assets/data/dictionary.json
-- [x] A4: Pick a test guest or make a new one — the guest list with its loading, empty and failed states, the new-guest fields with their checks — src/app/pages/frontdesk/simulator/simulator.page.ts, .html
-- [x] A5: Write as the guest and see the business answer in a phone-shaped chat — the frame, the shared thread from the guest's side, the message box with its failure paths, button taps, the fast and slow refresh — src/app/pages/frontdesk/simulator/simulator.page.ts, .html, .scss
-- [x] A6: Show the 24-hour window and make the reminder or the late mark happen now — the window line, the two clock buttons with their disabled rule and results — src/app/pages/frontdesk/simulator/simulator.page.ts, .html
-- [x] A7: Remove everything the tests created with one confirmed press — the clear button, the shared confirmation, the results; the page spec — src/app/pages/frontdesk/simulator/simulator.page.ts, src/app/pages/frontdesk/simulator/simulator.page.spec.ts
-- [x] A12: Keep test guests out of the real clients list, the client picker and the downloads — the real-clients computed and its three readers, test bookings out of the bookings file; specs — src/app/core/services/client-data.service.ts, src/app/pages/clients/components/client-list/client-list.component.ts, src/app/shared/client-picker/client-picker.component.ts, src/app/pages/frontdesk/frontdesk-settings/components/data-export-card/data-export-card.component.ts
-- [x] A13: Make the waiting list say whether the table-is-ready message was really sent — the sent flag from the call, the new tooltip, the two result messages; specs — src/app/core/services/waitlist-data.service.ts, src/app/pages/bookings/components/waitlist-drawer/waitlist-drawer.component.ts, .html, .spec.ts
-- [x] A8: Link the simulator and the inbox to each other — the owner-only header link on the inbox, the open-in-inbox link on the phone frame; the inbox spec case — src/app/pages/inbox/inbox.page.ts, src/app/pages/inbox/inbox.page.html, src/app/pages/inbox/inbox.page.spec.ts
-- [x] A9: Record the new pieces where the next plan looks for them — the registry lines, the inventory row, the folder map, the map's extension line — docs/brain/component-families.md, docs/brain/inventory.md, src/app/pages/breadcrumbs.md, docs/restaurant/restaurant-map.md
-- [x] A10: Write the three screen checks that run in the real app — signInQa, stateful answers of the sim and conversation calls; screenshots — e2e/ui/678-1.spec.ts, e2e/ui/678-2.spec.ts, e2e/ui/678-3.spec.ts
-- [ ] A11: Run every check of this plan and hand Dandan the hand checks — test:ci, build, lint, lint:icons, lint:reuse, the arch gate, log-query; evidence into Execution Notes; then the human cards
-
-### Plan 682 — The inbox asks the assistant: "suggest a reply" for a member, and "fix this answer" that drafts a knowledge item (`plans/682-suggest-a-reply-and-fix-this-answer-in-the-inbox.plan.md`)
-- [x] A1: Let a member turn a wrong assistant answer into a draft fact for the owner — the fix route with its checks, the one model call, the fallback draft when the model is unavailable, the log line; the English prompt file — server/routes/ai/frontdesk.js, server/services/knowledge-correction-prompt.js
-- [x] A2: Prove the fix route with the model faked — the draft item and its fields, the fallback, every refusal, the limiter, the log content, a simulator conversation — server/test/ai-frontdesk-fix.test.js
-- [x] A3: Give the browser the two calls the inbox needs — suggest and fixAnswer on the conversation service, with their spec cases — src/app/core/services/conversation-data.service.ts, src/app/core/services/conversation-data.service.spec.ts
-- [x] A4: Show the assistant's drafted reply above the reply box — the suggestion bar with send, edit, dismiss and ask, its loading and failure states, the phone layout; spec — src/app/pages/inbox/components/suggestion-bar/suggestion-bar.component.ts, .html, .scss, .spec.ts
-- [x] A5: Wire the bar into the thread so a suggestion can be sent or moved into the reply box — when it shows, the used and dismissed rules, the refusal path; all dictionary keys of this plan — src/app/pages/inbox/inbox.page.ts, src/app/pages/inbox/inbox.page.html, src/app/pages/inbox/inbox.page.spec.ts, public/assets/data/dictionary.json
-- [x] A6: Put a fix action under every answer the assistant wrote — the optional input and output on the shared thread, the flag icon; the simulator unchanged; spec — src/app/shared/chat-thread/chat-thread.component.ts, .html, .spec.ts, src/app/app.config.ts
-- [x] A7: Build the dialog where the member types the right answer — the quoted message, the answer field, the issue choice with its tooltip, save, failure and leave rules; spec — src/app/pages/inbox/components/fix-answer-dialog/fix-answer-dialog.component.ts, .html, .scss, .spec.ts
-- [x] A8: Record the new pieces where the next plan looks for them — the folder maps, the registry rows, the map's extension line — src/app/pages/breadcrumbs.md, src/app/core/services/breadcrumbs.md, server/breadcrumbs.md, docs/brain/component-families.md, docs/brain/inventory.md, docs/restaurant/restaurant-map.md
-- [x] A9: Write the three screen checks that run in the real app — signInQa, the conversations, messages, suggest, reply and fix calls answered by the spec; screenshots — e2e/ui/682-1.spec.ts, e2e/ui/682-2.spec.ts, e2e/ui/682-3.spec.ts
-- [ ] A10: Run every check of this plan and hand Dandan the hand checks — test:server, test:ci, build, lint, lint:icons, log-query; evidence into Execution Notes; then the human cards
-
 ### Plan 683 — Real WhatsApp: the second transport, the signed webhook, and the alert to the owner's phone (`plans/683-whatsapp-transport-signed-webhook-owner-alert.plan.md`)
 - [ ] A1: Build the switch and the real transport so the pipeline can reach a phone — the config reader, the three message shapes, the result mapping, the send to a phone without a conversation, registration in the channel index — server/services/channels/whatsapp-channel.js, server/services/channels/index.js
 - [ ] A2: Decide which business an incoming message belongs to without reading its text — the receiving number first, then the sender's open conversation — server/services/whatsapp-routing.js
@@ -195,15 +168,6 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 - [ ] A7: Hold the new door to the ownership rule — the webhook file in the rule's file list, the two guest-door tests — docs/brain/invariants.md, server/test/invariants.test.js
 - [ ] A8: Write down how to switch it on safely — the go-live section with gate G-WA's list, the deployment variables comment, the folder map, the map's extension line — docs/security-go-live.md, render.yaml, server/breadcrumbs.md, docs/restaurant/restaurant-map.md
 - [ ] A9: Run every check of this plan and hand Dandan the two phone checks — test:server, test:ci, build, server lint, the channel-name grep, the architecture gate, log-query; evidence into Execution Notes
-
-### Plan 741 — Move the proven house-rules mechanism into the workflow kit so every project gets it
-- [ ] A1: Check that the rules really worked on three new pages before anything moves to the kit — count the Pilot log rows with no fix-up; stop when fewer than three — docs/agent/house-style.md
-- [ ] A2: Sort what the pilot built into what every project needs and what is only FoodVibe's — the mechanism / content list under Execution Notes — this plan file
-- [ ] A3: Write the kit's own plan for the mechanism in the kit repository — the seven items of P0, through a kit branch and pull request — ../ai-workflow-kit/plans (the kit's next number)
-- [ ] A4: Get Dandan's approval of the kit plan, then build and release it the kit's way — the kit plan card; the release tag under Execution Notes — this plan file
-- [ ] A5: Bring the released kit version into FoodVibe and drop the pilot text the kit now owns — kit-sync with the release tag, the plan-checks pointer line, the config key — docs/agent/plan-checks.md, kit.config.json, docs/workflow-kit/**
-- [ ] A6: Record the decision so the next project knows how the rules got into the kit — the ADR and its index line — docs/brain/decisions/**, docs/brain/index.md
-- [ ] A7: Run every check and hand Dandan the gate card — outputs under Execution Notes — this plan file
 
 ### Plan 767 — PDF proof on the real Render server: headless browser, memory and start-up measured
 - [x] A1: Add the small Chromium and its driver to the server without any install step — puppeteer-core and @sparticuz/chromium pinned exact — server/package.json, server/pnpm-lock.yaml
@@ -239,18 +203,6 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 - [ ] A10: Prove the window and the section confirm in specs and one browser check — modal spec, page spec, e2e with the AI route stubbed — src/app/shared/ai-menu-modal/ai-menu-modal.component.spec.ts, src/app/pages/menu-intelligence/menu-intelligence.page.spec.ts, e2e/ui/770-1.spec.ts
 - [ ] A11: Update the folder maps for the moved matcher, the engine files, the route and the quick mode — server/breadcrumbs.md, src/app/core/services/breadcrumbs.md, src/app/shared/breadcrumbs.md
 
-### Plan 772 — Menu designer: a picked title or dish font stays on the sample menu
-- [ ] A1: Reproduce the reverting title and dish font in a spec and the browser test before fixing — failing spec + e2e/ui/772-1.spec.ts — src/app/shared/menu-designer/menu-designer.component.spec.ts, e2e/ui/772-1.spec.ts
-- [ ] A2: Fix the root cause so a picked title or dish font stays on the sample menu — per the cause found — src/app/shared/menu-designer/**, src/app/shared/menu-preview/**, shared/schemas/menu-design/**, src/app/core/utils/menu-fonts-link.util.ts
-- [ ] A3: Lock it with a template test and note the trap for the next builder — server/test/menu-design-template.test.js, docs/brain/gotchas.md
-
-### Plan 773 — Menu design from my own menu picture: the AI strips the text and keeps the look as the background
-- [ ] A1: Try the text removal through our own server on Dandan's menu picture before building the screen — image model in the Gemini client, cleaning prompt, trial script; Dandan replies trial ok — server/services/gemini-client.js, server/constants/ai-prices.js, server/utils/menu-design-ai.js, server/scripts/menu-background-trial.js
-- [x] A2: Read the colors and fonts of the uploaded menu and map them to our font list — the text answer and its cleaner — server/utils/menu-design-ai.js, shared/schemas/ai-menu-design.schema.ts
-- [x] A3: Add the server route that turns a menu picture into a clean background and a design — POST from-image, feature key, limits, tests with the model stubbed — server/routes/ai/menu-design.js, server/constants/ai-features.js, server/test/menu-design-from-image.test.js
-- [x] A4: Let the chef pick their own menu picture in the AI panel and get the design with its background — choice, upload, loading and error states, Hebrew texts, spec — src/app/shared/menu-designer/**, src/app/core/services/menu-design-ai.service.ts, public/assets/data/dictionary.json
-- [x] A5: Prove it in the running app and record the decision — e2e with the route stubbed, map M10 and trial notes, folder maps — e2e/ui/773-1.spec.ts, docs/menu-design/menu-design-map.md, server/breadcrumbs.md, src/app/shared/breadcrumbs.md
-
 ### Plan 776 — A PDF button in menu intelligence: export the designed menu and reopen the latest one
 - [ ] A1: Give the chef one button that saves the menu and makes its PDF, plus a link to the latest one — export pill, latest-export link with the stale wording, optional hero-FAB action — src/app/pages/menu-intelligence/menu-intelligence.page.ts, src/app/pages/menu-intelligence/menu-intelligence.page.html, src/app/pages/menu-intelligence/_toolbar.scss
 - [ ] A2: Add the Hebrew texts and the icon the button uses — dictionary keys, file-down icon — public/assets/data/dictionary.json, src/app/app.config.ts
@@ -262,20 +214,9 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 - [ ] A3: Check each picture and try once more when it is sideways, has text or shows a scene — portrait check, text-model check, one retry, warning — server/routes/ai/menu-design.js, shared/schemas/ai-menu-design.schema.ts, server/test/menu-design-ai-clean.test.js
 - [ ] A4: Tell the chef when a picture may still be imperfect — panel note, Hebrew text — src/app/shared/menu-designer/**, public/assets/data/dictionary.json
 
-### Plan 792 — A "sign out of all devices" button for every signed-in person
-
-- [ ] A1: Add a sign out of all devices button to the header and the phone profile menu
-
 ### Plan 806 — Orders go to the few suppliers a kitchen actually uses, not the cheapest per product
 
 - [ ] A1: Hold a short design round with Dandan and rewrite this plan with its real sub-tasks
-
-### Plan 821 — Style wave two: one font scale and real tap targets in the top bar, add button and scroll rail, readable contrast, and a fresh screenshot review
-
-- [x] A1: Put the top bar, the scroll rail and the add button on the shared font scale
-- [x] A2: Give every small control a tap area of at least 24 by 24
-- [x] A3: Make light and muted text readable on its background
-- [ ] A4: Re-measure and lower the debt baseline
 
 ### Plan 860 — Reorder from the shelf: a supplier order suggested from par levels and the last stock count
 
@@ -290,20 +231,6 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 - [x] A8: Add the on-screen texts
 - [ ] A9: One browser check
 
-### Plan 883 — The restaurant dish popup: food cost %, several recipes and products, units of a recipe, and its cost bugs (`plans/883-dish-popup-cost-sources.plan.md`)
-- [ ] 883-1: Find why saving an existing product is refused — reproduce on a product, name the exact schema issue, write it in Execution Notes — one server test that saves a dish with each seeded product's base unit and purchase units through `menuDishSchema`, plus the popup spec with a product shaped like the demo products; if the issue is a schema or popup bug, fix it here (the fix must not weaken `strictObject`) — server/test/dish-analysis-schema.test.js, src/app/pages/restaurant-menu/components/menu-dish-dialog/menu-dish-dialog.component.spec.ts, shared/schemas/entities/menu-dish.schema.ts
-- [ ] 883-2: Let a dish hold a list of recipes and products in the stored shape — add `components` as a cost source, keep reading old dishes — `DISH_COST_SOURCES` + `components`, `FIELDS_OF`/`SOURCE_FIELDS` extended, new `dishComponentsOf`, exported `DishComponent` type, strict rules from Functional Requirement 4 — shared/schemas/entities/menu-dish.schema.ts, src/app/core/models/menu-dish.model.ts, server/test/dish-analysis-schema.test.js, server/test/dish-analysis-store.test.js
-- [ ] 883-3: Cost a dish from all its recipes and products — `costOf` sums `dishComponentsOf`, old dishes cost the same as before — Functional Requirement 6; frozen months and commission profit need no change because they read `costOf` (state this in the spec) — src/app/core/services/menu-dish-cost.service.ts, src/app/core/services/menu-dish-cost.service.spec.ts
-- [ ] 883-4: List the units a recipe or dish has for the quantity picker — new `recipeUnitsOf(recipe)` — yield unit then conversion units, unique, trimmed — src/app/core/utils/recipe-units.util.ts, src/app/core/utils/recipe-units.util.spec.ts
-- [ ] 883-5: Rebuild the source part of the dish popup: two chips, a + and a list, two single options — draft signals `recipeRows_`, `productRows_`, `mode_`; no `recipeId_`/`productId_` kept; remove button; focus rules; `toDoc_` writes `components` — src/app/pages/restaurant-menu/components/menu-dish-dialog/menu-dish-dialog.component.ts, .html, .scss, .spec.ts
-- [ ] 883-6: Show the food cost % in the popup and drop a removed item's cost at once — `live_` adds `foodPct` and over-target from `MenuDishCostService`; save button explains why it is disabled — src/app/pages/restaurant-menu/components/menu-dish-dialog/menu-dish-dialog.component.ts, .html, .spec.ts
-- [ ] 883-7: Show a readable reason when a dish save is refused — label the menu-dish fields; the popup shows `saveRefusalMessage` text instead of raw server text — src/app/core/utils/server-refusal.util.ts, src/app/core/utils/server-refusal.util.spec.ts, src/app/pages/restaurant-menu/components/menu-dish-dialog/menu-dish-dialog.component.ts, public/assets/data/dictionary.json
-- [ ] 883-8: Make the menu page and the price-change impact read dishes with several sources — gone-text by the single source kind, impact suggestions through `dishComponentsOf` — src/app/pages/restaurant-menu/restaurant-menu.page.html, src/app/pages/restaurant-menu/restaurant-menu.page.ts, src/app/pages/restaurant-menu/restaurant-menu.page.spec.ts, src/app/pages/inventory/components/product-import/product-import.component.ts, src/app/pages/inventory/components/product-import/product-import.component.spec.ts
-- [ ] 883-9: Add the new words to the dictionary — the keys listed in UI/UX Notes — public/assets/data/dictionary.json
-- [ ] 883-10: Seed a demo dish with two recipes and a product, and the cards that test it — a seventh standing-menu dish `menu_7` «דמו — פלטת עוף וסלט» (price 88, course main): `components` = recipe `dish('chickenBreast')` 1 in that recipe's yield unit, recipe `dish('salsaSalad')` 1 in its yield unit, product `prod('salmon')` 0.1 kg; the two seed tests count dishes (6 → 7) and the cost-source list gets `components`; the `[ui]` spec reads it — server/scripts/lib/demo-pilot-data.js, server/test/seed-pilot-demo.test.js, server/test/seed-qa-business.test.js, e2e/ui/883-1.spec.ts
-- [ ] 883-11: Update the maps — `docs/agent/standards-backend.md` menuDishes row (costSource list + `components`), `docs/brain/component-families.md` `menu-dish-cost` (reads `dishComponentsOf`; the popup shows food cost %), `docs/brain/inventory.md` (the new util) — docs/agent/standards-backend.md, docs/brain/component-families.md, docs/brain/inventory.md
-- [ ] 883-12: List the same refusal elsewhere — grep every `save_refused_hidden` path: which entities have fields missing from `PATH_LABEL_KEYS`; write the list in Execution Notes (do not fix them here) — plans/883-dish-popup-cost-sources.plan.md
-
 ### Plan 912 — Readiness run: three simulated clients check every flow and number
 
 - [ ] A1: Prepare the run and prove the checker catches wrong numbers before trusting it — brain file Phase 0 and 0b: diaries, truth files, checklist, rehearsal with five planted wrong numbers — e2e/readiness/**, scripts/readiness/**
@@ -316,67 +243,6 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 - [ ] B3: Sweep every page for language, silent errors and consistency — brain file Phase 4 — e2e/readiness/**
 - [ ] B4: Write the guide content, module fit, flow proposals, action catalog and phrase book, and get the blind consultant's opinion — brain file Phase 5 — outside the repo
 - [ ] B5: Hand Dandan the final package — brain file Phase 6, nine files and the opening page — outside the repo
-
-### Plan 918 — Staff can no longer add or change the business's category lists, suppliers or venues (`plans/918-staff-cannot-change-business-wide-lists.plan.md`)
-- [ ] A1: Make every taxonomy term write owner-only on the server — in `writeAction` return `editTaxonomy` for any taxonomy document, not only the four locked kinds (keep `LOCKED_TAXONOMY_KINDS` exported for its tests); add `suppliers` and `venues` to `OWNER_ONLY_TYPES` — server/utils/permissions.js, server/routes/generic.js
-- [ ] A2: Prove it with the finding's own call and the Q-007 guard — new test: staff `POST /data/taxonomyTerms` course `staff_test_term` is 403 and not stored, other kinds, PUT and DELETE, suppliers and venues refused, owner allowed, staff products, recipes and supplier orders (save, mark sent) still allowed; update the older permission and taxonomy tests whose staff cases change — server/test/staff-business-wide-writes.test.js, server/test/permissions.test.js, server/test/permissions-api.test.js, server/test/taxonomy-terms-api.test.js
-- [ ] A3: Teach the browser the same rule — `PermissionService.can` denies staff create, edit and delete of `suppliers`, `venues` and `taxonomyTerms`; `TaxonomyStoreService` gets `canAdd()` and its `canEdit` also needs the permission; specs — src/app/core/services/permission.service.ts, src/app/core/services/permission.service.spec.ts, src/app/core/services/taxonomy-store.service.ts, src/app/core/services/taxonomy-store.service.spec.ts
-- [ ] A4: Lock the add boxes and tick boxes of the metadata page for staff — pass the permission to each term manager and the coefficient manager, show the reason on hover; add the spec case — src/app/pages/metadata-manager/metadata-manager.page.component.ts, src/app/pages/metadata-manager/metadata-manager.page.component.html, src/app/pages/metadata-manager/metadata-manager.page.component.spec.ts, src/app/pages/metadata-manager/components/taxonomy-kind-manager/taxonomy-kind-manager.component.ts, src/app/pages/metadata-manager/components/taxonomy-kind-manager/taxonomy-kind-manager.component.html, src/app/pages/metadata-manager/components/coefficient-manager/coefficient-manager.component.ts, src/app/pages/metadata-manager/components/coefficient-manager/coefficient-manager.component.html
-- [ ] A5: Lock adding and changing suppliers and venues for staff — add buttons and the save and delete buttons of the two forms get the reason; the shared add-supplier dialog flow answers staff with the no-permission message instead of opening — src/app/pages/suppliers/components/supplier-list/supplier-list.component.ts, src/app/pages/suppliers/components/supplier-list/supplier-list.component.html, src/app/pages/suppliers/components/supplier-list/supplier-list.component.spec.ts, src/app/pages/suppliers/components/supplier-form/supplier-form.component.ts, src/app/pages/suppliers/components/supplier-form/supplier-form.component.html, src/app/pages/venues/components/venue-list/venue-list.component.ts, src/app/pages/venues/components/venue-list/venue-list.component.html, src/app/pages/venues/components/venue-list/venue-list.component.spec.ts, src/app/pages/venues/components/venue-form/venue-form.component.ts, src/app/pages/venues/components/venue-form/venue-form.component.html, src/app/core/services/add-supplier-flow.service.ts, src/app/core/services/add-supplier-flow.service.spec.ts
-
-### Plan 921 — A VAT-rate change keeps issued invoices and finished events at the rate they were made with (`plans/921-vat-change-keeps-old-documents.plan.md`)
-- [ ] A1: Let an invoice and an event's price cache carry the VAT rate they were made with — optional `vatRatePct` (0 to 100) on the invoice schema and inside `pricing` of the event schema, and on `MenuPricingCache` — shared/schemas/entities/invoice.schema.ts, shared/schemas/entities/menu-event.schema.ts, src/app/core/models/menu-event.model.ts
-- [ ] A2: Store the rate on every new invoice — in the product-import apply route read the business settings once and write `vatRatePct` on the invoice document (default from `BUSINESS_SETTINGS_DEFAULTS`); add the 17% case — server/routes/product-import.js, server/test/product-import-invoice.test.js
-- [ ] A3: Freeze the old rate on older invoices when the owner saves a different VAT rate — add one function to the business service that `updateMany`s `invoices` of the business (live, `vatRatePct` absent) with the old rate; the settings route calls it after validation and before `setBusinessSettings`, only when the new rate differs from the stored (or default) one; cover it with the new test file — server/services/business.js, server/routes/business.js, server/test/vat-freeze.test.js, server/test/business-settings.test.js
-- [ ] A4: Make the accountant file use each invoice's own rate — `invoice.vatRatePct ?? options.vatRatePct` in `buildJournalRows`; add the 1102 / 1106 cases at business rate 17 — src/app/core/utils/accounting-export.util.ts, src/app/core/utils/accounting-export.util.spec.ts, docs/finance/accounting-export-format.md
-- [ ] A5: Let the pricing engine take a fixed rate and write the rate into the cache — `PricingSettings.fixedVatRatePct` (the stored rate is already the effective rate, so `vatRateOf` returns it before looking at the business rate or the dealer type), `toPricingCache` adds `vatRatePct`, new `storedVatRateOf(pricing)` reads the field or derives it from gross and net — src/app/core/engine/event-pricing.ts, src/app/core/engine/event-pricing.spec.ts
-- [ ] A6: Show a finished event at its own rate — the price meter takes `fixedVatRatePct` (new input) into its result; the event page passes it when the stored event's stage is finished — src/app/pages/menu-intelligence/components/pricing-meter/pricing-meter.component.ts, src/app/pages/menu-intelligence/components/pricing-meter/pricing-meter.component.spec.ts, src/app/pages/menu-intelligence/menu-intelligence.page.ts, src/app/pages/menu-intelligence/menu-intelligence.page.html, src/app/pages/menu-intelligence/menu-intelligence.page.spec.ts
-
-### Plan 931 — A guest's web-form request opens a conversation, the form has a box for the guest's words, and the guest sees the reply (`plans/931-web-form-request-opens-a-conversation.plan.md`)
-- [ ] A1: Let the request carry the guest's own words — add an optional `message` (1 to 1,000 characters) to the public request schema and the value `web_form` to the conversation channels — shared/schemas/public/public-request.schema.ts, shared/schemas/entities/conversation.schema.ts
-- [ ] A2: Give a web-form conversation a transport that replies can leave through — inline transport `web_form` in the channel table: `real: true`, `clientSource: 'public_form'`, `send` answers `{ providerMessageId: 'form:' + newId(), status: 'delivered' }` — server/services/channels/index.js
-- [ ] A3: Let a message belong to a known client and request instead of a phone — `handleInbound` takes optional `clientId` and `requestId` (when `clientId` is given, no client is looked up or created) and `findOrCreateConversation` stores `requestId` on the conversation it creates — server/services/inbound.js, server/services/conversations.js
-- [ ] A4: Open the conversation when a request arrives with words — in `POST /:slug/requests`, after the request is created (both the auto-confirm path and the plain path), call `handleInbound` with channel `web_form`, `waId` = `'f' + request id without dashes`, `clientId`, `requestId`, `text` = `message`, `providerMessageId` = `'form:' + request id`; never log the text; a failure here is logged and does not fail the request — server/routes/public.js
-- [ ] A5: Let the guest read the replies of her own request — `guestView` adds `replies: [{ at, text }]` (outbound, delivered, text messages of the conversation whose `requestId` is this request, oldest first, at most 20); no author, no id, no phone — server/routes/public.js
-- [ ] A6: Add the message box to the form and show the replies on the status page — textarea `pb-message` on step 3 (maxlength 1000, optional), sent as `message` only when not blank; the status page lists `replies` under `pb_replies_title`; the new keys in the dictionary — src/app/pages/public-request/public-request.page.ts, src/app/pages/public-request/public-request.page.html, src/app/pages/public-request/public-request-status/public-request-status.page.ts, src/app/pages/public-request/public-request-status/public-request-status.page.html, src/app/pages/public-request/services/public-request.service.ts, public/assets/data/dictionary.json
-- [ ] A7: Cover the finding with specs — the server and client cases of the first three Done-when items — server/test/public-requests.test.js, server/test/inbound.test.js, src/app/pages/public-request/public-request.page.spec.ts, src/app/pages/public-request/public-request-status/public-request-status.page.spec.ts
-
-### Plan 932 — Choosing the business kind at sign-up opens that kind's tools, a closed page says so, and the owner switches her front-desk page on herself (`plans/932-signup-kind-opens-its-tools-owner-switches-front-desk.plan.md`)
-- [ ] A1: Give a new business the tools of the kind it chose at sign-up — `createBusinessFor` adds `modules: modulesForKind(businessKind)` to the new document when a kind is given (none otherwise); update the two sign-up tests that said "stores no modules" and add the four kinds with their lists; keep the kind-change tests as they are; mention the change in the breadcrumbs row of the kind route — server/services/business.js, server/test/business-kind.test.js, server/breadcrumbs.md
-- [ ] A2: Let the owner switch her front-desk page on and off with one call — new `PUT /business/front-desk/status` next to the assistant-level route: body exactly `{ status: 'active' | 'draft' }`, `requireModule('frontdesk')`, `editFrontDesk`, 409 `STATUS_SUSPENDED` for a suspended page, 404 `NO_PROFILE`, 400 `BAD_REQUEST_INPUT`; keeps one `statusHistory` row (`at`, `by`, `byName`, `from`, `to`) with the same cap of 50; optional `statusHistory` in the profile schema and in the server-only fields; new server test file for every case of the Done-when — server/routes/business.js, shared/schemas/entities/front-desk-profile.schema.ts, server/test/front-desk-owner-status.test.js
-- [ ] A3: Add the owner's status call to the profile data service — `setStatus(on: boolean)` beside `setAssistantLevel`, same result shape (`{ ok: true }` or `{ ok: false, code }`), updates the stored profile's `status` on success; spec — src/app/core/services/front-desk-profile-data.service.ts, src/app/core/services/front-desk-profile-data.service.spec.ts
-- [ ] A4: Put the switch in the status card — shared toggle chip bound to `status !== 'draft'`, hint in `appTooltip`, disabled for staff (`why_not_allowed`), while saving (`why_busy`) and for `suspended` (`fd_status_suspended_why`); success toast `fd_status_saved_on` / `fd_status_saved_off`, failure `save_failed`; drop the line `fd_status_admin`; dictionary keys; spec — src/app/pages/frontdesk/frontdesk-settings/frontdesk-settings.page.ts, src/app/pages/frontdesk/frontdesk-settings/frontdesk-settings.page.html, src/app/pages/frontdesk/frontdesk-settings/frontdesk-settings.page.spec.ts, public/assets/data/dictionary.json
-- [ ] A5: Say so when a page is closed to the business instead of going back to the dashboard in silence — `moduleGuard` shows `module_closed_page` through `UserMsgService` (as an info or error toast, once per redirect) and still returns the dashboard URL tree; spec; dictionary key — src/app/core/guards/module.guard.ts, src/app/core/guards/module.guard.spec.ts, public/assets/data/dictionary.json
-
-### Plan 937 — Price-change and credit panels tell the truth: no false overcharge, the dish numbers match the recipe, the credit asks nothing it knows, the events list names the product (`plans/937-price-change-and-credit-panels-tell-the-truth.plan.md`)
-- [ ] A1: Stop calling a new price list an overcharge — `gapLines_` returns no line unless the screen holds a read invoice (`invoice_()` is not null); specs: a pasted list at ₪10.40 against ₪10.00 shows no strip, the same row from an invoice shows "1 פריטים חויבו מעל המחיר המוסכם" — `src/app/pages/inventory/components/product-import/product-import.component.ts`, `src/app/pages/inventory/components/product-import/product-import.component.spec.ts`
-- [ ] A2: Make the price-change card use the recipe's own new cost — `impactRows_` reads each affected recipe again from the kitchen state after the save and takes `after` and the menu suggestion from it; first write the spec with the burger numbers (before ₪16.25, after ₪16.80, menu price ₪60.00 → ₪61.95, +₪1.95) and see it fail on the captured recipe — same two files
-- [ ] A3: Convert an invoice quantity to the product's base unit — pure `invoiceQtyInBase(quantity, unit, baseUnit, rates)` returns the quantity in base units or `null` when the unit cannot be read; cases ק"ג→גרם, same unit, unknown unit — `src/app/shared/credit-request-dialog/credit-request.util.ts`, `src/app/shared/credit-request-dialog/credit-request.util.spec.ts`
-- [ ] A4: Open the credit dialog with the invoice's quantities — `gapLines_` takes each row's printed quantity and unit from `buildInvoiceLines` (the same lines the save sends) and fills `qty` through `invoiceQtyInBase` with the unit registry; spec with invoice B (20, 25, 1 → ₪16.00, ₪12.50, ₪4.00, total ₪32.50) — `src/app/pages/inventory/components/product-import/product-import.component.ts`, `src/app/pages/inventory/components/product-import/product-import.component.spec.ts`
-- [ ] A5: Say which product rose, by how much and what it costs now on the events-list marker — `staleKeys_` also keeps the biggest rise inside the event's recipes (name from the kitchen products, percent, price through `priceForReading`) and a new `staleTip(event)` builds the text from `event_price_stale_rise_detail` and `event_price_stale_more`; the template binds `staleTip(event)`; spec with tomatoes +25.0% and tomatoes plus salmon — `src/app/pages/menu-library/components/menu-library-list/menu-library-list.component.ts`, `src/app/pages/menu-library/components/menu-library-list/menu-library-list.component.html`, `src/app/pages/menu-library/components/menu-library-list/menu-library-list.component.spec.ts`
-- [ ] A6: Add the two new texts — the keys named in UI/UX Notes, appended — `public/assets/data/dictionary.json`
-
-### Plan 942 — The prep sheet lists the products of every dish and every preparation, and the cook view shows the scale factor and exact amounts (`plans/942-prep-sheet-lists-products-cook-view-shows-factor.plan.md`)
-- [ ] A1: Keep the products of every dish and every preparation in the event plan — add an optional list of per-dish product lines (dish, owner dish or preparation, name, amount, unit) to the plan type and fill it from the walk, one line per product per owner, for items with portions — src/app/core/engine/event-plan.types.ts, src/app/core/engine/event-plan.engine.ts
-- [ ] A2: Prove the engine numbers of the wedding — salad at factor 82.5 and sauce at ×8.25 with the amounts of the first Done-when item, and that costs, raw lines and prep lines are unchanged — src/app/core/engine/event-plan.engine.spec.ts
-- [ ] A3: Put the products on the prep sheet under each dish — after the preparation rows add one row per product with its amount (kilos from 1,000 g, house rounding) and the preparation it belongs to; a table column "בתוך" on this view only; a dish with nothing keeps its empty line — src/app/core/utils/prep-sheet-groups.util.ts
-- [ ] A4: Prove the sheet rows with the salad, the sauce and the repeat business — src/app/core/utils/prep-sheet-groups.util.spec.ts
-- [ ] A5: Add the cook amount helper — turns an amount in kg into grams and in liter into ml (whole numbers), leaves every other unit as it is — src/app/core/engine/rounding.ts, src/app/core/engine/rounding.spec.ts
-- [ ] A6: Show the factor and exact amounts in the cook view — the badge shows whenever the factor is not 1, the preset chip lights when the factor equals it, rows in kg or liter start in grams or ml with no fraction — src/app/pages/cook-view/cook-view.page.ts, src/app/pages/cook-view/cook-view.page.html
-- [ ] A7: Prove the cook view with 12 and 17 portions — specs for the badge, the chip and the amounts of the Done-when item — src/app/pages/cook-view/cook-view.page.spec.ts
-
-### Plan 945 — The dashboard and month-end numbers follow the decided rules: calendar month, -₪51.60, kg from 1,000 g, real inquiries, one AI counter, nothing hidden behind a banner (`plans/945-dashboard-and-month-end-numbers-follow-the-rules.plan.md`)
-- [ ] A1: Cut the dashboard period at the start of the Israel calendar month — a new period `month` in the server's period list and bounds (start = midnight of the 1st in Israel, days so far, no 30-day scaling of the monthly figure), the old `30` still accepted, default `month` — server/services/business-stats.js, server/routes/stats.js
-- [ ] A2: Count inquiries as events plus requests that did not become events — read the business's front-desk requests of the period (not test requests; leave out those approved into an event) and add them to the events count, in the same route and scope — server/routes/stats.js, server/services/business-stats.js
-- [ ] A3: Prove the month cut and the inquiry count with the numbers of the Done-when item — server/test/business-stats.test.js, server/breadcrumbs.md
-- [ ] A4: Show one AI counter — the usage endpoint answers this month's real model calls from the usage log (scans left out) as the business's used number, the card then reads the same count as the tab, the refusing counter stays as it is; the tab opens on this month — server/routes/ai.js, src/app/pages/settings/components/usage-report-tab/usage-report-tab.component.ts
-- [ ] A5: Prove the counter with 21 logged calls against a counter of 17, and the tab's default — server/test/ai-usage-month-count.test.js, src/app/pages/settings/components/usage-report-tab/usage-report-tab.component.spec.ts
-- [ ] A6: Offer the month on the dashboard and write the accuracy as it is — the period type and chips (month, 90, all), default month, accuracy with one decimal, a plain minus and "נק׳", and a line under "פניות" that says what it counts — src/app/core/models/business-stats.model.ts, src/app/pages/dashboard/components/business-performance/business-performance.component.ts
-- [ ] A7: Prove the chips, the accuracy text and the inquiries line — src/app/pages/dashboard/components/business-performance/business-performance.component.spec.ts
-- [ ] A8: Write a loss as -₪51.60 and a weight from 1,000 g in kg — `formatMoney` puts the minus before the shekel sign, a new weight helper gives the kg or gram text, the recipe header uses it — src/app/core/engine/rounding.ts, src/app/pages/recipe-builder/components/recipe-header/recipe-header.component.html, src/app/pages/recipe-builder/components/recipe-header/recipe-header.component.ts
-- [ ] A9: Prove the money and weight text — rounding cases and the header of a 1,270 g recipe — src/app/core/engine/rounding.spec.ts, src/app/pages/recipe-builder/components/recipe-header/recipe-header.component.spec.ts
-- [ ] A10: Show the performance area next to the opening-details banner and say what the low-stock tile counts — the banner no longer replaces the area; one line on the tile — src/app/pages/dashboard/components/dashboard-overview/dashboard-overview.component.html
-- [ ] A11: Prove the banner and the tile line — src/app/pages/dashboard/components/dashboard-overview/dashboard-overview.component.spec.ts
 
 ### Plan 955 — A broken AI edit is refused on the server, so it can never clear a chef's recipe, menu or product (`plans/955-refuse-broken-ai-edits.plan.md`)
 - [ ] A1: Describe what a valid AI edit looks like so a broken one can be recognised — shared/schemas/ai-patch.schema.ts
@@ -394,60 +260,6 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 - [ ] A6: Run the comparison on the real model and stop if the new layout is worse — plans/956-shared-recipe-prompt-builder.plan.md
 - [ ] A7: Record the new piece in the folder map and the registry — server/breadcrumbs.md, docs/brain/inventory.md, docs/brain/component-families.md
 
-### Plan 957 — Run branch tests green again: staff dish names and the supplier list staff test (`plans/957-run-branch-tests-green-again.plan.md`)
-- [ ] A1: Bring the staff dish test in line with the money-only rule, so staff see dish names but no money — server/test/dish-analysis-store.test.js
-- [ ] A2: Find why the supplier-list staff test sometimes finds no button, and fix the cause — src/app/pages/suppliers/components/supplier-list/supplier-list.component.spec.ts
-
-### Plan 970 — The top bar, its tabs and its bell are easy to tap on a tablet and a phone, fit the screen, and show no cut-off tab (`plans/970-top-bar-tap-areas-no-cut-pills-no-sideways-scroll.plan.md`)
-- [ ] A1: Reproduce and list what the sweep measures before touching code — run `node scripts/styleqa/run.mjs --layers=sweep --pages=dashboard,cook,inventory --widths=360,600,1024` (the builder may narrow the run while working; the full command is the Done-when line), open `.claude/styleqa/known.json` and note, for the P1, L6 and L1 ids of the dashboard, the selector tail of each — no file (when the app cannot be started, go on with A2–A6 from the table in Problem Statement)
-- [x] A2: Give the top bar's own buttons a 44 px floor on a tablet and a phone — in `header.component.scss` inside a new `@media (max-width: $break-tablet-max)` block (after the existing tablet blocks): `.c-icon-btn` (the sign-out and support buttons), `.brand-mark`, `.auth-username-btn`, `.nav-pill` get `min-block-size: var(--tap)`; the two icon buttons also `inline-size: var(--tap)` and `block-size: var(--tap)`; `.user-meta { flex-direction: row; align-items: center; gap: var(--space-2) }` so the user chip stays at most 62 px high; keep `.business-name`'s ellipsis (`max-inline-size: 10rem`) — `src/app/core/components/header/header.component.scss`
-- [x] A3: Give the notification bell the same floor — in a `@media (max-width: $break-tablet-max)` block (add `@use '../../styles/breakpoints' as *;` on the first line) `.bell__btn { inline-size: var(--tap); block-size: var(--tap) }` — `src/app/core/components/notification-bell/notification-bell.component.scss`
-- [x] A4: Give the scroll arrows and the tab chips the floor — in `scroll-rail.component.scss` `:host { --sr-arrow-size: var(--tap) }` inside `@media (max-width: $break-tablet-max)` (the `:host` default stays `1.75rem`); append to `src/styles.scss` (after the last rule, a comment `/* Plan 970: ... */`) `@media (max-width: $break-tablet-max) { .c-chip--tab { min-block-size: var(--tap) } }` — `src/app/shared/scroll-rail/scroll-rail.component.scss`, `src/styles.scss`
-- [x] A5: Trim a rail to whole items — in `scroll-rail.component.ts` extend `updateCuts` (it already measures the cut at each edge against `MIN_PEEK_PX`): use the probe's own rule `visible < max(16, 0.2 × item width)` for "sliver"; when a sliver is found set a `trim_` signal to its visible width and bind `[style.max-inline-size]="trim_() ? 'calc(100% - ' + trim_() + 'px)' : null"` on `.sr-frame` in the component template; compute the sliver from `scroller.clientWidth + trim_()` (the untrimmed width) and recompute only when that width or the item list changes, so the trim does not oscillate; reset `trim_` to 0 when every item fits — `src/app/shared/scroll-rail/scroll-rail.component.ts`, `src/app/shared/scroll-rail/scroll-rail.component.html`
-- [x] A6: Stop the top bar from exceeding the window at 1024 px, and shorten the phone label — in `header.component.scss` change the media query of the two tablet blocks that hold `.nav-pills { flex: 0 1 auto; min-inline-size: 0 }`, `.nav-pill { flex: 0 0 auto }`, `.auth-section, .brand-section { flex: 0 0 auto }` from `(min-width: $break-tablet-min) and (max-width: $break-tablet-max)` to `(min-width: $break-tablet-min) and (max-width: $break-desktop-max)` for those three rules only (the tighter pill padding and the hidden hamburger stay tablet-only), check `.brand-mark__name`, `.avatar-initials` and `.nav-pill` have no literal font size (all `var(--fs-*)`); in `header.component.html` the phone bottom bar's restaurant tab label becomes `'nav_short_restaurant_menu' | translatePipe`; append the dictionary key `nav_short_restaurant_menu` → "מסעדה" — `src/app/core/components/header/header.component.scss`, `src/app/core/components/header/header.component.html`, `public/assets/data/dictionary.json`
-- [x] A7: Update and add the specs — header: the restaurant-menu tab case expects `nav_short_restaurant_menu` in the bottom bar and still `restaurant_menu` in the top pills; rail: the four cases named in Done-when, using a fixed-width host `div` (330 px) and ten 80 px `<a>` children — `src/app/core/components/header/header.component.spec.ts`, `src/app/shared/scroll-rail/scroll-rail.component.spec.ts`
-- [ ] A8: Run the sweep for the Done-when line and record what is left in Execution Notes — the ids still present, with their selector tails, so the next plan starts from them — no file
-
-### Plan 971 — A red notice no longer covers the page header and title on a phone (`plans/971-error-notice-leaves-the-page-header-readable.plan.md`)
-- [x] A1: Move the notice off the page header on every width — in `user-msg.component.scss` replace the base `inset-block-start` with `calc(var(--topnav-h) + var(--space-3))`, keep `inset-inline-end: var(--space-4)`; add `@use '../../styles/breakpoints' as *;` at the top and, after the base rules, a `@media (max-width: $break-phone-max)` block that sets `inset-block-start: auto`, `inset-block-end: calc(var(--tabbar-h) + env(safe-area-inset-bottom, 0px) + var(--space-3))`, `inset-inline: var(--space-4)`, `inline-size: auto`, `max-inline-size: none` — `src/app/core/components/user-msg/user-msg.component.scss`
-- [x] A2: Keep the safe-area at the top for devices with a notch on a tablet — the base rule keeps `env(safe-area-inset-top, 0px)` inside the calc: `calc(env(safe-area-inset-top, 0px) + var(--topnav-h) + var(--space-3))` — `src/app/core/components/user-msg/user-msg.component.scss`
-- [x] A3: Prove the placement with a source test — `scripts/test/style-971.test.mjs` (the pattern of the existing source-reading style tests under `scripts/test/`: read the scss file, cut the rule bodies with a regex, assert the lines named in Done-when, assert no physical `top|left|right|bottom` property) — `scripts/test/style-971.test.mjs`
-- [x] A4: Add the spec case for an error notice with an undo button — in `src/app/core/components/user-msg/user-msg.component.spec.ts` set `msgSignal` to `{ txt: 'x', type: 'error', undo: spy }`, check the text, the `.error` class and one `.undo-btn` — `src/app/core/components/user-msg/user-msg.component.spec.ts`
-- [ ] A5: Run the Style QA sweep on the two pages and read the result — `node scripts/styleqa/run.mjs --layers=static,sweep --pages=restaurant-menu,dashboard` (when the builder cannot run it because the app is not up, the line stays as the loop's Phase 3 re-check) — no file
-
-### Plan 972 — Every field of a form looks the same, and the four dashboard cards end on one line (`plans/972-one-field-look-per-form-and-aligned-card-footers.plan.md`)
-- [x] A1: Let the category box read the form's field look — in `chip-search-dropdown.component.scss` change `.csd-box` `background` to `var(--field-fill, var(--bg-glass))`, `border` colour to `var(--field-edge, var(--border-default))`, the `.no-chips` `padding-block` to `var(--field-pad-block, var(--space-2))`; add a `&:focus-within { border-color: var(--border-focus); box-shadow: var(--shadow-focus) }` rule if none exists; keep the hover rule — `src/app/shared/chip-search-dropdown/chip-search-dropdown.component.scss`
-- [x] A2: Give the product form one field look — add `--field-fill: var(--bg-muted); --field-edge: transparent; --field-pad-block: 0.625rem;` as the first lines of `.product-form-container` (comment: plan 817 one field look per form; the variables `app-form-field` sets on its host) — `src/app/pages/inventory/components/product-form/product-form.component.scss`
-- [x] A3: Put the equipment form's two toggles together — in `equipment-form.component.html` move the `div.c-chip-group` holding `isConsumable` to directly after the `owned_quantity` `app-form-field` (before `div.scaling-block`); in `equipment-form.component.scss` add `.form-body > .c-chip-group + .scaling-block { padding-block-start: var(--space-2) }` so the block still reads as its own group — `src/app/pages/equipment/components/equipment-form/equipment-form.component.html`, `src/app/pages/equipment/components/equipment-form/equipment-form.component.scss`
-- [x] A4: Align the four dashboard cards' footers — in `dashboard-overview.component.html` add the class `kpi-tile` to the four `article.c-stat-tile`; in the scss add `.kpi-tile { display: flex; flex-direction: column; gap: var(--space-1) }` and `.kpi-tile > .kpi-foot { margin-block-start: auto }` (the tile's flex gap `--space-1` plus the foot's own `padding-block-start` keep the spacing above the divider); change the existing `@media (max-width: $break-phone-max) { .kpi-link { min-block-size: 44px } }` to `$break-tablet-max` and `var(--tap)` — `src/app/pages/dashboard/components/dashboard-overview/dashboard-overview.component.html`, `src/app/pages/dashboard/components/dashboard-overview/dashboard-overview.component.scss`
-- [x] A5: Cover the three changes with specs — chip-search-dropdown (variables from a wrapper, default look without one, focus ring), dashboard-overview (four footers on one top edge with the low-stock note, tiles of one height), product-form (container variable, category box fill equals the price field's) — `src/app/shared/chip-search-dropdown/chip-search-dropdown.component.spec.ts`, `src/app/pages/dashboard/components/dashboard-overview/dashboard-overview.component.spec.ts`, `src/app/pages/inventory/components/product-form/product-form.component.spec.ts`
-- [ ] A6: Run the sweep and read the result — `node scripts/styleqa/run.mjs --layers=static,sweep --pages=dashboard,monthly-plan,restaurant-menu,sales-import,product-form,equipment-form`; write in Execution Notes which of the four P1 ids are gone — no file
-
-### Plan 973 — Chips, list headers and row menus use the type scale and fingertip sizes, and the menu and recipe builders lose their medium style defects (`plans/973-list-and-chip-pieces-on-scale-menu-and-recipe-builder-polish.plan.md`)
-- [x] A1: Put the chip text on the scale — append to `src/styles.scss` the token and the rule of the Must Have list (`:root { --fs-chip: max(var(--fs-xs), 11px) }`; `.c-chip:not(.c-chip--tab, .c-chip--filter, .c-chip--removable) { font-size: var(--fs-chip) }`), under a `/* Plan 973: ... */` comment; run `node scripts/inventory.mjs` so `docs/brain/inventory.md` lists `--fs-chip` under fontSize, and add one line to the `### chip` family in `docs/brain/component-families.md` ("Chip text size: `--fs-chip` (`max(var(--fs-xs), 11px)`), plan 973; tab, filter and removable chips use `--fs-sm`") — `src/styles.scss`, `docs/brain/inventory.md`, `docs/brain/component-families.md`
-- [x] A2: Give the filter panel header and the pagination button a 44 px floor — append the `$break-tablet-max` media block of the Must Have list to `src/styles.scss` — `src/styles.scss`
-- [x] A3: Give the page header's buttons and search box the floor — in `page-header.component.scss` add `min-inline-size: var(--tap)` to the `.ph-end ::ng-deep > *` rule of the `page-header (max-width: 640px)` container query and the search rules of the Must Have list; check that `.ph-back` and the title row keep their layout at 360 px — `src/app/shared/page-header/page-header.component.scss`
-- [x] A4: Give the row menu its floor — in `row-actions-menu.component.scss` the phone `.ram-trigger` (today `width: 2rem; height: 2rem`) gets `inline-size`/`block-size: var(--tap)` and the popover's projected `.c-icon-btn` buttons get `min-inline-size`/`min-block-size: var(--tap)` inside a `@media (max-width: $break-tablet-max)` block (add `@use '../../core/styles/breakpoints' as *;` if the file has none) — `src/app/shared/row-actions-menu/row-actions-menu.component.scss`
-- [x] A5: Give the empty-state button its floor — add `class="… empty-state__cta"` to the call-to-action `button` in `empty-state.component.html`, and `.empty-state__cta { min-block-size: var(--tap) }` in the scss — `src/app/shared/empty-state/empty-state.component.html`, `src/app/shared/empty-state/empty-state.component.scss`
-- [x] A6: menu builder, the main action — `_toolbar.scss` `.pill--save`: `background: var(--color-primary)`, `color: var(--color-text-on-primary)`, `border-color: var(--color-primary)`, hover `var(--color-primary-hover)` (V2-91323426, V2-6c0ad240) — `src/app/pages/menu-intelligence/_toolbar.scss`
-- [x] A7: menu builder, the totals bar shows nothing through it — in `pricing-meter.component.scss` the `.pricing-meter` background becomes `linear-gradient(var(--bg-bar), var(--bg-bar)), var(--bg-pure)` (the same teal over a solid white base; the colour and the blur stay); the page's bottom padding (`menu-intelligence.page.scss`, 17rem) already keeps the end of the page above the bar (V2-9b841ae8, V2-f288890b) — `src/app/pages/menu-intelligence/components/pricing-meter/pricing-meter.component.scss`
-- [x] A8: menu builder, the event card's fields — in `_paper-ui.scss` give `.event-meta-chip` `white-space: nowrap` so the time labels stay on one line, give the date field and both time fields in `.event-meta-line` one width (`.event-meta-line app-date-field, .event-meta-line app-time-field { inline-size: 8.5rem }`) and `row-gap: var(--space-2)` with `align-items: center`; at `$break-phone-max` make `.event-meta-line` a two-column grid (`grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr))`, the pattern of `.interface-design/system.md` R8) so date, start and serve time share one edge (V3-5fead840, V3-a1e0792a) — `src/app/pages/menu-intelligence/_paper-ui.scss`
-- [x] A9: menu builder, the paper without a chosen design — open `menu-intelligence-default-1440-1.png` and `menu-intelligence-empty-1440-1.png` (folder `.claude/styleqa/screens/`) side by side: the default state has the gold frame on a cream sheet, the empty state shows `.paper` / `.paper-inner` with `--paper-edge` (`#1a1a1a`, `src/styles.scss`) borders on a near-white sheet. Find which menu design the page uses in each state (`menu-design-sheet.util.ts`, `menu-design-switcher`). If the empty state is the design-less base look, give `.paper` and `.paper-inner` the gold frame (`--paper-gold`, `--paper-border`) and cream sheet (`--paper-sheet`) the default state shows, so the two states share one surface; if it is a deliberately chosen "basic" design, change nothing and write that in Execution Notes (V2-de5b062e) — `src/app/pages/menu-intelligence/_paper-ui.scss`
-- [x] A10: menu builder, the crew panel's buttons — in `event-crew-panel.component.scss` make the `div.c-chip-group` that holds the three action chips (template line ~131) a flex row with `flex-wrap: wrap` and `gap: var(--space-2)` where each chip takes `flex: 1 1 8rem` (equal width in each row); write the selector on one line starting with `.crew > .c-chip-group` (the `section.c-glass-panel.crew` is its parent), never as a nested line starting with `.c-` (V3-87d768a5) — `src/app/pages/menu-intelligence/components/event-crew-panel/event-crew-panel.component.scss`
-- [x] A11: recipe builder, ingredients — read `recipe-builder-default-360-1.png`, `-empty-360-1.png`, `-default-1440-1.png`: (a) "הדבק מצרכים" (`.paste-ingredients-btn`) and "הוסף שורה" get an even gap and one container: wrap them in the existing `.ingredients-container` as a flex row with `gap: var(--space-2)` and `flex-wrap: wrap` (the paste button's `margin-block-start: var(--space-2)` is replaced by the container's gap) (V3-efffbae7, V3-9b1aea2c); (b) on the phone the page leaves room under its last content for the floating flame button and the tab bar: `recipe-builder.page.scss` `padding-block-end: calc(var(--tabbar-h) + 4.5rem)` inside `$break-phone-max` (V3-06cb2b96, V3-4fe6ae2f); (c) the unit select of an ingredient row is whole at 360 px: find the narrow grid of the row (`@container ingredients (max-width: 700px)`, `.ingredient-grid-row { grid-template-columns: 2.75rem minmax(8.5rem, 1.4fr) minmax(0, 1fr) minmax(0, 1fr) 2.75rem }`, scss line ~293) and give the unit column `minmax(0, 1fr)` with `min-inline-size: 0` so nothing is clipped at the row's edge (V6-98426f26, V6-b21c70c9) — `src/app/pages/recipe-builder/components/recipe-ingredients-table/recipe-ingredients-table.component.scss`, `src/app/pages/recipe-builder/recipe-builder.page.scss`
-- [x] A12: recipe builder, step rows — in `recipe-workflow.component.scss` at `$break-phone-max` give the handle and the number badge `gap: var(--space-2)` and let the action icons stay in the row at the inline-end (`flex-wrap: nowrap` on `.col-step-actions`) instead of dropping to a second line (V3-55afccaf); check the 44 px floors of the row's own buttons stay — `src/app/pages/recipe-builder/components/recipe-workflow/recipe-workflow.component.scss`
-- [x] A13: Write the source test and the meter spec — `scripts/test/style-973.test.mjs` (the pattern of the existing source-reading style tests under `scripts/test/`) with the assertions of the first Done-when line; the meter's background case in `src/app/pages/menu-intelligence/components/pricing-meter/pricing-meter.component.spec.ts` — `scripts/test/style-973.test.mjs`, `src/app/pages/menu-intelligence/components/pricing-meter/pricing-meter.component.spec.ts`
-- [ ] A14: Run the sweep for the Done-when line and write in Execution Notes the ids still present with their selector tails — no file
-
-### Plan 989 — Cards and panels hold their content closely: no box in a box, no stretched gaps, no panel taller than what it holds (`plans/989-cards-and-panels-sized-to-their-content.plan.md`)
-- [x] A1: Take the browser margins off the stat tile and stop its rows spreading — in `src/styles.scss` add the declarations of Must Have 1 inside the four existing engine blocks; add the dashboard-overview and business-performance spec cases (keep the plan-972 footer case green; `/report` and the platform totals also use `.c-stat-tile__label/__value`, look at `/report` once) — `src/styles.scss`, `src/app/pages/dashboard/components/dashboard-overview/dashboard-overview.component.spec.ts`, `src/app/pages/dashboard/components/business-performance/business-performance.component.spec.ts`
-- [x] A3: Tighten the welcome cards and show one logo — margins and the brand rule as in Must Have 3; add the spec case (card margins) — `src/app/pages/welcome/welcome.page.scss`, `src/app/pages/welcome/welcome.page.spec.ts`
-- [x] A4: Size the filter panel to its content — the two declarations in `.filter-panel`; add the spec case (four chips: short panel; overflow: panel height equals the table area's) — `src/app/shared/list-shell/list-shell.component.scss`, `src/app/shared/list-shell/list-shell.component.spec.ts`
-- [x] A5: Narrow the simulator page to its content — `.sim` width; add the spec case — `src/app/pages/frontdesk/simulator/simulator.page.scss`, `src/app/pages/frontdesk/simulator/simulator.page.spec.ts`
-- [x] A6: Put the two menu-import cards side by side on a desktop — grid rule, queue panel minimum height, upload label alignment — `src/app/pages/recipe-book/components/menu-import/menu-import.component.scss`
-- [x] A7: Write the style test and classify it — `scripts/test/style-989.test.mjs` as in Done-when; add its entry as project/stay beside the `style-973` entry — `scripts/test/style-989.test.mjs`, `docs/workflow-kit/manifest.json`
-- [ ] A8: Look once at the equipment list at 360 px (long name, end of the list) and at `/report` at 1440 px; write in Execution Notes whether anything faint or pink is left and how the report tiles look — no file
-
 ### Plan 994 — The venue form, the two import pages and the menu-library sort row keep tidy controls: a labelled status chip, one header, buttons that stack evenly, one template button, close hint lines, a sort button beside its select (`plans/994-venue-form-imports-and-sort-row-tidy-controls.plan.md`)
 - [x] A1: Add the key `venue_status` and wrap the venue form's active chip in a labelled `app-form-field` — `public/assets/data/dictionary.json`, `src/app/pages/venues/components/venue-form/venue-form.component.html`
 - [x] A2: Give the venue form the house header with back (hidden when embedded in the dashboard) and drop `.form-header` — `src/app/pages/venues/components/venue-form/venue-form.component.html`, `src/app/pages/venues/components/venue-form/venue-form.component.ts`, `src/app/pages/venues/components/venue-form/venue-form.component.scss`
@@ -456,7 +268,7 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 - [x] A5: File import — class `file-import__actions` on the action cluster, the phone stack rule, the empty state's template button removed; specs (equal button widths at 20 rem, one row at 60 rem, one template button in the component) — `src/app/pages/inventory/components/file-import/file-import.component.html`, `src/app/pages/inventory/components/file-import/file-import.component.scss`, `src/app/pages/inventory/components/file-import/file-import.component.spec.ts`
 - [x] A6: Product import — wrap the two hints in `.import-hints`, zero the hint margin; spec (margins `0px`, gap at most 8 px) — `src/app/pages/inventory/components/product-import/product-import.component.html`, `src/app/pages/inventory/components/product-import/product-import.component.scss`, `src/app/pages/inventory/components/product-import/product-import.component.spec.ts`
 - [x] A7: Menu library — put the sort select and the direction button in one `.c-cluster` row, button `c-btn-ghost` with `data-testid="menu-sort-order"`; spec (same row, readable size) — `src/app/pages/menu-library/components/menu-library-list/menu-library-list.component.html`, `src/app/pages/menu-library/components/menu-library-list/menu-library-list.component.scss`, `src/app/pages/menu-library/components/menu-library-list/menu-library-list.component.spec.ts`
-- [ ] A8: Look once at the dashboard's embedded venue form (`/dashboard`, add venue) and write in Execution Notes one line: title shown, no back arrow, cancel closes — no file
+- [-] A8: Look once at the dashboard's embedded venue form (`/dashboard`, add venue) and write in Execution Notes one line: title shown, no back arrow, cancel closes — no file
 
 ### Open after run run-1004 (plans 1004 + 1005, merged in #813, ae2f93ec, 2026-12-24; 7 cards done)
 - [ ] Style QA follow-up drafts (report in the #813 description): day-schedule phone toolbar has 3 action buttons (P2-fac247ab); day-schedule title gutter / edge (V6-c837f6f2, V3-5182a4d1); scroll-rail 1px sliver also at day-schedule 1024 px (L6-db28c0ea, same as the #811 group)
@@ -471,103 +283,6 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 - [ ] Kit: `next-plan-number.mjs` ignores 4-digit plan numbers (suggested 1000 when 1000–1003 existed); run-panel discovery lesson already sent to the kit brain
 - [ ] Inbox: the conversation list scrolls with the page, not inside its own area (seen by run D4/D6, older than plan 1001)
 - [ ] Stop wt-1's servers (served orch/style-fixes-1) and remove ../foodVibe1.0-orch-merge-style-fixes-1 once the grade above is done
-
-### Plan 1010 — Claude stands in for the model while the operator assistant is developed
-- [ ] A1: Let a developer set the model's address and how long the assistant waits
-- [ ] A2: Turn a Gemini request into one prompt and a Claude answer back into a Gemini answer
-- [ ] A3: Remember answers so a repeat costs nothing
-- [ ] A4: Run the stand-in server and ask the local Claude program
-- [ ] A5: Write the how-to and the script names
-- [ ] A6: Prove the pieces with no server and no Claude
-- [ ] A7: Prove the real route through the stand-in
-- [ ] A8: Record the new pieces
-
-### Plan 1011 — The assistant works from one action policy and one entity registry, proposes any change as JSON (lists, numbers, nested rows), trashes and restores, and runs a plan of up to 20 steps
-- [ ] A1: Write down what the assistant may do, and teach the server what each item looks like
-- [ ] A2: Widen the shapes to JSON
-- [ ] A3: Make the read tools generic
-- [ ] A4: Make the propose tools generic
-- [ ] A5: Let the turn collect a plan and the prompt tell the truth
-- [ ] A6: Write after the confirm, step by step
-- [ ] A7: Keep the widget building
-- [ ] A8: Prove it
-- [ ] A9: Record the new pieces
-
-### Plan 1012 — Every assistant action is logged with what it changed, and the member can undo the last one
-- [ ] A1: Define the log row and register the collection
-- [ ] A2: Write the log service
-- [ ] A3: Log what the confirm step does
-- [ ] A4: Clean up with the business and the client
-- [ ] A5: Teach the assistant to take a step back
-- [ ] A6: Let the turn and the prompt know the two tools
-- [ ] A7: Put the item back after the confirm
-- [ ] A8: Prove it
-- [ ] A9: Record the new pieces
-
-### Plan 1013 — The assistant picks a skill first, works with only that skill's tools, and turns Hebrew words into the app's keys
-- [ ] A1: Define the shapes of a skill and of the new tools
-- [ ] A2: Write the resolvers as plain functions
-- [ ] A3: Write the skill loader
-- [ ] A4: Write the skill tools
-- [ ] A5: Teach the prompt about skills
-- [ ] A6: Make the turn two-stage and log the version
-- [ ] A7: Write the suppliers and clients skills
-- [ ] A8: Write the products and waste skills
-- [ ] A9: Write the events-intake and reads skills
-- [ ] A10: Prove it
-- [ ] A11: Record the new pieces
-
-### Plan 1014 — The assistant's card shows a plan of steps in words, reports each step, and can undo the last one
-- [ ] A1: Add the display fields and the shared tables to the schema
-- [ ] A2: Let the server name what a card links to
-- [ ] A3: Mark the spending-cap answer
-- [ ] A4: Write the card's formatting as pure functions
-- [ ] A5: Add the words
-- [ ] A6: Make the service hold a plan, its result and the undo
-- [ ] A7: Draw the plan and the result in the widget
-- [ ] A8: Prove the server half
-- [ ] A9: Prove the card in a real browser with stubbed answers
-- [ ] A10: Record the changes
-
-### Plan 1015 — Scenario evals: Hebrew requests played against the real assistant, checked by what it did
-- [ ] A1: Declare the YAML reader and the two command names
-- [ ] A2: Define the eval file and read it
-- [ ] A3: Check what happened against what was expected
-- [ ] A4: Put the model behind one recording door and keep recorded answers
-- [ ] A5: Run a phrasing against the real app
-- [ ] A6: Add the command
-- [ ] A7: Write the fixture and the six first eval files
-- [ ] A8: Prove the format, the checks, the door and the recorded answers
-- [ ] A9: Prove the replay with the real app
-- [ ] A10: Write the how-to and record the new pieces
-
-### Plan 1016 — One page per process, and a check that no action the assistant may do is missing its skill or its page
-- [ ] A1: Split the catalog into pages with a throwaway script
-- [ ] A2: Check that nothing was lost
-- [ ] A3: Turn the catalog into a pointer
-- [ ] A4: Write the check script
-- [ ] A5: Write the pending list and link the skills
-- [ ] A6: Wire the npm script
-- [ ] A7: Prove the check with temporary trees
-- [ ] A8: Record the new files
-
-### Plan 1017 — The assistant sends an order, a quote, a request answer or a WhatsApp reply only after the member confirms its exact text, the three "never" rows cannot be switched on
-- [ ] A1: Follow the owner's list and make the three never rows unswitchable
-- [ ] A2: Let an order and a quote show their e-mail before it is sent
-- [ ] A3: Describe the four sends once
-- [ ] A4: Give the model the tool that prepares a send
-- [ ] A5: Send only after the confirm and never offer an undo
-- [ ] A6: Write the sends skill and link its process pages
-- [ ] A7: Show the message on the card and say "sent"
-- [ ] A8: Prove the sends
-- [ ] A9: Record the new pieces and the owner's rule
-
-### Plan 1018 — The member can attach a photo to the assistant chat, and the assistant reads it, fills what it can and asks once for the rest
-- [ ] A1: Let a turn carry one photo
-- [ ] A2: Teach the products skill to read a photo
-- [ ] A3: Let the member attach a photo in the chat
-- [ ] A4: Prove the photo
-- [ ] A5: Record the new piece
 
 ### Plan 1019 — One neutral AI layer with a single key, and Gemini moved onto it
 - [ ] A1: One place holds which AI provider is used, its key and its models
@@ -590,35 +305,38 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 - [ ] A1: Register an OpenAI-style provider as a skeleton that refuses honestly
 - [ ] A2: Test the skeleton and note it
 
-### Plan 1022 — The assistant asks only what it must, keeps every answer, offers missing units on the card, and passes its Hebrew scenarios with Claude
-- [ ] A1: Keep the assistant's reply in every eval report row
-- [ ] A2: Let a case answer the assistant's one question
-- [ ] A3: Make the skills propose as soon as they may
-- [ ] A4: Stop bulk delete from walking around the never row
-- [ ] A5: Fix the eval cases that were too strict
-- [ ] A6: Give each type the defaults its own form gives, so only real musts are asked
-- [ ] A7: Teach the skills to keep answers and act on "yes"
-- [ ] A8: Offer a missing unit or category as a step on the same card
-- [ ] A9: Send menu, invoice and price-list photos to their import page
-- [ ] A10: Add the Human's transcript and many more phrasings as eval cases
-- [ ] A11: Record the evidence
+### Plan 1026 — A second AI provider answers when the main one cannot do a feature or is down
+- [ ] A1: Let a business name a second AI provider and its key
+- [ ] A2: Send a feature the main provider cannot do to the fallback, and report the union of what both can do
+- [ ] A3: Answer from the fallback once when the main provider errors, times out or hits its own limit
+- [ ] A4: Restart a whole assistant turn on the fallback so providers never mix inside one turn
+- [ ] A5: Record which provider answered, count both under one monthly cap, and show a small note in the widget
+- [ ] A6: Tests with fake providers for every rule above, and the written settings
 
-### Plan 1023 — The scenario tests keep the assistant reply, answer its one question and accept every valid answer
-- [ ] A1: Keep the assistant's reply in every scenario report row so a failure shows what it said
-- [ ] A2: Let a test case answer the assistant's one question with a second message
-- [ ] A3: Write the test strength rule down and keep every case at least as strict as before
-- [ ] A4: Fix the cases that refused valid answers
-- [ ] A5: Record the result in the program notes
+### Plan 1027 — The assistant records waste and moves an event to its next stage
+- [ ] A1: Teach the server the two new actions: what each needs, who may, and which route does it
+- [ ] A2: Let the assistant prepare them, alone or several on one card
+- [ ] A3: Write them after the confirm, checked again from the start
+- [ ] A4: Stop "undo that" from undoing an older change after one of these
+- [ ] A5: Show both on the card in Hebrew and never call them sent
+- [ ] A6: Change the two skills from "I cannot yet" to doing it
+- [ ] A7: Test the rules, the card and the Hebrew requests
+- [ ] A8: Record what the assistant can do now
 
-### Plan 1024 — The assistant asks only what an item cannot be saved without, keeps every answer and refuses mass deletes
-- [ ] B1: Give each type the defaults its own form gives so only real musts are asked
-- [ ] B2: Teach the skills and the prompt to keep answers, act on yes and propose as soon as they may
-- [ ] B3: Stop mass deletes from walking around the never row
-- [ ] B4: Keep the existing tests and recorded answers passing without weakening them
+### Plan 1028 — Staff order from suppliers again without seeing prices
+- [ ] A1: Send staff a product's suppliers cheapest first, still without prices
+- [ ] A2: Keep the stored supplier order when staff save a product
+- [ ] A3: Let the supplier rules work when prices are hidden
+- [ ] A4: Give staff the same order cards, quantities and packs as the owner
+- [ ] A5: Check both order screens as staff and make the quantity box look like the app's fields
+- [ ] A6: Write down the trap for the next builder
 
-### Plan 1025 — A missing unit joins the product on one card, menu photos get a link, and many more phrasings are tested
-- [ ] C1: Put a missing unit or category on the same card before the product
-- [ ] C2: Send menu, invoice and price-list photos to their import page with a link button
-- [ ] C3: Turn the Human's conversation into scenario tests
-- [ ] C4: Add at least ten new phrasings per skill so wording changes are caught
-- [ ] C5: Record the evidence
+### Plan 1029 — A corrected assistant answer is used at once, and a handover says why
+- [ ] A1: Make an owner's correction live at once, in the owner's own words
+- [ ] A2: Let a correction win over an older fact that says otherwise
+- [ ] A3: Have the AI say in one word and one sentence why it hands over
+- [ ] A4: Record a handover the AI asked for as the AI's own step
+- [ ] A5: Tell the owner in one sentence why, with a link when information is missing
+- [ ] A6: Tell the person who corrected whether the assistant already uses it
+- [ ] A7: Keep the inbox filter when a chat is opened
+- [ ] A8: Prove it on the page and in the maps

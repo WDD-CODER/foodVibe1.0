@@ -445,7 +445,14 @@ function respondFromGeminiFailure(res, result) {
     case 'model_removed':
       return badRequest(res, 'model_removed', { model: result.model });
     case 'gemini_error':
-      return res.status(502).json({ error: `Gemini API error: ${result.status}`, geminiMessage: result.message, code: 'ai_error', geminiStatus: result.status });
+      return res.status(502).json({
+        error: `Gemini API error: ${result.status}`,
+        geminiMessage: result.message,
+        code: 'ai_error',
+        geminiStatus: result.status,
+        // Plan 1014: Google answers a project over its spending cap with 429; "busy, try again" would be wrong.
+        ...(result.status === 429 && /spend/i.test(result.message ?? '') ? { spendCap: true } : {}),
+      });
     case 'timeout':
       return res.status(504).json({ error: 'Gemini request timed out', code: 'timeout' });
     default:
