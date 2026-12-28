@@ -56,6 +56,10 @@ server/test/staff-reads-no-money.test.js
 src/app/pages/recipe-builder/services/recipe-form.service.ts
 src/app/pages/recipe-builder/services/recipe-form.service.spec.ts
 docs/brain/gotchas.md
+server/test/event-payments.test.js
+server/test/restaurant-registry.test.js
+src/app/pages/recipe-builder/components/recipe-ingredients-table/recipe-ingredients-table.component.spec.ts
+src/app/pages/recipe-builder/services/recipe-ai-flow.service.spec.ts
 ```
 
 ## Read Scope
