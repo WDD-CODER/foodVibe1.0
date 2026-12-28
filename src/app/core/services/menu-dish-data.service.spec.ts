@@ -3,6 +3,7 @@ import { MenuDishDataService } from './menu-dish-data.service'
 import { StorageService } from './async-storage.service'
 import { LoggingService } from './logging.service'
 import type { MenuDish } from '../models/menu-dish.model'
+import type { Recipe } from '../models/recipe.model'
 
 describe('MenuDishDataService', () => {
   let service: MenuDishDataService
@@ -60,4 +61,42 @@ describe('MenuDishDataService', () => {
     tick()
     expect(service.allDishes_().find((d) => d._id === 'a')?.active).toBeFalse()
   }))
+
+  describe('addFromRecipe (ADR 0041)', () => {
+    const recipe = (id: string, name: string): Recipe =>
+      ({ _id: id, nameHebrew: name, yieldUnit: 'מנה', yieldAmount: 4 }) as Recipe
+
+    it('reads the menu first, then adds one serving at the price', async () => {
+      storageSpy.query.and.resolveTo([dish('a')])
+      storageSpy.post.and.callFake(((_e: string, body: object) => Promise.resolve({ ...body, _id: 'new' })) as never)
+      expect(await service.addFromRecipe(recipe('r1', 'פסטה'), 58)).toBeTrue()
+      expect(storageSpy.post).toHaveBeenCalledOnceWith('menuDishes', {
+        name: 'פסטה',
+        priceWithVat: 58,
+        costSource: 'components',
+        components: [{ kind: 'recipe', id: 'r1', amount: 1, unit: 'מנה' }],
+        active: true
+      } as never)
+    })
+
+    it('leaves a dish that is already there, by its name or its recipe, but not one taken off the menu', async () => {
+      const old = { ...dish('a'), name: 'פסטה', priceWithVat: 40 }
+      storageSpy.query.and.resolveTo([
+        old,
+        { ...dish('b'), costSource: 'recipe', recipeId: 'r2' },
+        { ...dish('c'), name: 'מרק', active: false }
+      ])
+      storageSpy.post.and.callFake(((_e: string, body: object) => Promise.resolve({ ...body, _id: 'new' })) as never)
+      expect(await service.addFromRecipe(recipe('r1', ' פסטה '), 58)).toBeFalse()
+      expect(await service.addFromRecipe(recipe('r2', 'שם אחר'), 58)).toBeFalse()
+      expect(storageSpy.post).not.toHaveBeenCalled()
+      expect(await service.addFromRecipe(recipe('r3', 'מרק'), 30)).toBeTrue()
+    })
+
+    it('adds nothing when the menu could not be read: a repeat could not be seen', async () => {
+      storageSpy.query.and.rejectWith(new Error('down'))
+      await expectAsync(service.addFromRecipe(recipe('r1', 'פסטה'), 58)).toBeRejected()
+      expect(storageSpy.post).not.toHaveBeenCalled()
+    })
+  })
 })

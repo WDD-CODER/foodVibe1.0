@@ -22,17 +22,21 @@ import { SourceFileButtonComponent } from 'src/app/shared/source-file-button/sou
 import { DisabledWhyDirective } from 'src/app/shared/tooltip/disabled-why.directive'
 import { TooltipDirective } from 'src/app/shared/tooltip/tooltip.directive'
 import { MENU_IMPORT_SAVED_NOTE, type MenuImportChange, type MenuImportRow } from '@models/menu-import.model'
+import type { Recipe } from '@models/recipe.model'
 import { AiRecipeDraftService, type AiRecipeDraft } from '@services/ai-recipe-draft.service'
 import { GeminiService, type MenuImportMime } from '@services/gemini.service'
 import { KitchenStateService } from '@services/kitchen-state.service'
+import { MenuDishDataService } from '@services/menu-dish-data.service'
 import { MenuImportDataService } from '@services/menu-import-data.service'
+import { ModuleService } from '@services/module.service'
+import { PermissionService } from '@services/permission.service'
 import { ReturnToService } from '@services/return-to.service'
 import { SourceFileService } from '@services/source-file.service'
 import { TranslationService } from '@services/translation.service'
 import { UnitRegistryService } from '@services/unit-registry.service'
 import { isAiBudgetExhausted } from '@utils/ai-error.util'
 import { aiCallsLeftLine, getGeminiUsage } from '@utils/gemini-usage.util'
-import { MENU_IMPORT_MAX_BASE64, MENU_IMPORT_MIME_TYPES } from '@schemas/ai-menu-import.schema'
+import { MENU_IMPORT_MAX_BASE64, MENU_IMPORT_MIME_TYPES, readMenuPrice } from '@schemas/ai-menu-import.schema'
 import { NAME_MAX_LENGTH } from '@schemas/base.schema'
 import { MENU_IMPORT_LIMITS } from '@schemas/entities/menu-import.schema'
 import {
@@ -51,6 +55,8 @@ export interface QueueRow {
   id: number
   name: string
   description: string
+  /** The printed selling price, with VAT; the user can correct it until the dish is saved. */
+  price?: number
   selected: boolean
   state: RowState
   open: boolean
@@ -73,6 +79,7 @@ function toStoredRow(row: QueueRow): MenuImportRow {
     id: row.id,
     name: row.name.slice(0, NAME_MAX_LENGTH),
     description: row.description.slice(0, MENU_IMPORT_LIMITS.description),
+    ...(row.price && { price: row.price }),
     selected: row.selected,
     state,
     ...(row.draft && { draft: toStoredDraft(row.draft) }),
@@ -118,6 +125,9 @@ export class MenuImportComponent {
   private readonly unitRegistry_ = inject(UnitRegistryService)
   private readonly aiDraft_ = inject(AiRecipeDraftService)
   private readonly data_ = inject(MenuImportDataService)
+  private readonly menuDishes_ = inject(MenuDishDataService)
+  private readonly modules_ = inject(ModuleService)
+  private readonly permission_ = inject(PermissionService)
   private readonly files_ = inject(SourceFileService)
   private readonly returnTo_ = inject(ReturnToService)
   private readonly router_ = inject(Router)
@@ -144,6 +154,9 @@ export class MenuImportComponent {
   protected readonly paused_ = signal<Pause>(null)
   protected readonly pausedText_ = signal('')
   protected readonly summary_ = signal<{ saved: number; gaps: number } | null>(null)
+  /** ADR 0041: dishes put on the restaurant menu in this visit, and the names of saved ones that were not. */
+  protected readonly onMenuCount_ = signal(0)
+  protected readonly notOnMenu_ = signal<string[]>([])
   /** The kept menu picture of the open import. */
   protected readonly sourceFileId_ = signal<string | null>(null)
   /** Bumped after every AI call so the calls-left line re-reads the shared usage cache. */
@@ -175,6 +188,20 @@ export class MenuImportComponent {
 
   protected readonly selectedCount_ = computed(() => this.rows_().filter((r) => r.selected).length)
   protected readonly readyCount_ = computed(() => this.rows_().filter((r) => r.state === 'ready').length)
+  /** A saved dish with a price also goes on the restaurant menu: the module is on, and this user may write there. */
+  protected readonly putsOnMenu_ = computed(
+    () => this.modules_.has('dish_analysis') && this.permission_.can('create', { type: 'menuDishes' })
+  )
+  protected readonly onMenuText_ = computed(() =>
+    this.onMenuCount_()
+      ? this.translation_.translate('menu_import_on_menu').replace('{n}', String(this.onMenuCount_()))
+      : ''
+  )
+  protected readonly notOnMenuText_ = computed(() =>
+    this.notOnMenu_().length
+      ? this.translation_.translate('menu_import_not_on_menu').replace('{names}', this.notOnMenu_().join(', '))
+      : ''
+  )
   protected readonly anySelectable_ = computed(() => this.rows_().some((r) => r.state === 'idle' && r.selected))
   protected readonly callsLeftLine_ = computed(() => {
     this.usageTick_()
@@ -304,7 +331,12 @@ export class MenuImportComponent {
     for (const row of this.rows_().filter((r) => r.state === 'ready')) {
       const noted = this.returnTo_.takeDraft<string>(MENU_IMPORT_SAVED_NOTE + row.id)
       const savedId = (row.id === returned && query.get('saved')) || noted
-      if (savedId) this.patch_(row.id, { state: 'saved', fixed: true, savedRecipeId: savedId })
+      if (!savedId) continue
+      this.patch_(row.id, { state: 'saved', fixed: true, savedRecipeId: savedId })
+      void this.putOnMenu_(
+        row,
+        this.recipes_().find((r) => r._id === savedId)
+      )
     }
     if (!query.has('row') && !query.has('saved')) return
     // The address is cleaned, so a reload or the next way back does not repeat the return.
@@ -404,6 +436,8 @@ export class MenuImportComponent {
     this.readFailed_.set(false)
     this.truncated_.set(false)
     this.summary_.set(null)
+    this.onMenuCount_.set(0)
+    this.notOnMenu_.set([])
     this.paused_.set(null)
   }
 
@@ -452,6 +486,7 @@ export class MenuImportComponent {
           id: this.nextId_++,
           name: d.nameHebrew,
           description: d.description ?? '',
+          ...(d.price && { price: d.price }),
           linkedRecipeId: this.defaultLink_(d.nameHebrew),
           selected: false,
           state: 'idle' as RowState,
@@ -500,6 +535,17 @@ export class MenuImportComponent {
     if (!name || name === row.name || row.state !== 'idle') return
     const linkedRecipeId = this.defaultLink_(name)
     this.patch_(row.id, { name, linkedRecipeId, ...(linkedRecipeId && { selected: false }) })
+  }
+
+  /** A corrected price; an empty box takes the price off, and text that is no price puts the old one back. */
+  protected onPrice(row: QueueRow, box: HTMLInputElement): void {
+    const price = readMenuPrice(box.value)
+    if (price === undefined && box.value.trim()) box.value = row.price ? String(row.price) : ''
+    else if (price !== row.price) this.patch_(row.id, { price })
+  }
+
+  protected isPriceOpen_(row: QueueRow): boolean {
+    return row.state !== 'saved' && row.state !== 'skipped' && row.state !== 'sent'
   }
 
   protected onToggleOpen(row: QueueRow): void {
@@ -612,11 +658,26 @@ export class MenuImportComponent {
     try {
       const saved = await this.kitchenState_.saveRecipe({ _id: '', ...row.conversion.recipe })
       this.patch_(row.id, { state: 'saved', saving: false, open: false, savedRecipeId: saved?._id })
+      await this.putOnMenu_(row, saved)
       return true
     } catch {
       this.patch_(row.id, { saving: false })
       return false
     }
+  }
+
+  /**
+   * ADR 0041: a saved dish with a price goes on the restaurant menu. A preparation has no serving size, so it does not:
+   * its cost per plate would be a guess. The recipe is saved either way; what was left out is told by name.
+   */
+  private async putOnMenu_(row: QueueRow, saved: Recipe | null | undefined): Promise<void> {
+    if (!row.price || !this.putsOnMenu_()) return
+    let isAdded = false
+    if (saved?._id && saved.recipeType === 'dish') {
+      isAdded = await this.menuDishes_.addFromRecipe(saved, row.price).catch(() => false)
+    }
+    if (isAdded) this.onMenuCount_.update((n) => n + 1)
+    else this.notOnMenu_.update((names) => [...names, row.name])
   }
 
   protected async onApprove(row: QueueRow): Promise<void> {

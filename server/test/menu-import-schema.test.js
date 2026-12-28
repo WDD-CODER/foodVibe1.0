@@ -31,6 +31,11 @@ describe('menuImportSchema', () => {
     expect(accepts({ rows: [row(1, { state })] })).toBe(false)
   })
 
+  it('keeps a price per row; an import from before prices has none', () => {
+    expect(accepts({ rows: [row(1, { price: 48 }), row(2)] })).toBe(true)
+    for (const price of [0, -1, '48', 100001]) expect(accepts({ rows: [row(1, { price })] })).toBe(false)
+  })
+
   it('refuses an unknown field and more than 40 rows', () => {
     expect(accepts({ extra: 1 })).toBe(false)
     expect(accepts({ rows: [row(1, { exists: true })] })).toBe(false)

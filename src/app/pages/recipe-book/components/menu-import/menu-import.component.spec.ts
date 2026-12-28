@@ -11,6 +11,8 @@ import type { Product } from '@models/product.model'
 import { AiRecipeDraftService, type AiRecipeDraft } from '@services/ai-recipe-draft.service'
 import { GeminiService } from '@services/gemini.service'
 import { KitchenStateService } from '@services/kitchen-state.service'
+import { MenuDishDataService } from '@services/menu-dish-data.service'
+import { ModuleService } from '@services/module.service'
 import { MenuImportDataService } from '@services/menu-import-data.service'
 import { PermissionService } from '@services/permission.service'
 import { ReturnToService } from '@services/return-to.service'
@@ -23,6 +25,7 @@ import { MenuImportComponent } from './menu-import.component'
 type Row = {
   id: number
   name: string
+  price?: number
   selected: boolean
   state: string
   linkedRecipeId?: string
@@ -35,6 +38,8 @@ type Internals = {
   onChooseMatch(row: unknown, recipeId: string | null): void
   onOpenBuilder(row: unknown): Promise<void>
   onNewMenu(): void
+  onMenuCount_: () => number
+  notOnMenu_: () => string[]
   onRead(): Promise<void>
   onToggle(row: unknown): void
   onDraftAll(): Promise<void>
@@ -67,6 +72,9 @@ describe('MenuImportComponent', () => {
     saveRecipe: jasmine.Spy
   }
   let data: jasmine.SpyObj<MenuImportDataService>
+  let menuDishes: jasmine.SpyObj<MenuDishDataService>
+  let modules_: ReturnType<typeof signal<string[]>>
+  let mayWrite: boolean
 
   function create(): void {
     fixture = TestBed.createComponent(MenuImportComponent)
@@ -79,7 +87,7 @@ describe('MenuImportComponent', () => {
 
   const dishes = (n: number) => Array.from({ length: n }, (_, i) => ({ nameHebrew: `מנה ${i + 1}` }))
 
-  async function setup(list = dishes(3)): Promise<void> {
+  async function setup(list: { nameHebrew: string; price?: number }[] = dishes(3)): Promise<void> {
     gemini.readMenuDishes.and.resolveTo({ dishes: list, truncated: false })
     cmp.pasteMode_.set(true)
     cmp.text_.set('תפריט')
@@ -95,6 +103,10 @@ describe('MenuImportComponent', () => {
       recipes_: signal<Recipe[]>([]),
       saveRecipe: jasmine.createSpy('saveRecipe').and.callFake(async (r: Recipe) => ({ ...r, _id: 'new' }))
     }
+    menuDishes = jasmine.createSpyObj<MenuDishDataService>('MenuDishDataService', ['addFromRecipe'])
+    menuDishes.addFromRecipe.and.resolveTo(true)
+    modules_ = signal(['ai_create'])
+    mayWrite = true
     data = jasmine.createSpyObj<MenuImportDataService>('MenuImportDataService', [
       'loadOpen',
       'change',
@@ -112,7 +124,9 @@ describe('MenuImportComponent', () => {
           provide: SourceFileService,
           useValue: { upload: async () => 'file1', info: async () => ({ openable: true }) }
         },
-        { provide: PermissionService, useValue: { can: () => true } },
+        { provide: PermissionService, useValue: { can: () => mayWrite } },
+        { provide: ModuleService, useValue: { has: (k: string) => modules_().includes(k) } },
+        { provide: MenuDishDataService, useValue: menuDishes },
         { provide: GeminiService, useValue: gemini },
         { provide: KitchenStateService, useValue: kitchen },
         { provide: UnitRegistryService, useValue: { allUnitKeys_: () => ['gram', 'kg', 'unit'] } },
@@ -393,6 +407,82 @@ describe('MenuImportComponent', () => {
       cmp.onNewMenu()
       expect(data.change.calls.mostRecent().args[0]).toEqual(jasmine.objectContaining({ _id: 'imp1', done: true }))
       expect(cmp.rows_()).toEqual([])
+    })
+  })
+
+  describe('ADR 0041: the printed price', () => {
+    const priceBox = (i: number) => all('menu-import-price')[i] as HTMLInputElement
+    const type = (i: number, value: string): void => {
+      priceBox(i).value = value
+      priceBox(i).dispatchEvent(new Event('change'))
+      fixture.detectChanges()
+    }
+    const draftAll = async (): Promise<void> => {
+      cmp.rows_().forEach((r) => cmp.onToggle(r))
+      await cmp.onDraftAll()
+    }
+
+    it('shows the price, keeps a corrected one, and refuses text that is no price', async () => {
+      await setup([{ nameHebrew: 'פסטה', price: 58 }, { nameHebrew: 'מרק' }])
+      fixture.detectChanges()
+      expect([priceBox(0).value, priceBox(1).value]).toEqual(['58', ''])
+      type(1, '₪ 32.5')
+      expect(cmp.rows_()[1].price).toBe(32.5)
+      expect(data.change.calls.mostRecent().args[0].rows.map((r) => r.price)).toEqual([58, 32.5])
+      type(0, 'לפי משקל')
+      expect([cmp.rows_()[0].price, priceBox(0).value] as unknown[]).toEqual([58, '58'])
+      type(0, '')
+      expect(cmp.rows_()[0].price).toBeUndefined()
+      expect('price' in data.change.calls.mostRecent().args[0].rows[0]).toBeFalse()
+    })
+
+    it('puts an approved dish with a price on the restaurant menu, and one without a price not', async () => {
+      modules_.set(['ai_create', 'dish_analysis'])
+      gemini.generateRecipe.and.callFake(async (p: string) => draftOf(p))
+      await setup([{ nameHebrew: 'פסטה', price: 58 }, { nameHebrew: 'מרק' }])
+      await draftAll()
+      await cmp.onApproveAll()
+      expect(menuDishes.addFromRecipe).toHaveBeenCalledOnceWith(
+        jasmine.objectContaining({ _id: 'new', nameHebrew: 'פסטה' }),
+        58
+      )
+      expect([cmp.onMenuCount_(), cmp.notOnMenu_()]).toEqual([1, []])
+      fixture.detectChanges()
+      expect(all('menu-import-on-menu').length).toBe(1)
+    })
+
+    it('a dish that did not get on the menu is saved and named', async () => {
+      modules_.set(['ai_create', 'dish_analysis'])
+      menuDishes.addFromRecipe.and.rejectWith(new Error('down'))
+      gemini.generateRecipe.and.callFake(async (p: string) => ({
+        ...draftOf(p),
+        recipe_type: p === 'ממרח' ? ('preparation' as const) : ('dish' as const)
+      }))
+      await setup([
+        { nameHebrew: 'פסטה', price: 58 },
+        { nameHebrew: 'ממרח', price: 20 }
+      ])
+      await draftAll()
+      await cmp.onApproveAll()
+      expect(menuDishes.addFromRecipe).toHaveBeenCalledTimes(1)
+      expect(cmp.rows_().map((r) => r.state)).toEqual(['saved', 'saved'])
+      expect([cmp.onMenuCount_(), cmp.notOnMenu_()]).toEqual([0, ['פסטה', 'ממרח']])
+    })
+
+    it('leaves the menu alone when the module is off, or for a member who may not write it', async () => {
+      gemini.generateRecipe.and.callFake(async (p: string) => draftOf(p))
+      await setup([{ nameHebrew: 'פסטה', price: 58 }])
+      await draftAll()
+      await cmp.onApprove(cmp.rows_()[0])
+      modules_.set(['ai_create', 'dish_analysis'])
+      mayWrite = false
+      fixture.destroy()
+      create()
+      await setup([{ nameHebrew: 'מרק', price: 30 }])
+      await draftAll()
+      await cmp.onApprove(cmp.rows_()[0])
+      expect(menuDishes.addFromRecipe).not.toHaveBeenCalled()
+      expect(cmp.notOnMenu_()).toEqual([])
     })
   })
 })

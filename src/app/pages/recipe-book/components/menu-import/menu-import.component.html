@@ -96,6 +96,11 @@
         <app-empty-state messageKey="menu_import_none_found" icon="camera" />
       } @else {
         <p class="menu-import__found" data-testid="menu-import-found">{{ foundText_() }}</p>
+        @if (putsOnMenu_()) {
+          <p class="menu-import__hint" data-testid="menu-import-menu-hint">
+            {{ 'menu_import_menu_hint' | translatePipe }}
+          </p>
+        }
         @if (truncated_()) {
           <p class="menu-import__hint">{{ 'menu_import_truncated' | translatePipe }}</p>
         }
@@ -112,6 +117,12 @@
           <p class="menu-import__summary" role="status" data-testid="menu-import-summary">
             {{ summaryText_() }}
             <a routerLink="/inventory/quality">{{ 'menu_import_quality_link' | translatePipe }}</a>
+          </p>
+        }
+        @if (onMenuText_() || notOnMenuText_()) {
+          <p class="menu-import__summary" role="status" data-testid="menu-import-on-menu">
+            {{ onMenuText_() }} {{ notOnMenuText_() }}
+            <a routerLink="/restaurant-menu">{{ 'menu_import_menu_link' | translatePipe }}</a>
           </p>
         }
 
@@ -148,6 +159,19 @@
                   data-testid="menu-import-name"
                   (change)="onRename(row, $any($event.target).value)"
                   (keydown.enter)="onRename(row, $any($event.target).value)"
+                />
+                <input
+                  #priceBox
+                  type="text"
+                  inputmode="decimal"
+                  class="c-input c-num menu-import__price"
+                  data-testid="menu-import-price"
+                  [placeholder]="'menu_import_price' | translatePipe"
+                  [attr.aria-label]="('menu_dish_price_with_vat' | translatePipe) + ' ' + row.name"
+                  [appTooltip]="'menu_dish_price_with_vat' | translatePipe"
+                  [value]="row.price ?? ''"
+                  [readOnly]="!isPriceOpen_(row)"
+                  (change)="onPrice(row, priceBox)"
                 />
                 @if (row.state !== 'saved' && isExisting_(row)) {
                   <span class="c-chip c-chip--tag c-chip--sm" data-testid="menu-import-exists">

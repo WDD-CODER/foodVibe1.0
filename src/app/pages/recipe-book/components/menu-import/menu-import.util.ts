@@ -5,7 +5,7 @@ import type { AiRecipeDraft } from '@services/ai-recipe-draft.service'
 import { findIngredientMatch } from '@utils/ingredient-match.util'
 import { normalizeHebrew, scoreDishName } from '@utils/recipe-match.util'
 import { isUnitRecognised } from '@schemas/units/to-base'
-import type { MenuImportDish } from '@schemas/ai-menu-import.schema'
+import { readMenuPrice, type MenuImportDish } from '@schemas/ai-menu-import.schema'
 import { NAME_MAX_LENGTH } from '@schemas/base.schema'
 import { MENU_IMPORT_LIMITS } from '@schemas/entities/menu-import.schema'
 
@@ -44,7 +44,8 @@ export function cleanDishNames(dishes: readonly MenuImportDish[]): MenuImportDis
     if (!name || seen.has(key)) continue
     seen.add(key)
     const description = (d.description ?? '').trim()
-    out.push(description ? { nameHebrew: name, description } : { nameHebrew: name })
+    const price = readMenuPrice(d.price)
+    out.push({ nameHebrew: name, ...(description && { description }), ...(price && { price }) })
   }
   return out
 }

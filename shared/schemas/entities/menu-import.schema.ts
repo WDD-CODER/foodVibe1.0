@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { MENU_IMPORT_MAX_DISHES } from '../ai-menu-import.schema'
+import { MENU_IMPORT_MAX_DISHES, MENU_IMPORT_MAX_PRICE } from '../ai-menu-import.schema'
 import { baseDocShape, NAME_MAX_LENGTH } from '../base.schema'
 import { SOURCE_FILE_ID_MAX } from './stored-file.schema'
 
@@ -44,6 +44,8 @@ export const menuImportRowSchema = z.strictObject({
   id: z.number().int().min(1),
   name: z.string().min(1).max(NAME_MAX_LENGTH),
   description: z.string().max(MENU_IMPORT_LIMITS.description),
+  /** The printed selling price, with VAT, as read or corrected; an import kept before ADR 0041 has none. */
+  price: z.number().positive().max(MENU_IMPORT_MAX_PRICE).optional(),
   selected: z.boolean(),
   state: z.enum(MENU_IMPORT_ROW_STATES),
   draft: menuImportDraftSchema.optional(),

@@ -1,7 +1,11 @@
 import { Injectable, Signal } from '@angular/core'
 import { HttpErrorResponse } from '@angular/common/http'
 import { BaseEntityDataService } from './base-entity-data.service'
+import { dishComponentsOf } from '@schemas/entities/menu-dish.schema'
 import type { MenuDish } from '@models/menu-dish.model'
+import type { Recipe } from '@models/recipe.model'
+import { normalizeHebrew } from '../utils/recipe-match.util'
+import { recipeUnitsOf } from '../utils/recipe-units.util'
 
 const ENTITY = 'menuDishes'
 
@@ -43,6 +47,31 @@ export class MenuDishDataService extends BaseEntityDataService<MenuDish> {
       this.updateItems((items) => [...items, saved])
       return saved
     })
+  }
+
+  /**
+   * Puts a saved dish on the menu, one serving at the given price (with VAT). `false` = the menu already has this dish or
+   * this name, which is left as it is: a price the owner set is never replaced.
+   */
+  async addFromRecipe(recipe: Recipe, priceWithVat: number): Promise<boolean> {
+    if (this.loadState_() !== 'ready') await this.load()
+    if (this.loadState_() !== 'ready') throw new Error('MENU_NOT_LOADED')
+    const name = normalizeHebrew(recipe.nameHebrew)
+    const isThere = this.allDishes_().some(
+      (dish) =>
+        dish.active !== false &&
+        (normalizeHebrew(dish.name) === name ||
+          dishComponentsOf(dish).some((part) => part.kind === 'recipe' && part.id === recipe._id))
+    )
+    if (isThere) return false
+    await this.addDish({
+      name: recipe.nameHebrew.trim(),
+      priceWithVat,
+      costSource: 'components',
+      components: [{ kind: 'recipe', id: recipe._id, amount: 1, unit: recipeUnitsOf(recipe)[0] }],
+      active: true
+    } as Omit<MenuDish, '_id'>)
+    return true
   }
 
   async updateDish(dish: MenuDish): Promise<MenuDish> {

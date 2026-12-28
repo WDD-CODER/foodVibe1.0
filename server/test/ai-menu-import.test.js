@@ -121,4 +121,16 @@ describe('POST /ai/menu-import/dishes', () => {
     expect(logged).not.toContain('secretmenutext')
     expect(logged).not.toContain('secretdishname')
   })
+
+  it('reads the one printed price of a dish; two prices, zero or words are no price', async () => {
+    fetchMock.mockResolvedValue(modelAnswer({ dishes: [
+      { nameHebrew: 'a', price: 48 }, { nameHebrew: 'b', price: '₪ 52.50' }, { nameHebrew: 'c', price: '1,200' }, { nameHebrew: 'd', price: '39,9' },
+      { nameHebrew: 'e', price: '48/62' }, { nameHebrew: 'f', price: 0 }, { nameHebrew: 'g', price: 'by weight' }, { nameHebrew: 'h', price: null }, { nameHebrew: 'i', price: -5 },
+    ] }))
+    const res = await post({ text: 'menu' })
+    expect(res.body.dishes.map(d => d.price)).toEqual([48, 52.5, 1200, 39.9, undefined, undefined, undefined, undefined, undefined])
+    const asked = sentBody().system_instruction.parts[0].text
+    expect(asked).toContain('"price"')
+    expect(asked).not.toContain('no prices')
+  })
 })
