@@ -1,6 +1,6 @@
 # Plan 1028 — Staff order from suppliers again without seeing prices
 
-Status: draft
+Status: done
 Track: fix
 Depends-on: none
 Caused-by: 917
@@ -189,3 +189,5 @@ STOP for a go only on a `conflict`.
 - Builder 2026-12-27: `vitest run` (7 server files from builder-tests.mjs) -> 173 passed, 1 failed (fixture stored a source with no price, which the product schema refuses); fixture now stores price 0; `vitest run test/staff-reads-no-money.test.js` -> exit 0, 16 passed.
 - Builder 2026-12-27: `ng test --include=...` (68 spec files from builder-tests.mjs, one invocation) -> exit 0, TOTAL: 1394 SUCCESS.
 - Builder 2026-12-27: kit-manifest-check, kit-checks, override-check, lint:icons, lint:no-native-select, plan-ledger-check, breadcrumbs-check, ci-scope-check, log-query -> exit 0.
+
+- Closed 2026-12-28: the Human answered the three cards with `done`; merged to main in #822. Still open elsewhere: `hasPricedSupplier` in recipe-form.service.ts needs a price above 0, so a staff save of a recipe may drop a line's chosen supplier (read in the code, not tried; no plan yet, next free number 1030).

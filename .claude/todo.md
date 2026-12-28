@@ -229,7 +229,7 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 - [x] A6: Test the screen
 - [x] A7: Make the screen reachable
 - [x] A8: Add the on-screen texts
-- [ ] A9: One browser check
+- [x] A9: One browser check
 
 ### Plan 912 — Readiness run: three simulated clients check every flow and number
 

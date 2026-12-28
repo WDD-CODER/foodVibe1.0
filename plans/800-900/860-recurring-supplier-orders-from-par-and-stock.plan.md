@@ -1,6 +1,6 @@
 # Plan 860 — Reorder from the shelf: a supplier order suggested from par levels and the last stock count
 
-Status: draft
+Status: done
 Depends-on: 845, 847, 858
 Snapshot: 055badcd
 
@@ -180,7 +180,7 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - [x] A6: Test the screen — one case for each flow listed for the component spec in Done-when — src/app/pages/inventory/components/reorder/reorder.component.spec.ts
 - [x] A7: Make the screen reachable — append the route under inventory and the chip in the inventory group; add the folder to the pages breadcrumbs — src/app/app.routes.ts, src/app/core/components/tab-chips/tab-chips.component.ts, src/app/pages/breadcrumbs.md
 - [x] A8: Add the on-screen texts — the keys listed in UI/UX Notes — public/assets/data/dictionary.json
-- [ ] A9: One browser check — write `e2e/ui/860-1.spec.ts` as in the Done-when: sign in with `signInQa`, answer the exact URL `/api/v1/stock/on-hand` with an empty list, open `/inventory/reorder`, expect «הזמנה לפי המלאי» visible, save a screenshot; run it against the slot seeded with `pnpm run seed:qa` — e2e/ui/860-1.spec.ts
+- [x] A9: One browser check — write `e2e/ui/860-1.spec.ts` as in the Done-when: sign in with `signInQa`, answer the exact URL `/api/v1/stock/on-hand` with an empty list, open `/inventory/reorder`, expect «הזמנה לפי המלאי» visible, save a screenshot; run it against the slot seeded with `pnpm run seed:qa` — e2e/ui/860-1.spec.ts
 
 ## Technical Considerations
 - Dependencies: plan 845 (order record, service, `buildOrderMessage` style), plan 847 (`planSchedule`, `checkMinimum`), plan 858 (par levels), plan 843 (packs), `KitchenStateService`, `StockCountService.loadOnHand()`, `toWhatsAppPhone` / `formatDate` / `unitLabel` from `supplier-orders.util.ts`.
@@ -228,3 +228,5 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - Fix evidence (at f27c0e84): `pnpm run build` → 0; `pnpm run lint` → 0 (0 errors); `pnpm run test:ci` → 0, TOTAL: 5044 SUCCESS; `pnpm run test:server` → 0, 11 passed; `scope-check --diff=origin/orch/pilot-w3` (this worktree's copy) → SCOPE: ok; `kit-checks` → ok (6 checks); `scope-check --arch` → ARCH: ok; `log-query` → SKIP: no database configured.
 - 2026-12-27, checked on main: the owner flow passes (16 suggested, sent once, then listed under "on order") and e2e/ui/860-1 passes. The staff check FAILS: since plan 917 the server removes prices for staff, so `chooseReorderSupplier` finds no priced source and every line lands in the «ללא ספק» card with no save or send button. Kept open until that is fixed.
 - The staff fix is plan 1028. After it merges, repeat only the staff check, then close this plan.
+
+- Closed 2026-12-28: the last open check (staff save an order and see no price) was answered with `done` on the build of plan 1028, now on main (#822). The owner flow and e2e/ui/860-1 passed on 2026-12-27.
