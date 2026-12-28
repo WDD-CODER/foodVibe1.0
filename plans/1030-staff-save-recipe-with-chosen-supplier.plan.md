@@ -32,7 +32,7 @@ Same cause, second effect: the recipe export of a staff member reads the form, s
 - [auto] same file "staff still cannot choose a supplier": a staff PUT that changes a line's `supplierId`, or adds one to a line (an existing, replaced or new line) → 403 and the stored document is unchanged.
 - [auto] same file "the owner clears a supplier": an owner PUT that sends the line without `supplierId` → 200 and the stored line has none.
 - [auto] `pnpm exec ng test --watch=false --browsers=ChromeHeadless --include=src/app/pages/recipe-builder/services/recipe-form.service.spec.ts` passes. New cases: with sources that have no `price` key the chosen supplier is kept; a visible price of 0 and a supplier that is gone from the product are still left off.
-- [auto] `pnpm --dir server exec vitest run test/staff-reads-no-money.test.js test/permissions.test.js` → exit 0.
+- [auto] `pnpm run test:server` → exit 0 (on a plan branch it runs only the server test files the change needs).
 - [auto] `pnpm run build` → exit 0; `pnpm run lint` → exit 0.
 - [auto] `node scripts/log-query.mjs --since=plan-start --level=error` → no entries.
 - [human] `/recipe-builder/<a recipe demo-staff created, with a supplier the owner chose on one line>` signed in as demo-staff · change an amount and save · the recipe is saved and "אין לך הרשאה לפעולה הזו" does not appear.
@@ -146,4 +146,5 @@ STOP for a go only on a `conflict`.
 ## Execution Notes
 - origin: seen while closing 1028, 2026-12-28; the Human: "plan 1030".
 - The number is 1030 by hand: `next-plan-number.mjs` answers 1000 (reported to the kit on 2026-12-27).
+- Planner 2026-12-28, for the builder: `test:server`, `test:ci`, the build and the lint are run by the gate, after you. List each one only in checksRun, with status not-run. Never put them in notDone: the runner reads that as unfinished work and sends the plan back before the gate runs.
 - Planner 2026-12-28: the first note (in 1028) said a staff save may drop the supplier. The check showed the server refuses the save instead.
