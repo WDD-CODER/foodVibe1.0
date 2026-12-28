@@ -58,6 +58,8 @@ beforeEach(async () => {
   clearModuleCache()
   fetchMock = vi.fn()
   vi.stubGlobal('fetch', fetchMock)
+  // The last test's usage rows are written without waiting; a late one would land in this test.
+  await _waitForUsageWritesForTests()
   const db = testDb()
   for (const name of ['businesses', 'aiUsage', 'GEMINI_USAGE', 'users']) await db.collection(name).deleteMany({})
   await seedBusiness(['events', 'menu_design'])
