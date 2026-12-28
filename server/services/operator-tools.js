@@ -62,6 +62,11 @@ async function getItem({ type, id }, api) {
   }
   const item = { ...answer.body };
   for (const field of HIDDEN_ITEM_FIELDS) delete item[field];
+  // ADR 0041: an empty list that nobody checked must not read as "no allergens".
+  if (item.allergensUnchecked === true) {
+    if (!item.allergens?.length) delete item.allergens;
+    item.allergensNote = 'Not checked yet: allergens are unknown. Never say that it has none.';
+  }
   return { status: answer.status, result: { item } };
 }
 

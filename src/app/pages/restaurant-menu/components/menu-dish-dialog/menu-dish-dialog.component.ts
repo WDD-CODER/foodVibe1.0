@@ -273,7 +273,8 @@ export class MenuDishDialogComponent {
       active: base?.active ?? true,
       ...(this.course_() ? { course: this.course_() } : {}),
       ...(this.price_() != null ? { priceWithVat: this.price_()! } : {}),
-      ...(this.note_().trim() ? { note: this.note_().trim() } : {}),
+      // A field left out keeps its stored value: an emptied note is sent as '', or it would come back.
+      ...(this.note_().trim() || base?.note ? { note: this.note_().trim() } : {}),
       ...(mode === 'components'
         ? {
             // `unit || 'unit'`: only a deleted recipe of an old dish has no unit of its own.

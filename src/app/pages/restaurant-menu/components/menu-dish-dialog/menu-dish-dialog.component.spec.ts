@@ -24,6 +24,7 @@ type Internals = {
   course_: WritableSignal<string>
   price_: WritableSignal<number | null>
   typedCost_: WritableSignal<number | null>
+  note_: WritableSignal<string>
   recipeRows_: () => Row[]
   productRows_: () => Row[]
   nameError_: () => string | null
@@ -284,6 +285,16 @@ describe('MenuDishDialogComponent (plans 725, 883)', () => {
     await setup(old, [old])
     expect(itemRows()[0].textContent).toContain('gone')
     expect(itemRows()[0].textContent).toContain('menu_dish_component_gone')
+  })
+
+  it('sends an emptied note as empty, so the stored one does not stay (ADR 0041)', async () => {
+    const old = { _id: 'd1', name: 'סלמון', costSource: 'units', active: true, note: 'הערכה' } as MenuDish
+    await setup(old, [old])
+    cmp().chooseSource('typed')
+    cmp().typedCost_.set(3)
+    cmp().note_.set('  ')
+    await cmp().save()
+    expect(data.updateDish.calls.mostRecent().args[0].note).toBe('')
   })
 
   it('saves a new typed-cost dish with only the typed field and active true', async () => {

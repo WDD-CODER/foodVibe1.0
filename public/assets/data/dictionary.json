@@ -5313,6 +5313,7 @@
     "menu_import_on_menu": "{n} מנות נכנסו לתפריט המסעדה.",
     "menu_import_not_on_menu": "לא נכנסו לתפריט (כבר נמצאות שם, נשמרו כהכנה, או שההוספה נכשלה): {names}.",
     "menu_import_menu_link": "לתפריט המסעדה",
-    "menu_dish_estimate": "משוער"
+    "menu_dish_estimate": "משוער",
+    "op_field_allergens_unchecked": "אלרגנים לא נבדקו"
   }
 }

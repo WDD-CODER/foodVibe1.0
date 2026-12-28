@@ -63,13 +63,14 @@ export function hasUncheckedAllergens(
   ingredients: readonly AllergenLine[] | undefined,
   recipesById: Map<string, Recipe>,
   productsById: Map<string, Product>,
-  depth = 0
+  seen = new Set<string>()
 ): boolean {
-  if (depth >= MAX_ALLERGEN_RECURSION) return false
   return (ingredients ?? []).some((line) => {
     if (!line.referenceId) return false
-    return line.type === 'recipe'
-      ? hasUncheckedAllergens(recipesById.get(line.referenceId)?.ingredients, recipesById, productsById, depth + 1)
-      : productsById.get(line.referenceId)?.allergensUnchecked === true
+    if (line.type !== 'recipe') return productsById.get(line.referenceId)?.allergensUnchecked === true
+    // Every sub-recipe is read once, however deep it sits: stopping at a depth would answer "checked" for what was not read.
+    if (seen.has(line.referenceId)) return false
+    seen.add(line.referenceId)
+    return hasUncheckedAllergens(recipesById.get(line.referenceId)?.ingredients, recipesById, productsById, seen)
   })
 }

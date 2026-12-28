@@ -79,6 +79,15 @@ describe('operator tools', () => {
     expect(ctx.api.get).toHaveBeenCalledWith('/data/clients/a%2Fb');
   });
 
+  it('ADR 0041: a product nobody checked is never shown with an empty allergen list', async () => {
+    const get = body => runTool('get_item', { type: 'products', id: 'p' }, setup({ status: 200, body: { _id: 'p', ...body } }));
+    const unknown = (await get({ allergens: [], allergensUnchecked: true })).item;
+    expect('allergens' in unknown).toBe(false);
+    expect(unknown.allergensNote).toMatch(/unknown/);
+    expect((await get({ allergens: ['milk'], allergensUnchecked: true })).item).toMatchObject({ allergens: ['milk'], allergensNote: expect.any(String) });
+    expect((await get({ allergens: [], allergensUnchecked: false })).item).toEqual({ _id: 'p', allergens: [], allergensUnchecked: false });
+  });
+
   it('answers not_found for an id that reads a list route', async () => {
     const ctx = setup({ status: 200, body: [] });
     expect(await runTool('get_item', { type: 'products', id: 'trash' }, ctx)).toEqual({ error: 'not_found' });

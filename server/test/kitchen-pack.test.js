@@ -415,6 +415,37 @@ describe('the owner link', () => {
     expect(await owners(businessId)).toBe(0)
   })
 
+  it('keeps the owner when the handover was written but its answer was lost, or when it only worked the second time', async () => {
+    const mongoose = require('mongoose')
+    for (const isWritten of [true, false]) {
+      const pack = clone()
+      pack.kitchen.name = `קו נפל ${isWritten}`
+      const { businessId } = (await load(pack)).body
+      const token = tokenOf(await makeLink(businessId))
+      const proto = Object.getPrototypeOf(mongoose.connection.db.collection('businesses'))
+      const real = proto.updateOne
+      let isBroken = false
+      const spy = vi.spyOn(proto, 'updateOne').mockImplementation(async function (filter, update, ...rest) {
+        if (isBroken || !update.$set?.['prepared.handedOverAt']) return real.call(this, filter, update, ...rest)
+        isBroken = true
+        if (isWritten) await real.call(this, filter, update, ...rest)
+        throw new Error('connection lost')
+      })
+      const res = await accept(token, { name: `chef-${isWritten}`, email: `${isWritten}@example.com` })
+      spy.mockRestore()
+      expect([isBroken, res.status]).toEqual([true, 201])
+      const user = await c('users').findOne({ businessId })
+      expect(await c('businesses').findOne({ _id: businessId })).toMatchObject({ ownerId: user._id, prepared: { handedOverAt: expect.any(Number) } })
+    }
+  })
+
+  it('never deletes a kitchen that already has an owner, even if the handover was not marked', async () => {
+    const { businessId } = (await load()).body
+    await c('users').insertOne({ _id: 'o1', name: 'o1', email: 'o1@x.com', businessId, businessRole: 'owner' })
+    expect((await request(app).delete(`${URL}/${businessId}`).set(as(ADMIN))).status).toBe(404)
+    expect([await owners(businessId), await c('businesses').countDocuments({ _id: businessId })]).toEqual([1, 1])
+  })
+
   it('is refused for a business that was not prepared, or that has an owner', async () => {
     await c('businesses').insertOne({ _id: 'bReal', name: 'real', ownerId: 'r', createdAt: 1, internal: false, lastSyncedMasterVersion: 0 })
     expect((await makeLink('bReal')).status).toBe(404)

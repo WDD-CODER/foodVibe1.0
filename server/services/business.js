@@ -178,11 +178,18 @@ async function handOverBusiness(id, ownerId, now = Date.now()) {
   return result.modifiedCount === 1
 }
 
+/** ADR 0041: did the kitchen already pass to this person? For when the answer of `handOverBusiness` was lost. */
+async function isHandedOverTo(id, ownerId) {
+  return Boolean(await col().findOne({ _id: String(id), ownerId: String(ownerId), 'prepared.handedOverAt': { $exists: true } }, { projection: { _id: 1 } }))
+}
+
 /**
  * ADR 0041: deletes a prepared kitchen nobody took yet. The business goes first and only while it still waits, so a
- * handover at the same moment either wins (false here) or finds nothing. A real owner's business is never touched.
+ * handover at the same moment either wins (false here) or finds nothing. A real owner's business is never touched,
+ * also when the server stopped between making the owner and marking the handover.
  */
 async function deletePreparedBusiness(db, id, log) {
+  if (await User.exists({ businessId: String(id), businessRole: 'owner' })) return false
   const business = await col().findOneAndDelete({
     _id: String(id), prepared: { $exists: true }, 'prepared.handedOverAt': { $exists: false },
   })
@@ -227,4 +234,4 @@ async function setHiddenLogisticsKeys(id, keys, now = Date.now()) {
   return { matchedCount: result.matchedCount, hiddenLogisticsKeys }
 }
 
-module.exports = { handOverBusiness, deletePreparedBusiness, purgeBusinessDocs, deleteWholeBusiness, setMenuDesignDefault, deleteBusinessServerData,eraseLearnedData, setAiPrivate,setHiddenLogisticsKeys, setStaffVisibleStages, setBusinessName, setBusinessKind, setBusinessSettings, freezeInvoiceVatRate, setBusinessBaseline,createBusinessFor, ensureBusinessForUser, defaultBusinessName, getBusiness, setBusinessSyncedVersion }
+module.exports = { handOverBusiness, isHandedOverTo, deletePreparedBusiness, purgeBusinessDocs, deleteWholeBusiness, setMenuDesignDefault, deleteBusinessServerData,eraseLearnedData, setAiPrivate,setHiddenLogisticsKeys, setStaffVisibleStages, setBusinessName, setBusinessKind, setBusinessSettings, freezeInvoiceVatRate, setBusinessBaseline,createBusinessFor, ensureBusinessForUser, defaultBusinessName, getBusiness, setBusinessSyncedVersion }

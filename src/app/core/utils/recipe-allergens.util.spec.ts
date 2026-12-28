@@ -70,5 +70,9 @@ describe('recipe allergens util', () => {
     expect(hasUncheckedAllergens([{ referenceId: 'p1', type: 'product' }], book, catalogue)).toBeFalse()
     expect(hasUncheckedAllergens([{ referenceId: 'L', type: 'recipe' }], book, catalogue)).toBeFalse()
     expect(hasUncheckedAllergens(undefined, book, catalogue)).toBeFalse()
+
+    for (let i = 1; i <= 8; i++)
+      book.set('D' + i, rec('D' + i, [{ referenceId: i === 8 ? 'S' : 'D' + (i + 1), type: 'recipe' }]))
+    expect(hasUncheckedAllergens([{ referenceId: 'D1', type: 'recipe' }], book, catalogue)).toBeTrue()
   })
 })

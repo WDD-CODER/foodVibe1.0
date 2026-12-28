@@ -238,22 +238,23 @@
           </span>
         </div>
         <div
-          class="c-list-body-cell rm-row__cell rm-row__num"
+          class="c-list-body-cell rm-row__cell rm-row__num rm-row__cell--profit-pct"
           *appFallColumn="'profit-pct'; label: 'menu_dish_col_profit_pct' | translatePipe"
           data-testid="menu-dish-profit-pct"
         >
           <span class="rm-row__ellipsis">
-            @if (row.overTarget) {
-            <span
-              class="c-chip c-chip--tag c-chip--sm c-chip--amber"
-              tabindex="0"
-              data-testid="menu-dish-over-target"
-              [appTooltip]="row.overTargetTip"
-              >{{ 'menu_dish_over_target' | translatePipe }}</span
-            >
-            } @if (row.profitPct) { {{ row.profitPct }} } @else if (row.left == null && row.dish.priceWithVat != null) {
+            @if (row.profitPct) { {{ row.profitPct }} } @else if (row.left == null && row.dish.priceWithVat != null) {
             {{ 'menu_dish_left_unknown' | translatePipe }} } @else { — }
           </span>
+          @if (row.overTarget) {
+          <span
+            class="c-chip c-chip--tag c-chip--sm c-chip--amber"
+            tabindex="0"
+            data-testid="menu-dish-over-target"
+            [appTooltip]="row.overTargetTip"
+            >{{ 'menu_dish_over_target' | translatePipe }}</span
+          >
+          }
         </div>
       </app-column-carousel-cell>
       <app-row-actions-menu class="c-col-actions c-list-body-cell" role="cell">

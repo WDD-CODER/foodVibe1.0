@@ -38,6 +38,15 @@
     justify-content: flex-end;
   }
 
+  /* The tag goes under the number when there is no room beside it: the number is never cut. */
+  .rm-row__cell--profit-pct {
+    flex-wrap: wrap;
+
+    .rm-row__ellipsis {
+      flex-shrink: 0;
+    }
+  }
+
   .rm-row__ellipsis {
     overflow: hidden;
     min-inline-size: 0;

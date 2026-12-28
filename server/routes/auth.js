@@ -13,7 +13,7 @@ const { NAME_MAX_LENGTH } = require('../generated/schemas/base.schema');
 const { currentTermsVersion } = require('../utils/terms-version');
 const { verifyToken } = require('../middleware/auth');
 const { BUSINESS_KINDS } = require('../generated/schemas/modules');
-const { createBusinessFor, ensureBusinessForUser, getBusiness, setBusinessSyncedVersion, handOverBusiness } = require('../services/business');
+const { createBusinessFor, ensureBusinessForUser, getBusiness, setBusinessSyncedVersion, handOverBusiness, isHandedOverTo } = require('../services/business');
 const { resolveSession, canEnter } = require('../services/access');
 const { modulesOf } = require('../generated/schemas/modules');
 const { isSessionEnded, revokeAllSessions, newSessionId, endSession } = require('../services/sessions');
@@ -661,13 +661,14 @@ router.post('/accept-invite', refreshLimiter, async (req, res) => {
     const inviteId = claimed._id;
     claimed = null; // the user exists: the claim stays used
     if (isOwnerLink) {
-      let isTheirs = false;
-      try {
-        isTheirs = await handOverBusiness(business._id, _id);
-      } finally {
-        // Deleted, or taken by somebody else a moment ago: an owner without a business must not stay behind.
-        if (!isTheirs) await User.deleteOne({ _id });
-      }
+      // A lost answer is not a refusal: the write may have landed, so the business itself says whose it is. When that
+      // cannot be read either, the new owner stays; the kitchen then cannot be deleted or handed to somebody else.
+      const isTheirs = await handOverBusiness(business._id, _id).catch(async err => {
+        req.log.warn({ err, event: 'auth.handover.unsure', businessId: business._id });
+        return (await isHandedOverTo(business._id, _id)) || handOverBusiness(business._id, _id);
+      });
+      // Deleted, or taken by somebody else a moment ago: an owner without a business must not stay behind.
+      if (!isTheirs) await User.deleteOne({ _id });
       if (!isTheirs) return res.status(404).json({ error: 'INVITE_INVALID' });
       await teamInvites.cancelOwnerLinks(business._id);
       req.log.info({ event: 'auth.handover.done', businessId: business._id, userId: String(_id) });
