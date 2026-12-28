@@ -26,6 +26,16 @@ import { WasteService } from './waste.service'
 import { WasteComponent } from './waste.component'
 
 const flour = { _id: 'p1', nameHebrew: 'קמח', baseUnit: 'kg', purchaseOptions: [] } as unknown as Product
+/** Supplier a's box holds 5 kg, supplier b's 10 kg. */
+const boxed = {
+  _id: 'box',
+  nameHebrew: 'סלמון',
+  baseUnit: 'kg',
+  purchaseOptions: [
+    { unitSymbol: 'ארגז', conversionRate: 5, supplierIds: ['a'] },
+    { unitSymbol: 'ארגז', conversionRate: 10, supplierIds: ['b'] }
+  ]
+} as unknown as Product
 const sauce = {
   _id: 'r1',
   nameHebrew: 'רוטב',
@@ -91,14 +101,20 @@ describe('WasteComponent', () => {
         {
           provide: KitchenStateService,
           useValue: {
-            products_: signal([flour]),
+            products_: signal([flour, boxed]),
             recipes_: signal([sauce]),
-            productsById_: signal(new Map([['p1', flour]])),
+            productsById_: signal(
+              new Map([
+                ['p1', flour],
+                ['box', boxed]
+              ])
+            ),
+            suppliersById_: signal(new Map([['a', { _id: 'a', nameHebrew: 'השוק' }]])),
             recipesById_: signal(new Map([['r1', sauce]]))
           }
         },
         { provide: StationRegistryService, useValue: { stations_: signal(['גריל']) } },
-        { provide: RecipeCostService, useValue: { getCostForIngredient: () => 7 } },
+        { provide: RecipeCostService, useValue: { getCostAsBought: () => 7, getCostForIngredient: () => 7 } },
         { provide: UserService, useValue: { user_: signal({ _id: 'u1', businessRole: role }) } },
         { provide: ConfirmModalService, useValue: { open: confirm } },
         { provide: UserMsgService, useValue: { onSetSuccessMsg: success, onSetErrorMsg: error } },
@@ -182,6 +198,23 @@ describe('WasteComponent', () => {
     expect(el('waste-reason-expired')!.classList).toContain('is-on')
     expect(el('waste-station')!.classList).toContain('is-on')
     expect(all('waste-entry').length).toBe(1)
+  })
+
+  it('offers a box once per supplier when their sizes differ, and sends whose box was wasted', async () => {
+    await setup()
+    await fill('box')
+    expect(
+      selectIn('waste-unit')
+        .options()
+        .map((o) => o.label)
+    ).toEqual(['kg', 'ארגז · השוק', 'ארגז · supplier_unknown (10 kg)', 'gram'])
+    selectIn('waste-unit').valueChange.emit('ארגז|b')
+    await settle()
+    el('waste-save')!.click()
+    await settle()
+    expect(service.create.calls.mostRecent().args[0]).toEqual(
+      jasmine.objectContaining({ itemId: 'box', unit: 'ארגז', supplierId: 'b' })
+    )
   })
 
   it('keeps what was typed when the save fails', async () => {

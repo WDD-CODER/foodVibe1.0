@@ -98,6 +98,12 @@ describe('credit-request.util (plan 857)', () => {
       const priced = buildCreditRequestMessage(header, [price({ unit: 'gram', qty: 1500 })], t)
       expect(priced).toContain('× 1500 gram')
     })
+    it('never writes a small quantity as 0', () => {
+      expect(buildCreditRequestMessage(header, [price({ kind: 'short', unit: 'kg', qty: 0.004 })], t)).toContain(
+        'חסרו 4 gram'
+      )
+      expect(buildCreditRequestMessage(header, [price({ unit: 'kg', qty: 0.004 })], t)).toContain('× 0.004 kg')
+    })
     it('leaves a line out when it is not passed', () => {
       expect(buildCreditRequestMessage(header, [price({ name: 'x1' })], t)).not.toContain('מלפפון')
     })

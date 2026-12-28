@@ -24,6 +24,8 @@ export const stockCountSchema = z.strictObject({
     productId: z.string().min(1),
     quantity: z.number().min(0),
     unit: z.string().min(1).max(40),
+    /** Whose unit was counted, when suppliers use one unit name for different sizes. */
+    supplierId: z.string().max(64).optional(),
     baseQuantity: z.number().min(0),
     value: z.number().min(0).optional()
   })).max(2000),

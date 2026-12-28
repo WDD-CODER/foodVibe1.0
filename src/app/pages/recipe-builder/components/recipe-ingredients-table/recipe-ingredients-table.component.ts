@@ -34,6 +34,7 @@ import type { Product } from '@models/product.model'
 import { getProductMissingFields, getProductValidationStatus } from 'src/app/core/utils/product-validation.util'
 import type { Ingredient } from '@models/ingredient.model'
 import { chooseSupplier } from 'src/app/core/engine/supplier-choice'
+import { lineNeedsSupplier, trimYield } from 'src/app/core/utils/product-line-cost.util'
 import {
   convertLineAmount,
   purchaseOptionFor,
@@ -881,6 +882,13 @@ export class RecipeIngredientsTableComponent {
     return getProductValidationStatus(product) === 'incomplete'
   }
 
+  /** True when the row's unit is a different size at each supplier and none is picked: its amount and cost are averages. */
+  protected needsSupplierPick(group: FormGroup): boolean {
+    if (group.get('item_type')?.value !== 'product' || !this.canPickSupplier_()) return false
+    const product = this.getProductForGroup(group)
+    return !!product && lineNeedsSupplier(product, this.lineAsIngredient_(group), this.unitRegistry)
+  }
+
   /** Plan 928: the yellow triangle's tooltip — names the product's missing fields; the general hint when none is named. */
   warningHint(group: FormGroup): string {
     const refId = group.get('referenceId')?.value as string | null
@@ -908,34 +916,21 @@ export class RecipeIngredientsTableComponent {
     const item = this.getItemMetadata(group)
     if (!item) return
 
-    const netAmount = group.get('amount_net')?.value || 0
-    const selectedUnit = group.get('unit')?.value || ''
-    const itemType = group.get('item_type')?.value
-
-    let lineCost = 0
-
-    if (itemType === 'recipe') {
-      const recipe = item as import('@models/recipe.model').Recipe
-      const costPerUnit = this.recipeCostService.getRecipeCostPerUnit(recipe)
-      const amountInYieldUnit = this.recipeCostService.amountInRecipeYieldUnit(netAmount, selectedUnit, recipe)
-      lineCost = amountInYieldUnit * costPerUnit
-    } else {
-      // Plan 889: the one cost rule — the service prices the draft line (supplier, unit, amount).
-      lineCost = this.recipeCostService.getCostForIngredient(this.lineAsIngredient_(group))
-    }
+    // Plan 889: the one cost rule — the service prices the draft line (supplier, unit, amount), a preparation's too.
+    const lineCost = this.recipeCostService.getCostForIngredient(this.lineAsIngredient_(group))
 
     group.get('total_cost')?.setValue(lineCost)
     this.ingredientsFormArray().parent?.updateValueAndValidity()
     this.cdr.markForCheck()
   }
 
-  /** Plan 889: a product row of the form as the stored ingredient the cost service prices. */
+  /** Plan 889: a row of the form as the stored ingredient the cost service prices. */
   lineAsIngredient_(group: FormGroup): Ingredient {
     const supplierId = group.get('supplierId')?.value as string | null
     return {
       _id: '',
       referenceId: group.get('referenceId')?.value ?? undefined,
-      type: 'product',
+      type: group.get('item_type')?.value === 'recipe' ? 'recipe' : 'product',
       amount: group.get('amount_net')?.value || 0,
       unit: group.get('unit')?.value || '',
       ...(supplierId ? { supplierId } : {})
@@ -1076,7 +1071,6 @@ export class RecipeIngredientsTableComponent {
     }
 
     const item = this.getItemMetadata(group)
-    const yieldValue = (item as Product)?.yieldFactor ?? 1
-    return net / yieldValue
+    return net / (item ? trimYield(item as Product) : 1)
   }
 }

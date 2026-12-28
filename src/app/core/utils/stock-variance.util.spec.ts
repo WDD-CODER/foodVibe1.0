@@ -96,6 +96,14 @@ describe('computeStockVariance', () => {
     expect(rowOf({ products, sales: [day(1, { pizza: 10 })] }, 'flour').used).toBe(4)
   })
 
+  it('counts the trim of a product sold as it is, like the cost of that dish does', () => {
+    const products = [{ ...product('flour'), yieldFactor: 0.5 }, product('oil')]
+    const menuDishes = [
+      dish('steak', { costSource: 'product', productId: 'flour', productAmount: 0.25, productUnit: 'kg' })
+    ]
+    expect(rowOf({ products, menuDishes, sales: [day(2, { steak: 2 })] }, 'flour').used).toBe(1)
+  })
+
   it('uses the product amount of a dish whose cost source is product', () => {
     const menuDishes = [
       dish('cola', { costSource: 'product', productId: 'oil', productAmount: 0.33, productUnit: 'kg' })

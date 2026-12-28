@@ -341,7 +341,7 @@
           class="c-list-row"
           data-testid="stk-row"
           [class.stock-count__row--error]="errorProductId_() === row.product._id"
-          [class.stock-count__row--needs-action]="aiRows_().has(row.product._id) && needsAction_(row.state)"
+          [class.stock-count__row--needs-action]="needsAction_(row.state)"
         >
           <!-- Plan 762: the name in one container, the row's controls in another. On a phone each is a line of its
                own (name on top); above it both are layout-less and the row is one line. -->
@@ -400,7 +400,7 @@
                 <app-custom-select
                   [options]="row.options"
                   [compact]="true"
-                  [ngModel]="row.state.unit"
+                  [ngModel]="unitValue_(row.state)"
                   (valueChange)="setUnit(row.product, $event)"
                 />
               }

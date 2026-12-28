@@ -5,7 +5,7 @@
  *
  * POST /api/v1/product-import/apply  { supplierId: string | null, rows: ApplyRow[], invoice?: InvoiceApplyInput, sourceFileId? }
  *   ApplyRow = { name, baseUnit, price: number | null, category: string | null, purchaseUnit: string | null, purchaseQty: number | null,
- *     targetSupplierId?: string }  (plan 641: update this supplier's existing source of the product instead of adding the
+ *     vatZeroRated?: boolean, targetSupplierId?: string }  (plan 641: update this supplier's existing source of the product instead of adding the
  *     chosen supplier's; not a source of the product or not a supplier of the business -> 400 BAD_TARGET_SUPPLIER, nothing written)
  *   -> { created, updated, skipped, skippedRows: [{ name, reason: 'same_price' | 'no_price' | 'invalid' | 'duplicate'
  *        | 'unit_mismatch' | 'unit_pending' }], invoiceId? }
@@ -22,6 +22,9 @@
  * Plan 950: send row prices as printed. With `invoice.vatIncluded: true` the server takes the VAT off every row price
  * (the business's vatRatePct, 6 decimals, before any unit conversion; an exempt dealer, `patur`, keeps the gross);
  * `false`, missing, or no `invoice` stores the price as sent. A caller must not take the VAT off itself as well.
+ * A row bought with no VAT (`vatZeroRated`, else the product or its category) keeps its printed price, and its invoice
+ * line is stored with `vatZeroRated: true`. A `vatZeroRated` that differs from the existing product is kept on it, but
+ * not from an invoice that prints a VAT of 0 or from a credit note.
  * The line-total rule (a unit price far from line total / quantity) is applied by the read step, not here.
  *
  * Plan 843: a matched row whose unit family differs from the product's base unit and cannot be converted ("unit" against kg)
@@ -65,6 +68,7 @@ const { createPriceChangeAlerts } = require('../services/notifications')
 const { BUSINESS_SETTINGS_DEFAULTS } = require('../generated/schemas/entities')
 const { priceInProductUnit } = require('../generated/schemas/units/price-unit')
 const { netCostOfVat } = require('../generated/schemas/dish-analysis/net-price')
+const { hasVatInPrices, isFreshProduce, isZeroRatedProduct } = require('../generated/schemas/dish-analysis/purchase-vat')
 
 const router = Router()
 
@@ -165,23 +169,43 @@ router.post('/apply', verifyToken, (req, res, next) => {
     const historyQueue = []
     const alertQueue = []
 
+    // Goods bought with no VAT (fresh produce): the owner's choice on the row, else the product (or, for a new one, its
+    // category). A printed VAT of 0 marks nothing by itself: it may be misread, so the page asks the owner.
+    const isPrintedNoVat = invoice?.vatAmount === 0
+    const nameOf = row => (typeof row?.name === 'string' ? row.name.trim().replace(/\s+/g, ' ') : '')
+    const freshRow = row => isFreshProduce([typeof row?.category === 'string' ? row.category.trim() : ''], nameOf(row))
+    const zeroRated = rows.map(row => {
+      if (!invoice) return false
+      if (typeof row?.vatZeroRated === 'boolean') return row.vatZeroRated
+      const product = byName.get(normalizeProductName(nameOf(row)))
+      return product ? isZeroRatedProduct(product, nameOf(row)) : freshRow(row)
+    })
+
+    /** The mark an invoice line is stored with: none when it carries VAT and the owner did not say so. */
+    const vatMarkOf = index => (zeroRated[index] || rows[index]?.vatZeroRated === false ? { vatZeroRated: zeroRated[index] } : {})
+
     // Plan 950: the price every step below sees is without VAT when the invoice says its prices include it.
+    // When it does not say, or its printed totals prove otherwise, the totals decide (`hasVatInPrices`).
     let netOf = row => positive(row?.price)
-    if (invoice?.vatIncluded === true) {
+    if (invoice) {
       const { vatRatePct, dealerType } = { ...BUSINESS_SETTINGS_DEFAULTS, ...((await getBusiness(req.user.businessId))?.settings ?? {}) }
-      netOf = row => {
-        const gross = positive(row?.price)
-        return gross === null ? null : positive(netCostOfVat(gross, vatRatePct, dealerType))
+      const marked = invoice.lines.map(printed => ({ ...printed, ...vatMarkOf(printed.row) }))
+      if (hasVatInPrices({ ...invoice, lines: marked }, vatRatePct)) {
+        netOf = (row, index) => {
+          const gross = positive(row?.price)
+          if (gross === null || zeroRated[index]) return gross
+          return positive(netCostOfVat(gross, vatRatePct, dealerType))
+        }
       }
     }
 
     for (const [index, row] of rows.entries()) {
-      const name = typeof row?.name === 'string' ? row.name.trim().replace(/\s+/g, ' ') : ''
+      const name = nameOf(row)
       const key = normalizeProductName(name)
-      if (!key) { outcomes[index] = { result: 'invalid', price: netOf(row) }; skippedRows.push({ name, reason: 'invalid' }); continue }
-      if (seen.has(key)) { outcomes[index] = { result: 'duplicate', price: netOf(row) }; skippedRows.push({ name, reason: 'duplicate' }); continue }
+      if (!key) { outcomes[index] = { result: 'invalid', price: netOf(row, index) }; skippedRows.push({ name, reason: 'invalid' }); continue }
+      if (seen.has(key)) { outcomes[index] = { result: 'duplicate', price: netOf(row, index) }; skippedRows.push({ name, reason: 'duplicate' }); continue }
       seen.add(key)
-      let price = netOf(row)
+      let price = netOf(row, index)
 
       const match = byName.get(key)
       // Plan 881: a credit note is read for the record only: no price is set or raised and no product is created.
@@ -191,6 +215,12 @@ router.post('/apply', verifyToken, (req, res, next) => {
         continue
       }
       if (match) {
+        // The owner's choice on the row is kept on the product when it differs from what the product says.
+        const { vatZeroRated } = row
+        if (invoice && !isPrintedNoVat && typeof vatZeroRated === 'boolean' && vatZeroRated !== isZeroRatedProduct(match)
+          && checkStoredDoc('products', { ...match, vatZeroRated, updatedAt: now, _userModified: true }).ok) {
+          pendingWrites.push(writeOf(match._id, { vatZeroRated }))
+        }
         if (price === null) { outcomes[index] = { result: 'no_price', productId: match._id, price }; skippedRows.push({ name, reason: 'no_price' }); continue }
         const rowSupplierKey = targetOf(row) ?? sourceKey
         const skip = reason => { outcomes[index] = { result: reason, productId: match._id, price }; skippedRows.push({ name, reason }) }
@@ -273,6 +303,8 @@ router.post('/apply', verifyToken, (req, res, next) => {
           ? [{ unitSymbol: purchaseUnit, conversionRate: purchaseQty, uom: baseUnit, ...(sourceKey ? { supplierIds: [sourceKey] } : {}) }]
           : [],
         categories: typeof row.category === 'string' && row.category.trim() ? [row.category.trim()] : [],
+        // The owner's choice is kept when the category says otherwise; an invoice with no VAT at all teaches nothing.
+        ...(invoice && !isPrintedNoVat && zeroRated[index] !== freshRow(row) ? { vatZeroRated: zeroRated[index] } : {}),
         yieldFactor: 1,
         allergens: [],
         minStockLevel: 0,
@@ -343,8 +375,13 @@ router.post('/apply', verifyToken, (req, res, next) => {
     if (invoice) {
       // Plan 641: each saved line records the supplier whose price it changed.
       const savedLines = buildInvoiceLines(invoice.lines, outcomes).map((line, i) => {
-        const changedBy = outcomes[invoice.lines[i].row]?.supplierId
-        return changedBy ? { ...line, supplierId: changedBy } : line
+        const rowIndex = invoice.lines[i].row
+        const changedBy = outcomes[rowIndex]?.supplierId
+        return {
+          ...line,
+          ...vatMarkOf(rowIndex),
+          ...(changedBy ? { supplierId: changedBy } : {}),
+        }
       })
       if (historyOk) {
         try {

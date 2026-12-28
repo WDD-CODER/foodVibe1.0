@@ -4,6 +4,9 @@ import { FormsModule } from '@angular/forms'
 import { RouterLink } from '@angular/router'
 import { LucideAngularModule } from 'lucide-angular'
 
+import { BUSINESS_SETTINGS_DEFAULTS } from '@schemas/entities'
+import { netCostOfVat } from '@schemas/dish-analysis/net-price'
+import { isZeroRatedProduct } from '@schemas/dish-analysis/purchase-vat'
 import { TranslatePipe } from 'src/app/core/pipes/translation-pipe.pipe'
 import { CustomSelectComponent } from 'src/app/shared/custom-select/custom-select.component'
 import { EmptyStateComponent } from 'src/app/shared/empty-state/empty-state.component'
@@ -12,6 +15,7 @@ import { PageHeaderComponent } from 'src/app/shared/page-header/page-header.comp
 import { SourceFileButtonComponent } from 'src/app/shared/source-file-button/source-file-button.component'
 import { DisabledWhyDirective } from 'src/app/shared/tooltip/disabled-why.directive'
 import { TooltipDirective } from 'src/app/shared/tooltip/tooltip.directive'
+import { BusinessService } from '@services/business.service'
 import { ConfirmModalService } from '@services/confirm-modal.service'
 import { KitchenStateService } from '@services/kitchen-state.service'
 import { LoggingService } from '@services/logging.service'
@@ -30,6 +34,7 @@ import {
   CleanProduct,
   cleanSupplierRows,
   defaultPricePerPack,
+  isVatIncludedHeader,
   FIELDS_BY_KIND,
   groupBySupplier,
   guessColumns,
@@ -114,6 +119,7 @@ export class FileImportComponent {
   private readonly sourceFiles_ = inject(SourceFileService)
   private readonly confirmModal_ = inject(ConfirmModalService)
   private readonly logging_ = inject(LoggingService)
+  private readonly business_ = inject(BusinessService)
 
   // 4. SIGNALS & CONSTANTS
   protected readonly kinds = KINDS
@@ -122,6 +128,8 @@ export class FileImportComponent {
   protected readonly mapping_ = signal<string[]>([])
   /** Plan 944: the owner's own tick of the pack-price box; null = follow the file (ticked when it lists pack sizes). */
   private readonly pricePerPackChoice_ = signal<boolean | null>(null)
+  /** The owner's own tick of "prices include VAT"; null = as the column's header says. */
+  private readonly priceIncludesVatChoice_ = signal<boolean | null>(null)
   protected readonly fileUnit_ = signal('')
   protected readonly rowUnits_ = signal<Record<number, string>>({})
   /** Plan 944: the rows the last save left out, by name. */
@@ -143,6 +151,32 @@ export class FileImportComponent {
   }
 
   // 5. COMPUTED
+  private readonly dealerType_ = computed(
+    () => this.business_.business_()?.settings?.dealerType ?? BUSINESS_SETTINGS_DEFAULTS.dealerType
+  )
+  private readonly vatRatePct_ = computed(
+    () => this.business_.business_()?.settings?.vatRatePct ?? BUSINESS_SETTINGS_DEFAULTS.vatRatePct
+  )
+  /** An exempt dealer pays the VAT, so its prices stay as they are and the question is not asked. */
+  protected readonly canTakeVatOff_ = computed(() => this.hasPriceColumn_() && this.dealerType_() !== 'patur')
+  /** The price column includes VAT: the owner's tick, else what its header says. */
+  protected readonly priceIncludesVat_ = computed(() => {
+    const header = this.table_()?.header[this.mapping_().indexOf('price')] ?? ''
+    return this.canTakeVatOff_() && (this.priceIncludesVatChoice_() ?? isVatIncludedHeader(header))
+  })
+  protected readonly priceVatText_ = computed(() =>
+    this.translation_.translate('file_import_vat_taken_off').replace('{rate}', String(this.vatRatePct_()))
+  )
+
+  /** A price without VAT; goods bought with no VAT (fresh produce) keep the price of the file. */
+  private withoutVat_(): (price: number, name: string, category: string) => number {
+    const products = new Map(this.kitchenState_.products_().map((p) => [normalizeName(p.nameHebrew), p]))
+    return (price, name, category) =>
+      isZeroRatedProduct(products.get(normalizeName(name)) ?? { categories: [category], nameHebrew: name })
+        ? price
+        : netCostOfVat(price, this.vatRatePct_(), this.dealerType_())
+  }
+
   protected readonly pricePerPackDefault_ = computed(() => {
     const table = this.table_()
     return table ? defaultPricePerPack(table.rows, this.mapping_()) : false
@@ -192,7 +226,8 @@ export class FileImportComponent {
         return cleanProductRows(table.rows, mapping, {
           pricePerPack: this.pricePerPack_(),
           fileUnit: this.fileUnit_(),
-          rowUnits: this.rowUnits_()
+          rowUnits: this.rowUnits_(),
+          ...(this.priceIncludesVat_() ? { withoutVat: this.withoutVat_() } : {})
         })
       case 'suppliers':
         return cleanSupplierRows(table.rows, mapping)
@@ -344,6 +379,10 @@ export class FileImportComponent {
     this.pricePerPackChoice_.set(!this.pricePerPack_())
   }
 
+  protected toggleIncludesVat(): void {
+    this.priceIncludesVatChoice_.set(!this.priceIncludesVat_())
+  }
+
   protected leftOutText_(): string {
     const names = this.leftOut_()
     if (!names.length) return ''
@@ -406,6 +445,7 @@ export class FileImportComponent {
       this.mapping_.set(guessColumns(this.kind_(), table.header))
       this.supplierId_.set('')
       this.pricePerPackChoice_.set(null)
+      this.priceIncludesVatChoice_.set(null)
       this.fileUnit_.set('')
       this.rowUnits_.set({})
     } catch (err) {
@@ -427,6 +467,7 @@ export class FileImportComponent {
     this.table_.set(null)
     this.mapping_.set([])
     this.pricePerPackChoice_.set(null)
+    this.priceIncludesVatChoice_.set(null)
     this.fileUnit_.set('')
     this.rowUnits_.set({})
     this.leftOut_.set([])

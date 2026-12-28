@@ -196,6 +196,24 @@
           [canAddSupplier]="invoice.suggestedSupplierId === '' && !!invoice.header.supplierName"
           (addSupplier)="addPrintedSupplier($event)"
         />
+        @if (vatGapText_()) {
+          <p class="import-message import-message--warning" role="status" data-testid="import-vat-gap">
+            {{ vatGapText_() }}
+          </p>
+        }
+        @if (isZeroVatAsked_()) {
+          <div class="import-message import-message--warning" role="status" data-testid="import-zero-vat">
+            <p>{{ 'import_zero_vat_ask' | translatePipe }}</p>
+            <div class="c-cluster">
+              <button type="button" class="c-btn-ghost" data-testid="import-zero-vat-yes" (click)="answerZeroVat(true)">
+                {{ 'import_zero_vat_yes' | translatePipe }}
+              </button>
+              <button type="button" class="c-btn-ghost" data-testid="import-zero-vat-no" (click)="answerZeroVat(false)">
+                {{ 'import_zero_vat_no' | translatePipe }}
+              </button>
+            </div>
+          </div>
+        }
       }
 
       <section class="import-preview c-stack c-glass-panel" data-testid="import-preview">
@@ -301,6 +319,20 @@
                       >
                         {{ formatMoney(item.savePrice) }} {{ 'import_vat_net_note' | translatePipe }}
                       </span>
+                    }
+                    @if (showStrip_()) {
+                      <label
+                        class="c-chip c-chip--toggle c-chip--sm"
+                        [appTooltip]="'vat_zero_rated_hint' | translatePipe"
+                      >
+                        <input
+                          type="checkbox"
+                          data-testid="import-vat-zero"
+                          [checked]="item.vatZeroRated"
+                          (change)="setVatZeroRated(item.row.id, $event)"
+                        />
+                        <span>{{ 'vat_zero_rated' | translatePipe }}</span>
+                      </label>
                     }
                     @if (item.invoiceUnit !== null) {
                       <span

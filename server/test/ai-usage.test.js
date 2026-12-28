@@ -65,6 +65,13 @@ const rows = async () => {
   return testDb().collection('aiUsage').find({}).toArray();
 };
 
+/** The spent-quota mark is saved without waiting; a late save would mark the model spent in the next test. */
+const quotaMarkSaved = () =>
+  vi.waitFor(async () => {
+    const saved = await testDb().collection('GEMINI_USAGE').countDocuments({ exhausted: { $exists: true } });
+    expect(saved).toBe(1);
+  }, { timeout: 5000 });
+
 describe('the ledger row', () => {
   it('records tokens, cost and day for a successful call', async () => {
     fetchMock.mockResolvedValue(jsonResponse(200, OK_WITH_USAGE));
@@ -181,6 +188,7 @@ describe('failures write one row with ok:false', () => {
     const all = await rows();
     expect(all).toHaveLength(1);
     expect(all[0]).toMatchObject({ ok: false, errorCode: 'quota' });
+    await quotaMarkSaved();
   });
 
   it('unreadable body', async () => {
@@ -207,6 +215,7 @@ describe('no HTTP call, no row', () => {
     expect((await call(fakeLog())).kind).toBe('all_exhausted');
     expect(fetchMock).toHaveBeenCalledTimes(1);
     expect(await rows()).toHaveLength(1);
+    await quotaMarkSaved();
   });
 
   it('a known-exhausted model with a next one writes nothing for the refused call', async () => {
@@ -217,6 +226,7 @@ describe('no HTTP call, no row', () => {
     expect((await call(fakeLog(), { model: DEFAULT_MODELS[0] })).kind).toBe('model_exhausted');
     expect(fetchMock).toHaveBeenCalledTimes(1);
     expect(await rows()).toHaveLength(1);
+    await quotaMarkSaved();
   });
 });
 

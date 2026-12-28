@@ -56,6 +56,24 @@ function build(
 }
 
 describe('reorder-suggestions.util', () => {
+  it('orders 3 kg missing in 1 kg bags for 13.20, not in a 25 kg sack for 100', () => {
+    const flour = product({
+      sources: [
+        { supplierId: 's1', price: 4 },
+        { supplierId: 's2', price: 4.4 }
+      ],
+      purchaseOptions: [
+        { unitSymbol: 'שק', conversionRate: 25, uom: 'kg', supplierIds: ['s1'] },
+        { unitSymbol: 'שקית', conversionRate: 1, uom: 'kg', supplierIds: ['s2'] }
+      ]
+    })
+    const [line] = build([flour], [{ productId: 'p1', baseQuantity: 7, countedAt: NOW }]).lines
+    expect(line.supplierId).toBe('s2')
+    expect(itemFor(line, line.supplierId, null).cost).toBeCloseTo(13.2, 9)
+    // never counted: no quantity is known, so the price per unit decides
+    expect(build([flour], []).lines[0].supplierId).toBe('s1')
+  })
+
   it('suggests par minus on hand', () => {
     const { lines } = build([product()], [{ productId: 'p1', baseQuantity: 4, countedAt: NOW }])
     expect(lines).toHaveSize(1)
@@ -252,7 +270,7 @@ describe('reorder-suggestions.util', () => {
       product({
         sources: [
           { supplierId: 's1', price: 7 },
-          { supplierId: 's2', price: 5, packSize: 25, packUnit: 'שק', packPrice: 100 }
+          { supplierId: 's2', price: 5, packSize: 25, packUnit: 'שק', packPrice: 40 }
         ]
       }),
       product({
@@ -288,5 +306,19 @@ describe('reorder-suggestions.util', () => {
       { id: 'p2', supplierId: 's1', qty: 8, pack: { count: 2, size: 4, unit: 'box' } }
     ])
     expect(cardsOf(staff).map((i) => i.cost)).toEqual([null, null])
+  })
+
+  it('staff cannot weigh whole packs: without prices the supplier is the lowest per unit, for any quantity', () => {
+    const p1 = product({
+      sources: [
+        { supplierId: 's1', price: 7 },
+        { supplierId: 's2', price: 5, packSize: 25, packUnit: 'שק' }
+      ]
+    })
+    const hidden = { ...p1, sources: [{ supplierId: 's2' }, { supplierId: 's1' }] as Product['sources'] }
+    const existing = new Set(['s1', 's2'])
+    // 6 kg: 42 at s1, a 125 sack at s2.
+    expect(chooseReorderSupplier(p1, existing, 6)).toBe('s1')
+    expect(chooseReorderSupplier(hidden, existing, 6)).toBe('s2')
   })
 })

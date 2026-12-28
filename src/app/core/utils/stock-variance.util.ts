@@ -6,7 +6,7 @@ import type { StockCount } from '@schemas/entities/stock-count.schema'
 import { computeEventPlan } from '../engine/event-plan.engine'
 import type { UnitConversion } from '../engine/event-plan.types'
 import { cleanFloat } from '../engine/rounding'
-import { toBase } from '../engine/units'
+import { lineToBuy } from './product-line-cost.util'
 import { convertWithinFamily, normalizeUnit } from '@schemas/units/to-base'
 import { dishComponentsOf } from '@schemas/entities/menu-dish.schema'
 import { isoFromCountedAt } from './stock-count.util'
@@ -171,8 +171,9 @@ function theoreticalUsage(
       if (!ok) break
       if (c.kind === 'product') {
         const product = products.get(c.id)
-        const base = product ? toBase(sales.sold * c.amount, c.unit, product, input.units) : null
-        if (product && base !== null) staged.set(product._id, (staged.get(product._id) ?? 0) + base)
+        // The same reading as the dish's cost: the trim of a weighed amount left the shelf too.
+        const used = product ? lineToBuy(product, { amount: sales.sold * c.amount, unit: c.unit }, input.units) : null
+        if (product && used !== null) staged.set(product._id, (staged.get(product._id) ?? 0) + used)
         else ok = false
       } else {
         const recipe = recipes.get(c.id)

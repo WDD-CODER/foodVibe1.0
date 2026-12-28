@@ -65,6 +65,7 @@ export class ProductDataService extends BaseEntityDataService<Product> {
       purchaseOptions: (legacy.purchaseOptions ?? []) as Product['purchaseOptions'],
       pendingUnits: legacy.pendingUnits,
       categories,
+      ...(typeof legacy.vatZeroRated === 'boolean' ? { vatZeroRated: legacy.vatZeroRated } : {}),
       yieldFactor: legacy.yieldFactor ?? 1,
       allergens: (legacy.allergens ?? []) as string[],
       minStockLevel: legacy.minStockLevel ?? 0,

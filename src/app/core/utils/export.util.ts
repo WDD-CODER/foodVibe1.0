@@ -97,6 +97,11 @@ export function roundExportNumber(value: number): number {
   return Math.round(value * 100) / 100
 }
 
+/** An amount beside its unit: 2 decimals, but a small amount (0.004 kg) keeps its digits instead of becoming 0. */
+export function roundExportAmount(value: number): number {
+  return value > 0 && value < 0.1 ? Number(value.toPrecision(3)) : roundExportNumber(value)
+}
+
 /** Format a number for display in export (2 decimals). */
 export function formatExportNumber(value: number): string {
   return roundExportNumber(value).toFixed(2)

@@ -44,10 +44,18 @@ import { canSwitchArea, dueAreas, shelfOrder, type CoveringCount, type DueArea }
 import { StockAreasDialogComponent } from './stock-areas-dialog/stock-areas-dialog.component'
 import type { StockArea } from '@schemas/entities/stock-area.schema'
 import { StockAreaEditorComponent } from './stock-area-editor/stock-area-editor.component'
-import { toBase } from 'src/app/core/engine/units'
+import { toBase, unitNeedsSupplier } from '@schemas/units/to-base'
 import { normalizeHebrew } from 'src/app/core/utils/recipe-match.util'
 import { warnBeforeUnload } from 'src/app/core/utils/leave-warning.util'
-import { belowMinimum, countedAtFromIso, isoFromCountedAt, unitOptionsFor } from 'src/app/core/utils/stock-count.util'
+import {
+  belowMinimum,
+  countedAtFromIso,
+  isoFromCountedAt,
+  unitOptionsFor,
+  unitPickLabel,
+  unitPicksFor,
+  unitPickValue
+} from 'src/app/core/utils/stock-count.util'
 import { KitchenStateService } from '@services/kitchen-state.service'
 import { LoggingService } from '@services/logging.service'
 import { OfflineSyncService, OFFLINE_RETRY_MS } from '@services/offline-sync.service'
@@ -76,10 +84,14 @@ interface RowState {
   counted: boolean
   amount: number
   unit: string
+  /** Whose unit it is, when suppliers use one unit name for different sizes. */
+  supplierId?: string
   /** Plan 651: the unit word the person said when the product has no such unit; the row is not counted until a unit is picked. */
   fix?: string
   /** Plan 654: no unit was said or read — the row waits, uncounted, and asks which unit; never the base unit. */
   choose?: boolean
+  /** With `choose`: the unit is known, only whose it is is asked. It is saved with the draft, so the line is never lost. */
+  chooseOf?: string
 }
 
 /** The value of the add-unit option in the unit dropdown. */
@@ -255,8 +267,15 @@ export class StockCountComponent implements OnInit {
   protected readonly finalizeWhy_ = computed<string | null>(() => {
     if (!this.dateOk_()) return 'why_count_date_invalid'
     if (this.unsent_()) return 'offline_finalize_blocked'
+    if (this.waitingIds_().length > 0) return 'why_count_rows_waiting'
     return this.countedCount_() === 0 ? 'why_nothing_counted' : null
   })
+  /** The rows that wait for a unit: they are not counted, so closing the count now would lose them. */
+  private readonly waitingIds_ = computed(() =>
+    this.products_()
+      .map((p) => p._id)
+      .filter((id) => this.needsAction_(this.rows_()[id]))
+  )
   /** Plan 655: true below the desktop breakpoint; set from the media query and kept in step with it. */
   protected readonly narrow_ = signal(typeof window !== 'undefined' && window.matchMedia(NARROW_QUERY).matches)
   /** Plan 657: true on a phone (≤ `$break-phone-max`); sizes the counted mark. */
@@ -312,7 +331,7 @@ export class StockCountComponent implements OnInit {
   /** The edit button: the owner's, and only while one area is chosen. */
   protected readonly canEditArea_ = computed(() => this.isOwner_() && !this.areasFailed_() && this.area_() !== null)
   protected readonly areaEmpty_ = computed(() => this.area_() !== null && this.sheetProducts_().length === 0)
-  protected readonly countedIds_ = computed(() => this.countedLinesSig_().map((l) => l.productId))
+  protected readonly countedIds_ = computed(() => this.sheetLines_().map((l) => l.productId))
   private readonly due_ = computed<DueArea[]>(() => {
     const counts = this.finalCounts_()
     return counts ? dueAreas(this.areas_(), counts, Date.now()) : []
@@ -455,10 +474,22 @@ export class StockCountComponent implements OnInit {
       this.products_().map((p) => [
         p._id,
         // Plan 651 (unit-dropdown-add): every dropdown ends with the add-unit option.
-        [...unitOptionsFor(p).map((u) => ({ value: u, label: u })), { value: ADD_UNIT, label: 'add_new_unit' }]
+        [...this.unitPicks_(p, unitOptionsFor(p)), { value: ADD_UNIT, label: 'add_new_unit' }]
       ])
     )
   )
+  /** The unit choices of a list; a unit whose size depends on the supplier names the supplier. */
+  private unitPicks_(product: Product, symbols: string[]): UnitOption[] {
+    return unitPicksFor(product, symbols, this.units_).map((pick) => ({
+      value: pick.value,
+      label: pick.supplierId ? this.pickLabel_(product, pick) : pick.unit
+    }))
+  }
+
+  private pickLabel_(product: Product, pick: { unit: string; supplierId?: string }): string {
+    return unitPickLabel(product, pick, this.units_, this.kitchen_.suppliersById_(), (key) => this.unitName_(key))
+  }
+
   /** The amount in the base unit, only for rows typed in another unit (every other row shows nothing). */
   protected readonly baseTextById_ = computed<Record<string, string>>(() => {
     const byId = new Map(this.products_().map((p) => [p._id, p]))
@@ -477,7 +508,7 @@ export class StockCountComponent implements OnInit {
     Object.fromEntries(
       this.products_().map((p) => [
         p._id,
-        [...unitChoicesFor(p).map((u) => ({ value: u, label: u })), { value: ADD_UNIT, label: 'add_new_unit' }]
+        [...this.unitPicks_(p, unitChoicesFor(p)), { value: ADD_UNIT, label: 'add_new_unit' }]
       ])
     )
   )
@@ -523,7 +554,7 @@ export class StockCountComponent implements OnInit {
 
   /** What would be saved right now; a change to it starts the autosave clock. */
   private readonly snapshotSig_ = computed(() => {
-    const lines = this.countedLinesSig_()
+    const lines = this.sheetLines_()
     // With nothing counted, looking into another area is not a change.
     return JSON.stringify([this.countedDate_(), lines, lines.length > 0 ? this.areaId_() : null])
   })
@@ -624,7 +655,7 @@ export class StockCountComponent implements OnInit {
   private async autosave_(): Promise<void> {
     if (this.saving_() || this.aiBusy_()) return
     if (!this.dateOk_()) return
-    if (this.countedCount_() === 0 && !this.draftId_()) {
+    if (this.sheetLines_().length === 0 && !this.draftId_()) {
       // Nothing left to send: an unsent copy of lines the person has since removed is dropped.
       this.offline_.remove(DRAFT_KIND, DRAFT_KEY)
       return
@@ -650,7 +681,7 @@ export class StockCountComponent implements OnInit {
       // Only the editor had changes: no count draft is made for them.
       if (!this.countChanged_()) return true
     }
-    if (this.countedCount_() === 0 && !this.draftId_()) return Promise.resolve(true)
+    if (this.sheetLines_().length === 0 && !this.draftId_()) return Promise.resolve(true)
     return this.run(false)
   }
 
@@ -683,7 +714,7 @@ export class StockCountComponent implements OnInit {
   /** The amount in the base unit, for display only; the server stores the real value. */
   private baseText_(product: Product, state: RowState): string | null {
     if (state.unit === product.baseUnit) return null
-    const base = toBase(state.amount, state.unit, product, this.units_)
+    const base = toBase(state.amount, state.unit, product, this.units_, state.supplierId)
     if (base === null) return null
     const f = formatQty(base, product.baseUnit)
     return `${f.qty} ${this.unitName_(f.unit)}`
@@ -699,12 +730,23 @@ export class StockCountComponent implements OnInit {
     this.patch_(product, { amount, counted: !row?.fix && !row?.choose })
   }
 
-  protected setUnit(product: Product, unit: string): void {
-    if (unit === ADD_UNIT) {
+  protected readonly unitValue_ = unitPickValue
+
+  /** `value` is a choice of the row's unit list. */
+  protected setUnit(product: Product, value: string): void {
+    if (value === ADD_UNIT) {
       void this.addUnitFor_(product)
       return
     }
-    this.patch_(product, { unit, counted: true, fix: undefined, choose: undefined })
+    const pick = unitPicksFor(product, unitOptionsFor(product), this.units_).find((p) => p.value === value)
+    this.patch_(product, {
+      unit: pick?.unit ?? value,
+      supplierId: pick?.supplierId,
+      counted: true,
+      fix: undefined,
+      choose: undefined,
+      chooseOf: undefined
+    })
   }
 
   /** Plan 651 (unit-dropdown-add): the add-unit window, as the product form opens it; the new unit is selected. */
@@ -728,7 +770,7 @@ export class StockCountComponent implements OnInit {
     this.setUnit(product, key)
   }
 
-  /** Plan 962: an AI row still waiting for the person: no unit was picked yet, so it is not counted. */
+  /** Plan 962: a row still waiting for the person (from the AI or an old draft): no unit was picked yet, so it is not counted. */
   protected needsAction_(state: RowState | undefined): boolean {
     return !!state && !state.counted && (state.fix !== undefined || !!state.choose)
   }
@@ -741,7 +783,8 @@ export class StockCountComponent implements OnInit {
     const rows = this.rows_()
     const ai = this.aiRows_()
     const rank = (id: string): number => {
-      if (ai.has(id)) return this.needsAction_(rows[id]) ? 0 : 1
+      if (this.needsAction_(rows[id])) return 0
+      if (ai.has(id)) return 1
       return rows[id]?.counted ? 2 : 3
     }
     // The sheet's order first; a chosen area does not hold every product.
@@ -752,8 +795,7 @@ export class StockCountComponent implements OnInit {
   /** Moves `ids` up; a row that waits for the person stays above the rest (plan 962). */
   private moveToTop_(ids: string[]): void {
     const rows = this.rows_()
-    const ai = this.aiRows_()
-    const waits = (id: string): number => Number(ai.has(id) && this.needsAction_(rows[id]))
+    const waits = (id: string): number => Number(this.needsAction_(rows[id]))
     this.topIds_.update((old) => [...ids, ...old.filter((id) => !ids.includes(id))].sort((a, b) => waits(b) - waits(a)))
   }
 
@@ -898,9 +940,9 @@ export class StockCountComponent implements OnInit {
 
   protected replaceWithSuggestion(productId: string): void {
     const entry = this.conflicts_().find((c) => c.productId === productId)
-    if (!entry) return
-    if (entry.line.unit === null) return
-    this.suggest_(productId, { ...entry.line, unit: entry.line.unit })
+    const product = this.products_().find((p) => p._id === productId)
+    if (!entry || !product) return
+    this.fill_(product, entry.line)
     this.keepOnSheet(productId)
   }
 
@@ -997,36 +1039,46 @@ export class StockCountComponent implements OnInit {
    */
   private place_(product: Product, line: StockExtractLine): boolean {
     const state = this.rows_()[product._id]
-    if (line.unit === null) {
-      // Plan 651: the product has no such unit — the amount waits, uncounted, with a note to pick a unit.
-      if (state?.counted) return false
-      this.errorProductId_.update((id) => (id === product._id ? null : id))
-      this.rows_.update((rows) => ({
-        ...rows,
-        [product._id]: line.unitMissing
-          ? { counted: false, amount: line.quantity, unit: '', choose: true }
-          : { counted: false, amount: line.quantity, unit: '', fix: line.spokenUnit ?? '' }
-      }))
-      this.aiRows_.update((set) => new Set(set).add(product._id))
-      this.leaveAreaFor_(product._id)
+    // A row that waits only to know whose unit it is holds a real amount: it is never replaced without asking.
+    if (!state?.counted && !state?.chooseOf) {
+      this.fill_(product, line)
       return true
     }
-    if (!state?.counted) {
-      this.leaveAreaFor_(product._id)
-      this.suggest_(product._id, { ...line, unit: line.unit })
-      return true
-    }
-    if (state.amount !== line.quantity || state.unit !== line.unit) {
+    const onSheet = { unit: state.chooseOf ?? state.unit, supplierId: state.supplierId }
+    const said = line.unit ?? line.spokenUnit
+    if (state.amount !== line.quantity || (said && onSheet.unit !== said)) {
       const entry: PendingConflict = {
         productId: product._id,
         name: product.nameHebrew,
-        onSheet: `${state.amount} ${this.unitName_(state.unit)}`,
-        suggested: `${line.quantity} ${this.unitName_(line.unit)}`,
+        onSheet: `${state.amount} ${this.pickLabel_(product, onSheet)}`,
+        suggested: `${line.quantity} ${this.unitName_(said)}`.trim(),
         line
       }
       this.conflicts_.update((list) => [...list.filter((c) => c.productId !== product._id), entry])
     }
     return false
+  }
+
+  /** Puts the suggestion on the row: counted, or waiting for the person when its unit is not clear. */
+  private fill_(product: Product, line: StockExtractLine): void {
+    this.leaveAreaFor_(product._id)
+    if (line.unit !== null && !unitNeedsSupplier(product, line.unit, this.units_)) {
+      this.suggest_(product._id, { ...line, unit: line.unit })
+      return
+    }
+    // Plan 651: the product has no such unit — the amount waits, uncounted, with a note to pick a unit. The same when
+    // "a box" was said and the suppliers' boxes differ: whose box is asked, like a unit that was not said.
+    let row: RowState = { counted: false, amount: line.quantity, unit: '', fix: line.spokenUnit ?? '' }
+    if (line.unit !== null) row = this.waitingFor_(line.quantity, line.unit)
+    else if (line.unitMissing) row = { counted: false, amount: line.quantity, unit: '', choose: true }
+    this.errorProductId_.update((id) => (id === product._id ? null : id))
+    this.rows_.update((rows) => ({ ...rows, [product._id]: row }))
+    this.aiRows_.update((set) => new Set(set).add(product._id))
+  }
+
+  /** A row whose unit is known but not whose: it waits, uncounted, until a supplier's unit is picked. */
+  private waitingFor_(amount: number, unit: string): RowState {
+    return { counted: false, amount, unit: '', choose: true, chooseOf: unit }
   }
 
   private suggest_(productId: string, line: StockExtractLine & { unit: string }): void {
@@ -1049,33 +1101,41 @@ export class StockCountComponent implements OnInit {
     }))
   }
 
-  private readonly countedLinesSig_ = computed(() => {
+  /** The lines a save sends: the counted rows, and those that only wait to know whose unit it is (the finish is blocked). */
+  private readonly sheetLines_ = computed<StockCountInput['lines']>(() => {
     const rows = this.rows_()
     return this.products_()
-      .filter((p) => rows[p._id]?.counted)
-      .map((p) => ({ productId: p._id, quantity: rows[p._id].amount, unit: rows[p._id].unit }))
+      .filter((p) => rows[p._id]?.counted || rows[p._id]?.chooseOf)
+      .map((p) => {
+        const { amount, unit, supplierId, chooseOf } = rows[p._id]
+        return { productId: p._id, quantity: amount, unit: chooseOf ?? unit, ...(supplierId && { supplierId }) }
+      })
   })
-
-  private countedLines_(): { productId: string; quantity: number; unit: string }[] {
-    return this.countedLinesSig_()
-  }
 
   private snapshot_(): string {
     return this.snapshotSig_()
+  }
+
+  /** A saved line on the sheet; one saved before its supplier was asked waits for the answer. */
+  private rowOf_(product: Product, line: StockCountInput['lines'][number]): RowState {
+    const { quantity: amount, unit, supplierId } = line
+    if (!supplierId && unitNeedsSupplier(product, unit, this.units_)) return this.waitingFor_(amount, unit)
+    return { counted: true, amount, unit, ...(supplierId && { supplierId }) }
   }
 
   private applyDraft_(draft: StockCount | null): void {
     const known = new Map(this.kitchen_.products_().map((p) => [p._id, p]))
     const rows: Record<string, RowState> = {}
     for (const line of draft?.lines ?? []) {
-      if (known.has(line.productId)) rows[line.productId] = { counted: true, amount: line.quantity, unit: line.unit }
+      const product = known.get(line.productId)
+      if (product) rows[line.productId] = this.rowOf_(product, line)
     }
     this.rows_.set(rows)
     this.draftId_.set(draft?._id ?? null)
     this.draftSavedAt_.set(draft ? (draft.updatedAt ?? null) : null)
     this.countedDate_.set(draft ? isoFromCountedAt(draft.countedAt) : todayIso())
     this.errorProductId_.set(null)
-    this.topIds_.set([])
+    this.topIds_.set(this.waitingIds_())
     this.aiRows_.set(new Set())
     this.conflicts_.set([])
     this.unmatched_.set([])
@@ -1104,9 +1164,11 @@ export class StockCountComponent implements OnInit {
     const known = new Map(this.kitchen_.products_().map((p) => [p._id, p]))
     const rows: Record<string, RowState> = {}
     for (const line of kept.input.lines) {
-      if (known.has(line.productId)) rows[line.productId] = { counted: true, amount: line.quantity, unit: line.unit }
+      const product = known.get(line.productId)
+      if (product) rows[line.productId] = this.rowOf_(product, line)
     }
     this.rows_.set(rows)
+    this.topIds_.set(this.waitingIds_())
     this.countedDate_.set(isoFromCountedAt(kept.input.countedAt))
     this.source_.set(kept.input.source ?? 'manual')
     this.draftIds_.set(kept.input.draftIds ?? [])
@@ -1124,7 +1186,7 @@ export class StockCountComponent implements OnInit {
     if (this.saving_()) return false
     this.saving_.set(true)
     this.errorProductId_.set(null)
-    const lines = this.countedLines_()
+    const lines = this.sheetLines_()
     const areaId = this.areaId_()
     const input: StockCountInput = {
       countedAt: countedAtFromIso(this.countedDate_(), Date.now()),

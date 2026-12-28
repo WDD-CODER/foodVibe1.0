@@ -327,6 +327,12 @@ describe('CookViewPage', () => {
           ;(fixture.componentInstance as unknown as { setQuantity: (v: number) => void }).setQuantity(qty)
           fixture.detectChanges()
         },
+        pickUnit(index: number, unit: string) {
+          ;(
+            fixture.componentInstance as unknown as { setUnitOverride: (i: number, u: string) => void }
+          ).setUnitOverride(index, unit)
+          fixture.detectChanges()
+        },
         scaleTo(index: number, typed: number) {
           const page = fixture.componentInstance as unknown as {
             startSetByIngredient: (i: number) => void
@@ -367,6 +373,13 @@ describe('CookViewPage', () => {
       expect(t.lit()).toEqual([])
       expect(t.amounts()).toEqual(['3,400', '1,700', '1,360', '170'])
       expect(t.units()).toEqual(['gram', 'gram', 'gram', 'ml'])
+    })
+
+    it('never prints a small amount as 0, also in a unit the cook picked', async () => {
+      const t = await open(dish([[0.0004, 'kg']]))
+      expect([t.amounts(), t.units()]).toEqual([['0.4'], ['gram']])
+      t.pickUnit(0, 'kg')
+      expect([t.amounts(), t.units()]).toEqual([['0.0004'], ['kg']])
     })
 
     it('scales to exactly the grams typed when the shown number was rounded', async () => {

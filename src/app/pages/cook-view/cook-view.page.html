@@ -489,8 +489,8 @@
                     }
                   </span>
                   <span class="cv-ing-amt cv-num"
-                    >{{ isDecimalUnit(getDisplayUnit(i, row)) ? (getDisplayAmount(i, row) | number: '1.0-3') :
-                    (getDisplayAmount(i, row) | formatQuantity) }}</span
+                    >{{ isDecimalUnit(getDisplayUnit(i, row)) && getDisplayAmount(i, row) >= 0.001 ?
+                    (getDisplayAmount(i, row) | number: '1.0-3') : (getDisplayAmount(i, row) | formatQuantity) }}</span
                   >
                   <span class="cv-ing-unit">
                     {{ getDisplayUnit(i, row) | translatePipe }} @if (row.availableUnits.length > 1) {

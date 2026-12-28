@@ -2,7 +2,14 @@ import type { Ingredient } from '@models/ingredient.model'
 import type { Product } from '@models/product.model'
 import type { Recipe } from '@models/recipe.model'
 import { optionRateInBase } from '../utils/purchase-option-rate.util'
-import { isRecipeMeasureUnit } from '../utils/supplier-unit.util'
+import {
+  isLineCostEstimated,
+  lineInBase,
+  lineToBuy,
+  recipeLineCost,
+  recipeLineCostAt,
+  type ProductLine
+} from '../utils/product-line-cost.util'
 import type {
   DishCost,
   EngineError,
@@ -14,10 +21,10 @@ import type {
   RawLine,
   RawLineStatus
 } from './event-plan.types'
-import { PRICE_CHOICE_FROM } from '@models/menu-event.model'
+import { PRICE_CHOICE_FROM, UNPICKED_FROM, type SupplierMove } from '@models/menu-event.model'
 import { roundPortions } from './rounding'
-import { cheapestSupplier, chooseSupplier, isPriceHidden } from './supplier-choice'
-import { normalizeUnit, toBase, toYield } from './units'
+import { cheapestSupplier, chooseSupplier, isPriceHidden, joinSameSupplier, purchaseAt } from './supplier-choice'
+import { normalizeUnit, toYield } from './units'
 
 /** One ingredient row's amount, before it is merged into a raw line. */
 interface Contribution {
@@ -26,7 +33,12 @@ interface Contribution {
   product: Product | null
   name: string
   unit: string
+  /** The amount as the recipe writes it, in `unit`. */
   net: number
+  /** What has to be bought for it, in `unit` (trim included). */
+  buy: number
+  /** The recipe's own product row, priced after the walk; missing = not a product with a known amount. */
+  line?: ProductLine
   status: RawLineStatus
   /** The recipe whose ingredient row this came from. */
   recipeId: string
@@ -41,6 +53,9 @@ interface LineAcc {
   name: string
   unit: string
   net: number
+  buy: number
+  /** The sum of its contributions' costs; null as soon as one has none. */
+  cost: number | null
   status: RawLineStatus
   dishIds: Set<string>
   recipeIds: Set<string>
@@ -49,13 +64,16 @@ interface LineAcc {
 
 interface Price {
   supplierId: string | null
-  perBase: number | null
+  /** The supplier the event itself chose to price this item by; null = the recipe line's own price rule. */
+  pricedAt: string | null
   /** Plan 536: the supplier the recipes use, before an event move. */
   recipeSupplierId: string | null
   /** Plan 536: set when the event moved this item from that supplier. */
   movedFrom: string | null
-  /** Plan 805: the supplier the recipe line picked (null = none, so the average); never the cheapest order supplier. */
-  chosen?: string | null
+  /** Nobody chose the supplier: neither a recipe line nor the event. */
+  isAuto: boolean
+  /** The `fromSupplierId` this item's move is stored under. */
+  moveKey: string
 }
 
 interface ItemContext {
@@ -92,77 +110,116 @@ export function computeEventPlan(input: EventPlanInput): EventPlan {
 
   const moves = input.event.supplierMoves ?? []
 
+  /** Plan 805: the supplier a recipe line picks (null = none, so the average); it is what a line is merged by. */
+  const chosenOf = (product: Product, supplierId?: string | null): string | null =>
+    chooseSupplier(product, supplierId).supplierId
+
+  /** What the whole event buys of a product, per recipe pick (null = none picked). Complete only after the walk. */
+  const boughtOf = (product: Product): { chosen: string | null; qty: number }[] =>
+    [...lines.values()]
+      .filter((l) => l.status === 'ok' && l.productId === product._id)
+      .map((l) => ({ chosen: l.recipeSupplierId, qty: l.buy }))
+
+  /**
+   * The supplier for the unpicked amount: where it adds least to what the event already buys there, in whole packs.
+   * `isUnmoved`: as if the event had no moves (what a moved amount is said to come from).
+   */
+  const autoSupplierOf = (product: Product, isUnmoved = false): string | null => {
+    const already = new Map<string, number>()
+    let qty = 0
+    for (const part of boughtOf(product)) {
+      if (!part.chosen) {
+        qty += part.qty
+        continue
+      }
+      const supplierId = isUnmoved ? part.chosen : priceOf(product, part.chosen).supplierId
+      if (supplierId) already.set(supplierId, (already.get(supplierId) ?? 0) + part.qty)
+    }
+    return cheapestSupplier(product, { qty, already })?.supplierId ?? null
+  }
+
+  /**
+   * The event's move for the unpicked amount. Its own entry (UNPICKED_FROM) holds whatever supplier the quantity makes
+   * cheapest. Moves saved before that key existed carry the automatic supplier of that time, always the lowest price
+   * per base unit: such an entry counts while no recipe line of the event picks that supplier (else it is that line's
+   * move). An entry from any other supplier is left over from a dish that picked it, and is not ours.
+   */
+  const unpickedMoveOf = (product: Product): SupplierMove | undefined => {
+    const own = moves.filter((m) => m.productId === product._id)
+    const cheapest = cheapestSupplier(product)?.supplierId
+    const isPicked = boughtOf(product).some((part) => part.chosen === cheapest)
+    return (
+      own.find((m) => m.fromSupplierId === UNPICKED_FROM) ??
+      (isPicked ? undefined : own.find((m) => m.fromSupplierId === cheapest))
+    )
+  }
+
+  /** Call only after the walk: the automatic supplier depends on the event's whole quantity. */
   const priceOf = (product: Product, chosenSupplierId?: string | null): Price => {
     const cacheKey = `${product._id}|${chosenSupplierId ?? ''}`
     const cached = priceCache.get(cacheKey)
     if (cached) return cached
     // Plan 805: the cost is the one price rule (the average unless a supplier is chosen); the order still goes to
-    // the chosen supplier, else the cheapest one (orders keep ordering from the cheapest).
+    // the chosen supplier, else the cheapest one for the event's quantity.
     const choice = chooseSupplier(product, chosenSupplierId)
-    const orderSupplierId = choice.supplierId ?? cheapestSupplier(product)?.supplierId ?? null
+    const orderSupplierId = choice.supplierId ?? autoSupplierOf(product)
     let price: Price = {
       supplierId: orderSupplierId,
-      perBase: choice.pricePerBaseUnit,
+      pricedAt: null,
       recipeSupplierId: orderSupplierId,
-      movedFrom: null
-    }
-    if (price.perBase == null) {
-      for (const opt of product.purchaseOptions ?? []) {
-        if (!(opt.priceOverride != null && opt.priceOverride > 0)) continue
-        const rate = optionRateInBase(product, opt, units)
-        if (rate > 0) {
-          price = { supplierId: null, perBase: opt.priceOverride / rate, recipeSupplierId: null, movedFrom: null }
-          break
-        }
-      }
+      movedFrom: null,
+      isAuto: !choice.supplierId,
+      moveKey: choice.supplierId ?? UNPICKED_FROM
     }
     // Plan 536: an event move applies only when the target supplier still has a positive (or hidden) price on the product.
-    const recipeSupplier = price.recipeSupplierId
-    const move = recipeSupplier
-      ? moves.find((m) => m.productId === product._id && m.fromSupplierId === recipeSupplier)
-      : undefined
+    const move = choice.supplierId
+      ? moves.find((m) => m.productId === product._id && m.fromSupplierId === choice.supplierId)
+      : unpickedMoveOf(product)
+    let isMoved = false
     if (move) {
       const target = targetSource(product, move.toSupplierId)
       if (target) {
+        isMoved = true
+        const from = move.fromSupplierId === UNPICKED_FROM ? autoSupplierOf(product, true) : move.fromSupplierId
         price = {
+          moveKey: move.fromSupplierId,
           supplierId: move.toSupplierId,
-          perBase: target.price ?? null,
-          recipeSupplierId: recipeSupplier,
-          movedFrom: recipeSupplier
+          pricedAt: move.toSupplierId,
+          recipeSupplierId: from,
+          movedFrom: from === move.toSupplierId && !choice.supplierId ? null : from,
+          isAuto: false
         }
       }
     }
     // Plan 805: the event's price choice for this product («ממוצע» is the default = no entry). A regular move above wins.
-    if (!price.movedFrom) {
+    if (!isMoved) {
       const pick = moves.find((m) => m.productId === product._id && m.fromSupplierId === PRICE_CHOICE_FROM)
       const target = pick ? targetSource(product, pick.toSupplierId) : null
       if (pick && pick.toSupplierId === PRICE_CHOICE_FROM) {
         // Plan 815: a stored average choice (from 811) reads as no pick: the line orders at the cheapest supplier's price.
-        const cheapest = cheapestSupplier(product)
+        const qty = boughtOf(product).reduce((sum, part) => sum + part.qty, 0)
+        const cheapest = cheapestSupplier(product, { qty })
         if (cheapest) {
           price = {
+            ...price,
             supplierId: cheapest.supplierId,
-            perBase: cheapest.price,
-            recipeSupplierId: price.recipeSupplierId,
-            movedFrom: null
+            pricedAt: cheapest.supplierId,
+            isAuto: true
           }
         }
       } else if (pick && target) {
-        price = {
-          supplierId: pick.toSupplierId,
-          perBase: target.price ?? null,
-          recipeSupplierId: price.recipeSupplierId,
-          movedFrom: null
-        }
+        price = { ...price, supplierId: pick.toSupplierId, pricedAt: pick.toSupplierId, isAuto: false }
       }
     }
-    // `chosen` is what the recipes pick (a supplier id, or null for the average); it is what a line is merged by.
-    const result: Price = { ...price, chosen: choice.basis === 'supplier' ? choice.supplierId : null }
-    priceCache.set(cacheKey, result)
-    return result
+    priceCache.set(cacheKey, price)
+    return price
   }
 
-  const wasteDivisor = (product: Product): number => (product.yieldFactor > 0 ? product.yieldFactor : 1)
+  /** The recipe page's own line cost; an event's price choice only changes which supplier the same food is priced at. */
+  const costOf = (product: Product, line: ProductLine): number | null => {
+    const { pricedAt } = priceOf(product, line.supplierId)
+    return pricedAt ? recipeLineCostAt(product, line, pricedAt, units) : recipeLineCost(product, line, units)
+  }
 
   const addError = (ctx: ItemContext, error: EngineError): void => {
     ctx.errored = true
@@ -213,6 +270,7 @@ export function computeEventPlan(input: EventPlanInput): EventPlan {
         name,
         unit,
         net: amount,
+        buy: amount,
         status: 'unlinked',
         recipeId: recipe._id,
         recipeSupplierId: null
@@ -222,7 +280,8 @@ export function computeEventPlan(input: EventPlanInput): EventPlan {
 
     const product = ing.type === 'recipe' ? undefined : productsById.get(ref)
     if (product) {
-      const base = toBase(amount, unit, product, units)
+      const line: ProductLine = { amount, unit, supplierId: ing.supplierId }
+      const base = lineInBase(product, line, units)
       if (base == null) {
         ctx.contributions.push({
           key: `${product._id}|${normalizeUnit(unit)}`,
@@ -231,12 +290,13 @@ export function computeEventPlan(input: EventPlanInput): EventPlan {
           name: product.nameHebrew,
           unit,
           net: amount,
+          buy: amount,
           status: 'no_conversion',
           recipeId: recipe._id,
           recipeSupplierId: null
         })
       } else {
-        const recipeSupplierId = priceOf(product, ing.supplierId).chosen ?? null
+        const recipeSupplierId = chosenOf(product, ing.supplierId)
         ctx.contributions.push({
           key: `${product._id}|${recipeSupplierId ?? ''}`,
           productId: product._id,
@@ -244,6 +304,8 @@ export function computeEventPlan(input: EventPlanInput): EventPlan {
           name: product.nameHebrew,
           unit: product.baseUnit || 'gram',
           net: base,
+          buy: lineToBuy(product, line, units) ?? base,
+          line,
           status: 'ok',
           recipeId: recipe._id,
           recipeSupplierId
@@ -290,11 +352,15 @@ export function computeEventPlan(input: EventPlanInput): EventPlan {
       name: (ing.nameSnapshot ?? '').trim() || ref,
       unit,
       net: amount,
+      buy: amount,
       status: 'deleted',
       recipeId: recipe._id,
       recipeSupplierId: null
     })
   }
+
+  /** Dishes are priced after the walk, when the event's quantity of every product is known. */
+  const toPrice: { dishCost: DishCost; contributions: Contribution[] }[] = []
 
   input.event.sections.forEach((section) => {
     section.items.forEach((item, index) => {
@@ -334,8 +400,9 @@ export function computeEventPlan(input: EventPlanInput): EventPlan {
         walk(recipe, portions / recipe.yieldAmount, [recipe._id], ctx)
       }
 
-      let cost = 0
-      let partial = ctx.errored
+      const dishCost: DishCost = { itemKey, recipeId: recipe._id, cost: 0, partial: ctx.errored }
+      dishCosts.push(dishCost)
+      toPrice.push({ dishCost, contributions: ctx.contributions })
       for (const c of ctx.contributions) {
         ingredientLines.push({
           productId: c.productId,
@@ -346,8 +413,10 @@ export function computeEventPlan(input: EventPlanInput): EventPlan {
           ownerId: c.recipeId
         })
         const acc = lines.get(c.key)
-        if (acc) acc.net += c.net
-        else {
+        if (acc) {
+          acc.net += c.net
+          acc.buy += c.buy
+        } else {
           lines.set(c.key, {
             key: c.key,
             productId: c.productId,
@@ -355,6 +424,8 @@ export function computeEventPlan(input: EventPlanInput): EventPlan {
             name: c.name,
             unit: c.unit,
             net: c.net,
+            buy: c.buy,
+            cost: 0,
             status: c.status,
             dishIds: new Set(),
             recipeIds: new Set(),
@@ -364,14 +435,28 @@ export function computeEventPlan(input: EventPlanInput): EventPlan {
         const line = lines.get(c.key) as LineAcc
         line.dishIds.add(recipe._id)
         line.recipeIds.add(c.recipeId)
-
-        const perBase = c.status === 'ok' && c.product ? priceOf(c.product, c.recipeSupplierId).perBase : null
-        if (perBase == null || !c.product) partial = true
-        else cost += (c.net / wasteDivisor(c.product)) * perBase
       }
-      dishCosts.push({ itemKey, recipeId: recipe._id, cost, partial })
     })
   })
+
+  for (const { dishCost, contributions } of toPrice) {
+    for (const c of contributions) {
+      const cost = c.product && c.line ? costOf(c.product, c.line) : null
+      const acc = lines.get(c.key) as LineAcc
+      acc.cost = acc.cost == null || cost == null ? null : acc.cost + cost
+      if (cost == null) dishCost.partial = true
+      else dishCost.cost += cost
+      if (
+        c.product &&
+        c.line &&
+        !priceOf(c.product, c.line.supplierId).pricedAt &&
+        isLineCostEstimated(c.product, c.line)
+      ) {
+        dishCost.partial = true
+        addMissing({ kind: 'unpriced', productId: c.productId ?? undefined, name: c.name, recipeIds: [c.recipeId] })
+      }
+    }
+  }
 
   const rawLines: RawLine[] = []
   for (const acc of lines.values()) {
@@ -398,7 +483,7 @@ export function computeEventPlan(input: EventPlanInput): EventPlan {
       continue
     }
     const product = acc.product
-    const buyQty = acc.net / wasteDivisor(product)
+    const buyQty = acc.buy
     const price = priceOf(product, acc.recipeSupplierId)
     const line: RawLine = {
       productId: acc.productId,
@@ -409,19 +494,14 @@ export function computeEventPlan(input: EventPlanInput): EventPlan {
       supplierId: price.supplierId,
       recipeSupplierId: price.recipeSupplierId,
       movedFrom: price.movedFrom,
-      lineCost: price.perBase == null ? null : buyQty * price.perBase,
+      lineCost: acc.cost,
       dishIds,
-      status: 'ok'
+      status: 'ok',
+      ...(price.isAuto ? { isAutoSupplier: true } : {}),
+      moveKeys: [price.moveKey]
     }
-    const baseKey = normalizeUnit(product.baseUnit || 'gram')
-    for (const opt of product.purchaseOptions ?? []) {
-      if (normalizeUnit(opt.unitSymbol) === baseKey || isRecipeMeasureUnit(opt.unitSymbol)) continue
-      const rate = optionRateInBase(product, opt, units)
-      if (rate > 0) {
-        line.purchase = { unit: opt.unitSymbol, count: buyQty / rate }
-        break
-      }
-    }
+    const purchase = purchaseAt(product, price.supplierId, buyQty, (o) => optionRateInBase(product, o, units))
+    if (purchase) line.purchase = purchase
     rawLines.push(line)
     if (line.lineCost == null) {
       addMissing({ kind: 'unpriced', productId: product._id, name: acc.name, recipeIds: [...acc.recipeIds] })
@@ -431,7 +511,16 @@ export function computeEventPlan(input: EventPlanInput): EventPlan {
   const eventFoodCost = dishCosts.reduce((sum, d) => sum + d.cost, 0)
   const partial = dishCosts.some((d) => d.partial) || errors.length > 0 || missing.length > 0
 
-  return { rawLines, prepLines, ingredientLines, dishCosts, eventFoodCost, partial, missing, errors }
+  return {
+    rawLines: joinSameSupplier(rawLines),
+    prepLines,
+    ingredientLines,
+    dishCosts,
+    eventFoodCost,
+    partial,
+    missing,
+    errors
+  }
 }
 
 interface MiseRow {

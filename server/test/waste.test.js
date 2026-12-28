@@ -61,6 +61,16 @@ describe('POST /', () => {
     })
   })
 
+  it('converts a wasted box by the supplier it belongs to', async () => {
+    await testDb().collection('products').insertOne({ ...base('salmon', 'b1'), nameHebrew: 'סלמון', baseUnit: 'kg', purchaseOptions: [
+      { unitSymbol: 'ארגז', conversionRate: 5, supplierIds: ['a'] },
+      { unitSymbol: 'ארגז', conversionRate: 10, supplierIds: ['b'] },
+    ] })
+    const res = await post(OWNER, body({ itemId: 'salmon', quantity: 1, unit: 'ארגז', supplierId: 'b' }))
+    expect(res.body).toMatchObject({ unit: 'ארגז', supplierId: 'b', baseQuantity: 10 })
+    expect((await movements())[0].quantity).toBe(-10)
+  })
+
   it('stores a prep and a dish entry with no movement and no baseQuantity; staff may create', async () => {
     const prep = await post(STAFF, body({ kind: 'prep', itemId: 'sauce', unit: 'liter' }))
     const dish = await post(STAFF, body({ kind: 'dish', itemId: 'salad', unit: 'portion' }))

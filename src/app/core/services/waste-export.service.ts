@@ -42,12 +42,20 @@ export class WasteExportService {
 
   /** Today's price of what was thrown away; null when the item is gone or has no price. */
   costOf(entry: WasteEntry): number | null {
-    const isProduct = entry.kind === 'product'
-    const items = isProduct ? this.kitchen_.productsById_() : this.kitchen_.recipesById_()
-    if (!items.has(entry.itemId)) return null
+    if (entry.kind === 'product') {
+      if (!this.kitchen_.productsById_().has(entry.itemId)) return null
+      // A shelf amount: it is thrown away as it was bought, so no trim is added.
+      const cost = this.recipeCost_.getCostAsBought(entry.itemId, {
+        amount: entry.quantity,
+        unit: entry.unit,
+        supplierId: entry.supplierId
+      })
+      return cost > 0 ? cost : null
+    }
+    if (!this.kitchen_.recipesById_().has(entry.itemId)) return null
     const cost = this.recipeCost_.getCostForIngredient({
       _id: entry._id,
-      type: isProduct ? 'product' : 'recipe',
+      type: 'recipe',
       referenceId: entry.itemId,
       amount: entry.quantity,
       unit: entry.unit

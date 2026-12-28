@@ -59,6 +59,7 @@ import {
   ProductValidationStatus
 } from 'src/app/core/utils/product-validation.util'
 import { getEffectivePrice, getSupplierIds } from '@utils/product-source.util'
+import { purchaseOptionFor } from '@schemas/units/to-base'
 import { buildFilterOptionCounts, attachFilterCheckedState } from '@utils/filter-category-counts.util'
 import { NutritionBadgeComponent } from 'src/app/shared/nutrition-badge/nutrition-badge.component'
 import { TooltipDirective } from 'src/app/shared/tooltip/tooltip.directive'
@@ -843,7 +844,7 @@ export class InventoryProductListComponent implements OnInit, OnDestroy {
     const oldPrice = getEffectivePrice(product)
     let newPrice = oldPrice
     if (newUnit !== oldBase) {
-      const opt = (product.purchaseOptions || []).find((o) => o.unitSymbol === newUnit)
+      const opt = purchaseOptionFor(product, newUnit, getSupplierIds(product)[0])
       if (opt?.conversionRate) {
         newPrice = oldPrice * optionRateInBase(product, opt, this.unitRegistry)
       } else {

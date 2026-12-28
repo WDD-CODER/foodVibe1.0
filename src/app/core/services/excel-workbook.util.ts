@@ -10,7 +10,14 @@ import type { ScalingService } from './scaling.service'
 import type { RecipeCostService } from './recipe-cost.service'
 import type { TranslationService } from './translation.service'
 import { Recipe, RecipeStep } from '@models/recipe.model'
-import { exportDateStr, heHeader, heUnit, roundExportNumber, type RecipeSheetBlock } from '../utils/export.util'
+import {
+  exportDateStr,
+  heHeader,
+  heUnit,
+  roundExportAmount,
+  roundExportNumber,
+  type RecipeSheetBlock
+} from '../utils/export.util'
 import { formatDate } from '../utils/supplier-orders.util'
 
 // ── Constants ──────────────────────────────────────────────────────────────────
@@ -347,7 +354,7 @@ export function fillRecipeSheetWorksheet(
     const cost = ing ? deps.recipeCost.getCostForIngredient(ing) : 0
     const unitPrice = row.amount > 0 ? cost / row.amount : 0
     const lineTotal = money ? [roundExportNumber(cost)] : []
-    ws.addRow([row.name, roundExportNumber(row.amount), heUnit(row.unit), roundExportNumber(unitPrice), ...lineTotal])
+    ws.addRow([row.name, roundExportAmount(row.amount), heUnit(row.unit), roundExportNumber(unitPrice), ...lineTotal])
     styleExcelDataRowBorders(ws, rowNum, numCols)
     ws.getCell(rowNum, 4).numFmt = MONEY_FORMAT
     if (money) ws.getCell(rowNum, 5).numFmt = MONEY_FORMAT

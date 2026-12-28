@@ -56,18 +56,25 @@ export function yieldConversionIsPlausible(
 
 /**
  * The amount in the prep's yield unit — its own yield conversions first (an implausible one is skipped), then the unit
- * family — or the reason it cannot be read.
+ * family, then a yield conversion of the same family (a batch that is also 1100 gram is read for 0.3 kg too) — or the
+ * reason it cannot be read.
  */
 export function readYield(amount: number, unit: string, prep: YieldPrep, units: UnitConversion): YieldReading {
   const u = (unit ?? '').trim().toLowerCase()
   const entry = prep.yieldConversions?.find((c) => (c?.unit ?? '').trim().toLowerCase() === u)
-  const badEntry = entry != null && entry.amount > 0 && !yieldConversionIsPlausible(entry, prep, units)
+  let badEntry = entry != null && entry.amount > 0 && !yieldConversionIsPlausible(entry, prep, units)
   if (entry != null && entry.amount > 0 && !badEntry) return { qty: amount * ((prep.yieldAmount ?? 1) / entry.amount) }
   const target = normalizeUnit(prep.yieldUnit || 'unit')
   const key = normalizeUnit(unit)
   if (key === target) return { qty: amount }
   const qty = convertWithinFamily(amount, key, target, units)
   if (qty != null) return { qty }
+  for (const c of prep.yieldConversions ?? []) {
+    const batch = c?.amount > 0 ? convertWithinFamily(c.amount, normalizeUnit(c.unit), key, units) : null
+    if (!batch) continue
+    if (yieldConversionIsPlausible(c, prep, units)) return { qty: amount * ((prep.yieldAmount ?? 1) / batch) }
+    badEntry = true
+  }
   return { qty: null, reason: badEntry ? 'bad-conversion' : 'no-unit-path' }
 }
 

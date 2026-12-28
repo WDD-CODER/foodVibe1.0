@@ -86,7 +86,10 @@ describe('StockCountComponent', () => {
             retryLoad: () => Promise.resolve()
           }
         },
-        { provide: KitchenStateService, useValue: { products_: signal(products), saveProduct } },
+        {
+          provide: KitchenStateService,
+          useValue: { products_: signal(products), suppliersById_: signal(new Map()), saveProduct }
+        },
         { provide: StockCountService, useValue: service },
         { provide: UserService, useValue: { user_: userSignal } },
         {
@@ -400,6 +403,111 @@ describe('StockCountComponent', () => {
       await settle()
       expect(el().querySelector('[data-testid="stk-unit-note"]')).toBeNull()
       expect(chipOf(rows()[0]).checked).toBeTrue()
+    })
+
+    describe('a box that is 5 kg from one supplier and 10 kg from another', () => {
+      const salmon = {
+        ...product('s', 'סלמון'),
+        purchaseOptions: [
+          { unitSymbol: 'ארגז', conversionRate: 5, supplierIds: ['a'] },
+          { unitSymbol: 'ארגז', conversionRate: 10, supplierIds: ['b'] }
+        ]
+      } as unknown as Product
+
+      it('is counted by the supplier picked: base amount and saved line', async () => {
+        await setup([salmon])
+        comp().setAmount(salmon, 2)
+        comp2().setUnit(salmon, 'ארגז|b')
+        await settle()
+        expect(rows()[0].textContent).toContain('20')
+        await save()
+        expect(service.saveDraft.calls.argsFor(0)[0].lines).toEqual([
+          { productId: 's', quantity: 2, unit: 'ארגז', supplierId: 'b' }
+        ])
+      })
+
+      it('spoken or saved without its supplier, waits for the unit and is not counted', async () => {
+        await setup([salmon])
+        child().extracted.emit({
+          answer: { draftId: null, lines: [{ productId: 's', quantity: 2, unit: 'ארגז' }], unmatched: [] },
+          source: 'voice'
+        })
+        await settle()
+        expect(el().querySelector('[data-testid="stk-unit-choice"]')).not.toBeNull()
+        expect(chipOf(rows()[0]).checked).toBeFalse()
+      })
+
+      const oldDraft = {
+        _id: 'd9',
+        status: 'draft',
+        countedAt: Date.now(),
+        updatedAt: 1,
+        lines: [
+          { productId: 'b', quantity: 1, unit: 'kg', baseQuantity: 1 },
+          { productId: 's', quantity: 2, unit: 'ארגז', baseQuantity: 10 }
+        ]
+      }
+
+      it('an old draft line without its supplier waits on top, blocks the finish and is never dropped', async () => {
+        await setup([product('a', 'אורז'), product('b', 'קמח'), salmon], oldDraft)
+        expect(rows()[0].textContent).toContain('סלמון')
+        expect(rows()[0].classList).toContain('stock-count__row--needs-action')
+        expect(btn('stk-finalize').getAttribute('aria-disabled')).toBe('true')
+        btn('stk-finalize').click()
+        await settle()
+        expect(service.finalize).not.toHaveBeenCalled()
+
+        child().extracted.emit({
+          answer: { draftId: null, lines: [{ productId: 's', quantity: 7, unit: 'ארגז' }], unmatched: [] },
+          source: 'voice'
+        })
+        await settle()
+        expect(el().querySelector('[data-testid="stk-ai-conflicts"]')!.textContent).toContain('2 ארגז')
+        child().keep.emit('s')
+
+        comp().setAmount(product('a', 'אורז'), 3)
+        await save()
+        expect(service.saveDraft.calls.argsFor(0)[0].lines).toEqual([
+          { productId: 'a', quantity: 3, unit: 'kg' },
+          { productId: 's', quantity: 2, unit: 'ארגז' },
+          { productId: 'b', quantity: 1, unit: 'kg' }
+        ])
+
+        comp2().setUnit(salmon, 'ארגז|b')
+        await settle()
+        expect(btn('stk-finalize').getAttribute('aria-disabled')).toBeNull()
+        await save()
+        expect(service.saveDraft.calls.mostRecent().args[0].lines[1]).toEqual({
+          productId: 's',
+          quantity: 2,
+          unit: 'ארגז',
+          supplierId: 'b'
+        })
+      })
+
+      it('another amount spoken for a counted row opens the conflict, and replacing it asks whose box', async () => {
+        await setup([salmon])
+        comp().setAmount(salmon, 2)
+        comp2().setUnit(salmon, 'ארגז|b')
+        const say = async (quantity: number): Promise<void> => {
+          child().extracted.emit({
+            answer: { draftId: null, lines: [{ productId: 's', quantity, unit: 'ארגז' }], unmatched: [] },
+            source: 'voice'
+          })
+          await settle()
+        }
+        await say(2)
+        expect(el().querySelector('[data-testid="stk-ai-conflicts"]')).toBeNull()
+        await say(7)
+        expect(el().querySelector('[data-testid="stk-ai-conflicts"]')!.textContent).toContain('7 ארגז')
+        expect(chipOf(rows()[0]).checked).toBeTrue()
+        child().replace.emit('s')
+        await settle()
+        expect(el().querySelector('[data-testid="stk-ai-conflicts"]')).toBeNull()
+        expect(chipOf(rows()[0]).checked).toBeFalse()
+        expect(el().querySelector('[data-testid="stk-unit-choice"]')).not.toBeNull()
+        expect(btn('stk-finalize').getAttribute('aria-disabled')).toBe('true')
+      })
     })
 
     it('(d) the unit dropdown ends with the add-unit option, which opens the creator and selects the new unit', async () => {

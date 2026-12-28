@@ -64,6 +64,8 @@ export interface Product {
   /** Plan 881 */
   pendingUnits?: PendingUnit[]
   categories: string[]
+  /** Bought with no VAT: the owner's own choice. Absent = decided by the category (`isZeroRatedProduct`). */
+  vatZeroRated?: boolean
   yieldFactor: number
   allergens: string[]
   minStockLevel: number
