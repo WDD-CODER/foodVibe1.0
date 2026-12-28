@@ -273,6 +273,9 @@ describe('SupplierPickerComponent (plan 536)', () => {
 
   it('opens right at its button: the list edge is within 12 px of it (plan 811)', async () => {
     document.body.appendChild(fixture.nativeElement)
+    // Pinned on screen: what other tests leave in the page can push the button below the window, and the list
+    // always stays inside the window, so it could not open beside it.
+    el().style.cssText = 'position: fixed; top: 200px; left: 40px'
     // Attaches the view to ApplicationRef so afterNextRender runs.
     fixture.autoDetectChanges()
     setup(onion())
