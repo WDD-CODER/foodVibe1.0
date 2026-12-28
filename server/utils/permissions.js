@@ -195,6 +195,16 @@ function omitPath(node, steps) {
 }
 
 /**
+ * Plan 1028: a copy of a product with the suppliers that have a price first, cheapest first (equals keep their
+ * order), then the others as stored. Staff clients take the first named source as the one to order from.
+ */
+function cheapestFirst(doc) {
+  if (!Array.isArray(doc?.sources)) return doc
+  const priced = doc.sources.filter(s => s?.price > 0).sort((a, b) => a.price - b.price)
+  return { ...doc, sources: [...priced, ...doc.sources.filter(s => !(s?.price > 0))] }
+}
+
+/**
  * Plan 917 (ADR 0038): what a caller may read of `docOrDocs` (one document or an array). The owner, a consultant and
  * anyone who is not staff get the same value back; staff get a copy without the type's STAFF_HIDDEN_MONEY_FIELDS.
  */
@@ -202,7 +212,9 @@ function hideMoneyFromStaff(user, type, docOrDocs) {
   const paths = STAFF_HIDDEN_MONEY_FIELDS[type]
   if (user?.businessRole !== 'staff' || !paths?.length || docOrDocs == null) return docOrDocs
   const stepsList = paths.map(parsePath)
-  const hideOne = doc => stepsList.reduce((acc, steps) => omitPath(acc, steps), doc)
+  // Plan 1028: the order of a product's suppliers is all staff learn of its prices (set before they are removed).
+  const prepare = type === 'products' ? cheapestFirst : doc => doc
+  const hideOne = doc => stepsList.reduce((acc, steps) => omitPath(acc, steps), prepare(doc))
   return Array.isArray(docOrDocs) ? docOrDocs.map(hideOne) : hideOne(docOrDocs)
 }
 
@@ -267,7 +279,18 @@ function restoreHiddenMoney(type, stored, incoming) {
   const copy = structuredClone(incoming)
   if (!isPlainObject(stored) || !isPlainObject(copy)) return copy
   for (const path of STAFF_HIDDEN_MONEY_FIELDS[type] || []) restorePath(stored, copy, parsePath(path), isMoneyWritePath(type, path))
+  if (type === 'products') restoreSourceOrder(stored, copy)
   return copy
+}
+
+/** Plan 1028: puts the suppliers staff read cheapest first back in the stored order (mutates); new rows stay last. */
+function restoreSourceOrder(stored, copy) {
+  if (!Array.isArray(stored.sources) || !Array.isArray(copy.sources)) return
+  const place = row => {
+    const index = stored.sources.findIndex(s => s?.supplierId === row?.supplierId)
+    return index === -1 ? stored.sources.length : index
+  }
+  copy.sources.sort((a, b) => place(a) - place(b))
 }
 
 module.exports = { can, assertCan, staffProjection, OWNER_ONLY_TYPES, stripMoneyFields, moneyFieldsChanged, valuesAt, hideMoneyFromStaff, restoreHiddenMoney, LOCKED_TAXONOMY_KINDS, SYSTEM_TYPES, ACTIONS, CONSULTANT_DENIED }

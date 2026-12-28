@@ -42,7 +42,7 @@
       @if (manualCopy_(); as manual) {
         <div class="reorder__manual" data-testid="reorder-manual-copy">
           <p>{{ 'supplier_orders_manual_copy' | translatePipe }}</p>
-          <textarea readonly rows="6" [value]="manual"></textarea>
+          <textarea class="c-input" readonly rows="6" [value]="manual"></textarea>
         </div>
       }
 
@@ -107,7 +107,7 @@
                         #qtyBox
                         type="text"
                         inputmode="decimal"
-                        class="reorder__box"
+                        class="c-input reorder__box"
                         [class.reorder__box--suggested]="!item.typed"
                         [class.reorder__box--typed]="item.typed"
                         dir="ltr"

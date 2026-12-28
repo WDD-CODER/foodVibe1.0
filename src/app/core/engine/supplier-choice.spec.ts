@@ -1,6 +1,34 @@
-import { cheapestSupplier, chooseSupplier } from './supplier-choice'
+import { cheapestSupplier, chooseSupplier, isPriceHidden } from './supplier-choice'
 
 const src = (prices: number[]) => prices.map((price, i) => ({ supplierId: 's' + i, price }))
+
+describe('hidden prices (plan 1028: a staff read has no price key)', () => {
+  const hidden = [{ supplierId: '' }, { supplierId: 'b' }, { supplierId: 'a' }] as Parameters<
+    typeof chooseSupplier
+  >[0]['sources']
+
+  it('cheapestSupplier gives the first named supplier with a null price', () => {
+    expect(cheapestSupplier({ sources: hidden })).toEqual({ supplierId: 'b', price: null })
+  })
+
+  it('a chosen supplier is kept with a null price', () => {
+    expect(chooseSupplier({ sources: hidden }, 'a')).toEqual({
+      supplierId: 'a',
+      pricePerBaseUnit: null,
+      basis: 'supplier'
+    })
+  })
+
+  it('with nothing chosen there is no supplier and no price', () => {
+    expect(chooseSupplier({ sources: hidden })).toEqual({ supplierId: null, pricePerBaseUnit: null, basis: 'none' })
+  })
+
+  it('a visible price of 0 is not hidden: the source is still skipped', () => {
+    expect(isPriceHidden({ supplierId: 's0', price: 0 })).toBeFalse()
+    expect(cheapestSupplier({ sources: src([0, 7]) })).toEqual({ supplierId: 's1', price: 7 })
+    expect(cheapestSupplier({ sources: src([0]) })).toBeNull()
+  })
+})
 
 describe('chooseSupplier (plan 805: average unless chosen)', () => {
   it('two suppliers 10 and 20, no choice -> 15 average', () => {

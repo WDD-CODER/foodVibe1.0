@@ -1,6 +1,6 @@
 import type { EventPlan, RawLine } from '../engine/event-plan.types'
 import { formatQty } from '../engine/rounding'
-import { cheapestSupplier } from '../engine/supplier-choice'
+import { cheapestSupplier, isPriceHidden } from '../engine/supplier-choice'
 import type { SupplierMove } from '@models/menu-event.model'
 import type { Product, ProductSource } from '@models/product.model'
 import type { Supplier } from '@models/supplier.model'
@@ -80,11 +80,14 @@ function packOf(product: Product, source: ProductSource): { size: number; unit: 
 /**
  * Plan 819: a line inside a supplier's card is priced at that supplier's own price (never the average the event
  * cost uses). A line whose product has no positive price at its card's supplier keeps the engine's cost.
+ * With a hidden price (plan 1028) the line gets the supplier's pack and names, and no cost.
  */
 export function priceAtSupplier(line: RawLine, productsById: Map<string, Product>): RawLine {
   if (!line.supplierId || !line.productId) return line
   const product = productsById.get(line.productId)
-  const source = (product?.sources ?? []).find((s) => s.supplierId === line.supplierId && s.price > 0)
+  const source = (product?.sources ?? []).find(
+    (s) => s.supplierId === line.supplierId && (s.price > 0 || isPriceHidden(s))
+  )
   if (!product || !source) return line
   const names = {
     ...(source.sku ? { sku: source.sku } : {}),
@@ -95,12 +98,14 @@ export function priceAtSupplier(line: RawLine, productsById: Map<string, Product
     // Plan 843: whole packs at this supplier; float noise is dropped before rounding up.
     const { size, unit, price } = found
     const count = Math.max(1, Math.ceil(Math.round((line.buyQty / size) * 1e6) / 1e6))
-    const lineCost = price && price > 0 ? count * price : count * size * source.price
+    const cost = price && price > 0 ? count * price : count * size * source.price
+    const lineCost = isPriceHidden(source) ? null : cost
     return { ...line, ...names, lineCost, pack: { count, size, unit }, purchase: { unit, count } }
   }
   const { purchase, ...rest } = line
   const keep = purchase && !isRecipeMeasureUnit(purchase.unit) ? { purchase } : {}
-  return { ...rest, ...keep, ...names, lineCost: line.buyQty * source.price }
+  const lineCost = isPriceHidden(source) ? null : line.buyQty * source.price
+  return { ...rest, ...keep, ...names, lineCost }
 }
 
 export function buildSupplierOrders(
@@ -165,7 +170,9 @@ export function cheaperElsewhere(
   if (!product) return null
   const current = (product.sources ?? []).find((s) => s.supplierId === line.supplierId && s.price > 0)
   const cheapest = cheapestSupplier(product)
-  if (!current || !cheapest || cheapest.supplierId === line.supplierId || !(cheapest.price < current.price)) return null
+  // A hidden price gives no hint: there is nothing to compare (and nothing that may be shown).
+  if (!current || !cheapest || cheapest.price === null || cheapest.supplierId === line.supplierId) return null
+  if (!(cheapest.price < current.price)) return null
   const supplier = suppliersById.get(cheapest.supplierId)
   if (!supplier) return null
   const saving = (current.price - cheapest.price) * line.buyQty
@@ -190,10 +197,10 @@ export function cardSavings(
   return { hints, total: hints.reduce((sum, h) => sum + (h?.saving ?? 0), 0) }
 }
 
-/** A move still applies only while its target supplier has a positive price on the product. */
+/** A move still applies only while its target supplier has a positive (or hidden) price on the product. */
 function moveIsLive(move: SupplierMove, productsById: Map<string, Product>): boolean {
   const product = productsById.get(move.productId)
-  return !!product?.sources?.some((s) => s.supplierId === move.toSupplierId && s.price > 0)
+  return !!product?.sources?.some((s) => s.supplierId === move.toSupplierId && (s.price > 0 || isPriceHidden(s)))
 }
 
 /** The event's moves with one added: one entry per product + from-supplier (a new move replaces the old). */
