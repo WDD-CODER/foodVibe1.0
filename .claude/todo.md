@@ -218,19 +218,6 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 
 - [ ] A1: Hold a short design round with Dandan and rewrite this plan with its real sub-tasks
 
-### Plan 860 — Reorder from the shelf: a supplier order suggested from par levels and the last stock count
-
-- [x] A0: Run the reality check
-- [x] A1: Let a saved order come from stock instead of an event
-- [x] A2: Test the widened order on a real test database
-- [x] A3: Let the client read the orders that are still on the way
-- [x] A4: Write the suggestion logic and its tests
-- [x] A5: Build the reorder screen
-- [x] A6: Test the screen
-- [x] A7: Make the screen reachable
-- [x] A8: Add the on-screen texts
-- [ ] A9: One browser check
-
 ### Plan 912 — Readiness run: three simulated clients check every flow and number
 
 - [ ] A1: Prepare the run and prove the checker catches wrong numbers before trusting it — brain file Phase 0 and 0b: diaries, truth files, checklist, rehearsal with five planted wrong numbers — e2e/readiness/**, scripts/readiness/**
@@ -322,14 +309,6 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 - [ ] A6: Change the two skills from "I cannot yet" to doing it
 - [ ] A7: Test the rules, the card and the Hebrew requests
 - [ ] A8: Record what the assistant can do now
-
-### Plan 1028 — Staff order from suppliers again without seeing prices
-- [ ] A1: Send staff a product's suppliers cheapest first, still without prices
-- [ ] A2: Keep the stored supplier order when staff save a product
-- [ ] A3: Let the supplier rules work when prices are hidden
-- [ ] A4: Give staff the same order cards, quantities and packs as the owner
-- [ ] A5: Check both order screens as staff and make the quantity box look like the app's fields
-- [ ] A6: Write down the trap for the next builder
 
 ### Plan 1029 — A corrected assistant answer is used at once, and a handover says why
 - [ ] A1: Make an owner's correction live at once, in the owner's own words

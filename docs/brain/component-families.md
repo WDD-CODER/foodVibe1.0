@@ -459,7 +459,7 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 ### reorder-quantity-box — the suggested look and the "set by you" mark of the reorder quantity box (plan 968)
 
 - Status: stable — plan 968
-- Use: page-local `.reorder__qty`, `.reorder__box--suggested`, `.reorder__box--typed` and `.reorder__qty-mark` in `src/app/pages/inventory/components/reorder/reorder.component.scss`.
+- Use: `.c-input` on the box, with page-local `.reorder__qty`, `.reorder__box--suggested`, `.reorder__box--typed` and `.reorder__qty-mark` in `src/app/pages/inventory/components/reorder/reorder.component.scss`.
 - Pieces: src/app/pages/inventory/components/reorder/reorder.component.html.
 - When: the reorder quantity box only — a suggestion until the chef types, then a mark that returns it to the suggestion.
 - Known copies: none.

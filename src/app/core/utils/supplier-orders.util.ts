@@ -1,6 +1,6 @@
 import type { EventPlan, RawLine } from '../engine/event-plan.types'
 import { formatQty } from '../engine/rounding'
-import { cheapestSupplier, orderAtSource } from '../engine/supplier-choice'
+import { cheapestSupplier, isPriceHidden, orderAtSource } from '../engine/supplier-choice'
 import type { SupplierMove } from '@models/menu-event.model'
 import type { Product } from '@models/product.model'
 import type { Supplier } from '@models/supplier.model'
@@ -72,11 +72,14 @@ function makeCard(supplierId: string | null, name: string, phone: string | null,
 /**
  * Plan 819: a line inside a supplier's card is priced at that supplier's own price (never the average the event
  * cost uses). A line whose product has no positive price at its card's supplier keeps the engine's cost.
+ * With a hidden price (plan 1028) the line gets the supplier's pack and names, and no cost.
  */
 export function priceAtSupplier(line: RawLine, productsById: Map<string, Product>): RawLine {
   if (!line.supplierId || !line.productId) return line
   const product = productsById.get(line.productId)
-  const source = (product?.sources ?? []).find((s) => s.supplierId === line.supplierId && s.price > 0)
+  const source = (product?.sources ?? []).find(
+    (s) => s.supplierId === line.supplierId && (s.price > 0 || isPriceHidden(s))
+  )
   if (!product || !source) return line
   const names = {
     ...(source.sku ? { sku: source.sku } : {}),
@@ -153,18 +156,20 @@ export function cheaperElsewhere(
   const current = (product.sources ?? []).find((s) => s.supplierId === line.supplierId && s.price > 0)
   const cheapest = cheapestSupplier(product, { qty: line.buyQty })
   if (!current || !cheapest || cheapest.supplierId === line.supplierId) return null
+  // A hidden price gives no hint: there is nothing to compare (and nothing that may be shown).
   const source = product.sources.find((s) => s.supplierId === cheapest.supplierId && s.price > 0)
   const supplier = suppliersById.get(cheapest.supplierId)
   if (!source || !supplier) return null
   const cost = orderAtSource(product, source, line.buyQty).cost
   const currentCost = orderAtSource(product, current, line.buyQty).cost
+  if (cost === null || currentCost === null) return null
   const saving = currentCost - cost
   // Less than half an agora is not a saving.
   if (!(saving > 0.005)) return null
   return {
     supplierId: cheapest.supplierId,
     supplierName: supplier.nameHebrew,
-    price: cheapest.price,
+    price: source.price,
     cost,
     currentCost,
     saving
@@ -181,10 +186,10 @@ export function cardSavings(
   return { hints, total: hints.reduce((sum, h) => sum + (h?.saving ?? 0), 0) }
 }
 
-/** A move still applies only while its target supplier has a positive price on the product. */
+/** A move still applies only while its target supplier has a positive (or hidden) price on the product. */
 function moveIsLive(move: SupplierMove, productsById: Map<string, Product>): boolean {
   const product = productsById.get(move.productId)
-  return !!product?.sources?.some((s) => s.supplierId === move.toSupplierId && s.price > 0)
+  return !!product?.sources?.some((s) => s.supplierId === move.toSupplierId && (s.price > 0 || isPriceHidden(s)))
 }
 
 /** The event's moves with one added: one entry per product + from-supplier (a new move replaces the old). */

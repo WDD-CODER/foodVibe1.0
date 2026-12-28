@@ -485,6 +485,66 @@ describe('computeEventPlan supplier choice and moves (plan 536)', () => {
   })
 })
 
+describe('computeEventPlan with hidden prices (plan 1028)', () => {
+  const onion = makeProduct({
+    _id: 'onion',
+    nameHebrew: 'בצל',
+    baseUnit: 'kg',
+    // Cheapest first: the order in which the server sends them to staff.
+    sources: [
+      { supplierId: 'david', price: 4, addedAt: 0 },
+      { supplierId: 'grocery', price: 5, addedAt: 0 },
+      { supplierId: 'shuk', price: 6, addedAt: 0 }
+    ]
+  })
+  const hidden = {
+    ...onion,
+    sources: onion.sources.map(({ price: _price, ...rest }) => rest as (typeof onion.sources)[number])
+  }
+  const soup = makeRecipe({
+    _id: 'soup',
+    nameHebrew: 'מרק',
+    recipeType: 'dish',
+    ingredients: [{ ...productIng('onion', 2, 'kg', 'בצל'), supplierId: 'shuk' }]
+  })
+  const salad = makeRecipe({
+    _id: 'salad',
+    nameHebrew: 'סלט',
+    recipeType: 'dish',
+    ingredients: [productIng('onion', 1, 'kg', 'בצל')]
+  })
+  type Moves = { productId: string; fromSupplierId: string; toSupplierId: string }[]
+  const linesOf = (product: typeof onion, supplierMoves: Moves) =>
+    computeEventPlan(
+      makeInput(
+        {
+          ...makeEvent([
+            { recipeId: 'soup', derivedPortions: 1 },
+            { recipeId: 'salad', derivedPortions: 1 }
+          ]),
+          supplierMoves
+        },
+        [product],
+        [soup, salad]
+      )
+    ).rawLines.map((l) => ({ supplierId: l.supplierId, movedFrom: l.movedFrom, buyQty: l.buyQty, cost: l.lineCost }))
+
+  const cases: [string, Moves][] = [
+    ['no move', []],
+    ['a move', [{ productId: 'onion', fromSupplierId: 'shuk', toSupplierId: 'grocery' }]],
+    ['a price choice', [{ productId: 'onion', fromSupplierId: 'average', toSupplierId: 'grocery' }]],
+    ['a stored average choice', [{ productId: 'onion', fromSupplierId: 'average', toSupplierId: 'average' }]]
+  ]
+
+  for (const [name, moves] of cases) {
+    it(`sends each line to the same supplier as the plan with prices: ${name}`, () => {
+      const priced = linesOf(onion, moves)
+      const staff = linesOf(hidden, moves)
+      expect(staff).toEqual(priced.map((l) => ({ ...l, cost: null })))
+    })
+  }
+})
+
 describe('computeEventPlan purchase unit choice (plan 930)', () => {
   type Options = NonNullable<ReturnType<typeof makeProduct>['purchaseOptions']>
   const planFor = (options: Options, base: string, amount: number, unit: string) => {

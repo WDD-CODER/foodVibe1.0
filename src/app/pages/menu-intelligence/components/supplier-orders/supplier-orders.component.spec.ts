@@ -470,6 +470,33 @@ describe('SupplierOrdersComponent', () => {
       expect(fixture.nativeElement.querySelector('.so-order-mark-sent')).not.toBeNull()
     })
 
+    it('plan 1028: staff, who get no prices, see each product under its supplier, with no ₪', () => {
+      isOwner = false
+      isStaff = true
+      const hidden = {
+        ...onion,
+        sources: onion.sources.map(({ price: _price, ...rest }) => rest as (typeof onion.sources)[number])
+      }
+      suppliers = [
+        { _id: 'david', nameHebrew: 'דוד', minOrderMov: 500 } as unknown as Supplier,
+        { _id: 'shuk', nameHebrew: 'שוק' } as unknown as Supplier
+      ]
+      extraProducts = [hidden]
+      const salad = makeRecipe({
+        _id: 'salad',
+        nameHebrew: 'סלט',
+        recipeType: 'dish',
+        ingredients: [productIng('onion', 1, 'kg', 'בצל')]
+      })
+      plan = computeEventPlan(makeInput(makeEvent([{ recipeId: 'salad', derivedPortions: 1 }]), [hidden], [salad]))
+      create()
+      expect(fixture.nativeElement.querySelector('.so-card-name')?.textContent).toContain('דוד')
+      expect(text()).not.toContain('no_supplier')
+      expect(text()).not.toContain('supplier_terms_min')
+      expect(text()).not.toContain('₪')
+      expect(fixture.nativeElement.querySelector('.so-order-save')).not.toBeNull()
+    })
+
     it('plan 917: the owner keeps the total and the saving hint', () => {
       createWithOnion()
       expect(fixture.nativeElement.querySelector('.so-total')).not.toBeNull()

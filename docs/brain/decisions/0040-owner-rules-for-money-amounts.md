@@ -36,3 +36,5 @@ make every other event over-order); treating cut produce as fresh.
 - Produce is recognised by the words of its name and category. A name that does not say the goods were cut needs the
   owner's mark.
 - Prices saved before this change are not rewritten; they correct themselves at the next invoice.
+- Staff read no prices (ADR 0038), only the order of the suppliers by price per unit. So where whole packs make another
+  supplier cheaper for the quantity, a staff member's list can name a different supplier than the owner's.

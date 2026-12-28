@@ -23,7 +23,7 @@ import type {
 } from './event-plan.types'
 import { PRICE_CHOICE_FROM, UNPICKED_FROM, type SupplierMove } from '@models/menu-event.model'
 import { roundPortions } from './rounding'
-import { cheapestSupplier, chooseSupplier, joinSameSupplier, purchaseAt } from './supplier-choice'
+import { cheapestSupplier, chooseSupplier, isPriceHidden, joinSameSupplier, purchaseAt } from './supplier-choice'
 import { normalizeUnit, toYield } from './units'
 
 /** One ingredient row's amount, before it is merged into a raw line. */
@@ -80,6 +80,11 @@ interface ItemContext {
   dish: Recipe
   contributions: Contribution[]
   errored: boolean
+}
+
+/** The source an event move or price choice may point at: priced, or its price hidden from this user (plan 1028). */
+function targetSource(product: Product, supplierId: string) {
+  return (product.sources ?? []).find((s) => s.supplierId === supplierId && (s.price > 0 || isPriceHidden(s)))
 }
 
 function isDish(recipe: Recipe): boolean {
@@ -166,13 +171,13 @@ export function computeEventPlan(input: EventPlanInput): EventPlan {
       isAuto: !choice.supplierId,
       moveKey: choice.supplierId ?? UNPICKED_FROM
     }
-    // Plan 536: an event move applies only when the target supplier still has a positive price on the product.
+    // Plan 536: an event move applies only when the target supplier still has a positive (or hidden) price on the product.
     const move = choice.supplierId
       ? moves.find((m) => m.productId === product._id && m.fromSupplierId === choice.supplierId)
       : unpickedMoveOf(product)
     let isMoved = false
     if (move) {
-      const target = (product.sources ?? []).find((src) => src.supplierId === move.toSupplierId && src.price > 0)
+      const target = targetSource(product, move.toSupplierId)
       if (target) {
         isMoved = true
         const from = move.fromSupplierId === UNPICKED_FROM ? autoSupplierOf(product, true) : move.fromSupplierId
@@ -189,9 +194,7 @@ export function computeEventPlan(input: EventPlanInput): EventPlan {
     // Plan 805: the event's price choice for this product («ממוצע» is the default = no entry). A regular move above wins.
     if (!isMoved) {
       const pick = moves.find((m) => m.productId === product._id && m.fromSupplierId === PRICE_CHOICE_FROM)
-      const target = pick
-        ? (product.sources ?? []).find((src) => src.supplierId === pick.toSupplierId && src.price > 0)
-        : null
+      const target = pick ? targetSource(product, pick.toSupplierId) : null
       if (pick && pick.toSupplierId === PRICE_CHOICE_FROM) {
         // Plan 815: a stored average choice (from 811) reads as no pick: the line orders at the cheapest supplier's price.
         const qty = boughtOf(product).reduce((sum, part) => sum + part.qty, 0)

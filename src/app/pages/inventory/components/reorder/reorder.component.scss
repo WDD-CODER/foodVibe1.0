@@ -72,28 +72,9 @@
     cursor: help;
   }
 
-  .reorder__box {
-    inline-size: 5.5rem;
-    padding: var(--space-1) var(--space-2);
-
-    text-align: end;
-  }
-
-  .reorder__box--suggested {
-    color: var(--color-primary);
-    font-style: italic;
-  }
-
   .reorder__qty {
     display: inline-grid;
     position: relative;
-  }
-
-  // The box is wider only while the mark shows. The box is LTR inside the RTL page, so its
-  // inline start is the side the mark sits on (the page's inline end).
-  .reorder__box--typed {
-    inline-size: calc(5.5rem + var(--space-12));
-    padding-inline-start: var(--space-12);
   }
 
   .reorder__qty-mark {
@@ -118,4 +99,25 @@
   .reorder__manual textarea {
     inline-size: 100%;
   }
+}
+
+// The box's field look is .c-input's; here only the width, the alignment, the suggested text and the room for the
+// mark. Outside the layer: .c-input is unlayered and would beat these.
+.reorder__box {
+  inline-size: 5.5rem;
+
+  text-align: end;
+}
+
+.reorder__box--suggested {
+  color: var(--color-primary);
+  font-style: italic;
+}
+
+// The box is wider only while the mark shows. The box is LTR inside the RTL page, so its
+// inline start is the side the mark sits on (the page's inline end).
+.reorder__box--typed {
+  inline-size: calc(5.5rem + var(--space-12));
+
+  padding-inline-start: var(--space-12);
 }

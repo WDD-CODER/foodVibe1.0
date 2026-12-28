@@ -22,6 +22,14 @@ export interface SupplierChoice {
 
 type PricedSource = { supplierId: string; price: number }
 
+/**
+ * Plan 1028: true when this user may not see the source's price. A stored source always has a number, so an absent
+ * `price` key means hidden (ADR 0038). The server sends such sources cheapest first.
+ */
+export function isPriceHidden(source: object): boolean {
+  return !('price' in source)
+}
+
 function average(rows: readonly PricedSource[]): number {
   return rows.reduce((sum, r) => sum + r.price, 0) / rows.length
 }
@@ -32,12 +40,20 @@ function average(rows: readonly PricedSource[]): number {
  * every positively priced named supplier; when only one supplier is priced, that is its price (`single`, plan 888), not an
  * average. With no priced supplier, a source without a supplier id is the product's
  * general price. A stale or unpriced choice never breaks a cost.
+ * With hidden prices (plan 1028) there is no price: one chosen supplier is kept, else no supplier is chosen.
  */
 export function chooseSupplier(
   product: Pick<Product, 'sources'>,
   chosen?: string | readonly string[] | null
 ): SupplierChoice {
   const chosenIds = new Set(typeof chosen === 'string' ? [chosen] : (chosen ?? []))
+  const hidden = (product.sources ?? []).filter((s) => s.supplierId && isPriceHidden(s))
+  if (hidden.length) {
+    const kept = [...new Set(hidden.map((s) => s.supplierId).filter((id) => chosenIds.has(id)))]
+    return kept.length === 1
+      ? { supplierId: kept[0], pricePerBaseUnit: null, basis: 'supplier' }
+      : { supplierId: null, pricePerBaseUnit: null, basis: 'none' }
+  }
   const priced: PricedSource[] = []
   let general: number | null = null
   for (const s of product.sources ?? []) {
@@ -95,20 +111,24 @@ function packsOf(product: OrderedProduct, source: ProductSource): SupplierPack[]
 /**
  * An order of `qty` base units at this source: the pack kind that costs least for it (the same money: fewer packs),
  * or no pack and the exact amount. A line is ordered in one kind of pack, never in a mix.
+ * With a hidden price (plan 1028) there is no cost: the pack kind that leaves least over.
  */
 export function orderAtSource(
   product: OrderedProduct,
   source: ProductSource,
   qty: number
-): { cost: number; pack: { count: number; size: number; unit: string } | null } {
+): { cost: number | null; pack: { count: number; size: number; unit: string } | null } {
+  const isHidden = isPriceHidden(source)
+  const perBase = isHidden ? 1 : source.price
   let best: { cost: number; pack: { count: number; size: number; unit: string } } | null = null
   for (const { size, unit, price } of packsOf(product, source)) {
     const count = packCount(qty, size)
-    const cost = price && price > 0 ? count * price : count * size * source.price
+    const cost = price && price > 0 ? count * price : count * size * perBase
     const gap = best ? cost - best.cost : -1
     if (!best || gap < -1e-9 || (gap <= 1e-9 && count < best.pack.count)) best = { cost, pack: { count, size, unit } }
   }
-  return best ?? { cost: Math.max(0, qty) * source.price, pack: null }
+  const order = best ?? { cost: Math.max(0, qty) * perBase, pack: null }
+  return isHidden ? { ...order, cost: null } : order
 }
 
 export interface CheapestOptions {
@@ -124,20 +144,25 @@ export interface CheapestOptions {
  * The supplier an order goes to when none was chosen by hand: the one where `qty` really costs least in whole packs,
  * or the lowest price per base unit when no quantity is known. A tie goes to the lower price per unit, then to the
  * earlier source. Null when no named supplier has a positive price. `price` is always per base unit.
+ * With hidden prices (plan 1028): the first supplier, which the server puts cheapest first, with a null price.
  */
 export function cheapestSupplier(
   product: OrderedProduct,
   { qty = 0, already, only }: CheapestOptions = {}
-): { supplierId: string; price: number } | null {
+): { supplierId: string; price: number | null } | null {
+  const isAllowed = (s: ProductSource): boolean => !!s.supplierId && (!only || only.has(s.supplierId))
+  const hidden = (product.sources ?? []).find((s) => isAllowed(s) && isPriceHidden(s))
+  if (hidden) return { supplierId: hidden.supplierId, price: null }
   let best: (PricedSource & { cost: number }) | null = null
   const seen = new Set<string>()
   for (const s of product.sources ?? []) {
-    if (!s.supplierId || !(s.price > 0) || (only && !only.has(s.supplierId))) continue
+    if (!isAllowed(s) || !(s.price > 0)) continue
     // An order is priced at a supplier's first price (priceAtSupplier).
     if (qty > 0 && seen.has(s.supplierId)) continue
     seen.add(s.supplierId)
     const has = already?.get(s.supplierId) ?? 0
-    const cost = qty > 0 ? orderAtSource(product, s, has + qty).cost - orderAtSource(product, s, has).cost : 0
+    const costOf = (amount: number): number => orderAtSource(product, s, amount).cost ?? 0
+    const cost = qty > 0 ? costOf(has + qty) - costOf(has) : 0
     const gap = best ? cost - best.cost : 0
     if (!best || gap < -1e-9 || (gap <= 1e-9 && s.price < best.price)) {
       best = { supplierId: s.supplierId, price: s.price, cost }

@@ -313,6 +313,29 @@ describe('priceAtSupplier (plan 819)', () => {
   })
 })
 
+describe('a line with hidden prices (plan 1028)', () => {
+  const product = {
+    _id: 'p1',
+    sources: [{ supplierId: 's1', packSize: 25, packUnit: 'שק' }, { supplierId: 's2' }]
+  } as unknown as Product
+  const byId = new Map([['p1', product]])
+  const suppliers = new Map([['s1', { _id: 's1', nameHebrew: 'ספק' } as Supplier]])
+
+  it('keeps its supplier card and its pack, with a null cost', () => {
+    const plan = { rawLines: [rawLine({ productId: 'p1', supplierId: 's1', buyQty: 60 })] } as unknown as EventPlan
+    const { cards } = buildSupplierOrders(plan, byId, suppliers, t)
+    expect(cards.map((c) => c.supplierId)).toEqual(['s1'])
+    expect(cards[0].lines[0].pack).toEqual({ count: 3, size: 25, unit: 'שק' })
+    expect(cards[0].lines[0].lineCost).toBeNull()
+    expect(cards[0].partial).toBeTrue()
+  })
+
+  it('gives no cheaper-elsewhere hint', () => {
+    const line = rawLine({ productId: 'p1', supplierId: 's2' })
+    expect(cheaperElsewhere(line, byId, suppliers)).toBeNull()
+  })
+})
+
 describe('priceAtSupplier with a pack (plan 843)', () => {
   const product = {
     _id: 'p1',

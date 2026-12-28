@@ -165,6 +165,31 @@ describe('generic reads', () => {
   })
 })
 
+describe('supplier order (plan 1028)', () => {
+  // The stored schema always has a number: a supplier with no price is stored as 0.
+  const sources = [{ supplierId: 'A', price: 5 }, { supplierId: 'B', price: 3 }, { supplierId: 'C', price: 0 }]
+  beforeEach(async () => {
+    await testDb().collection('products').updateOne({ _id: 'p-tom' }, { $set: { sources } })
+  })
+
+  it("staff get a product's suppliers cheapest first, with no price", async () => {
+    const staff = one(await get('products', STAFF))
+    expect(staff.sources).toEqual([{ supplierId: 'B' }, { supplierId: 'A' }, { supplierId: 'C' }])
+    for (const source of staff.sources) {
+      for (const key of ['price', 'packPrice', 'priceOverride']) expect(source).not.toHaveProperty(key)
+    }
+    expect(one(await get('products', OWNER)).sources).toEqual(sources)
+  })
+
+  it('a staff save keeps the stored order and the prices', async () => {
+    const staffCopy = one(await get('products', STAFF))
+    const res = await request(app).put('/api/v1/data/products/p-tom').set(as(STAFF)).send({ ...staffCopy, nameHebrew: 'עגבניות שרי' })
+    expect(res.status).toBe(200)
+    const stored = await testDb().collection('products').findOne({ _id: 'p-tom' })
+    expect(stored.sources).toEqual(sources)
+  })
+})
+
 describe('GET /api/v1/business', () => {
   it('staff get default settings, no pay rates, month targets or baseline; name, modules and stages kept', async () => {
     const staff = (await request(app).get('/api/v1/business').set(as(STAFF))).body
