@@ -54,6 +54,12 @@ const claimOrder = (e: ClaimEvent): string => `${isApproved(e) ? 0 : 1}|${e.even
 const israelDay = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jerusalem' })
 
 /**
+ * A shelf amount without float noise. It keeps more decimals than an amount to order (6), so stock that covers a need
+ * exactly leaves nothing to order; a leftover of 0.000001 kg would be bought as a whole pack.
+ */
+const shelfQty = (n: number): number => cleanFloat(n, 9)
+
+/**
  * What the shelf no longer has for the events in `mine` (one event, or the events of a production unit), per product.
  * Only events the client approved (deposit paid, or later) hold stock: a menu made to try, or a quote that was sent,
  * holds nothing, and its own list is offered only what the approved events leave. The shelf is shared out by event date:
@@ -93,12 +99,12 @@ export function stockTakenByOthers<E extends ClaimEvent>(
       }
       const used = Math.min(left, needs.get(row.productId) ?? 0)
       if (!(used > 0)) continue
-      left = cleanFloat(left - used)
+      left = shelfQty(left - used)
       if (isMine) {
-        mineUsed = cleanFloat(mineUsed + used)
+        mineUsed = shelfQty(mineUsed + used)
         continue
       }
-      part.qty = cleanFloat(part.qty + used)
+      part.qty = shelfQty(part.qty + used)
       part.events.push(event.name)
     }
     if (mineBefore > 0 && mineBefore < mine.length) part.max = mineUsed
@@ -157,7 +163,7 @@ function freeStock(
     onHand.map((r) => {
       const part = taken.get(r.productId)
       const left = Math.max(0, r.baseQuantity - (part?.qty ?? 0))
-      return [r.productId, ignored.has(r.productId) ? 0 : cleanFloat(Math.min(left, part?.max ?? left))]
+      return [r.productId, ignored.has(r.productId) ? 0 : shelfQty(Math.min(left, part?.max ?? left))]
     })
   )
 }
@@ -190,7 +196,7 @@ export function applyStockOffset(
   const spend = (line: RawLine, qty: number): { available: number; used: number } => {
     const available = left.get(line.productId ?? '') ?? 0
     const used = Math.min(qty, available)
-    left.set(line.productId ?? '', cleanFloat(available - used))
+    left.set(line.productId ?? '', shelfQty(available - used))
     return { available, used }
   }
   for (const line of counted) uses.set(line, spend(line, line.buyQty - autoQtyOf(line)))
@@ -199,7 +205,7 @@ export function applyStockOffset(
     if (!(auto > 0)) continue
     const before = uses.get(line)?.used ?? 0
     const { available, used } = spend(line, auto)
-    uses.set(line, { available: cleanFloat(before + available), used: before + used })
+    uses.set(line, { available: shelfQty(before + available), used: before + used })
   }
 
   const lines: (StockOffsetResult | null)[][] = []

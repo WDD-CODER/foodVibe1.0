@@ -48,6 +48,15 @@ describe('applyStockOffset (plan 854)', () => {
     expect(out.lines[0][0]?.inStock).toBe(25)
   })
 
+  it('stock that covers the need to the gram leaves nothing to order, not 0.000001 kg in a whole box', () => {
+    const need = 7.213461538461538
+    const box = { count: 2, size: 5.5, unit: 'ארגז' }
+    const pair = [line({ buyQty: 1.0384615384615385 }), line({ buyQty: need, pack: box })]
+    const out = applyStockOffset([card(pair)], [row('p1', 8.2519230769230765)], new Set(), NOW)
+    expect(out.cards[0].lines.map((l) => l.buyQty)).toEqual([0, 0])
+    expect(out.lines[0][1]?.covered).toBeTrue()
+  })
+
   it('shows the real stock on a covered line, not the need (plan 940)', () => {
     const rice = line({ productId: 'rice', name: 'אורז', netQty: 3.2, buyQty: 3.2 })
     const oil = line({ productId: 'oil', name: 'שמן', unit: 'l', netQty: 1.44, buyQty: 1.44 })
