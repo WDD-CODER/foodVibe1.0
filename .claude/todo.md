@@ -218,19 +218,6 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 
 - [ ] A1: Hold a short design round with Dandan and rewrite this plan with its real sub-tasks
 
-### Plan 860 — Reorder from the shelf: a supplier order suggested from par levels and the last stock count
-
-- [x] A0: Run the reality check
-- [x] A1: Let a saved order come from stock instead of an event
-- [x] A2: Test the widened order on a real test database
-- [x] A3: Let the client read the orders that are still on the way
-- [x] A4: Write the suggestion logic and its tests
-- [x] A5: Build the reorder screen
-- [x] A6: Test the screen
-- [x] A7: Make the screen reachable
-- [x] A8: Add the on-screen texts
-- [x] A9: One browser check
-
 ### Plan 912 — Readiness run: three simulated clients check every flow and number
 
 - [ ] A1: Prepare the run and prove the checker catches wrong numbers before trusting it — brain file Phase 0 and 0b: diaries, truth files, checklist, rehearsal with five planted wrong numbers — e2e/readiness/**, scripts/readiness/**
