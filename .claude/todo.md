@@ -319,3 +319,9 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 - [ ] A6: Tell the person who corrected whether the assistant already uses it
 - [ ] A7: Keep the inbox filter when a chat is opened
 - [ ] A8: Prove it on the page and in the maps
+
+### Plan 1030 — Staff can save their recipe after the owner chose a supplier on a line
+- [ ] A1: Put the owner's supplier back when staff save a line without it
+- [ ] A2: Let staff delete or replace an ingredient that had a supplier
+- [ ] A3: Keep the chosen supplier in the recipe form when prices are hidden
+- [ ] A4: Write down that a dropped money field makes the server refuse the whole save
