@@ -323,14 +323,6 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 - [ ] A7: Test the rules, the card and the Hebrew requests
 - [ ] A8: Record what the assistant can do now
 
-### Plan 1028 — Staff order from suppliers again without seeing prices
-- [ ] A1: Send staff a product's suppliers cheapest first, still without prices
-- [ ] A2: Keep the stored supplier order when staff save a product
-- [ ] A3: Let the supplier rules work when prices are hidden
-- [ ] A4: Give staff the same order cards, quantities and packs as the owner
-- [ ] A5: Check both order screens as staff and make the quantity box look like the app's fields
-- [ ] A6: Write down the trap for the next builder
-
 ### Plan 1029 — A corrected assistant answer is used at once, and a handover says why
 - [ ] A1: Make an owner's correction live at once, in the owner's own words
 - [ ] A2: Let a correction win over an older fact that says otherwise
