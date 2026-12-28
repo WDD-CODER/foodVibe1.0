@@ -66,11 +66,10 @@ export class RecipeCostService {
   }
 
   /**
-   * Cost for a single ingredient (used by export). Recursive for type 'recipe'.
+   * Cost for a single ingredient (used by export). Recursive for type 'recipe', at any depth.
    */
-  getCostForIngredient(ing: Ingredient, depth = 0): number {
-    if (depth >= MAX_RECURSION_DEPTH) return 0
-    return this.computeIngredientCost(ing, depth)
+  getCostForIngredient(ing: Ingredient): number {
+    return this.computeIngredientCost(ing, [])
   }
 
   /**
@@ -83,16 +82,13 @@ export class RecipeCostService {
   }
 
   /**
-   * Computes the total cost of a recipe from its ingredients (recursive, max depth 5).
+   * Computes the total cost of a recipe from its ingredients, through preps at any depth. `path` holds the recipes it is
+   * inside of: a prep that uses itself costs 0 there, as in the event engine.
    */
-  computeRecipeCost(recipe: Recipe, depth = 0): number {
-    if (depth >= MAX_RECURSION_DEPTH) return 0
-    if (!recipe?.ingredients?.length) return 0
-
-    return recipe.ingredients.reduce((acc, ing) => {
-      const cost = this.computeIngredientCost(ing, depth)
-      return acc + (cost ?? 0)
-    }, 0)
+  computeRecipeCost(recipe: Recipe, path: readonly string[] = []): number {
+    if (!recipe?.ingredients?.length || path.includes(recipe._id)) return 0
+    const inside = [...path, recipe._id]
+    return recipe.ingredients.reduce((acc, ing) => acc + this.computeIngredientCost(ing, inside), 0)
   }
 
   /**
@@ -112,22 +108,20 @@ export class RecipeCostService {
   findMissing(
     rows: readonly MissingScanRow[],
     ownerRecipeId: string,
-    depth = 0,
     path: readonly string[] = [ownerRecipeId]
   ): MissingItem[] {
     const found: MissingItem[] = []
-    this.collectMissing(rows, ownerRecipeId, depth, path, found)
+    this.collectMissing(rows, ownerRecipeId, path, found)
     return found
   }
 
   private collectMissing(
     rows: readonly MissingScanRow[],
     ownerId: string,
-    depth: number,
     path: readonly string[],
     found: MissingItem[]
   ): void {
-    if (depth >= MAX_RECURSION_DEPTH || !rows.length) return
+    if (!rows.length) return
     const products = this.kitchenState_.productsById_()
     const recipes = this.kitchenState_.recipesById_()
     const add = (item: MissingItem): void => {
@@ -181,7 +175,7 @@ export class RecipeCostService {
         }
         if (path.includes(prep._id)) continue
         const inner: MissingItem[] = []
-        this.collectMissing(prep.ingredients ?? [], prep._id, depth + 1, [...path, prep._id], inner)
+        this.collectMissing(prep.ingredients ?? [], prep._id, [...path, prep._id], inner)
         for (const item of inner) {
           const same = found.find(
             (m) =>
@@ -200,8 +194,8 @@ export class RecipeCostService {
    * Cost per unit of recipe output (in recipe's yieldUnit).
    * Used when recipe is used as an ingredient.
    */
-  getRecipeCostPerUnit(recipe: Recipe, depth = 0): number {
-    const totalCost = this.computeRecipeCost(recipe, depth)
+  getRecipeCostPerUnit(recipe: Recipe, path: readonly string[] = []): number {
+    const totalCost = this.computeRecipeCost(recipe, path)
     const yieldAmount = recipe.yieldAmount || 1
     return totalCost / yieldAmount
   }
@@ -410,7 +404,7 @@ export class RecipeCostService {
     return { totalL, unconvertibleNames }
   }
 
-  private computeIngredientCost(ing: Ingredient, depth: number): number {
+  private computeIngredientCost(ing: Ingredient, path: readonly string[]): number {
     if (ing.type === 'product') {
       const product = this.kitchenState_.productsById_().get(ing.referenceId ?? '') as Product | undefined
       if (!product) return 0
@@ -422,7 +416,7 @@ export class RecipeCostService {
       if (!subRecipe) return 0
       const amountInYieldUnit = readYield(ing.amount, ing.unit, subRecipe, this.unitLookup_()).qty
       if (amountInYieldUnit == null) return 0
-      return amountInYieldUnit * this.getRecipeCostPerUnit(subRecipe, depth + 1)
+      return amountInYieldUnit * this.getRecipeCostPerUnit(subRecipe, path)
     }
 
     return 0

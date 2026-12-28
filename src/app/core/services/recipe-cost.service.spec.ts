@@ -238,9 +238,29 @@ describe('RecipeCostService', () => {
       expect(service.getCostForIngredient(ing)).toBe(0)
     })
 
-    it('should return 0 at max recursion depth', () => {
-      const ing: Ingredient = { _id: 'i1', referenceId: 'p1', type: 'product', amount: 100, unit: 'gram' }
-      expect(service.getCostForIngredient(ing, 5)).toBe(0)
+    /** r0 holds 1 of r1, r1 holds 1 of r2 and so on; the last one holds `last`. Each makes 1 unit. */
+    function chain(count: number, last: Ingredient): Recipe[] {
+      return Array.from({ length: count }, (_, i) => {
+        const next: Ingredient = { _id: `i${i}`, referenceId: `r${i + 1}`, type: 'recipe', amount: 1, unit: 'unit' }
+        return createRecipe({ _id: `r${i}`, ingredients: [i === count - 1 ? last : next] })
+      })
+    }
+
+    it('counts a product 8 preps deep, and says when it has no price', () => {
+      const line: Ingredient = { _id: 'i', referenceId: 'p1', type: 'product', amount: 2, unit: 'unit' }
+      const recipes = chain(9, line)
+      const product = { _id: 'p1', nameHebrew: 'ביצה', baseUnit: 'unit' }
+      recipesSignal.set(recipes)
+      productsSignal.set([createProduct({ ...product, buy_price_global_: 5 })])
+      expect(service.computeRecipeCostStatus(recipes[0])).toEqual({ cost: 10, partial: false, missing: [] })
+      productsSignal.set([createProduct(product)])
+      expect(service.computeRecipeCostStatus(recipes[0]).missing.map((m) => m.name)).toEqual(['ביצה'])
+    })
+
+    it('a prep that uses itself ends, and costs 0 there', () => {
+      const recipes = chain(3, { _id: 'i', referenceId: 'r0', type: 'recipe', amount: 1, unit: 'unit' })
+      recipesSignal.set(recipes)
+      expect(service.computeRecipeCost(recipes[0])).toBe(0)
     })
 
     it('should use purchase unit conversionRate as base per 1 unit (multiply)', () => {
