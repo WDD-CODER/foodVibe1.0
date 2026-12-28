@@ -1,6 +1,6 @@
 import type { Recipe } from '@models/recipe.model'
 import type { Product } from '@models/product.model'
-import { resolveIngredientAllergens, resolveRecipeAllergens } from './recipe-allergens.util'
+import { hasUncheckedAllergens, resolveIngredientAllergens, resolveRecipeAllergens } from './recipe-allergens.util'
 
 const prod = (id: string, allergens: string[]): Product => ({ _id: id, allergens }) as unknown as Product
 const rec = (id: string, lines: { referenceId: string; type: 'product' | 'recipe' }[]): Recipe =>
@@ -56,5 +56,19 @@ describe('recipe allergens util', () => {
   it('gives an empty list when nothing is linked', () => {
     expect(resolveIngredientAllergens([{ type: 'product' }], new Map(), products)).toEqual([])
     expect(resolveIngredientAllergens(undefined, new Map(), products)).toEqual([])
+  })
+
+  it('ADR 0041: an unchecked product is seen through a sub-recipe, and a cycle ends', () => {
+    const catalogue = new Map([['p9', { ...prod('p9', []), allergensUnchecked: true } as Product], ...products])
+    const sub = rec('S', [{ referenceId: 'p9', type: 'product' }])
+    const loop = rec('L', [{ referenceId: 'L', type: 'recipe' }])
+    const book = new Map([
+      ['S', sub],
+      ['L', loop]
+    ])
+    expect(hasUncheckedAllergens([{ referenceId: 'S', type: 'recipe' }], book, catalogue)).toBeTrue()
+    expect(hasUncheckedAllergens([{ referenceId: 'p1', type: 'product' }], book, catalogue)).toBeFalse()
+    expect(hasUncheckedAllergens([{ referenceId: 'L', type: 'recipe' }], book, catalogue)).toBeFalse()
+    expect(hasUncheckedAllergens(undefined, book, catalogue)).toBeFalse()
   })
 })

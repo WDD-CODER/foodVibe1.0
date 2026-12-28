@@ -15,6 +15,12 @@
       >
     </p>
   }
+  @if (uncheckedDishes_().length) {
+    <p class="dietary-warning" role="alert" data-testid="dietary-unchecked">
+      <lucide-icon name="alert-triangle" [size]="16"></lucide-icon>
+      <span>{{ 'event_dietary_unchecked' | translatePipe }}: {{ uncheckedDishes_().join(', ') }}</span>
+    </p>
+  }
   @for (n of overCount_(); track n._id) {
     <p class="dietary-hint">{{ 'event_dietary_over_count' | translatePipe }}: {{ n.label }} × {{ n.guests }}</p>
   }

@@ -5,7 +5,8 @@ import {
   dietaryNeedText,
   dietarySummaryLine,
   findAllergenConflicts,
-  guestsOverCount
+  guestsOverCount,
+  uncheckedAllergenDishes
 } from './event-dietary.util'
 
 const t = (k: string) => (k === 'event_dietary_kind_allergy' ? 'אלרגיה' : k)
@@ -63,5 +64,12 @@ describe('event-dietary.util', () => {
 
   it('guestsOverCount returns the needs above the guest count', () => {
     expect(guestsOverCount([gluten, { ...vegan, guests: 20 }], 10).map((n) => n._id)).toEqual(['2'])
+  })
+
+  it('ADR 0041: with an allergy, the dishes nobody checked are named once; without one, none', () => {
+    const sections = [section('r1', 'r2'), section('r1')]
+    const isUnchecked = (id: string) => id === 'r1'
+    expect(uncheckedAllergenDishes({ sections, dietaryNeeds: [gluten] }, isUnchecked, nameOf)).toEqual(['פסטה'])
+    expect(uncheckedAllergenDishes({ sections, dietaryNeeds: [vegan] }, isUnchecked, nameOf)).toEqual([])
   })
 })

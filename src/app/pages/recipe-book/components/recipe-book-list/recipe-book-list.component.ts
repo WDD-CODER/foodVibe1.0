@@ -54,7 +54,7 @@ import {
   NumberParam
 } from 'src/app/core/utils/list-state.util'
 import { useResponsivePanelState } from 'src/app/core/utils/panel-preference.util'
-import { resolveRecipeAllergens } from 'src/app/core/utils/recipe-allergens.util'
+import { hasUncheckedAllergens, resolveRecipeAllergens } from 'src/app/core/utils/recipe-allergens.util'
 import { CellExpandState } from 'src/app/core/utils/cell-expand-state.util'
 import { useCollapsibleCategories } from 'src/app/core/utils/collapsible-categories.util'
 import { buildFilterOptionCounts, attachFilterCheckedState } from 'src/app/core/utils/filter-category-counts.util'
@@ -303,8 +303,9 @@ export class RecipeBookListComponent implements OnInit, OnDestroy {
         return Object.entries(filters).every(([category, selectedValues]) => {
           if (category === 'Allergens') {
             // "Do not include allergens": show only recipes that have NONE of the selected allergens
+            // (ADR 0041: a recipe whose allergens nobody checked is never shown as free of them).
             const allergens = this.getRecipeAllergens(recipe)
-            return selectedValues.every((v) => !allergens.includes(v))
+            return selectedValues.every((v) => !allergens.includes(v)) && !this.isAllergensUnchecked_(recipe)
           }
           const recipeValues = recipeFilterValues(recipe, category, [], this.courseKeys_())
           return selectedValues.some((v) => recipeValues.includes(v))
@@ -378,6 +379,7 @@ export class RecipeBookListComponent implements OnInit, OnDestroy {
       recipe,
       labels: getAllRecipeLabels(recipe),
       allergens: this.getRecipeAllergens(recipe),
+      isAllergensUnchecked: this.isAllergensUnchecked_(recipe),
       cost: this.getRecipeCost(recipe)
     }))
   )
@@ -510,6 +512,14 @@ export class RecipeBookListComponent implements OnInit, OnDestroy {
       .allLabels_()
       .find((def) => this.translationService.translate(def.key) === keyOrDisplay)
     return byDisplay?.color ?? byKey
+  }
+
+  private isAllergensUnchecked_(recipe: Recipe): boolean {
+    return hasUncheckedAllergens(
+      recipe.ingredients,
+      this.kitchenState.recipesById_(),
+      this.kitchenState.productsById_()
+    )
   }
 
   protected getRecipeAllergens(recipe: Recipe): string[] {

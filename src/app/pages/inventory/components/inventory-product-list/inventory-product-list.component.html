@@ -255,7 +255,12 @@
                     </div>
                   }
                 </div>
-              } @else {
+              }
+              @if (row.product.allergensUnchecked) {
+                <span class="c-chip c-chip--tag" [appTooltip]="'allergens_unchecked_hint' | translatePipe">{{
+                  'allergens_unchecked' | translatePipe
+                }}</span>
+              } @else if (!row.product.allergens.length) {
                 <span class="placeholder-dash">—</span>
               }
             </div>

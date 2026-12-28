@@ -107,6 +107,7 @@ interface ProductFormValue {
   buy_price_global_?: number
   yieldFactor?: number
   allergens?: string[]
+  allergensUnchecked?: boolean
   categories?: string[]
   vatZeroRated?: boolean | null
   productName?: string
@@ -250,6 +251,9 @@ export class ProductFormComponent implements OnInit, AfterViewInit {
     return this.formValue_()?.allergens || []
   })
 
+  /** ADR 0041: the stored list says nothing yet; a person marks it checked here. */
+  protected isAllergensUnchecked_ = computed(() => this.formValue_()?.allergensUnchecked === true)
+
   protected filteredAllergenOptions_ = computed(() => {
     const all = this.metadataRegistry.allAllergens_()
     const selected = this.selectedAllergensSignal_() || []
@@ -328,7 +332,7 @@ export class ProductFormComponent implements OnInit, AfterViewInit {
     if (!this.productForm_) return
     if (clickTarget?.closest?.('.collapsible-field__header--btn')) return
     const allergens = (this.productForm_.get('allergens')?.value || []) as string[]
-    if (allergens.length === 0) {
+    if (allergens.length === 0 && !this.isAllergensUnchecked_()) {
       this.isExpandedAllergens_.set(false)
     }
   }
@@ -429,6 +433,7 @@ export class ProductFormComponent implements OnInit, AfterViewInit {
       yieldFactor: [1, [Validators.required, Validators.min(0)]],
       waste_percent_: [0, [Validators.min(0), Validators.max(99)]],
       allergens: [[]],
+      allergensUnchecked: [false],
       purchaseOptions: this.fb_.array([])
     })
     this.productForm_
@@ -669,6 +674,13 @@ export class ProductFormComponent implements OnInit, AfterViewInit {
     })
   }
 
+  /** ADR 0041: a person looked at the list, so from the next save it stands as it is, empty or not. */
+  protected markAllergensChecked(): void {
+    const ctrl = this.productForm_.get('allergensUnchecked')
+    ctrl?.setValue(false)
+    ctrl?.markAsDirty()
+  }
+
   protected toggleAllergen(allergen: string): void {
     const ctrl = this.productForm_.get('allergens')
     const current = (ctrl?.value || []) as string[]
@@ -793,6 +805,7 @@ export class ProductFormComponent implements OnInit, AfterViewInit {
       yieldFactor: Number(raw?.yieldFactor),
       waste_percent_: Number(raw?.waste_percent_),
       allergens: [...((raw?.allergens ?? []) as string[])].sort(),
+      allergensUnchecked: raw?.allergensUnchecked === true,
       purchaseOptions: opts
         .map((o) => ({
           unitSymbol: o?.unitSymbol ?? '',
@@ -1046,13 +1059,14 @@ export class ProductFormComponent implements OnInit, AfterViewInit {
       expiryDaysDefault: data.expiryDaysDefault ?? 0,
       yieldFactor: data.yieldFactor,
       waste_percent_: Math.round((1 - data.yieldFactor) * 100),
-      allergens: data.allergens || []
+      allergens: data.allergens || [],
+      allergensUnchecked: data.allergensUnchecked === true
     })
 
     if ((data.minStockLevel ?? 0) > 0) this.isExpandedMinStock_.set(true)
     if ((data.expiryDaysDefault ?? 0) > 0) this.isExpandedExpiryDays_.set(true)
     if (Math.abs((data.yieldFactor ?? 1) - 1) > 0.001) this.isExpandedWasteYield_.set(true)
-    if ((data.allergens?.length ?? 0) > 0) this.isExpandedAllergens_.set(true)
+    if ((data.allergens?.length ?? 0) > 0 || data.allergensUnchecked) this.isExpandedAllergens_.set(true)
     if (getSupplierIds(data).length > 0) this.isExpandedSupplier_.set(true)
 
     this.purchaseOptions_.clear()
@@ -1157,6 +1171,8 @@ export class ProductFormComponent implements OnInit, AfterViewInit {
       expiryDaysDefault: val.expiryDaysDefault ?? 0,
       yieldFactor: val.yieldFactor,
       allergens: val.allergens,
+      // Sent as false, not left out: a PUT keeps a field it does not get.
+      ...(this.curProduct_()?.allergensUnchecked ? { allergensUnchecked: val.allergensUnchecked === true } : {}),
       purchaseOptions: purchaseOptions,
       // Every waiting unit had a row: it is now a purchase unit, or the user removed it.
       ...(this.curProduct_()?.pendingUnits ? { pendingUnits: [] } : {})

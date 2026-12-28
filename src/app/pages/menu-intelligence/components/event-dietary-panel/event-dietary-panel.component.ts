@@ -11,10 +11,11 @@ import { EventPipelineService } from '@services/event-pipeline.service'
 import { KitchenStateService } from '@services/kitchen-state.service'
 import { MetadataRegistryService } from '@services/metadata-registry.service'
 import { TranslationService } from '@services/translation.service'
-import { resolveRecipeAllergens } from 'src/app/core/utils/recipe-allergens.util'
+import { hasUncheckedAllergens, resolveRecipeAllergens } from 'src/app/core/utils/recipe-allergens.util'
 import {
   conflictLine,
   findAllergenConflicts,
+  uncheckedAllergenDishes,
   guestsOverCount,
   dietarySummaryLine
 } from 'src/app/core/utils/event-dietary.util'
@@ -95,6 +96,16 @@ export class EventDietaryPanelComponent {
       },
       (item) => recipes.get(item.recipeId)?.nameHebrew ?? item.unlinkedName ?? ''
     ).map((c) => ({ ...c, text: conflictLine(c) }))
+  })
+  /** ADR 0041: with an allergic guest, the dishes nothing can be said about yet. */
+  protected readonly uncheckedDishes_ = computed(() => {
+    const recipes = this.kitchenState.recipesById_()
+    const products = this.kitchenState.productsById_()
+    return uncheckedAllergenDishes(
+      { sections: this.event().sections, dietaryNeeds: this.draft_() },
+      (id) => hasUncheckedAllergens(recipes.get(id)?.ingredients, recipes, products),
+      (item) => recipes.get(item.recipeId)?.nameHebrew ?? ''
+    )
   })
   protected readonly overCount_ = computed(() => guestsOverCount(this.draft_(), this.event().guestCount ?? 0))
   protected readonly hasDietNeed_ = computed(() =>

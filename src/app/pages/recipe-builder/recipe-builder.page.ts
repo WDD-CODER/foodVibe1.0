@@ -59,6 +59,7 @@ import { TranslationService } from '@services/translation.service'
 import { RecipeHeaderComponent } from './components/recipe-header/recipe-header.component'
 import { RecipeIngredientsTableComponent } from './components/recipe-ingredients-table/recipe-ingredients-table.component'
 import { RecipeWorkflowComponent } from './components/recipe-workflow/recipe-workflow.component'
+import { TooltipDirective } from 'src/app/shared/tooltip/tooltip.directive'
 import { TranslatePipe } from 'src/app/core/pipes/translation-pipe.pipe'
 import { LoaderComponent } from 'src/app/shared/loader/loader.component'
 import { SearchComboboxComponent } from 'src/app/shared/search-combobox/search-combobox.component'
@@ -76,7 +77,7 @@ import { RecipeAiFlowService } from './services/recipe-ai-flow.service'
 import { refusalShownToUser } from 'src/app/core/utils/server-refusal.util'
 import { findDuplicateName } from './utils/find-duplicate-name.util'
 import { findRecipeCycle } from 'src/app/core/utils/recipe-cycle.util'
-import { resolveIngredientAllergens } from 'src/app/core/utils/recipe-allergens.util'
+import { hasUncheckedAllergens, resolveIngredientAllergens } from 'src/app/core/utils/recipe-allergens.util'
 import { useSavingState } from 'src/app/core/utils/saving-state.util'
 import { useUnsavedChanges } from 'src/app/core/utils/unsaved-changes'
 import { CounterComponent } from 'src/app/shared/counter/counter.component'
@@ -122,7 +123,8 @@ const KEPT_WORK_PARTS = ['', ':yield-manual', ':photo', ':source', ':chain'] as 
     ApproveStampComponent,
     CounterComponent,
     EditGateComponent,
-    DisabledWhyDirective
+    DisabledWhyDirective,
+    TooltipDirective
   ],
   templateUrl: './recipe-builder.page.html',
   styleUrl: './recipe-builder.page.scss'
@@ -332,18 +334,26 @@ export class RecipeBuilderPage implements OnInit, OnDestroy {
   /** Writable signal so patchFormFromRecipe can update it even when emitEvent:false suppresses valueChanges. */
   protected recipeType_ = signal<'dish' | 'preparation'>('preparation')
 
-  /** Allergens of the whole open recipe (sub-recipes included), read from the form so it follows every edit. */
-  protected rolledUpAllergens_ = computed(() => {
+  private readonly allergenLines_ = computed(() => {
     this.ingredientsFormVersion_()
     const raw = this.recipeForm_.getRawValue() as { ingredients?: { referenceId?: string; item_type?: string }[] }
-    const lines = (raw?.ingredients ?? [])
+    return (raw?.ingredients ?? [])
       .filter((r) => r?.referenceId)
       .map((r) => ({
         referenceId: r.referenceId,
         type: (r.item_type === 'recipe' ? 'recipe' : 'product') as 'product' | 'recipe'
       }))
-    return resolveIngredientAllergens(lines, this.state_.recipesById_(), this.state_.productsById_())
   })
+
+  /** Allergens of the whole open recipe (sub-recipes included), read from the form so it follows every edit. */
+  protected rolledUpAllergens_ = computed(() =>
+    resolveIngredientAllergens(this.allergenLines_(), this.state_.recipesById_(), this.state_.productsById_())
+  )
+
+  /** ADR 0041: a product of the open recipe still waits for its allergens to be checked. */
+  protected isAllergensUnchecked_ = computed(() =>
+    hasUncheckedAllergens(this.allergenLines_(), this.state_.recipesById_(), this.state_.productsById_())
+  )
 
   /** Auto-labels from current form ingredients (for header preview). */
   protected liveAutoLabels_ = computed(() => {

@@ -97,11 +97,18 @@
           >
           </app-recipe-ingredients-table>
 
-          @if (rolledUpAllergens_().length) {
+          @if (rolledUpAllergens_().length || isAllergensUnchecked_()) {
           <div class="rb-allergens">
             <span class="rb-allergens-label">{{ 'recipe_rolled_up_allergens' | translatePipe }}</span>
             @for (a of rolledUpAllergens_(); track a) {
             <span class="c-chip c-chip--tag c-chip--square c-chip--allergen">{{ a | translatePipe }}</span>
+            } @if (isAllergensUnchecked_()) {
+            <span
+              class="c-chip c-chip--tag"
+              data-testid="rb-allergens-unchecked"
+              [appTooltip]="'allergens_unchecked_hint' | translatePipe"
+              >{{ 'allergens_unchecked' | translatePipe }}</span
+            >
             }
           </div>
           }

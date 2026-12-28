@@ -68,6 +68,8 @@ export interface Product {
   vatZeroRated?: boolean
   yieldFactor: number
   allergens: string[]
+  /** ADR 0041: nobody checked the allergens yet, so an empty list says nothing. false / absent = the list stands. */
+  allergensUnchecked?: boolean
   minStockLevel: number
   expiryDaysDefault: number
   /** Plan 858: daily target in the base unit (base = all days; byWeekday[0] = Sunday, null = same as base). */

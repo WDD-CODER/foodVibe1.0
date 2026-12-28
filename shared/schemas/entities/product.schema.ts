@@ -51,6 +51,8 @@ export const productSchema = z.strictObject({
   vatZeroRated: z.boolean().optional(),
   yieldFactor: z.number(),
   allergens: z.array(z.string()),
+  /** ADR 0041: nobody checked this product's allergens yet, so an empty list says nothing. false / absent = the list stands. */
+  allergensUnchecked: z.boolean().optional(),
   minStockLevel: z.number(),
   expiryDaysDefault: z.number(),
   /** Plan 858: daily target in the base unit. */

@@ -49,7 +49,7 @@ import { ReorderKeysDirective } from 'src/app/core/directives/reorder-keys.direc
 import { ClickOutSideDirective } from '@directives/click-out-side'
 import { NutritionBadgeComponent } from 'src/app/shared/nutrition-badge/nutrition-badge.component'
 import { TranslationService } from '@services/translation.service'
-import { RecipeFormService } from '../../services/recipe-form.service'
+import { RecipeFormService, lineNoteOf } from '../../services/recipe-form.service'
 import { PasteIngredientsDialogComponent } from '../paste-ingredients-dialog/paste-ingredients-dialog.component'
 import { UNIT_ALIASES } from '@utils/recipe-cost.constants'
 import { createUnitWordResolver, parseIngredientLines } from '@utils/ingredient-line-parser.util'
@@ -824,6 +824,11 @@ export class RecipeIngredientsTableComponent {
       },
       this.destroyRef_
     )
+  }
+
+  /** ADR 0041: what the stored line says about itself, until its product, amount or unit is corrected. */
+  protected noteOf(group: FormGroup): string | null {
+    return lineNoteOf(group.getRawValue())
   }
 
   protected getDisplayName(group: FormGroup): string {

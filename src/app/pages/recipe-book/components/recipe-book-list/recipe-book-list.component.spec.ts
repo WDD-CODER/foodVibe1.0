@@ -6,6 +6,7 @@ import { Router, ActivatedRoute } from '@angular/router'
 import { signal, computed } from '@angular/core'
 import { of } from 'rxjs'
 import { LucideAngularModule, Camera } from 'lucide-angular'
+import { BusinessService } from '@services/business.service'
 import { ModuleService } from '@services/module.service'
 import { TEST_LUCIDE_ICONS } from 'src/testing/test-lucide-icons'
 import { Recipe } from '@models/recipe.model'
@@ -71,6 +72,7 @@ describe('RecipeBookListComponent', () => {
       ],
       providers: [
         { provide: ModuleService, useValue: { has: () => true } },
+        { provide: BusinessService, useValue: { business_: signal(null) } },
         { provide: KitchenStateService, useValue: mockKitchenState },
         { provide: RecipeDataService, useValue: recipeData },
         { provide: DishDataService, useValue: dishData },
@@ -164,6 +166,14 @@ describe('RecipeBookListComponent', () => {
     const recipe = mockRecipesSignal()[0]
     const allergens = (component as any).getRecipeAllergens(recipe)
     expect(allergens).toContain('gluten')
+  })
+
+  it('ADR 0041: a recipe whose allergens nobody checked is not shown as free of one', () => {
+    ;(component as any).activeFilters_.set({ Allergens: ['nuts'] })
+    expect((component as any).filteredRecipes_().length).toBe(1)
+    mockProductsSignal.set([{ _id: 'p1', allergens: [], allergensUnchecked: true }] as never)
+    expect((component as any).filteredRecipes_().length).toBe(0)
+    mockProductsSignal.set([{ _id: 'p1', allergens: ['gluten'] }])
   })
 
   it('should change sort order when sort column is clicked', () => {

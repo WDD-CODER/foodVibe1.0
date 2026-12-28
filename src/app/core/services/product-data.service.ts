@@ -68,6 +68,7 @@ export class ProductDataService extends BaseEntityDataService<Product> {
       ...(typeof legacy.vatZeroRated === 'boolean' ? { vatZeroRated: legacy.vatZeroRated } : {}),
       yieldFactor: legacy.yieldFactor ?? 1,
       allergens: (legacy.allergens ?? []) as string[],
+      ...(legacy.allergensUnchecked ? { allergensUnchecked: true } : {}),
       minStockLevel: legacy.minStockLevel ?? 0,
       expiryDaysDefault: legacy.expiryDaysDefault ?? 0,
       // Plan 908: par levels survive a reload (they were dropped here, so the reorder page saw none).

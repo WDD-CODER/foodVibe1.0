@@ -152,6 +152,9 @@
                 <span>{{ 'line_pick_supplier' | translatePipe }}</span>
               </span>
             }
+            @if (noteOf(group); as note) {
+              <span class="c-chip c-chip--tag c-chip--sm rb-row-note" data-testid="rb-row-note">{{ note }}</span>
+            }
           }
         </div>
 

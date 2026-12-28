@@ -57,6 +57,20 @@ export function findAllergenConflicts(
   return [...byKey.values()].filter((r) => r.dishes.length > 0)
 }
 
+/**
+ * ADR 0041: when a guest has an allergy, the dishes of the menu whose allergens nobody checked yet, in menu order and
+ * without repeats. No conflict is known for them, and none can be ruled out. Empty when no guest has an allergy.
+ */
+export function uncheckedAllergenDishes(
+  event: Pick<MenuEvent, 'sections'> & { dietaryNeeds?: readonly DietaryNeed[] },
+  isUnchecked: (recipeId: string) => boolean,
+  nameOfItem: (item: MenuItemSelection) => string
+): string[] {
+  if (!(event.dietaryNeeds ?? []).some((n) => n.kind === 'allergy')) return []
+  const items = (event.sections ?? []).flatMap((section) => section.items ?? [])
+  return [...new Set(items.filter((item) => item.recipeId && isUnchecked(item.recipeId)).map(nameOfItem))]
+}
+
 /** The needs naming more guests than the event has. */
 export function guestsOverCount(needs: readonly DietaryNeed[] | undefined, guestCount: number): DietaryNeed[] {
   return (needs ?? []).filter((n) => n.guests > guestCount)

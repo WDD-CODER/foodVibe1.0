@@ -31,8 +31,13 @@ import type { OnHandRow } from '@schemas/stock/stock-count-input.schema'
 import type { MenuEvent } from '@models/menu-event.model'
 import { ExportService } from '@services/export.service'
 import { KitchenStateService } from '@services/kitchen-state.service'
-import { conflictLine, dietarySummaryLine, findAllergenConflicts } from 'src/app/core/utils/event-dietary.util'
-import { resolveRecipeAllergens } from 'src/app/core/utils/recipe-allergens.util'
+import {
+  conflictLine,
+  dietarySummaryLine,
+  findAllergenConflicts,
+  uncheckedAllergenDishes
+} from 'src/app/core/utils/event-dietary.util'
+import { hasUncheckedAllergens, resolveRecipeAllergens } from 'src/app/core/utils/recipe-allergens.util'
 import { LoggingService } from '@services/logging.service'
 import { MenuEventDataService } from '@services/menu-event-data.service'
 import { StationRegistryService } from '@services/station-registry.service'
@@ -178,7 +183,7 @@ export class PrepSheetsComponent {
   protected readonly dietaryWarnings_ = computed(() => {
     const recipes = this.kitchenState_.recipesById_()
     const products = this.kitchenState_.productsById_()
-    return findAllergenConflicts(
+    const conflicts = findAllergenConflicts(
       this.event(),
       (id) => {
         const recipe = recipes.get(id)
@@ -186,6 +191,15 @@ export class PrepSheetsComponent {
       },
       (item) => recipes.get(item.recipeId)?.nameHebrew ?? item.unlinkedName ?? ''
     ).map((c) => `${this.t_('event_dietary_print_warning')}: ${conflictLine(c)}`)
+    // ADR 0041: no conflict is known for these dishes, and none can be ruled out.
+    const unchecked = uncheckedAllergenDishes(
+      this.event(),
+      (id) => hasUncheckedAllergens(recipes.get(id)?.ingredients, recipes, products),
+      (item) => recipes.get(item.recipeId)?.nameHebrew ?? ''
+    )
+    return unchecked.length
+      ? [...conflicts, `${this.t_('event_dietary_unchecked')}: ${unchecked.join(', ')}`]
+      : conflicts
   })
 
   /** Plan 848: why the live sheet cannot be saved; null when it can. */

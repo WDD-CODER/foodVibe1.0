@@ -19,6 +19,28 @@ export interface IngredientRowItem {
   yield_percentage?: number
 }
 
+/** ADR 0041: a line's note ("an estimated amount"), with the product, amount and unit it speaks about. */
+export interface LineNote {
+  text: string
+  referenceId: string | null
+  amount: number
+  unit: string
+}
+
+/** The note while the line still is what the note was written on; a corrected amount, unit or product ends it. */
+export function lineNoteOf(row: {
+  lineNote?: LineNote | null
+  referenceId?: string | null
+  amount_net?: number | null
+  unit?: string
+}): string | null {
+  const note = row.lineNote
+  if (!note) return null
+  const isSame =
+    note.referenceId === (row.referenceId ?? null) && note.amount === row.amount_net && note.unit === row.unit
+  return isSame ? note.text : null
+}
+
 @Injectable({ providedIn: 'root' })
 export class RecipeFormService {
   private readonly fb = inject(FormBuilder)
@@ -87,7 +109,9 @@ export class RecipeFormService {
         // The stored line's _id, kept across saves; null for a new line.
         lineId: [null as string | null],
         // Plan 966: the deleted product an unlinked line stood for; null for any other line.
-        removedProductId: [null as string | null]
+        removedProductId: [null as string | null],
+        // ADR 0041: the stored line's note with the line it was written on.
+        lineNote: [null as LineNote | null]
       },
       { validators: (c) => this.ingredientRowValidator(c) }
     )
@@ -211,6 +235,7 @@ export class RecipeFormService {
       supplierId?: string | null
       lineId?: string | null
       removedProductId?: string | null
+      lineNote?: LineNote | null
     }
     const rawIngredients = (raw['ingredients'] || []) as IngRow[]
     const ingredients: Ingredient[] = rawIngredients
@@ -231,7 +256,8 @@ export class RecipeFormService {
         calculatedCost: ing.referenceId ? (ing.total_cost ?? 0) : 0,
         nameSnapshot: ing.nameSnapshot || ing.nameHebrew || '',
         ...(this.hasPricedSupplier(ing) ? { supplierId: ing.supplierId as string } : {}),
-        ...(!ing.referenceId && ing.removedProductId ? { removedProductId: ing.removedProductId } : {})
+        ...(!ing.referenceId && ing.removedProductId ? { removedProductId: ing.removedProductId } : {}),
+        ...(lineNoteOf(ing) ? { note: lineNoteOf(ing)! } : {})
       }))
 
     const steps: RecipeStep[] = []
@@ -446,6 +472,9 @@ export class RecipeFormService {
         supplierId: ing.supplierId ?? null,
         lineId: ing._id ?? null,
         removedProductId: (ing as Ingredient & { removedProductId?: string }).removedProductId ?? null,
+        lineNote: ing.note
+          ? { text: ing.note, referenceId: resolvedRefId ?? null, amount: ing.amount, unit: ing.unit }
+          : null,
         total_cost: item
           ? this.recipeCost.getCostForIngredient({ ...ing, referenceId: resolvedRefId, type: resolvedType ?? ing.type })
           : (ing.calculatedCost ?? 0)

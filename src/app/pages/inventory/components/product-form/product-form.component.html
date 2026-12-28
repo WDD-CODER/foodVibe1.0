@@ -356,6 +356,15 @@
             (remove)="toggleAllergen($event)"
             (addNew)="onAddNewAllergen($event)"
           />
+          @if (isAllergensUnchecked_()) {
+            <div class="c-stack c-stack--start" data-testid="allergens-unchecked">
+              <span class="c-note">{{ 'allergens_unchecked_hint' | translatePipe }}</span>
+              <button type="button" class="c-btn-ghost" (click)="markAllergensChecked()">
+                <lucide-icon name="check" [size]="16"></lucide-icon>
+                {{ 'allergens_mark_checked' | translatePipe }}
+              </button>
+            </div>
+          }
         </div>
         <div
           class="collapsible-field__header collapsible-field__header--btn"

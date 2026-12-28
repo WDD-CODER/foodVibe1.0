@@ -54,3 +54,22 @@ export function resolveRecipeAllergens(
 ): string[] {
   return resolveIngredientAllergens(recipe?.ingredients, recipesById, productsById, maxDepth, depth)
 }
+
+/**
+ * ADR 0041: true when any product of the lines, sub-recipes included, still waits for its allergens to be checked.
+ * Then an allergen that is not listed is not known to be missing, and no screen may say it is.
+ */
+export function hasUncheckedAllergens(
+  ingredients: readonly AllergenLine[] | undefined,
+  recipesById: Map<string, Recipe>,
+  productsById: Map<string, Product>,
+  depth = 0
+): boolean {
+  if (depth >= MAX_ALLERGEN_RECURSION) return false
+  return (ingredients ?? []).some((line) => {
+    if (!line.referenceId) return false
+    return line.type === 'recipe'
+      ? hasUncheckedAllergens(recipesById.get(line.referenceId)?.ingredients, recipesById, productsById, depth + 1)
+      : productsById.get(line.referenceId)?.allergensUnchecked === true
+  })
+}

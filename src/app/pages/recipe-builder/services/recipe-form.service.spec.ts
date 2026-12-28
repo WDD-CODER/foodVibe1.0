@@ -137,6 +137,19 @@ describe('RecipeFormService.patchFormFromRecipe ingredient cost', () => {
     const saved = service.buildRecipeFromForm(f, 'r1', false).ingredients[0]
     expect(Object.keys(saved)).not.toContain('removedProductId')
   })
+
+  it("ADR 0041: a line's note survives a save, until the amount it speaks about is corrected", () => {
+    const f = form()
+    const noted = recipe('p1')
+    noted.ingredients[0].note = 'כמות משוערת'
+    service.patchFormFromRecipe(f, noted)
+    expect(service.buildRecipeFromForm(f, 'r1', false).ingredients[0].note).toBe('כמות משוערת')
+    const amount = (f.get('ingredients') as FormArray).at(0).get('amount_net')
+    amount?.setValue(2)
+    expect(Object.keys(service.buildRecipeFromForm(f, 'r1', false).ingredients[0])).not.toContain('note')
+    amount?.setValue(1)
+    expect(service.buildRecipeFromForm(f, 'r1', false).ingredients[0].note).toBe('כמות משוערת')
+  })
 })
 
 // Plan 436 — the station chosen in the recipe header is saved and restored.
