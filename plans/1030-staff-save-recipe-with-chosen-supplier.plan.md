@@ -154,3 +154,5 @@ STOP for a go only on a `conflict`.
 - Planner 2026-12-28: the first note (in 1028) said a staff save may drop the supplier. The check showed the server refuses the save instead.
 - builder: `vitest run test/staff-reads-no-money.test.js` -> exit 0, 24 passed; `test/permissions.test.js` -> 41 passed; the five other server files of FOCUSED_TESTS -> 118 passed.
 - builder: `ng test --include=.../recipe-form.service.spec.ts` -> 18 of 18 SUCCESS.
+- builder: `ng test` on recipe-ingredients-table.component.spec.ts + recipe-ai-flow.service.spec.ts -> 72 of 72 SUCCESS.
+- builder: `pnpm run build` -> exit 0.
