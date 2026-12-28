@@ -199,6 +199,7 @@ export class RestaurantMenuPage {
         return {
           changedTip: change ? this.changedTip_(change) : '',
           dish,
+          estimateTip: this.estimateTip_(dish),
           cost,
           net,
           vatTip: this.vatTip_(dish.priceWithVat, net),
@@ -281,6 +282,11 @@ export class RestaurantMenuPage {
     } catch {
       this.userMsg.onSetErrorMsg(this.translation.translate('save_failed'))
     }
+  }
+
+  /** ADR 0041: a dish loaded from a file says so in its note; the row is marked until the note is cleared. */
+  private estimateTip_({ note }: MenuDish): string {
+    return note?.startsWith(this.translation.translate('kitchen_pack_dish_note')) ? note : ''
   }
 
   /** Plan 884: what moved since the snapshot; the profit part only when both profits are known. */

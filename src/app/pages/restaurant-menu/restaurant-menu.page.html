@@ -180,6 +180,14 @@
         >
         } @else {
         <span class="rm-row__ellipsis" appNameFit>{{ row.dish.name }}</span>
+        } @if (row.estimateTip) {
+        <span
+          class="c-chip c-chip--tag c-chip--sm"
+          data-testid="menu-dish-estimate"
+          tabindex="0"
+          [appTooltip]="row.estimateTip"
+          >{{ 'menu_dish_estimate' | translatePipe }}</span
+        >
         }
       </div>
       <app-column-carousel-cell>

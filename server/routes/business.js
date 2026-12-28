@@ -51,7 +51,9 @@ router.get('/', verifyToken, async (req, res) => {
   try {
     const business = await getBusiness(req.user.businessId)
     if (!business) return res.status(404).json({ error: 'Business not found' })
-    const { platformHistory: _platformHistory, ...visible } = business // the platform admin's own notes stay off the member's copy
+    const { platformHistory: _platformHistory, prepared, ...visible } = business // the platform admin's own notes stay off the member's copy
+    // ADR 0041: only the platform admin learns that a kitchen was loaded from a file (the app then never offers to publish from it).
+    if (prepared && req.user.isPlatformAdmin === true) visible.prepared = prepared
     // Plan 917 (ADR 0038): staff get the default settings (no pay rates, no month targets) and no baseline.
     if (req.user.businessRole === 'staff') {
       const { baseline: _baseline, ...rest } = visible

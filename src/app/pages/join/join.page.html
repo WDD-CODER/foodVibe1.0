@@ -40,9 +40,9 @@
       <p class="join-page__invited" data-testid="join-invited-by">{{ invitedByText_() }}</p>
       }
       <ul class="join-page__points">
-        <li>{{ 'join_welcome_line_1' | translatePipe }}</li>
-        <li>{{ 'join_welcome_line_2' | translatePipe }}</li>
-        <li>{{ 'join_welcome_line_3' | translatePipe }}</li>
+        @for (key of pointKeys_(); track key) {
+        <li>{{ key | translatePipe }}</li>
+        }
       </ul>
     </section>
 
@@ -52,11 +52,26 @@
       <button type="button" class="c-btn-ghost" data-testid="join-sign-out" (click)="signOutHere()">
         {{ 'log_out' | translatePipe }}
       </button>
-      }
-
+      } @if (isOwnerLink_()) {
+      <app-form-field label="email" forId="join-email" [error]="emailErrorKey_()">
+        <input
+          id="join-email"
+          class="c-input"
+          type="email"
+          name="email"
+          dir="ltr"
+          autocomplete="email"
+          [ngModel]="email_()"
+          (ngModelChange)="email_.set($event); emailErrorKey_.set(null)"
+          [class.c-input--invalid]="emailErrorKey_()"
+          [attr.aria-invalid]="emailErrorKey_() ? true : null"
+        />
+      </app-form-field>
+      } @else {
       <app-form-field label="email" forId="join-email">
         <input id="join-email" class="c-input" type="email" name="email" [value]="email_()" readonly />
       </app-form-field>
+      }
 
       <app-form-field label="username" forId="join-name" [error]="nameErrorKey_()">
         <input
@@ -121,7 +136,7 @@
           class="c-btn-primary"
           [appDisabledWhy]="isSaving_() ? ('why_busy' | translatePipe) : null"
         >
-          {{ 'join_submit_team' | translatePipe }}
+          {{ (isOwnerLink_() ? 'join_submit_owner' : 'join_submit_team') | translatePipe }}
         </button>
       </div>
     </form>

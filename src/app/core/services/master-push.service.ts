@@ -1,4 +1,5 @@
-import { inject, Injectable } from '@angular/core'
+import { computed, inject, Injectable } from '@angular/core'
+import { BusinessService } from '@services/business.service'
 import { ConfirmModalService } from '@services/confirm-modal.service'
 import { RecipeDataService } from '@services/recipe-data.service'
 import { DishDataService } from '@services/dish-data.service'
@@ -114,7 +115,12 @@ export class MasterPushService {
   private readonly userMsg = inject(UserMsgService)
   private readonly translation = inject(TranslationService)
   private readonly userService = inject(UserService)
-  private readonly isAdmin_ = this.userService.isAdmin_
+  private readonly business = inject(BusinessService)
+  /**
+   * The platform admin publishes, except from a kitchen loaded from a file (ADR 0041): its prices are estimates of one
+   * restaurant, and the server refuses to publish them too.
+   */
+  private readonly isAdmin_ = computed(() => this.userService.isAdmin_() && !this.business.business_()?.prepared)
 
   /**
    * Returns the chosen scope. When the item is not linked to a master there

@@ -16,6 +16,7 @@ import { SupplierDataService } from './supplier-data.service'
 import { UserMsgService } from './user-msg.service'
 import { TranslationService } from './translation.service'
 import { UserService } from './user.service'
+import { BusinessService } from './business.service'
 
 const ACTIONS: ScopeAction[] = ['save', 'create', 'delete']
 const ENTITIES: ScopeEntity[] = ['recipe', 'dish', 'product', 'metadata', 'supplier']
@@ -79,9 +80,11 @@ describe('MasterPushService scope prompts', () => {
   let service: MasterPushService
   let confirmModal: jasmine.SpyObj<ConfirmModalService>
   let isAdmin: WritableSignal<boolean>
+  let business: WritableSignal<{ prepared?: object } | null>
 
   beforeEach(() => {
     isAdmin = signal(true)
+    business = signal(null)
     confirmModal = jasmine.createSpyObj<ConfirmModalService>('ConfirmModalService', ['openTernary'])
     confirmModal.openTernary.and.resolveTo('save')
     const translation = jasmine.createSpyObj<TranslationService>('TranslationService', ['translate'])
@@ -92,6 +95,7 @@ describe('MasterPushService scope prompts', () => {
         { provide: ConfirmModalService, useValue: confirmModal },
         { provide: TranslationService, useValue: translation },
         { provide: UserService, useValue: { isAdmin_: isAdmin } },
+        { provide: BusinessService, useValue: { business_: business } },
         { provide: RecipeDataService, useValue: {} },
         { provide: DishDataService, useValue: {} },
         { provide: ProductDataService, useValue: {} },
@@ -106,6 +110,14 @@ describe('MasterPushService scope prompts', () => {
     isAdmin.set(false)
     expect(await service.askScope({ _masterId: 'm1' }, { entity: 'recipe' })).toBe('me')
     expect(await service.askDeleteScope({ _masterId: 'm1' }, { entity: 'recipe' })).toBe('me')
+    expect(service.willAskDeleteScope({ _masterId: 'm1' })).toBeFalse()
+    expect(confirmModal.openTernary).not.toHaveBeenCalled()
+  })
+
+  it('ADR 0041: never offers to publish from a kitchen loaded from a file', async () => {
+    business.set({ prepared: { at: 1 } })
+    expect(await service.askScope({ _masterId: 'm1' }, { entity: 'product' })).toBe('me')
+    expect(await service.askScope({}, { entity: 'product', isNew: true })).toBe('me')
     expect(service.willAskDeleteScope({ _masterId: 'm1' })).toBeFalse()
     expect(confirmModal.openTernary).not.toHaveBeenCalled()
   })
@@ -155,6 +167,7 @@ describe('MasterPushService.deleteSupplierFromMaster (plan 366)', () => {
         { provide: DishDataService, useValue: {} },
         { provide: ProductDataService, useValue: {} },
         { provide: SupplierDataService, useValue: supplierData },
+        { provide: BusinessService, useValue: { business_: signal(null) } },
         { provide: UserMsgService, useValue: userMsg }
       ]
     })

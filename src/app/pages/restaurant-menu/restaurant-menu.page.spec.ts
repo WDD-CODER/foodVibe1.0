@@ -222,6 +222,15 @@ describe('RestaurantMenuPage (plan 725)', () => {
     expect(rows().length).toBe(0)
   })
 
+  it('ADR 0041: a dish loaded from a file is marked as an estimate until its note is cleared', async () => {
+    await setup([dish('a', { note: 'kitchen_pack_dish_note עם לחם' }), dish('b', { note: 'עם לחם' })])
+    const marks = () => rows().map((r) => !!r.querySelector('[data-testid="menu-dish-estimate"]'))
+    expect(marks()).toEqual([true, false])
+    dishes_.update((l) => l.map((d) => ({ ...d, note: '' })))
+    fixture.detectChanges()
+    expect(marks()).toEqual([false, false])
+  })
+
   it('a row shows the price, the net price, the cost and what is left', async () => {
     await setup([dish('1')])
     expect(rows().length).toBe(1)

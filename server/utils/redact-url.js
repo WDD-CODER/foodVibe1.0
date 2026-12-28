@@ -7,6 +7,9 @@
 const PATTERNS = [
   /(\/api\/v1\/public\/[^/?#]+\/requests\/)[^/?#]+/,
   /(\/book\/[^/?#]+\/r\/)[^/?#]+/,
+  // ADR 0041: the link of a team invite, or of a prepared kitchen's first owner: the page and its preview call.
+  /^(\/join\/)[^/?#]+/,
+  /(\/api\/v1\/auth\/invite\/)[^/?#]+/,
 ]
 
 /** @param {unknown} url */

@@ -43,7 +43,15 @@ function toInviteRow(invite, emailSent) {
   return row
 }
 
-const openFilter = businessId => ({ businessId, usedAt: null, canceledAt: null })
+/** The open team invites of a business. An owner link (ADR 0041) is never one: no team function lists, resends or cancels it. */
+const openFilter = businessId => ({ businessId, role: { $ne: 'owner' }, usedAt: null, canceledAt: null })
+const openOwnerFilter = businessId => ({ businessId, role: 'owner', usedAt: null, canceledAt: null })
+
+/** True while a prepared kitchen waits for its first owner: not handed over, and nobody is its owner. */
+async function isWaitingForOwner(business) {
+  if (!business?.prepared || business.prepared.handedOverAt) return false
+  return !(await User.exists({ businessId: business._id, businessRole: 'owner' }))
+}
 
 /** Creates an invite (or treats an open one for the same email as a resend). Returns { invite, token }. */
 async function createInvite(business, invitedBy, email) {
@@ -95,13 +103,53 @@ async function listOpenInvites(businessId) {
   return rows.map(r => toInviteRow(r))
 }
 
-/** What the join page may show: { businessName, email, businessId }. Throws INVITE_INVALID (404) or INVITE_EXPIRED (410). */
+/** Ends every open owner link of a business. Returns how many there were. */
+async function cancelOwnerLinks(businessId) {
+  return (await TeamInvite.updateMany(openOwnerFilter(businessId), { $set: { canceledAt: Date.now() } })).modifiedCount
+}
+
+/**
+ * ADR 0041: the one-time link that makes its reader the owner of a prepared kitchen. At most one is open: a new one
+ * ends the one before. Returns { invite, token }; the token is shown once and never stored or logged.
+ */
+async function createOwnerLink(business, invitedBy) {
+  if (!(await isWaitingForOwner(business))) throw ruleError('NOT_PREPARED', 409)
+  await cancelOwnerLinks(business._id)
+  const token = newPublicToken()
+  const now = Date.now()
+  const doc = await TeamInvite.create({
+    _id: newId(),
+    businessId: business._id,
+    role: 'owner',
+    tokenHash: sha256(token),
+    invitedBy: String(invitedBy),
+    createdAt: now,
+    expiresAt: now + INVITE_LIFETIME_MS,
+  })
+  return { invite: doc.toObject(), token }
+}
+
+/** The open owner link of a business as { createdAt, expiresAt, status }, or null. Never the link itself: only its hash is kept. */
+async function openOwnerLink(businessId) {
+  const invite = await TeamInvite.findOne(openOwnerFilter(businessId)).sort({ createdAt: -1 }).lean()
+  return invite ? toOwnerLinkRow(invite) : null
+}
+
+function toOwnerLinkRow({ createdAt, expiresAt }) {
+  return { createdAt, expiresAt, status: expiresAt < Date.now() ? 'expired' : 'pending' }
+}
+
+/** What the join page may show: { businessName, email }, or { businessName, role: 'owner' } for an owner link. Throws INVITE_INVALID (404) or INVITE_EXPIRED (410). */
 async function previewInvite(token, getBusiness) {
   const invite = await TeamInvite.findOne({ tokenHash: sha256(String(token)), usedAt: null, canceledAt: null }).lean()
   if (!invite) throw ruleError('INVITE_INVALID', 404)
   if (invite.expiresAt < Date.now()) throw ruleError('INVITE_EXPIRED', 410)
   const business = await getBusiness(invite.businessId)
   if (!business) throw ruleError('INVITE_INVALID', 404)
+  if (invite.role === 'owner') {
+    if (!(await isWaitingForOwner(business))) throw ruleError('INVITE_INVALID', 404)
+    return { businessName: business.name, role: 'owner' }
+  }
   return { businessName: business.name, email: invite.email }
 }
 
@@ -154,6 +202,7 @@ async function sendInviteEmail(invite, token, businessName) {
 }
 
 module.exports = {
+  createOwnerLink, cancelOwnerLinks, openOwnerLink, toOwnerLinkRow, isWaitingForOwner,
   createInvite, resendInvite, cancelInvite, listOpenInvites, previewInvite, claimInvite, releaseClaim, sendInviteEmail,
   inviteLink, toInviteRow, INVITE_LIFETIME_MS, RESEND_WINDOW_MS, MAX_OPEN_INVITES,
 }

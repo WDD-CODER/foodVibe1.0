@@ -1169,6 +1169,11 @@ router.put('/:type/:id/push-to-master', verifyToken, requirePlatformAdmin, async
     if (typeof preCheck._masterId !== 'string') {
       return res.status(400).json({ error: 'This item has no linked master recipe to update' });
     }
+    // ADR 0041: a prepared kitchen holds one restaurant's estimated prices and products with emptied allergens;
+    // none of it may reach the catalogue every business gets.
+    if (await col('businesses').findOne({ _id: scopeFilter(req).businessId, prepared: { $exists: true } }, { projection: { _id: 1 } })) {
+      return res.status(409).json({ error: 'PREPARED_KITCHEN' });
+    }
 
     const resolvedMasterId = await pushDocToMasterRecursive(
       req.params.type,

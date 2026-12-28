@@ -1213,6 +1213,7 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - Status: stable — plan 841
 - Use: `src/app/pages/recipe-book/components/menu-import/` — the page `/recipe-book/import` (menu photo or pasted text → list of dishes → draft recipes one at a time through `GeminiService.generateRecipe` → approve through `KitchenStateService.saveRecipe`, saved not approved); `menu-import.util.ts` holds `cleanDishNames`, `findExistingRecipe` and `draftToRecipe` (links ingredients with `findIngredientMatch`, counts gaps with `isUnitRecognised`); the server side is `server/routes/ai/menu-import.js` (`POST /api/v1/ai/menu-import/dishes`, feature `menu_import_dishes`) with `shared/schemas/ai-menu-import.schema.ts`.
 - Plan 882: each row offers the three closest recipes and dishes (`closestRecipeMatches`, a wrapper over `scoreDishName`); the import is kept until done (`MenuImportDataService`), the menu picture through `SourceFileService` / `app-source-file-button`, and the recipe builder returns to the same row through `ReturnToService` (`returnUrl`, `row`, `saved`).
+- ADR 0041: `readMenuPrice` in `shared/schemas/ai-menu-import.schema.ts` is the one reader of a printed or typed menu price; a saved dish with a price goes on the restaurant menu through `MenuDishDataService.addFromRecipe`; `.menu-import__price` (page-local) sizes the price box.
 - Plan 882: `.menu-import__matches`, `.menu-import__match` (page-local) lay out the short radio list of matches under a dish name.
 - Pieces: MenuImportComponent, draftToRecipe, cleanDishNames, closestRecipeMatches, MenuImportDataService, GeminiService.readMenuDishes.
 - When: many dishes are turned into draft recipes in one sitting; a single recipe still goes through the AI recipe window.
@@ -1764,4 +1765,14 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - Plan 1013: the turn's two stages and the prompt version (OPERATOR_PROMPT_VERSION, allDeclarations, the toolNames input of buildOperatorBody) — `server/services/operator-turn.js`, `server/services/operator-prompt.js`.
 - Log and undo: Plan 1012: every proposal and step is a row of `assistantActions` (30 days, ids and the changed values of the business's own data, never a message), written by `server/operator/action-log.js` (action-log); undo (`server/services/operator-undo.js`, operator-undo) puts the item back through the data API and never permanently; a tool the model reaches never requires the write caller.
 - When: a model reads business data for a member — add a tool to `operator-tools.js`; what it may do is a row of `actions.json`; never a second turn loop or a database query in a tool. The guest-facing assistant is assistant-turn.
+- Known copies: none.
+
+### kitchen-file — a restaurant's account made from a file before the first visit (ADR 0041)
+
+- Status: stable — ADR 0041
+- Use: `kitchenPackSchema` in `shared/schemas/kitchen-pack.schema.ts` checks the file on both sides; `createKitchenFromPack` in `server/services/kitchen-pack.js` (kitchen-pack) writes it whole or not at all; the routes are `server/routes/admin-kitchens.js` (admin-kitchens, `/api/v1/admin/kitchens`, platform admin only). The owner link is `createOwnerLink` / `openOwnerLink` / `cancelOwnerLinks` in `server/services/team-invites.js`, never a second invite path; the handover and the delete are `handOverBusiness` and `deletePreparedBusiness` in `server/services/business.js`.
+- Browser side: `app-kitchen-load-dialog` (`src/app/pages/platform-dashboard/components/kitchen-load-dialog/`, with `readKitchenPack` in `kitchen-pack-file.util.ts`) and `app-owner-link-dialog` (`src/app/pages/platform-dashboard/components/owner-link-dialog/`), both on `app-modal-shell`, opened from `/platform`; no new class.
+- "Not checked" allergens: `hasUncheckedAllergens` in `src/app/core/utils/recipe-allergens.util.ts` and `uncheckedAllergenDishes` in `src/app/core/utils/event-dietary.util.ts`. A screen that lists allergens asks them before it shows an empty list.
+- Pieces: kitchenPackSchema, packLineCost, packDishCost, createKitchenFromPack, packHash, createOwnerLink, openOwnerLink, cancelOwnerLinks, handOverBusiness, deletePreparedBusiness, purgeBusinessDocs, readKitchenPack, KitchenLoadDialogComponent, OwnerLinkDialogComponent, hasUncheckedAllergens, uncheckedAllergenDishes, lineNoteOf.
+- When: an account that is filled before its owner exists — add to the file's schema; never a second loader.
 - Known copies: none.

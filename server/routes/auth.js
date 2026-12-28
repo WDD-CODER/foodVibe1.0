@@ -13,7 +13,7 @@ const { NAME_MAX_LENGTH } = require('../generated/schemas/base.schema');
 const { currentTermsVersion } = require('../utils/terms-version');
 const { verifyToken } = require('../middleware/auth');
 const { BUSINESS_KINDS } = require('../generated/schemas/modules');
-const { createBusinessFor, ensureBusinessForUser, getBusiness, setBusinessSyncedVersion } = require('../services/business');
+const { createBusinessFor, ensureBusinessForUser, getBusiness, setBusinessSyncedVersion, handOverBusiness } = require('../services/business');
 const { resolveSession, canEnter } = require('../services/access');
 const { modulesOf } = require('../generated/schemas/modules');
 const { isSessionEnded, revokeAllSessions, newSessionId, endSession } = require('../services/sessions');
@@ -590,7 +590,8 @@ router.get('/invite/:token', refreshLimiter, async (req, res) => {
     // Plan 873: the welcome page names who invited the person.
     let ownerName = null;
     try {
-      const owner = biz?.ownerId ? await User.findOne({ _id: biz.ownerId }, { name: 1 }).lean() : null;
+      // An owner link names nobody: until handover `ownerId` is the platform admin who prepared the kitchen.
+      const owner = preview.role !== 'owner' && biz?.ownerId ? await User.findOne({ _id: biz.ownerId }, { name: 1 }).lean() : null;
       ownerName = owner?.name || null;
     } catch { ownerName = null; }
     return res.json({ ...preview, ownerName });
@@ -604,13 +605,22 @@ router.get('/invite/:token', refreshLimiter, async (req, res) => {
 router.post('/accept-invite', refreshLimiter, async (req, res) => {
   let claimed = null;
   try {
-    const { token, name, password, termsVersion } = req.body || {};
+    const { token, name, password, termsVersion, email } = req.body || {};
     if (termsVersion !== currentTermsVersion()) return res.status(400).json({ error: 'TERMS_NOT_ACCEPTED' });
     if (!isPublicTokenShape(token)) return res.status(404).json({ error: 'INVITE_INVALID' });
     if (!isValidUsername(name)) return res.status(400).json({ error: 'INVALID_USERNAME' });
     if (!isValidPasswordHash(password)) return res.status(400).json({ error: 'INVALID_PASSWORD_FORMAT' });
     const trimmed = name.trim();
     if (await User.findOne({ name: trimmed }).lean()) return res.status(409).json({ error: 'USERNAME_TAKEN' });
+
+    // ADR 0041: an owner link carries no email, the person types their own. Which kind it is comes from the stored
+    // invite only; a team invite ignores an email in the body.
+    const ownerEmail = typeof email === 'string' ? email.trim().toLowerCase() : '';
+    const preview = await teamInvites.previewInvite(token, getBusiness).catch(() => null);
+    if (preview?.role === 'owner') {
+      if (ownerEmail.length > 200 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(ownerEmail)) return res.status(400).json({ error: 'INVALID_EMAIL' });
+      if (await User.findOne({ email: ownerEmail }).lean()) return res.status(409).json({ error: 'EMAIL_TAKEN' });
+    }
 
     claimed = await teamInvites.claimInvite(token);
     if (!claimed) {
@@ -623,7 +633,8 @@ router.post('/accept-invite', refreshLimiter, async (req, res) => {
       return res.status(404).json({ error: 'INVITE_INVALID' });
     }
     const business = await getBusiness(claimed.businessId);
-    if (!business) {
+    const isOwnerLink = claimed.role === 'owner';
+    if (!business || (isOwnerLink && (preview?.role !== 'owner' || !(await teamInvites.isWaitingForOwner(business))))) {
       await teamInvites.releaseClaim(claimed._id);
       claimed = null;
       return res.status(404).json({ error: 'INVITE_INVALID' });
@@ -633,8 +644,8 @@ router.post('/accept-invite', refreshLimiter, async (req, res) => {
     let created;
     try {
       created = await User.create({
-        _id, name: trimmed, email: claimed.email, imgUrl: '', role: 'user', passwordHash: password,
-        businessId: claimed.businessId, businessRole: 'staff', isPlatformAdmin: false, createdAt: Date.now(),
+        _id, name: trimmed, email: isOwnerLink ? ownerEmail : claimed.email, imgUrl: '', role: 'user', passwordHash: password,
+        businessId: claimed.businessId, businessRole: isOwnerLink ? 'owner' : 'staff', isPlatformAdmin: false, createdAt: Date.now(),
         lastSyncedMasterVersion: business.lastSyncedMasterVersion ?? 0,
         termsAcceptedVersion: termsVersion, termsAcceptedAt: Date.now(), termsAcceptedIp: req.ip || null,
       });
@@ -649,6 +660,18 @@ router.post('/accept-invite', refreshLimiter, async (req, res) => {
     }
     const inviteId = claimed._id;
     claimed = null; // the user exists: the claim stays used
+    if (isOwnerLink) {
+      let isTheirs = false;
+      try {
+        isTheirs = await handOverBusiness(business._id, _id);
+      } finally {
+        // Deleted, or taken by somebody else a moment ago: an owner without a business must not stay behind.
+        if (!isTheirs) await User.deleteOne({ _id });
+      }
+      if (!isTheirs) return res.status(404).json({ error: 'INVITE_INVALID' });
+      await teamInvites.cancelOwnerLinks(business._id);
+      req.log.info({ event: 'auth.handover.done', businessId: business._id, userId: String(_id) });
+    }
     const user = created.toObject();
     const { token: accessToken, session } = await signAccess(user);
     const refreshToken = signRefresh(user._id);

@@ -70,10 +70,10 @@ describe('JoinPage', () => {
     expect((fixture.nativeElement as HTMLElement).querySelector('[data-testid="join-invalid"]')).not.toBeNull()
   })
 
-  it('plan 870: the invalid link tells to ask the owner for a new invite', async () => {
+  it('plan 870: the invalid link tells to ask whoever sent it for a new one', async () => {
     const { fixture } = await setup({ status: 404, body: { error: 'INVITE_INVALID' } })
     expect((fixture.nativeElement as HTMLElement).querySelector('[data-testid="join-invalid"]')?.textContent).toContain(
-      'auth_msg_invite_invalid'
+      'join_dead_link'
     )
   })
 
@@ -181,5 +181,50 @@ describe('JoinPage', () => {
     await c.onSubmit()
     expect(acceptInvite).toHaveBeenCalledWith('tok123', 'newcook', 'Password1', 'v1')
     expect(navigate).toHaveBeenCalledWith('/dashboard')
+  })
+
+  describe('ADR 0041: an owner link', () => {
+    const OWNER_LINK = { status: 200, body: { businessName: 'Demo bistro', role: 'owner', ownerName: null } }
+    const emailBox = (el: HTMLElement) => el.querySelector('#join-email') as HTMLInputElement
+
+    it('lets the reader choose the email and sends it', async () => {
+      const acceptInvite = jasmine.createSpy('acceptInvite').and.returnValue(of({}))
+      const { c, fixture } = await setup(OWNER_LINK, { acceptInvite })
+      spyOn(TestBed.inject(Router), 'navigateByUrl').and.resolveTo(true)
+      const el = fixture.nativeElement as HTMLElement
+      expect(el.querySelector('[data-testid="join-invited-by"]')?.textContent).toContain('join_owner_intro')
+      expect(el.textContent).toContain('join_submit_owner')
+      fill(c)
+      await c.onSubmit()
+      expect(acceptInvite).not.toHaveBeenCalled()
+      emailBox(el).value = ' chef@example.com '
+      emailBox(el).dispatchEvent(new Event('input'))
+      await c.onSubmit()
+      expect(acceptInvite).toHaveBeenCalledOnceWith('tok123', 'newcook', 'Password1', 'v1', 'chef@example.com')
+    })
+
+    it('a taken email is told at the email box', async () => {
+      const acceptInvite = jasmine
+        .createSpy('acceptInvite')
+        .and.returnValue(throwError(() => new AuthError('EMAIL_TAKEN', 409)))
+      const { c, fixture } = await setup(OWNER_LINK, { acceptInvite })
+      const el = fixture.nativeElement as HTMLElement
+      fill(c)
+      emailBox(el).value = 'chef@example.com'
+      emailBox(el).dispatchEvent(new Event('input'))
+      await c.onSubmit()
+      fixture.detectChanges()
+      expect(emailBox(el).getAttribute('aria-invalid')).toBe('true')
+    })
+
+    it('a team invite keeps its email fixed and sends none', async () => {
+      const acceptInvite = jasmine.createSpy('acceptInvite').and.returnValue(of({}))
+      const { c, fixture } = await setup(OK, { acceptInvite })
+      spyOn(TestBed.inject(Router), 'navigateByUrl').and.resolveTo(true)
+      expect(emailBox(fixture.nativeElement as HTMLElement).readOnly).toBeTrue()
+      fill(c)
+      await c.onSubmit()
+      expect(acceptInvite.calls.mostRecent().args[4]).toBeUndefined()
+    })
   })
 })

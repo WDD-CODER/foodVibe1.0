@@ -1,7 +1,7 @@
 import { Component, signal } from '@angular/core'
 import { ComponentFixture, TestBed } from '@angular/core/testing'
 import { provideRouter } from '@angular/router'
-import { LucideAngularModule, Settings, TrendingUp } from 'lucide-angular'
+import { KeyRound, LucideAngularModule, Settings, TrendingUp } from 'lucide-angular'
 import { TEST_LUCIDE_ICONS } from 'src/testing/test-lucide-icons'
 import { PlatformAdminService, type BusinessRow } from '@services/platform-admin.service'
 import type { AiUsageParams, AiUsageReport, AiUsageRow } from 'src/app/core/models/ai-usage.model'
@@ -9,6 +9,7 @@ import { BusinessService } from '@services/business.service'
 import { LoggingService } from '@services/logging.service'
 import { UserMsgService } from '@services/user-msg.service'
 import { TranslationService } from '@services/translation.service'
+import { ConfirmModalService } from '@services/confirm-modal.service'
 import { UserService } from '@services/user.service'
 import { GrantAccessDialogService } from './components/grant-access-dialog/grant-access-dialog.service'
 import { PlatformLogisticsItemsComponent } from './components/platform-logistics-items/platform-logistics-items.component'
@@ -109,7 +110,10 @@ describe('PlatformDashboardPage', () => {
         )
       )
     TestBed.configureTestingModule({
-      imports: [PlatformDashboardPage, LucideAngularModule.pick({ ...TEST_LUCIDE_ICONS, Settings, TrendingUp })],
+      imports: [
+        PlatformDashboardPage,
+        LucideAngularModule.pick({ ...TEST_LUCIDE_ICONS, KeyRound, Settings, TrendingUp })
+      ],
       providers: [
         {
           provide: PlatformAdminService,
@@ -137,7 +141,8 @@ describe('PlatformDashboardPage', () => {
               }),
             downloadFrontDeskCsv: downloadFrontDeskCsv,
             downloadAiUsageCsv: jasmine.createSpy('downloadAiUsageCsv').and.resolveTo(),
-            setInternal: jasmine.createSpy('setInternal').and.resolveTo()
+            setInternal: jasmine.createSpy('setInternal').and.resolveTo(),
+            deleteKitchen: jasmine.createSpy('deleteKitchen').and.resolveTo()
           }
         },
         {
@@ -147,7 +152,7 @@ describe('PlatformDashboardPage', () => {
         { provide: LoggingService, useValue: jasmine.createSpyObj<LoggingService>('LoggingService', ['error']) },
         {
           provide: UserMsgService,
-          useValue: jasmine.createSpyObj<UserMsgService>('UserMsgService', ['onSetErrorMsg'])
+          useValue: jasmine.createSpyObj<UserMsgService>('UserMsgService', ['onSetErrorMsg', 'onSetSuccessMsg'])
         },
         { provide: TranslationService, useValue: { translate: (key: string) => FAIL_TEXTS[key] ?? key } },
         { provide: UserService, useValue: { homeBusinessId_: signal('home'), switchBusiness } },
@@ -538,6 +543,46 @@ describe('PlatformDashboardPage', () => {
       const host = fixture.nativeElement as HTMLElement
       expect(host.querySelector('.ai-table')).toBeNull()
       expect(host.querySelector('.ai-usage app-empty-state')?.textContent).toContain('platform_ai_empty')
+    })
+  })
+
+  describe('ADR 0041: a prepared kitchen', () => {
+    const el = (): HTMLElement => fixture.nativeElement as HTMLElement
+    type Page = { deleteKitchen(r: BusinessRow): Promise<void>; totals_: () => { businesses: number } }
+    const page = (): Page => fixture.componentInstance as unknown as Page
+
+    it('a waiting kitchen is tagged, out of the totals, never idle, and has the link and delete actions', async () => {
+      await setup([row('wait', { prepared: 'waiting', lastActivityAt: null }), row('real')])
+      expect(el().querySelectorAll('[data-testid="biz-prepared-tag"]').length).toBe(1)
+      expect(el().querySelectorAll('.idle-label').length).toBe(0)
+      expect(el().querySelectorAll('[data-testid="kitchen-owner-link"]').length).toBe(1)
+      expect(el().querySelectorAll('[data-testid="kitchen-delete"]').length).toBe(1)
+      expect(page().totals_().businesses).toBe(1)
+    })
+
+    it('a handed-over kitchen is an ordinary business', async () => {
+      await setup([row('mine', { prepared: 'handed_over' })])
+      expect(el().querySelector('[data-testid="biz-prepared-tag"]')).toBeNull()
+      expect(el().querySelector('[data-testid="kitchen-delete"]')).toBeNull()
+      expect(page().totals_().businesses).toBe(1)
+    })
+
+    it('delete asks for the name first, and says why it was refused', async () => {
+      const kitchen = row('wait', { prepared: 'waiting' })
+      await setup([kitchen])
+      const remove = TestBed.inject(PlatformAdminService).deleteKitchen as jasmine.Spy
+      const errorMsg = TestBed.inject(UserMsgService).onSetErrorMsg as jasmine.Spy
+      const ask = spyOn(TestBed.inject(ConfirmModalService), 'open').and.resolveTo(false)
+      await page().deleteKitchen(kitchen)
+      expect(remove).not.toHaveBeenCalled()
+      expect(ask.calls.mostRecent().args[1]?.typedConfirm?.expected).toBe('wait')
+      ask.and.resolveTo(true)
+      await page().deleteKitchen(kitchen)
+      expect(remove).toHaveBeenCalledOnceWith('wait')
+      expect(errorMsg).not.toHaveBeenCalled()
+      remove.and.rejectWith({ status: 403 })
+      await page().deleteKitchen(kitchen)
+      expect(errorMsg).toHaveBeenCalledOnceWith('kitchen_delete_inside')
     })
   })
 })

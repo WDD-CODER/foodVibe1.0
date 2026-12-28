@@ -1,0 +1,80 @@
+<app-modal-shell size="md" titleKey="kitchen_owner_link" [dismissible]="!isBusy_()" (dismissed)="closed.emit()">
+  <div class="c-modal-fields" data-testid="owner-link-dialog">
+    <p>
+      <strong>{{ kitchenName() }}</strong>
+    </p>
+    <p class="c-note">{{ 'owner_link_hint' | translatePipe }}</p>
+
+    @if (isLoading_()) {
+      <app-loader />
+    } @else if (link_()) {
+      <app-form-field label="owner_link_label" forId="owner-link">
+        <input
+          #linkBox
+          id="owner-link"
+          class="c-input"
+          type="text"
+          dir="ltr"
+          readonly
+          data-testid="owner-link-value"
+          [value]="link_()"
+          (focus)="linkBox.select()"
+        />
+      </app-form-field>
+      <div class="c-cluster">
+        <button type="button" class="c-btn-primary" data-testid="owner-link-copy" (click)="copy(linkBox)">
+          <lucide-icon name="copy" [size]="16" />
+          {{ 'owner_link_copy' | translatePipe }}
+        </button>
+      </div>
+      <p class="c-note">{{ 'owner_link_once' | translatePipe }}</p>
+    }
+
+    @if (open_(); as open) {
+      <p data-testid="owner-link-state">
+        @if (isPending_()) {
+          {{ 'owner_link_open_until' | translatePipe }}
+          <bdi dir="ltr" class="c-num">{{ open.expiresAt | date: 'dd/MM/yyyy HH:mm' }}</bdi>
+        } @else {
+          {{ 'owner_link_expired' | translatePipe }}
+        }
+      </p>
+    }
+
+    @if (errorKey_(); as errorKey) {
+      <p role="alert" data-testid="owner-link-error">
+        <lucide-icon name="alert-triangle" [size]="16" />&ngsp;
+        <strong>{{ errorKey | translatePipe }}</strong>
+      </p>
+    }
+  </div>
+  <div class="c-modal-actions">
+    @if (isPending_()) {
+      <button
+        type="button"
+        class="c-btn-ghost"
+        data-testid="owner-link-cancel"
+        [appDisabledWhy]="isBusy_() ? ('why_busy' | translatePipe) : null"
+        (click)="cancelLink()"
+      >
+        {{ 'owner_link_cancel' | translatePipe }}
+      </button>
+    }
+    @if (link_()) {
+      <button type="button" class="c-btn-ghost" data-testid="owner-link-close" (click)="closed.emit()">
+        {{ 'close' | translatePipe }}
+      </button>
+    } @else if (!isLoading_()) {
+      <button
+        type="button"
+        class="c-btn-primary"
+        data-testid="owner-link-make"
+        [appDisabledWhy]="isBusy_() ? ('why_busy' | translatePipe) : null"
+        [attr.aria-busy]="isBusy_()"
+        (click)="makeLink()"
+      >
+        {{ (open_() ? 'owner_link_make_new' : 'owner_link_make') | translatePipe }}
+      </button>
+    }
+  </div>
+</app-modal-shell>

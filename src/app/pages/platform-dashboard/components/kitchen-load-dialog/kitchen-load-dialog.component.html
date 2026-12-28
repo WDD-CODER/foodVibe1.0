@@ -1,0 +1,119 @@
+<app-modal-shell
+  size="md"
+  titleKey="kitchen_load_title"
+  [dismissible]="!isSaving_()"
+  [hasChanges]="!!pack_() && !made_()"
+  (dismissed)="closed.emit()"
+>
+  @if (made_(); as made) {
+    <div class="c-modal-fields" role="status" data-testid="kitchen-load-done">
+      <p>{{ doneText_() }}</p>
+      <p class="c-note">{{ 'kitchen_load_done_hint' | translatePipe }}</p>
+    </div>
+    <div class="c-modal-actions">
+      <button type="button" class="c-btn-ghost" data-testid="kitchen-load-close" (click)="closed.emit()">
+        {{ 'close' | translatePipe }}
+      </button>
+      <button
+        type="button"
+        class="c-btn-primary"
+        data-testid="kitchen-load-enter"
+        (click)="opened.emit(made.businessId)"
+      >
+        {{ 'kitchen_load_enter' | translatePipe }}
+      </button>
+    </div>
+  } @else {
+    <div class="c-modal-fields" data-testid="kitchen-load-dialog">
+      <p class="c-note">{{ 'kitchen_load_hint' | translatePipe }}</p>
+      <div class="c-cluster">
+        <input
+          #fileInput
+          type="file"
+          hidden
+          accept=".json,application/json"
+          data-testid="kitchen-load-input"
+          (change)="onFileChosen($event)"
+        />
+        <button
+          type="button"
+          class="c-btn-ghost"
+          data-testid="kitchen-load-choose"
+          [appDisabledWhy]="isSaving_() ? ('why_busy' | translatePipe) : null"
+          (click)="fileInput.click()"
+        >
+          <lucide-icon name="upload" [size]="16" />
+          {{ 'kitchen_load_choose' | translatePipe }}
+        </button>
+        @if (fileName_()) {
+          <bdi class="c-note" data-testid="kitchen-load-file">{{ fileName_() }}</bdi>
+        }
+      </div>
+
+      @if (errorText_()) {
+        <div role="alert" data-testid="kitchen-load-error">
+          <p>
+            <lucide-icon name="alert-triangle" [size]="16" />&ngsp;
+            <strong>{{ errorText_() }}</strong>
+          </p>
+          @if (shownIssues_().length) {
+            <ul class="c-note">
+              @for (issue of shownIssues_(); track $index) {
+                <li>{{ issue }}</li>
+              }
+            </ul>
+          }
+          @if (moreIssues_()) {
+            <p class="c-note">{{ moreIssues_() }}</p>
+          }
+        </div>
+      }
+
+      @if (pack_(); as pack) {
+        <div class="c-stack" data-testid="kitchen-load-summary">
+          <h3>{{ pack.kitchen.name }}</h3>
+          <div class="c-cluster">
+            <div class="c-stat-tile">
+              <div class="c-stat-tile__top">
+                <span class="c-stat-tile__label">{{ 'kitchen_load_dishes' | translatePipe }}</span>
+              </div>
+              &ngsp;
+              <strong class="c-stat-tile__value c-num">{{ pack.dishes.length }}</strong>
+            </div>
+            <div class="c-stat-tile">
+              <div class="c-stat-tile__top">
+                <span class="c-stat-tile__label">{{ 'kitchen_load_products' | translatePipe }}</span>
+              </div>
+              &ngsp;
+              <strong class="c-stat-tile__value c-num">{{ pack.products.length }}</strong>
+            </div>
+          </div>
+          @if (unpricedText_()) {
+            <p class="c-note" data-testid="kitchen-load-unpriced">{{ unpricedText_() }}</p>
+          }
+        </div>
+      }
+    </div>
+    <div class="c-modal-actions">
+      <button
+        type="button"
+        class="c-btn-ghost"
+        data-testid="kitchen-load-cancel"
+        [appDisabledWhy]="isSaving_() ? ('why_busy' | translatePipe) : null"
+        (click)="closed.emit()"
+      >
+        {{ 'cancel' | translatePipe }}
+      </button>
+      <button
+        type="button"
+        class="c-btn-primary"
+        data-testid="kitchen-load-save"
+        [appDisabledWhy]="loadWhy_()"
+        [attr.aria-busy]="isSaving_()"
+        (click)="load()"
+      >
+        {{ (isSaving_() ? 'kitchen_load_saving' : 'kitchen_load_save') | translatePipe }}
+      </button>
+    </div>
+  }
+</app-modal-shell>

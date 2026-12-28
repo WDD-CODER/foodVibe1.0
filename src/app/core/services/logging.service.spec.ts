@@ -35,6 +35,10 @@ describe('LoggingService URL masking (plan 555)', () => {
 
   it('shows /book/x/r/<token> as /book/x/r/:token', () => {
     expect(maskTokenUrl(`/book/x/r/${SEGMENT}`)).toBe('/book/x/r/:token')
+    expect(maskTokenUrl(`/join/${SEGMENT}`)).toBe('/join/:token')
+    expect(maskTokenUrl(`https://a.example/api/v1/auth/invite/${SEGMENT}`)).toBe(
+      'https://a.example/api/v1/auth/invite/:token'
+    )
     expect(maskTokenUrl('/book/x')).toBe('/book/x')
   })
 

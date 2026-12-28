@@ -31,6 +31,11 @@
     font-weight: 600;
   }
 
+  /* ADR 0041: the estimate tag goes under the name when there is no room beside it, so the name keeps the width. */
+  .rm-row__cell--name:has(> .c-chip) {
+    flex-wrap: wrap;
+  }
+
   .rm-row__num {
     font-variant-numeric: tabular-nums;
     justify-content: flex-end;

@@ -26,7 +26,13 @@ const MESSAGE_MAX = 500
 const CONTEXT_MAX_BYTES = 4096
 const URL_MAX = 300
 // Plan 555: a guest's read-back token is a bearer secret. It is masked in every URL the browser log sends.
-const TOKEN_URLS = [/(\/api\/v1\/public\/[^/?#]+\/requests\/)[^/?#]+/, /(\/book\/[^/?#]+\/r\/)[^/?#]+/]
+// ADR 0041: so is the token of an invite link (/join/<token>) and of its preview call.
+const TOKEN_URLS = [
+  /(\/api\/v1\/public\/[^/?#]+\/requests\/)[^/?#]+/,
+  /(\/book\/[^/?#]+\/r\/)[^/?#]+/,
+  /(\/join\/)[^/?#]+/,
+  /(\/api\/v1\/auth\/invite\/)[^/?#]+/
+]
 
 /** Replaces the token segment of a public request URL with `:token`. */
 export function maskTokenUrl(url: string): string {

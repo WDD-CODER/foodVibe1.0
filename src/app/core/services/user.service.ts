@@ -551,13 +551,16 @@ export class UserService {
     )
   }
 
-  /** Plan 791: the invited person picks a name and password; the server signs them in as staff. */
-  public acceptInvite(token: string, name: string, password: string, termsVersion: string) {
+  /**
+   * Plan 791: the invited person picks a name and password; the server signs them in as staff. ADR 0041: an owner link
+   * also takes the owner's own `email` (the server reads it for an owner link only).
+   */
+  public acceptInvite(token: string, name: string, password: string, termsVersion: string, email?: string) {
     return from(hashPassword(password)).pipe(
       switchMap((hashedPassword) =>
         this.http.post<{ token: string; user: User }>(
           `${this.authBase}${API.auth('accept-invite')}`,
-          { token, name, password: hashedPassword, termsVersion },
+          { token, name, password: hashedPassword, termsVersion, ...(email && { email }) },
           { withCredentials: true }
         )
       ),

@@ -16,6 +16,9 @@ import { TranslationService } from '@services/translation.service'
 import { GrantAccessDialogComponent } from './components/grant-access-dialog/grant-access-dialog.component'
 import { GrantAccessDialogService } from './components/grant-access-dialog/grant-access-dialog.service'
 import { UserService } from '@services/user.service'
+import { ConfirmModalService } from '@services/confirm-modal.service'
+import { KitchenLoadDialogComponent } from './components/kitchen-load-dialog/kitchen-load-dialog.component'
+import { OwnerLinkDialogComponent } from './components/owner-link-dialog/owner-link-dialog.component'
 import { FrontDeskAdminDialogComponent } from './components/front-desk-admin-dialog/front-desk-admin-dialog.component'
 import { PlatformBusinessDialogComponent } from './components/platform-business-dialog/platform-business-dialog.component'
 import { PlatformBusinessDialogService } from './components/platform-business-dialog/platform-business-dialog.service'
@@ -96,6 +99,8 @@ function sortValue(row: BusinessRow, key: SortKey): string | number | null {
     FrontDeskAdminDialogComponent,
     GrantAccessDialogComponent,
     PlatformBusinessDialogComponent,
+    KitchenLoadDialogComponent,
+    OwnerLinkDialogComponent,
     ...COLUMN_CAROUSEL,
     RowActionsMenuComponent
   ],
@@ -114,6 +119,7 @@ export class PlatformDashboardPage implements OnInit {
   protected readonly grantDialog = inject(GrantAccessDialogService)
   private readonly userService = inject(UserService)
   private readonly businessService = inject(BusinessService)
+  private readonly confirmModal = inject(ConfirmModalService)
 
   // 4. SIGNALS & CONSTANTS
   protected readonly sortKey_ = signal<SortKey>('lastActivityAt')
@@ -121,6 +127,9 @@ export class PlatformDashboardPage implements OnInit {
   protected readonly isLoading_ = signal(true)
   /** Plan 907: the business list did not load; the list shows the error with a retry. */
   protected readonly isLoadFailed_ = signal(false)
+  /** ADR 0041: the kitchen-file dialog, and the prepared kitchen whose owner link is open. */
+  protected readonly isKitchenLoadOpen_ = signal(false)
+  protected readonly ownerLinkRow_ = signal<BusinessRow | null>(null)
   protected readonly isPanelOpen_: WritableSignal<boolean>
   private readonly togglePanelState_: () => void
   /** Plan 566: this month's AI usage per business, and the per-feature breakdown of the open row. */
@@ -199,9 +208,9 @@ export class PlatformDashboardPage implements OnInit {
       return (x < y ? -1 : 1) * dir
     })
   })
-  /** Totals over the businesses that are not marked internal. */
+  /** Totals over the real customers: not the businesses marked internal, nor the kitchens still waiting for an owner. */
   protected readonly totals_ = computed(() => {
-    const rows = this.rows_().filter((row) => !row.internal)
+    const rows = this.rows_().filter((row) => !row.internal && row.prepared !== 'waiting')
     const sum = (pick: (row: BusinessRow) => number): number => rows.reduce((acc, row) => acc + pick(row), 0)
     const total = sum((row) => row.events.total)
     const active = sum((row) => row.events.active)
@@ -379,6 +388,7 @@ export class PlatformDashboardPage implements OnInit {
   }
 
   protected idleClass(row: BusinessRow): IdleClass {
+    if (row.prepared === 'waiting') return ''
     if (row.lastActivityAt === null) return 'is-idle-14'
     const days = (Date.now() - row.lastActivityAt) / DAY_MS
     if (days > 14) return 'is-idle-14'
@@ -422,6 +432,39 @@ export class PlatformDashboardPage implements OnInit {
   protected async enterBusiness(row: BusinessRow): Promise<void> {
     const ok = await this.userService.switchBusiness(row._id)
     if (!ok) this.userMsg.onSetErrorMsg(this.translation.translate('switch_failed'))
+  }
+
+  /** ADR 0041: from the finished file dialog straight into the new account. */
+  protected async openLoadedKitchen(businessId: string): Promise<void> {
+    this.isKitchenLoadOpen_.set(false)
+    if (!(await this.userService.switchBusiness(businessId)))
+      this.userMsg.onSetErrorMsg(this.translation.translate('switch_failed'))
+  }
+
+  /** ADR 0041: a prepared kitchen nobody took is deleted whole, after its name was typed. */
+  protected async deleteKitchen(row: BusinessRow): Promise<void> {
+    const confirmed = await this.confirmModal.open(this.translation.translate('kitchen_delete_confirm'), {
+      variant: 'danger',
+      saveLabel: 'delete',
+      typedConfirm: { expected: row.name, labelKey: 'delete_business_type_name' }
+    })
+    if (!confirmed) return
+    try {
+      await this.platformAdmin.deleteKitchen(row._id)
+      this.userMsg.onSetSuccessMsg(this.translation.translate('kitchen_deleted'))
+    } catch (err) {
+      const status = (err as { status?: number }).status
+      this.logging.error({
+        event: 'platform.kitchen_delete_failed',
+        message: 'Deleting a prepared kitchen failed',
+        context: { status }
+      })
+      this.userMsg.onSetErrorMsg(
+        this.translation.translate(
+          status === 403 ? 'kitchen_delete_inside' : status === 404 ? 'kitchen_already_taken' : 'kitchen_delete_failed'
+        )
+      )
+    }
   }
 
   /** Plan 632: opens the one-field dialog that gives a consultant access to this business. */

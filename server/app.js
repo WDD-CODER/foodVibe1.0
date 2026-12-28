@@ -38,6 +38,7 @@ const salesDaysRouter = require('./routes/sales-days');
 const prepSheetsRouter = require('./routes/prep-sheets');
 const dailyPrepRouter = require('./routes/daily-prep');
 const adminLearningRouter = require('./routes/admin-learning');
+const adminKitchensRouter = require('./routes/admin-kitchens');
 const floorPlanRouter = require('./routes/floor-plan');
 const waitlistRouter = require('./routes/waitlist');
 const conversationsRouter = require('./routes/conversations');
@@ -246,6 +247,7 @@ app.use('/api/v1/bookings', bookingsRouter);
 app.use('/api/v1/ai', aiRouter)
 // Plan 615: more specific than /api/v1/admin, so it is matched first.
 app.use('/api/v1/admin/learning', adminLearningRouter);
+app.use('/api/v1/admin/kitchens', adminKitchensRouter);
 app.use('/api/v1/admin', adminRouter);
 app.use('/api/v1/business', businessRouter);
 app.use('/api/v1/stats', statsRouter);

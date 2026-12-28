@@ -1,3 +1,4 @@
+import { KITCHEN_PACK } from '@schemas/testing/kitchen-pack-fixture'
 import { TestBed } from '@angular/core/testing'
 import { provideHttpClient } from '@angular/common/http'
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing'
@@ -95,6 +96,42 @@ describe('PlatformAdminService.eraseLearnedData (plan 639)', () => {
     expect(req.request.body).toEqual({ reason: 'the business asked' })
     req.flush({ ok: true, counts })
     expect(await done).toEqual(counts)
+    http.verify()
+  })
+})
+
+describe('PlatformAdminService kitchens (ADR 0041)', () => {
+  const setup = () => {
+    TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting()] })
+    return { service: TestBed.inject(PlatformAdminService), http: TestBed.inject(HttpTestingController) }
+  }
+
+  it('loadKitchen posts the file and still answers when the table reload fails', async () => {
+    const { service, http } = setup()
+    const done = service.loadKitchen(KITCHEN_PACK)
+    const req = http.expectOne((r) => r.method === 'POST' && r.url.endsWith('/admin/kitchens'))
+    expect(req.request.body).toEqual(KITCHEN_PACK)
+    const made = { businessId: 'b9', name: 'x', products: 8, dishes: 4 }
+    req.flush(made)
+    await Promise.resolve()
+    http.expectOne((r) => r.url.endsWith('/admin/businesses')).flush({}, { status: 500, statusText: 'x' })
+    expect(await done).toEqual(made)
+  })
+
+  it('the owner link is made, read and ended under the kitchen', async () => {
+    const { service, http } = setup()
+    const open = { createdAt: 1, expiresAt: 2, status: 'pending' as const }
+    const at = (method: string) =>
+      http.expectOne((r) => r.method === method && r.url.endsWith('/admin/kitchens/b9/owner-link'))
+    const read = service.getOwnerLink('b9')
+    at('GET').flush({ link: null, open })
+    expect(await read).toEqual(open)
+    const make = service.makeOwnerLink('b9')
+    at('POST').flush({ link: 'https://x.example/join/t', open })
+    expect((await make).link).toBe('https://x.example/join/t')
+    const end = service.cancelOwnerLink('b9')
+    at('DELETE').flush({ ok: true })
+    await end
     http.verify()
   })
 })

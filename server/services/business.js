@@ -10,6 +10,7 @@ const { modulesForKind } = require('../generated/schemas/modules-pure')
 const { MASTER_BUSINESS_ID } = require('../utils/business-scope')
 const { deleteStoredFile } = require('./file-store')
 const { LIVE } = require('../jobs/purge-deleted')
+const { ALL_USER_ENTITY_TYPES } = require('../constants/all-user-entity-types')
 
 const col = () => mongoose.connection.db.collection('businesses')
 
@@ -39,7 +40,8 @@ async function createBusinessFor(user, { name, businessKind, now = Date.now(), m
 async function ensureBusinessForUser(user) {
   if (user.businessId) return user.businessId
   // A business already owned by this user (a crashed or concurrent earlier call): adopt it, never add a second.
-  const owned = await col().findOne({ ownerId: String(user._id) })
+  // A kitchen a platform admin prepared (ADR 0041) carries their id until handover and is never their own business.
+  const owned = await col().findOne({ ownerId: String(user._id), prepared: { $exists: false } })
   if (owned) {
     const set = { businessId: owned._id, businessRole: 'owner' }
     if (!user.createdAt) set.createdAt = Date.now()
@@ -152,6 +154,7 @@ async function deleteBusinessServerData(db, business, log) {
   // ALL_USER_ENTITY_TYPES, which the admin delete route clears.
   const serverOnly = [
     'storedFiles', 'priceHistory', 'invoiceAliases', 'businessAccess', 'tableHolds', 'conversations', 'messages', 'assistantRuns', 'monthPlans', 'eventQuotes', 'prepSheets', 'dailyPrepSheets', 'assistantActions',
+    'teamInvites',
   ]
   for (const name of serverOnly) {
     counts[name] = (await db.collection(name).deleteMany({ businessId })).deletedCount
@@ -161,6 +164,57 @@ async function deleteBusinessServerData(db, business, log) {
     .updateMany({ businessId }, { $unset: { input: '', aiDraft: '', saved: '', userId: '', subject: '' } })
   counts.draftsStripped = stripped.modifiedCount
   return counts
+}
+
+/**
+ * ADR 0041: gives a prepared kitchen to its first owner. False when it is not prepared, was handed over already or is
+ * gone, so of two people only the first can get it.
+ */
+async function handOverBusiness(id, ownerId, now = Date.now()) {
+  const result = await col().updateOne(
+    { _id: String(id), prepared: { $exists: true }, 'prepared.handedOverAt': { $exists: false } },
+    { $set: { ownerId: String(ownerId), 'prepared.handedOverAt': now } },
+  )
+  return result.modifiedCount === 1
+}
+
+/**
+ * ADR 0041: deletes a prepared kitchen nobody took yet. The business goes first and only while it still waits, so a
+ * handover at the same moment either wins (false here) or finds nothing. A real owner's business is never touched.
+ */
+async function deletePreparedBusiness(db, id, log) {
+  const business = await col().findOneAndDelete({
+    _id: String(id), prepared: { $exists: true }, 'prepared.handedOverAt': { $exists: false },
+  })
+  if (!business) return false
+  await deleteWholeBusiness(db, business._id, { log, business })
+  return true
+}
+
+/** Removes every document of a business in the data collections (its items, terms, history); not its users or the business itself. */
+async function purgeBusinessDocs(db, businessId) {
+  await Promise.all(ALL_USER_ENTITY_TYPES.map(type => db.collection(type).deleteMany({ businessId: String(businessId) })))
+}
+
+/**
+ * The one way a whole business is deleted: server-only records, every item, its users, then the business. A failed
+ * extra (a file at the provider) is logged and never stops the rest. Returns { usersDeleted, eraseCounts? }.
+ */
+async function deleteWholeBusiness(db, businessId, { log, eraseLearned = false, business: known } = {}) {
+  let eraseCounts
+  try {
+    const business = known ?? await db.collection('businesses').findOne({ _id: businessId })
+    if (business) {
+      if (eraseLearned) eraseCounts = await eraseLearnedData(db, businessId)
+      await deleteBusinessServerData(db, business, log)
+    }
+  } catch (err) {
+    log?.error?.({ err, event: 'admin.users_delete.extras_failed', businessId })
+  }
+  await purgeBusinessDocs(db, businessId)
+  const usersDeleted = (await User.deleteMany({ businessId })).deletedCount
+  await db.collection('businesses').deleteOne({ _id: businessId })
+  return { usersDeleted, ...(eraseCounts && { eraseCounts }) }
 }
 
 /** Plan 579: replaces the business's hidden logistics keys; a key already listed keeps its `at`, a new one gets now. */
@@ -173,4 +227,4 @@ async function setHiddenLogisticsKeys(id, keys, now = Date.now()) {
   return { matchedCount: result.matchedCount, hiddenLogisticsKeys }
 }
 
-module.exports = { setMenuDesignDefault, deleteBusinessServerData,eraseLearnedData, setAiPrivate,setHiddenLogisticsKeys, setStaffVisibleStages, setBusinessName, setBusinessKind, setBusinessSettings, freezeInvoiceVatRate, setBusinessBaseline,createBusinessFor, ensureBusinessForUser, defaultBusinessName, getBusiness, setBusinessSyncedVersion }
+module.exports = { handOverBusiness, deletePreparedBusiness, purgeBusinessDocs, deleteWholeBusiness, setMenuDesignDefault, deleteBusinessServerData,eraseLearnedData, setAiPrivate,setHiddenLogisticsKeys, setStaffVisibleStages, setBusinessName, setBusinessKind, setBusinessSettings, freezeInvoiceVatRate, setBusinessBaseline,createBusinessFor, ensureBusinessForUser, defaultBusinessName, getBusiness, setBusinessSyncedVersion }

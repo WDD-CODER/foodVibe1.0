@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { nameField } from '../base.schema'
+import { preparedKitchenSchema } from '../kitchen-pack.schema'
 import { businessKindSchema, modulesFieldSchema, platformHistoryRowSchema } from '../modules'
 import { EVENT_STAGES } from './event-stage'
 import { LOGISTICS_LABEL_MAX } from './event-logistics'
@@ -183,7 +184,9 @@ export const businessSchema = z.strictObject({
   /** Plan 615 (C-LEARN): platform admin only; absent = shared. */
   aiPrivate: z.boolean().optional(),
   /** Plan 764 (C-SETTINGS): absent until the owner picks a default design or the admin sets the powered-by line. */
-  menuDesign: businessMenuDesignSchema.optional()
+  menuDesign: businessMenuDesignSchema.optional(),
+  /** ADR 0041: set only on a kitchen the platform admin prepared from a file. Until `handedOverAt` it has no owner of its own. */
+  prepared: preparedKitchenSchema.optional()
 })
 
 export type Business = z.infer<typeof businessSchema>

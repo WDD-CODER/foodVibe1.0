@@ -12,6 +12,15 @@
     <ng-container shell-title>{{ "platform_dashboard" | translatePipe }}</ng-container>
 
     <ng-container shell-actions>
+      <button
+        type="button"
+        class="c-btn-primary"
+        data-testid="kitchen-load-open"
+        (click)="isKitchenLoadOpen_.set(true)"
+      >
+        <lucide-icon name="upload" [size]="14"></lucide-icon>
+        <span class="btn-label">{{ "kitchen_load_open" | translatePipe }}</span>
+      </button>
       @if (rows_().length) {
       <button type="button" class="c-btn-ghost--sm" data-testid="fd-export-csv" (click)="exportFrontDeskCsv()">
         <lucide-icon name="download" [size]="14"></lucide-icon>
@@ -123,7 +132,11 @@
         [class.is-idle-14]="idleClass(row) === 'is-idle-14'"
       >
         <div class="col-name c-list-body-cell" role="rowheader" data-testid="biz-name">
-          <span class="biz-name" appNameFit>{{ row.name }}</span>&ngsp; @if (idleClass(row) === "is-idle-14") {
+          <span class="biz-name" appNameFit>{{ row.name }}</span>&ngsp; @if (row.prepared === "waiting") {
+          <span class="c-chip c-chip--tag c-chip--sm" data-testid="biz-prepared-tag"
+            >{{ "kitchen_waiting_tag" | translatePipe }}</span
+          >
+          } @if (idleClass(row) === "is-idle-14") {
           <span class="idle-label">{{ "platform_idle_14" | translatePipe }}</span>
           } @else if (idleClass(row) === "is-idle-7") {
           <span class="idle-label">{{ "platform_idle_7" | translatePipe }}</span>
@@ -291,7 +304,28 @@
           >
             <lucide-icon name="eye" [size]="16"></lucide-icon>
           </button>
-          }
+          } @if (row.prepared === "waiting") {
+          <button
+            type="button"
+            class="c-icon-btn"
+            data-testid="kitchen-owner-link"
+            (click)="ownerLinkRow_.set(row)"
+            [attr.aria-label]="'kitchen_owner_link' | translatePipe"
+            [appTooltip]="'kitchen_owner_link' | translatePipe"
+          >
+            <lucide-icon name="key-round" [size]="16"></lucide-icon>
+          </button>
+          <button
+            type="button"
+            class="c-icon-btn"
+            data-testid="kitchen-delete"
+            (click)="deleteKitchen(row)"
+            [attr.aria-label]="'kitchen_delete' | translatePipe"
+            [appTooltip]="'kitchen_delete' | translatePipe"
+          >
+            <lucide-icon name="trash-2" [size]="16"></lucide-icon>
+          </button>
+          } @else {
           <button
             type="button"
             class="c-icon-btn"
@@ -302,7 +336,7 @@
           >
             <lucide-icon name="user-plus" [size]="16"></lucide-icon>
           </button>
-          @if (row.frontDesk) {
+          } @if (row.frontDesk) {
           <button
             type="button"
             class="c-icon-btn"
@@ -405,5 +439,9 @@
   <app-platform-business-dialog />
   } @if (grantDialog.isOpen_()) {
   <app-grant-access-dialog />
+  } @if (isKitchenLoadOpen_()) {
+  <app-kitchen-load-dialog (closed)="isKitchenLoadOpen_.set(false)" (opened)="openLoadedKitchen($event)" />
+  } @if (ownerLinkRow_(); as linkRow) {
+  <app-owner-link-dialog [businessId]="linkRow._id" [kitchenName]="linkRow.name" (closed)="ownerLinkRow_.set(null)" />
   }
 </section>

@@ -104,6 +104,11 @@ async function connectDb() {
 
   // Plan 424: one document per business; looked up by its owner.
   await db.collection('businesses').createIndex({ ownerId: 1 }, { name: 'business_owner' })
+  // ADR 0041: one kitchen per file, also when the same file is sent twice at the same moment.
+  await db.collection('businesses').createIndex(
+    { 'prepared.contentHash': 1 },
+    { unique: true, name: 'business_prepared_file_unique', partialFilterExpression: { 'prepared.contentHash': { $type: 'string' } } }
+  )
 
   // Plan 430: per-user-per-day activity records; dashboards read them by business and date. No TTL.
   await db.collection('usageDays').createIndex({ businessId: 1, date: 1 }, { name: 'business_date' })

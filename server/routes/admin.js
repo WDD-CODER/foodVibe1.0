@@ -24,7 +24,7 @@ const { frontDeskStats, parseRange } = require('../services/frontdesk-stats')
 const { containsInjectionPattern, scanRecipeDraftForInjection, draftCloseness } = require('../services/ai-recipe-helpers')
 const { MASTER_BUSINESS_ID } = require('../utils/business-scope')
 const { mayLearnFrom } = require('../utils/ai-learning')
-const { setAiPrivate, deleteBusinessServerData, eraseLearnedData } = require('../services/business')
+const { setAiPrivate, deleteWholeBusiness, eraseLearnedData } = require('../services/business')
 
 const router = Router()
 
@@ -160,19 +160,7 @@ router.delete('/users/:userId', verifyToken, requirePlatformAdmin, async (req, r
     let eraseCounts
     let usersDeleted = 1
     if (wholeBusiness) {
-      const { businessId } = target
-      try {
-        const business = await col('businesses').findOne({ _id: businessId })
-        if (business) {
-          if (eraseLearned) eraseCounts = await eraseLearnedData(mongoose.connection.db, businessId)
-          await deleteBusinessServerData(mongoose.connection.db, business, req.log)
-        }
-      } catch (err) {
-        req.log.error({ err, event: 'admin.users_delete.extras_failed', businessId })
-      }
-      await Promise.all(ALL_USER_ENTITY_TYPES.map(t => col(t).deleteMany({ businessId })))
-      usersDeleted = (await User.deleteMany({ businessId })).deletedCount
-      await col('businesses').deleteOne({ _id: businessId })
+      ;({ eraseCounts, usersDeleted } = await deleteWholeBusiness(mongoose.connection.db, target.businessId, { log: req.log, eraseLearned }))
     } else {
       // A staff user's items stay with the business. A user that never got a business owns docs by userId only.
       if (!target.businessId) await Promise.all(ALL_USER_ENTITY_TYPES.map(t => col(t).deleteMany({ userId })))
@@ -197,7 +185,7 @@ router.get('/businesses', verifyToken, requirePlatformAdmin, async (req, res) =>
     const now = Date.now()
     const scanTokens = await scanTokensByBusiness(mongoose.connection.db, monthOf(now)).catch(() => new Map())
     const [businesses, members, usage, activeDays, events, profiles, tokens] = await Promise.all([
-      col('businesses').find({ _id: { $ne: '__master__' } }, { projection: { name: 1, ownerId: 1, createdAt: 1, internal: 1, modules: 1, businessKind: 1, aiPrivate: 1, aiMonthlyTokenCap: 1, aiMonthlyCalls: 1, aiMonthPeriod: 1, aiMonthUsed: 1, aiMonthlyScans: 1, aiScanPeriod: 1, aiScanUsed: 1 } }).toArray(),
+      col('businesses').find({ _id: { $ne: '__master__' } }, { projection: { name: 1, ownerId: 1, createdAt: 1, internal: 1, modules: 1, businessKind: 1, prepared: 1, aiPrivate: 1, aiMonthlyTokenCap: 1, aiMonthlyCalls: 1, aiMonthPeriod: 1, aiMonthUsed: 1, aiMonthlyScans: 1, aiScanPeriod: 1, aiScanUsed: 1 } }).toArray(),
       col('users').aggregate([
         { $match: { businessId: { $type: 'string' } } },
         { $group: {
@@ -246,6 +234,8 @@ router.get('/businesses', verifyToken, requirePlatformAdmin, async (req, res) =>
         ownerName: m?.ownerName ?? null,
         staffCount: m?.staffCount ?? 0,
         createdAt: b.createdAt ?? null,
+        // ADR 0041: a kitchen prepared from a file; `waiting` until a real owner took it.
+        prepared: b.prepared ? (b.prepared.handedOverAt ? 'handed_over' : 'waiting') : null,
         internal: b.internal === true,
         modules: modulesOf(b),
         businessKind: businessKindOf(b),

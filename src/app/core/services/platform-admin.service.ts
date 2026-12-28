@@ -3,6 +3,7 @@ import { HttpClient } from '@angular/common/http'
 import { firstValueFrom } from 'rxjs'
 import { DEFAULT_MODULES, type BusinessKind, type ModuleKey } from '@schemas/modules-pure'
 import type { PlatformHistoryRow } from '@schemas/modules'
+import type { KitchenPack } from '@schemas/kitchen-pack.schema'
 import { environment } from '../../../environments/environment'
 import { API } from './http-storage.adapter'
 import type { FrontDeskAdminStats } from '../models/frontdesk-stats.model'
@@ -45,6 +46,23 @@ export interface BusinessRow {
   aiMonthlyScans: number | null
   aiScansThisMonth: number
   aiScanTokensThisMonth: number
+  /** ADR 0041: a kitchen loaded from a file; `waiting` until a real owner took it, null for every other business. */
+  prepared?: 'waiting' | 'handed_over' | null
+}
+
+/** ADR 0041: what loading a kitchen file made. */
+export interface LoadedKitchen {
+  businessId: string
+  name: string
+  products: number
+  dishes: number
+}
+
+/** ADR 0041: the state of a kitchen's one-time owner link, never the link itself. */
+export interface OwnerLinkState {
+  createdAt: number
+  expiresAt: number
+  status: 'pending' | 'expired'
 }
 
 /** Plan 797: the usage-report options the scan export needs (`month` grouping, scan or regular calls only). */
@@ -140,7 +158,8 @@ function withPlatformFields(row: BusinessRow): BusinessRow {
     aiCallsThisMonth: row.aiCallsThisMonth ?? 0,
     aiMonthlyScans: row.aiMonthlyScans ?? null,
     aiScansThisMonth: row.aiScansThisMonth ?? 0,
-    aiScanTokensThisMonth: row.aiScanTokensThisMonth ?? 0
+    aiScanTokensThisMonth: row.aiScanTokensThisMonth ?? 0,
+    prepared: row.prepared ?? null
   }
 }
 
@@ -268,6 +287,51 @@ export class PlatformAdminService {
   async updatePlatform(id: string, body: PlatformUpdateBody): Promise<void> {
     await firstValueFrom(this.http.put(`${environment.apiUrl}${API.admin(`businesses/${id}/platform`)}`, body))
     await this.load()
+  }
+
+  /** ADR 0041: loads a kitchen file as one new account, then reloads the table. */
+  async loadKitchen(pack: KitchenPack): Promise<LoadedKitchen> {
+    const made = await firstValueFrom(
+      this.http.post<LoadedKitchen>(`${environment.apiUrl}${API.admin('kitchens')}`, pack)
+    )
+    await this.reloadQuietly_()
+    return made
+  }
+
+  /** ADR 0041: is an owner link open for this prepared kitchen, and until when. */
+  async getOwnerLink(businessId: string): Promise<OwnerLinkState | null> {
+    const res = await firstValueFrom(this.http.get<{ open: OwnerLinkState | null }>(this.ownerLinkUrl_(businessId)))
+    return res.open
+  }
+
+  /** ADR 0041: a new one-time owner link; the one before it stops working. The server never shows it again. */
+  async makeOwnerLink(businessId: string): Promise<{ link: string; open: OwnerLinkState }> {
+    return firstValueFrom(this.http.post<{ link: string; open: OwnerLinkState }>(this.ownerLinkUrl_(businessId), {}))
+  }
+
+  async cancelOwnerLink(businessId: string): Promise<void> {
+    await firstValueFrom(this.http.delete(this.ownerLinkUrl_(businessId)))
+  }
+
+  /** ADR 0041: deletes a prepared kitchen nobody took yet, then reloads the table. */
+  async deleteKitchen(businessId: string): Promise<void> {
+    await firstValueFrom(
+      this.http.delete(`${environment.apiUrl}${API.admin(`kitchens/${encodeURIComponent(businessId)}`)}`)
+    )
+    await this.reloadQuietly_()
+  }
+
+  private ownerLinkUrl_(businessId: string): string {
+    return `${environment.apiUrl}${API.admin(`kitchens/${encodeURIComponent(businessId)}/owner-link`)}`
+  }
+
+  /** The change itself is saved; a failed reload of the table must not read as a failed change. */
+  private async reloadQuietly_(): Promise<void> {
+    try {
+      await this.load()
+    } catch {
+      /* the table keeps its old rows until the next visit */
+    }
   }
 
   /** Plan 638: the change history of one business (newest first), read when the panel is opened. */

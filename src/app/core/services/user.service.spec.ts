@@ -183,6 +183,15 @@ describe('UserService (business model)', () => {
       expect(await done).toEqual(STAFF)
       expect(service.user_()?._id).toBe('s1')
       expect(service.businessRole_()).toBe('staff')
+      expect('email' in req.request.body).toBeFalse()
+    })
+
+    it('ADR 0041: an owner link sends the chosen email too', async () => {
+      service.acceptInvite('t'.repeat(32), 'chef1', 'abcdefg1', 'v1', 'chef@example.com').subscribe()
+      const req = await nextRequest(ACCEPT_URL)
+      expect(req.request.body.email).toBe('chef@example.com')
+      req.flush({ token: 'tok', user: { ...STAFF, businessRole: 'owner' } })
+      expect(service.businessRole_()).toBe('owner')
     })
 
     it('signOutEverywhere calls logout-all and clears the local user', () => {

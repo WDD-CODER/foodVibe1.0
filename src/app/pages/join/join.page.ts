@@ -14,12 +14,15 @@ import { LoaderComponent } from 'src/app/shared/loader/loader.component'
 import { TermsModalComponent } from 'src/app/core/components/terms-modal/terms-modal.component'
 import { UserService } from '@services/user.service'
 import { API } from '@services/http-storage.adapter'
-import { validatePassword, validateUsername } from 'src/app/core/utils/auth-validation.util'
+import { validateEmail, validatePassword, validateUsername } from 'src/app/core/utils/auth-validation.util'
 import { environment } from '../../../environments/environment'
 
 type JoinState = 'loading' | 'ready' | 'invalid' | 'expired' | 'failed'
 
-/** Plan 802: the page the emailed invitation link opens (`/join/:token`). A public page: the welcome card of a new staff member. */
+/**
+ * Plan 802: the page the emailed invitation link opens (`/join/:token`). A public page: the welcome card of a new staff
+ * member, or (ADR 0041) of the person who becomes the owner of a kitchen prepared for them, who also picks the email.
+ */
 @Component({
   selector: 'app-join-page',
   standalone: true,
@@ -54,9 +57,12 @@ export class JoinPage {
   protected businessName_ = signal('')
   protected email_ = signal('')
   protected ownerName_ = signal('')
+  /** ADR 0041: the link makes its reader the owner of a prepared kitchen. */
+  protected isOwnerLink_ = signal(false)
   protected isSaving_ = signal(false)
   protected isTermsOpen_ = signal(false)
   protected termsVersion_ = signal<string | null>(null)
+  protected emailErrorKey_ = signal<string | null>(null)
   protected nameErrorKey_ = signal<string | null>(null)
   protected passwordErrorKey_ = signal<string | null>(null)
   protected confirmErrorKey_ = signal<string | null>(null)
@@ -71,7 +77,7 @@ export class JoinPage {
 
   /** Plan 873: the invalid / expired / failed message of the card (the app's error look). */
   protected errorText_ = computed(() => {
-    const key = { invalid: 'auth_msg_invite_invalid', expired: 'join_expired', failed: 'server_error' }[
+    const key = { invalid: 'join_dead_link', expired: 'join_dead_link', failed: 'server_error' }[
       this.state_() as string
     ]
     return key ? this.translation.translate(key) : ''
@@ -81,10 +87,18 @@ export class JoinPage {
     fillAuthMessage(this.translation.translate('join_welcome_title'), { business: this.businessName_() })
   )
   protected invitedByText_ = computed(() =>
-    this.ownerName_()
-      ? fillAuthMessage(this.translation.translate('join_welcome_invited_by'), { owner: this.ownerName_() })
-      : ''
+    this.isOwnerLink_()
+      ? this.translation.translate('join_owner_intro')
+      : this.ownerName_()
+        ? fillAuthMessage(this.translation.translate('join_welcome_invited_by'), { owner: this.ownerName_() })
+        : ''
   )
+
+  /** The three lines under the greeting: what waits inside. */
+  protected pointKeys_ = computed(() => {
+    const prefix = this.isOwnerLink_() ? 'join_owner_line_' : 'join_welcome_line_'
+    return [1, 2, 3].map((n) => prefix + n)
+  })
 
   constructor() {
     void this.loadPreview()
@@ -94,13 +108,14 @@ export class JoinPage {
     this.state_.set('loading')
     try {
       const preview = await firstValueFrom(
-        this.http.get<{ businessName: string; email: string; ownerName?: string | null }>(
+        this.http.get<{ businessName: string; email?: string; ownerName?: string | null; role?: 'owner' }>(
           `${environment.authApiUrl}${API.auth('invite/' + encodeURIComponent(this.token_))}`,
           { withCredentials: true }
         )
       )
       this.businessName_.set(preview.businessName)
-      this.email_.set(preview.email)
+      this.isOwnerLink_.set(preview.role === 'owner')
+      this.email_.set(preview.email ?? '')
       this.ownerName_.set(preview.ownerName ?? '')
       this.state_.set('ready')
     } catch (err) {
@@ -113,14 +128,16 @@ export class JoinPage {
 
   protected async onSubmit(): Promise<void> {
     if (this.isSaving_()) return
+    const emailErr = this.isOwnerLink_() ? validateEmail(this.email_()) : null
     const nameErr = validateUsername(this.name)
     const passwordErr = validatePassword(this.password, this.name, this.email_())
+    this.emailErrorKey_.set(emailErr)
     this.nameErrorKey_.set(nameErr)
     this.passwordErrorKey_.set(passwordErr)
     this.confirmErrorKey_.set(!passwordErr && this.password !== this.confirmPassword ? 'passwords_do_not_match' : null)
     this.termsErrorKey_.set(this.termsVersion_() === null ? 'terms_required' : null)
     this.formErrorText_.set('')
-    if (nameErr || passwordErr || this.confirmErrorKey_() || this.termsErrorKey_()) return
+    if (emailErr || nameErr || passwordErr || this.confirmErrorKey_() || this.termsErrorKey_()) return
 
     this.isSaving_.set(true)
     try {
@@ -130,7 +147,8 @@ export class JoinPage {
           this.token_,
           this.name.trim(),
           this.password.trim(),
-          this.termsVersion_() as string
+          this.termsVersion_() as string,
+          ...(this.isOwnerLink_() ? [this.email_().trim()] : [])
         )
       )
       this.password = ''
@@ -140,6 +158,8 @@ export class JoinPage {
       const code = AuthError.from(err).code
       const msg = authMessageFor(err, 'invite')
       if (code === 'USERNAME_TAKEN' || code === 'INVALID_USERNAME') this.nameErrorKey_.set(msg.key)
+      else if (this.isOwnerLink_() && (code === 'EMAIL_TAKEN' || code === 'INVALID_EMAIL'))
+        this.emailErrorKey_.set(msg.key)
       else if (code === 'TERMS_NOT_ACCEPTED') {
         this.termsVersion_.set(null)
         this.termsErrorKey_.set('terms_required')
