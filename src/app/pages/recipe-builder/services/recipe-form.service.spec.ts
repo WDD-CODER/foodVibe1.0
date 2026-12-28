@@ -323,6 +323,13 @@ describe('RecipeFormService line supplier', () => {
     }
   })
 
+  it('keeps the chosen supplier when the prices are hidden (no price key)', () => {
+    const product = TestBed.inject(KitchenStateService).products_()[0]
+    product.sources = [{ supplierId: 'david' }, { supplierId: 'shuk' }] as unknown as Product['sources']
+    expect(service.buildRecipeFromForm(formWith('shuk'), 'r1', false).ingredients[0].supplierId).toBe('shuk')
+    expect(service.buildRecipeFromForm(formWith('gone'), 'r1', false).ingredients[0].supplierId).toBeUndefined()
+  })
+
   it('patches the stored line supplier into the form', () => {
     const f = formWith(null)
     const recipe = {

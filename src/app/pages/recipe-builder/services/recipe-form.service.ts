@@ -8,6 +8,7 @@ import { StationRegistryService } from '@services/station-registry.service'
 import { TranslationService } from '@services/translation.service'
 import { Recipe, RecipeStep, FlatPrepItem, PrepCategory } from '@models/recipe.model'
 import { Ingredient } from '@models/ingredient.model'
+import { isPriceHidden } from '../../../core/engine/supplier-choice'
 import type { BaselineEntry, EquipmentPhase } from '@models/logistics.model'
 
 /** Item shape used when creating an ingredient row (product/recipe with optional fields). */
@@ -189,11 +190,14 @@ export class RecipeFormService {
 
   // ─── Build / Patch ────────────────────────────────────────────────
 
-  /** Plan 536: a line's supplier is saved only while that supplier still has a positive price on the product. */
+  /**
+   * Plan 536: a line's supplier is saved only while that supplier still has a positive price on the product.
+   * Plan 1030: a hidden price (staff) cannot be judged, so the supplier is kept.
+   */
   private hasPricedSupplier(ing: { referenceId?: string; item_type?: string; supplierId?: string | null }): boolean {
     if (!ing.supplierId || !ing.referenceId || ing.item_type === 'recipe') return false
     const product = this.state.products_().find((p) => p._id === ing.referenceId)
-    return !!product?.sources?.some((src) => src.supplierId === ing.supplierId && src.price > 0)
+    return !!product?.sources?.some((src) => src.supplierId === ing.supplierId && (isPriceHidden(src) || src.price > 0))
   }
 
   buildRecipeFromForm(form: FormGroup, recipeId: string | null, isApproved: boolean): Recipe {
