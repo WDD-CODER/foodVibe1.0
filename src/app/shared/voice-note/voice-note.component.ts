@@ -1,5 +1,16 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, inject, input, model, output, signal } from '@angular/core'
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  computed,
+  inject,
+  input,
+  model,
+  output,
+  signal
+} from '@angular/core'
 import { LucideAngularModule } from 'lucide-angular'
+import { AiCapabilitiesService } from '@services/ai-capabilities.service'
 import { TranslatePipe } from 'src/app/core/pipes/translation-pipe.pipe'
 import { TextareaAutoGrowDirective } from 'src/app/core/directives/textarea-auto-grow.directive'
 import { LoaderComponent } from 'src/app/shared/loader/loader.component'
@@ -41,6 +52,7 @@ export class VoiceNoteComponent {
   private readonly userMsg = inject(UserMsgService)
   private readonly translation = inject(TranslationService)
   private readonly logging = inject(LoggingService)
+  private readonly capabilities = inject(AiCapabilitiesService)
 
   // 2. INPUTS / OUTPUTS
   readonly purpose = input.required<VoicePurpose>()
@@ -59,6 +71,8 @@ export class VoiceNoteComponent {
   protected readonly canRecord_ =
     typeof MediaRecorder !== 'undefined' && !!(typeof navigator !== 'undefined' && navigator.mediaDevices?.getUserMedia)
   protected readonly state_ = signal<VoiceState>('idle')
+  /** Plan 1020: the AI provider takes no audio, so recording and transcribing are blocked and say why. */
+  protected readonly noAudio_ = computed(() => this.capabilities.lacks('audio'))
   protected readonly seconds_ = signal(0)
   protected readonly objectUrl_ = signal<string | null>(null)
   private fromVoice = false
@@ -110,7 +124,7 @@ export class VoiceNoteComponent {
   }
 
   protected async start(): Promise<void> {
-    if (this.state_() !== 'idle' || this.off_()) return
+    if (this.state_() !== 'idle' || this.off_() || this.noAudio_()) return
     try {
       this.stream = await navigator.mediaDevices.getUserMedia({ audio: true })
       const mimeType = PREFERRED_MIME.find((m) => MediaRecorder.isTypeSupported(m))
@@ -157,7 +171,7 @@ export class VoiceNoteComponent {
   }
 
   protected async transcribe(): Promise<void> {
-    if (this.state_() !== 'recorded' || !this.blob || this.off_()) return
+    if (this.state_() !== 'recorded' || !this.blob || this.off_() || this.noAudio_()) return
     this.state_.set('transcribing')
     try {
       const base = this.mime.split(';')[0].trim().toLowerCase()
@@ -188,6 +202,7 @@ export class VoiceNoteComponent {
       const capKey = aiCapErrorKey(err)
       let key = 'voice_note_failed'
       if (e.message === 'AUDIO_TOO_LARGE' || code === 'AUDIO_TOO_LARGE') key = 'voice_note_too_large'
+      else if (code === 'AI_FEATURE_UNSUPPORTED') key = 'ai_unavailable_provider'
       else if (capKey) key = capKey
       else if (e.status === 429) key = 'ai_daily_limit_reached_all'
       this.userMsg.onSetErrorMsg(this.translation.translate(key))

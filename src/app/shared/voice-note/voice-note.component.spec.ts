@@ -7,6 +7,7 @@ import { LoggingService } from '@services/logging.service'
 import { TranslationService } from '@services/translation.service'
 import { UserMsgService } from '@services/user-msg.service'
 import { stubPhoneWidth } from 'src/testing/phone-width'
+import { AiCapabilitiesService } from '@services/ai-capabilities.service'
 
 class FakeRecorder {
   static supported = ['audio/webm', 'audio/mp4']
@@ -140,6 +141,22 @@ describe('VoiceNoteComponent', () => {
     type('  hello  ')
     click('.voice-note-send')
     expect(sent).toEqual([{ text: 'hello', source: 'text', fileId: null }])
+  })
+
+  it('with a provider that takes no audio the record button stays, blurred, does nothing and says why', async () => {
+    spyOn(TestBed.inject(AiCapabilitiesService), 'lacks').and.callFake((c) => c === 'audio')
+    create(true)
+    const record = el.querySelector<HTMLButtonElement>('.c-btn-ghost')!
+    expect(record.classList).toContain('c-unavailable')
+    expect(record.disabled).toBeFalse()
+    expect(record.getAttribute('aria-disabled')).toBe('true')
+    click('.c-btn-ghost')
+    await flush()
+    expect(FakeRecorder.last).toBeNull()
+    expect(document.body.querySelector('.c-tooltip')?.textContent?.trim()).toBe('ai_unavailable_provider')
+    type('typed')
+    click('.voice-note-send')
+    expect(sent.length).toBe(1)
   })
 
   it('stops by itself at 180 seconds and sends the base mime type', async () => {
