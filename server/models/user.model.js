@@ -48,6 +48,8 @@ const userSchema = new Schema(
     // Plan 808: paid AI pictures. No default on purpose: missing = off. Only the platform admin sets it.
     imageAiEnabled: { type: Boolean },
     imageAiHistory: { type: [Schema.Types.Mixed], default: undefined },
+    // Plan 1031: the ids of the guided page tours this person has seen, so none starts twice on any device.
+    toursSeen: { type: [String], default: [] },
   },
   { timestamps: false }
 );

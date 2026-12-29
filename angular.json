@@ -39,6 +39,7 @@
               }
             ],
             "styles": [
+              "node_modules/driver.js/dist/driver.css",
               "src/styles.scss"
             ],
             "scripts": []
@@ -207,6 +208,7 @@
               }
             ],
             "styles": [
+              "node_modules/driver.js/dist/driver.css",
               "src/styles.scss"
             ],
             "scripts": [],

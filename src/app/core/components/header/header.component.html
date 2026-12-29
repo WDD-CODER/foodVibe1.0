@@ -65,10 +65,24 @@
           <lucide-icon name="log-out" [size]="14"></lucide-icon>
         </button>
       </div>
+      @if (tour.hasTourForRoute_()) {
+        <button
+          type="button"
+          class="c-icon-btn"
+          data-testid="tour-open"
+          data-tour="header-guide"
+          [attr.aria-label]="'tour_open' | translatePipe"
+          [appTooltip]="'tour_open' | translatePipe"
+          (click)="tour.startForCurrentRoute()"
+        >
+          <lucide-icon name="help-circle" [size]="16" aria-hidden="true"></lucide-icon>
+        </button>
+      }
       <button
         type="button"
         class="c-icon-btn"
         data-testid="support-open"
+        data-tour="header-support"
         [attr.aria-label]="'support_open' | translatePipe"
         [appTooltip]="'support_open' | translatePipe"
         (click)="openSupport()"
@@ -220,6 +234,18 @@
               {{ 'balances_open' | translatePipe }}
               <span class="c-chip__count">{{ openBalanceCount_() }}</span>
             </a>
+          }
+          @if (tour.hasTourForRoute_()) {
+            <button
+              type="button"
+              class="profile-menu__item"
+              role="menuitem"
+              data-testid="tour-open-menu"
+              (click)="toggleMobileAvatar(); tour.startForCurrentRoute()"
+            >
+              <lucide-icon name="help-circle" size="16"></lucide-icon>
+              {{ 'tour_open' | translatePipe }}
+            </button>
           }
           <button type="button" class="profile-menu__item" role="menuitem" (click)="openSupport()">
             <lucide-icon name="message-circle" size="16"></lucide-icon>

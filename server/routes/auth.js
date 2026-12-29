@@ -11,6 +11,7 @@ const { newId } = require('../utils/id');
 const { isValidUsername, isValidPasswordHash, isValidPlainPassword, cleanDisplayName, DISPLAY_NAME_MAX } = require('../utils/username');
 const { NAME_MAX_LENGTH } = require('../generated/schemas/base.schema');
 const { currentTermsVersion } = require('../utils/terms-version');
+const { tourSeenBodySchema } = require('../generated/schemas/tour-seen.schema');
 const { verifyToken } = require('../middleware/auth');
 const { BUSINESS_KINDS } = require('../generated/schemas/modules');
 const { createBusinessFor, ensureBusinessForUser, getBusiness, setBusinessSyncedVersion } = require('../services/business');
@@ -144,6 +145,7 @@ async function toPublicUser(user, session) {
     isPlatformAdmin: user.isPlatformAdmin === true,
     termsAcceptedVersion: user.termsAcceptedVersion ?? null,
     mustChangePassword: user.mustChangePassword === true,
+    toursSeen: user.toursSeen ?? [],
   };
   if (session.acting) {
     out.acting = session.acting;
@@ -497,6 +499,30 @@ router.post('/accept-terms', refreshLimiter, verifyToken, async (req, res) => {
     return res.json({ user: await toPublicUser(updated, session) });
   } catch (err) {
     req.log.error({ err, event: 'auth.accept_terms.failed' });
+    if (isDbUnavailableError(err)) return res.status(503).json({ error: 'DB_UNAVAILABLE' });
+    return res.status(500).json({ error: 'Server error' });
+  }
+});
+
+// ---------------------------------------------------------------------------
+// POST /tours-seen (plan 1031)
+// Signed-in user records the guided page tours he has seen. The id comes from the token only.
+// ---------------------------------------------------------------------------
+
+router.post('/tours-seen', refreshLimiter, verifyToken, async (req, res) => {
+  try {
+    const parsed = tourSeenBodySchema.safeParse(req.body);
+    if (!parsed.success) return res.status(400).json({ error: 'INVALID_BODY' });
+    const updated = await User.findByIdAndUpdate(
+      req.user.userId,
+      { $addToSet: { toursSeen: { $each: parsed.data.ids } } },
+      { new: true }
+    ).lean();
+    if (!updated) return res.status(401).json({ error: 'USER_NOT_FOUND' });
+    const session = { businessId: req.user.businessId, businessRole: req.user.businessRole, acting: req.user.acting };
+    return res.json({ user: await toPublicUser(updated, session) });
+  } catch (err) {
+    req.log.error({ err, event: 'auth.tours_seen.failed' });
     if (isDbUnavailableError(err)) return res.status(503).json({ error: 'DB_UNAVAILABLE' });
     return res.status(500).json({ error: 'Server error' });
   }
