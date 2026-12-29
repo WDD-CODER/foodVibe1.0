@@ -26,7 +26,7 @@ export const SETTINGS = Object.freeze({
   loaderText: [],
   blockedSteps: { words: ["שמור","שמירה","מחק","מחיקה","save","delete"], selectors: [] },
   outDir: ".claude/styleqa",
-  widths: ["360x740","375x667","390x844","430x932","600x960","768x1024","1024x768","1440x900"],
+  widths: ["360x740","390x844","600x960","1024x768","1440x900"],
   // Reused stack keys: the stylesheet extension (the default glob) and the UI direction (report wording).
   stylesheetExt: "scss",
   uiDirection: "rtl",

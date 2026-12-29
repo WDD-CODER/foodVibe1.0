@@ -94,8 +94,22 @@ test('no .ts file under src/app other than breakpoints.ts types a media width', 
   assert.deepEqual(bad, [])
 })
 
-test('styleqa.widths in kit.config.json has a width inside each of the five steps', () => {
-  const widths = JSON.parse(read('kit.config.json')).styleqa.widths.map((w) => Number(w.split('x')[0]))
-  const missing = STEPS.filter(([, min, max]) => !widths.some((w) => w >= min && w <= max)).map(([name]) => name)
-  assert.deepEqual(missing, [])
+test('styleqa.widths in kit.config.json has exactly one size inside each breakpoint of _breakpoints.scss', () => {
+  const b = sassNames(read('src/app/core/styles/_breakpoints.scss'))
+  // The steps come from the file itself: each one starts where the one before it ends.
+  const starts = [0, b['break-phone-small-max'] + 1, b['break-tablet-min'], b['break-desktop-min'], b['break-large-min']]
+  const sizes = JSON.parse(read('kit.config.json')).styleqa.widths
+  const perStep = starts.map((min, i) => {
+    const next = starts[i + 1] ?? Infinity
+    return sizes.filter((s) => Number(s.split('x')[0]) >= min && Number(s.split('x')[0]) < next)
+  })
+  const wrong = perStep.flatMap((list, i) => (list.length === 1 ? [] : [`${STEPS[i][0]}: ${list.join(', ') || 'none'}`]))
+  assert.deepEqual(wrong, [], 'one size per breakpoint')
+})
+
+test('the style check and the mockup sheet hold the same sizes as kit.config.json', () => {
+  const sizes = JSON.stringify(JSON.parse(read('kit.config.json')).styleqa.widths)
+  for (const f of ['scripts/styleqa/config.mjs', 'scripts/mockups.mjs']) {
+    assert.ok(read(f).includes(sizes), `${f} is out of date: run kit-sync again at the installed version`)
+  }
 })

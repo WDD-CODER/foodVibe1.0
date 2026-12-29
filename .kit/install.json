@@ -1188,7 +1188,7 @@
       "source": "core/scripts/local-excludes.mjs"
     },
     "scripts/mockups.mjs": {
-      "sha256": "81c09d40ccc989c954aca83fb86efd55579d7e592e04fc1e6ce8260c0e883d25",
+      "sha256": "5df8d830366acbdf445a613243264b9236601d18edb00b6d1ebd46ce0ed4f3a4",
       "kind": "managed",
       "source": "core/scripts/mockups.mjs"
     },
@@ -1368,7 +1368,7 @@
       "source": "core/scripts/styleqa/breakpoints.mjs"
     },
     "scripts/styleqa/config.mjs": {
-      "sha256": "154a58114fdad025e607873c138c79fc4a8279d5cc122f4fb8adb9167259ccce",
+      "sha256": "e6636c8a3059e9ce1a458a6984500924bbd863e8df6629fbd5be14427c1ae183",
       "kind": "managed",
       "source": "core/scripts/styleqa/config.mjs"
     },
