@@ -1,6 +1,6 @@
 # Plan 1020 — Claude works as an AI provider, and buttons it cannot serve are blurred with the reason
 
-Status: draft
+Status: done
 Depends-on: 1019
 Snapshot: a19b2d80e929c5264ed4a98c6f03c3df07bd6ad3
 
@@ -125,9 +125,9 @@ append the path to the scope block above and retry.
 ## Functional Requirements
 
 ### Must Have (P0)
-- [ ] Claude adapter.
-- [ ] Capabilities endpoint and server-side refusal.
-- [ ] Blurred button with tooltip at every unsupported action.
+- [x] Claude adapter.
+- [x] Capabilities endpoint and server-side refusal.
+- [x] Blurred button with tooltip at every unsupported action.
 
 ## UI/UX Notes
 - Page recipe: none — no screen: no page or panel frame changes; existing buttons get a state.
@@ -170,3 +170,5 @@ The OpenAI-compatible adapter; tuning prompts for Claude; using a second provide
 - Builder, round 2 (fresh builder on the base that already holds round 1): the daily budget shows only when the provider has one (product and recipe AI dialogs, as the menu dialog did); three AI texts name no provider; a saved model of another provider is not listed as removed. Tests: `server/test/ai-adapter-claude.test.js`, the two dialogs' specs.
 - Human 2026-12-25: unsupported actions stay visible, blurred, with a tooltip that explains.
 - Human 2026-12-27: `run without mockups` — built from the words in `## Mockups`; the blurred buttons are shown as `NEW, NOT SEEN BEFORE` cards at the end of the run, and the merge waits for them.
+
+- Closed 2026-12-29: the Human answered the two look cards with done; merged to main in #833. Not tested with a real Claude key: the recipe and the "tomorrow" event ran on simulated Claude answers only.
