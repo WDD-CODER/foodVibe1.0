@@ -57,6 +57,20 @@ describe('AiProductModalComponent base unit (plan 497)', () => {
 
   const root = (): HTMLElement => fixture.nativeElement as HTMLElement
 
+  it('shows the daily budget bar only for a provider with free daily requests (plan 1020)', async () => {
+    const gemini = TestBed.inject(GeminiService) as jasmine.SpyObj<GeminiService>
+    const budgetText = async (budget: number): Promise<string | undefined> => {
+      gemini.fetchUsage.and.resolveTo({ ...getGeminiUsage(), budget, used: 0, remaining: budget })
+      const opened = TestBed.createComponent(AiProductModalComponent)
+      opened.detectChanges()
+      await opened.whenStable()
+      opened.detectChanges()
+      return (opened.nativeElement as HTMLElement).querySelector('.ai-product-usage-count')?.textContent ?? undefined
+    }
+    expect(await budgetText(100)).toContain('0 / 100')
+    expect(await budgetText(0)).toBeUndefined()
+  })
+
   it('shows the monthly cap message for the cap refusal (plan 620)', () => {
     const key = (component as unknown as { resolveErrorKey_(e: unknown): string }).resolveErrorKey_(
       new HttpErrorResponse({ status: 429, error: { error: 'ai_monthly_cap_reached', code: 'ai_monthly_cap_reached' } })

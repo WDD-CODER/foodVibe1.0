@@ -201,8 +201,9 @@ describe('AiRecipeModalComponent paste tab (plan 439)', () => {
       Array.from((fixture.nativeElement as HTMLElement).querySelectorAll(selector))
     const labels = () => all('.ai-usage-label').map((n) => (n.textContent ?? '').trim())
 
-    const open = async (mode: 'create' | 'edit', mine?: GeminiUserAllowance) => {
-      gemini.fetchUsage.and.callFake(() => Promise.resolve(mine ? { ...usage, mine } : usage))
+    const open = async (mode: 'create' | 'edit', mine?: GeminiUserAllowance, totals: Partial<typeof usage> = {}) => {
+      const answer = { ...usage, ...totals }
+      gemini.fetchUsage.and.callFake(() => Promise.resolve(mine ? { ...answer, mine } : answer))
       mode_.set(mode)
       isOpen_.set(true)
       fixture.detectChanges()
@@ -227,6 +228,13 @@ describe('AiRecipeModalComponent paste tab (plan 439)', () => {
         expect(labels()).toEqual(['ai_daily_budget', 'ai_calls_unlimited'])
         expect(all('.ai-usage-count')[0]?.textContent).toContain('40 / 100')
         expect(all('.ai-usage-track .ai-usage-fill').length).toBe(1)
+      })
+
+      it(`shows the platform admin no 0 / 0 budget when the provider has none (${mode})`, async () => {
+        const mine = { allowance: 100, used: 0, remaining: 100, unlimited: true }
+        await open(mode, mine, { budget: 0, used: 0, remaining: 0 })
+        expect(labels()).toEqual(['ai_calls_unlimited'])
+        expect(all('.ai-usage-count, .ai-usage-track').length).toBe(0)
       })
 
       it(`shows no bar when there is no allowance line (${mode})`, async () => {

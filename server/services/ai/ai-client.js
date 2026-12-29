@@ -71,10 +71,20 @@ function modelCatalog() {
   return [...adapter().models.catalog];
 }
 
-/** Names in the admin's saved chain or the models setting that are no longer in the catalog. */
+/** True for a model of a provider that is not in use now: nobody retired it. */
+function isOtherProvidersModel(name) {
+  const current = adapter();
+  return Object.values(ADAPTERS).some(a => a !== current && a.models.namePattern.test(name));
+}
+
+/**
+ * Names in the admin's saved chain or the models setting that are no longer in the catalog.
+ * After a change of provider the old provider's models are left out: they still exist, only not here.
+ */
 function removedModels() {
   const named = [...(adminSettings ?? []).map(e => e?.name), ...config.configuredModels()];
-  return [...new Set(named.filter(n => typeof n === 'string' && !isCatalogModel(n)))];
+  const isRemoved = n => typeof n === 'string' && !isCatalogModel(n) && !isOtherProvidersModel(n);
+  return [...new Set(named.filter(isRemoved))];
 }
 
 /** The list without a saved chain: the base chain on, the rest of the catalog off. */
