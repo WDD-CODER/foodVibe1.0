@@ -62,15 +62,6 @@ e2e/ui/1020-*.spec.ts
 docs/brain/component-families.md
 docs/brain/inventory.md
 docs/workflow-kit/manifest.json
-src/app/core/components/header/header.component.spec.ts
-src/app/core/components/must-change-password-gate/must-change-password-gate.component.spec.ts
-src/app/core/components/terms-gate/terms-gate.component.spec.ts
-src/app/core/components/terms-modal/terms-modal.component.spec.ts
-src/app/core/pipes/activity-value.pipe.spec.ts
-src/app/core/resolvers/product.resolver.spec.ts
-src/app/core/utils/data-quality.util.spec.ts
-src/app/core/utils/logistics-summary.util.spec.ts
-src/app/pages/dashboard/dashboard.page.spec.ts
 ```
 
 ## Read Scope
