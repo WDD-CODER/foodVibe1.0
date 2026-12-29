@@ -11,7 +11,7 @@ import {
   untracked
 } from '@angular/core'
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop'
-import { NavigationEnd, Router } from '@angular/router'
+import { NavigationEnd, NavigationStart, Router } from '@angular/router'
 import { filter } from 'rxjs'
 import type { Config, DriveStep, Driver, PopoverDOM } from 'driver.js'
 import { LoggingService } from '@services/logging.service'
@@ -56,7 +56,7 @@ export class TourService {
   readonly isRunning_ = this.running_.asReadonly()
   readonly hasTourForRoute_ = computed(() => this.tourFor_(this.url_()) !== null)
 
-  /** Tours that already ran in this page load: a failed save or the force flag never restarts one. */
+  /** Tours that already ran in this page load, per user: a failed save or the force flag never restarts one. */
   private readonly ran_ = new Set<string>()
   private waiting_: { tourId: string; timer: ReturnType<typeof setInterval> } | null = null
   private driver_: Driver | null = null
@@ -66,6 +66,16 @@ export class TourService {
   private navigation_ = 0
 
   constructor() {
+    // Closed before the page's leave guard runs: an open tour would take the presses on the guard's window.
+    this.router_.events
+      .pipe(
+        filter((e) => e instanceof NavigationStart),
+        takeUntilDestroyed()
+      )
+      .subscribe(() => {
+        this.navigation_++
+        this.driver_?.destroy()
+      })
     this.router_.events
       .pipe(
         filter((e) => e instanceof NavigationEnd),
@@ -130,9 +140,13 @@ export class TourService {
   private mayAutoStart_(tour: TourDef): boolean {
     const user = this.userService_.user_()
     if (!user || user.acting || user.mustChangePassword || !user.termsAcceptedVersion) return false
-    if (this.ran_.has(tour.id) || this.running_()) return false
+    if (this.ran_.has(this.ranKey_(tour)) || this.running_()) return false
     if (this.isForced_()) return true
     return !navigator.webdriver && !(user.toursSeen ?? []).includes(tour.id)
+  }
+
+  private ranKey_(tour: TourDef): string {
+    return `${this.userService_.user_()?._id}:${tour.id}`
   }
 
   private isForced_(): boolean {
@@ -236,7 +250,8 @@ export class TourService {
 
   private drive_(tour: TourDef, steps: DriveStep[], createDriver: (options: Config) => Driver): void {
     const focused = document.activeElement as HTMLElement | null
-    this.ran_.add(tour.id)
+    const userId = this.userService_.user_()?._id
+    this.ran_.add(this.ranKey_(tour))
     this.running_.set(true)
     const stopKeys = this.mirrorArrowKeys_()
     const stopFollowing = this.followActiveElement_()
@@ -262,7 +277,8 @@ export class TourService {
         stopFollowing()
         this.driver_ = null
         this.running_.set(false)
-        this.markSeen([tour.id])
+        // Another user signed in while the tour was open: it is not theirs to have seen.
+        if (this.userService_.user_()?._id === userId) this.markSeen([tour.id])
         focused?.focus()
       }
     })
