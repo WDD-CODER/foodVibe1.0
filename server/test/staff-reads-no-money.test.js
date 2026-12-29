@@ -276,3 +276,70 @@ describe('writes answered without money', () => {
     expect(res.body.ingredients[0].nameSnapshot).toBe('עגבניות')
   })
 })
+
+describe('plan 1030: a staff save and the supplier the owner chose on a line', () => {
+  const line = (id, extra = {}) => ({ ...ingredient(id, 4), ...extra })
+  const LINES = [line('l1', { supplierId: 'sup2' }), line('l2')]
+  const KINDS = ['recipes', 'dishes']
+  const stored = type => testDb().collection(type).findOne({ _id: 'mine' })
+  const put = (type, who, doc) => request(app).put(`/api/v1/data/${type}/mine`).set(as(who)).send(doc)
+  /** The document as the caller reads it, with each line's supplier left out, as the form sends it for staff. */
+  const formCopy = async (type, who = STAFF) => {
+    const copy = one(await get(`${type}/mine`, who))
+    return { ...copy, ingredients: copy.ingredients.map(({ supplierId: _s, ...rest }) => rest) }
+  }
+  const seed = type => testDb().collection(type).insertOne({
+    _id: 'mine', ...base('st1'), ...recipeBody({ nameHebrew: 'שלי' }), ingredients: structuredClone(LINES),
+  })
+
+  it.each(KINDS)("a staff save of a %s document without the line's supplier keeps the owner's choice", async type => {
+    await seed(type)
+    const res = await put(type, STAFF, { ...(await formCopy(type)), nameHebrew: 'שלי חדש' })
+    expect(res.status).toBe(200)
+    const doc = await stored(type)
+    expect(doc.nameHebrew).toBe('שלי חדש')
+    expect(doc.ingredients.map(i => i.supplierId)).toEqual(['sup2', undefined])
+    expect(doc.ingredients.map(i => i.calculatedCost)).toEqual([4, 4])
+  })
+
+  it.each(KINDS)('staff delete or replace a line that has a supplier (%s)', async type => {
+    await seed(type)
+    const copy = await formCopy(type)
+    const replaced = await put(type, STAFF, { ...copy, ingredients: [{ ...copy.ingredients[0], referenceId: 'p-old' }, copy.ingredients[1]] })
+    expect(replaced.status).toBe(200)
+    const [first] = (await stored(type)).ingredients
+    expect(first).toMatchObject({ _id: 'l1', referenceId: 'p-old' })
+    expect(first.supplierId).toBeUndefined()
+
+    await testDb().collection(type).deleteOne({ _id: 'mine' })
+    await seed(type)
+    const deleted = await put(type, STAFF, { ...copy, ingredients: [copy.ingredients[1]] })
+    expect(deleted.status).toBe(200)
+    expect((await stored(type)).ingredients.map(i => i._id)).toEqual(['l2'])
+  })
+
+  it.each(KINDS)('staff still cannot choose a supplier (%s)', async type => {
+    await seed(type)
+    const before = await stored(type)
+    const copy = await formCopy(type)
+    const [first, second] = copy.ingredients
+    const attempts = [
+      [{ ...first, supplierId: 'sup1' }, second],
+      [first, { ...second, supplierId: 'sup1' }],
+      [{ ...first, referenceId: 'p-old', supplierId: 'sup2' }, second],
+      [first, second, { ...second, _id: 'l3', supplierId: 'sup1' }],
+      [second, { ...first, _id: 'l3', supplierId: 'sup2' }],
+    ]
+    for (const ingredients of attempts) {
+      expect((await put(type, STAFF, { ...copy, ingredients })).status).toBe(403)
+      expect(await stored(type)).toEqual(before)
+    }
+  })
+
+  it.each(KINDS)('the owner clears a supplier (%s)', async type => {
+    await seed(type)
+    const res = await put(type, OWNER, await formCopy(type, OWNER))
+    expect(res.status).toBe(200)
+    expect((await stored(type)).ingredients.map(i => i.supplierId)).toEqual([undefined, undefined])
+  })
+})
