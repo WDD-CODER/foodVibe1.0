@@ -14,13 +14,13 @@
       <app-price-rises-card />
     }
     <app-diagnosis-card />
-    <app-setup-checklist-card />
+    <app-setup-checklist-card data-tour="dash-setup" />
     @if (modules.has('frontdesk')) {
       <app-front-desk-checklist-card />
     }
     <section class="kpi-grid">
       <!-- Total Products -->
-      <article class="c-stat-tile kpi-tile" data-testid="kpi-total-products">
+      <article class="c-stat-tile kpi-tile" data-testid="kpi-total-products" data-tour="dash-products">
         <div class="c-stat-tile__top">
           <span class="c-stat-tile__icon">
             <lucide-icon name="package" [size]="18"></lucide-icon>
@@ -51,7 +51,7 @@
       </article>
 
       <!-- Total Recipes -->
-      <article class="c-stat-tile kpi-tile" data-testid="kpi-total-recipes">
+      <article class="c-stat-tile kpi-tile" data-testid="kpi-total-recipes" data-tour="dash-recipes">
         <div class="c-stat-tile__top">
           <span class="c-stat-tile__icon">
             <lucide-icon name="book-open" [size]="18"></lucide-icon>

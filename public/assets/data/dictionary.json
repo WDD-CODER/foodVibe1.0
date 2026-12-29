@@ -5249,6 +5249,25 @@
     "stock_offset_taken": "{qty} מהמלאי שמורים לאירועים שאושרו: {events}",
     "why_count_rows_waiting": "יש שורות שמחכות לבחירת יחידה. בחרו להן יחידה לפני סיום הספירה",
     "line_pick_supplier": "בחרו ספק",
-    "line_pick_supplier_hint": "גודל היחידה שונה בין הספקים. עד שתבחרו ספק, הכמות והמחיר מחושבים לפי הממוצע"
+    "line_pick_supplier_hint": "גודל היחידה שונה בין הספקים. עד שתבחרו ספק, הכמות והמחיר מחושבים לפי הממוצע",
+    "tour_next": "הבא",
+    "tour_prev": "הקודם",
+    "tour_done": "סיום",
+    "tour_skip": "דלג על הסיור",
+    "tour_never": "אל תציגו לי סיורים",
+    "tour_progress": "{{current}} מתוך {{total}}",
+    "tour_open": "סיור בעמוד",
+    "tour_dash_welcome_title": "ברוכים הבאים ל-foodCo",
+    "tour_dash_welcome_text": "סיור של דקה יראה לכם מאיפה מתחילים. אפשר לדלג בכל רגע.",
+    "tour_dash_setup_title": "הקמת העסק",
+    "tour_dash_setup_text": "כאן הצעדים הראשונים. כל צעד שתשלימו יסומן לבד.",
+    "tour_dash_products_title": "המוצרים שלכם",
+    "tour_dash_products_text": "המוצרים הם הבסיס לכל מתכון. מכאן מוסיפים מוצר או פותחים את המלאי.",
+    "tour_dash_recipes_title": "המתכונים שלכם",
+    "tour_dash_recipes_text": "מתכון נבנה מהמוצרים שלכם. מכאן פותחים את ספר המתכונים.",
+    "tour_dash_support_title": "משהו לא עובד?",
+    "tour_dash_support_text": "כאן מדווחים על בעיה, והיא מגיעה אלינו ישר.",
+    "tour_dash_guide_title": "הסיור תמיד כאן",
+    "tour_dash_guide_text": "לחיצה כאן מפעילה שוב את הסיור של העמוד שבו אתם נמצאים."
   }
 }

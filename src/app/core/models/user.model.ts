@@ -18,4 +18,6 @@ export interface User {
   termsAcceptedVersion?: string | null
   /** Plan 886: the owner typed the password; the person must choose their own. */
   mustChangePassword?: boolean
+  /** Plan 1031: ids of the guided page tours this person has seen. */
+  toursSeen?: string[]
 }

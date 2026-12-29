@@ -4012,3 +4012,125 @@ app-form-field .c-chip-group:has(> .c-chip--toggle),
     --page-end-bar: calc(env(safe-area-inset-bottom, 0px) + var(--space-1));
   }
 }
+
+/* ── Guided tour (plan 1031) ──
+   The box the tour package (driver.js) draws outside Angular. The package places it with `left` / `top`, which are
+   left alone, and writes `z-index: 10000` inline on its overlay, so that one override needs !important.
+   The layer token sits here and not in the z-index block above, which is append-only (scripts/test/style-703). */
+:root {
+  --z-tour: 900; /* the tour's overlay and box: above --z-floating, below --z-modal */
+}
+
+.driver-overlay {
+  z-index: var(--z-tour) !important;
+}
+
+.driver-popover.c-tour {
+  inset-inline: auto;
+  z-index: calc(var(--z-tour) + 1);
+
+  inline-size: min(20rem, calc(100vw - 2rem));
+  min-inline-size: 0;
+  max-inline-size: none;
+  padding: var(--space-4);
+
+  color: var(--color-text-main);
+  font-family: var(--font-sans);
+  text-align: start;
+
+  background: var(--bg-body);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-modal);
+
+  & * {
+    font-family: inherit;
+  }
+
+  & button:focus-visible {
+    outline: 2px solid var(--border-focus);
+    outline-offset: 2px;
+  }
+
+  .driver-popover-title {
+    padding-inline-end: 2.75rem;
+    font-size: var(--fs-lg);
+  }
+
+  .driver-popover-close-btn {
+    position: absolute;
+    inset-block-start: var(--space-2);
+    inset-inline: auto var(--space-2);
+
+    color: var(--color-text-muted);
+    font-size: var(--fs-xl);
+    text-align: center;
+  }
+
+  .driver-popover-description {
+    margin-block-start: var(--space-2);
+    font-size: var(--fs-base);
+  }
+
+  .driver-popover-footer {
+    gap: var(--space-2);
+    margin-block-start: var(--space-4);
+    text-align: start;
+  }
+
+  .driver-popover-progress-text {
+    color: var(--color-text-muted);
+    font-size: var(--fs-sm);
+  }
+
+  .driver-popover-navigation-btns {
+    gap: var(--space-2);
+
+    button + button {
+      margin-inline-start: 0;
+    }
+  }
+
+  .driver-popover-footer-btn {
+    text-shadow: none;
+  }
+
+  .driver-popover-prev-btn.driver-popover-btn-disabled {
+    display: none;
+  }
+
+  .driver-popover-next-btn:hover,
+  .driver-popover-next-btn:focus-visible {
+    background: var(--color-primary);
+  }
+
+  .driver-popover-prev-btn:hover,
+  .driver-popover-prev-btn:focus-visible {
+    background: var(--bg-glass-hover);
+  }
+
+  .driver-popover-skip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin-block-start: var(--space-3);
+    padding-block-start: var(--space-2);
+    border-block-start: 1px solid var(--border-default);
+  }
+
+  .driver-popover-arrow-side-top {
+    border-block-start-color: var(--bg-body);
+  }
+
+  .driver-popover-arrow-side-bottom {
+    border-block-end-color: var(--bg-body);
+  }
+
+  .driver-popover-arrow-side-left {
+    border-inline-end-color: var(--bg-body);
+  }
+
+  .driver-popover-arrow-side-right {
+    border-inline-start-color: var(--bg-body);
+  }
+}

@@ -1064,3 +1064,52 @@ describe('HeaderComponent open payments permission and module (plan 880)', () =>
     expect(links()).toBe(0)
   })
 })
+
+describe('HeaderComponent guide button (plan 1031)', () => {
+  @Component({ standalone: true, template: '' })
+  class BlankComponent {}
+
+  let fixture: ComponentFixture<HeaderComponent>
+  const button = () => (fixture.nativeElement as HTMLElement).querySelector('[data-testid="tour-open"]')
+  const goTo = async (url: string) => {
+    await TestBed.inject(Router).navigateByUrl(url)
+    fixture.detectChanges()
+  }
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [HeaderComponent, HttpClientTestingModule, LucideAngularModule.pick(HEADER_ICONS)],
+      providers: [
+        moduleStub,
+        inboxStub,
+        permissionStub,
+        provideRouter([
+          { path: 'dashboard', component: BlankComponent },
+          { path: 'inventory', component: BlankComponent }
+        ]),
+        {
+          provide: UserService,
+          useValue: {
+            isLoggedIn: signedIn,
+            user_: computed(() => (signedIn() ? { _id: 'u1', name: 'dana' } : null)),
+            isPlatformAdmin_: signal(false),
+            isOwner_: signal(false),
+            acting_: signal(null),
+            homeBusinessId_: signal(null),
+            consumeAccessEndedNotice: () => false
+          }
+        }
+      ]
+    }).compileComponents()
+    signedIn.set(true)
+    fixture = TestBed.createComponent(HeaderComponent)
+  })
+
+  it('is absent on a route without a tour and present on /dashboard', async () => {
+    await goTo('/inventory')
+    expect(button()).toBeNull()
+    await goTo('/dashboard')
+    expect(button()).not.toBeNull()
+    expect(button()!.getAttribute('data-tour')).toBe('header-guide')
+  })
+})

@@ -410,6 +410,7 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - Token mapping (plan 703): font-size ≤0.75rem→`--fs-xs`, 0.8–0.8125→`--fs-sm`, 0.84–0.95→`--fs-base`, 1–1.05→`--fs-md`, 1.1–1.3→`--fs-lg`, 1.4–1.6→`--fs-xl`, 1.75→`--fs-2xl`, ≥2→`--fs-3xl`; weight 400→`--fw-regular`, 500→`--fw-medium`, 600→`--fw-semibold`, 700/bold→`--fw-bold`, 800→`--fw-extrabold`; radius ≤4px→`--radius-xs`, 5–7px→`--radius-sm`, 8–16px→`--radius-md`, 17–24px→`--radius-lg`, 25–28px→`--radius-xl`, 50% / 999px→`--radius-full`; a literal shadow→`--shadow-card` (raised) or `--shadow-glass` (flat); a tint with no token→`color-mix(in srgb, var(<nearest colour token>) N%, transparent)` with the same alpha; spacing on the scale→`--space-*`; off-scale spacing (0.375rem, 0.625rem, 0.875rem…) may stay. `scripts/lib/style-guard.mjs` (`styleFindings`) checks a set of files against these rules.
 - Page frame: `.c-page` / `.c-page--narrow` / full width in `app-list-shell` — no page sets its own `max-inline-size`.
 - Lint (plan 718): rule `page-local-width` warns on a new `max-width` / `max-inline-size` in a page `.scss`.
+- Guided tour (plan 1031): `.c-tour` (the step box of family `tour`) and the token `--z-tour` (its layer, between `--z-floating` and `--z-modal`).
 - Known copies: 6 component `.scss` files start a selector with a `.c-*` class (define or restyle an engine locally): `src/app/pages/venues/components/venue-form/venue-form.component.scss`, `src/app/pages/welcome/welcome.page.scss`, `src/app/shared/ai-recipe-modal/ai-draft-editor/ai-draft-editor.component.scss`, `src/app/shared/client-form/client-form.component.scss`, `src/app/shared/hours-editor/hours-editor.component.scss`, `src/app/shared/unit-creator/unit-creator.component.scss`.
 - Plan 698: `.video-upload-btn`, `.video-progress` (page-local layout in `venue-detail.component.scss`) sit on top of `.c-btn-ghost`; no new `.c-*` class.
 - Plan 725: `.rm-row__notice`, `.rm-row__state`, `.rm-row__cell`, `.rm-row__cell--name`, `.rm-row__num`, `.rm-row__ellipsis`, `.rm-row__wide`, `.rm-row__form`, `.rm-row__pair`, `.rm-row__sources`, `.rm-row__live` (page-local cell spacing and form layout of `restaurant-menu.page.scss` and the menu dish popup) sit on top of `.c-list-row`, `.c-list-body-cell` and `.c-input-wrapper`; no new `.c-*` class.
@@ -463,6 +464,15 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - Use: `.c-input` on the box, with page-local `.reorder__qty`, `.reorder__box--suggested`, `.reorder__box--typed` and `.reorder__qty-mark` in `src/app/pages/inventory/components/reorder/reorder.component.scss`.
 - Pieces: src/app/pages/inventory/components/reorder/reorder.component.html.
 - When: the reorder quantity box only — a suggestion until the chef types, then a mark that returns it to the suggestion.
+- Known copies: none.
+
+### tour — a guided walk through a page
+
+- Status: stable (plan 1031)
+- Use: `src/app/shared/tour/` · `TourService` (`startForCurrentRoute`, `hasTourForRoute_`, `markSeen`).
+- When: a page shows a new user what to press, one control after another.
+- A new tour is one file under `tours/` plus a line in `tour-registry.ts` plus `data-tour="…"` on its anchors. Anchors are `data-tour` attributes only, never classes or `data-testid`. Pages never import `driver.js`.
+- Look: `.c-tour` and `--z-tour` in `src/styles.scss`.
 - Known copies: none.
 
 ## Logic families

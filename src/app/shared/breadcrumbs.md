@@ -66,6 +66,7 @@ Reusable standalone components, modals, and list/table primitives used across pa
 | `scroll-area/` | A block that scrolls with no scrollbar and shows an arrow while there is more above or below (`maxBlockSize`) | ScrollAreaComponent |
 | `inline-rename-field/` | Inline rename input with Save and Cancel buttons (Enter saves, Escape cancels, blur does nothing) | InlineRenameFieldComponent |
 | `selection-bar/` | Bulk selection bar | SelectionBarComponent |
+| `tour/` | The guided page tour: `TourService` (auto-start once per user, replay from the header), the registry and one file per tour under `tours/` (plan 1031) | TourService, TOURS, TourDef |
 | `translation-key-modal/` | Hebrew → English key | TranslationKeyModalComponent |
 | `unit-creator/` | Unit registry editor | UnitCreatorModal |
 | `venue-link-chip/` | Venue link chip | VenueLinkChipComponent |

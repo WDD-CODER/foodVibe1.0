@@ -34,6 +34,7 @@ import { CustomSelectComponent } from '../../../shared/custom-select/custom-sele
 import { NotificationBellComponent } from '../notification-bell/notification-bell.component'
 import { SupportModalComponent } from '../support-modal/support-modal.component'
 import { TooltipDirective } from '../../../shared/tooltip/tooltip.directive'
+import { TourService } from '../../../shared/tour/tour.service'
 import { useIsDesktop } from 'src/app/core/utils/desktop-detection.util'
 import { authGuard } from '../../guards/auth.guard'
 
@@ -84,6 +85,7 @@ export class HeaderComponent {
   private readonly access = inject(AccessService)
   private readonly userMsg = inject(UserMsgService)
   private readonly confirmModal = inject(ConfirmModalService)
+  protected readonly tour = inject(TourService)
   private readonly navRail = viewChild(ScrollRailComponent)
   private readonly switcher_ = viewChild(CustomSelectComponent)
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef)
