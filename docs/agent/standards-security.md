@@ -20,6 +20,14 @@ paths:
 
 ---
 
+## A security audit on request
+
+Agree the scope (all, auth, API routes, frontend guards), read its files against this standard and see what the automated checks
+already flag (the pre-commit secret scan, the CI security workflow). Report Critical / High / Medium / Low; fix nothing unless the
+Human asks. A Critical finding stops the merge until it is fixed or the Human defers it in words; Medium and Low go to a plan or todo.
+
+---
+
 ## Project Security Requirements (Non-Negotiable)
 
 1. **Auth Guard Coverage**: Every protected route MUST use `authGuard` (`canActivate: [authGuard]`). Non-route handlers (modal add/edit/delete) MUST check `userService.isLoggedIn()` at entry.

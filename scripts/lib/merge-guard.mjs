@@ -1,7 +1,7 @@
 /**
  * Merge guard — `node scripts/lib/guard.mjs merge`, a Bash PreToolUse hook.
  *
- * A `gh pr merge` runs only when both hold:
+ * A `gh pr merge` runs only when all of these hold:
  *   1. the Human's own latest chat message says yes — `merge it`, `merge <n>` / `merge #<n>`, just `merge`, or
  *      `/ship … merge` — or any Human message of the session says "merges pre-approved"; a `merge it` given before the
  *      PR existed also counts for it when it names no other branch and no merge ran since (earlierYes);
@@ -10,6 +10,8 @@
  *      head commit with this PC's receipt for it (scripts/local-ci.mjs, docs/agent/local-ci.md). A passing `local-ci`
  *      among green checks needs that receipt too; with CI switched to this PC (`local-ci.mjs --use local`) a PR with no
  *      checks is refused with the command to run instead of the dialog.
+ *   3. the PR is not a run's branch with a design card the Human has not answered (orch-state.mjs designs) — unless the
+ *      Human's latest message says `merge it without the cards`.
  * Otherwise it is refused with one `MERGE_GUARD:` line and no dialog. What it cannot read (no transcript, a transcript
  * format it does not know, gh failing, a PR with no checks) falls back to the permission dialog (`ask`): a failure never
  * merges and never blocks forever. With the yes and green checks, a merge chained to another command (only a leading
@@ -22,10 +24,11 @@
  * Output: one JSON decision on stdout in both formats (Cursor `permission`, Claude Code `hookSpecificOutput`); no
  * output for a command that is not a merge. Exit code is always 0. KIT_GH_BIN (tests) replaces the gh binary.
  */
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { spawnSync } from 'node:child_process'
-import { dirname, resolve } from 'node:path'
+import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { designCardsOf } from './orch-run.mjs'
 import { prHead, commitBudget, readReceipt, localCiCovers, repoWorkflows, ciMode, STATUS_CONTEXT } from './local-ci.mjs'
 
 /** The project folder this guard belongs to (scripts/lib/ → ..): where scripts/local-ci.mjs writes its receipts. */
@@ -106,8 +109,51 @@ export function humanMessages(transcriptText) {
 const INJECTED = /<(system-reminder|task-notification|agent-message|pasted_content|local-command-stdout|local-command-caveat)\b[^>]*>[\s\S]*?<\/\1[^>]*>/gi
 const clean = (t) => String(t).replace(INJECTED, ' ')
 
-/** Did the Human say yes to merging PR `pr`? `texts` are the Human's messages, oldest first. */
-export function humanYes(texts, pr) {
+/**
+ * The PR numbers the agent named in its text between the Human's last two messages — the PRs a "merge both" answers.
+ * `#808`, `PR 808`, `PRs 808 and 809` and a `merge 808 809` it offered all count. Null when the transcript cannot be read.
+ */
+export function offeredPrs(transcriptText) {
+  if (typeof transcriptText !== 'string') return null
+  let buf = []
+  let before = []
+  for (const line of transcriptText.split(/\r?\n/)) {
+    if (!line.trim()) continue
+    let e
+    try {
+      e = JSON.parse(line)
+    } catch {
+      continue
+    }
+    const c = e.message?.content
+    if (e.type === 'assistant') {
+      buf.push(textOf(c))
+      continue
+    }
+    if (e.type !== 'user' || e.isMeta) continue
+    if (Array.isArray(c) && c.some((b) => b && b.type === 'tool_result')) continue
+    const text = textOf(c)
+    const slash = !e.origin && /^\s*<command-name>\//.test(text)
+    if (e.origin ? e.origin.kind !== 'human' : !slash) continue
+    before = buf
+    buf = []
+  }
+  const out = new Set()
+  for (const t of before) {
+    for (const m of t.matchAll(/(?:#|\bPRs?[ \t]+#?)(\d{1,7})\b/gi)) out.add(Number(m[1]))
+    for (const m of t.matchAll(/\b(?:PRs?|merge)((?:[ \t]*(?:,|&|\band\b)?[ \t]*#?\d{1,7}\b)+)/gi)) for (const n of m[1].match(/\d+/g)) out.add(Number(n))
+  }
+  return [...out]
+}
+
+/** Words that turn a several-PR yes into a doubt or a condition: the message is not a yes to merge them all. */
+const DOUBT = /\b(?:don'?t|do not|never|not|no|can'?t|cannot|won'?t|wait|before|until|unless|after)\b|\?/i
+
+/**
+ * Did the Human say yes to merging PR `pr`? `texts` are the Human's messages, oldest first. `offered` lists the PRs the
+ * agent's message just before the latest one named (offeredPrs): a "merge both / all / them" counts only for those.
+ */
+export function humanYes(texts, pr, offered = null) {
   const all = texts.map(clean)
   if (all.some((t) => /\bmerges?\s+(are\s+)?pre-?approved\b/i.test(t))) return true
   const last = all.at(-1)
@@ -116,7 +162,18 @@ export function humanYes(texts, pr) {
   if (/<command-name>\/ship<\/command-name>[\s\S]*<command-args>[^<]*\bmerge\b/i.test(last)) return true
   if (/<command-name>/.test(last)) return false
   if (/\bmerge\s+it\b/i.test(last) || /^\s*merge\s*[.!]?\s*$/i.test(last)) return true
-  return pr != null && new RegExp(`\\bmerge\\s+#?${pr}\\b`, 'i').test(last)
+  if (pr == null) return false
+  if (new RegExp(`\\bmerge[ \\t]+#?${pr}\\b(?![ \\t]*(?:,|&|and\\b)?[ \\t]*#?\\d)`, 'i').test(last)) return true
+  if (DOUBT.test(last)) return false
+  // A yes to every PR the agent just offered: "merge both / all / them / these / the two" (and the common typos of
+  // "both") as a whole short line, and only for a PR the agent's message before it named.
+  if (Array.isArray(offered) && offered.includes(pr) &&
+    /^[ \t]*(?:(?:yes|ok|okay|go)[,!.]?[ \t]+)?merge[ \t]+(?:them|these|those|all|both|bothe|boht|the[ \t]+two)(?:[ \t]+(?:please|now))?[ \t]*[.!]*[ \t]*$/im.test(last)) return true
+  // One line naming several PRs, the list ending the line: "merge #808 #809", "merge 808 809", "merge 808, 809 and 810".
+  for (const m of last.matchAll(/\bmerge[ \t]+(#?\d+(?:(?:[ \t]*(?:,|&)[ \t]*(?:and[ \t]+)?|[ \t]+(?:and[ \t]+)?|(?=#))#?\d+)*)[ \t]*[.!]*[ \t]*$/gim)) {
+    if ((m[1].match(/\d+/g) ?? []).map(Number).includes(pr)) return true
+  }
+  return false
 }
 
 const BRANCH_WORD = /\b(?:orch|feat|fix|chore|park|release)\/[\w./-]+/gi
@@ -164,6 +221,21 @@ export function earlierYes(transcriptText, { head, createdAt }) {
   return null
 }
 
+/** The runs with a design card still open: Map of run branch → [card ids]. null for a run whose status cannot be read. Files only. */
+export function openDesignCards(root) {
+  const out = new Map()
+  const runs = join(root, '.claude', 'orchestrator-runs')
+  for (const run of existsSync(runs) ? readdirSync(runs) : []) {
+    const file = join(runs, run, 'status.json')
+    if (!existsSync(file)) continue
+    try {
+      const open = designCardsOf(JSON.parse(readFileSync(file, 'utf8')), { open: true })
+      if (open.length) out.set(`orch/${run}`, open.map((d) => d.id))
+    } catch { out.set(`orch/${run}`, null) }
+  }
+  return out
+}
+
 /** gh pr checks rows → { ok: true, count } | { ok: false, name, bucket } | { ok: null } (no checks). */
 export function checksVerdict(rows) {
   if (!Array.isArray(rows) || rows.length === 0) return { ok: null }
@@ -195,6 +267,7 @@ export function decide({ input, transcriptText, gh, root = KIT_ROOT }) {
   if (!targets.length) return null
   const texts = humanMessages(transcriptText)
   if (!texts) return ask('cannot read this session\'s transcript')
+  const offered = offeredPrs(transcriptText)
   let first = null
   for (const t of targets) {
     const repoArgs = t.repo ? ['-R', t.repo] : []
@@ -205,7 +278,7 @@ export function decide({ input, transcriptText, gh, root = KIT_ROOT }) {
       if (pr == null) return ask('cannot find the pull request number')
     }
     let early = false
-    if (!humanYes(texts, pr)) {
+    if (!humanYes(texts, pr, offered)) {
       // A yes given before this PR existed (the run's PR is made after the Human's `merge it`) still counts for it.
       const pv = gh(['pr', 'view', String(pr), ...repoArgs, '--json', 'headRefName,createdAt'])
       try {
@@ -213,7 +286,16 @@ export function decide({ input, transcriptText, gh, root = KIT_ROOT }) {
         early = pv.status === 0 && earlierYes(transcriptText, { head: o.headRefName, createdAt: o.createdAt }) !== null
       } catch { /* unreadable: no early yes */ }
     }
-    if (!early && !humanYes(texts, pr)) return { decision: 'deny', reason: `MERGE_GUARD: no merge yes from the Human in this session for PR ${pr} — the Human replies \`merge it\` (or \`merge ${pr}\`) first` }
+    if (!early && !humanYes(texts, pr, offered)) return { decision: 'deny', reason: `MERGE_GUARD: no merge yes from the Human in this session for PR ${pr} — the Human replies \`merge it\` (or \`merge ${pr}\`) first` }
+    const waiting = openDesignCards(root)
+    if (waiting.size && !/\bmerge\s+it\s+without\s+the\s+(?:design\s+)?cards\b/i.test(clean(texts.at(-1) ?? ''))) {
+      const h = gh(['pr', 'view', String(pr), ...repoArgs, '--json', 'headRefName', '-q', '.headRefName'])
+      const head = String(h.stdout ?? '').trim()
+      if (h.status !== 0 || !head) return ask(`cannot read the branch of PR ${pr}, and a run has design cards to confirm`)
+      const cards = waiting.get(head)
+      if (cards === null) return ask(`cannot read the status of the run on ${head}, so its design cards are unknown`)
+      if (cards) return { decision: 'deny', reason: `MERGE_GUARD: PR ${pr}: the Human has not confirmed ${cards.length} change(s) people see that had no mockup (${cards.join(', ')}) — show those cards, record the answer with node scripts/orch-state.mjs designs, or the Human replies \`merge it without the cards\`` }
+    }
     const c = gh(['pr', 'checks', String(pr), ...repoArgs, '--json', 'name,bucket'])
     let parsed
     try {

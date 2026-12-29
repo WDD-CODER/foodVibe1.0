@@ -1,5 +1,5 @@
 /**
- * The lite lane (docs/agent/orchestrator.md "The lite lane"): a small plan run by `/orchestrate-lite NNN`
+ * The lite lane (docs/agent/orchestrator.md "The lite lane"): a small plan run by `/orchestrate lite NNN`
  * (`run-plans.mjs --lite`). The plan says `Lane: lite` in its header and keeps inside the lite limits; its gate is
  * build, lint, the tests related to the changed files, the scope and diff checks and the plan's own commands; it gets
  * one fix round, then parks with `promote: full lane`. The full suites run once, at the run's final gate.
@@ -33,8 +33,8 @@ export const isGlob = (line) => /[*?[\]{}]/.test(line) || /\/$/.test(line)
 export function liteProblems({ planText, lite, isSensitive = () => false }) {
   const text = String(planText ?? '').replace(/\r\n/g, '\n')
   const marked = isLitePlan(text)
-  if (!lite) return marked ? ['lite limit: the plan says Lane: lite — run it with /orchestrate-lite (run-plans.mjs --lite)'] : []
-  if (!marked) return ['lite limit: no "Lane: lite" line in the plan header — /orchestrate-lite runs only lite plans']
+  if (!lite) return marked ? ['lite limit: the plan says Lane: lite — run it with /orchestrate lite (run-plans.mjs --lite)'] : []
+  if (!marked) return ['lite limit: no "Lane: lite" line in the plan header — /orchestrate lite runs only lite plans']
   const problems = []
   const globs = extractScopeGlobs(text) ?? []
   if (!globs.length) problems.push('lite limit: no readable Read-Write Scope')

@@ -6,6 +6,7 @@
  */
 import { resolve, sep } from 'node:path'
 import { spawnSync } from 'node:child_process'
+import { readFileSync } from 'node:fs'
 import { processTable, subtree, selfLine } from './slot-procs.mjs'
 
 const isWin = process.platform === 'win32'
@@ -46,9 +47,14 @@ export function runProcesses(root, run, table = processTable()) {
 const alive = (pid) => {
   try {
     process.kill(pid, 0)
-    return true
   } catch (e) {
     return e?.code === 'EPERM'
+  }
+  // Linux keeps an ended process as a zombie (state Z) until its parent looks: it is gone all the same.
+  try {
+    return !/\) Z /.test(readFileSync(`/proc/${pid}/stat`, 'utf8'))
+  } catch {
+    return true
   }
 }
 const nap = (ms) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms)

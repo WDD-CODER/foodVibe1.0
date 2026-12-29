@@ -19,10 +19,11 @@ save-plan:
 - [ ] 1 ledger (Planner): Atomic Sub-tasks appended to .claude/todo.md via todo-query.mjs append
 - [ ] 2 shape: Read-Write Scope parses, exactly one Status:, Snapshot: present, Depends-on: present (node scripts/scope-check.mjs --deps --plan=<path> → DEPENDS_ON: ok), a fix plan names its cause (node scripts/scope-check.mjs --caused-by --plan=<path> → CAUSED_BY: ok | skipped), every Done-when tagged [auto]/[ui]/[human] (node scripts/scope-check.mjs --tags --plan=<path> → DONE_WHEN_TAGS: ok), every Page recipe line names a real recipe and none only says no screen (node scripts/scope-check.mjs --recipe --plan=<path> → RECIPE: ok | skipped), every Atomic Sub-task opens with a plain explanatory title
 - [ ] 2 test location: node scripts/scope-check.mjs --tests --plan=<path> → SCOPE_TESTS: ok | skipped (a warn is shown to the Human, never blocks; bad → write each listed line as a path from the repo root)
+- [ ] 2 mockups: node scripts/scope-check.mjs --mockups --plan=<path> → MOCKUPS: ok | skipped | waiting (waiting: node scripts/mockups.mjs show --plan <path>, give the Human the sheet and its reply line, and wait; missing or bad blocks the save)
 - [ ] 2 arch gate: node scripts/scope-check.mjs --arch --plan=<path> → exit 0
 - [ ] 2 prerequisites (Planner): already true on origin/main, or split into NNN-1
 - [ ] 3 written to plans/NNN-slug.plan.md (never ~/.cursor/plans/)
-- [ ] 3 Planner: on main → commit plan + todo only → push → git ls-tree origin/main prints the path
+- [ ] 3 Planner: on main → commit plan, its plans/mockups/<NNN>/ files + todo only → push → git ls-tree origin/main prints the path
 - [ ] 4 completion line printed
 ```
 
@@ -85,7 +86,7 @@ A Worker never assigns `NNN` and never touches `.claude/todo.md` (it is Planner-
 **Planner only:**
 
 1. `git branch --show-current` **immediately before committing** — if it is not `main` (e.g. `branch-guard.sh` auto-switched to `feat/session-*`), `git checkout main` first. Catch it here, not after.
-2. `git add` the plan file and `.claude/todo.md` only (never `-A`), commit. This is the Planner's admin write to `main` (`AGENTS.md` Planner-Worker bullet; enforced by `scripts/branch-guard.sh` and `.husky/pre-push`).
+2. `git add` the plan file, its `plans/mockups/<NNN>/` files and `.claude/todo.md` only (never `-A`), commit. This is the Planner's admin write to `main` (`AGENTS.md` Planner-Worker bullet; enforced by `scripts/branch-guard.sh` and `.husky/pre-push`).
 3. `git push origin main`. Blocked, rejected or non-zero → **stop**; surface the blocker and ask. Do not tell the Human the plan is ready. The line `remote: Bypassed rule violations for refs/heads/main: Changes must be made through a pull request.` is expected on this push and is not an error. Judge the push only by its exit code and by `! [rejected]` and `error:` lines; a `non-fast-forward` rejection hides easily under that remote message.
 4. `git fetch origin --quiet` then `git ls-tree origin/main --name-only -- <plan path>` must print the path. Empty → the push did not land; stop and investigate.
 

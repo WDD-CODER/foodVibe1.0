@@ -20,6 +20,7 @@
  *   node scripts/scope-check.mjs --caused-by --plan=<path>               (CAUSED_BY: ok | missing | bad | skipped; exit 1 on missing or bad)
  *   node scripts/scope-check.mjs --recipe --plan=<path>                  (RECIPE: ok | bad | skipped; exit 1 on bad)
  *
+ *   node scripts/scope-check.mjs --mockups --plan=<path>                 (MOCKUPS: ok | waiting | missing | bad | skipped; exit 1 on missing and bad)
  * --recipe checks the plan's `Page recipe:` lines against reuse.pageRecipesDoc (scripts/lib/page-recipe.mjs): each id
  * is a recipe of the doc or `new`; `none` says `no screen: <why>`. A plan with no line passes here; the gate check
  * scripts/lib/checks/page-recipe.mjs asks for one when the branch adds a component.
@@ -394,6 +395,16 @@ function cmdRecipe(args) {
   console.log(`RECIPE: ok${ids.length ? ` (${ids.join(', ')})` : ' (no Page recipe line)'}`)
 }
 
+// A plan that changes what people see brings its mockups (lib/mockups.mjs). Waiting for the Human's yes does not block the
+// save: the approval line is written into the saved plan.
+async function cmdMockups(args) {
+  if (!args.plan || args.plan === true) fail('--mockups requires --plan=<path>')
+  const { checkLine } = await import('./mockups.mjs')
+  const r = checkLine(repoRoot, normalize(args.plan))
+  console.log(r.line)
+  if (r.state === 'missing' || r.state === 'bad') process.exit(1)
+}
+
 async function cmdTags(args) {
   if (!args.plan || args.plan === true) fail('--tags requires --plan=<path>')
   const planPath = normalize(args.plan)
@@ -401,7 +412,8 @@ async function cmdTags(args) {
   const problems = doneWhenTagProblems(text)
   // An [auto] check the run may not run is refused here, at save time, by the run's own rule (run-plans.mjs
   // checkProblem), not first at the dry run: an npx check maps to the package.json script that runs it.
-  const { autoCommands, checkProblem } = await import('./run-plans.mjs')
+  const { autoCommands, checkProblem, suiteSettings } = await import('./run-plans.mjs')
+  const { isWholeSuite } = await import('./lib/builder-tests.mjs')
   let scripts = {}
   try { scripts = JSON.parse(readFileSync(join(repoRoot, 'package.json'), 'utf8')).scripts ?? {} } catch { /* no package.json: no npm scripts */ }
   const flat = (s) => String(s ?? '').trim().replace(/\s+/g, ' ')
@@ -414,6 +426,7 @@ async function cmdTags(args) {
     }
     const why = checkProblem(cmd, Object.keys(scripts))
     if (why) problems.push(`[auto] check the run cannot run: ${why}`)
+    else if (isWholeSuite(cmd, suiteSettings(scripts))) console.log(`DONE_WHEN_TAGS: note — ${cmd} is a whole suite; the gate runs it anyway, name a focused check`)
   }
   if (problems.length) {
     console.log('DONE_WHEN_TAGS: bad')
@@ -464,9 +477,10 @@ else if (args.deps) cmdDeps(args)
 else if (args['caused-by']) cmdCausedBy(args)
 else if (args.recipe) cmdRecipe(args)
 else if (args.tags) await cmdTags(args)
+else if (args.mockups) await cmdMockups(args)
 else if (args.tests) cmdTests(args)
 else if (args.file) cmdFile(args)
 else if (args.diff) cmdDiff(args)
 else if (args.overlap) cmdOverlap(args)
 else if (args.drift) cmdDrift(args)
-else fail('usage: --file=<p> | --diff=<base> | --overlap --plan=<p> | --drift [--plan=<p>] | --arch --plan=<p> | --arch --diff=<base> | --deps --plan=<p> | --caused-by --plan=<p> | --recipe --plan=<p> | --tags --plan=<p> | --tests --plan=<p> | --reuse --plan=<p> | --adopt --plan=<p> | --defaults --plan=<p>')
+else fail('usage: --file=<p> | --diff=<base> | --overlap --plan=<p> | --drift [--plan=<p>] | --arch --plan=<p> | --arch --diff=<base> | --deps --plan=<p> | --caused-by --plan=<p> | --recipe --plan=<p> | --tags --plan=<p> | --mockups --plan=<p> | --tests --plan=<p> | --reuse --plan=<p> | --adopt --plan=<p> | --defaults --plan=<p>')

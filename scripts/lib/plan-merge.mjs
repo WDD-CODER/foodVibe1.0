@@ -75,22 +75,37 @@ export function isAppendOnlyFile(p, appendOnly = []) {
 }
 
 const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v)
-// `base` with what `extra` adds: its new keys (deeply) and its new array items; a key both set keeps the base's value.
-const unionValue = (base, extra) => {
-  if (isObj(base) && isObj(extra)) return Object.fromEntries([...Object.entries(base).map(([k, v]) => [k, k in extra ? unionValue(v, extra[k]) : v]), ...Object.entries(extra).filter(([k]) => !(k in base))])
-  if (Array.isArray(base) && Array.isArray(extra)) {
-    const seen = new Set(base.map((x) => JSON.stringify(x)))
-    return [...base, ...extra.filter((x) => !seen.has(JSON.stringify(x)))]
+// The run's value with the plan's changes since `start` (the value both began from; undefined: neither had it): what one
+// side changed, added or removed is kept. A value both changed to different ones throws: no side's text is dropped.
+const unionValue = (start, run, plan) => {
+  const same = (a, b) => JSON.stringify(a) === JSON.stringify(b)
+  if (same(run, plan) || same(plan, start)) return run
+  if (same(run, start)) return plan
+  if (Array.isArray(run) && Array.isArray(plan)) {
+    // What `list` holds beyond `from`; null when an item of `from` is gone, edited or moved in it.
+    const added = (from, list) => {
+      let at = 0
+      const rest = list.filter((x) => !(at < from.length && same(x, from[at]) && ++at))
+      return at === from.length ? rest : null
+    }
+    const began = Array.isArray(start) ? start : []
+    const [byRun, byPlan] = [added(began, run), added(began, plan)]
+    const missing = (items, list) => items.filter((x) => !list.some((y) => same(x, y)))
+    if (byPlan) return [...run, ...missing(byPlan, byRun ?? run)]
+    if (byRun) return [...plan, ...missing(byRun, plan)]
+    if (added(run, began) && added(plan, began)) return run.filter((x) => plan.some((y) => same(x, y))) // both only removed
   }
-  return base
+  if (!isObj(run) || !isObj(plan)) throw new Error('both sides changed it')
+  const keys = [...new Set([...Object.keys(run), ...Object.keys(plan)])]
+  return Object.fromEntries(keys.map((k) => [k, unionValue(isObj(start) ? start[k] : undefined, run[k], plan[k])]).filter(([, v]) => v !== undefined))
 }
-/** Two JSON texts as one: `base` (the run branch's) plus the keys and items `extra` adds; null when either does not parse. Base's indent and final newline are kept. */
-export function unionJsonText(base, extra) {
+/** Two JSON texts as one: the run branch's with the changes the plan made to `start`, the text both began from. Null when one does not parse or both changed the same value differently. The run's indent and final newline are kept. */
+export function unionJsonText(run, plan, start = null) {
   try {
-    const indent = /^([ \t]+)"/m.exec(base)?.[1] ?? '  '
-    const out = JSON.stringify(unionValue(JSON.parse(base), JSON.parse(extra)), null, indent)
-    const eol = base.includes('\r\n') ? '\r\n' : '\n'
-    return `${eol === '\r\n' ? out.replace(/\n/g, '\r\n') : out}${/\r?\n$/.test(base) ? eol : ''}`
+    const indent = /^([ \t]+)"/m.exec(run)?.[1] ?? '  '
+    const out = JSON.stringify(unionValue(start?.trim() ? JSON.parse(start) : undefined, JSON.parse(run), JSON.parse(plan)), null, indent)
+    const eol = run.includes('\r\n') ? '\r\n' : '\n'
+    return `${eol === '\r\n' ? out.replace(/\n/g, '\r\n') : out}${/\r?\n$/.test(run) ? eol : ''}`
   } catch {
     return null
   }
@@ -130,7 +145,7 @@ function unionCommas(file, merged, sides) {
 }
 /**
  * Resolves the conflict of one append-only file in `cwd` (a merge in progress) and stages it: a JSON file gets both
- * sides' new keys (a key both set keeps the run branch's value); any other text file both sides' new lines. `runStage`
+ * sides' changes (a value both changed differently stays a conflict); any other text file both sides' new lines. `runStage`
  * is the run branch's side: 2 when the run branch is HEAD (the merge folder), 3 when it is merged in (a plan branch).
  * True when the file is staged; false leaves the conflict as it was.
  */
@@ -142,7 +157,7 @@ export function resolveAppendOnly(cwd, file, { runStage = 2 } = {}) {
   const [base, ours, theirs] = [side(1), side(2), side(3)]
   if (ours === null || theirs === null) return false
   const [run, plan] = runStage === 3 ? [theirs, ours] : [ours, theirs]
-  const merged = /\.json$/i.test(file) ? unionJsonText(run, plan) : unionLinesText(base, run, plan)
+  const merged = /\.json$/i.test(file) ? unionJsonText(run, plan, base) : unionLinesText(base, run, plan)
   if (merged === null) return false
   try { writeFileSync(join(cwd, file), unionCommas(file, merged, [run, plan])) } catch { return false }
   return rawGit(cwd, 'add', '--', file).status === 0

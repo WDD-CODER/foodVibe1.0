@@ -248,65 +248,6 @@
       "notes": "Diff + commit-message prep agent; only the title says \"FoodVibe 1.0\"."
     },
     {
-      "path": ".claude/commands/brief.md",
-      "tier": "core",
-      "action": "copy",
-      "params": [],
-      "refs": [
-        ".claude/sessions/",
-        ".claude/skills/save-plan/SKILL.md",
-        ".claude/todo.md"
-      ],
-      "notes": "Session brief capture; generic."
-    },
-    {
-      "path": ".claude/commands/cleanup.md",
-      "tier": "core",
-      "action": "copy",
-      "params": [],
-      "refs": [
-        ".claude/sessions/",
-        "docs/session-state.md",
-        "scripts/prune-merged-worktrees.sh",
-        "scripts/prune-old-sessions.sh"
-      ],
-      "notes": "Dry-run + confirm wrapper over prune-merged-worktrees.sh and prune-old-sessions.sh."
-    },
-    {
-      "path": ".claude/commands/commands.md",
-      "tier": "core",
-      "action": "parameterize",
-      "params": [
-        {
-          "key": "stack.name",
-          "strings": [
-            "angular"
-          ]
-        }
-      ],
-      "refs": [
-        ".claude/commands/auto-solve.md",
-        ".claude/commands/brief.md",
-        ".claude/commands/cleanup.md",
-        ".claude/commands/docs-refresh.md",
-        ".claude/commands/done.md",
-        ".claude/commands/end-session.md",
-        ".claude/commands/feat.md",
-        ".claude/commands/fix-pr-checks.md",
-        ".claude/commands/fix.md",
-        ".claude/commands/plan.md",
-        ".claude/commands/refactor.md",
-        ".claude/commands/review-it.md",
-        ".claude/commands/review.md",
-        ".claude/commands/security.md",
-        ".claude/commands/ship.md",
-        ".claude/commands/skills.md",
-        ".claude/commands/sweep-stale-todos.md",
-        ".claude/commands/tune-workflow.md"
-      ],
-      "notes": "Command index. One row says \"angular/domain rules\" for /refactor. Index must be regenerated per kit install."
-    },
-    {
       "path": ".claude/commands/design-port.md",
       "tier": "project",
       "action": "stay",
@@ -334,29 +275,6 @@
       "notes": "FoodVibe design-port handoff (\"session 1 of ~11\"): FoodVibe screens, 71 `.c-*` engines, Hebrew. Likely stale/finished one-off — verify before phase 5."
     },
     {
-      "path": ".claude/commands/docs-refresh.md",
-      "tier": "core",
-      "action": "parameterize",
-      "params": [
-        {
-          "key": "commands.build",
-          "strings": [
-            "ng build"
-          ]
-        },
-        {
-          "key": "stack.name",
-          "strings": [
-            "angular"
-          ]
-        }
-      ],
-      "refs": [
-        ".claude/skills/update-docs/SKILL.md"
-      ],
-      "notes": "Refreshes docs after structural changes; names Angular components/services and `ng build`."
-    },
-    {
       "path": ".claude/commands/done.md",
       "tier": "core",
       "action": "parameterize",
@@ -377,56 +295,6 @@
       "notes": "Job-validation close-out; mentions wt-N slot mechanics."
     },
     {
-      "path": ".claude/commands/end-session.md",
-      "tier": "core",
-      "action": "copy",
-      "params": [],
-      "refs": [
-        ".claude/commands/ship.md"
-      ],
-      "notes": "Alias for /ship."
-    },
-    {
-      "path": ".claude/commands/feat.md",
-      "tier": "core",
-      "action": "parameterize",
-      "params": [
-        {
-          "key": "commands.build",
-          "strings": [
-            "ng build"
-          ]
-        },
-        {
-          "key": "commands.lint",
-          "strings": [
-            "ng lint"
-          ]
-        },
-        {
-          "key": "project.name",
-          "strings": [
-            "foodvibe"
-          ]
-        },
-        {
-          "key": "stack.name",
-          "strings": [
-            "angular"
-          ]
-        }
-      ],
-      "refs": [
-        ".cursor/rules/contractor-role.mdc",
-        "AGENTS.md",
-        "CLAUDE.md",
-        "_shared/tech-stack.md",
-        "docs/agent/standards-angular.md",
-        "docs/agent/standards-domain.md"
-      ],
-      "notes": "Feature path: loads standards-angular + standards-domain (-> stack pack standards doc + project domain doc), `ng build`/`ng lint`."
-    },
-    {
       "path": ".claude/commands/fix-pr-checks.md",
       "tier": "core",
       "action": "copy",
@@ -435,46 +303,6 @@
         "docs/agent/pr-check-fix-loop.md"
       ],
       "notes": "Thin pointer to docs/agent/pr-check-fix-loop.md."
-    },
-    {
-      "path": ".claude/commands/fix.md",
-      "tier": "core",
-      "action": "parameterize",
-      "params": [
-        {
-          "key": "commands.build",
-          "strings": [
-            "ng build"
-          ]
-        },
-        {
-          "key": "commands.lint",
-          "strings": [
-            "ng lint"
-          ]
-        },
-        {
-          "key": "stack.backend",
-          "strings": [
-            "mongodb"
-          ]
-        },
-        {
-          "key": "stack.name",
-          "strings": [
-            "angular"
-          ]
-        }
-      ],
-      "refs": [
-        "CLAUDE.md",
-        "docs/agent/",
-        "docs/agent/standards-angular.md",
-        "docs/agent/standards-backend.md",
-        "docs/agent/standards-domain.md",
-        "docs/agent/standards-security.md"
-      ],
-      "notes": "Bug-fix path: routing table points at standards-angular/domain + `cssLayer` skill; mentions MongoDB data bugs; `ng build`/`ng lint`."
     },
     {
       "path": ".claude/commands/plan.md",
@@ -520,47 +348,6 @@
       "notes": "Planner path; names the `wt-N` slots."
     },
     {
-      "path": ".claude/commands/refactor.md",
-      "tier": "core",
-      "action": "parameterize",
-      "params": [
-        {
-          "key": "commands.build",
-          "strings": [
-            "ng build"
-          ]
-        },
-        {
-          "key": "commands.lint",
-          "strings": [
-            "ng lint"
-          ]
-        },
-        {
-          "key": "commands.test",
-          "strings": [
-            "ng test"
-          ]
-        },
-        {
-          "key": "stack.name",
-          "strings": [
-            "angular"
-          ]
-        },
-        {
-          "key": "stack.stylesheetExt",
-          "strings": [
-            "scss"
-          ]
-        }
-      ],
-      "refs": [
-        "docs/agent/standards-angular.md"
-      ],
-      "notes": "Refactor path: standards-angular, cssLayer, `ng build`/`ng lint`/`ng test`, `.scss` rule."
-    },
-    {
       "path": ".claude/commands/review-it.md",
       "tier": "core",
       "action": "parameterize",
@@ -597,54 +384,6 @@
         "server/middleware/"
       ],
       "notes": "Reviewer protocol titled \"(FoodVibe)\"; verify command `ng lint`; security-sensitive trigger lists `server/middleware`."
-    },
-    {
-      "path": ".claude/commands/review.md",
-      "tier": "core",
-      "action": "parameterize",
-      "params": [
-        {
-          "key": "git.mainBranch",
-          "strings": [
-            "origin/main"
-          ]
-        },
-        {
-          "key": "project.i18nFile",
-          "strings": [
-            "dictionary.json",
-            "public/assets/data/dictionary.json"
-          ]
-        }
-      ],
-      "refs": [
-        ".claude/reports/",
-        ".claude/techdebt-reports/",
-        ".claude/todo-archive/",
-        "docs/agent/",
-        "docs/agent/conventions.md",
-        "docs/agent/standards-security.md",
-        "package-lock.json"
-      ],
-      "notes": "Diff review; keeps `dictionary.json` in diff scope (project.i18nFile)."
-    },
-    {
-      "path": ".claude/commands/security.md",
-      "tier": "core",
-      "action": "parameterize",
-      "params": [
-        {
-          "key": "tools.browser",
-          "strings": [
-            "gstack"
-          ]
-        }
-      ],
-      "refs": [
-        ".claude/todo.md",
-        "docs/agent/standards-security.md"
-      ],
-      "notes": "Security review; recommends gstack `/cso`."
     },
     {
       "path": ".claude/commands/ship.md",
@@ -714,30 +453,6 @@
       "notes": "Session-end pipeline (largest coupling surface): `ng build` (commands.build), wt-N scope gate, hotspot union-merge rule listing `src/styles.scss`/`dictionary.json`/`app.routes.ts` (paths.hotspots), `origin/main`. Source of truth for ship-prep.mjs thresholds."
     },
     {
-      "path": ".claude/commands/skills.md",
-      "tier": "core",
-      "action": "copy",
-      "params": [],
-      "refs": [
-        ".claude/commands/",
-        ".claude/skills/",
-        "AGENTS.md"
-      ],
-      "notes": "Prints AGENTS.md skill-trigger table (AGENTS.md is the source of truth)."
-    },
-    {
-      "path": ".claude/commands/sweep-stale-todos.md",
-      "tier": "core",
-      "action": "copy",
-      "params": [],
-      "refs": [
-        ".claude/todo.md",
-        "scripts/todo-archive.mjs",
-        "scripts/todo-query.mjs"
-      ],
-      "notes": "Archives fully-done todo sections via todo-archive.mjs. STALE-REF: cites `session-end.mdc`, which does not exist in `.cursor/rules/`."
-    },
-    {
       "path": ".claude/commands/take-plan.md",
       "tier": "core",
       "action": "parameterize",
@@ -783,27 +498,6 @@
         "scripts/take-plan.mjs"
       ],
       "notes": "Claims a slot; names FoodVibe DB label `foodvibe_wtN` and ports `420N`/`300N`."
-    },
-    {
-      "path": ".claude/commands/tune-workflow.md",
-      "tier": "core",
-      "action": "copy",
-      "params": [],
-      "refs": [
-        ".claude/settings.json",
-        "AGENTS.md"
-      ],
-      "notes": "Usage-driven workflow-trim proposals (report only). Uses Claude Code /insights and /usage."
-    },
-    {
-      "path": ".claude/instructions/validation-checklist.md",
-      "tier": "core",
-      "action": "copy",
-      "params": [],
-      "refs": [
-        "docs/agent/job-validation.md"
-      ],
-      "notes": "Generic validation checklist."
     },
     {
       "path": ".claude/prompts/deploy-angular-github.md",
@@ -1228,26 +922,6 @@
       "notes": "GitHub Pages deploy workflow for foodVibe1.0 (`--base-href /foodVibe1.0/`). Sits under `.claude/workflows/`, NOT `.github/workflows/`, so GitHub never runs it. Likely stale."
     },
     {
-      "path": ".cursor/commands/brief.md",
-      "tier": "layer:cursor",
-      "action": "copy",
-      "params": [],
-      "refs": [
-        ".claude/commands/brief.md"
-      ],
-      "notes": "Thin wrapper: points at the matching `.claude/commands/` file."
-    },
-    {
-      "path": ".cursor/commands/cleanup.md",
-      "tier": "layer:cursor",
-      "action": "copy",
-      "params": [],
-      "refs": [
-        ".claude/commands/cleanup.md"
-      ],
-      "notes": "Thin wrapper: points at the matching `.claude/commands/` file."
-    },
-    {
       "path": ".cursor/commands/commit-github.md",
       "tier": "layer:cursor",
       "action": "copy",
@@ -1258,16 +932,6 @@
       "notes": "Redirect alias to git-agent (duplicate of git.md) — candidate to drop in the kit."
     },
     {
-      "path": ".cursor/commands/docs-refresh.md",
-      "tier": "layer:cursor",
-      "action": "copy",
-      "params": [],
-      "refs": [
-        ".claude/commands/docs-refresh.md"
-      ],
-      "notes": "Thin wrapper: points at the matching `.claude/commands/` file."
-    },
-    {
       "path": ".cursor/commands/done.md",
       "tier": "layer:cursor",
       "action": "copy",
@@ -1275,16 +939,6 @@
       "refs": [
         ".claude/commands/done.md",
         "docs/agent/job-validation.md"
-      ],
-      "notes": "Thin wrapper: points at the matching `.claude/commands/` file."
-    },
-    {
-      "path": ".cursor/commands/feat.md",
-      "tier": "layer:cursor",
-      "action": "copy",
-      "params": [],
-      "refs": [
-        ".claude/commands/feat.md"
       ],
       "notes": "Thin wrapper: points at the matching `.claude/commands/` file."
     },
@@ -1299,42 +953,12 @@
       "notes": "Thin wrapper: points at the matching `.claude/commands/` file."
     },
     {
-      "path": ".cursor/commands/fix.md",
-      "tier": "layer:cursor",
-      "action": "copy",
-      "params": [],
-      "refs": [
-        ".claude/commands/fix.md"
-      ],
-      "notes": "Thin wrapper: points at the matching `.claude/commands/` file."
-    },
-    {
-      "path": ".cursor/commands/git.md",
-      "tier": "layer:cursor",
-      "action": "copy",
-      "params": [],
-      "refs": [
-        ".claude/agents/git-agent.md"
-      ],
-      "notes": "Thin wrapper: points at the matching `.claude/commands/` file."
-    },
-    {
       "path": ".cursor/commands/plan.md",
       "tier": "layer:cursor",
       "action": "copy",
       "params": [],
       "refs": [
         ".claude/commands/plan.md"
-      ],
-      "notes": "Thin wrapper: points at the matching `.claude/commands/` file."
-    },
-    {
-      "path": ".cursor/commands/refactor.md",
-      "tier": "layer:cursor",
-      "action": "copy",
-      "params": [],
-      "refs": [
-        ".claude/commands/refactor.md"
       ],
       "notes": "Thin wrapper: points at the matching `.claude/commands/` file."
     },
@@ -1349,27 +973,6 @@
       "notes": "Thin wrapper: points at the matching `.claude/commands/` file."
     },
     {
-      "path": ".cursor/commands/review.md",
-      "tier": "layer:cursor",
-      "action": "copy",
-      "params": [],
-      "refs": [
-        ".claude/commands/review.md",
-        "docs/agent/"
-      ],
-      "notes": "Thin wrapper: points at the matching `.claude/commands/` file."
-    },
-    {
-      "path": ".cursor/commands/security.md",
-      "tier": "layer:cursor",
-      "action": "copy",
-      "params": [],
-      "refs": [
-        ".claude/commands/security.md"
-      ],
-      "notes": "Thin wrapper: points at the matching `.claude/commands/` file."
-    },
-    {
       "path": ".cursor/commands/ship.md",
       "tier": "layer:cursor",
       "action": "copy",
@@ -1377,17 +980,6 @@
       "refs": [
         ".claude/commands/ship.md",
         "docs/agent/standards-git.md"
-      ],
-      "notes": "Thin wrapper: points at the matching `.claude/commands/` file."
-    },
-    {
-      "path": ".cursor/commands/sweep-stale-todos.md",
-      "tier": "layer:cursor",
-      "action": "copy",
-      "params": [],
-      "refs": [
-        ".claude/commands/sweep-stale-todos.md",
-        ".claude/todo.md"
       ],
       "notes": "Thin wrapper: points at the matching `.claude/commands/` file."
     },
@@ -2434,141 +2026,6 @@
         "server/routes/auth.js"
       ],
       "notes": "Generic security checklist vs Angular (guards/interceptors, `src/app/core/*`) and Express (`server/middleware`, `server/routes/auth.js`) sections -> split across core + both packs."
-    },
-    {
-      "path": "docs/agent/workflow-map.md",
-      "tier": "core",
-      "action": "split",
-      "params": [
-        {
-          "key": "commands.build",
-          "strings": [
-            "ng build"
-          ]
-        },
-        {
-          "key": "commands.dev",
-          "strings": [
-            "ng serve"
-          ]
-        },
-        {
-          "key": "commands.npm",
-          "strings": [
-            "npm install"
-          ]
-        },
-        {
-          "key": "git.mainBranch",
-          "strings": [
-            "refs/heads/main",
-            "origin/main"
-          ]
-        },
-        {
-          "key": "paths.slotEnvFile",
-          "strings": [
-            "src/environments/environment.slot.ts"
-          ]
-        },
-        {
-          "key": "project.name",
-          "strings": [
-            "foodvibe"
-          ]
-        },
-        {
-          "key": "slots.bePorts",
-          "strings": [
-            "3000",
-            "3001",
-            "3002",
-            "3003",
-            "300n"
-          ]
-        },
-        {
-          "key": "slots.fePorts",
-          "strings": [
-            "4200",
-            "4201",
-            "4202",
-            "4203",
-            "420n"
-          ]
-        },
-        {
-          "key": "slots.nameFormat",
-          "strings": [
-            "wt-n",
-            "wt-1",
-            "wt-2",
-            "wt-3"
-          ]
-        },
-        {
-          "key": "stack.backend",
-          "strings": [
-            "mongo"
-          ]
-        },
-        {
-          "key": "stack.name",
-          "strings": [
-            "angular"
-          ]
-        },
-        {
-          "key": "stack.stylesheetExt",
-          "strings": [
-            "scss"
-          ]
-        }
-      ],
-      "refs": [
-        ".claude/commands/",
-        ".claude/commands/plan.md",
-        ".claude/commands/ship.md",
-        ".claude/commands/take-plan.md",
-        ".claude/references/prd-template.md",
-        ".claude/reports/cursor-claude-parity-audit.md",
-        ".claude/sessions/",
-        ".claude/settings.json",
-        ".claude/todo-archive.md",
-        ".claude/todo.md",
-        ".cursor/commands/",
-        ".cursor/rules/contractor-role.mdc",
-        ".husky/pre-commit",
-        ".husky/pre-push",
-        "AGENTS.md",
-        "CLAUDE.md",
-        "_shared/tech-stack.md",
-        "docs/agent/",
-        "docs/agent/job-validation.md",
-        "docs/agent/pr-check-fix-loop.md",
-        "docs/brain/",
-        "docs/brain/index.md",
-        "plans/1-100/",
-        "plans/nightly-audit-implementation.plan.md",
-        "plans/tofix.md_verification_report_b26bdf9a.plan.md",
-        "scripts/brain-review-check.mjs",
-        "scripts/branch-guard.sh",
-        "scripts/handoff-check.sh",
-        "scripts/lib/slot.mjs",
-        "scripts/plan-ledger-check.mjs",
-        "scripts/plan-name-similarity.mjs",
-        "scripts/plan-write-guard.sh",
-        "scripts/pre-compact-reminder.sh",
-        "scripts/prune-merged-worktrees.sh",
-        "scripts/prune-old-sessions.sh",
-        "scripts/scope-guard.sh",
-        "scripts/session-lock.sh",
-        "scripts/session-manifest-hook.py",
-        "scripts/session-manifest-ship.py",
-        "scripts/session-startup.sh",
-        "scripts/take-plan.mjs"
-      ],
-      "notes": "Workflow diagram/table. Generic pipeline vs FoodVibe ports (3000-3003/4200-4203), Angular layout, `environment.slot.ts`, Mongo. 335 lines — largest single split."
     },
     {
       "path": "docs/brain/decisions/_TEMPLATE.md",
@@ -3844,16 +3301,6 @@
       "notes": "Session lock."
     },
     {
-      "path": "scripts/session-manifest-hook.py",
-      "tier": "core",
-      "action": "copy",
-      "params": [],
-      "refs": [
-        ".claude/sessions/"
-      ],
-      "notes": "Session manifest PostToolUse hook (python)."
-    },
-    {
       "path": "scripts/session-manifest-ship.py",
       "tier": "core",
       "action": "copy",
@@ -4578,22 +4025,6 @@
       "notes": "Replaces breadcrumb-navigator + update-docs. Seams are the Angular src/app layout; the checker script owns the seam list."
     },
     {
-      "path": ".claude/skills/angularComponentStructure/evals/evals.json",
-      "tier": "pack:angular",
-      "action": "copy",
-      "params": [],
-      "refs": [],
-      "notes": "Skill eval (skill-creator format)."
-    },
-    {
-      "path": ".claude/skills/cssLayer/evals/evals.json",
-      "tier": "pack:angular",
-      "action": "copy",
-      "params": [],
-      "refs": [],
-      "notes": "Skill eval (skill-creator format)."
-    },
-    {
       "path": ".claude/skills/save-plan/evals/evals.json",
       "tier": "core",
       "action": "split",
@@ -5021,14 +4452,6 @@
       "notes": "Lockfile of scripts/package.json; the project's (npm install inside scripts/), refreshed by kit-sync --apply."
     },
     {
-      "params": [],
-      "refs": [],
-      "path": "scripts/run-python.sh",
-      "tier": "core",
-      "action": "copy",
-      "notes": "Kit 1.0.5: runs the session-manifest hook with the first working python3/python/py, else a quiet no-op."
-    },
-    {
       "path": ".claude/agents/orch-builder.md",
       "tier": "project",
       "action": "stay",
@@ -5099,14 +4522,6 @@
       "params": [],
       "refs": [],
       "notes": "Installed by kit-sync (.kit/install.json, managed, kit 1.7.1). Classified project/stay here so the kit-owned list stays as is (plan 497 scope); move it to core with kit-owned.json regenerated in a later kit-sync plan."
-    },
-    {
-      "path": ".claude/commands/orchestrate-lite.md",
-      "tier": "project",
-      "action": "stay",
-      "params": [],
-      "refs": [],
-      "notes": "Installed by kit-sync (kit 3.11.0, /orchestrate-lite). Classified project/stay like .claude/commands/orchestrate.md."
     },
     {
       "path": ".claude/references/lite-plan-template.md",
@@ -6096,30 +5511,6 @@
       "notes": "Plan 822: the uptime workflow has one hourly schedule, three jobs, a 26-hour backup-age check and only actions/* steps."
     },
     {
-      "path": ".claude/agents/skill-judge.md",
-      "tier": "project",
-      "action": "stay",
-      "params": [],
-      "refs": [],
-      "notes": "Installed by kit-sync (.kit/install.json, managed, kit 1.13.0). Classified project/stay here so the kit-owned list stays as is (plan 524 scope); move it to core with kit-owned.json regenerated in a later kit-sync plan."
-    },
-    {
-      "path": ".claude/commands/improve-skill.md",
-      "tier": "project",
-      "action": "stay",
-      "params": [],
-      "refs": [],
-      "notes": "Installed by kit-sync (.kit/install.json, managed, kit 1.13.0). Classified project/stay here so the kit-owned list stays as is (plan 524 scope); move it to core with kit-owned.json regenerated in a later kit-sync plan."
-    },
-    {
-      "path": ".claude/commands/scout.md",
-      "tier": "project",
-      "action": "stay",
-      "params": [],
-      "refs": [],
-      "notes": "Installed by kit-sync (.kit/install.json, managed, kit 1.13.0). Classified project/stay here so the kit-owned list stays as is (plan 524 scope); move it to core with kit-owned.json regenerated in a later kit-sync plan."
-    },
-    {
       "path": "docs/agent/kit-brain.md",
       "tier": "project",
       "action": "stay",
@@ -6288,30 +5679,6 @@
       "notes": "Plan 589: fails when a top-level route in src/app/app.routes.ts lacks authGuard (except welcome, cook/:id, redirects)."
     },
     {
-      "path": "scripts/scout/page-template.html",
-      "tier": "project",
-      "action": "stay",
-      "params": [],
-      "refs": [],
-      "notes": "Installed by kit-sync (.kit/install.json, managed, kit 1.13.0). Classified project/stay here so the kit-owned list stays as is (plan 524 scope); move it to core with kit-owned.json regenerated in a later kit-sync plan."
-    },
-    {
-      "path": "scripts/scout/pr.mjs",
-      "tier": "project",
-      "action": "stay",
-      "params": [],
-      "refs": [],
-      "notes": "Installed by kit-sync (.kit/install.json, managed, kit 1.13.0). Classified project/stay here so the kit-owned list stays as is (plan 524 scope); move it to core with kit-owned.json regenerated in a later kit-sync plan."
-    },
-    {
-      "path": "scripts/scout/render.mjs",
-      "tier": "project",
-      "action": "stay",
-      "params": [],
-      "refs": [],
-      "notes": "Installed by kit-sync (.kit/install.json, managed, kit 1.13.0). Classified project/stay here so the kit-owned list stays as is (plan 524 scope); move it to core with kit-owned.json regenerated in a later kit-sync plan."
-    },
-    {
       "path": "docs/agent/kit-lessons/builder.md",
       "tier": "project",
       "action": "stay",
@@ -6376,14 +5743,6 @@
       "notes": "Kit v2.0.0 lesson file for the security role, written by the run learning step (scripts/kit-lessons-extract.mjs); project data, not part of the kit."
     },
     {
-      "path": "docs/agent/kit-lessons/triage-calibration.md",
-      "tier": "project",
-      "action": "stay",
-      "params": [],
-      "refs": [],
-      "notes": "Kit v2.0.0 lesson file for the triage-calibration role, written by the run learning step (scripts/kit-lessons-extract.mjs); project data, not part of the kit."
-    },
-    {
       "path": "docs/agent/kit-lessons/ui.md",
       "tier": "project",
       "action": "stay",
@@ -6406,14 +5765,6 @@
       "params": [],
       "refs": [],
       "notes": "Kit-seeded ADR (kit v2.0.0) on /ship fast review choice; owned by FoodVibe after install."
-    },
-    {
-      "path": ".claude/agents/plan-reviewer.md",
-      "tier": "project",
-      "action": "stay",
-      "params": [],
-      "refs": [],
-      "notes": "Installed by kit-sync (.kit/install.json, managed, kit 2.1.0). Classified project/stay here so the kit-owned list stays as is."
     },
     {
       "path": "scripts/lib/claude-run.mjs",
@@ -6526,14 +5877,6 @@
       "params": [],
       "refs": [],
       "notes": "Installed by kit-sync (.kit/install.json, managed, kit 3.12.0). Classified project/stay here so the kit-owned list stays as is."
-    },
-    {
-      "path": "scripts/lib/plan-review.mjs",
-      "tier": "project",
-      "action": "stay",
-      "params": [],
-      "refs": [],
-      "notes": "Installed by kit-sync (.kit/install.json, managed, kit 2.1.0). Classified project/stay here so the kit-owned list stays as is."
     },
     {
       "path": "scripts/lib/run-order.mjs",
@@ -7303,6 +6646,86 @@
       "params": [],
       "refs": [],
       "notes": "FoodVibe UI guard rules (plan 958)."
+    },
+    {
+      "path": ".claude/agents/run-tester.md",
+      "tier": "project",
+      "action": "stay",
+      "params": [],
+      "refs": [],
+      "notes": "Installed by kit-sync (.kit/install.json, managed, kit 3.15.0). Classified project/stay here so the kit-owned list stays as is."
+    },
+    {
+      "path": ".claude/commands/map.md",
+      "tier": "project",
+      "action": "stay",
+      "params": [],
+      "refs": [],
+      "notes": "Installed by kit-sync (.kit/install.json, managed, kit 3.15.0). Classified project/stay here so the kit-owned list stays as is."
+    },
+    {
+      "path": "docs/agent/mockups.md",
+      "tier": "project",
+      "action": "stay",
+      "params": [],
+      "refs": [],
+      "notes": "Installed by kit-sync (.kit/install.json, managed, kit 3.15.0). Classified project/stay here so the kit-owned list stays as is."
+    },
+    {
+      "path": "scripts/lib/decision-type.mjs",
+      "tier": "project",
+      "action": "stay",
+      "params": [],
+      "refs": [],
+      "notes": "Installed by kit-sync (.kit/install.json, managed, kit 3.15.0). Classified project/stay here so the kit-owned list stays as is."
+    },
+    {
+      "path": "scripts/lib/mockups.mjs",
+      "tier": "project",
+      "action": "stay",
+      "params": [],
+      "refs": [],
+      "notes": "Installed by kit-sync (.kit/install.json, managed, kit 3.15.0). Classified project/stay here so the kit-owned list stays as is."
+    },
+    {
+      "path": "scripts/lib/run-test.mjs",
+      "tier": "project",
+      "action": "stay",
+      "params": [],
+      "refs": [],
+      "notes": "Installed by kit-sync (.kit/install.json, managed, kit 3.15.0). Classified project/stay here so the kit-owned list stays as is."
+    },
+    {
+      "path": "scripts/lib/test-pool.mjs",
+      "tier": "project",
+      "action": "stay",
+      "params": [],
+      "refs": [],
+      "notes": "Installed by kit-sync (.kit/install.json, managed, kit 3.15.0). Classified project/stay here so the kit-owned list stays as is."
+    },
+    {
+      "path": "scripts/mockups.mjs",
+      "tier": "project",
+      "action": "stay",
+      "params": [],
+      "refs": [],
+      "notes": "Installed by kit-sync (.kit/install.json, managed, kit 3.15.0). Classified project/stay here so the kit-owned list stays as is."
+    },
+    {
+      "path": "scripts/workflow-map/build.mjs",
+      "tier": "project",
+      "action": "stay",
+      "params": [],
+      "refs": [],
+      "notes": "Installed by kit-sync (.kit/install.json, managed, kit 3.15.0). Classified project/stay here so the kit-owned list stays as is."
+    },
+    {
+      "path": "scripts/workflow-map/page-template.html",
+      "tier": "project",
+      "action": "stay",
+      "params": [],
+      "refs": [],
+      "notes": "Installed by kit-sync (.kit/install.json, managed, kit 3.15.0). Classified project/stay here so the kit-owned list stays as is."
     }
   ]
 }

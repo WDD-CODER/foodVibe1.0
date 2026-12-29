@@ -172,10 +172,6 @@
       "reason": "plan 497 added the FoodVibe-only section on pull-request checks and branch clean-up"
     },
     {
-      "path": ".claude/commands/commands.md",
-      "reason": "lists the FoodVibe-only /remote command"
-    },
-    {
       "path": ".claude/settings.json",
       "reason": "machine-specific Write/Edit allows and FoodVibe permission set"
     },
@@ -196,20 +192,12 @@
       "reason": "FoodVibe concrete security rules (authGuard, auth-crypto, sessionStorage)"
     },
     {
-      "path": "docs/agent/workflow-map.md",
-      "reason": "FoodVibe map with its own plan history"
-    },
-    {
       "path": "scripts/kit-manifest-check.mjs",
       "reason": "FoodVibe extraction audit incl. --lessons"
     },
     {
       "path": "scripts/preflight.mjs",
       "reason": "checks MongoDB on 27017 and the gstack browse binary"
-    },
-    {
-      "path": ".claude/skills/angularComponentStructure/evals/evals.json",
-      "reason": "Hebrew/translatePipe wording"
     },
     {
       "path": ".claude/skills/angularComponentStructure/SKILL.md",
@@ -226,10 +214,6 @@
     {
       "path": "docs/agent/standards-backend.md",
       "reason": "FoodVibe real versions, entity registry, Atlas notes"
-    },
-    {
-      "path": ".claude/commands/fix.md",
-      "reason": "FoodVibe-only: runs scripts/log-query.mjs (Mongo app_logs) before reading code"
     },
     {
       "path": "docs/brain/patterns/llm-backend-proxy.md",

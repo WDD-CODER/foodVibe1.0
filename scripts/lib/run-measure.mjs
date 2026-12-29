@@ -13,8 +13,8 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { join, resolve, basename } from 'node:path'
 
-/** The stages a plan row sums its calls into. */
-export const STAGES = ['builder', 'builder fix', 'judgment builder', 'reviewer', 'gates', 'final gate', 'merge check']
+/** The stages a plan row sums its calls into (`reviewer`: the runs of kits before the tester). */
+export const STAGES = ['builder', 'builder fix', 'judgment builder', 'reviewer', 'tester', 'gates', 'final gate', 'merge check']
 /** What the logged input tokens are: fresh input plus cache creation plus cache reads (claude-run.mjs tokensOf). */
 export const INPUT_FIELD = 'input_tokens_incl_cache'
 
@@ -103,6 +103,34 @@ export function kitVersionOf(root) {
   return String(install?.kit?.version ?? 'unknown')
 }
 
+/** { tester: { calls, tokens, minutes, faults } } of a run the tester answered in (faults = proved by a script), else {}. */
+function testerOf(status, runStages, plans) {
+  const tests = [...Object.values(status.tester?.early ?? {}), status.tester?.final].filter((t) => t && !t.error)
+  if (!tests.length) return {}
+  const cost = [runStages, ...plans.map((p) => p.stages)].map((s) => s.tester)
+  const total = (f) => cost.reduce((n, x) => n + f(x), 0)
+  return { tester: { calls: total((x) => x.calls), tokens: total((x) => x.input + x.output), minutes: Math.round(total((x) => x.seconds) / 6) / 10, faults: tests.reduce((n, t) => n + (t.found?.length ?? 0), 0) } }
+}
+
+/** After this many runs the tester has to show at least one proved fault per run, or it goes. */
+export const TESTER_TRIAL_RUNS = 3
+/**
+ * Does the tester earn its place? `runs`: every measured run row of the project, `run`: this one's name, `cards`: the rows
+ * of docs/brain/card-outcomes.jsonl (a `failed` one is a fault the Human found). [] when it did not answer in this run.
+ */
+export function testerLines(runs, run, cards = []) {
+  const t = runs.find((r) => r.run === run)?.tester
+  if (!t) return []
+  const missed = (names) => cards.filter((c) => c.outcome === 'failed' && names.includes(c.run)).length
+  const tried = runs.filter((r) => r.tester)
+  const faults = tried.reduce((n, r) => n + r.tester.faults, 0)
+  const verdict = tried.length < TESTER_TRIAL_RUNS ? `${TESTER_TRIAL_RUNS} runs decide` : faults >= tried.length ? 'at least one per run: it earns its place' : 'less than one per run: remove it'
+  return [
+    `- Tester: ${t.calls} call(s), ${kilo(t.tokens)} tokens, ${t.minutes} min · faults it proved: ${t.faults} · faults you found after it: ${missed([run])}`,
+    `- Tester in all ${tried.length} run(s) so far: ${faults} fault(s) proved, ${missed(tried.map((r) => r.run))} found by you — ${verdict}`,
+  ]
+}
+
 /**
  * One row per plan and one run row from a run folder. `root` (the project) gives the kit version unless `kitVersion`
  * is passed; default: three folders up from the run folder (`<root>/.claude/orchestrator-runs/<run>`). Rows with plan
@@ -161,16 +189,17 @@ export function measureRun(runDir, { root, kitVersion } = {}) {
     plans: plans.length, merged: plans.filter((p) => p.state === 'merged').length,
     infraParks: plans.filter((p) => p.parkClass === 'infra').length,
     stops, selfDecided: selfDecided.length, attempts: status.attempts ?? 1,
+    ...(testerOf(status, runStages, plans)),
   }
   return { run, plans }
 }
 
+const kilo = (n) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? `${Math.round(n / 1e3)}k` : String(n))
 /** One line per plan for a terminal (orch-state.mjs scorecard). */
 export function measureLines(m) {
   if (!m) return []
-  const k = (n) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? `${Math.round(n / 1e3)}k` : String(n))
   return m.plans.map((p) => {
-    const st = STAGES.filter((s) => p.stages[s].calls).map((s) => `${s} ${p.stages[s].seconds}s/${k(p.stages[s].input + p.stages[s].output)}`).join(' · ') || 'no calls'
+    const st = STAGES.filter((s) => p.stages[s].calls).map((s) => `${s} ${p.stages[s].seconds}s/${kilo(p.stages[s].input + p.stages[s].output)}`).join(' · ') || 'no calls'
     return `- ${p.nnn} ${p.state ?? '?'}: ${st} · fix rounds ${p.fixRounds}${p.escalated ? ' · escalated' : ''}${p.parkClass ? ` · parked (${p.parkClass})` : ''}`
   })
 }

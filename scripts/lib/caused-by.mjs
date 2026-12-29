@@ -1,7 +1,7 @@
 /**
  * The `Caused-by:` plan header: a fix plan names the plan whose merge caused its bug (`Caused-by: 123`, several as
  * `Caused-by: 123, 131`) or says it does not know (`Caused-by: unknown`). `finish` reads it from every merged plan and
- * counts a Checker miss against the run that merged the cause (orch-run.mjs fillGrades); `scope-check.mjs --caused-by`
+ * counts a Checker miss against the run that merged the cause (orch-run.mjs fillMisses); `scope-check.mjs --caused-by`
  * requires it on a bug-sourced plan. Node built-ins only.
  */
 

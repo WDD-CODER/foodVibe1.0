@@ -4,7 +4,7 @@
  * finished plans the todo-sync workflow could not.
  *
  *   node scripts/local-ci.mjs --pr <n> [--force] [--dry-run] [--timeout-min <m>]
- *   node scripts/local-ci.mjs --release [--dry-run] [--timeout-min <m>]   every check on origin/<main>, before a release
+ *   node scripts/local-ci.mjs --release [--full] [--dry-run] [--timeout-min <m>]   every check on origin/<main>, before a release
  *   node scripts/local-ci.mjs --close-plans [--sha <sha>] [--force] [--dry-run]
  *   node scripts/local-ci.mjs --use local|github|auto     the switch: move this repo's CI to this PC, or back
  *   node scripts/local-ci.mjs --which                     which one it is now
@@ -22,7 +22,11 @@
  * reads (scripts/lib/merge-guard.mjs). The commands listed in `ci.releaseOnly` are left to --release; a release-only
  * `node --test <glob>` gives way to the tests the PR touches. A command that already passed here on exactly the PR's tree
  * (the ship gate's record, an orchestrator run's plan or final gate) is not run again: `reused — …`.
- * --release: the whole list (release-only included, nothing reused) on origin/<main>; one step may take 90 minutes.
+ * --release: the whole list, release-only included, on origin/<main>. A release-only check that passed on a commit since
+ * which only docs and tests changed is reused, and the test suite runs only the files the change since their last pass
+ * can reach (every file after a code change); `--full` reuses nothing. A `node --test <globs>` command runs file by
+ * file, each file with a temp folder of its own, 4 at a time on a free 4-core PC (else 2; LOCAL_CI_TEST_CONCURRENCY
+ * sets it); with 4 places the long release-only checks run beside the suite (lib/test-pool.mjs).
  * --close-plans: when the todo-sync run of origin/<main>'s head never started for budget (`--force`: whatever it did),
  * runs the workflow's steps in a temporary worktree and pushes the result to <main> (a plans-only change, the Planner's
  * admin write); a refused push opens a PR instead.
@@ -31,7 +35,7 @@
  */
 import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync, mkdtempSync, rmSync } from 'node:fs'
 import { join, resolve, dirname } from 'node:path'
-import { tmpdir, hostname, freemem, setPriority, constants as osConstants } from 'node:os'
+import { tmpdir, hostname, freemem, cpus, setPriority, constants as osConstants } from 'node:os'
 import { fileURLToPath } from 'node:url'
 import { spawnSync } from './lib/proc.mjs'
 import { holdHeavyLock } from './lib/heavy-lock.mjs'
@@ -45,6 +49,7 @@ const DEPS = ensureScriptDeps(ROOT)
 if (DEPS.state === 'installed') console.log(`LOCAL_CI: installed the workflow scripts' packages (${DEPS.missing.join(', ')}) in scripts/`)
 if (DEPS.state === 'failed') console.log(`LOCAL_CI: ${DEPS.why}`)
 const { gateCommands, commandArgv, runCommand, treeOf, sameTreeSplit } = await import('./lib/plan-gate.mjs')
+const { poolSize, poolGlobs, runFiles, planReuse, readState, writeState, recordTiming, readTiming, bySlowest } = await import('./lib/test-pool.mjs')
 const { runsInside } = await import('./lib/gate-select.mjs')
 const MAIN = 'main'
 const PM = "pnpm" === 'pnpm' ? 'pnpm' : 'npm'
@@ -58,13 +63,14 @@ export const DEFAULT_TIMEOUT_MIN = 90
 const say = (l) => console.log(`LOCAL_CI: ${l}`)
 
 function args(argv) {
-  const o = { pr: null, closePlans: false, release: false, sha: null, force: false, dryRun: false, timeoutMin: DEFAULT_TIMEOUT_MIN, use: null, which: false }
+  const o = { pr: null, closePlans: false, release: false, full: false, sha: null, force: false, dryRun: false, timeoutMin: DEFAULT_TIMEOUT_MIN, use: null, which: false }
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i]
     const val = () => { const v = argv[++i]; if (v === undefined || v.startsWith('--')) throw new Error(`${a} needs a value`); return v }
     if (a === '--pr') o.pr = val()
     else if (a === '--close-plans') o.closePlans = true
     else if (a === '--release') o.release = true
+    else if (a === '--full') o.full = true
     else if (a === '--sha') o.sha = val()
     else if (a === '--force') o.force = true
     else if (a === '--dry-run') o.dryRun = true
@@ -229,9 +235,34 @@ export async function waitForMemory({ env = process.env, freeGb = () => freemem(
   return waited
 }
 
-async function runListCommands({ root = ROOT, gh: ghFn = gh, head, pr, list, skipped = [], timeoutMin = DEFAULT_TIMEOUT_MIN, tier = 'pr', reuse = tier !== 'release', releaseOnly = [] }) {
+/**
+ * A `node --test <globs>` command run file by file (lib/test-pool.mjs): each file its own process and temp folder,
+ * `size` at a time; `c.only` (a release's reuse) narrows the files. The seconds go to test-timing.json.
+ */
+async function runSuite(c, { root, timeoutMin, size }) {
+  const cwd = c.cwd ?? root
+  const all = [...new Set(poolGlobs(c.command).flatMap((g) => (/[*?]/.test(g) ? globFiles(cwd, g) : [g.replace(/\\/g, '/')])))]
+  const files = bySlowest(c.only ? all.filter((f) => c.only.has(f)) : all, readTiming(dirname(receiptPath(root, 'x'))))
+  const r = await runFiles({ files, cwd, size, timeoutMs: timeoutMin * 60_000, run: runCommand, say: (l) => say(l) })
+  try { recordTiming(dirname(receiptPath(root, 'x')), r.files) } catch { /* timing is a record, never a failure */ }
+  return { ...r, out: r.files.filter((f) => f.exit !== 0).map((f) => `--- ${f.file}\n${f.out}`).join('\n') }
+}
+
+/** After a release run: each release-only item that passed records this commit (its next reuse base); a failure clears it. */
+function keepReleaseState(root, sha, results, keys) {
+  if (!keys) return
+  const dir = dirname(receiptPath(root, sha))
+  const state = readState(dir)
+  for (const r of results) {
+    if (r.files && keys.suite.has(r.command)) for (const f of r.files) { if (f.exit === 0) state[f.file] = sha; else delete state[f.file] }
+    else if (keys.commands.has(r.command)) { if (r.exit === 0) state[r.command] = sha; else delete state[r.command] }
+  }
+  writeState(dir, state)
+}
+
+async function runListCommands({ root = ROOT, gh: ghFn = gh, head, pr, list, skipped = [], timeoutMin = DEFAULT_TIMEOUT_MIN, tier = 'pr', reuse = tier !== 'release', releaseOnly = [], releaseKeys = null, releaseReused = [] }) {
   const results = []
-  const reused = []
+  const reused = [...releaseReused]
   const started = Date.now()
   // A command that already passed on exactly this tree here (the ship gate, a run's plan or final gate) is not run again.
   if (reuse) {
@@ -243,12 +274,27 @@ async function runListCommands({ root = ROOT, gh: ghFn = gh, head, pr, list, ski
       list = list.filter((c) => !(skip.has(c.command) && (!c.cwd || c.cwd === root)))
     }
   }
-  for (const c of list) {
-    const r = c.command === SECRET_SCAN ? { ...secretScan(root), seconds: 0 } : await runCommand(c.command, c.cwd ?? root, timeoutMin * 60_000)
-    results.push({ job: c.job, command: c.command, cwd: !c.cwd || c.cwd === root ? '.' : c.cwd, exit: r.exit, seconds: r.seconds })
-    say(`${r.exit === 0 ? 'pass' : 'FAIL'} ${c.command} (${r.seconds}s)`)
+  const size = poolSize()
+  const one = async (c, width = size) => {
+    const r = c.command === SECRET_SCAN ? { ...secretScan(root), seconds: 0 } : poolGlobs(c.command) ? await runSuite(c, { root, timeoutMin, size: width }) : await runCommand(c.command, c.cwd ?? root, timeoutMin * 60_000)
+    results.push({ job: c.job, command: c.command, cwd: !c.cwd || c.cwd === root ? '.' : c.cwd, exit: r.exit, seconds: r.seconds, ...(r.files ? { files: r.files.map(({ file, exit, seconds }) => ({ file, exit, seconds })) } : {}) })
+    say(`${r.exit === 0 ? 'pass' : 'FAIL'} ${c.command}${r.files ? ` — ${r.files.length} file(s), ${width} at a time` : ''} (${r.seconds}s)`)
     if (r.exit !== 0) console.log(String(r.out ?? '').split('\n').slice(-30).join('\n'))
   }
+  // The checks marked `beside` (a release's long checks, when the PC has the cores) run next to the test suite, which
+  // then keeps one file place fewer; everything else runs one after another, in order.
+  const beside = list.filter((c) => c.beside)
+  for (const c of list.filter((x) => !x.beside)) await one(c)
+  if (beside.length) {
+    const suite = beside.filter((c) => poolGlobs(c.command))
+    const rest = beside.filter((c) => !poolGlobs(c.command))
+    say(`beside the test suite: ${rest.map((c) => c.command).join(', ') || 'nothing'}`)
+    await Promise.all([
+      (async () => { for (const c of suite) await one(c, rest.length ? Math.max(1, size - 1) : size) })(),
+      (async () => { for (const c of rest) await one(c) })(),
+    ])
+  }
+  if (tier === 'release') keepReleaseState(root, head.sha, results, releaseKeys)
   const failed = results.filter((r) => r.exit !== 0)
   const minutes = Math.round((Date.now() - started) / 6000) / 10
   const receipt = { sha: head.sha, pr: pr == null ? null : Number(pr), repo: head.repo, host: hostname(), at: new Date().toISOString(), tier, pass: failed.length === 0, minutes, results, reused, releaseOnly, skipped }
@@ -297,12 +343,74 @@ export async function runRelease(o, { root = ROOT, gh: ghFn = gh } = {}) {
   const v = ghFn(['repo', 'view', '--json', 'nameWithOwner', '-q', '.nameWithOwner'], root)
   const repo = String(v.stdout).trim()
   if (v.status !== 0 || !repo) { say('cannot read the repository name (gh repo view)'); return 2 }
-  const { list, skipped, once } = localCommands(root, { tier: 'release' })
-  say(`release run on origin/${MAIN} @ ${here.slice(0, 8)}: ${list.length} command(s), nothing reused`)
+  let { list, skipped, once } = localCommands(root, { tier: 'release' })
+  say(`release run on origin/${MAIN} @ ${here.slice(0, 8)}: ${list.length} command(s)${o.full ? ', nothing reused (--full)' : ''}`)
   for (const c of once) say(`once ${c} — an npm script in the list already runs it`)
   for (const s of skipped) say(`not run here — ${s}`)
-  if (o.dryRun) { for (const c of list) say(`would run ${c.command}${c.cwd !== root ? ` (in ${c.cwd})` : ''}`); return 0 }
-  return runList({ root, gh: ghFn, head: { sha: here, repo }, pr: null, list, skipped, timeoutMin: o.timeoutMin, tier: 'release' })
+  const planned = releasePlan(list, { root, full: o.full })
+  list = planned.list
+  for (const l of planned.lines) say(l)
+  if (o.dryRun) { for (const c of list) say(`would run ${c.command}${c.only ? ` (${c.only.size} file(s))` : ''}${c.beside ? ' (beside the suite)' : ''}${c.cwd !== root ? ` (in ${c.cwd})` : ''}`); return 0 }
+  return runList({ root, gh: ghFn, head: { sha: here, repo }, pr: null, list, skipped, timeoutMin: o.timeoutMin, tier: 'release', releaseKeys: planned.keys, releaseReused: planned.reused })
+}
+
+/**
+ * A release run's list after reuse (lib/test-pool.mjs planReuse): a release-only command that passed on a commit since
+ * which only docs and tests changed is reused; the test suite runs only the files the change since their last pass can
+ * reach (all of them after a code change). `full` reuses nothing. With 4+ file places on a PC of BESIDE_MIN_CORES or
+ * more, the long release-only checks run beside the suite. Returns { list, lines, keys: { suite, commands }, reused }.
+ */
+// Logical processors (os.cpus()) the long checks need to run beside the suite: on the 4-core PC, which reports 8, they
+// did not save time (the CPU is the limit; the e2e check took 27 min beside the suite, 12 alone), a test's 60 s wait timed
+// out under the load (2026-12-22), and the PC ran out of memory (2026-12-23).
+export const BESIDE_MIN_CORES = 12
+export function releasePlan(list, { root = ROOT, full = false, releaseOnly = RELEASE_ONLY, size = poolSize(), cores = cpus().length, state = null, changedSince = null } = {}) {
+  const wanted = new Set((Array.isArray(releaseOnly) ? releaseOnly : []).map((c) => normalise(String(c), root).command).filter(Boolean))
+  const heavy = list.filter((c) => wanted.has(c.command))
+  const suites = heavy.filter((c) => poolGlobs(c.command))
+  const keys = { suite: new Set(suites.map((c) => c.command)), commands: new Set(heavy.filter((c) => !poolGlobs(c.command)).map((c) => c.command)) }
+  const lines = []
+  const reused = []
+  const drop = new Set()
+  if (!full && heavy.length) {
+    const filesOf = (c) => [...new Set(poolGlobs(c.command).flatMap((g) => (/[*?]/.test(g) ? globFiles(c.cwd ?? root, g) : [g])))]
+    const suiteFiles = [...new Set(suites.flatMap(filesOf))]
+    const since = changedSince ?? ((sha) => {
+      const r = git(root, 'diff', '--name-only', '--no-renames', `${sha}..HEAD`)
+      return r.status === 0 ? r.out.split('\n').map((f) => f.trim().replace(/\\/g, '/')).filter(Boolean) : null
+    })
+    const plan = planReuse({
+      items: [...suiteFiles.map((key) => ({ key, kind: 'file' })), ...[...keys.commands].map((key) => ({ key, kind: 'command' }))],
+      state: state ?? readState(dirname(receiptPath(root, 'x'))), changedSince: since, suiteFiles,
+      read: (p) => readFileSync(join(root, p), 'utf8'),
+    })
+    for (const p of plan.filter((x) => x.kind === 'command')) {
+      if (p.run) continue
+      drop.add(p.key)
+      reused.push({ command: p.key, source: p.why })
+      lines.push(`reused — ${p.why}: ${p.key}`)
+    }
+    const runSet = new Set(plan.filter((x) => x.kind === 'file' && x.run).map((x) => x.key))
+    for (const c of suites) {
+      const mine = filesOf(c)
+      const go = mine.filter((f) => runSet.has(f))
+      if (!go.length) {
+        drop.add(c.command)
+        reused.push({ command: c.command, source: `all ${mine.length} file(s) passed on an unchanged tree` })
+        lines.push(`reused — all ${mine.length} test file(s) passed with nothing since that reaches them: ${c.command}`)
+        continue
+      }
+      c.only = new Set(go)
+      const why = {}
+      for (const p of plan.filter((x) => x.kind === 'file' && mine.includes(x.key))) why[p.run ? 'run' : 'reused'] = (why[p.run ? 'run' : 'reused'] ?? 0) + 1
+      const sample = plan.find((x) => x.kind === 'file' && x.run && mine.includes(x.key))?.why
+      lines.push(`suite — ${go.length} of ${mine.length} test file(s) run${why.reused ? `, ${why.reused} reused` : ''} (${sample}): ${c.command}`)
+    }
+  }
+  const out = list.filter((c) => !drop.has(c.command))
+  const left = out.filter((c) => wanted.has(c.command))
+  if (size >= 4 && cores >= BESIDE_MIN_CORES && left.some((c) => poolGlobs(c.command)) && left.some((c) => !poolGlobs(c.command))) for (const c of left) c.beside = true
+  return { list: out, lines, keys, reused }
 }
 
 /** The todo-sync workflow's steps in a temporary worktree of `sha`, pushed to <main> (or a PR when the push is refused). */
@@ -383,7 +491,7 @@ export function useMode(mode, { root = ROOT, gh: ghFn = gh } = {}) {
 async function main() {
   let o
   try { o = args(process.argv.slice(2)) } catch (e) {
-    console.error(`usage: node scripts/local-ci.mjs --pr <n> [--force] [--dry-run] [--timeout-min <m>] | --release [--dry-run] [--timeout-min <m>] | --close-plans [--sha <sha>] [--force] [--dry-run] | --use local|github|auto | --which — ${e.message}`)
+    console.error(`usage: node scripts/local-ci.mjs --pr <n> [--force] [--dry-run] [--timeout-min <m>] | --release [--full] [--dry-run] [--timeout-min <m>] | --close-plans [--sha <sha>] [--force] [--dry-run] | --use local|github|auto | --which — ${e.message}`)
     process.exit(2)
   }
   if (o.which) process.exit(which())

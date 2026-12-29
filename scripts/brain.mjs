@@ -5,7 +5,6 @@
  *
  *   node scripts/brain.mjs digest   --run <name> [--dry-run]    the documents of a run, as JSON lines (nothing is sent)
  *   node scripts/brain.mjs send     --run <name> [--final-gate <text>]       runs, plans and events of a run
- *   node scripts/brain.mjs send     --grades --run <name>        the run's rows of docs/brain/decision-grades.jsonl
  *   node scripts/brain.mjs send     --toil --run <name>          .claude/sessions/toil-<run>.json (the Planner's by-hand lines)
  *   node scripts/brain.mjs send     --lesson-file <file>         one lesson { role, title, text, why } for the kit (lessonsIn)
  *   node scripts/brain.mjs send     --ship <record.json>         a solo /ship's record (ship-prep.mjs --record solo)
@@ -29,11 +28,11 @@ import { tmpdir } from 'node:os'
 import { dirname, join, resolve, sep } from 'node:path'
 import { spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
-import { COLLECTIONS, SCHEMA, digestRun, gradeDocs, toilDocs, lessonDoc, planStageDocs, soloDoc, machineId, projectInfo, tokensForRun, brainHome, loadDriver } from './lib/brain-doc.mjs'
+import { COLLECTIONS, SCHEMA, digestRun, toilDocs, lessonDoc, planStageDocs, soloDoc, machineId, projectInfo, tokensForRun, brainHome, loadDriver } from './lib/brain-doc.mjs'
 import { measureRun } from './lib/run-measure.mjs'
 
 const DB_NAME = 'kitbrain'
-const BOOLEAN = new Set(['dry-run', 'grades', 'toil'])
+const BOOLEAN = new Set(['dry-run', 'toil'])
 
 function parse(argv) {
   const out = { _: [] }
@@ -98,8 +97,6 @@ export function runItems(root, run, { finalGate = null } = {}) {
 
 /** The plan rows (planStages of kind plan) among the items. */
 const planRows = (items) => items.filter((i) => i.collection === 'planStages' && i.doc.kind === 'plan').length
-
-const gradeItems = (root, run) => gradeDocs(readJsonl(join(root, 'docs', 'brain', 'decision-grades.jsonl')), { root, run }).map((doc) => ({ collection: 'grades', doc }))
 
 // ---------------------------------------------------------------------------------------------------- the queue
 
@@ -276,8 +273,7 @@ async function main(argv) {
       items = [{ collection: 'solo', doc: soloDoc(record, { root }) }]
     } else {
       if (!run) return bad('send needs --run <name> (or --lesson-file <file>, --ship <file>)')
-      if (flags.grades) items = gradeItems(root, run)
-      else if (flags.toil) {
+      if (flags.toil) {
         const lines = readJson(join(root, '.claude', 'sessions', `toil-${run}.json`))
         if (!Array.isArray(lines) || !lines.length) return finish('BRAIN: nothing to send (no toil lines)', 0)
         items = toilDocs(lines, { root, run }).map((doc) => ({ collection: 'toil', doc }))
@@ -295,7 +291,6 @@ async function main(argv) {
     const items = runs.flatMap((r) => runItems(root, r) ?? [])
     const head = `BACKFILL: ${runs.length} runs, ${planRows(items)} plan rows`
     if (flags['dry-run']) return finish([head, ...runs.map((r) => `  ${r}`), 'BRAIN: backfill dry run — nothing sent'].join('\n'), 0)
-    items.push(...gradeItems(root, null))
     return finish(`${head}\n${line(await deliver(items, { home, driverPath, uri, timeoutMs }))}`, 0)
   }
 
