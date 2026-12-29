@@ -1,6 +1,6 @@
 # Plan 1019 — One neutral AI layer with a single key, and Gemini moved onto it
 
-Status: draft
+Status: done
 Depends-on: 1018
 Snapshot: a19b2d80e929c5264ed4a98c6f03c3df07bd6ad3
 
@@ -148,3 +148,5 @@ The Claude and OpenAI-compatible adapters; any screen change; renaming stored co
   Rerun one file at a time: 36 server test files (`operator-*` turn, route and tool tests, `ai-client`, `ai-usage`, `frontdesk-turn`, `invariants`, `menu-design-from-*` and others) → 0 failed;
   `operator-proposal-view.test.js` 6 passed, `operator-photo.test.js` 10 passed.
 - Fix round 1: every server test file this branch changed was run with vitest, one file at a time: 56 files, 0 failed. The branch changes no file under src/, so no browser spec changed. The whole suites test:server and test:ci were not run here (the shell hook refuses them; the gate runs them).
+
+- Closed 2026-12-29: the Human answered the three cards with done; merged to main in #828 (9a7a4a34).
