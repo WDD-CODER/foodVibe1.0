@@ -23,6 +23,16 @@ function styleRules(list: CSSRuleList): CSSStyleRule[] {
   })
 }
 
+/** The rules of a sheet. A cross-origin one (a font link another spec left in the page) cannot be read. */
+function sheetRules(sheet: CSSStyleSheet): CSSStyleRule[] {
+  try {
+    return styleRules(sheet.cssRules)
+  } catch (error) {
+    if (error instanceof DOMException && error.name === 'SecurityError') return []
+    throw error
+  }
+}
+
 describe('tour anchors (plan 1032)', () => {
   it('keeps a box on every recipe header anchor at any screen width', () => {
     // The tour measures its anchor: a `display: contents` element measures 0x0, so the guide skips it.
@@ -62,7 +72,7 @@ describe('tour anchors (plan 1032)', () => {
     fixture.detectChanges()
 
     const boxless = Array.from(document.styleSheets)
-      .flatMap((sheet) => styleRules(sheet.cssRules))
+      .flatMap(sheetRules)
       .filter((rule) => rule.style.display === 'contents')
     const anchors = Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('[data-tour]'))
 
