@@ -1,0 +1,3539 @@
+@charset "UTF-8";
+/* The one breakpoint set (default `one-breakpoint-set`, plans 656 and 874), five steps: small phone up to 389px,
+ * phone 390–599px, tablet 600–1023px, desktop 1024–1439px, large screen from 1440px. Every @media uses these
+ * names; never a typed width. Component styles get the same names from src/app/core/styles/_breakpoints.scss, the
+ * browser code from src/app/core/utils/breakpoints.ts; scripts/test/breakpoints-no-literals.test.mjs keeps the
+ * three equal. */
+/* Designated global tokens (cssLayer): Liquid Glass design system
+ * Theme: Liquid Glass — frosted surfaces (--bg-glass, --blur-glass), teal primary (--color-primary).
+ * Engines: .c-glass-card (hover lift), .c-glass-panel (no lift), .c-btn-primary, .c-btn-ghost,
+ * .c-input, .c-input-wrapper, .c-select, .c-modal-*, .c-dropdown, .c-chip, etc.
+ * New styles: use var(--*) and rem/em; prefer engines over one-off classes. See .claude/skills/cssLayer/SKILL.md
+ */
+:root {
+  font-family: "Heebo", system-ui, -apple-system, "Segoe UI", sans-serif;
+  /* ---- Font families ---- */
+  --font-sans: "Heebo", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Heebo", system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  /* ---- Type scale ---- */
+  --fs-xs: 0.75rem; /* 12 — meta, tags (design's floor) */
+  --fs-sm: 0.8125rem; /* 13 — labels */
+  --fs-base: 0.875rem; /* 14 — body */
+  --fs-md: 1rem; /* 16 — emphasis body */
+  --fs-lg: 1.125rem; /* 18 — section title */
+  --fs-xl: 1.5rem; /* 24 — page title */
+  --fs-2xl: 1.75rem; /* 28 — KPI value */
+  --fs-3xl: 2.25rem; /* 36 — hero */
+  /* ---- Weights ---- */
+  --fw-regular: 400;
+  --fw-medium: 500;
+  --fw-semibold: 600;
+  --fw-bold: 700;
+  --fw-extrabold: 800;
+  /* ---- Line heights ---- */
+  --lh-tight: 1.2;
+  --lh-snug: 1.35;
+  --lh-normal: 1.5;
+  --lh-relaxed: 1.6;
+  /* ---- Letter spacing ---- */
+  --tracking-tight: -0.01em;
+  --tracking-normal: 0;
+  --tracking-wide: 0.02em;
+  /* ---- Spacing (8-pt scale) ---- */
+  --space-0: 0;
+  --space-1: 0.25rem; /* 4 */
+  --space-2: 0.5rem; /* 8 */
+  --space-3: 0.75rem; /* 12 */
+  --space-4: 1rem; /* 16 */
+  --space-5: 1.25rem; /* 20 */
+  --space-6: 1.5rem; /* 24 */
+  --space-8: 2rem; /* 32 */
+  --space-10: 2.5rem; /* 40 */
+  --space-12: 3rem; /* 48 */
+  /* ---- Surfaces ---- */
+  --bg-body: #e6eeee;
+  --bg-pure: #ffffff;
+  --bg-glass: #ffffff;
+  --bg-glass-strong: #ffffff;
+  --bg-glass-hover: #ffffff;
+  --bg-subtle: rgba(255, 255, 255, 0.6);
+  --bg-muted: #f0f5f5;
+  --bg-frosted-nav: rgba(255, 255, 255, 0.6);
+  --bg-glass-dense: #ffffff;
+  /* ---- Borders ---- */
+  --border-glass: rgba(11, 31, 29, 0.06);
+  --border-default: #dbe5e4;
+  --border-strong: #c5d3d1;
+  --border-focus: rgba(20, 184, 166, 0.5);
+  --border-row: #edf2f2;
+  --border-glass-strong: rgba(255, 255, 255, 0.95);
+  /* ---- Text ---- */
+  --color-text-main: #0b1f1d;
+  --color-text-secondary: #24403c;
+  --color-text-muted: #4a5f5c;
+  --color-text-muted-light: #7c8f8c;
+  --color-text-on-primary: #ffffff;
+  /* ---- Primary (patina teal — the logo's colour; plan 572) ---- */
+  --color-primary: #0f766e;
+  --color-primary-light: #2dd4bf;
+  --color-primary-hover: #115e59;
+  --color-primary-soft: rgba(20, 184, 166, 0.12);
+  --color-primary-glow: rgba(20, 184, 166, 0.25);
+  --color-primary-glow-strong: rgba(20, 184, 166, 0.28);
+  --color-accent-gold: #a0833f;
+  --color-warning-glow: rgba(245, 158, 11, 0.30);
+  /* ---- Semantic: success ---- */
+  --color-success: #10b981;
+  --bg-success: rgba(220, 252, 231, 0.7);
+  --text-success: #166534;
+  --color-success-emphasis: #047857;
+  /* ---- Semantic: warning ---- */
+  --bg-warning: rgba(254, 243, 199, 0.7);
+  --bg-warning-strong: rgba(254, 243, 199, 0.9);
+  --bg-warning-soft: rgba(254, 243, 199, 0.5);
+  --text-warning: #92400e;
+  --border-warning: #f59e0b;
+  --color-warning: #d97706;
+  --color-warning-hover: #b45309;
+  /* ---- Semantic: danger ---- */
+  --color-danger: #dc2626;
+  --color-danger-hover: #b91c1c;
+  --bg-danger-subtle: rgba(254, 226, 226, 0.7);
+  /* ---- Semantic: favorite ---- */
+  --color-favorite: #e11d48;
+  /* ---- Semantic: info / accent / allergen ---- */
+  --color-info: #0ea5e9;
+  --color-accent: #8b5cf6;
+  --color-allergen-text: #9f1239;
+  /* ---- Radii ---- */
+  --radius-xs: 0.25rem;
+  --radius-sm: 0.375rem;
+  --radius-md: 0.875rem;
+  --radius-lg: 1.5rem;
+  --radius-xl: 1.75rem;
+  --radius-full: 999px;
+  /* ---- Shadows ---- */
+  --shadow-glass: 0 1px 2px rgba(11, 31, 29, 0.06), 0 16px 32px -22px rgba(11, 31, 29, 0.35);
+  --shadow-card: 0 1px 2px rgba(11, 31, 29, 0.06), 0 20px 40px -22px rgba(11, 31, 29, 0.4);
+  --shadow-modal: 0 16px 48px rgba(0, 0, 0, 0.12), 0 2px 8px rgba(0, 0, 0, 0.06);
+  --shadow-glow: 0 10px 18px -10px rgba(15, 118, 110, 0.55);
+  --shadow-focus: 0 0 0 3px rgba(20, 184, 166, 0.2);
+  --shadow-hover: 0 2px 4px rgba(11, 31, 29, 0.06), 0 24px 44px -22px rgba(11, 31, 29, 0.45);
+  --shadow-nav: 0 1px 8px rgba(0, 0, 0, 0.04);
+  --shadow-nav-footer: 0 -1px 8px rgba(0, 0, 0, 0.03);
+  --shadow-soft: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 2px 6px rgba(15, 23, 42, 0.05), 0 16px 40px -22px rgba(15, 23, 42, 0.20);
+  /* ---- Glass blur ---- */
+  --blur-glass: blur(16px);
+  --blur-nav: blur(20px);
+  --blur-modal: blur(24px);
+  /* ---- Overlay ---- */
+  --overlay-backdrop: rgba(15, 23, 42, 0.4);
+  /* ---- Animation easing ---- */
+  --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-smooth: cubic-bezier(0.4, 0, 0.2, 1);
+  /* ---- Motion durations ---- */
+  --dur-fast: 0.15s;
+  --dur-base: 0.2s;
+  --dur-slow: 0.25s;
+  /* ---- Touch floor (design minimum hit target) ---- */
+  --tap: 44px;
+  /* ---- Mobile chrome heights (plan 305 M2; consumed by the .m-* layer) ---- */
+  --tabbar-h: 3.5rem; /* 56 — bottom tab bar, introduced in M3 */
+  --topnav-h: 3.5rem; /* 56 — top nav bar */
+  /* ---- Breakpoints (CSS): the names above, for scripts and specs that read them (plans 656, 874) ---- */
+  --bp-phone-small-max: 389px;
+  --bp-phone-max: 599px;
+  --bp-tablet-min: 600px;
+  --bp-tablet-max: 1023px;
+  --bp-desktop-min: 1024px;
+  --bp-desktop-max: 1439px;
+  --bp-large-min: 1440px;
+  /* ---- Chrome + kitchen tokens (plan 404, Cook View handoff) ----
+     Design name → token: --pri → --color-primary-strong, --on-pri → --color-on-primary-strong,
+     --soft-ink → --color-primary-ink, --card-s → --bg-card-solid, --warn → --color-warning-ink,
+     --warn-bg → --bg-warning-tint, --hdr/-b/-sh → --bg-header/--border-header/--shadow-header,
+     --chrome/-b → --bg-chrome/--border-chrome, --act-a/-b/-fg → --color-active-a/-b/-fg,
+     --tab → --bg-tabbar. Dark values live under :root.theme-kitchen below. */
+  --color-primary-strong: #0f766e; /* AA primary behind white text */
+  --color-on-primary-strong: #ffffff;
+  --color-primary-ink: #0f766e;
+  --bg-card-solid: #ffffff;
+  --color-warning-ink: #b45309;
+  --bg-warning-tint: rgba(245, 158, 11, 0.16);
+  --bg-header: rgba(255, 255, 255, 0.62);
+  --border-header: rgba(15, 23, 42, 0.08);
+  --shadow-header: 0 1px 8px rgba(0, 0, 0, 0.05);
+  --bg-chrome: rgba(255, 255, 255, 0.80);
+  --border-chrome: rgba(15, 23, 42, 0.10);
+  --color-active-a: #0d9488;
+  --color-active-b: #0f766e;
+  --color-active-fg: #ffffff;
+  --shadow-active: 0 4px 12px -4px rgba(20, 184, 166, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  --bg-tabbar: rgba(255, 255, 255, 0.88);
+  --bg-page-glow: none;
+  /* ---- Export paper (plan 404): always light, never retinted by kitchen dark mode ---- */
+  --paper-bg: #ffffff;
+  --paper-ink: #0f172a;
+  --paper-mute: #475569;
+  --paper-line: rgba(15, 23, 42, 0.10);
+  --paper-soft: #f1f5f9;
+  --paper-pri: #0f766e;
+  /* ---- The Pass (plan 572): lamp, guest typeface, paper palette ---- */
+  --color-lamp: #f59e0b;
+  --color-lamp-ink: #b45309;
+  --font-guest: "Frank Ruhl Libre", "Heebo", serif;
+  --paper-sheet: #fdfdfa;
+  --paper-edge: #1a1a1a;
+  --paper-edge-hover: #333333;
+  --paper-gold: #8a7450;
+  --paper-gold-line: #c8b890;
+  --paper-gold-mute: #b0a080;
+  --paper-border: #d0c8b4;
+  --paper-field-line: #e8e0d0;
+  --paper-brown: #5a4a2a;
+  --paper-brown-mute: #7a6a50;
+  /* ---- Depth theme (plan 577): the dark bar ---- */
+  --bg-bar: rgba(13, 92, 86, 0.92);
+  --border-bar: rgba(255, 255, 255, 0.28);
+  --color-on-bar: #ffffff;
+  --color-on-bar-muted: #cfe9e5;
+  --color-on-bar-bad: #fecaca;
+  /* Pressable chips (toggle, tap, filter, tab) are squarer than status tags, which stay round. */
+  --radius-chip: 0.625rem;
+}
+
+/* Kitchen dark mode — set on <html> by CookViewPage while Cook View is open (plan 404).
+   Retints the whole viewport (header, chips, tab bar, FAB) through the global tokens. */
+:root.theme-kitchen {
+  color-scheme: dark;
+  --bg-body: #0a1614;
+  --bg-page-glow: radial-gradient(ellipse 1200px 800px at 50% -10%, #0f2e2a, #0a1614 60%);
+  --bg-glass: rgba(255, 255, 255, 0.06);
+  --bg-glass-strong: rgba(255, 255, 255, 0.10);
+  --bg-glass-hover: rgba(255, 255, 255, 0.14);
+  --bg-glass-dense: rgba(20, 48, 45, 0.96);
+  --bg-subtle: rgba(255, 255, 255, 0.04);
+  --bg-muted: rgba(255, 255, 255, 0.06);
+  --bg-frosted-nav: rgba(24, 58, 54, 0.94);
+  --border-glass: rgba(255, 255, 255, 0.14);
+  --border-default: rgba(255, 255, 255, 0.14);
+  --border-strong: rgba(255, 255, 255, 0.22);
+  --border-row: rgba(255, 255, 255, 0.08);
+  --border-glass-strong: rgba(255, 255, 255, 0.18);
+  --color-text-main: #f1f5f4;
+  --color-text-secondary: #e2f0ec;
+  --color-text-muted: rgba(226, 240, 236, 0.74);
+  --color-text-muted-light: rgba(226, 240, 236, 0.55);
+  --color-primary: #2dd4bf;
+  --color-primary-hover: #5eead4;
+  --color-primary-soft: rgba(20, 184, 166, 0.20);
+  --text-warning: #fbbf24;
+  --shadow-nav: 0 10px 30px -12px rgba(0, 0, 0, 0.7);
+  --color-primary-strong: #14b8a6;
+  --color-on-primary-strong: #04211e;
+  --color-primary-ink: #5eead4;
+  --bg-card-solid: #14302d;
+  --color-warning-ink: #fbbf24;
+  --bg-warning-tint: rgba(245, 158, 11, 0.20);
+  --bg-header: rgba(24, 58, 54, 0.94);
+  --border-header: rgba(255, 255, 255, 0.18);
+  --shadow-header: 0 10px 30px -12px rgba(0, 0, 0, 0.7);
+  --bg-chrome: rgba(255, 255, 255, 0.10);
+  --border-chrome: rgba(255, 255, 255, 0.22);
+  --color-active-a: #2dd4bf;
+  --color-active-b: #14b8a6;
+  --color-active-fg: #04211e;
+  --bg-tabbar: rgba(24, 58, 54, 0.95);
+  --bg-pure: #14302d;
+  --color-lamp: #fbbf24;
+  --color-lamp-ink: #fbbf24;
+}
+
+:root.theme-kitchen .c-dropdown {
+  background: var(--bg-glass-dense);
+}
+
+:root.theme-kitchen .brand-mark img {
+  filter: brightness(0) invert(1);
+  opacity: 0.92;
+}
+
+@media (max-width: 599px) {
+  :root {
+    --blur-glass: blur(10px);
+    --blur-nav: blur(12px);
+    --blur-modal: blur(16px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+html {
+  box-sizing: border-box;
+}
+
+*, *:before, *:after {
+  box-sizing: inherit;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  padding-top: env(safe-area-inset-top);
+  padding-bottom: env(safe-area-inset-bottom);
+  font-family: var(--font-sans);
+  background: var(--bg-body);
+  color: var(--color-text-main);
+  min-height: 100vh;
+  min-height: 100dvh;
+  position: relative;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  /* Plan 577 (Depth): the page is flat; the light colour washes are gone. */
+  background: none;
+  pointer-events: none;
+}
+
+/* Kitchen dark mode: inputs inside reused editors (the step workflow) keep readable placeholders
+   and get a solid field behind the text while focused. */
+:root.theme-kitchen ::placeholder {
+  color: var(--color-text-muted);
+  opacity: 1;
+}
+:root.theme-kitchen textarea:focus,
+:root.theme-kitchen input:not([type=checkbox], [type=radio]):focus {
+  background-color: var(--bg-card-solid);
+  color: var(--color-text-main);
+}
+
+/* Cook View edit mode (plan 404): the reused prep editor sits in a narrower pane than in the recipe
+   builder, so the category / unit columns get more room and the selects drop their extra padding —
+   otherwise the select input collapses to 0 width and shows nothing. */
+@media (min-width: 600px) {
+  :root.cv-page-scroll .cv-step-pane .prep-flat-grid .grid-header.prep-grid-header,
+  :root.cv-page-scroll .cv-step-pane .prep-flat-grid .prep-grid-row {
+    grid-template-columns: 1.25rem minmax(0, 2fr) minmax(0, 1.5fr) minmax(0, 1.6fr) minmax(0, 1.5fr) 1rem;
+    gap: 0.5rem;
+    padding-inline: 0.5rem;
+  }
+}
+:root.cv-page-scroll .cv-step-pane .prep-flat-grid .grid-select {
+  padding: 0;
+}
+:root.cv-page-scroll .cv-step-pane .prep-flat-grid .grid-select .custom-select-trigger {
+  padding-inline: 0.375rem;
+}
+@media (max-width: 599px) {
+  :root.cv-page-scroll .cv-step-pane .prep-flat-grid .grid-select .custom-select-trigger lucide-icon {
+    display: none;
+  }
+}
+
+/* Kitchen dark mode: the light page glows give way to the design's dark radial wash. */
+:root.theme-kitchen body::before {
+  background: var(--bg-page-glow);
+}
+
+/* Cook View page scroll (plan 404): the page itself scrolls, with no visible scrollbar.
+   Set on <html> by CookViewPage while it is open. */
+:root.cv-page-scroll {
+  scrollbar-width: none;
+}
+:root.cv-page-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+/* Cook View edit mode on phones (≤599): the save bar sits above the tab bar, so the FAB hides and
+   the approve stamp lifts above the bar (plan 404). Set on <html> by CookViewPage. */
+@media (max-width: 599px) {
+  :root.cv-editing app-hero-fab {
+    display: none;
+  }
+  :root.cv-editing .approve-stamp {
+    inset-block-end: calc(3.5rem + 64px + 12px + env(safe-area-inset-bottom, 0px));
+  }
+}
+/* Cook View on phones (≤599) has its own top bar (back · title · theme · ⋮) and no sub-nav chips,
+   per the handoff; the chips row stays on every other page. */
+@media (max-width: 599px) {
+  :root.cv-page-scroll app-tab-chips {
+    display: none;
+  }
+}
+/* ---- Base resets (replaces Tailwind preflight) ---- */
+img, svg, video, canvas {
+  display: block;
+  vertical-align: middle;
+}
+
+img, video {
+  max-width: 100%;
+  height: auto;
+}
+
+button, input, optgroup, select, textarea {
+  font-family: inherit;
+  font-size: 100%;
+  font-weight: inherit;
+  line-height: inherit;
+  color: inherit;
+  margin: 0;
+  padding: 0;
+}
+
+button, [role=button] {
+  cursor: pointer;
+}
+
+button {
+  background: transparent;
+  border: none;
+}
+
+lucide-icon {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+/* ---- Engine: Glass Card ---- */
+.c-glass-card {
+  background: var(--bg-glass);
+  border: 1px solid var(--border-glass);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-glass);
+  backdrop-filter: var(--blur-glass);
+  -webkit-backdrop-filter: var(--blur-glass);
+  transition: transform 0.25s var(--ease-spring), box-shadow 0.25s var(--ease-spring), background 0.2s ease;
+}
+@media (hover: hover) {
+  .c-glass-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-hover);
+  }
+}
+
+/* ---- Engine: Glass Panel (no hover lift) ---- */
+.c-glass-panel {
+  background: var(--bg-glass-strong);
+  border: 1px solid var(--border-glass);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-glass);
+  backdrop-filter: var(--blur-glass);
+  -webkit-backdrop-filter: var(--blur-glass);
+}
+
+/* ---- Engine: Primary Button ---- */
+.c-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding-inline: 1.125rem;
+  padding-block: 0.625rem;
+  color: var(--color-text-on-primary);
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: 0.875rem;
+  white-space: nowrap;
+  background: var(--color-primary);
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  box-shadow: var(--shadow-glow);
+  transition: transform 0.18s var(--ease-spring), box-shadow 0.18s ease;
+}
+@media (hover: hover) {
+  .c-btn-primary:hover {
+    transform: translateY(-1px);
+  }
+}
+.c-btn-primary:active:not(:disabled) {
+  transform: scale(0.97);
+}
+.c-btn-primary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* ---- Engine: Ghost Button ---- */
+.c-btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding-inline: 1.125rem;
+  padding-block: 0.625rem;
+  color: var(--color-text-main);
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: 0.875rem;
+  white-space: nowrap;
+  background: var(--bg-glass-dense);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  backdrop-filter: var(--blur-glass);
+  cursor: pointer;
+  box-shadow: inset 0 1px 0 var(--border-glass-strong), var(--shadow-glass);
+  transition: transform 0.18s var(--ease-spring), background 0.18s ease;
+}
+@media (hover: hover) {
+  .c-btn-ghost:hover {
+    background: var(--bg-pure);
+    transform: translateY(-1px);
+  }
+}
+.c-btn-ghost:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+/* ---- Engine: Glass Input ---- */
+.c-input {
+  padding-inline: 0.75rem;
+  padding-block: 0.625rem;
+  background: var(--bg-muted);
+  color: var(--color-text-main);
+  font-size: 0.875rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  backdrop-filter: var(--blur-glass);
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.c-input::placeholder {
+  color: var(--color-text-muted-light);
+}
+.c-input:focus {
+  background: var(--bg-pure);
+  border-color: var(--color-primary);
+  box-shadow: var(--shadow-focus);
+}
+
+textarea.c-input {
+  min-height: 4rem;
+  resize: vertical;
+}
+
+/* ---- Engine: Input Wrapper (icon + input) ---- */
+.c-input-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding-inline: 0.75rem;
+  padding-block: 0.5rem;
+  background: var(--bg-muted);
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  backdrop-filter: var(--blur-glass);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.c-input-wrapper:focus-within {
+  background: var(--bg-pure);
+  border-color: var(--color-primary);
+  box-shadow: var(--shadow-focus);
+}
+.c-input-wrapper lucide-icon {
+  flex-shrink: 0;
+  color: var(--color-text-muted);
+}
+.c-input-wrapper input {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  background: transparent;
+  border: none;
+  outline: none;
+  font-size: 0.875rem;
+  color: var(--color-text-main);
+}
+.c-input-wrapper input:focus-visible {
+  outline: none;
+}
+.c-input-wrapper input::placeholder {
+  color: var(--color-text-muted-light);
+}
+
+/* ---- Engine: Field-level validation error text ---- */
+.c-field-error {
+  display: block;
+  color: var(--color-danger);
+  font-size: 0.75rem;
+  padding-block-start: 0.25rem;
+}
+
+/* ---- Engine: Invalid input modifier ---- */
+.c-input--invalid,
+[aria-invalid=true] {
+  border-color: var(--color-danger) !important;
+  outline-color: var(--color-danger);
+}
+
+/* ---- Engine: Glass Select ---- */
+.c-select {
+  padding-inline: 0.75rem;
+  padding-block: 0.625rem;
+  background: var(--bg-muted);
+  color: var(--color-text-main);
+  font-size: 0.875rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  backdrop-filter: var(--blur-glass);
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.c-select:focus {
+  background: var(--bg-pure);
+  border-color: var(--color-primary);
+  box-shadow: var(--shadow-focus);
+}
+
+/* ---- Engine: Glass Modal Overlay ---- */
+.c-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--overlay-backdrop);
+  backdrop-filter: blur(6px);
+}
+
+/* Plan 657: `app-modal-shell [light]` — no backdrop colour, no blur, the page behind stays sharp and reachable
+   (the shell closes on an outside pointer-down or a scroll); only the card takes pointer events. */
+.c-modal-overlay--light {
+  background: transparent;
+  backdrop-filter: none;
+  pointer-events: none;
+}
+.c-modal-overlay--light > .c-modal-card {
+  pointer-events: auto;
+}
+
+/* ---- Engine: Glass Modal Card ---- */
+.c-modal-card {
+  width: 90%;
+  max-width: 28rem;
+  padding: 2rem;
+  background: var(--bg-glass-strong);
+  border: 1px solid var(--border-glass);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-modal);
+  backdrop-filter: var(--blur-modal);
+  -webkit-backdrop-filter: var(--blur-modal);
+}
+.c-modal-card h3 {
+  margin: 0 0 1.25rem 0;
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: var(--color-text-main);
+}
+
+.c-modal-card--md {
+  max-width: 34rem;
+}
+
+.c-modal-card--fluid {
+  min-width: 17.5rem;
+  max-width: 90vw;
+}
+
+/* ---- Engine: Modal actions (footer row) ---- */
+.c-modal-actions {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-block-start: 1rem;
+  border-block-start: 1px solid var(--border-default);
+}
+
+/* ---- Engine: Form actions (page-level form footer row, no separator border) ---- */
+.c-form-actions {
+  display: flex;
+  gap: 0.75rem;
+}
+
+/* ---- Engine: Modal body (glass form area) ---- */
+.c-modal-body {
+  margin-block-end: 1.5rem;
+  padding: 1.25rem;
+  background: var(--bg-glass);
+  border: 1px dashed var(--border-default);
+  border-radius: var(--radius-md);
+  backdrop-filter: var(--blur-glass);
+}
+
+/* ---- Engine: Input stack (label + input column in modals) ---- */
+.c-input-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.c-input-stack label {
+  color: var(--color-text-muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+.c-input-stack input,
+.c-input-stack select {
+  width: 100%;
+  min-height: 2.75rem;
+  padding-inline: 0.75rem;
+  padding-block: 0.5rem;
+  background: var(--bg-glass);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  font-weight: 500;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.c-input-stack input:focus,
+.c-input-stack select:focus {
+  border-color: var(--border-focus);
+  box-shadow: var(--shadow-focus);
+}
+
+.c-input-stack.full-width {
+  width: 100%;
+}
+
+.c-input-stack input.readonly-input {
+  background: var(--bg-muted);
+  color: var(--color-text-muted);
+}
+
+/* ---- Engine: Primary button modifiers (danger / warning) ---- */
+.c-btn-primary--danger {
+  background: var(--color-danger);
+  box-shadow: 0 0 20px rgba(220, 38, 38, 0.15);
+}
+@media (hover: hover) {
+  .c-btn-primary--danger:hover {
+    background: var(--color-danger-hover);
+  }
+}
+
+.c-btn-primary--warning {
+  background: var(--border-warning);
+  color: #fff;
+}
+@media (hover: hover) {
+  .c-btn-primary--warning:hover {
+    background: var(--color-warning-hover);
+  }
+}
+
+@media (max-width: 599px) {
+  .c-modal-card {
+    max-width: none;
+    width: calc(100% - 2rem);
+    margin-inline: 1rem;
+    padding: 1.25rem;
+    border-radius: var(--radius-lg);
+    max-height: calc(100dvh - 4rem);
+    overflow-y: auto;
+  }
+  .c-modal-actions {
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+  .c-modal-actions button {
+    width: 100%;
+    justify-content: center;
+    min-height: 2.75rem;
+  }
+}
+/* ---- Engine: Scrollable dropdown (list overlay + scroll indicators) ---- */
+.c-dropdown {
+  position: absolute;
+  top: calc(100% + 0.25rem);
+  inset-inline: 0;
+  z-index: 10;
+  margin: 0;
+  background: var(--bg-glass-strong);
+  backdrop-filter: var(--blur-glass);
+  -webkit-backdrop-filter: var(--blur-glass);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-glass);
+  /* Let clicks pass through except on the list so click-outside works when dropdown overlaps content below. */
+  pointer-events: none;
+}
+
+.c-dropdown__list {
+  position: relative;
+  margin: 0;
+  padding: 0.25rem 0;
+  max-height: 240px;
+  list-style: none;
+  overflow-y: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  /* Re-enable pointer so option clicks work; parent .c-dropdown uses pointer-events: none. */
+  pointer-events: auto;
+}
+.c-dropdown__list::-webkit-scrollbar {
+  display: none;
+}
+
+.c-dropdown__scroll-zone--top {
+  position: absolute;
+  top: 0;
+  inset-inline: 0;
+  z-index: 2;
+  height: 2.5rem;
+  /* Allow clicks to pass through to list items (first row was unclickable). */
+  pointer-events: none;
+}
+
+.c-dropdown__scroll-zone--bottom {
+  position: absolute;
+  top: auto;
+  bottom: 0;
+  inset-inline: 0;
+  z-index: 2;
+  height: 2.5rem;
+  /* Allow clicks to pass through to list items. */
+  pointer-events: none;
+}
+
+.c-dropdown__scroll-top,
+.c-dropdown__scroll-bottom {
+  position: absolute;
+  inset-inline: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-block: 0.25rem;
+  min-height: 1.5rem;
+  background: linear-gradient(to bottom, var(--bg-glass-strong) 0%, transparent 100%);
+  color: var(--color-text-muted);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s var(--ease-smooth);
+}
+
+.c-dropdown__scroll-top {
+  top: 0;
+  bottom: auto;
+}
+
+.c-dropdown__scroll-bottom {
+  top: auto;
+  bottom: 0;
+  background: linear-gradient(to top, var(--bg-glass-strong) 0%, transparent 100%);
+}
+
+/* Show scroll chevrons when list is scrollable (zones use pointer-events: none so list items are clickable). */
+.c-dropdown:has(.c-dropdown__list.can-scroll-up) .c-dropdown__scroll-top {
+  opacity: 0.7;
+}
+
+.c-dropdown:has(.c-dropdown__list.can-scroll-down) .c-dropdown__scroll-bottom {
+  opacity: 0.7;
+}
+
+/* ---- Engine: Action Icon Button ---- */
+.c-icon-btn {
+  display: grid;
+  place-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+  background: transparent;
+  color: var(--color-text-muted);
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  opacity: 0.7;
+  transition: transform 0.2s var(--ease-spring), background 0.2s ease, color 0.2s ease, opacity 0.2s ease;
+}
+@media (hover: hover) {
+  .c-icon-btn:hover {
+    opacity: 1;
+    background: var(--color-primary-soft);
+    color: var(--color-primary);
+    transform: scale(1.12) rotate(-8deg);
+  }
+  .c-icon-btn.danger:hover {
+    background: var(--bg-danger-subtle);
+    color: var(--color-danger);
+    transform: scale(1.12) rotate(8deg);
+  }
+}
+@media (max-width: 599px) {
+  .c-icon-btn {
+    width: 2.75rem;
+    height: 2.75rem;
+    opacity: 1;
+  }
+}
+.c-icon-btn:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+  filter: saturate(0);
+}
+@media (hover: hover) {
+  .c-icon-btn:disabled:hover {
+    opacity: 0.3;
+    background: transparent;
+    color: var(--color-text-muted);
+    transform: none;
+  }
+}
+
+@media (max-width: 599px) {
+  .c-btn-primary,
+  .c-btn-ghost {
+    min-height: 2.75rem;
+    padding-block: 0.75rem;
+  }
+}
+/* ---- Engine: Glass Chip/Tag ---- */
+.c-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3125rem;
+  padding-inline: 0.6875rem;
+  padding-block: 0.3125rem;
+  color: var(--color-text-muted);
+  font-family: var(--font-sans);
+  font-size: 0.71875rem;
+  font-weight: 500;
+  line-height: 1;
+  background: rgba(15, 23, 42, 0.05);
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  border-radius: var(--radius-full);
+}
+.c-chip.teal {
+  background: var(--color-primary-soft);
+  color: var(--color-primary-hover);
+  border-color: rgba(20, 184, 166, 0.2);
+}
+.c-chip.amber {
+  background: var(--bg-warning-soft);
+  color: var(--text-warning);
+  border-color: rgba(245, 158, 11, 0.25);
+}
+.c-chip.red {
+  background: var(--bg-danger-subtle);
+  color: var(--color-danger);
+  border-color: rgba(220, 38, 38, 0.2);
+}
+
+/* ---- Engine: Tab chip row (plan 305 M3) — contextual sub-nav under the top-level tabs.
+   Composes .c-chip--tab for each chip. Plan 350: the chips live in an <app-scroll-rail>, which
+   owns the horizontal scroll, snap, edge fade and arrows; this rule only owns the row's
+   spacing. The rail centers the chips while they fit (`safe center`, so an overflowing row
+   starts at its first chip instead of pushing it off-screen). ---- */
+.c-tab-chips {
+  display: flex;
+  justify-content: center;
+  padding-block-start: var(--space-2);
+  padding-inline: var(--space-4);
+}
+.c-tab-chips > app-scroll-rail {
+  flex: 1 1 auto;
+  min-width: 0;
+  --rail-gap: var(--space-2);
+}
+@media (max-width: 599px) {
+  .c-tab-chips {
+    padding-inline: var(--space-3);
+  }
+}
+
+/* ---- Engine: Glass Data Grid ---- */
+.c-grid-header-cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-inline: var(--space-4);
+  padding-block: 0.625rem;
+  background: var(--bg-muted);
+  color: var(--color-text-muted);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  text-align: center;
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-wide);
+  backdrop-filter: var(--blur-glass);
+  cursor: default;
+}
+
+.c-list-row {
+  display: contents;
+}
+
+.c-list-body-cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  padding-inline: 0.75rem;
+  padding-block: 0.625rem;
+  background: var(--bg-glass);
+  text-align: center;
+  border-block-end: 1px solid var(--border-row);
+  transition: background 0.15s ease;
+}
+
+/* ── Validation row tints — must be outside @layer to beat .c-list-body-cell above ── */
+.row--invalid .c-list-body-cell {
+  background: color-mix(in srgb, var(--color-danger) 8%, white);
+}
+
+.row--incomplete .c-list-body-cell {
+  background: var(--bg-warning-soft);
+}
+
+/* Selected row (touch has no checkbox to show it): tint plus one outline around the whole row.
+   The row is display:contents, so each direct cell draws its share: top and bottom on every
+   cell, the side edge only on the first and last. Side edges follow the text direction (RTL). */
+.c-list-row.is-selected {
+  --mark-line: var(--color-primary);
+  --mark-edge-start: inset 2px 0 0 var(--mark-line);
+  --mark-edge-end: inset -2px 0 0 var(--mark-line);
+}
+.c-list-row.is-selected:dir(rtl) {
+  --mark-edge-start: inset -2px 0 0 var(--mark-line);
+  --mark-edge-end: inset 2px 0 0 var(--mark-line);
+}
+
+.c-list-row.is-selected > .c-list-body-cell {
+  background: color-mix(in srgb, var(--color-primary) 14%, white);
+  box-shadow: inset 0 2px 0 var(--mark-line), inset 0 -2px 0 var(--mark-line);
+}
+.c-list-row.is-selected > .c-list-body-cell:first-child {
+  box-shadow: inset 0 2px 0 var(--mark-line), inset 0 -2px 0 var(--mark-line), var(--mark-edge-start);
+}
+.c-list-row.is-selected > .c-list-body-cell:last-child {
+  box-shadow: inset 0 2px 0 var(--mark-line), inset 0 -2px 0 var(--mark-line), var(--mark-edge-end);
+}
+
+/* Touch phones hide the checkbox column, so the visible last cell closes the outline. */
+@media (max-width: 599px) and (hover: none) {
+  .col-select {
+    display: none;
+  }
+  .c-list-row.is-selected > .c-list-body-cell:nth-last-child(2) {
+    box-shadow: inset 0 2px 0 var(--mark-line), inset 0 -2px 0 var(--mark-line), var(--mark-edge-end);
+  }
+}
+/* Above the phone carousel the column-carousel host is display:contents, so its slides are
+   grid cells one level down — not direct row children — and need the selected look too. */
+@media (min-width: 600px) {
+  .c-list-row.is-selected > .column-carousel--cell > .c-list-body-cell {
+    background: color-mix(in srgb, var(--color-primary) 14%, white);
+    box-shadow: inset 0 2px 0 var(--mark-line), inset 0 -2px 0 var(--mark-line);
+  }
+}
+/* Measured columns (plan 745): the cells of a carousel host are one level down at every width, the
+   switching cell included. */
+.c-list-row.is-selected > .column-carousel--measured > .c-list-body-cell {
+  background: color-mix(in srgb, var(--color-primary) 14%, white);
+  box-shadow: inset 0 2px 0 var(--mark-line), inset 0 -2px 0 var(--mark-line);
+}
+
+/* ---- Engine: Pagination controls (plan 304 M3) — row-count reduction for large
+   .c-list-row/.c-list-body-cell grids where cdk-virtual-scroll's item wrapper would
+   break the flat display:contents column layout. Spans the full table-body grid. ---- */
+.c-pagination-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4);
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+  text-align: center;
+  padding-block: var(--space-2);
+  border-block-end: 1px solid var(--border-default);
+}
+
+/* ---- Engine: Visually Hidden (accessibility) ---- */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---- Engine: Glass pill button (header nav / back / action) ---- */
+/* Outside any @layer so it beats the unlayered button reset above */
+.header-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding-inline: 1.25rem;
+  padding-block: 0.5rem;
+  min-block-size: 44px;
+  background: var(--bg-glass);
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+  font-weight: 500;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-full);
+  backdrop-filter: var(--blur-glass);
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.header-btn:hover {
+  background: var(--bg-glass-hover);
+  color: var(--color-text-main);
+}
+.header-btn.active {
+  background: var(--color-primary);
+  color: var(--color-text-on-primary);
+  border-color: var(--color-primary);
+  box-shadow: var(--shadow-glow);
+}
+.header-btn--back {
+  color: var(--color-primary);
+  border-color: color-mix(in srgb, var(--color-primary) 30%, transparent);
+}
+.header-btn--back:hover {
+  background: var(--bg-glass-hover);
+  color: var(--color-primary-hover);
+  border-color: var(--color-primary);
+}
+.header-btn--trash {
+  color: var(--color-danger);
+  border-color: color-mix(in srgb, var(--color-danger) 30%, transparent);
+}
+.header-btn--trash:hover {
+  background: var(--bg-glass-hover);
+  color: var(--color-danger);
+  border-color: var(--color-danger);
+}
+.header-btn--trash.active {
+  background: var(--color-danger);
+  color: var(--color-text-on-primary);
+  border-color: var(--color-danger);
+}
+
+@media (max-width: 599px) {
+  .header-btn {
+    padding-inline: 0.5rem;
+    font-size: 0.8rem;
+    gap: 0.25rem;
+  }
+}
+/* ---- Engine: Placeholder Dash (empty cell) ---- */
+.placeholder-dash {
+  color: var(--color-text-muted-light);
+  font-size: 0.875rem;
+}
+
+/* ---- Engine: Modern Data Table ---- */
+.c-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+.c-table th {
+  padding-inline: 1.125rem;
+  padding-block: 0.875rem;
+  background: rgba(255, 255, 255, 0.4);
+  color: var(--color-text-muted-light);
+  font-family: var(--font-mono);
+  font-size: 0.65625rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-align: start;
+  border-block-end: 1px solid var(--border-default);
+  position: sticky;
+  top: 3.875rem;
+}
+.c-table td {
+  padding-inline: 1.125rem;
+  padding-block: 0.875rem;
+  font-size: 0.84375rem;
+  color: var(--color-text-main);
+  vertical-align: middle;
+  border-block-end: 1px solid var(--border-default);
+}
+.c-table tbody tr {
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+.c-table tbody tr:hover {
+  background: rgba(255, 255, 255, 0.6);
+}
+.c-table tbody tr:last-child td {
+  border-block-end: none;
+}
+
+/* ---- Engine: Sortable Header ---- */
+.c-sortable-header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  cursor: pointer;
+  transition: background 0.2s var(--ease-smooth), color 0.2s var(--ease-smooth);
+}
+.c-sortable-header:hover {
+  background: var(--bg-glass-hover);
+  color: var(--color-text-main);
+}
+
+/* ---- Engine: Actions Column ---- */
+.c-col-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  padding-inline-end: 1rem;
+}
+
+/* ---- Engine: Empty State ---- */
+.c-empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  padding-block: 3rem;
+  text-align: center;
+}
+
+.c-empty-state__icon {
+  color: var(--color-text-muted-light);
+}
+
+.c-empty-state__msg {
+  margin: 0;
+  font-size: 1rem;
+  color: var(--color-text-secondary);
+}
+
+/* ---- Engine: Inline Edit Panel (shared by list pages with row-level editing) ---- */
+.inline-edit-panel {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  padding: 1.25rem 1.5rem;
+  margin-block-end: 0.5rem;
+  gap: 0;
+  background: var(--bg-glass-strong);
+  color: var(--color-text-main);
+  border: 1px solid var(--border-glass);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-modal);
+  backdrop-filter: var(--blur-modal);
+  -webkit-backdrop-filter: var(--blur-modal);
+  animation: inline-edit-expand 0.2s ease-out;
+  overflow: visible;
+  z-index: 1;
+}
+
+.inline-edit-title {
+  display: block;
+  margin: 0 0 1.25rem;
+  padding-block-end: 1rem;
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: var(--color-text-main);
+  line-height: 1.3;
+}
+
+.inline-edit-section {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.inline-edit-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem 1.25rem;
+  /* On a phone three columns leave each field about 90px: two columns keep names and lists readable. */
+}
+@media (max-width: 599px) {
+  .inline-edit-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.inline-edit-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  min-width: 0;
+}
+
+.inline-edit-field label {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+}
+
+.inline-edit-field .c-input,
+.inline-edit-field input,
+.inline-edit-field textarea {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.inline-edit-checkboxes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 1.5rem;
+}
+
+.inline-edit-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--color-text-main);
+  cursor: pointer;
+  user-select: none;
+}
+
+.inline-edit-check input[type=checkbox] {
+  width: 1.125rem;
+  height: 1.125rem;
+  margin: 0;
+  accent-color: var(--color-primary);
+  cursor: pointer;
+}
+
+.inline-edit-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 0.75rem;
+  padding-block-start: 1rem;
+  margin-block-start: 0.25rem;
+}
+
+@keyframes inline-edit-expand {
+  from {
+    max-height: 0;
+    opacity: 0;
+    padding-block: 0;
+    margin-block-end: 0;
+  }
+  to {
+    max-height: 60rem;
+    opacity: 1;
+    padding-block: 1.25rem;
+    margin-block-end: 0.5rem;
+  }
+}
+@keyframes inline-edit-collapse {
+  from {
+    max-height: 60rem;
+    opacity: 1;
+    padding-block: 1.25rem;
+    margin-block-end: 0.5rem;
+  }
+  to {
+    max-height: 0;
+    opacity: 0;
+    padding-block: 0;
+    margin-block-end: 0;
+  }
+}
+.inline-edit-panel.closing {
+  animation: inline-edit-collapse 0.2s ease-in forwards;
+  pointer-events: none;
+}
+
+/* ---- Engine: Ghost Button (small) ---- */
+.c-btn-ghost--sm {
+  padding: 0.25rem 0.625rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--color-text-muted);
+  background: var(--bg-glass);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: background 0.2s var(--ease-smooth), color 0.2s var(--ease-smooth);
+}
+.c-btn-ghost--sm:hover {
+  color: var(--color-text-main);
+  background: var(--bg-glass-hover);
+}
+
+/* ---- Part 7: Animation keyframes (use in components) ---- */
+@keyframes focusPulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(20, 184, 166, 0.4);
+  }
+  50% {
+    box-shadow: 0 0 0 5px rgba(20, 184, 166, 0.15);
+  }
+  100% {
+    box-shadow: var(--shadow-focus);
+  }
+}
+@keyframes pageEnter {
+  from {
+    opacity: 0;
+    transform: translateY(0.75rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes overlayIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes cardIn {
+  from {
+    opacity: 0;
+    transform: scale(0.95) translateY(0.5rem);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+@keyframes chipPop {
+  0% {
+    transform: scale(0);
+    opacity: 0;
+  }
+  60% {
+    transform: scale(1.1);
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+@keyframes toastIn {
+  from {
+    opacity: 0;
+    transform: translateY(-1rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes gentleFloat {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-3px);
+  }
+}
+/* Optional: apply focus pulse to global input/select (components can override) */
+.c-input:focus,
+.c-select:focus,
+.c-input-wrapper:focus-within {
+  animation: focusPulse 0.4s ease-out;
+}
+
+/* Matches the custom-select trigger outline (date field in filter rows) */
+.c-input.c-input--outline:not(:focus) {
+  background: var(--bg-glass);
+  border-color: var(--border-default);
+}
+
+/* ---- Engine: Filter Panel Utilities ---- */
+.c-filter-section {
+  padding-block-end: 0.75rem;
+  /* Space only between sections (the Human, 2026-11-15): no margin after the last one,
+     so the filter panel ends at its content. */
+  border-block-end: 1px solid var(--border-default);
+}
+.c-filter-section + .c-filter-section {
+  padding-block-start: 0.75rem;
+}
+.c-filter-section:last-child {
+  border-block-end: none;
+  padding-block-end: 0;
+}
+
+.c-filter-category {
+  margin-block-end: 0.5rem;
+}
+
+.c-filter-category-header {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  margin: 0 0 0.25rem 0;
+  padding: 0.25rem 0.125rem;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-wide);
+  background: transparent;
+  border: none;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: color 0.2s var(--ease-smooth);
+}
+.c-filter-category-header:hover {
+  color: var(--color-text-main);
+}
+.c-filter-category-header.expanded {
+  color: var(--color-text-main);
+}
+.c-filter-category-header lucide-icon {
+  flex-shrink: 0;
+  color: var(--color-text-muted);
+  transition: transform 0.2s var(--ease-spring);
+}
+
+.c-filter-category-label {
+  display: block;
+  margin-block-end: 0.5rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+
+.c-filter-category-count {
+  margin-inline-start: auto;
+  margin-inline-end: 0.375rem;
+  padding: 0 0.4rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--color-primary);
+  background: transparent;
+  border-radius: var(--radius-full);
+  line-height: 1.4;
+}
+
+/* ---- Tablet/mobile only: every filter panel on every screen packs its
+   options side by side instead of one per row — shrinks the whole panel so
+   it doesn't dominate the screen at narrower widths. Desktop (>1023px, the
+   design's own breakpoint) keeps the vertical sidebar list untouched.
+   Flex-wrap, not CSS grid: grid's shared column-track widths would squeeze
+   short and long labels alike into the same track width, cutting text off —
+   flex-wrap lets every item keep its own natural width. Engine-level so it
+   applies automatically wherever `.c-filter-section` is used — no per-screen
+   opt-in needed. Filter and form options render as `.c-chip--toggle` (plans
+   339 and 342). ---- */
+@media (max-width: 1023px) {
+  .c-filter-section {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.875rem;
+  }
+  .c-filter-section > .c-chip-group,
+  .c-filter-category {
+    flex: 1 0 100%;
+  }
+}
+/* "Clear filters" button in a filter panel/bar — pairs with `.c-btn-ghost--sm`. */
+.c-filter-clear {
+  padding: 0.55rem 0.625rem;
+}
+
+/* ============================================================
+   Plan 305 M2 — Mobile hardening layer (`UI refactor/mobile-pass.css`)
+   Phone-only (≤ $break-phone-max). Nothing here applies to tablet or desktop.
+   Opt-in utilities: add the `.m-*` class to the element that needs the behaviour.
+
+   Deliberately NOT ported from the design:
+   - `html, body { overflow-x: hidden }` — creates a scroll container that breaks
+     `position: sticky` on descendants, and this app has sticky list headers
+     (plan 279). If a ported screen overflows, fix the overflow, not the symptom.
+   - the `input::after` checkmark geometry — this app renders the tick as a
+     `background-image` SVG that scales with the box, so sizing alone is enough.
+   ============================================================ */
+@media (max-width: 599px) {
+  /* iOS zooms the viewport when a focused field is under 16px. */
+  input:not([type=checkbox]):not([type=radio]),
+  textarea {
+    font-size: 1rem !important;
+  }
+  /* Checkboxes read as compact marks on phones — roughly a quarter of the
+     desktop footprint. Higher specificity than the per-screen rules, so this is
+     the single source of truth for phone checkbox size. Toggle-chip inputs are
+     visually hidden and must stay 1px — excluded. */
+  app-root input[type=checkbox]:not(.c-chip--toggle > input),
+  app-root input[type=radio]:not(.c-chip--toggle > input) {
+    flex: none !important;
+    width: 0.875rem !important;
+    height: 0.875rem !important;
+    padding: 0.3125rem !important;
+    box-sizing: content-box !important;
+    border-radius: var(--radius-xs) !important;
+  }
+  app-root input[type=radio]:not(.c-chip--toggle > input) {
+    border-radius: var(--radius-full) !important;
+  }
+  /* Horizontal scrollers behave like scrollers, not page hijackers. */
+  .m-scroll {
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .m-scroll::-webkit-scrollbar {
+    display: none;
+  }
+  .m-scroll-y {
+    overscroll-behavior: contain;
+  }
+  /* A fixed page footer must clear the shell's bottom tab bar (M3). */
+  .m-above-tabbar {
+    z-index: 96 !important;
+    inset-block-end: calc(var(--tabbar-h) + env(safe-area-inset-bottom, 0px)) !important;
+  }
+  /* Deviation from the design: applied directly to the FAB wrapper rather than
+     to a `.fabwrap` descendant of the shell. Bound in M3. */
+  .m-fab-lift {
+    /* tab bar + 128px thumb clearance, per the design */
+    inset-block-end: calc(var(--tabbar-h) + 8rem + env(safe-area-inset-bottom, 0px)) !important;
+  }
+  /* Toasts clear the tab bar, and a page save bar when one is present. */
+  .m-toast {
+    width: max-content;
+    max-width: calc(100vw - var(--space-8));
+    inset-block-end: calc(var(--tabbar-h) + var(--space-5) + env(safe-area-inset-bottom, 0px)) !important;
+  }
+  .m-toast-abovebar {
+    /* tab bar + 132px, per the design — clears a page save bar as well */
+    inset-block-end: calc(var(--tabbar-h) + 8.25rem + env(safe-area-inset-bottom, 0px)) !important;
+  }
+  /* Full-height panels use dvh — vh does not account for mobile browser chrome. */
+  .m-dvh {
+    min-height: calc(100dvh - var(--topnav-h)) !important;
+  }
+  /* Collapse a fixed multi-column grid to one column. */
+  .m-stack {
+    grid-template-columns: 1fr !important;
+  }
+}
+/* Plan 016: Print-friendly recipe view; menu-intelligence; export preview */
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  /* Path from body to printable content so subtree is visible */
+  app-root,
+  app-recipe-builder-page,
+  app-menu-intelligence-page,
+  .recipe-builder-container,
+  .recipe-builder-container *,
+  .menu-editor-shell,
+  .menu-editor-shell * {
+    visibility: visible;
+  }
+  .recipe-builder-container {
+    position: static;
+    min-height: 0;
+    padding: 1rem;
+    background: #fff;
+  }
+  .menu-editor-shell {
+    position: static;
+    padding: 0;
+    background: #fff;
+  }
+  /* Prevent blank trailing page: contain print to content height */
+  html,
+  body {
+    height: auto;
+    min-height: 0;
+    overflow: visible;
+  }
+  /* When export preview is open, print only the preview paper */
+  body.export-preview-visible * {
+    visibility: hidden;
+  }
+  body.export-preview-visible .export-preview-paper-wrap,
+  body.export-preview-visible .export-preview-paper-wrap * {
+    visibility: visible;
+  }
+  body.export-preview-visible .export-preview-overlay {
+    position: static;
+    background: transparent;
+    padding: 0;
+  }
+  body.export-preview-visible .export-preview-actions {
+    display: none !important;
+  }
+  .no-print,
+  .history-view-banner,
+  .print-btn-wrap,
+  .section-card-header button,
+  .add-row-btn,
+  .add-step-btn,
+  button,
+  app-header,
+  .header-nav,
+  nav,
+  .hero-fab,
+  footer {
+    display: none !important;
+  }
+}
+/* ---- Engine: Chip / Tag ---- */
+.chipe {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.2rem 0.6rem;
+  border-radius: 0.25rem;
+  font-size: 0.85rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.chipe.allergen {
+  background: var(--bg-warning);
+  color: var(--text-warning);
+}
+.chipe.supplier {
+  background: var(--bg-success);
+  color: var(--text-success);
+}
+.chipe.category {
+  background: var(--color-primary-soft);
+  color: var(--color-primary-hover);
+}
+
+/* ---- Engine: Add-new icon box ---- */
+.c-add-new-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border: 1.5px solid var(--color-primary);
+  border-radius: 6px;
+  flex-shrink: 0;
+}
+.c-add-new-icon img {
+  width: 14px;
+  height: 14px;
+  object-fit: contain;
+}
+
+/* Print: an open export preview prints alone, flowing from the top of page 1 as one clean block.
+   `visibility: hidden` kept the hidden page's height (blank first page, content pushed down), so
+   everything that does not contain the preview is removed from layout instead. */
+@media print {
+  body.export-preview-visible *:not(:has(app-export-preview)):not(app-export-preview):not(app-export-preview *) {
+    display: none !important;
+  }
+  body.export-preview-visible app-export-preview .export-preview-overlay {
+    position: static;
+    padding: 0;
+    overflow: visible;
+    background: transparent;
+  }
+  body.export-preview-visible app-export-preview .export-preview-paper-wrap {
+    max-width: none;
+    max-height: none;
+  }
+  body.export-preview-visible app-export-preview .paper,
+  body.export-preview-visible app-export-preview .paper-inner {
+    max-height: none;
+    overflow: visible;
+    box-shadow: none;
+  }
+  body.export-preview-visible app-export-preview .export-preview-section,
+  body.export-preview-visible app-export-preview tr,
+  body.export-preview-visible app-export-preview .export-preview-summary-row {
+    break-inside: avoid;
+  }
+}
+@media print {
+  /* Empty "search a dish" rows are editing placeholders, never part of the printed menu. */
+  .dish-search-wrap {
+    display: none !important;
+  }
+  /* Dish and course names are <button>s (click to change), and the print rule above hides every
+     button. They are the menu's content, so show them as plain text. */
+  .menu-editor-shell .dish-name-btn,
+  .menu-editor-shell .section-title-plain {
+    display: inline-block !important;
+    border: 0;
+    background: transparent;
+    color: inherit;
+  }
+}
+/* ---- Keyboard open (plan 347) — KeyboardInsetService toggles body.kb-open and sets
+   --kb-inset while the on-screen keyboard covers the viewport. Fixed bottom chrome hides
+   (visibility only, so nothing reflows) and centered modals shrink above the keyboard. ---- */
+body.kb-open .bottom-nav,
+body.kb-open .hero-fab-container,
+body.kb-open .approve-stamp,
+body.kb-open .user-msg {
+  visibility: hidden;
+}
+body.kb-open .app-content {
+  padding-block-end: 0;
+}
+body.kb-open .c-modal-card {
+  max-height: calc(100dvh - 4rem - var(--kb-inset, 0px));
+  overflow-y: auto;
+}
+
+/* ---- Engine addition: Input Wrapper clear (X) slot (plan 363) — `<app-input-clear>` sits
+   after the input at the inline-end; its own component styles handle the fade/scale. ---- */
+.c-input-wrapper {
+  position: relative;
+}
+.c-input-wrapper app-input-clear {
+  flex-shrink: 0;
+  margin-inline-start: auto;
+}
+
+/* ---- Engine: Picker search row (plan 364) — a dropdown picker's search input with its
+   `<app-input-clear>` (X) at the inline-end, on one line. ---- */
+.c-picker-search-row {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+.c-picker-search-row > input {
+  flex: 1;
+  min-width: 0;
+}
+.c-picker-search-row > app-input-clear {
+  flex-shrink: 0;
+}
+
+/* Plan 812: the ring belongs to the box around a search input, never to the bare input. */
+.c-picker-search-row:focus-within {
+  border-radius: var(--radius-md);
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+
+/* Plan 437: while prep sheets are open, print only them */
+@media print {
+  body.prep-sheets-open *:not(:has(app-prep-sheets)):not(app-prep-sheets):not(app-prep-sheets *) {
+    display: none !important;
+  }
+  body.prep-sheets-open app-prep-sheets,
+  body.prep-sheets-open app-prep-sheets * {
+    visibility: visible;
+  }
+}
+/* Plan 437: the engine overlay is unlayered, so its print reset must be unlayered too (a layered rule loses) */
+@media print {
+  body.prep-sheets-open .prep-overlay {
+    position: static;
+    display: block;
+    overflow: visible;
+    background: none;
+    backdrop-filter: none;
+  }
+}
+/* ============================================================
+   Plan 457 — Chip engine. ONE `.c-chip` family: base `.c-chip` (static label) plus variants.
+   Markup: `class="c-chip c-chip--toggle"` etc. Variants repeat every value they need (the base
+   sets its own colors/size, so a variant never relies on it). Sub-parts: `__count`, `__dot`,
+   `__remove`. Group wrapper: `.c-chip-group`. Do not add a page-local chip: pick a variant.
+     --toggle     label > input[checkbox|radio] + span; on-state from :has(> input:checked) or .is-on
+     --tap        button (aria-expanded) that opens a menu; read-only item = span.is-locked
+     --filter     applied-filter chip (clickable, removes the filter)
+     --removable  value chip with a trailing `__remove` button (at inline-end)
+     --tab        tab pill (.active, --home, .trash)
+     --teal|--amber|--red  tones (same colors as the legacy .teal/.amber/.red)
+   ============================================================ */
+.c-chip-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+/* Toggle groups sat in filter panels and forms with block padding (plans 339/340). */
+.c-chip-group:has(> .c-chip--toggle) {
+  padding-block: 1rem;
+}
+
+.c-chip__dot {
+  flex-shrink: 0;
+  inline-size: 0.5rem;
+  block-size: 0.5rem;
+  border-radius: var(--radius-full);
+}
+
+.c-chip__count {
+  flex-shrink: 0;
+  color: var(--color-text-muted);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-semibold);
+}
+.c-chip__count.c-chip__count--zero {
+  opacity: 0.5;
+}
+
+.c-chip--toggle {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-block-size: 2rem;
+  color: var(--color-text-secondary);
+  font-family: inherit;
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  line-height: 1.2;
+  user-select: none;
+  background: var(--bg-glass);
+  padding-inline: 0.75rem;
+  padding-block: 0.25rem;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-chip);
+  cursor: pointer;
+  transition: background 0.15s var(--ease-smooth), color 0.15s var(--ease-smooth), border-color 0.15s var(--ease-smooth);
+}
+.c-chip--toggle > input {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: 0;
+  appearance: none;
+  opacity: 0;
+  clip-path: inset(50%);
+  pointer-events: none;
+}
+.c-chip--toggle:hover {
+  color: var(--color-text-main);
+  background: var(--bg-glass-hover);
+  border-color: var(--color-primary);
+}
+.c-chip--toggle:has(> input:focus-visible) {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+.c-chip--toggle:has(> input:checked), .c-chip--toggle.is-on {
+  color: var(--color-text-on-primary);
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+}
+.c-chip--toggle:has(> input:checked) .c-chip__count, .c-chip--toggle.is-on .c-chip__count {
+  color: inherit;
+  opacity: 0.85;
+}
+.c-chip--toggle:has(> input:checked) .c-chip__dot, .c-chip--toggle.is-on .c-chip__dot {
+  box-shadow: 0 0 0 1.5px var(--color-text-on-primary);
+}
+.c-chip--toggle:has(> input:disabled) {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.c-chip--tap {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-block-size: 2rem;
+  color: var(--color-text-main);
+  font-family: inherit;
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+  line-height: 1.2;
+  background: var(--bg-glass-strong);
+  padding-inline: 0.75rem;
+  padding-block: 0.25rem;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-chip);
+  cursor: pointer;
+  transition: background 0.15s var(--ease-smooth), border-color 0.15s var(--ease-smooth);
+}
+.c-chip--tap:hover, .c-chip--tap[aria-expanded=true] {
+  background: var(--bg-glass-hover);
+  border-color: var(--color-primary);
+}
+.c-chip--tap:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+.c-chip--tap.is-locked {
+  color: var(--color-text-secondary);
+  cursor: default;
+}
+.c-chip--tap.is-locked:hover {
+  background: var(--bg-glass-strong);
+  border-color: var(--border-default);
+}
+.c-chip--tap .c-chip__dot {
+  inline-size: 0.625rem;
+  block-size: 0.625rem;
+}
+
+.c-chip--filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--color-primary-hover);
+  font-family: inherit;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.3;
+  background: var(--color-primary-soft);
+  padding-inline: 0.625rem;
+  padding-block: 0.25rem;
+  border: 1px solid color-mix(in srgb, var(--color-primary) 20%, transparent);
+  border-radius: var(--radius-chip);
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.1s var(--ease-spring);
+}
+.c-chip--filter:hover {
+  background: color-mix(in srgb, var(--color-primary) 20%, transparent);
+  transform: scale(0.97);
+}
+
+.c-chip--tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  color: var(--color-text-muted);
+  font-family: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: inherit;
+  white-space: nowrap;
+  background: var(--bg-chrome);
+  padding-inline: 0.875rem;
+  padding-block: 0.4375rem;
+  border: 1px solid var(--border-chrome);
+  border-radius: var(--radius-chip);
+  backdrop-filter: var(--blur-glass);
+  cursor: pointer;
+  transition: color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+  box-shadow: inset 0 1px 0 var(--border-glass-strong);
+}
+.c-chip--tab lucide-icon {
+  opacity: 0.7;
+  transition: opacity 0.18s ease;
+}
+.c-chip--tab:hover {
+  color: var(--color-text-main);
+  background: var(--bg-card-solid);
+}
+.c-chip--tab:hover lucide-icon {
+  opacity: 1;
+}
+.c-chip--tab.active {
+  color: var(--color-active-fg);
+  background: linear-gradient(180deg, var(--color-active-a), var(--color-active-b));
+  border-color: transparent;
+  box-shadow: var(--shadow-active);
+}
+.c-chip--tab.active lucide-icon {
+  opacity: 1;
+}
+.c-chip--tab.trash {
+  color: var(--color-danger);
+  border-color: color-mix(in srgb, var(--color-danger) 30%, transparent);
+}
+.c-chip--tab.trash:hover {
+  color: var(--color-danger-hover);
+  border-color: color-mix(in srgb, var(--color-danger) 50%, transparent);
+}
+
+/* "Back to overview" tab: outlined in the primary color so it reads as "back", not as a section (plan 367). */
+.c-chip--tab.c-chip--home {
+  color: var(--color-primary-hover);
+  background: transparent;
+  border-color: color-mix(in srgb, var(--color-primary) 45%, transparent);
+  box-shadow: none;
+}
+.c-chip--tab.c-chip--home lucide-icon {
+  opacity: 1;
+}
+.c-chip--tab.c-chip--home:hover {
+  color: var(--color-primary-hover);
+  background: var(--color-primary-soft);
+}
+
+/* Value chip with a trailing remove button at inline-end (RTL-safe). Sub-part: `__remove`. */
+.c-chip--removable {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  color: var(--color-text-main);
+  font-family: inherit;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.2;
+  background: var(--bg-muted);
+  padding-inline: 0.5rem;
+  padding-block: 0.2rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius-full);
+}
+
+.c-chip__remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  color: var(--color-danger);
+  background: var(--bg-danger-subtle);
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-full);
+  cursor: pointer;
+}
+.c-chip__remove:hover {
+  filter: brightness(0.95);
+}
+.c-chip__remove:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+
+/* A value chip that is itself the remove button (custom-multi-select): click anywhere removes it. */
+button.c-chip--removable {
+  cursor: pointer;
+}
+button.c-chip--removable:hover {
+  opacity: 0.9;
+}
+
+/* Background and text color come from data (inline style); glass edge so a pale color still reads. */
+.c-chip--colored {
+  border: 1px solid var(--border-glass);
+  box-shadow: var(--shadow-glass);
+}
+
+/* Static tag (plan 457 S7-S11): a small read-only label pill, e.g. an allergen, a status, a type.
+   Sizes: default, `--sm` (dropdown rows, tooltips). Shapes: full pill (default), `--soft`
+   (radius-sm), `--square` (radius-xs). Tones below (`--teal`, `--amber`, `--red`, `--green`,
+   `--allergen`, `--glass`, `--solid`) set only color and background. */
+.c-chip--tag {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  gap: 0.25rem;
+  color: var(--color-text-muted);
+  font-family: inherit;
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-semibold);
+  line-height: 1.2;
+  background: var(--bg-muted);
+  padding-inline: 0.625rem;
+  padding-block: 0.25rem;
+  border: 0 solid transparent;
+  border-radius: var(--radius-full);
+}
+.c-chip--tag lucide-icon {
+  flex-shrink: 0;
+}
+
+.c-chip--sm {
+  font-size: 0.6875rem;
+  padding-inline: 0.5rem;
+  padding-block: 0.125rem;
+}
+
+.c-chip--soft {
+  border-radius: var(--radius-sm);
+}
+
+.c-chip--square {
+  border-radius: var(--radius-xs);
+}
+
+.c-chip--teal {
+  color: var(--color-primary-hover);
+  background: var(--color-primary-soft);
+  border-color: color-mix(in srgb, var(--color-primary) 20%, transparent);
+}
+
+.c-chip--amber {
+  color: var(--text-warning);
+  background: var(--bg-warning-soft);
+  border-color: color-mix(in srgb, var(--color-warning) 25%, transparent);
+}
+
+.c-chip--red {
+  color: var(--color-danger);
+  background: var(--bg-danger-subtle);
+  border-color: color-mix(in srgb, var(--color-danger) 20%, transparent);
+}
+
+.c-chip--green {
+  color: var(--text-success);
+  background: var(--bg-success);
+  border-color: color-mix(in srgb, var(--color-success) 20%, transparent);
+}
+
+.c-chip--allergen {
+  color: var(--color-allergen-text);
+  background: var(--bg-danger-subtle);
+  border-color: color-mix(in srgb, var(--color-allergen-text) 20%, transparent);
+}
+
+/* ---- Depth theme (plan 577): status dot ----
+   A colour chip on a <span> (a status, never a control) is a white tag with a small dot.
+   Pressable and data-coloured chips keep their own look. */
+span:is(.c-chip--teal, .c-chip--amber, .c-chip--red, .c-chip--green, .c-chip--allergen, .c-chip.teal, .c-chip.amber, .c-chip.red):not(.c-chip--toggle, .c-chip--tap, .c-chip--filter, .c-chip--tab, .c-chip--removable, .c-chip--solid, .c-chip--colored) {
+  color: var(--color-text-main);
+  background: var(--bg-pure);
+  border-color: var(--border-default);
+}
+span:is(.c-chip--teal, .c-chip--amber, .c-chip--red, .c-chip--green, .c-chip--allergen, .c-chip.teal, .c-chip.amber, .c-chip.red):not(.c-chip--toggle, .c-chip--tap, .c-chip--filter, .c-chip--tab, .c-chip--removable, .c-chip--solid, .c-chip--colored)::before {
+  content: "";
+  flex: none;
+  inline-size: 0.4375rem;
+  block-size: 0.4375rem;
+  background: var(--color-primary);
+  border-radius: var(--radius-full);
+}
+span:is(.c-chip--teal, .c-chip--amber, .c-chip--red, .c-chip--green, .c-chip--allergen, .c-chip.teal, .c-chip.amber, .c-chip.red):not(.c-chip--toggle, .c-chip--tap, .c-chip--filter, .c-chip--tab, .c-chip--removable, .c-chip--solid, .c-chip--colored):is(.c-chip--amber, .amber)::before {
+  background: var(--color-warning);
+}
+span:is(.c-chip--teal, .c-chip--amber, .c-chip--red, .c-chip--green, .c-chip--allergen, .c-chip.teal, .c-chip.amber, .c-chip.red):not(.c-chip--toggle, .c-chip--tap, .c-chip--filter, .c-chip--tab, .c-chip--removable, .c-chip--solid, .c-chip--colored):is(.c-chip--red, .red)::before {
+  background: var(--color-danger);
+}
+span:is(.c-chip--teal, .c-chip--amber, .c-chip--red, .c-chip--green, .c-chip--allergen, .c-chip.teal, .c-chip.amber, .c-chip.red):not(.c-chip--toggle, .c-chip--tap, .c-chip--filter, .c-chip--tab, .c-chip--removable, .c-chip--solid, .c-chip--colored).c-chip--green::before {
+  background: var(--color-success-emphasis);
+}
+span:is(.c-chip--teal, .c-chip--amber, .c-chip--red, .c-chip--green, .c-chip--allergen, .c-chip.teal, .c-chip.amber, .c-chip.red):not(.c-chip--toggle, .c-chip--tap, .c-chip--filter, .c-chip--tab, .c-chip--removable, .c-chip--solid, .c-chip--colored).c-chip--allergen::before {
+  background: var(--color-allergen-text);
+  border-radius: 1px;
+  transform: rotate(45deg);
+}
+
+.c-chip--glass {
+  background: var(--bg-glass-strong);
+}
+
+/* Background comes from data (inline style), text stays light on it. */
+.c-chip--solid {
+  color: var(--color-text-on-primary);
+}
+
+@media (max-width: 599px) {
+  /* >=44px tap target on phones. */
+  .c-chip--toggle {
+    min-block-size: 2.75rem;
+    padding-block: 0.375rem;
+  }
+  .c-chip--tap {
+    min-block-size: 2.75rem;
+  }
+}
+/* ---- Moved from recipe-book-list.component.scss (plan 458 S2) ---- */
+/* Chip container: flex wrap, centered, chips width = content */
+.c-dense-chip-grid {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: center;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  width: 100%;
+}
+
+/* ---- Moved from confirm-modal.component.scss (plan 458 S2) ---- */
+/* .c-modal-card qualifier keeps these above the modal's own .confirm-modal-message rule, as before the move. */
+.c-modal-card.c-modal-card--danger .confirm-modal-message {
+  color: var(--color-text-main);
+}
+
+.c-modal-card.c-modal-card--warning .confirm-modal-message {
+  color: var(--text-warning);
+}
+
+/* ---- Plan 459 A2: an open dropdown list stays above the next panel ----
+   backdrop-filter makes every .c-glass-panel / .c-modal-card its own stacking context, so a list opened inside
+   one (z-index 9999 there) is still painted as part of that panel and a later sibling panel covers it.
+   .c-dropdown exists in the DOM only while a list is open; lifting that panel above its siblings fixes it.
+   20 stays below the app header (z-index 100). */
+.c-glass-panel:has(.c-dropdown),
+.c-modal-card:has(.c-dropdown),
+.c-modal-body:has(.c-dropdown),
+.inline-edit-panel:has(.c-dropdown) {
+  position: relative;
+  z-index: 20;
+}
+
+/* ---- Plan 460 fix round 2: a .c-modal-overlay shown in the browser top layer ----
+   A modal rendered inside a backdrop-filter / transform ancestor opts in with popover="manual" + showPopover(),
+   so its fixed overlay covers the whole window. These undo the browser's own [popover] box styles. */
+.c-modal-overlay[popover] {
+  width: auto;
+  height: auto;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: visible;
+  color: inherit;
+}
+
+/* Plan 451: app-modal-shell moves focus onto the card (tabindex -1) when a popup opens — no ring on the card itself */
+.c-modal-card:focus {
+  outline: none;
+}
+
+/* Plan 482: no browser up/down arrows on any number box, app-wide. Outside any @layer so it beats layered
+   component styles. The arrows ran the value away on desktop (each step fired a save). */
+input[type=number] {
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+
+input[type=number]::-webkit-inner-spin-button,
+input[type=number]::-webkit-outer-spin-button {
+  margin: 0;
+  -webkit-appearance: none;
+}
+
+/* Plan 502: one saving state — a button whose save is running (set with [disabled] and [attr.aria-busy]). */
+.c-btn-primary[aria-busy=true] {
+  cursor: progress;
+  opacity: 0.7;
+}
+
+/* Stacking order (plan 538), low to high. Existing numeric rules are not rewritten; the comments map them to the scale. */
+:root {
+  --z-header: 100; /* header */
+  --z-floating: 200; /* hero FAB, update banner, approve stamp (200-250) */
+  --z-modal: 1000; /* .c-modal-overlay; the equipment panel popup is 1001 */
+  --z-modal-nested: 1100; /* popup opened from a popup (add-item-modal) */
+  --z-modal-nested-2: 1200; /* popup over a nested popup (translation-key-modal) */
+  --z-confirm: 2000; /* the yes/no question (confirm-modal) */
+  --z-toast: 9999; /* the toast */
+}
+
+/* ---- The Pass (plan 572): engine classes ---- */
+.c-num {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+}
+
+.c-pass-line {
+  padding-block-end: 0.125rem;
+  border-block-end: 3px solid var(--color-lamp);
+}
+
+/* ---- Depth theme: density by screen (the Human, 2026-11-11: "items are really big for the viewport").
+   Almost every size in the app is in rem, so the root size is the one lever. It steps down only where
+   a mouse is used on a laptop-size screen (often at 125–150% Windows scaling); phones and tablets keep
+   16px for touch. (Plan 656 dropped the 1700px cap: one breakpoint set, so large monitors step down too.)
+   Cook View sets `cv-page-scroll` on <html>: it keeps its 16px type and is scaled as a whole instead,
+   because its spacing is in px and it is read from a distance. ---- */
+@media (pointer: fine) and (min-width: 1024px) {
+  html:not(.cv-page-scroll) {
+    font-size: 87.5%; /* 14px */
+  }
+  html.cv-page-scroll app-cook-view-page {
+    zoom: 0.9;
+  }
+  /* The header and the tab row keep the same size as on every other page. */
+  html.cv-page-scroll :is(app-header, app-tab-chips) {
+    zoom: 0.875;
+  }
+}
+/* The smallest chip text never drops under 11px when the root size steps down. */
+.c-chip {
+  font-size: max(0.71875rem, 11px);
+}
+
+/* ---- Depth theme: phone density (the Human, 2026-11-11: "in the mobile view everything is too big").
+   On a phone the root steps down one notch and the larger spacing, corner and heading tokens shrink,
+   so cards hold more and less of the screen is padding. Tap targets stay 44px (`--tap` is in px). ---- */
+@media (max-width: 599px) {
+  html {
+    font-size: 93.75%; /* 15px */
+  }
+  :root {
+    --space-4: 0.75rem;
+    --space-5: 0.875rem;
+    --space-6: 1rem;
+    --space-8: 1.25rem;
+    --space-10: 1.5rem;
+    --space-12: 2rem;
+    --radius-lg: 1.125rem;
+    --radius-xl: 1.25rem;
+    --fs-lg: 1.0625rem;
+    --fs-xl: 1.25rem;
+    --fs-2xl: 1.5rem;
+    --fs-3xl: 1.875rem;
+  }
+  /* Toggle groups carried 1rem above and below; on a phone that is a whole row of air. */
+  .c-chip-group:has(> .c-chip--toggle) {
+    padding-block: 0.375rem;
+  }
+}
+/* Plan 579: a dense chip group (no block padding, small chips) for rows that repeat many times; plan 581 uses it too. */
+.c-chip-group.c-chip-group--tight {
+  gap: var(--space-1);
+  padding-block: 0;
+}
+
+.c-chip-group--tight > .c-chip {
+  gap: var(--space-1);
+  min-block-size: 1.75rem;
+  padding-block: 0.125rem;
+  padding-inline: var(--space-2);
+  font-size: var(--fs-xs);
+}
+
+@media (max-width: 599px) {
+  .c-chip-group--tight > .c-chip {
+    min-block-size: 2.25rem;
+  }
+}
+/* Plan 568: the business report prints on one A4 page. */
+@media print {
+  app-report-page,
+  app-report-page * {
+    visibility: visible;
+  }
+  app-report-page {
+    position: static;
+    background: #fff;
+  }
+}
+/* Plan 556: the onboarding intake form prints on its own (the rule above hides everything else). */
+@media print {
+  app-root,
+  app-front-desk-onboarding,
+  app-front-desk-onboarding * {
+    visibility: visible;
+  }
+}
+@media (max-width: 599px) {
+  :root {
+    --bottom-bar-h: calc(3.5rem + env(safe-area-inset-bottom, 0px));
+    --fab-lane: 4.75rem;
+  }
+}
+/* Plan 624: while the loading list is open, print only it */
+@media print {
+  body.loading-list-open *:not(:has(app-loading-list)):not(app-loading-list):not(app-loading-list *) {
+    display: none !important;
+  }
+  body.loading-list-open *:has(app-loading-list) {
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    background: none !important;
+    box-shadow: none !important;
+  }
+  body.loading-list-open app-loading-list .c-modal-overlay {
+    position: static;
+    display: block;
+    overflow: visible;
+    background: none;
+    backdrop-filter: none;
+  }
+  body.loading-list-open app-loading-list .c-modal-card {
+    inline-size: 100%;
+    max-inline-size: none;
+    max-block-size: none;
+    overflow: visible;
+    border: 0;
+    box-shadow: none;
+  }
+}
+/* Plan 634: the diagnosis report prints alone — the app header and chips stay out of the A4 page. */
+@media print {
+  body:has(app-diag-report) :is(app-header, app-tab-chips, app-acting-banner) {
+    display: none !important;
+  }
+}
+/* Plan 645: a confirm message that lists items (one per line, joined by a line break) keeps its lines. */
+.confirm-modal-message {
+  white-space: pre-line;
+}
+
+/* Plan 667: the booking page's QR sheet — only the name, the code and the link are printed. */
+@media print {
+  .fs-qr-print,
+  .fs-qr-print * {
+    visibility: visible;
+  }
+  .fs-qr-print img {
+    inline-size: 60mm;
+    block-size: auto;
+  }
+}
+/* Plan 699: zone palette of the floor plan (an area's colour is an index 0–7) and the joined-table border.
+   Teal (--color-primary, the selection ring) and red (--color-danger, overlap) stay out of the palette.
+   White label text measures 4.6:1 or more on every one. */
+:root {
+  --color-zone-0: #2563eb;
+  --color-zone-1: #c2410c;
+  --color-zone-2: #15803d;
+  --color-zone-3: #be185d;
+  --color-zone-4: #a16207;
+  --color-zone-5: #64748b;
+  --color-zone-6: #92400e;
+  --color-zone-7: #0369a1;
+  --color-floor-joined: #7c3aed;
+}
+
+/* ==== Plan 703 — style unification pieces ==== */
+/* Shared pieces the style plans (704–718) use instead of page-local copies. Appended only. */
+:root {
+  --page-max-content: 72rem;
+  --page-max-narrow: 48rem;
+  --page-gutter: var(--space-4);
+  /* Plan 874: the widest the app's content column gets on a tablet (720px) and on a large screen, and the widest
+     popup on a tablet. */
+  --page-max-tablet: 45rem;
+  --page-max-large: 80rem;
+  --popup-max-tablet: 35rem;
+}
+@media (max-width: 389px) {
+  :root {
+    --page-gutter: var(--space-3);
+  }
+}
+@media (min-width: 1024px) {
+  :root {
+    --page-gutter: var(--space-6);
+  }
+}
+
+/* ---- Engine: Page frame (a page inside app-list-shell uses neither class: full width) ---- */
+.c-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  inline-size: 100%;
+  max-inline-size: var(--page-max-content);
+  margin-inline: auto;
+  padding: var(--page-gutter);
+}
+
+.c-page--narrow {
+  max-inline-size: var(--page-max-narrow);
+}
+
+/* ---- Engine: In-panel list (rows are display:contents; border, background and hover live on the cells) ---- */
+.c-list {
+  display: grid;
+  grid-template-columns: var(--list-cols, minmax(0, 1fr) auto);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.c-list > .c-list-row > .c-list-body-cell {
+  justify-content: flex-start;
+  text-align: start;
+}
+.c-list > .c-list-row > .c-list-body-cell.c-col-actions,
+.c-list > .c-list-row > .c-list-body-cell--end {
+  justify-content: flex-end;
+}
+.c-list > .c-list-row:last-child > .c-list-body-cell {
+  border-block-end: 0;
+}
+
+.c-list--plain > .c-list-row > .c-list-body-cell {
+  background: transparent;
+}
+
+.c-list-row--link > .c-list-body-cell {
+  cursor: pointer;
+}
+
+.c-list-row:hover:not(.is-selected) > .c-list-body-cell,
+.c-list-row:focus-within:not(.is-selected) > .c-list-body-cell {
+  background: var(--bg-glass-hover);
+}
+
+.c-list-row:is(:hover, :focus-within) .c-icon-btn {
+  opacity: 1;
+}
+
+.c-sortable-header {
+  user-select: none;
+}
+
+.c-row-link {
+  color: var(--color-text-main);
+  font-weight: var(--fw-medium);
+  text-decoration: none;
+}
+.c-row-link:hover, .c-row-link:focus-visible {
+  color: var(--color-primary);
+  text-decoration: underline;
+}
+
+/* ---- Engine: Stat tile (KPI) ---- */
+.c-stat-tile {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-4);
+  background: var(--bg-glass-strong);
+  border: 1px solid var(--border-glass);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-glass);
+  backdrop-filter: var(--blur-glass);
+  -webkit-backdrop-filter: var(--blur-glass);
+}
+
+.c-stat-tile__top {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-inline-size: 0;
+}
+
+.c-stat-tile__icon {
+  color: var(--color-primary);
+}
+
+.c-stat-tile__label {
+  color: var(--color-text-muted);
+  font-size: var(--fs-sm);
+  min-inline-size: 0;
+}
+
+.c-stat-tile__value {
+  font-size: var(--fs-2xl);
+  font-weight: var(--fw-bold);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+}
+
+.c-stat-tile__note {
+  color: var(--color-text-muted);
+  font-size: var(--fs-xs);
+  min-inline-size: 0;
+}
+
+.c-stat-tile--hero {
+  color: var(--color-on-bar);
+  padding-block: var(--space-5);
+  padding-inline: var(--space-6);
+  background: var(--color-primary-hover);
+  border-color: transparent;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+}
+.c-stat-tile--hero .c-stat-tile__label,
+.c-stat-tile--hero .c-stat-tile__value,
+.c-stat-tile--hero .c-stat-tile__note,
+.c-stat-tile--hero .c-stat-tile__icon {
+  color: var(--color-on-bar);
+}
+
+/* ---- Engine: Card head (small-card title row) ---- */
+.c-card-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-block-end: var(--space-3);
+}
+
+.c-card-head__icon {
+  color: var(--color-primary);
+}
+
+.c-card-head__title {
+  margin: 0;
+  font-size: var(--fs-md);
+  font-weight: var(--fw-semibold);
+  min-inline-size: 0;
+}
+
+.c-card-head__end {
+  margin-inline-start: auto;
+}
+
+/* ---- Engine: Form page (entity form container) ---- */
+.c-form-page {
+  inline-size: 100%;
+  max-inline-size: var(--page-max-narrow);
+  margin-inline: auto;
+  padding: var(--space-6);
+  background: var(--bg-glass-strong);
+  border: 1px solid var(--border-glass);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-glass);
+  backdrop-filter: var(--blur-glass);
+  -webkit-backdrop-filter: var(--blur-glass);
+}
+@media (max-width: 599px) {
+  .c-form-page {
+    padding: var(--space-4);
+    border-radius: var(--radius-lg);
+  }
+}
+@media (max-width: 389px) {
+  .c-form-page {
+    padding: var(--space-3);
+  }
+}
+
+/* ---- Engine: Modern Data Table — token values (override of the block above; no page used it before) ---- */
+.c-table th {
+  position: static;
+  padding-block: var(--space-3);
+  padding-inline: var(--space-4);
+  background: var(--bg-muted);
+  color: var(--color-text-muted);
+  font-family: inherit;
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-semibold);
+  letter-spacing: var(--tracking-wide);
+}
+.c-table td {
+  padding-block: var(--space-3);
+  padding-inline: var(--space-4);
+  font-size: var(--fs-base);
+  border-block-end: 1px solid var(--border-row);
+}
+.c-table tbody tr {
+  cursor: default;
+}
+.c-table tbody tr:hover {
+  background: var(--bg-glass-hover);
+}
+
+/* ── Drag & drop — shared look (plan 742) ──
+   .c-drag-list on the cdkDropList, .c-drag-item on the cdkDrag row, .c-drag-handle on the cdkDragHandle.
+   The CDK moves the lifted preview to <body>, so its look must be a global rule keyed on .c-drag-item.
+   The lifted row's own layout (display, gap, padding) stays in each component on its row class. */
+.c-drag-list.cdk-drop-list-dragging .c-drag-item:not(.cdk-drag-placeholder) {
+  transition: transform var(--dur-slow) var(--ease-smooth);
+}
+
+.c-drag-item.cdk-drag-preview {
+  box-sizing: border-box;
+  cursor: grabbing;
+  background: var(--bg-glass-strong);
+  border: 1px solid var(--border-accent);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card);
+  opacity: 0.95;
+}
+
+.c-drag-item.cdk-drag-placeholder {
+  opacity: 0;
+}
+
+.c-drag-item.cdk-drag-animating {
+  transition: transform var(--dur-slow) var(--ease-smooth);
+}
+
+/* The lifted row is moved to <body>, where a layout that depends on its list (a nested selector, a subgrid) is
+   gone: a row whose cdkDrag sets cdkDragPreviewClass="is-lifted" is laid out here as one flex row. */
+.c-drag-item.is-lifted {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.625rem 0.75rem;
+}
+
+.c-drag-handle {
+  display: grid;
+  place-content: center;
+  cursor: grab;
+  touch-action: none;
+  color: var(--color-text-muted);
+}
+.c-drag-handle:active {
+  cursor: grabbing;
+}
+
+/* ── Scroll area — shared look (plan 742) ──
+   Used by app-scroll-area: a block that scrolls with no scrollbar and shows an arrow while there is more. */
+.c-scroll-area {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+.c-scroll-area::-webkit-scrollbar {
+  display: none;
+}
+
+/* A block that carries .c-scroll-area + appScrollIndicators itself (no app-scroll-area wrapper, so no arrow):
+   its edge fades out while there is more to see in that direction (plan 816). */
+.c-scroll-area:not(.scroll-area).can-scroll-down:not(.can-scroll-up) {
+  mask-image: linear-gradient(to bottom, black calc(100% - 1.5rem), transparent);
+}
+
+.c-scroll-area:not(.scroll-area).can-scroll-up:not(.can-scroll-down) {
+  mask-image: linear-gradient(to top, black calc(100% - 1.5rem), transparent);
+}
+
+.c-scroll-area:not(.scroll-area).can-scroll-up.can-scroll-down {
+  mask-image: linear-gradient(to bottom, transparent, black 1.5rem, black calc(100% - 1.5rem), transparent);
+}
+
+/* The user of this engine sets `opacity: 0.8` when its scroll area can scroll in that direction. */
+.c-scroll-arrow {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: 1.5rem;
+  color: var(--color-text-muted);
+  padding-block: 0.2rem;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--dur-base) var(--ease-smooth);
+}
+
+.c-scroll-arrow--top {
+  align-self: start;
+  background: linear-gradient(to bottom, var(--bg-glass-strong) 0%, transparent 100%);
+}
+
+.c-scroll-arrow--bottom {
+  align-self: end;
+  background: linear-gradient(to top, var(--bg-glass-strong) 0%, transparent 100%);
+}
+
+/* ── Keyboard focus ring (plan 742) ──
+   One ring for every control reached with the keyboard. :where() keeps specificity at zero, so a component
+   rule that styles its own focus still wins. Fields are not listed: they keep --shadow-focus. */
+:where(button,
+a[href],
+summary,
+[role=button],
+[role=tab],
+[role=menuitem],
+[role=option],
+[tabindex]:not([tabindex="-1"])):focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+
+/* ── Tooltip — shared look (plan 744) ──
+   The box of the appTooltip directive (src/app/shared/tooltip/). It lives in the browser top layer
+   (popover), appended to <body>, so its look is global. `left` is physical on purpose: --tip-arrow-x is a
+   geometric distance from the box's left edge. */
+.c-tooltip {
+  position: fixed;
+  inset: auto;
+  inline-size: max-content;
+  max-inline-size: min(20rem, 100vw - 1rem);
+  margin: 0;
+  padding: 0.375rem 0.625rem;
+  overflow: visible;
+  color: var(--color-text-main);
+  font-size: var(--fs-xs);
+  line-height: 1.4;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  background: var(--bg-glass-dense);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-card);
+  pointer-events: none;
+}
+.c-tooltip::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: var(--tip-arrow-x, 50%);
+  transform: translateX(-50%);
+  border: 5px solid transparent;
+  border-top-color: var(--border-default);
+}
+.c-tooltip::before {
+  content: "";
+  position: absolute;
+  top: calc(100% - 1px);
+  left: var(--tip-arrow-x, 50%);
+  z-index: 1;
+  transform: translateX(-50%);
+  border: 5px solid transparent;
+  border-top-color: var(--bg-glass-dense);
+}
+
+.c-tooltip--below::after {
+  top: auto;
+  bottom: 100%;
+  border-top-color: transparent;
+  border-bottom-color: var(--border-default);
+}
+.c-tooltip--below::before {
+  top: auto;
+  bottom: calc(100% - 1px);
+  border-top-color: transparent;
+  border-bottom-color: var(--bg-glass-dense);
+}
+
+/* List container (plan 747): a checkbox column dropped for lack of room has no grid track, so its cells go too. */
+.fit-no-select .col-select {
+  display: none;
+}
+
+/* ── A control that cannot be used and says why (plan 747, default disabled-explains-why) ──
+   Set by the appDisabledWhy directive (src/app/shared/tooltip/) together with aria-disabled="true". The control
+   is not natively disabled (it must stay reachable to show its reason), so the native :disabled look of the
+   button engines is repeated here: the same values as .c-btn-primary:disabled and .c-icon-btn:disabled. */
+.is-disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.c-btn-primary.is-disabled,
+.c-btn-ghost.is-disabled {
+  transform: none;
+}
+@media (hover: hover) {
+  .c-btn-primary.is-disabled:hover,
+  .c-btn-ghost.is-disabled:hover {
+    transform: none;
+  }
+}
+.c-btn-primary.is-disabled:active,
+.c-btn-ghost.is-disabled:active {
+  transform: none;
+}
+
+@media (hover: hover) {
+  .c-btn-ghost.is-disabled:hover {
+    background: var(--bg-glass-dense);
+  }
+}
+
+.c-table--compact th,
+.c-table--compact td {
+  padding-block: var(--space-2);
+  padding-inline: var(--space-2);
+}
+
+/* ---- Engine: Empty state, compact (inside cards and drawers) ---- */
+.c-empty-state--compact {
+  gap: var(--space-2);
+  padding-block: var(--space-4);
+}
+.c-empty-state--compact .c-empty-state__msg {
+  font-size: var(--fs-base);
+}
+
+/* ---- Metadata manager (plan 714): card layout on top of .c-glass-panel; padding and size only ---- */
+.mm-card {
+  block-size: fit-content;
+  padding: var(--space-4);
+}
+
+.mm-card-desc {
+  margin: 0 0 var(--space-4);
+  font-size: var(--fs-base);
+  color: var(--color-text-muted);
+}
+
+/* ==== Plan 720 — centred popups that scroll ==== */
+:root {
+  --modal-gap: var(--space-4);
+  --modal-max-block: calc(
+    100dvh - 2 * var(--modal-gap) - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) -
+      var(--kb-inset, 0px)
+  );
+}
+
+.c-modal-overlay {
+  align-items: center;
+  justify-content: center;
+  overscroll-behavior: contain;
+}
+
+.c-modal-card {
+  display: flex;
+  flex-direction: column;
+  max-block-size: var(--modal-max-block);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.c-modal-card > * {
+  flex-shrink: 0;
+}
+
+.c-modal-card > .c-modal-body {
+  flex: 1 1 auto;
+  min-block-size: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+body.kb-open .c-modal-card {
+  max-block-size: var(--modal-max-block);
+}
+
+/* Plan 874: on a tablet no popup is wider than 560px. The overlay's own room is capped, so a card that is already
+   narrower keeps its width and a wider one shrinks, whatever rule sized it. */
+@media screen and (min-width: 600px) and (max-width: 1023px) {
+  .c-modal-overlay,
+  .c-modal-overlay[popover] {
+    padding-inline: calc((100% - var(--popup-max-tablet)) / 2);
+  }
+}
+/* Plan 874: small phones — 12px gutters, popups use the width, form buttons wrap. */
+@media (max-width: 389px) {
+  .c-modal-card {
+    width: calc(100% - 2 * var(--space-3));
+    margin-inline: var(--space-3);
+    padding: var(--space-4);
+  }
+  .c-form-actions {
+    flex-wrap: wrap;
+  }
+}
+.c-icon-btn.is-disabled {
+  filter: saturate(0);
+  opacity: 0.3;
+}
+@media (hover: hover) {
+  .c-icon-btn.is-disabled:hover {
+    color: var(--color-text-muted);
+    background: transparent;
+    transform: none;
+    opacity: 0.3;
+  }
+}
+
+/* A toggle chip whose hidden checkbox / radio is blocked with a reason (plan 747 G6): the class sits on the
+   input, the user sees the label — so the chip itself takes the look of `.c-chip--toggle:has(> input:disabled)`
+   and keeps its resting colours on hover. */
+.c-chip--toggle:has(> input.is-disabled) {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+.c-chip--toggle:has(> input.is-disabled):not(:has(> input:checked), .is-on):hover {
+  color: var(--color-text-secondary);
+  background: var(--bg-glass);
+  border-color: var(--border-default);
+}
+
+/* ---- Plan 807: app-modal-shell — the body scrolls with the app's arrows, an open list grows the popup ----
+   The card is a column: the title, then the body (app-scroll-area, class .modal-shell-body). It grows with its
+   content up to the screen height; past that the body scrolls with the arrows. The card itself never scrolls, so
+   no browser scroll bar shows (product default house-scroll). */
+.c-modal-card:has(> .modal-shell-body) {
+  display: flex;
+  flex-direction: column;
+  max-block-size: calc(100dvh - 2rem - var(--kb-inset, 0px));
+  overflow: visible;
+}
+
+.modal-shell-body {
+  flex: 0 1 auto;
+  min-block-size: 0;
+}
+
+/* A card that lays out its content as a gapped column (the AI popups) keeps that layout inside the body. */
+.modal-shell-body--column {
+  gap: inherit;
+}
+.modal-shell-body--column > .c-scroll-area {
+  display: flex;
+  flex-direction: column;
+  gap: inherit;
+}
+
+/* ==== Plan 703 follow-up (merge) — shared layout pieces the restaurant and house-style pages both used as copies ==== */
+/* A vertical stack; the gap comes from --stack-gap (default --space-2). */
+.c-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--stack-gap, var(--space-2));
+  min-inline-size: 0;
+}
+
+/* A row that wraps; the gap comes from --cluster-gap (default --space-2). */
+.c-cluster {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--cluster-gap, var(--space-2));
+  min-inline-size: 0;
+}
+
+/* A stack whose items sit at the inline start instead of stretching. */
+.c-stack--start {
+  align-items: flex-start;
+}
+
+/* A row whose items line up at the bottom edge (a field and its button). */
+.c-row-end {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-2);
+}
+
+/* One line cut with an ellipsis. */
+.c-ellipsis {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* A short muted note under or beside a control. */
+.c-note {
+  color: var(--color-text-muted);
+  font-size: var(--fs-base);
+}
+
+/* ── Trash history popup (plan 812) ──
+   The popup (app-modal-shell) already carries the «היסטוריה» title and the box, so the shared history panel drops its
+   own title row and outer container there: one title, the version cards directly. */
+.trash-history .version-history-panel {
+  min-inline-size: 0;
+  max-inline-size: none;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.trash-history .version-history-panel .panel-header {
+  display: none;
+}
+
+/* ── Plan 817: chip and tab labels are never underlined ──
+   A chip rendered as a link (the tab chips, the requests filters, mode switch chips) kept the browser's link
+   underline, which also showed the space before the icon as a stray underscore. */
+a.c-chip,
+a[class*=c-chip--] {
+  text-decoration: none;
+}
+
+/* Plan 873: the fields of a small popup form, stacked with one gap (team invite and add popups). */
+.c-modal-fields {
+  display: grid;
+  gap: var(--space-4);
+}
+
+/* Plan 884: something about the row changed since the user last accepted it. */
+.c-list-row--changed .c-list-body-cell {
+  background: var(--bg-danger-subtle);
+}
+
+/* ── Plan 821: one font scale for the chips, 24×24 tap targets in the shared engines, readable text on fills ── */
+/* A1: the text tokens dark enough to read (4.5:1), same hue, only darker. The first values sit above the plan 720
+   marker, which is append-only, so the darker values are set here and win by order (same selector, later rule).
+   The kitchen theme keeps its own values (:root.theme-kitchen is more specific). */
+:root {
+  --color-text-muted-light: #687876; /* was #7c8f8c: 3.4:1 on white, now 4.6:1 */
+  --paper-gold: #85704d; /* was #8a7450: 4.4:1 on the paper sheet (#fdfdfa), now 4.7:1 */
+  --paper-gold-mute: #7e725c; /* was #b0a080: 2.5:1 on the paper sheet, now 4.6:1 */
+}
+
+/* The 11px chip floor above (Depth theme) also shrank the larger chip kinds to 11.5px, a size off the scale. A base
+   chip is --fs-xs and still never under 11px; tabs (the scroll rail, the tab rows), filters and removable chips keep
+   their own --fs-sm, the top bar's link size. */
+.c-chip {
+  font-size: max(var(--fs-xs), 11px);
+}
+
+.c-chip--tab,
+.c-chip--filter,
+.c-chip--removable {
+  font-size: var(--fs-sm);
+}
+
+/* G5: a field's input is a 24px-tall tap target; the negative margin gives back what it adds over one line, so the
+   field keeps its height. */
+.c-input-wrapper input {
+  min-block-size: 24px;
+  margin-block: min(0px, (1lh - 24px) / 2);
+}
+
+.c-filter-category-header {
+  min-block-size: 24px;
+}
+
+/* A1: the count on a selected toggle chip is full white on the teal (5.5:1); at 85% it was 4.4:1. */
+.c-chip--toggle:has(> input:checked) .c-chip__count,
+.c-chip--toggle.is-on .c-chip__count {
+  opacity: 1;
+}
+
+/* A1: in Cook View the primary fill is the light teal (#2dd4bf), where white text is 1.9:1; the button text takes
+   the dark ink made for that fill (9:1). The red and amber buttons keep white. */
+:root.theme-kitchen .c-btn-primary:not(.c-btn-primary--danger, .c-btn-primary--warning) {
+  color: var(--color-on-primary-strong);
+}
+
+/* Plan 824: a link styled as a button never shows the browser underline, also on hover and focus. */
+a[class*=c-btn],
+a[class*=c-btn]:hover,
+a[class*=c-btn]:focus-visible {
+  text-decoration: none;
+}
+
+/* ==== Plan 888 — a field error takes no room ====
+   A message under a box never moves the boxes around it. With no inset values the message keeps the place it would
+   have had in a block parent, without taking room (the Human's CSS). The rules below place it in the parents where
+   that is not enough; the table in scripts/test/style-888.test.mjs records every use. */
+.c-field-error {
+  position: absolute;
+  font-size: 0.75rem;
+  padding-block-start: 0.65rem;
+  inline-size: max-content;
+  max-inline-size: 100%;
+}
+
+/* Last child of its parent: under the parent's bottom edge (a flex or grid parent would put an out-of-flow child
+   at its top). One tight line: 0.75rem. */
+:where(:has(> .c-field-error:last-child)) {
+  position: relative;
+}
+
+.c-field-error:last-child {
+  inset-block-start: 100%;
+  inset-inline-start: 0;
+  margin-block: 0;
+  padding-block-start: 0;
+  line-height: 1;
+}
+
+/* app-form-field draws its hint after a projected message, and a row of chips holds two messages: each goes under
+   the whole field, the second one line lower. */
+:where(app-form-field, .primary-chip-wrapper):has(> .c-field-error) {
+  position: relative;
+}
+
+:is(app-form-field, .primary-chip-wrapper) > .c-field-error {
+  inset-block-start: 100%;
+  inset-inline-start: 0;
+  margin-block: 0;
+  padding-block-start: 0;
+  line-height: 1;
+}
+
+.primary-chip-wrapper > .c-field-error + .c-field-error {
+  inset-block-start: calc(100% + 0.875rem);
+}
+
+/* A one-column flex or grid parent, the message first, last or between: it stays in the flow at its own place with
+   no height, and a negative margin cancels the one gap it adds, so nothing before or after it moves. Its line shows
+   in the space under the box before it. The doubled class beats a component's own rule on the message
+   (`.pb-kinds > p`, `.timeline-error`). */
+:is(.c-input-stack,
+.c-stack,
+.c-modal-fields,
+.c-list,
+.fx,
+.inquiry-field,
+.invoice-strip,
+.join-page__form,
+.knowledge-form,
+.mm-user-ai,
+.nr-body,
+.pb-card,
+.pb-fields,
+.pb-kinds,
+.rb,
+.recipe-name-wrap,
+.rm-row__form,
+.team-form,
+.timeline-body) > .c-field-error.c-field-error {
+  position: static;
+  inline-size: auto;
+  block-size: 0;
+  overflow: visible;
+  margin-block: calc(-1 * var(--field-error-gap, 0px)) 0;
+  padding-block-start: 0;
+  line-height: 1;
+}
+
+/* The gap each of those parents puts between its children. */
+.c-input-stack > .c-field-error,
+.inquiry-field > .c-field-error {
+  --field-error-gap: 0.5rem;
+}
+
+.c-stack > .c-field-error {
+  --field-error-gap: var(--stack-gap, var(--space-2));
+}
+
+.mm-user-ai > .c-field-error {
+  --field-error-gap: var(--space-1);
+}
+
+:is(.invoice-strip, .join-page__form, .knowledge-form, .nr-body, .pb-kinds, .team-form, .timeline-body) > .c-field-error {
+  --field-error-gap: var(--space-3);
+}
+
+.rm-row__form > .c-field-error {
+  --field-error-gap: 0.875rem;
+}
+
+.fx > .c-field-error {
+  --field-error-gap: 1rem;
+}
+
+:is(.c-modal-fields, .pb-card, .pb-fields) > .c-field-error {
+  --field-error-gap: var(--space-4);
+}
+
+.rb > .c-field-error {
+  --field-error-gap: var(--space-2);
+}
+
+/* A list row's message sits across the row's bottom edge, inside the two rows' cell padding. */
+:is(.c-list) > .c-field-error {
+  --field-error-gap: 0.125rem;
+}
+
+/* A line of the same height that only replaces another line, or a status shown when the page opens, keeps its
+   room: showing it moves nothing. */
+.c-input-stack > .nb-line.c-field-error.c-field-error,
+.join-page__form > .c-field-error.c-field-error[role=status] {
+  margin-block: 0;
+  padding-block-start: 0.25rem;
+  block-size: auto;
+  line-height: inherit;
+}
+
+/* A horizontal scroll strip: the message is one more cell at the strip's end, after every field. */
+.dish-data .c-field-error.c-field-error {
+  position: static;
+  order: 1;
+  align-self: center;
+  inline-size: auto;
+  padding-block-start: 0;
+}
+
+/* Where the next element is closer than one line of message, the room is always there, with or without it. */
+.scaling-box > .scaling-row,
+app-hours-editor .hours-editor .hours-row-edit,
+app-client-form .c-input-stack,
+.fda-body > app-form-field:has(> .form-field__hint) {
+  margin-block-end: 1rem;
+}
+
+.timeline-body {
+  row-gap: var(--space-3);
+}
+
+/* Plan 895: the row hover reaches every cell, also those inside the display:contents carousel hosts (a descendant
+   selector, not a child one). It comes after the older child-only hover rule above and wins by order. */
+:is(.c-list-row--link) .c-list-body-cell {
+  cursor: pointer;
+}
+
+.c-list-row:is(:hover, :focus-within):not(.is-selected) .c-list-body-cell {
+  background: var(--bg-glass-hover);
+}
+
+/* A changed-cost row (plan 884) stays light red on hover, a little stronger, never the normal hover colour. */
+.c-list-row--changed:is(:hover, :focus-within):not(.is-selected) .c-list-body-cell {
+  background: color-mix(in srgb, var(--color-danger) 12%, var(--bg-danger-subtle));
+}
+
+/* Plan 902: the list-row hover colour. `--bg-glass-hover` is white in the light theme, the same as a resting cell, so a
+   hovered row did not change. A soft tint of the primary colour over the glass; the kitchen dark theme keeps its own
+   lighter glass. */
+:root {
+  --bg-list-row-hover: color-mix(in srgb, var(--color-primary) 7%, var(--bg-glass));
+}
+
+:root.theme-kitchen {
+  --bg-list-row-hover: var(--bg-glass-hover);
+}
+
+/* Every cell of the hovered row, the carousel's measured cells included (a descendant selector: they sit one level
+   down in a display:contents host). Comes after the plan 895 rule and wins by order. */
+.c-list-row:is(:hover, :focus-within):not(.is-selected) .c-list-body-cell {
+  background: var(--bg-list-row-hover);
+}
+
+/* An unfinished or invalid row is one tint in every cell (the rules near .c-list-body-cell above); on hover the same
+   tint a little darker, never the plain hover colour. */
+.c-list-row.row--incomplete:is(:hover, :focus-within):not(.is-selected) .c-list-body-cell {
+  background: color-mix(in srgb, var(--color-warning) 14%, var(--bg-warning-soft));
+}
+
+.c-list-row.row--invalid:is(:hover, :focus-within):not(.is-selected) .c-list-body-cell {
+  background: color-mix(in srgb, var(--color-danger) 14%, var(--bg-glass));
+}
+
+/* Plan 973: the chip floor («never under 11px») is a token of the type scale, so a chip's size is on the scale. Tabs,
+   filters and removable chips keep --fs-sm. */
+:root {
+  --fs-chip: max(var(--fs-xs), 11px);
+}
+
+.c-chip:not(.c-chip--tab, .c-chip--filter, .c-chip--removable) {
+  font-size: var(--fs-chip);
+}
+
+/* Plan 973: the list header's search box is a fingertip target too (the header's own narrow step); the input fills
+   the box. */
+@container page-header (max-width: 640px) {
+  app-page-header .ph-search .c-input-wrapper {
+    min-block-size: var(--tap);
+    padding-block: 0;
+  }
+  app-page-header .ph-search .c-input-wrapper input {
+    align-self: stretch;
+    min-block-size: var(--tap);
+    margin-block: 0;
+  }
+}
+/* Plan 973: the filter panel's header and clear button, and the pagination buttons, are fingertip-sized up to the
+   tablet. */
+@media (max-width: 1023px) {
+  .c-filter-category-header,
+  .c-filter-clear,
+  .c-pagination-controls .c-btn-ghost--sm {
+    min-block-size: var(--tap);
+  }
+}
+/* Plan 970: a tab chip and the top bar's icon buttons (support, sign out, bell) are finger-sized targets on a tablet
+   and a phone. */
+@media (max-width: 1023px) {
+  .c-chip--tab {
+    min-block-size: var(--tap);
+  }
+  .header-nav .c-icon-btn {
+    inline-size: var(--tap);
+    block-size: var(--tap);
+    flex: 0 0 auto;
+    min-inline-size: var(--tap);
+  }
+}
+/* Plan 978: text, date, time and select boxes, icon buttons, primary and ghost buttons and tap chips are fingertip-sized
+   up to the tablet step; the rem rules above (2.75rem is 41px at the phone root) stay and lose by order. */
+@media (max-width: 1023px) {
+  .c-input,
+  .c-select {
+    min-block-size: var(--tap);
+  }
+  .c-icon-btn {
+    inline-size: var(--tap);
+    block-size: var(--tap);
+  }
+  .c-btn-primary,
+  .c-btn-ghost,
+  .c-chip--toggle,
+  .c-chip--tap {
+    min-block-size: var(--tap);
+  }
+}
+/* Plan 977: equipment quick edit - three scaling number boxes, separate with a gap; one column on a phone (moved to the end: styles.scss is append-only). */
+.inline-edit-grid--scaling {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+@media (max-width: 599px) {
+  .inline-edit-grid--scaling {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Plan 989: a stat tile's title, number and note have no browser margins, and a tile taller than its content keeps its
+   rows at the top (added at the end: the part above the plan 720 marker is frozen). The hero still spreads over its
+   height, or this unlayered rule would beat .perf__lead. */
+:where(.c-stat-tile) {
+  align-content: start;
+}
+
+:where(.c-stat-tile--hero) {
+  align-content: space-between;
+}
+
+.c-stat-tile__label {
+  margin: 0;
+}
+
+.c-stat-tile__value {
+  margin: 0;
+}
+
+.c-stat-tile__note {
+  margin: 0;
+}
+
+/* Plan 990: in a form the column gap sets the rhythm; the 1 rem of the filter-panel toggle group is not added on top. */
+app-form-field .c-chip-group:has(> .c-chip--toggle),
+:is(.c-form-page) .c-chip-group:has(> .c-chip--toggle) {
+  padding-block: 0;
+}
+
+/* Plan 999: the day schedule prints its title and full list (the global print rule hides everything else). The app
+   frame around it takes no room, so the title sits at the top of the first sheet and a long day flows on. */
+@media print {
+  app-day-schedule-page,
+  app-day-schedule-page * {
+    visibility: visible;
+  }
+  app-day-schedule-page {
+    position: static;
+    background: #fff;
+  }
+  app-day-schedule-page .c-page {
+    display: block;
+    padding: 0;
+  }
+  body:has(app-day-schedule-page) :is(app-header, app-tab-chips, app-acting-banner, app-hero-fab, app-user-msg) {
+    display: none !important;
+  }
+  body:has(app-day-schedule-page) :is(app-server-waking-banner, app-update-banner) {
+    display: none !important;
+  }
+  body:has(app-day-schedule-page) .app-content {
+    display: block;
+    padding: 0;
+  }
+}
+/* Plan 992: a one-letter tab chip and the arrow-only pagination button are a fingertip wide too. */
+@media (max-width: 1023px) {
+  .c-chip--tab,
+  .c-pagination-controls .c-btn-ghost--sm {
+    min-inline-size: var(--tap);
+  }
+}
+/* Plan 1000: the space under a page and its list card (added at the end: the part above the plan 720 marker is
+   frozen). On a phone it is the bottom bar; a small phone keeps less. Popups still read --bottom-bar-h. */
+@media (max-width: 599px) {
+  :root {
+    --page-end-bar: var(--bottom-bar-h);
+  }
+}
+@media (max-width: 389px) {
+  :root {
+    --page-end-bar: calc(1.5rem + env(safe-area-inset-bottom, 0px));
+  }
+}
+/* Plan 1004: a tablet keeps the round button's lane too (3.5rem button + 0.75rem gap + 0.5rem air). It has no
+   bottom bar, so its end space is only the safe area and a little air. */
+@media (min-width: 600px) and (max-width: 1023px) {
+  :root {
+    --fab-lane: 4.75rem;
+    --page-end-bar: calc(env(safe-area-inset-bottom, 0px) + var(--space-1));
+  }
+}

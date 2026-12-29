@@ -1,0 +1,900 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>סיור בלוח הבקרה</title>
+<link rel="stylesheet" href="app.css">
+<style>
+.header-nav {
+  position: sticky;
+  top: 0;
+  z-index: 160;
+  display: flex;
+  align-items: center;
+  height: 3.875rem;
+  padding-inline: 1.5rem;
+  padding-block: 0;
+  border-block-end: 1px solid var(--border-header);
+  box-shadow: var(--shadow-header);
+}
+.header-nav::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--bg-header);
+  backdrop-filter: var(--blur-nav);
+  -webkit-backdrop-filter: var(--blur-nav);
+  pointer-events: none;
+}
+.header-nav .mobile-menu-btn,
+.header-nav .mobile-close-btn {
+  display: none;
+}
+.header-nav ul {
+  display: none;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.header-nav .mobile-auth-section {
+  display: none;
+}
+
+.nav-pills {
+  --rail-gap: 0.125rem;
+  --rail-padding-block: 0;
+}
+
+.nav-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding-inline: 0.875rem;
+  padding-block: 0.5rem;
+  background: transparent;
+  color: var(--color-text-muted);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  white-space: nowrap;
+  text-decoration: none;
+  border: none;
+  border-radius: var(--radius-chip);
+  cursor: pointer;
+  transition: color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+}
+.nav-pill lucide-icon {
+  opacity: 0.7;
+  transition-property: opacity;
+  transition-duration: 0.18s;
+  transition-timing-function: ease;
+}
+.nav-pill:hover {
+  color: var(--color-text-main);
+  background: var(--bg-glass);
+}
+.nav-pill:hover lucide-icon {
+  opacity: 1;
+}
+.nav-pill.active {
+  background: linear-gradient(180deg, var(--color-active-a), var(--color-active-b));
+  color: var(--color-active-fg);
+  box-shadow: var(--shadow-active);
+}
+.nav-pill.active lucide-icon {
+  opacity: 1;
+}
+
+.auth-section {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex: 1;
+}
+
+.brand-section {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex: 1;
+}
+
+.brand-mark {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--color-text-main);
+  text-decoration: none;
+}
+.brand-mark img {
+  display: block;
+}
+
+.brand-mark__name {
+  font-size: var(--fs-md);
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+.user-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: nowrap;
+  padding-block: 0.25rem;
+  padding-inline: 0.25rem 0.625rem;
+  background: var(--bg-chrome);
+  border: 1px solid var(--border-chrome);
+  border-radius: var(--radius-full);
+  box-shadow: inset 0 1px 0 var(--border-glass-strong);
+  cursor: default;
+  transition: background 0.15s ease;
+}
+.user-chip:hover {
+  background: var(--bg-card-solid);
+}
+
+.user-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  min-width: 0;
+}
+
+.business-switcher {
+  max-inline-size: 10rem;
+}
+
+.business-name {
+  max-inline-size: 10rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--color-text-muted);
+  font-size: var(--fs-xs);
+  line-height: 1.2;
+}
+
+.avatar-img {
+  width: 2rem;
+  height: 2rem;
+  border: 2px solid var(--border-default);
+  border-radius: var(--radius-full);
+  object-fit: cover;
+  transition: box-shadow 0.2s ease;
+}
+.avatar-img:hover {
+  box-shadow: var(--shadow-glow);
+}
+
+.avatar-initials {
+  display: grid;
+  place-content: center;
+  width: 2rem;
+  height: 2rem;
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  border-radius: var(--radius-full);
+  flex-shrink: 0;
+}
+
+.avatar-wrapper {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
+.role-badge {
+  position: absolute;
+  bottom: -2px;
+  right: -2px;
+  display: grid;
+  place-content: center;
+  width: 1rem;
+  height: 1rem;
+  background: var(--color-primary);
+  color: var(--color-text-on-primary);
+  border: 1.5px solid var(--bg-card-solid);
+  border-radius: var(--radius-full);
+}
+.role-badge lucide-icon {
+  display: block;
+}
+
+.avatar-guest {
+  display: grid;
+  place-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  background: var(--bg-glass);
+  color: var(--color-text-muted);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-full);
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+}
+.avatar-guest:hover {
+  background: var(--bg-glass-hover);
+  color: var(--color-text-main);
+  box-shadow: var(--shadow-glow);
+}
+
+.auth-username-btn {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 1.75rem;
+  padding: 0;
+  background: transparent;
+  color: var(--color-text-muted);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  border: none;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+.auth-username-btn:hover {
+  color: var(--color-danger);
+}
+
+.auth-link {
+  display: inline-flex;
+  align-items: center;
+  padding-inline: 0.625rem;
+  padding-block: 0.375rem;
+  background: transparent;
+  color: var(--color-primary);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  text-decoration: none;
+  border: none;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+.auth-link:hover {
+  background: var(--color-primary-soft);
+}
+
+.bottom-nav {
+  display: none;
+}
+
+.mobile-nav-backdrop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 199;
+  pointer-events: none;
+}
+
+@media (min-width: 600px) and (max-width: 1023px) {
+  .header-nav {
+    height: 3.875rem;
+    flex-wrap: nowrap;
+    gap: 0.5rem;
+  }
+}
+@media (min-width: 600px) and (max-width: 1439px) {
+  .nav-pills {
+    flex: 0 1 auto;
+    min-inline-size: 0;
+  }
+  .nav-pill {
+    flex: 0 0 auto;
+  }
+  .auth-section,
+  .brand-section {
+    flex: 0 0 auto;
+  }
+}
+@media (min-width: 1024px) and (max-width: 1439px) {
+  .nav-pills {
+    margin-inline: auto;
+  }
+}
+@media (min-width: 600px) and (max-width: 1023px) {
+  .header-nav {
+    padding-inline: 1rem;
+  }
+  .nav-pill {
+    padding-inline: 0.625rem;
+    padding-block: 0.4375rem;
+    font-size: var(--fs-xs);
+    gap: 0.25rem;
+  }
+  .mobile-menu-btn {
+    display: none !important;
+  }
+  .bottom-nav {
+    display: none !important;
+  }
+}
+@media (max-width: 1023px) {
+  .brand-mark,
+  .nav-pill {
+    min-block-size: var(--tap);
+  }
+  .auth-username-btn {
+    justify-content: center;
+    min-inline-size: var(--tap);
+    min-block-size: var(--tap);
+  }
+  .user-meta {
+    flex-direction: row;
+    align-items: center;
+    gap: var(--space-2);
+  }
+}
+@media (min-width: 600px) and (max-width: 1023px) {
+  .auth-username-btn,
+  .business-name {
+    display: none;
+  }
+  .user-meta:not(:has(.business-switcher)) {
+    display: none;
+  }
+}
+@media (max-width: 599px) {
+  .header-nav {
+    display: none;
+  }
+  .mobile-nav-backdrop {
+    display: none !important;
+  }
+  .bottom-nav {
+    display: flex;
+    justify-content: space-around;
+    align-items: stretch;
+    position: fixed;
+    bottom: 0;
+    inset-inline: 0;
+    z-index: 200;
+    height: 3.5rem;
+    padding-inline: 0.25rem;
+    padding-block-end: env(safe-area-inset-bottom, 0);
+    background: var(--bg-tabbar);
+    backdrop-filter: var(--blur-glass);
+    -webkit-backdrop-filter: var(--blur-glass);
+    border-block-start: 1px solid var(--border-header);
+    box-shadow: var(--shadow-nav-footer);
+  }
+  .bottom-nav a,
+  .bottom-nav .bottom-nav__item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.1875rem;
+    flex: 1;
+    min-inline-size: 0;
+    min-block-size: 44px;
+    padding-block: 0.375rem;
+    color: var(--color-text-muted);
+    font-size: var(--fs-xs);
+    font-weight: 500;
+    text-decoration: none;
+    white-space: nowrap;
+    border-radius: var(--radius-sm);
+    transition: color 0.2s ease, background 0.2s ease;
+  }
+  .bottom-nav a lucide-icon,
+  .bottom-nav .bottom-nav__item lucide-icon {
+    flex-shrink: 0;
+    opacity: 0.65;
+    transition: opacity 0.2s ease, transform 0.2s var(--ease-spring);
+  }
+  .bottom-nav a:hover,
+  .bottom-nav .bottom-nav__item:hover {
+    color: var(--color-text-main);
+    background: var(--bg-glass);
+  }
+  .bottom-nav a:hover lucide-icon,
+  .bottom-nav .bottom-nav__item:hover lucide-icon {
+    opacity: 0.9;
+  }
+  .bottom-nav a.active,
+  .bottom-nav .bottom-nav__item.active {
+    color: var(--color-primary);
+    font-weight: 600;
+  }
+  .bottom-nav a.active lucide-icon,
+  .bottom-nav .bottom-nav__item.active lucide-icon {
+    opacity: 1;
+    transform: translateY(-1px);
+  }
+  .bottom-nav .bottom-nav__item {
+    inline-size: 100%;
+    font-family: inherit;
+    background: none;
+    padding-inline: 0;
+    border: none;
+    cursor: pointer;
+  }
+  .bottom-nav .bottom-nav__item .avatar-img,
+  .bottom-nav .bottom-nav__item .avatar-initials {
+    width: 22px;
+    height: 22px;
+  }
+  .bottom-nav .bottom-nav__item .avatar-img {
+    border-width: 1px;
+  }
+  .bottom-nav .bottom-nav__item .avatar-initials {
+    font-size: var(--fs-xs);
+  }
+  .bottom-nav .bottom-nav__label {
+    max-inline-size: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .bottom-nav .bottom-nav__profile {
+    position: relative;
+    display: flex;
+    flex: 1;
+    min-inline-size: 0;
+  }
+  .bottom-nav .profile-menu {
+    position: absolute;
+    inset-block-end: calc(100% + var(--space-2));
+    inset-inline-start: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    min-inline-size: 10rem;
+    background: var(--bg-tabbar);
+    backdrop-filter: var(--blur-glass);
+    -webkit-backdrop-filter: var(--blur-glass);
+    padding: var(--space-2);
+    border: 1px solid var(--border-chrome);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-nav);
+    animation: profile-menu-in 0.15s ease;
+  }
+  .bottom-nav .profile-menu__name {
+    color: var(--color-text-main);
+    font-size: var(--fs-xs);
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    padding-inline: var(--space-2);
+    padding-block: var(--space-1);
+  }
+  .bottom-nav .profile-menu__logout,
+  .bottom-nav .profile-menu__item {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    color: var(--color-text-main);
+    font-family: inherit;
+    font-size: var(--fs-xs);
+    background: none;
+    padding-inline: var(--space-2);
+    padding-block: var(--space-2);
+    border: none;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: color 0.2s ease, background 0.2s ease;
+  }
+  .bottom-nav .profile-menu__logout:hover,
+  .bottom-nav .profile-menu__item:hover {
+    color: var(--color-danger);
+    background: color-mix(in srgb, var(--color-danger) 8%, transparent);
+  }
+  .bottom-nav .profile-menu__item {
+    text-decoration: none;
+  }
+  .bottom-nav .profile-menu__item:hover {
+    color: var(--color-primary);
+    background: var(--color-primary-soft);
+  }
+  @keyframes profile-menu-in {
+    from {
+      opacity: 0;
+      transform: translateY(6px) scale(0.95);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+}
+.dashboard-overview {
+  max-inline-size: 75rem;
+  margin-inline: auto;
+  padding: 0;
+  padding-block-end: var(--space-6);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+/* Plan 979: an empty card host keeps no gap. */
+.dashboard-main > :empty {
+  display: none;
+}
+
+.dashboard-main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--space-4);
+}
+@media (max-width: 1023px) {
+  .kpi-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+@media (max-width: 599px) {
+  .kpi-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.kpi-icon--warning.c-stat-tile__icon {
+  color: var(--color-warning);
+}
+
+.kpi-icon--info.c-stat-tile__icon {
+  color: var(--color-info);
+}
+
+.kpi-grid > article {
+  grid-template-rows: auto auto 1fr auto;
+}
+
+.kpi-foot {
+  grid-row: 4;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-block-start: var(--space-2);
+  padding-block-start: var(--space-3);
+  border-block-start: 1px dashed var(--border-default);
+}
+
+.kpi-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  justify-content: center;
+  white-space: nowrap;
+}
+.kpi-link:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.kpi-link[aria-disabled=true] {
+  cursor: not-allowed;
+}
+.kpi-link[aria-disabled=true]:hover {
+  text-decoration: none;
+}
+
+@media (max-width: 1023px) {
+  .kpi-link {
+    min-block-size: var(--tap);
+  }
+}
+.activity-section {
+  padding: var(--space-5);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-glass);
+  background: var(--bg-glass-strong);
+  box-shadow: var(--shadow-glass);
+  backdrop-filter: var(--blur-glass);
+  -webkit-backdrop-filter: var(--blur-glass);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  max-block-size: 80dvh;
+  overflow: hidden;
+}
+
+.section-header h2 {
+  color: var(--color-text-main);
+}
+
+.activity-list-scroll-wrap {
+  overflow: clip;
+  border: 1px solid var(--border-glass);
+  border-radius: var(--radius-lg);
+  background: var(--bg-glass-strong);
+  position: relative;
+  flex: 1;
+  min-block-size: 0;
+}
+
+.activity-list {
+  --list-cols: auto auto minmax(0, 1fr) auto;
+  max-block-size: 70dvh;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.activity-list::-webkit-scrollbar {
+  display: none;
+}
+
+.activity-scroll-zone--top {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: 0;
+  z-index: 2;
+  block-size: var(--space-10);
+  pointer-events: none;
+}
+
+.activity-scroll-zone--bottom {
+  position: absolute;
+  inset-block-end: 0;
+  inset-inline: 0;
+  z-index: 2;
+  block-size: var(--space-10);
+  pointer-events: none;
+}
+
+.activity-scroll-indicator--top,
+.activity-scroll-indicator--bottom {
+  position: absolute;
+  inset-inline: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-block: var(--space-1);
+  min-block-size: var(--space-6);
+  background: linear-gradient(to bottom, var(--bg-glass-strong) 0%, transparent 100%);
+  color: var(--color-text-muted);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s var(--ease-smooth);
+}
+
+.activity-scroll-indicator--top {
+  inset-block-start: 0;
+  inset-block-end: auto;
+}
+
+.activity-scroll-indicator--bottom {
+  inset-block-start: auto;
+  inset-block-end: 0;
+  background: linear-gradient(to top, var(--bg-glass-strong) 0%, transparent 100%);
+}
+
+.activity-list-scroll-wrap:has(.activity-list.can-scroll-up) .activity-scroll-indicator--top {
+  opacity: 0.7;
+}
+
+.activity-list-scroll-wrap:has(.activity-list.can-scroll-down) .activity-scroll-indicator--bottom {
+  opacity: 0.7;
+}
+
+.act-time {
+  flex-shrink: 0;
+  font-size: var(--fs-xs);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-muted);
+  white-space: nowrap;
+}
+
+.act-text {
+  gap: var(--space-2);
+  min-inline-size: 0;
+  color: var(--color-text-muted);
+  font-size: var(--fs-sm);
+  white-space: nowrap;
+}
+.act-text lucide-icon {
+  flex-shrink: 0;
+  color: var(--color-primary);
+}
+
+.activity-name {
+  font-size: var(--fs-base);
+  font-weight: var(--fw-medium);
+  color: var(--color-text-main);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.act-changes-cell {
+  grid-column: 1/-1;
+  background: var(--bg-muted);
+}
+
+.act-changes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  inline-size: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.act-change {
+  display: grid;
+  grid-template-columns: minmax(5rem, 9rem) minmax(0, 1fr);
+  align-items: baseline;
+  gap: var(--space-3);
+  padding-block: var(--space-1);
+  font-size: var(--fs-sm);
+  line-height: 1.4;
+  color: var(--color-text-main);
+}
+.act-change + .act-change {
+  border-block-start: 1px dashed var(--border-row);
+}
+
+.act-change-label {
+  color: var(--color-text-muted);
+  font-weight: var(--fw-medium);
+}
+
+.act-change-values {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  min-inline-size: 0;
+}
+
+.act-old {
+  color: var(--color-text-muted);
+  text-decoration: line-through;
+  overflow-wrap: anywhere;
+}
+
+.act-arrow {
+  flex-shrink: 0;
+  color: var(--color-text-muted-light);
+}
+
+.act-new {
+  font-weight: var(--fw-semibold);
+  color: var(--color-primary-hover);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 599px) {
+  .dashboard-overview,
+  .dashboard-main {
+    gap: var(--space-3);
+  }
+}
+@layer components.setup-checklist-card {
+  .h-setup {
+    display: block;
+  }
+  .setup-card {
+    --stack-gap: var(--space-3);
+    padding: var(--space-4) var(--space-5);
+  }
+  .setup-card__progress {
+    color: var(--color-text-muted);
+    font-size: var(--fs-sm);
+  }
+  .setup-card__steps {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .setup-step {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    color: var(--color-text-main);
+    font-size: var(--fs-sm);
+  }
+  .setup-step--done {
+    color: var(--color-text-muted);
+  }
+  .setup-step__mark {
+    display: inline-flex;
+    flex-shrink: 0;
+    color: var(--color-success);
+  }
+  .setup-step__mark--open {
+    inline-size: 18px;
+    block-size: 18px;
+    border: 2px solid var(--border-strong);
+    border-radius: var(--radius-full);
+  }
+  .setup-step__count {
+    color: var(--color-text-muted);
+    font-size: var(--fs-xs);
+  }
+  .setup-step__optional {
+    color: var(--color-text-muted);
+    font-size: var(--fs-xs);
+  }
+  .setup-step__link {
+    display: inline-flex;
+    align-items: center;
+    padding-block: var(--space-1);
+    color: inherit;
+    font-weight: var(--fw-semibold);
+    text-decoration: none;
+  }
+  .setup-step__link:hover {
+    text-decoration: underline;
+  }
+  @media (max-width: 599px) {
+    .setup-step__link {
+      min-block-size: 44px;
+    }
+  }
+}
+
+body { margin: 0; background: var(--bg-body); font-family: var(--font-sans); }
+.mk-label { margin: 0; padding: var(--space-3) var(--space-4); background: var(--bg-muted); color: var(--color-text-secondary); font-size: var(--fs-base); }
+.mk-screen { position: relative; overflow: hidden; padding-block-end: 17rem; }
+.mk-screen .header-nav { position: relative; z-index: 1; }
+.mk-page { padding: var(--space-6) var(--space-4); }
+.mk-screen--center { padding-block-end: 0; }
+/* The dimmed page: the highlighted tile stays bright. */
+.mk-lit { position: relative; z-index: 5; box-shadow: 0 0 0 6px var(--bg-body), 0 0 0 200rem rgb(0 0 0 / 0.6); overflow: visible; }
+.mk-dim { position: absolute; inset: 0; z-index: 5; display: grid; place-items: center; padding: var(--space-4); background: rgb(0 0 0 / 0.6); }
+/* The step box: .c-tour in the app. */
+.c-tour { position: relative; box-sizing: border-box; inline-size: min(20rem, calc(100vw - 2rem)); padding: var(--space-4); border: 1px solid var(--border-default); border-radius: var(--radius-lg); background: var(--bg-body); box-shadow: var(--shadow-modal, 0 12px 32px rgb(0 0 0 / 0.25)); color: var(--color-text-main); text-align: start; }
+.c-tour--under { position: absolute; inset-block-start: calc(100% + 1.25rem); inset-inline-start: 0; z-index: 6; }
+.c-tour--under::before { content: ''; position: absolute; inset-block-start: -0.45rem; inset-inline-start: 2rem; inline-size: 0.8rem; block-size: 0.8rem; border-block-start: 1px solid var(--border-default); border-inline-start: 1px solid var(--border-default); background: var(--bg-body); transform: rotate(45deg); }
+[dir='rtl'] .c-tour--under::before { transform: rotate(-45deg) scaleX(-1) rotate(90deg); border: 0; }
+.c-tour__head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
+.c-tour__head h2 { margin: 0; font-size: var(--fs-lg); }
+.c-tour p { margin-block: var(--space-2) var(--space-4); font-size: var(--fs-base); line-height: 1.5; }
+.c-tour__foot { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
+.c-tour__count { color: var(--color-text-muted); font-size: var(--fs-sm); }
+.c-tour__nav { display: flex; gap: var(--space-2); }
+.c-tour__skip { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-block-start: var(--space-3); padding-block-start: var(--space-2); border-block-start: 1px solid var(--border-default); }
+.mk-note { padding: var(--space-4); color: var(--color-text-secondary); font-size: var(--fs-base); }
+.mk-note li { margin-block: var(--space-2); }
+</style>
+</head>
+<body>
+<p class="mk-label">צעד 1: פתיחה, באמצע המסך</p>
+<div class="mk-screen mk-screen--center"><div class="h-header"><nav class="header-nav" dir="rtl"><div class="auth-section">
+<div class="user-chip"><div class="avatar-wrapper"><span class="avatar-initials">ד</span></div><div class="user-meta"><button type="button" class="auth-username-btn">דנה</button><span class="business-name">מסעדת הדגמה</span></div><button type="button" class="c-icon-btn" aria-label="יציאה מכל המכשירים"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg></button></div>
+<button type="button" class="c-icon-btn" aria-label="סיור בעמוד"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg></button><button type="button" class="c-icon-btn" aria-label="דיווח על בעיה"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22z"/></svg></button><button type="button" class="c-icon-btn" aria-label="התראות"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/><path d="M3.3 15.3A1 1 0 0 0 4 17h16a1 1 0 0 0 .7-1.7C19.4 14 18 12.5 18 8A6 6 0 0 0 6 8c0 4.5-1.4 6-2.7 7.3"/></svg></button></div>
+<div class="nav-pills" style="display:flex"><a class="nav-pill active" href="#">לוח בקרה</a><a class="nav-pill" href="#">מלאי</a><a class="nav-pill" href="#">ספר מתכונים</a></div>
+<div class="brand-section"><a class="brand-mark" href="#"><span class="brand-mark__name">foodCo</span></a></div></nav></div><div class="mk-page"><div class="h-dash"><div class="dashboard-overview" dir="rtl"><main class="dashboard-main"><div class="h-setup"><section class="setup-card c-stack c-glass-panel"><header class="c-card-head"><span class="c-card-head__icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4M12 16h4M8 11h.01M8 16h.01"/></svg></span><h3 class="c-card-head__title">הקמת העסק</h3><span class="c-card-head__end setup-card__progress">1 מתוך 3</span><button type="button" class="c-btn-ghost--sm">הסתר</button></header>
+<ul class="setup-card__steps c-stack"><li class="setup-step setup-step--done"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg><span class="setup-step__label">ספק ראשון</span></li><li class="setup-step"><span class="setup-step__mark setup-step__mark--open"></span><a class="setup-step__link" href="#">5 מוצרים עם מחיר</a></li><li class="setup-step"><span class="setup-step__mark setup-step__mark--open"></span><a class="setup-step__link" href="#">מתכון ראשון</a></li></ul></section></div>
+<section class="kpi-grid"><article class="c-stat-tile kpi-tile"><div class="c-stat-tile__top"><span class="c-stat-tile__icon "><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 21.7a2 2 0 0 0 2 0l7-4a2 2 0 0 0 1-1.7V8a2 2 0 0 0-1-1.7l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.7z"/><path d="M12 22V12"/><path d="m3.3 7 8.7 5 8.7-5"/></svg></span><h2 class="c-stat-tile__label">סה"כ מוצרים</h2></div><p class="c-stat-tile__value">12</p><div class="kpi-foot"><button type="button" class="c-btn-ghost--sm kpi-link">צפייה במלאי<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button><button type="button" class="c-btn-ghost--sm kpi-link">הוסף מוצר</button></div></article><article class="c-stat-tile kpi-tile"><div class="c-stat-tile__top"><span class="c-stat-tile__icon "><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></svg></span><h2 class="c-stat-tile__label">סה"כ מתכונים/מנות</h2></div><p class="c-stat-tile__value">4</p><div class="kpi-foot"><button type="button" class="c-btn-ghost--sm kpi-link">צפייה בספר מתכונים<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button></div></article><article class="c-stat-tile kpi-tile"><div class="c-stat-tile__top"><span class="c-stat-tile__icon kpi-icon--warning"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.7 18-8-14a2 2 0 0 0-3.5 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg></span><h2 class="c-stat-tile__label">מלאי נמוך</h2></div><p class="c-stat-tile__value">2</p><div class="kpi-foot"><button type="button" class="c-btn-ghost--sm kpi-link">צפייה במלאי<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button></div></article><article class="c-stat-tile kpi-tile"><div class="c-stat-tile__top"><span class="c-stat-tile__icon kpi-icon--info"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></span><h2 class="c-stat-tile__label">מתכונים/מנות לא מאושרים</h2></div><p class="c-stat-tile__value">1</p><div class="kpi-foot"><button type="button" class="c-btn-ghost--sm kpi-link">צפייה בספר מתכונים<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button></div></article></section></main></div></div></div><div class="mk-dim"><div class="c-tour " role="dialog" aria-label="ברוכים הבאים ל-foodCo" dir="rtl">
+<div class="c-tour__head"><h2>ברוכים הבאים ל-foodCo</h2><button type="button" class="c-icon-btn" aria-label="סגור"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></div>
+<p>סיור של דקה יראה לכם מאיפה מתחילים. אפשר לדלג בכל רגע.</p>
+<div class="c-tour__foot"><span class="c-tour__count">1 מתוך 6</span><span class="c-tour__nav"><button type="button" class="c-btn-primary">הבא</button></span></div>
+<div class="c-tour__skip"><button type="button" class="c-btn-ghost--sm">דלג על הסיור</button><button type="button" class="c-btn-ghost--sm">אל תציגו לי סיורים</button></div></div></div></div>
+<p class="mk-label">צעד 3: אריח המוצרים מודגש, והתיבה מתחתיו</p>
+<div class="mk-screen"><div class="h-header"><nav class="header-nav" dir="rtl"><div class="auth-section">
+<div class="user-chip"><div class="avatar-wrapper"><span class="avatar-initials">ד</span></div><div class="user-meta"><button type="button" class="auth-username-btn">דנה</button><span class="business-name">מסעדת הדגמה</span></div><button type="button" class="c-icon-btn" aria-label="יציאה מכל המכשירים"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg></button></div>
+<button type="button" class="c-icon-btn" aria-label="סיור בעמוד"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg></button><button type="button" class="c-icon-btn" aria-label="דיווח על בעיה"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22z"/></svg></button><button type="button" class="c-icon-btn" aria-label="התראות"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/><path d="M3.3 15.3A1 1 0 0 0 4 17h16a1 1 0 0 0 .7-1.7C19.4 14 18 12.5 18 8A6 6 0 0 0 6 8c0 4.5-1.4 6-2.7 7.3"/></svg></button></div>
+<div class="nav-pills" style="display:flex"><a class="nav-pill active" href="#">לוח בקרה</a><a class="nav-pill" href="#">מלאי</a><a class="nav-pill" href="#">ספר מתכונים</a></div>
+<div class="brand-section"><a class="brand-mark" href="#"><span class="brand-mark__name">foodCo</span></a></div></nav></div><div class="mk-page"><div class="h-dash"><div class="dashboard-overview" dir="rtl"><main class="dashboard-main"><div class="h-setup"><section class="setup-card c-stack c-glass-panel"><header class="c-card-head"><span class="c-card-head__icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4M12 16h4M8 11h.01M8 16h.01"/></svg></span><h3 class="c-card-head__title">הקמת העסק</h3><span class="c-card-head__end setup-card__progress">1 מתוך 3</span><button type="button" class="c-btn-ghost--sm">הסתר</button></header>
+<ul class="setup-card__steps c-stack"><li class="setup-step setup-step--done"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg><span class="setup-step__label">ספק ראשון</span></li><li class="setup-step"><span class="setup-step__mark setup-step__mark--open"></span><a class="setup-step__link" href="#">5 מוצרים עם מחיר</a></li><li class="setup-step"><span class="setup-step__mark setup-step__mark--open"></span><a class="setup-step__link" href="#">מתכון ראשון</a></li></ul></section></div>
+<section class="kpi-grid"><article class="c-stat-tile kpi-tile mk-lit"><div class="c-stat-tile__top"><span class="c-stat-tile__icon "><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 21.7a2 2 0 0 0 2 0l7-4a2 2 0 0 0 1-1.7V8a2 2 0 0 0-1-1.7l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.7z"/><path d="M12 22V12"/><path d="m3.3 7 8.7 5 8.7-5"/></svg></span><h2 class="c-stat-tile__label">סה"כ מוצרים</h2></div><p class="c-stat-tile__value">12</p><div class="kpi-foot"><button type="button" class="c-btn-ghost--sm kpi-link">צפייה במלאי<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button><button type="button" class="c-btn-ghost--sm kpi-link">הוסף מוצר</button></div><div class="c-tour c-tour--under" role="dialog" aria-label="המוצרים שלכם" dir="rtl">
+<div class="c-tour__head"><h2>המוצרים שלכם</h2><button type="button" class="c-icon-btn" aria-label="סגור"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></div>
+<p>המוצרים הם הבסיס לכל מתכון. מכאן מוסיפים מוצר או פותחים את המלאי.</p>
+<div class="c-tour__foot"><span class="c-tour__count">3 מתוך 6</span><span class="c-tour__nav"><button type="button" class="c-btn-ghost--sm">הקודם</button><button type="button" class="c-btn-primary">הבא</button></span></div>
+<div class="c-tour__skip"><button type="button" class="c-btn-ghost--sm">דלג על הסיור</button></div></div></article><article class="c-stat-tile kpi-tile"><div class="c-stat-tile__top"><span class="c-stat-tile__icon "><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></svg></span><h2 class="c-stat-tile__label">סה"כ מתכונים/מנות</h2></div><p class="c-stat-tile__value">4</p><div class="kpi-foot"><button type="button" class="c-btn-ghost--sm kpi-link">צפייה בספר מתכונים<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button></div></article><article class="c-stat-tile kpi-tile"><div class="c-stat-tile__top"><span class="c-stat-tile__icon kpi-icon--warning"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.7 18-8-14a2 2 0 0 0-3.5 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg></span><h2 class="c-stat-tile__label">מלאי נמוך</h2></div><p class="c-stat-tile__value">2</p><div class="kpi-foot"><button type="button" class="c-btn-ghost--sm kpi-link">צפייה במלאי<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button></div></article><article class="c-stat-tile kpi-tile"><div class="c-stat-tile__top"><span class="c-stat-tile__icon kpi-icon--info"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></span><h2 class="c-stat-tile__label">מתכונים/מנות לא מאושרים</h2></div><p class="c-stat-tile__value">1</p><div class="kpi-foot"><button type="button" class="c-btn-ghost--sm kpi-link">צפייה בספר מתכונים<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button></div></article></section></main></div></div></div></div>
+<section class="mk-note"><strong>לא חלק מהמסך: מה קורה בלחיצה</strong><ul>
+<li>"הבא" ו"הקודם" עוברים בין הצעדים. בצעד האחרון כתוב "סיום".</li>
+<li>"דלג על הסיור", ה-X, מקש Escape ולחיצה על האזור הכהה סוגרים את הסיור, והוא לא יחזור.</li>
+<li>"אל תציגו לי סיורים" סוגר ומסמן את כל הסיורים כנצפו.</li>
+<li>הכפתור החדש עם סימן השאלה בכותרת מפעיל את הסיור שוב. בטלפון הוא בתוך תפריט הפרופיל.</li>
+<li>"3 מתוך 6" הוא טקסט בלבד. בזמן הסיור אי אפשר ללחוץ על האריח המודגש.</li>
+</ul></section>
+</body>
+</html>

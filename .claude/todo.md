@@ -310,3 +310,22 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 - [ ] A6: Tell the person who corrected whether the assistant already uses it
 - [ ] A7: Keep the inbox filter when a chat is opened
 - [ ] A8: Prove it on the page and in the maps
+
+### Plan 1031 — First-time guide: tour engine and the dashboard tour
+- [ ] A1: Add the package
+- [ ] A2: Remember seen tours on the user (server)
+- [ ] A3: Tour types and registry (client)
+- [ ] A4: `TourService`
+- [ ] A5: The look
+- [ ] A6: Anchors and the header button
+- [ ] A7: Texts
+- [ ] A8: Registry
+- [ ] A9: The `[ui]` test
+
+### Plan 1032 — First-time guide: inventory and recipe builder tours
+- [ ] A1: Inventory anchors
+- [ ] A2: Recipe builder anchors
+- [ ] A3: The two tours
+- [ ] A4: Texts
+- [ ] A5: Registry
+- [ ] A6: The `[ui]` tests
