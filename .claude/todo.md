@@ -269,6 +269,7 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 - [ ] Sync kit v3.14.0 (released 2026-12-24) in ../foodVibe1.0-kitsync, merge the sync PR on the Human's `merge #N`
 - [ ] Kit: `next-plan-number.mjs` ignores 4-digit plan numbers (suggested 1000 when 1000–1003 existed); run-panel discovery lesson already sent to the kit brain
 - [ ] Inbox: the conversation list scrolls with the page, not inside its own area (seen by run D4/D6, older than plan 1001)
+- [ ] Uptime: start a missed nightly backup by itself when the newest one is older than 26 h (the one piece of closed #767 not on main; code on branch fix/uptime-quiet-hours-backup-selfheal)
 - [ ] Stop wt-1's servers (served orch/style-fixes-1) and remove ../foodVibe1.0-orch-merge-style-fixes-1 once the grade above is done
 
 ### Plan 1020 — Claude works as an AI provider, and buttons it cannot serve are blurred with the reason
