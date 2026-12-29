@@ -17,7 +17,7 @@ import { builderMarker } from './lib/db-write.mjs'
 import { mockupState, setPass, withApproval, SETTINGS, SHOWN } from './lib/mockups.mjs'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
-const WIDTHS = [].concat(["360x740","375x667","390x844","430x932","600x960","768x1024","1024x768","1440x900"]).filter(Boolean)
+const WIDTHS = [].concat(["360x740","390x844","600x960","1024x768","1440x900"]).filter(Boolean)
 const SHEET = '.claude/sessions/mockups-sheet.html'
 const numberOf = (plan) => /(\d{1,4})(?:-[^\\/]*)?\.plan\.md$/.exec(plan)?.[1] ?? basename(plan)
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
