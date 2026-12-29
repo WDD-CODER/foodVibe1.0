@@ -72,6 +72,16 @@ describe('on-hand', () => {
 })
 
 describe('POST /counts', () => {
+  it('converts a counted box by the supplier it belongs to and keeps the supplier on the line', async () => {
+    await product('salmon', 'b1', { purchaseOptions: [
+      { unitSymbol: 'ארגז', conversionRate: 5, supplierIds: ['a'] },
+      { unitSymbol: 'ארגז', conversionRate: 10, supplierIds: ['b'] },
+    ] })
+    const res = await post(OWNER, body([{ ...line('salmon', 2, 'ארגז'), supplierId: 'b' }]))
+    expect(res.status).toBe(201)
+    expect(res.body.lines[0]).toMatchObject({ unit: 'ארגז', supplierId: 'b', baseQuantity: 20 })
+  })
+
   it('answers 400 UNIT_NOT_CONVERTIBLE with the line index and stores nothing', async () => {
     const res = await post(OWNER, body([line('flour', 1, 'kg'), line('rice', 1, 'liter')]))
     expect(res.status).toBe(400)

@@ -74,6 +74,13 @@ describe('FormatQuantityPipe', () => {
     expect(result.length).toBeGreaterThan(0)
   })
 
+  it('never renders a small amount as 0', () => {
+    expect(pipe.transform(0.0004)).toBe('0.0004')
+    expect(pipe.transform(0.00023456)).toBe('0.00023')
+    expect(pipe.transform(0.004)).toBe('0.004')
+    expect(pipe.transform(0)).toBe('0')
+  })
+
   it('renders 1.1 as decimal fallback', () => {
     const result = pipe.transform(1.1)
     expect(result).not.toContain('½')

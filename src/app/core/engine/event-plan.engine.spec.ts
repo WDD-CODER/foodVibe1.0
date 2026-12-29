@@ -410,6 +410,62 @@ describe('computeEventPlan supplier choice and moves (plan 536)', () => {
     })
   })
 
+  it('a price choice wins over a move that no longer fits, and a chosen supplier is not marked automatic', () => {
+    const event = {
+      ...makeEvent([{ recipeId: 'salad', derivedPortions: 1 }]),
+      supplierMoves: [
+        { productId: 'onion', fromSupplierId: 'gone', toSupplierId: 'grocery' },
+        { productId: 'onion', fromSupplierId: 'average', toSupplierId: 'shuk' }
+      ]
+    }
+    const [line] = computeEventPlan(makeInput(event, [onion()], [salad])).rawLines
+    expect(line.supplierId).toBe('shuk')
+    expect(line.isAutoSupplier).toBeUndefined()
+    expect(plan(makeEvent([{ recipeId: 'salad', derivedPortions: 1 }])).rawLines[0].isAutoSupplier).toBeTrue()
+  })
+
+  it('an unpicked item keeps a move saved from the supplier that is cheapest per kg, and only that one', () => {
+    const at = (fromSupplierId: string, dishes: string[]) => ({
+      ...makeEvent(dishes.map((recipeId) => ({ recipeId, derivedPortions: 1 }))),
+      supplierMoves: [{ productId: 'onion', fromSupplierId, toSupplierId: 'grocery' }]
+    })
+    // Saved before moves of unpicked items had their own key: david was the automatic supplier
+    const saved = plan(at('david', ['salad']))
+    expect(saved.rawLines[0]).toEqual(
+      jasmine.objectContaining({ supplierId: 'grocery', movedFrom: 'david', moveKeys: ['david'], lineCost: 5 })
+    )
+    expect(saved.eventFoodCost).toBe(5)
+    // Left by a dish that picked shuk: never the automatic supplier
+    expect(plan(at('shuk', ['salad'])).rawLines[0]).toEqual(
+      jasmine.objectContaining({ supplierId: 'david', movedFrom: null })
+    )
+    // A dish picks david now, so the move is that dish's
+    const pickDavid = { ...soup, ingredients: [{ ...productIng('onion', 2, 'kg', 'בצל'), supplierId: 'david' }] }
+    const both = computeEventPlan(makeInput(at('david', ['soup', 'salad']), [onion()], [pickDavid, salad]))
+    expect(both.rawLines.map((l) => [l.supplierId, l.buyQty])).toEqual([
+      ['grocery', 2],
+      ['david', 1]
+    ])
+  })
+
+  it('joining a picked and an unpicked line of one supplier keeps each dish cost', () => {
+    const pickDavid = { ...soup, ingredients: [{ ...productIng('onion', 2, 'kg', 'בצל'), supplierId: 'david' }] }
+    const p = computeEventPlan(
+      makeInput(
+        makeEvent([
+          { recipeId: 'soup', derivedPortions: 1 },
+          { recipeId: 'salad', derivedPortions: 1 }
+        ]),
+        [onion()],
+        [pickDavid, salad]
+      )
+    )
+    expect(p.rawLines.length).toBe(1)
+    // 2 kg at david's 4 + 1 kg at the average 5
+    expect(p.dishCosts.map((d) => d.cost)).toEqual([8, 5])
+    expect(p.rawLines[0]).toEqual(jasmine.objectContaining({ supplierId: 'david', buyQty: 3, lineCost: 13 }))
+  })
+
   it('a prep sub-recipe line keeps its own supplier', () => {
     const prep = makeRecipe({
       _id: 'prep',
@@ -427,6 +483,66 @@ describe('computeEventPlan supplier choice and moves (plan 536)', () => {
     const p = computeEventPlan(makeInput(makeEvent([{ recipeId: 'd', derivedPortions: 1 }]), [onion()], [prep, dish]))
     expect(p.rawLines[0]).toEqual(jasmine.objectContaining({ supplierId: 'grocery', lineCost: 15 }))
   })
+})
+
+describe('computeEventPlan with hidden prices (plan 1028)', () => {
+  const onion = makeProduct({
+    _id: 'onion',
+    nameHebrew: 'בצל',
+    baseUnit: 'kg',
+    // Cheapest first: the order in which the server sends them to staff.
+    sources: [
+      { supplierId: 'david', price: 4, addedAt: 0 },
+      { supplierId: 'grocery', price: 5, addedAt: 0 },
+      { supplierId: 'shuk', price: 6, addedAt: 0 }
+    ]
+  })
+  const hidden = {
+    ...onion,
+    sources: onion.sources.map(({ price: _price, ...rest }) => rest as (typeof onion.sources)[number])
+  }
+  const soup = makeRecipe({
+    _id: 'soup',
+    nameHebrew: 'מרק',
+    recipeType: 'dish',
+    ingredients: [{ ...productIng('onion', 2, 'kg', 'בצל'), supplierId: 'shuk' }]
+  })
+  const salad = makeRecipe({
+    _id: 'salad',
+    nameHebrew: 'סלט',
+    recipeType: 'dish',
+    ingredients: [productIng('onion', 1, 'kg', 'בצל')]
+  })
+  type Moves = { productId: string; fromSupplierId: string; toSupplierId: string }[]
+  const linesOf = (product: typeof onion, supplierMoves: Moves) =>
+    computeEventPlan(
+      makeInput(
+        {
+          ...makeEvent([
+            { recipeId: 'soup', derivedPortions: 1 },
+            { recipeId: 'salad', derivedPortions: 1 }
+          ]),
+          supplierMoves
+        },
+        [product],
+        [soup, salad]
+      )
+    ).rawLines.map((l) => ({ supplierId: l.supplierId, movedFrom: l.movedFrom, buyQty: l.buyQty, cost: l.lineCost }))
+
+  const cases: [string, Moves][] = [
+    ['no move', []],
+    ['a move', [{ productId: 'onion', fromSupplierId: 'shuk', toSupplierId: 'grocery' }]],
+    ['a price choice', [{ productId: 'onion', fromSupplierId: 'average', toSupplierId: 'grocery' }]],
+    ['a stored average choice', [{ productId: 'onion', fromSupplierId: 'average', toSupplierId: 'average' }]]
+  ]
+
+  for (const [name, moves] of cases) {
+    it(`sends each line to the same supplier as the plan with prices: ${name}`, () => {
+      const priced = linesOf(onion, moves)
+      const staff = linesOf(hidden, moves)
+      expect(staff).toEqual(priced.map((l) => ({ ...l, cost: null })))
+    })
+  }
 })
 
 describe('computeEventPlan purchase unit choice (plan 930)', () => {

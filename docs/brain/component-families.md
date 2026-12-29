@@ -346,7 +346,7 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 ### supplier-picker — pick one of a product's suppliers for a line
 
 - Status: stable (plan 536)
-- Use: `src/app/shared/supplier-picker/` · `app-supplier-picker` (inputs `product`, `value`, `canEdit`; output `picked`). Fixed popover placed with `placeInViewport`.
+- Use: `src/app/shared/supplier-picker/` · `app-supplier-picker` (inputs `product`, `value`, `canEdit`, `qty` = the base-unit amount to buy, so «cheapest» counts whole packs; output `picked`). Fixed popover placed with `placeInViewport`.
 - When: a line may be bought from one of several priced suppliers and the owner chooses.
 - Pack section inside app-supplier-prices (plan 843): toggle "אריזה אצל הספק" with pack size, name, price, code and supplier name per supplier row; the maths is `reconcilePack`.
 - Known copies: none.
@@ -459,7 +459,7 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 ### reorder-quantity-box — the suggested look and the "set by you" mark of the reorder quantity box (plan 968)
 
 - Status: stable — plan 968
-- Use: page-local `.reorder__qty`, `.reorder__box--suggested`, `.reorder__box--typed` and `.reorder__qty-mark` in `src/app/pages/inventory/components/reorder/reorder.component.scss`.
+- Use: `.c-input` on the box, with page-local `.reorder__qty`, `.reorder__box--suggested`, `.reorder__box--typed` and `.reorder__qty-mark` in `src/app/pages/inventory/components/reorder/reorder.component.scss`.
 - Pieces: src/app/pages/inventory/components/reorder/reorder.component.html.
 - When: the reorder quantity box only — a suggestion until the chef types, then a mark that returns it to the suggestion.
 - Known copies: none.
@@ -588,6 +588,8 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - Plan 881: `server/migrations/0013-supplier-packs-to-purchase-options.js` — supplier packs to purchase units; the shape of migration 0011 (dry run, `--write=yes`, `--verify=yes`).
 - Plan 883: `recipe-units.util.ts` (`src/app/core/utils/`: `recipeUnitsOf`) — the units a recipe or dish declares (yield unit, then its yield conversions), for a quantity picker.
 - Plan 927: `recipe-row-units.util.ts` (`src/app/core/utils/`: `defaultRowUnit`, `rowUnitsFor`) — a recipe row's start unit (the product's base unit, never a pack) and its unit list (base, gram↔kg or ml↔liter partner, pack units without the English-only unnamed ones).
+- `product-line-cost.util.ts` (`src/app/core/utils/`: `lineInBase`, `lineToBuy`, `recipeLineCost`, `recipeLineCostAt`, `lineNeedsSupplier`, `isLineCostEstimated`, `boughtCost`, `trimYield`) — the one rule for what a product line costs and how much food it is, by the supplier it belongs to, used by the recipe page, the event, the stock variance and the waste value; a weight or volume in a recipe is after trimming, a counted unit (1 fish, 1 box) is as bought, and so is a shelf amount (`boughtCost`). `cost-parity.spec.ts` in `src/app/core/engine/` holds the recipe page and the event to the same numbers.
+- A unit's size by supplier: `toBase(…, supplierId)`, `purchaseOptionFor`, `optionOfSupplier`, `optionSoldBy`, `unitSizesDiffer`, `unitNeedsSupplier` in `shared/schemas/units/to-base.ts` (app and server); `unitPicksFor` and `unitPickLabel` in `src/app/core/utils/stock-count.util.ts` build a unit list that names the supplier when sizes differ (stock count, waste).
 - Plan 889: `supplier-unit.util.ts` (`src/app/core/utils/`: `purchaseOptionFor`, `supplierUnitOf`, `convertLineAmount`, `pricedSupplierIds`, `sharedSymbolSupplierIds`) — the one purchase-unit lookup that knows suppliers (`purchaseOptions[].supplierIds`) and the same food quantity in another unit; converts only through the shared `optionRateInBase` / `isUnitRecognised`. Use it instead of `purchaseOptions.find(o => o.unitSymbol === unit)`.
 - Plan 864: `sales-import.util.ts` (guess columns, read dates and quantities, link names, sum per day) — pure, spec-covered; reads files through `import-file.util.ts`.
 - Status: stable
@@ -1722,7 +1724,7 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 ### stock-offset — counted stock taken off a purchase list (plan 854)
 
 - Status: stable — plan 854
-- Use: `applyStockOffset(cards, onHand, ignoredProductIds, now)`, `nothingToOrder(card)` and `STOCK_STALE_DAYS` in `src/app/core/utils/stock-offset.util.ts`; pure. Callers: the supplier orders sheet (`SupplierOrdersComponent`, rows from `StockCountService.loadOnHand()`); the merged purchase list (plan 850) must make the same one call.
+- Use: one event's orders with the stock off are `buildOrdersAfterStock(plan, products, suppliers, t, stock)` (sheet, planning snapshot), a unit's are `mergePurchases`: both set the supplier nobody chose for what is left to buy. A list that names a supplier but keeps whole amounts (shopping trip, prep sheets by supplier) reads its plan through `plansAfterStock`. Inside them: `applyStockOffset(cards, onHand, ignoredProductIds, now, taken, products)`, `stockTakenByOthers`, `nothingToOrder(card)` and `STOCK_STALE_DAYS` in `src/app/core/utils/stock-offset.util.ts`; pure. Callers: the supplier orders sheet (`SupplierOrdersComponent`, rows from `StockCountService.loadOnHand()`); the merged purchase list (plan 850) must make the same one call.
 - Pieces: src/app/core/utils/stock-offset.util.ts.
 - When: anything that shows or sends what to buy and should respect the last count — call it on the cards; never subtract stock in a second place.
 - Known copies: none.

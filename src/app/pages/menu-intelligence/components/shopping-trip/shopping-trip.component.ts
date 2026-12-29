@@ -4,6 +4,7 @@ import { LucideAngularModule } from 'lucide-angular'
 import { TranslatePipe } from '@pipes/translation-pipe.pipe'
 import { EventPlanService } from 'src/app/core/engine/event-plan.service'
 import { buildShoppingTrip, type ShoppingTripLine } from 'src/app/core/utils/shopping-list-table.util'
+import { plansAfterStock, type StockInput } from 'src/app/core/utils/stock-offset.util'
 import { EmptyStateComponent } from 'src/app/shared/empty-state/empty-state.component'
 import { LoaderComponent } from 'src/app/shared/loader/loader.component'
 import { ModalShellComponent } from 'src/app/shared/modal-shell/modal-shell.component'
@@ -50,6 +51,8 @@ export class ShoppingTripComponent {
 
   // 2. INPUTS
   readonly eventId = input.required<string>()
+  /** The order sheet's stock, so both name the same supplier; the amounts here stay whole. */
+  readonly stock = input<Omit<StockInput, 'now'>>({ onHand: [] })
 
   // 3. OUTPUTS
   readonly close = output<void>()
@@ -69,13 +72,14 @@ export class ShoppingTripComponent {
   protected readonly trip_ = computed(() => {
     const event = this.event_()
     if (!event) return null
-    return buildShoppingTrip(
-      this.eventPlan_.planFor(event),
-      this.kitchenState_.products_(),
-      this.kitchenState_.suppliersById_(),
-      event.shopping,
-      this.t_
+    const suppliersById = this.kitchenState_.suppliersById_()
+    const [plan] = plansAfterStock(
+      [this.eventPlan_.planFor(event)],
+      this.kitchenState_.productsById_(),
+      suppliersById,
+      this.stock()
     )
+    return buildShoppingTrip(plan, this.kitchenState_.products_(), suppliersById, event.shopping, this.t_)
   })
   protected readonly progress_ = computed(() => {
     const trip = this.trip_()

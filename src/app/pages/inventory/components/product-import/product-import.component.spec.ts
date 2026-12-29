@@ -1486,6 +1486,122 @@ describe('ProductImportComponent', () => {
         expect(sentVatIncluded()).toBeTrue()
       })
 
+      describe('goods with no VAT', () => {
+        const box = () => byId<HTMLInputElement>('import-vat-zero')!
+        const sentFlag = () => (apply.calls.mostRecent().args[1] as { vatZeroRated?: boolean }[])[0].vatZeroRated
+        const fresh = () => ({ ...row('כרישה', 10), category: 'vegetables' })
+
+        it('fresh produce keeps its printed price and is sent as bought with no VAT', async () => {
+          await setup(of({ rows: [], truncated: false }))
+          await read([fresh()], { vatIncluded: true })
+          expect(box().checked).toBeTrue()
+          expect(byId('import-vat-net')).toBeNull()
+          await save()
+          expect(sentPrice()).toBe(10)
+          expect(sentFlag()).toBeTrue()
+        })
+
+        it('the owner can say that the line carries VAT', async () => {
+          await setup(of({ rows: [], truncated: false }))
+          await read([fresh()], { vatIncluded: true })
+          box().click()
+          fixture.detectChanges()
+          expect(byId('import-vat-net')?.textContent).toContain('8.47')
+          await save()
+          expect(sentFlag()).toBeFalse()
+        })
+
+        it('other goods send no mark', async () => {
+          await setup(of({ rows: [], truncated: false }))
+          await read([row('עגבנייה', 118)], { vatIncluded: true })
+          expect(box().checked).toBeFalse()
+          await save()
+          expect(sentFlag()).toBeUndefined()
+        })
+
+        describe('a printed VAT of 0 over goods that are not fresh', () => {
+          const header = { vatIncluded: true, vatAmount: 0, total: 1118 }
+          const sentFlags = () =>
+            (apply.calls.mostRecent().args[1] as { vatZeroRated?: boolean }[]).map((r) => r.vatZeroRated)
+          const tap = (id: string) => {
+            byId<HTMLButtonElement>(id)!.click()
+            fixture.detectChanges()
+          }
+
+          it('marks nothing by itself: it asks, and saving with no answer sends the rows unmarked', async () => {
+            await setup(of({ rows: [], truncated: false }))
+            await read([fresh(), row('סבון', 118)], header)
+            expect(all('import-vat-zero').map((b) => (b as HTMLInputElement).checked)).toEqual([true, false])
+            expect(byId('import-zero-vat')).not.toBeNull()
+            await save()
+            expect(sentFlags()).toEqual([true, undefined])
+          })
+
+          it('one tap says that nothing on the invoice carries VAT', async () => {
+            await setup(of({ rows: [], truncated: false }))
+            await read([fresh(), row('סבון', 118), row('מגבות', 5)], header)
+            tap('import-zero-vat-yes')
+            expect(byId('import-zero-vat')).toBeNull()
+            expect(byId('import-vat-net')).toBeNull()
+            await save()
+            expect(sentFlags()).toEqual([true, true, true])
+          })
+
+          it('one tap says that these goods carry VAT; the fresh ones stay free of it', async () => {
+            await setup(of({ rows: [], truncated: false }))
+            await read([fresh(), row('סבון', 118)], header)
+            tap('import-zero-vat-no')
+            expect(byId('import-zero-vat')).toBeNull()
+            expect(byId('import-vat-net')?.textContent).toContain('100')
+            await save()
+            expect(sentFlags()).toEqual([true, false])
+          })
+
+          it('fresh goods only, or a printed total that holds the VAT: no question', async () => {
+            await setup(of({ rows: [], truncated: false }))
+            await read([fresh()], header)
+            expect(byId('import-zero-vat')).toBeNull()
+            readInvoice.and.resolveTo(
+              readResult([row('סבון', 5)], {
+                header: { vatIncluded: false, vatAmount: 0, total: 1180 },
+                printed: [{ name: 'סבון', lineTotal: 1000 }]
+              } as never)
+            )
+            await choosePhoto('import-photo-upload-input', receiptFile())
+            expect(byId('import-zero-vat')).toBeNull()
+          })
+        })
+
+        it('the printed totals show that the prices include VAT when the invoice does not say', async () => {
+          await setup(of({ rows: [], truncated: false }))
+          readInvoice.and.resolveTo(
+            readResult([row('סבון', 1180)], {
+              header: { vatAmount: 180, total: 1180 },
+              printed: [{ name: 'סבון', lineTotal: 1180 }]
+            } as never)
+          )
+          await choosePhoto('import-photo-upload-input', receiptFile())
+          expect(byId('import-vat-net')?.textContent).toContain('1,000')
+        })
+
+        it('says when the printed VAT does not fit the marks', async () => {
+          const printed = [
+            { name: 'כרישה', lineTotal: 1000 },
+            { name: 'סבון', lineTotal: 500 }
+          ]
+          const rows = [fresh(), { ...row('סבון', 5), category: 'vegetables' }]
+          await setup(of({ rows: [], truncated: false }))
+          readInvoice.and.resolveTo(
+            readResult(rows, { header: { vatIncluded: false, vatAmount: 90, total: 1590 }, printed } as never)
+          )
+          await choosePhoto('import-photo-upload-input', receiptFile())
+          expect(byId('import-vat-gap')).not.toBeNull()
+          ;(all('import-vat-zero')[1] as HTMLInputElement).click()
+          fixture.detectChanges()
+          expect(byId('import-vat-gap')).toBeNull()
+        })
+      })
+
       it('a business with dealer type patur is not netted', async () => {
         await setup(of({ rows: [], truncated: false }))
         storedSettings = { dealerType: 'patur' } as unknown as Record<string, number>

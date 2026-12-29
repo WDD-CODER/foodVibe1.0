@@ -63,6 +63,16 @@ describe('a receipt', () => {
     expect(await statusOf('o1')).toBe('received')
   })
 
+  it('reads a box by the supplier of the order: 1 box of s1 is 10 kg, not the 5 kg of another supplier', async () => {
+    await product('salmon', 'b1', { purchaseOptions: [
+      { unitSymbol: 'ארגז', conversionRate: 5, supplierIds: ['s2'] },
+      { unitSymbol: 'ארגז', conversionRate: 10, supplierIds: ['s1'] },
+    ] })
+    await order('o1', { lines: [{ productId: 'salmon', name: 'סלמון', unit: 'kg', buyQty: 10, purchase: { unit: 'ארגז', count: 1 } }] })
+    const r = await post(OWNER, { orderId: 'o1', lines: [line(0, 1)] })
+    expect(r.body.receipt.lines[0]).toMatchObject({ unit: 'ארגז', baseQuantity: 10 })
+  })
+
   it('a partial one moves to partially_received and a second receipt covers the rest', async () => {
     await order()
     const a = await post(OWNER, { orderId: 'o1', lines: [line(0, 8), line(1, 4), line(2, 2)] })

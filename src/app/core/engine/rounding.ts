@@ -1,9 +1,12 @@
 import { UNIT_ALIASES } from '../utils/recipe-cost.constants'
 
-/** Every decimal rounding goes through here (Number.EPSILON is too small: 93.745 * 100 is 9374.4999…). */
+/**
+ * Every decimal rounding goes through here (Number.EPSILON is too small: 93.745 * 100 is 9374.4999…).
+ * A half goes away from 0, so a loss is rounded like a profit.
+ */
 function roundTo(n: number, decimals: number): number {
   const f = 10 ** decimals
-  return Math.round(Number((n * f).toPrecision(15))) / f
+  return (Math.sign(n) * Math.round(Number(Math.abs(n * f).toPrecision(15)))) / f
 }
 
 /** Portions of a dish are whole: float noise (1.1 * 1.1 * 100) is dropped first, then rounded up. */
@@ -24,6 +27,9 @@ export function roundMoney(n: number): number {
 /**
  * Display quantity: kg/liter up to 2 decimals, gram/ml whole, anything else rounded up.
  * More than 1000 gram becomes kg, more than 1000 ml becomes liter.
+ * A small amount is never shown as 0: below 0.1 kg/liter an amount that 2 decimals would change is written in
+ * gram/ml, and below 1 gram/ml it keeps 2 decimals (at least 0.01).
+ * The server's copy is server/utils/order-text.js (pinned by server/test/order-text.test.js).
  */
 export function formatQty(qty: number, unit: string): { qty: number; unit: string } {
   const trimmed = (unit ?? '').trim()
@@ -35,23 +41,29 @@ export function formatQty(qty: number, unit: string): { qty: number; unit: strin
   } else if (key === 'ml' && q > 1000) {
     q = q / 1000
     key = 'liter'
+  } else if ((key === 'kg' || key === 'liter') && q > 0 && q < 0.1 && roundTo(q, 2) !== roundTo(q, 6)) {
+    q = q * 1000
+    key = key === 'kg' ? 'gram' : 'ml'
   }
   if (key === 'kg' || key === 'liter') return { qty: roundTo(q, 2), unit: key }
-  if (key === 'gram' || key === 'ml') return { qty: Math.round(q), unit: key }
+  if (key === 'gram' || key === 'ml') {
+    const small = q > 0 && q < 1
+    return { qty: small ? Math.max(0.01, roundTo(q, 2)) : Math.round(roundTo(q, 6)), unit: key }
+  }
   return { qty: Math.ceil(roundTo(q, 6)), unit: trimmed }
 }
 
 /**
  * Plan 942 — the cook view's exact amount: kg becomes whole grams, liter whole ml; any other unit is unchanged.
- * An amount that would round to 0 stays in its own unit.
+ * Less than half a gram keeps 2 decimals (at least 0.01), so it is never written as 0.
  */
 export function cookAmount(qty: number, unit: string): { qty: number; unit: string } {
   const trimmed = (unit ?? '').trim()
   const key = UNIT_ALIASES[trimmed] ?? trimmed
   const small = key === 'kg' ? 'gram' : key === 'liter' ? 'ml' : null
+  if (!small) return { qty, unit }
   const whole = Math.round(roundTo(qty * 1000, 6))
-  if (!small || (whole === 0 && qty > 0)) return { qty, unit }
-  return { qty: whole, unit: small }
+  return { qty: whole === 0 && qty > 0 ? Math.max(0.01, roundTo(qty * 1000, 2)) : whole, unit: small }
 }
 
 /** `₪1,234.50`; a loss is `-₪51.60`, and an amount that rounds to zero carries no minus. */

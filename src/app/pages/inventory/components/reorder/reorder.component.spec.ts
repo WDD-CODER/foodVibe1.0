@@ -426,6 +426,30 @@ describe('ReorderComponent', () => {
     })
   })
 
+  it('plan 1028: staff, who get no prices, can save and send a supplier card, with no ₪ on the page', async () => {
+    money.set(false)
+    const sources = [{ supplierId: 's1' }, { supplierId: 's2' }] as Product['sources']
+    products.set([product('p1', 'קמח', 's1', { sources })])
+    suppliers.set([supplier('s1', 'ירקות כהן', { minOrderMov: 500 }), supplier('s2', 'שמנים לוי')])
+    await setup([counted('p1', 4)])
+    expect(all('reorder-card-name').map((c) => c.textContent)).toEqual(['ירקות כהן'])
+    expect(q('reorder-save')).not.toBeNull()
+    expect(q('reorder-send')).not.toBeNull()
+    expect(el().textContent).not.toContain('₪')
+    await click('reorder-send')
+    const saved: NewPurchaseOrder = createOrder.calls.mostRecent().args[0]
+    expect(saved.supplierId).toBe('s1')
+    expect(saved.expectedTotal).toBeUndefined()
+    expect(saved.lines[0].expectedPrice).toBeUndefined()
+  })
+
+  it('plan 1028: the quantity box has the look of the app fields', async () => {
+    products.set([product('p1', 'קמח', 's1')])
+    suppliers.set([supplier('s1', 'ירקות כהן')])
+    await setup([counted('p1', 4)])
+    expect(q('reorder-qty')?.classList).toContain('c-input')
+  })
+
   it('a sent order counts as on order, so the line is no longer asked for', async () => {
     products.set([product('p1', 'קמח', 's1')])
     suppliers.set([supplier('s1', 'ירקות כהן')])

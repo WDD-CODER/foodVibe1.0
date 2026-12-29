@@ -1,9 +1,9 @@
 /**
- * Kit brain documents — turns a run's `status.json`, the grade rows and the Planner's toil lines into the documents the
+ * Kit brain documents — turns a run's `status.json` and the Planner's toil lines into the documents the
  * kit's private store keeps (core/docs/agent/kit-brain.md §Schema). No network and no model call: scripts/brain.mjs sends
  * what this file builds, and tools/brain-query.mjs reads it back.
  *
- *   import { digestRun, gradeDocs, toilDocs, lessonDoc, planStageDocs, soloDoc, signature, redact, tokensForRun } from './lib/brain-doc.mjs'
+ *   import { digestRun, toilDocs, lessonDoc, planStageDocs, soloDoc, signature, redact, tokensForRun } from './lib/brain-doc.mjs'
  *
  * Every document is deterministic: the same `status.json` gives the same `_id` and the same fields (no wall clock),
  * so a second send of the same run is a no-op in the store (E11000 = already there). Every string passes through
@@ -18,8 +18,8 @@ import { pathToFileURL } from 'node:url'
 import { PATTERNS } from '../pre-commit-secret-scan.mjs'
 
 export const SCHEMA = 1
-export const COLLECTIONS = ['runs', 'plans', 'grades', 'events', 'toil', 'lessonsIn', 'planStages', 'solo', 'cards', 'notes']
-export const EVENT_KINDS = ['park', 'timeout', 'env-fail', 'flake', 'runner-retry', 'model-fallback', 'main-check-dropped', 'stuck', 'final-gate-fail']
+// `grades` is no longer written; the name stays so a document an older kit queued can still go out.
+export const COLLECTIONS = ['runs', 'plans', 'grades', 'events', 'toil', 'lessonsIn', 'planStages', 'solo']
 export const PHASES = ['readiness', 'building', 'gate', 'checks', 'ui', 'merge', 'finalGate']
 const MAX_STRING = 2000
 const sha = (s, n = 8) => createHash('sha256').update(String(s)).digest('hex').slice(0, n)
@@ -300,46 +300,6 @@ export function soloDoc(record, { root, host } = {}) {
     ...head(ctx, 'solo', '-'), kind: 'solo', lane: record?.lane === 'fast' ? 'fast' : 'regular', plan: record?.plan ?? null,
     wallMinutes: num(record?.wallMinutes), gateSeconds: num(record?.gateSeconds), reviewMinutes: num(record?.reviewMinutes), tokens: num(record?.tokens),
   }
-}
-
-/** One document per grade row of `docs/brain/decision-grades.jsonl` (rows of `run` only, or all rows when run is null). */
-export function gradeDocs(rows, { root, run = null, host } = {}) {
-  const info = projectInfo(root)
-  return rows.filter((r) => r && r.id && (run === null || r.run === run)).map((r) => {
-    const ctx = { ...info, run: r.run, machine: machineId(host) }
-    return {
-      ...head(ctx, 'grade', r.id),
-      plan: r.plan ?? null, id: r.id, type: r.type ?? null, kind: r.kind ?? null, text: redact(r.text ?? '').slice(0, 400),
-      triageVerdict: r.triageVerdict ?? 'none', triageRecommendation: redact(r.triageRecommendation ?? '').slice(0, 200), confidence: r.confidence ?? null,
-      humanVerdict: r.humanVerdict ?? null, humanChoice: redact(r.humanChoice ?? '').slice(0, 300), source: r.source ?? null, date: r.date ?? null,
-      kitVersion: r.kitVersion ?? info.kitVersion,
-    }
-  })
-}
-
-/**
- * The card outcomes of decision-log.mjs cards (docs/brain/card-outcomes.jsonl) as `cards` documents: one per run (or
- * ship-<NNN>), plan and card; `_id` `<project>:<run>:cards:<plan>-<card>`. The card text is redacted.
- */
-export function cardDocs(rows, { root, host } = {}) {
-  const info = projectInfo(root)
-  return rows.filter((r) => r && Number.isInteger(r.card)).map((r) => ({
-    ...head({ ...info, run: r.run || `ship-${r.plan ?? '-'}`, machine: machineId(host) }, 'cards', `${r.plan ?? '-'}-${r.card}`),
-    plan: r.plan ?? null, card: r.card, cardKind: r.kind ?? null, outcome: r.outcome ?? null, note: redact(r.note ?? '').slice(0, 300),
-    text: redact(r.text ?? '').slice(0, 400), date: r.date ?? null, kitVersion: r.kitVersion ?? info.kitVersion,
-  }))
-}
-
-/**
- * The Human's free-text notes of decision-log.mjs note (docs/brain/validation-notes.jsonl) as `notes` documents, kept as
- * given but redacted; `_id` `<project>:<run>:notes:<date>-<8 hex of the text>` (a resend is idempotent).
- */
-export function noteDocs(rows, { root, host } = {}) {
-  const info = projectInfo(root)
-  return rows.filter((r) => r && typeof r.text === 'string' && r.text.trim()).map((r) => ({
-    ...head({ ...info, run: r.run || (r.plan ? `ship-${r.plan}` : '-'), machine: machineId(host) }, 'notes', `${r.date ?? '-'}-${sha(r.text)}`),
-    plan: r.plan || null, text: redact(r.text).slice(0, MAX_STRING), date: r.date ?? null, kitVersion: r.kitVersion ?? info.kitVersion,
-  }))
 }
 
 /** The Planner's by-hand lines after a run (at most 8): { step, minutes, script: "yes"|"no" }. */

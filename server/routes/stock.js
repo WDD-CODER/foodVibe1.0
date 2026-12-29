@@ -60,9 +60,9 @@ async function convertLines(req, lines) {
     seen.add(l.productId)
     const product = byId.get(l.productId)
     if (!product) return { error: { error: 'UNKNOWN_PRODUCT', line } }
-    const result = toBase(l.quantity, l.unit, product, rates)
+    const result = toBase(l.quantity, l.unit, product, rates, l.supplierId)
     if (result === null || !Number.isFinite(result) || result < 0) return { error: { error: 'UNIT_NOT_CONVERTIBLE', line } }
-    out.push({ productId: l.productId, quantity: l.quantity, unit: l.unit, baseQuantity: Math.round(result * 1e6) / 1e6 })
+    out.push({ productId: l.productId, quantity: l.quantity, unit: l.unit, ...(l.supplierId && { supplierId: l.supplierId }), baseQuantity: Math.round(result * 1e6) / 1e6 })
   }
   return { lines: out }
 }

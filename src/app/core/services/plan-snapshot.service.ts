@@ -6,10 +6,10 @@ import type { EventPlan } from '../engine/event-plan.types'
 import { EventPlanService } from '../engine/event-plan.service'
 import { buildPlanSnapshot } from '../engine/plan-snapshot'
 import { computePortions } from '../engine/portions'
-import { applyStockOffset } from '../utils/stock-offset.util'
-import { buildSupplierOrders } from '../utils/supplier-orders.util'
+import { buildOrdersAfterStock, stockTakenByOthers } from '../utils/stock-offset.util'
 import { BusinessService } from './business.service'
 import { KitchenStateService } from './kitchen-state.service'
+import { MenuEventDataService } from './menu-event-data.service'
 import { TranslationService } from './translation.service'
 
 /** A plan the caller already computed; only a full one (with its raw lines) is used as is. */
@@ -25,6 +25,7 @@ const hasRawLines = (plan: LivePlan): plan is EventPlan => Array.isArray(plan.ra
 export class PlanSnapshotService {
   private readonly eventPlan_ = inject(EventPlanService)
   private readonly kitchenState_ = inject(KitchenStateService)
+  private readonly menuEventData_ = inject(MenuEventDataService)
   private readonly business_ = inject(BusinessService)
   private readonly translation_ = inject(TranslationService)
 
@@ -38,14 +39,20 @@ export class PlanSnapshotService {
     const portions = computePortions({ ...event, _id: '_id' in event ? event._id : '' }, this.kitchenState_.recipes_())
     const settings = this.business_.business_()?.settings ?? DEFAULT_PRICING_SETTINGS
     const pricing = computeEventPricing(full, toPricingEvent(event, portions), settings)
-    const orders = buildSupplierOrders(
+    // Plan 925: the order card with the counted stock taken off (sheet default: stock on, nothing put back to full).
+    const now = Date.now()
+    // A snapshot is stored when ordering starts, so its event is an approved one (its stage may still be the old one).
+    const self = { ...event, _id: '_id' in event ? event._id : '', stage: 'ordering' as const }
+    const taken = stockTakenByOthers(onHand, [self], this.menuEventData_.allMenuEvents_(), (e) =>
+      e === self ? full : this.eventPlan_.planFor(e)
+    )
+    const orders = buildOrdersAfterStock(
       full,
       this.kitchenState_.productsById_(),
       this.kitchenState_.suppliersById_(),
-      (key) => this.translation_.translate(key)
+      (key) => this.translation_.translate(key),
+      { onHand, now, taken }
     )
-    // Plan 925: the order card with the counted stock taken off (sheet default: stock on, nothing put back to full).
-    const now = Date.now()
-    return buildPlanSnapshot(applyStockOffset(orders.cards, onHand, new Set(), now).cards, pricing, now)
+    return buildPlanSnapshot(orders.cards, pricing, now)
   }
 }

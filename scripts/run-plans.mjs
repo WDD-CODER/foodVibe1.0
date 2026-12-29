@@ -1,22 +1,23 @@
 /**
  * run-plans — the orchestrator as one script (docs/agent/orchestrator.md; the kit's ADR 0017). Builds,
- * gates, reviews and merges saved plans into the run branch `<orchestrator.runBranchPrefix><run>`; never the main branch.
+ * gates, merges and tests saved plans in the run branch `<orchestrator.runBranchPrefix><run>`; never the main branch.
  *
- *   node scripts/run-plans.mjs --run <name> --plans <NNN,NNN> [--concurrency 1|2|3] [--db local|remote] [--reviewer-mode gate|advisory]
+ *   node scripts/run-plans.mjs --run <name> --plans <NNN,NNN> [--concurrency 1|2|3] [--db local|remote]
  *   node scripts/run-plans.mjs --dry-run [--run <name>] --plans <NNN,NNN>
  *
  * Only two steps are model calls, each one headless `claude -p` (scripts/lib/claude-run.mjs): the builder
- * (.claude/agents/orch-builder.md, models.build; cwd = the plan's own folder) and the reviewer
- * (.claude/agents/plan-reviewer.md, its own model line; cwd = a read-only review folder at the checked head, no write
- * tool). Everything else is code: the readiness lint, the preflight, the run state (scripts/orch-state.mjs), the gate
+ * (.claude/agents/orch-builder.md, models.build; cwd = the plan's own folder) and the tester
+ * (.claude/agents/run-tester.md, orchestrator.testerModel; cwd = a throwaway folder at the tested commit), once on the
+ * finished run after its final gate. Everything else is code: the readiness lint, the preflight, the run state (scripts/orch-state.mjs), the gate
  * (lib/plan-gate.mjs), the merge and its pin (lib/plan-merge.mjs, `orch-state.mjs merge-verify`), the order and what a
  * park blocks (lib/run-order.mjs), the park teardown (`orch-state.mjs park` → plan-park.mjs) and the report
  * (`orch-state.mjs finish`).
  *
- * Per plan: builder → gate → review → merge. A failed gate or an enforced review STOP gets one fix round on the same
+ * Per plan: builder → gate → merge; a plan others build on, or that touches sign-in, data or shared parts, is tested alone
+ * before its merge. A failed gate or a fault the tester proved gets one fix round on the same
  * tier with the findings; a second failure with a new reason gets `handoff --reset-base` and one fresh judgment-tier
  * builder (INV-1); the same reason twice, or a failure after that, asks (orchestrator.maxFixRounds counts those rounds,
- * default 2). An ask — those, a builder's question, a review that could not run twice — is one file
+ * default 2). An ask — those, or a builder's question — is one file
  * (.claude/orchestrator-runs/<run>/asks/<NNN>-<n>.json): only its plan waits, and what it blocks is held; once the rest
  * ended the run polls for answers (while plans still build, every ASK_POLL_MS too), resumes an answered plan, and keeps waiting for an unanswered one (a note at ASK_WAIT_MIN,
  * then at most once an hour); only after ASK_PARK_MIN does it park. A park skips
@@ -27,11 +28,10 @@
  *
  * --dry-run prints the waves, each plan's readiness lint, the preflight result and the commands the run would run, and
  * calls no model (nothing is created). Without --concurrency, a wave's plans that may run together start while the PC has
- * room (lib/pc-room.mjs), at most orchestrator.concurrency at once; --concurrency forces a number, no room check. --reviewer-mode
- * overrides orchestrator.reviewerMode for one run. RUN_PLANS_CLAUDE (or --claude <bin>) replaces the `claude` command: tests pass a fake.
+ * room (lib/pc-room.mjs), at most orchestrator.concurrency at once; --concurrency forces a number, no room check. RUN_PLANS_CLAUDE (or --claude <bin>) replaces the `claude` command: tests pass a fake.
  * Writes .claude/orchestrator-runs/<run>/status.json (through orch-state.mjs, so `orch-state.mjs watch` works) and
  * calls.csv (one row per model call and per gate command). Last line: `RUN_PLANS_JSON {…}`.
- * Exit 0 = every plan merged, 2 = some parked or skipped, 1 = refused before the start (nothing was built).
+ * Exit 0 = every plan merged and the finished run tried, 2 = some parked or skipped, or not tried, 1 = refused before the start (nothing was built).
  */
 import { readFileSync, writeFileSync, existsSync, mkdirSync, appendFileSync, rmSync, readdirSync, renameSync } from 'node:fs'
 import { spawnSync } from 'node:child_process'
@@ -64,13 +64,16 @@ import { affectedTests, affectedCommand, usesNodeRunner, releaseTests } from './
 import { selectGate, entryOf, readCache, writeCache, cacheFileOf, focusedChecks, deferWholeSuites } from './lib/gate-select.mjs'
 import { createLive } from './lib/run-live.mjs'
 import { readContract, unansweredProposed, repeatedBehaviours } from './lib/product-defaults.mjs'
-import { review, blocking, problemLine } from './lib/plan-review.mjs'
+import { TEST_DIR, testPrompt, readTest, proveFaults, repeatOn, findingsFor, cleanFolder, earlyTestWhy, planOfFault, handChecks, settled, untestedLine } from './lib/run-test.mjs'
+import { readinessAsks, copyQaLogin } from './lib/readiness-asks.mjs'
+import { findOpenPlan } from './lib/plan-paths.mjs'
 import { mergePlan, orchState } from './lib/plan-merge.mjs'
 import { runOrder, unitsOf, afterPark, blockedBy, depGate } from './lib/run-order.mjs'
 import { createPool, measureRoom, roomProblem, ROOM_POLL_MS } from './lib/pc-room.mjs'
-import { mergePlanFile, planBranch, planBranchProblem, runNameProblem, startTier,humanOnlyAsk, ASK_KINDS, askCard, ASK_ID_RE, failingLines, NO_PLAN_FILE_NOTE, parseCalls } from './lib/orch-run.mjs'
-import { readinessAsks } from './lib/readiness-asks.mjs'
-import { splitBuilderChecks, DEFAULT_LIMITS, limitCheck, readState as readBuilderState, writeState as writeBuilderState } from './lib/builder-tests.mjs'
+import { mergePlanFile, planBranch, planBranchProblem, runNameProblem, startTier, NO_MOCKUP, humanOnlyAsk, ASK_KINDS, askCard, ASK_ID_RE, failingLines, NO_PLAN_FILE_NOTE, parseCalls, humanItems } from './lib/orch-run.mjs'
+import { mockupState, uncovered } from './lib/mockups.mjs'
+import { createHash } from 'node:crypto'
+import { splitBuilderChecks, isWholeSuite, DEFAULT_LIMITS, limitCheck, readState as readBuilderState, writeState as writeBuilderState } from './lib/builder-tests.mjs'
 import { ensureEnv, failingTree, depFolders, retryGit, dropScopeCommitsOnRef, repairWorktree, sleepSync } from './lib/orch-folders.mjs'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
@@ -148,9 +151,10 @@ const MAX_FIX_ROUNDS = Number(2) || 2
 const BUILDER_TESTS = "focused" === 'full' ? 'full' : 'focused'
 // orchestrator.limits: when a plan stops (lib/builder-tests.mjs DEFAULT_LIMITS holds the defaults)
 const LIMITS = { sameFailure: Number(3) || DEFAULT_LIMITS.sameFailure, shellTimeouts: Number(2) || DEFAULT_LIMITS.shellTimeouts, builderCalls: Number(5) || DEFAULT_LIMITS.builderCalls, builderMinutes: Number(120) || DEFAULT_LIMITS.builderMinutes }
-// Unset or anything but advisory: gate (a STOP parks after its fix round).
-const REVIEWER_MODE = "gate" === 'advisory' ? 'advisory' : 'gate'
-const REVIEWER_MODEL = "sonnet"
+const TESTER_MODEL = "sonnet" || 'sonnet'
+const TESTER_TIMEOUT_MIN = 40
+// How the tester starts the app: the project's dev command ('' = nothing to start).
+const DEV_COMMAND = String("start" ?? '').trim()
 const RATE_LIMIT_WAIT_MIN = Number(30) >= 0 ? Number(30) : 30
 const STALE_MIN = Number(10) || 10
 // What every plan may touch and what none may (the same lists scope-check.mjs renders), for the trusted scope check.
@@ -162,7 +166,7 @@ const HOTSPOTS = [
 // orchestrator.registries).
 const APPEND_ONLY = [...HOTSPOTS, "docs/brain/component-families.md" || 'docs/brain/component-families.md', "docs/brain/inventory.md" || 'docs/brain/inventory.md', ...[].concat(["server/db.js","server/app.js","server/constants/collections.js","shared/schemas/entities/index.ts","shared/schemas/money-fields.ts","**/breadcrumbs.md"])].filter(Boolean)
 const UPSTREAM = [].concat([]).filter(Boolean)
-const REVIEW_TIMEOUT_MIN = 10
+const VISUAL_TIMEOUT_MIN = 10
 // The per-plan visual check (lib/visual-check.mjs) is off; the style check runs once per run (/orchestrate step 5).
 const PER_PLAN_VISUAL = false
 const MAX_CONCURRENCY = 3
@@ -231,14 +235,17 @@ export function autoCommands(planText) {
 export function openDoneWhenItems(planText) {
   const out = []
   let inSection = false
-  for (const line of String(planText).replace(/\r\n/g, '\n').split('\n')) {
+  const lines = String(planText).replace(/\r\n/g, '\n').split('\n')
+  for (const [i, line] of lines.entries()) {
     if (/^#{1,6}\s/.test(line)) {
       inSection = DONE_WHEN_SECTION_RE.test(line)
       continue
     }
     if (!inSection) continue
     const m = /^\s*[-*]\s+(?:\[( |x|X)\]\s+)?\[(auto|ui)\]\s*(.*)$/.exec(line)
-    if (m && !/x/i.test(m[1] ?? '')) out.push({ tag: m[2], text: collapse(m[3]) })
+    // `wrapped`: the item goes on below its first line, which is all that is read here.
+    const next = lines[i + 1] ?? ''
+    if (m && !/x/i.test(m[1] ?? '')) out.push({ tag: m[2], text: collapse(m[3]), wrapped: next.trim() !== '' && !/^([-*]\s|#{1,6}\s)/.test(next) })
   }
   return out
 }
@@ -262,18 +269,26 @@ export function undoneItems(planText, notDone) {
       // Only a named item counts: its command, its opening words, or the whole note inside it — never shared words.
       return el.length >= 20 && low.includes(el)
     })
-    if (entry) found.push({ item: `[${item.tag}] ${item.text}`.slice(0, 200), reason: entry, tag: item.tag })
+    if (entry) found.push({ item: `[${item.tag}] ${item.text}`.slice(0, 200), reason: entry, tag: item.tag, wrapped: item.wrapped, commands: [...item.text.matchAll(/`([^`]+)`/g)].map((m) => collapse(m[1])).filter((c) => /[\s/]/.test(c)) })
   }
   return found
 }
 /**
  * The builder's undone items split in two: `fail`, the [auto] items, which fail the gate; `uiNotRun`, the [ui] items.
  * A builder's folder has no running app and no QA login, so it can write a [ui] spec but never run it: a [ui] item is a
- * note for the run's [ui] step and the Human, never a failure, a fix round or a tier change.
+ * note for the run's [ui] step and the Human, never a failure, a fix round or a tier change. `leftToGate`: an [auto] item
+ * whose every command is a whole suite the gate runs — the builder may not run it, so the gate's result decides.
  */
-export function undoneSplit(planText, notDone) {
+export function undoneSplit(planText, notDone, suiteConfig = {}) {
   const all = undoneItems(planText, notDone)
-  return { fail: all.filter((x) => x.tag !== 'ui'), uiNotRun: all.filter((x) => x.tag === 'ui') }
+  const gateRuns = autoCommands(planText)
+  const forGate = (x) => x.tag === 'auto' && !x.wrapped && x.commands.length > 0 && x.commands.every((c) => gateRuns.includes(c) && isWholeSuite(c, suiteConfig))
+  return { fail: all.filter((x) => x.tag !== 'ui' && !forGate(x)), uiNotRun: all.filter((x) => x.tag === 'ui'), leftToGate: all.filter(forGate) }
+}
+/** The fingerprint of undone items: the items only, in any order — the builder's wording differs on every attempt. */
+export function undoneFingerprint(left) {
+  const items = left.map((x) => x.item).sort()
+  return `Done-when item left undone [${createHash('sha1').update(items.join('\n')).digest('hex').slice(0, 12)}]: ${items[0]}`.slice(0, 240)
 }
 /**
  * The [ui] spec step of a plan's gate (D18). Only when the project config names both a spec command and a seed command
@@ -462,13 +477,12 @@ export function executionAsks(planText) {
   const at = lines.findIndex((l) => /^##\s+Execution Mode\b/i.test(l))
   const section = []
   for (let i = at + 1; at >= 0 && i < lines.length && !/^##\s/.test(lines[i]); i++) section.push(lines[i])
-  const asks = { concurrentPlans: [], parallelNo: false, reviewerAdvisory: false, dbRemote: false }
+  const asks = { concurrentPlans: [], parallelNo: false, dbRemote: false }
   const end = '\\s*(?:[.;,]|$)'
   for (const l of section) {
     const c = /\bConcurrent plans:\s*([^.;\n]*)/i.exec(l)
     if (c) asks.concurrentPlans.push(...(c[1].match(/\b\d{1,4}\b/g) ?? []).map((n) => n.padStart(3, '0')))
     if (/\bParallel:\s*no\b/i.test(l)) asks.parallelNo = true
-    if (new RegExp(`\\bReviewer:\\s*advisory${end}`, 'i').test(l)) asks.reviewerAdvisory = true
     if (new RegExp(`\\bDatabase:\\s*remote${end}`, 'i').test(l)) asks.dbRemote = true
   }
   return asks
@@ -482,26 +496,17 @@ export function mayRunBeside(a, b, edges = []) {
   return allows(a, b) && allows(b, a) && !blockedBy([a.nnn], [b.nnn], edges).size && !blockedBy([b.nnn], [a.nnn], edges).size
 }
 /**
- * The run options against what plan `nnn` asks for: more autonomy or spend than it asks is refused. A config default
- * of advisory review (no --reviewer-mode flag) is never refused: that plan's review is enforced (gate) instead.
+ * The run options against what plan `nnn` asks for: more spend or risk than it asks is refused.
  */
 export function optionProblems({ nnn, planText, opts, runPlans }) {
   const asks = executionAsks(planText)
   const problems = []
   const notes = []
-  let reviewerMode = opts.reviewerMode
   // A plan that names no partner is not refused: it builds alone (the pool starts two plans together only when each
   // one's Execution Mode names the other), the rest of the run keeps its concurrency.
   if (opts.concurrency > 1 && !asks.concurrentPlans.some((p) => p !== nnn && runPlans.includes(p))) notes.push(`plan ${nnn} names no partner in Concurrent plans: it runs alone (--concurrency ${opts.concurrency} applies to the plans that do)`)
-  if (opts.reviewerMode === 'advisory' && !asks.reviewerAdvisory) {
-    if (opts.reviewerModeSet) problems.push(`more autonomy than plan ${nnn} asks for: --reviewer-mode advisory`)
-    else {
-      reviewerMode = 'gate'
-      notes.push(`reviewer gate for plan ${nnn}: the plan has no Reviewer: advisory line (config default advisory not used)`)
-    }
-  }
   if (opts.db === 'remote' && !asks.dbRemote) problems.push(`more spend/risk than plan ${nnn} asks for: --db remote`)
-  return { problems, reviewerMode, notes }
+  return { problems, notes }
 }
 
 // ---- small helpers ----------------------------------------------------------------------------------------------
@@ -546,7 +551,7 @@ const state = (cmd, flags = {}) => orchState(ROOT, [cmd, ...Object.entries(flags
 
 // ---- arguments --------------------------------------------------------------------------------------------------
 function parseArgs(argv) {
-  const o = { run: null, plans: [], dryRun: false, concurrency: null, db: 'local', claude: process.env.RUN_PLANS_CLAUDE || 'claude', reviewerMode: REVIEWER_MODE }
+  const o = { run: null, plans: [], dryRun: false, concurrency: null, db: 'local', claude: process.env.RUN_PLANS_CLAUDE || 'claude' }
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i]
     const [k, inline] = a.includes('=') ? [a.slice(0, a.indexOf('=')), a.slice(a.indexOf('=') + 1)] : [a, undefined]
@@ -556,14 +561,11 @@ function parseArgs(argv) {
     else if (k === '--dry-run') o.dryRun = true
     else if (k === '--approve-asks') o.approveAsks = true
     else if (k === '--no-advisor') o.noAdvisor = true
+    else if (k === '--no-mockups') o.noMockups = true
     else if (k === '--lite') o.lite = true
     else if (k === '--concurrency') o.concurrency = Number(val())
     else if (k === '--db') o.db = val()
     else if (k === '--claude') o.claude = val()
-    else if (k === '--reviewer-mode') {
-      o.reviewerMode = val()
-      o.reviewerModeSet = true
-    }
     else return { problem: `unknown argument ${a}` }
   }
   if (!o.run && o.dryRun) o.run = 'dry-run'
@@ -573,7 +575,6 @@ function parseArgs(argv) {
   if (!o.plans.length || !o.plans.every((p) => /^\d{1,4}$/.test(p))) return { problem: '--plans takes plan numbers, comma-separated' }
   if (o.concurrency !== null && (!Number.isInteger(o.concurrency) || o.concurrency < 1 || o.concurrency > MAX_CONCURRENCY)) return { problem: `--concurrency takes 1 to ${MAX_CONCURRENCY}` }
   if (!['local', 'remote'].includes(o.db)) return { problem: '--db takes local or remote' }
-  if (!['gate', 'advisory'].includes(o.reviewerMode)) return { problem: '--reviewer-mode takes gate or advisory' }
   o.plans = o.plans.map((p) => p.padStart(3, '0'))
   return { opts: o }
 }
@@ -594,15 +595,19 @@ function lintPlan(nnn, path, runBranch, { statuses = null, opts = null, runPlans
   const text = readFileSync(join(ROOT, path), 'utf8')
   // The Human's decisions and the two hard limits: a stale default, a production default or a run option
   // above the plan's own Execution Mode lines makes the plan not ready.
-  const opt = opts ? optionProblems({ nnn, planText: text, opts, runPlans }) : { problems: [], reviewerMode: null, notes: [] }
+  const opt = opts ? optionProblems({ nnn, planText: text, opts, runPlans }) : { problems: [], notes: [] }
   const decided = [...decisionProblems(text, statuses), ...productionProblems(nnn, text), ...opt.problems]
   problems.push(...decided)
   lines.push(`decisions: ${decided.length ? `${decided.length} problem(s)` : 'ok'}${opt.notes.length ? ` · ${opt.notes.join(' · ')}` : ''}`)
-  lines.push(`advisor: ${opts?.noAdvisor ? 'off (--no-advisor)' : advisorOff(text) ? "off (the plan's Advisor: off line)" : `on (scope ≤${ADVISOR_MAX_PATHS} paths, not sensitive · technical/review/environment: 1 retry, then park · questions up front: tests and manifest · humanOnly asks go to the Human)`}`)
+  lines.push(`advisor: ${opts?.noAdvisor ? 'off (--no-advisor)' : advisorOff(text) ? "off (the plan's Advisor: off line)" : `on (scope ≤${ADVISOR_MAX_PATHS} paths, not sensitive · technical/environment: 1 retry, then park · questions up front: tests and manifest · humanOnly asks go to the Human)`}`)
   // A `proposed` product default the plan triggers is a question for the Human before any builder starts, never mid-run.
   // Shown, not a refusal: the seed's starter defaults are all `proposed`, and a proposed default changes no check.
   const unanswered = unansweredProposed(text, readContract(ROOT))
   lines.push(`defaults: ${unanswered.length ? unanswered.join(' · ') : 'ok'}`)
+  // The look (docs/agent/mockups.md): never a problem of the plan; a waiting one is part of the run's one question.
+  const mock = mockupState(ROOT, text)
+  const mockWaits = ['missing', 'bad', 'waiting', 'changed'].includes(mock.state)
+  lines.push(`mockups: ${mock.state}${mock.state === 'none' ? ` — ${mock.none}` : mock.problems.length ? ` — ${mock.problems.join('; ')}` : ''}`)
   for (const mode of ['deps', 'arch', 'tags']) {
     const r = node('scope-check.mjs', [`--${mode}`, `--plan=${path}`])
     const line = lastLine(r.out) || `exit ${r.status}`
@@ -694,7 +699,7 @@ function lintPlan(nnn, path, runBranch, { statuses = null, opts = null, runPlans
     always = liteChecks(always, { drop, mirror: mirrorLines, related })
     lines.push(`lane: lite${liteWhy.length ? ` — ${liteWhy.length} lite limit problem(s)` : ''} · gate: ${checks.join(' · ')} · ${LITE_FIX_ROUNDS} fix round, then ${PROMOTE}`)
   }
-  return { nnn, path, asks: executionAsks(text), lite, askedPaths: approved ? ra.paths : [], readinessByAdvisor: advisorYes, mirror: lite ? [] : mirror, always, own, title: (/^#\s+(.*)$/m.exec(text)?.[1] ?? '').trim(), branch, lines, problems, notes, dropped, checks, scope: extractScopeGlobs(text.replace(/\r\n/g, '\n')) ?? [], start: startTier(text), reviewerMode: opt.reviewerMode, ready: problems.length === 0 }
+  return { nnn, path, mockups: { state: mock.state, waits: mockWaits, rows: mock.rows, covers: mock.covers }, asks: executionAsks(text), lite, askedPaths: approved ? ra.paths : [], readinessByAdvisor: advisorYes, mirror: lite ? [] : mirror, always, own, title: (/^#\s+(.*)$/m.exec(text)?.[1] ?? '').trim(), branch, lines, problems, notes, dropped, checks, scope: extractScopeGlobs(text.replace(/\r\n/g, '\n')) ?? [], start: startTier(text), ready: problems.length === 0 }
 }
 
 /**
@@ -741,7 +746,7 @@ export function builderAsk(result) {
 export function askOptions({ kind, options = [], recommendation = null, paths = [] }) {
   let opts = [...options]
   if (!opts.length && kind === 'scope' && paths.length) opts.push(`approved: ${paths.join(', ')}`)
-  if (!opts.length && kind === 'review') opts.push('review again: the gate and the review run again on the saved commits')
+  if (!opts.length && kind === 'review') opts.push('review again: the gate and the tester run again on the saved commits')
   if (kind === 'technical' && !options.length) opts.push('retry: a fresh judgment-tier builder with the hand-off and this answer')
   if (!opts.some((o) => /^park:/i.test(o))) opts.push(PARK_OPTION)
   const park = opts.find((o) => /^park:/i.test(o))
@@ -796,6 +801,20 @@ export function writeAsk(runDir, { nnn, kind, humanOnly, question, options, reco
   return ask
 }
 /** The ask ids of one plan in a run's folder. */
+function askKindOf(runDir, id) {
+  try { return JSON.parse(readFileSync(join(runDir, 'asks', `${id}.json`), 'utf8')).kind } catch { return '' }
+}
+/**
+ * The cards of a merged plan: what people see that it changed and no approved mockup covers, one per page, found from the
+ * merge itself and not from the builder's word. `mockups` is lintPlan's (the approval as it was when the run started).
+ */
+export function designCards({ nnn, files, mockups, settings }) {
+  return uncovered(files, mockups?.covers ?? [], settings).map(({ where, files: list }) => ({
+    plan: nnn, kind: 'design', what: `${NO_MOCKUP} ${where} — changed: ${list.join(', ')}`.slice(0, 580),
+    why: mockups?.state === 'approved' ? 'no approved mockup of the plan covers it' : mockups?.state === 'none' ? 'the plan says it needs no mockup' : 'the plan had no approved mockup when the run started',
+    undo: `git checkout origin/${MAIN} -- ${list.join(' ')} on the run branch`.slice(0, 380),
+  }))
+}
 function asksOf(runDir, nnn) {
   const dir = join(runDir, 'asks')
   return existsSync(dir) ? readdirSync(dir).map((f) => f.replace(/\.json$/, '')).filter((id) => ASK_ID_RE.test(id) && id.startsWith(`${nnn}-`)) : []
@@ -959,9 +978,7 @@ async function main() {
   }
   const agentsDir = join(ROOT, '.claude', 'agents')
   const builderAgent = readAgent(join(agentsDir, 'orch-builder.md'))
-  const reviewerAgent = readAgent(join(agentsDir, 'plan-reviewer.md'))
-  // orchestrator.reviewerModel, passed as --model (the agent file's own model: line follows the tiers, models.review).
-  const REVIEW_MODEL = REVIEWER_MODEL || reviewerAgent.model
+  const testerAgent = readAgent(join(agentsDir, 'run-tester.md'))
 
   const order = runOrder({ root: ROOT, plans: o.plans, runBranch: RUN_BRANCH })
   if (!order.ok) {
@@ -974,7 +991,7 @@ async function main() {
   Object.assign(order, withoutAppendOnly(order, APPEND_ONLY))
   const all = order.waves.flat()
   RUN_SIZE = all.length
-  say(`RUN_PLANS: ${o.dryRun ? 'dry run of' : 'run'} ${RUN} → ${RUN_BRANCH} · ${all.length} plan(s) in ${order.waves.length} wave(s) · concurrency ${o.concurrency ?? `auto (up to ${CONCURRENCY})`} · reviewer ${REVIEW_MODEL} (${o.reviewerMode})`)
+  say(`RUN_PLANS: ${o.dryRun ? 'dry run of' : 'run'} ${RUN} → ${RUN_BRANCH} · ${all.length} plan(s) in ${order.waves.length} wave(s) · concurrency ${o.concurrency ?? `auto (up to ${CONCURRENCY})`} · tester ${TESTER_MODEL}, once on the finished run`)
   order.waves.forEach((w, i) => say(`WAVE ${i + 1}: ${w.join(', ')}`))
   if (order.skipped.length) say(`DONE already (left out): ${order.skipped.join(', ')}`)
   // docs/brain/human-decisions.md is read once, never written; no file = every `default per D<n>` goes back to the Human.
@@ -1001,22 +1018,30 @@ async function main() {
         l.builder = { tier: call.tier, model: call.model, reason: call.reason, argv }
         say(`  builder: ${show(argv, `<repo>-orch-${RUN}-${nnn}`)}`)
       } else say(`  builder: refused — ${unguarded}`)
-      say(`  reviewer: ${show(claudeArgs({ agent: reviewerAgent, model: REVIEW_MODEL, systemPromptFile: '<temp>/system.md', allow: true }), `<repo>-orch-review-${RUN}-${nnn}`)}`)
       say(`  merge: git merge --no-ff origin/${l.branch} into ${RUN_BRANCH}, merge-verify, ${mergeChecksOf(l.checks).join(', ') || 'no check'}, git push origin ${RUN_BRANCH}`)
     }
   }
-  // A relaunch with every plan already merged still owes the final gate when the earlier attempt never finished it
-  // (stopped or killed during the final gate: phase not finished, or its final gate failed): it runs the final gate only.
+  // A relaunch with every plan already merged still owes the final gate and the test when the earlier attempt never
+  // finished them (phase not finished, the final gate failed, or the tester could not run): it runs only those.
   let prevRun = null
   try {
     prevRun = JSON.parse(readFileSync(join(ROOT, '.claude', 'orchestrator-runs', RUN, 'status.json'), 'utf8'))
   } catch { /* a new run */ }
-  const finalOnly = !all.length && order.skipped.length > 0 && prevRun !== null && (prevRun.phase !== 'finished' || prevRun.finalGate?.ok === false)
+  const finalOnly = !all.length && order.skipped.length > 0 && prevRun !== null && (prevRun.phase !== 'finished' || prevRun.finalGate?.ok === false || Boolean(prevRun.tester?.final?.error))
   const pre = node('orch-preflight.mjs', ['--run', RUN, '--plans', all.length ? all.join(',') : o.plans.join(','), ...(o.db === 'remote' ? ['--db', 'remote'] : []), ...(o.dryRun ? ['--no-start'] : [])])
   const preJson = orchJson(pre.out) ?? { ok: pre.status === 0, problems: [lastLine(pre.out)] }
   for (const line of pre.out.split(/\r?\n/).filter((l) => /^(OK|FAIL|SKIP|WARN|PARK)\b/.test(l.trim()))) say(`PREFLIGHT ${line.trim()}`)
   const notReady = all.filter((n) => !lint[n].ready)
-  const refusal = !all.length && !finalOnly ? null : finalOnly ? (preJson.ok !== true ? `preflight: ${(preJson.problems ?? []).join('; ')}` : null) : unguarded ? unguarded : notReady.length ? `plan(s) not ready: ${notReady.join(', ')}` : preJson.ok !== true ? `preflight: ${(preJson.problems ?? []).join('; ')}` : null
+  // Mockups still waiting are one question, asked before the run starts. Once it has started (a relaunch, a plan added on
+  // the way) nothing waits for a design: what no approved mockup covers is a card at the end.
+  const lookWaits = all.filter((n) => lint[n].mockups.waits)
+  const askLook = lookWaits.length > 0 && !o.noMockups && prevRun === null
+  if (askLook) {
+    say(`MOCKUPS WAITING: ${lookWaits.map((n) => `${n} (${lint[n].mockups.state})`).join(', ')}`)
+    say(`  show them: node scripts/mockups.mjs show --plan ${lookWaits.map((n) => lint[n].path).join(',')}`)
+    say('  the Human replies: designs ok | run without mockups (then start with --no-mockups: they are cards at the end)')
+  } else if (lookWaits.length) say(`MOCKUPS: ${lookWaits.join(', ')} build without an approved mockup — each change people see is a card at the end`)
+  const refusal = !all.length && !finalOnly ? null : finalOnly ? (preJson.ok !== true ? `preflight: ${(preJson.problems ?? []).join('; ')}` : null) : unguarded ? unguarded : notReady.length ? `plan(s) not ready: ${notReady.join(', ')}` : preJson.ok !== true ? `preflight: ${(preJson.problems ?? []).join('; ')}` : askLook ? `mockups wait for the Human: ${lookWaits.join(', ')}` : null
   if (o.dryRun) {
     // A plan that would park (not ready, or a preflight park): what that park would skip, and what still runs.
     const early = preJson.parkPlans && typeof preJson.parkPlans === 'object' ? preJson.parkPlans : {}
@@ -1026,7 +1051,7 @@ async function main() {
       const blocked = blockedBy(wouldPark, rest, order.edges ?? [], { shared: SHARED_BLOCKS })
       for (const n of rest) say(blocked.has(n) ? `WOULD SKIP: ${n} — ${blocked.get(n)}` : `WOULD RUN: ${n}`)
     }
-    say(`WOULD START: ${refusal ? `no — ${refusal}` : all.length ? 'yes' : finalOnly ? 'yes — the final gate only (every plan is merged; the last attempt did not finish it)' : 'no — nothing to build'}`)
+    say(`WOULD START: ${refusal ? `no — ${refusal}` : all.length ? 'yes' : finalOnly ? 'yes — the final gate and the test only (every plan is merged; the last attempt did not finish them)' : 'no — nothing to build'}`)
     say(`RUN_PLANS_JSON ${JSON.stringify({ ok: true, dryRun: true, run: RUN, waves: order.waves, skipped: order.skipped, plans: Object.fromEntries(all.map((n) => [n, { ready: lint[n].ready, problems: lint[n].problems, checks: lint[n].checks, builder: lint[n].builder }])), preflight: { ok: preJson.ok === true, problems: preJson.problems ?? [] }, wouldStart: !refusal && (all.length > 0 || finalOnly), finalOnly, modelCalls: 0 })}`)
     return 0
   }
@@ -1035,7 +1060,7 @@ async function main() {
     say(`RUN_PLANS_JSON ${JSON.stringify({ ok: false, refused: refusal, plans: Object.fromEntries(notReady.map((n) => [n, lint[n].problems])), preflight: preJson })}`)
     return 1
   }
-  if (finalOnly) say(`RUN_PLANS: every plan is merged, but the last attempt did not finish the final gate (phase ${prevRun.phase}${prevRun.finalGate ? `, final gate ${prevRun.finalGate.ok ? 'ok' : 'failed'}` : ', no final gate'}) — running the final gate only`)
+  if (finalOnly) say(`RUN_PLANS: every plan is merged, but the last attempt did not finish (phase ${prevRun.phase}${prevRun.finalGate ? `, final gate ${prevRun.finalGate.ok ? 'ok' : 'failed'}` : ', no final gate'}${prevRun.tester?.final?.error ? ', not tested' : ''}) — running the final gate and the test only`)
   else if (!all.length) {
     say('RUN_PLANS: nothing to build — every plan is already done')
     say(`RUN_PLANS_JSON ${JSON.stringify({ ok: true, run: RUN, merged: [], parked: [], skipped: order.skipped })}`)
@@ -1083,10 +1108,12 @@ async function main() {
       live.builderEvent(nnn, ev)
     },
   })
-  const ctxLearn = state('context', { run: RUN })
-  const LESSONS = ctxLearn.ok ? [...(ctxLearn.kitLessons?.builder ?? []), ...(ctxLearn.lessons?.builder ?? [])] : []
+  const LESSONS = state('context').kitLessons?.builder ?? []
   const pendingCalls = {}
+  // The plans that have ended in this launch: the early test asks which others are still to come.
+  const ended = new Set()
   const setPlan = (nnn, fields = {}) => {
+    if (fields.state) ended[['merged', 'parked', 'skipped'].includes(fields.state) ? 'add' : 'delete'](nnn)
     const calls = pendingCalls[nnn] ?? []
     pendingCalls[nnn] = []
     const r = state('set', { run: RUN, plan: nnn, ...fields, ...(calls.length ? { 'calls-b64': b64(JSON.stringify(calls)) } : {}) })
@@ -1139,7 +1166,7 @@ async function main() {
   const finalTests = new Set()
   const finalCommands = new Set()
   // What the run decided without the Human: written to status.json at once, so a crash keeps it; the report's
-  // "## Decided without you". advisorUse: per plan, the paths the advisor granted and its technical/review answers.
+  // "## Decided without you". advisorUse: per plan, the paths the advisor granted and its technical answers.
   const advisorUse = new Map()
   const decided = (row) => {
     const r = state('self-decided', { run: RUN, b64: b64(JSON.stringify([row])) })
@@ -1148,7 +1175,7 @@ async function main() {
   }
   for (const r of readinessDecided) {
     // The paths granted up front count against the advisor's ADVISOR_MAX_PATHS for this plan, as a scope answer would.
-    advisorUse.set(r.nnn, { granted: r.paths.length, technical: 0, review: 0 })
+    advisorUse.set(r.nnn, { granted: r.paths.length, technical: 0 })
     if (!r.added.length) continue
     decided({ plan: r.nnn, kind: 'advisor · readiness', what: `the question up front (tests and manifest the plan needs) answered: approved: ${r.added.join(', ')}`, why: `scope: ${r.added.length} named file(s), none sensitive — the same rule as a scope ask`, undo: `before merge it: on the run branch, drop those lines from the plan's scope block and git checkout origin/main -- ${r.added.join(' ')}` })
   }
@@ -1170,7 +1197,7 @@ async function main() {
     try {
       const files = git(wt, 'diff', '--name-only', `origin/${RUN_BRANCH}...HEAD`).out.split('\n').filter(Boolean)
       mkdirSync(out, { recursive: true })
-      const call = (prompt) => modelCall(nnn, VISUAL_STAGE, () => runAgent({ agent: visualAgent, cwd: out, prompt, timeoutMs: REVIEW_TIMEOUT_MIN * 60_000, bin: o.claude, allow: true, trustCwdSettings: false }), { model: visualAgent.model })
+      const call = (prompt) => modelCall(nnn, VISUAL_STAGE, () => runAgent({ agent: visualAgent, cwd: out, prompt, timeoutMs: VISUAL_TIMEOUT_MIN * 60_000, bin: o.claude, allow: true, trustCwdSettings: false }), { model: visualAgent.model })
       const r = await visualStep({
         nnn, ctx, lite: Boolean(l.lite), files, planText: readFileSync(join(ROOT, l.path), 'utf8'), load: visualLoad(wt), maxFixRounds: MAX_FIX_ROUNDS, out,
         driver: realVisualDriver({ root: wt, codeRoot: ROOT, out, nnn, call }), record: (stage, seconds, input, output) => csvRow(nnn, stage, '-', seconds, input, output, 0),
@@ -1261,26 +1288,130 @@ async function main() {
     }
   }
 
-  /** One model call with the rate-limit pause: { r } or throws RunStop on a second limit. */
+  /** One model call with the rate-limit pause: { r } or throws RunStop on a second limit. `nnn` 'final' = the whole run's. */
   const modelCall = async (nnn, stage, fn, { model: planned = null, tier = null } = {}) => {
     for (let attempt = 1; ; attempt++) {
       if (stopReason) throw new RunStop(stopReason)
       // status.json says which model this call runs on while it runs: plans.<NNN>.models.<stage>.
-      if (planned) setPlan(nnn, { role: stage, model: planned, ...(tier ? { 'model-tier': tier } : {}) })
+      const own = nnn !== 'final'
+      if (planned && own) setPlan(nnn, { role: stage, model: planned, ...(tier ? { 'model-tier': tier } : {}) })
       const r = await fn()
       // The model passed after --model on this call, never one the answer names.
       const model = passedModel(r.argv, r.model ?? '')
-      pendingCalls[nnn] = [...(pendingCalls[nnn] ?? []), { stage, model, seconds: r.seconds, input: r.tokens?.input ?? 0, output: r.tokens?.output ?? 0, exit: r.exit, ...(r.error ? { error: r.error } : {}) }]
+      if (own) pendingCalls[nnn] = [...(pendingCalls[nnn] ?? []), { stage, model, seconds: r.seconds, input: r.tokens?.input ?? 0, output: r.tokens?.output ?? 0, exit: r.exit, ...(r.error ? { error: r.error } : {}) }]
       csvRow(nnn, stage, model, r.seconds, r.tokens?.input ?? 0, r.tokens?.output ?? 0, r.exit)
       if (!r.rateLimited) return r
       if (attempt >= 2) {
         stopReason = stopReason ?? `rate-limit: ${String(r.error ?? '').slice(0, 200)}`
         throw new RunStop(stopReason)
       }
-      setPlan(nnn, { state: 'env-paused', reason: `rate limit — waiting ${RATE_LIMIT_WAIT_MIN} min, then one retry: ${String(r.error ?? '').slice(0, 200)}` })
+      if (own) setPlan(nnn, { state: 'env-paused', reason: `rate limit — waiting ${RATE_LIMIT_WAIT_MIN} min, then one retry: ${String(r.error ?? '').slice(0, 200)}` })
       say(`RUN_PLANS: plan ${nnn} ${stage}: rate limit — waiting ${RATE_LIMIT_WAIT_MIN} min, then one retry`)
       await sleep(RATE_LIMIT_WAIT_MIN * 60_000)
     }
+  }
+
+  // ---- the tester (lib/run-test.mjs; docs/agent/orchestrator.md "The tester") ----
+  // status.json `tester`: { early: { <NNN>: record }, final: record }; kept over a relaunch, so nothing is tried twice.
+  const tester = { early: {}, ...(prevRun?.tester ?? {}) }
+  const saveTester = () => {
+    mkdirSync(join(runDir, 'tester'), { recursive: true })
+    writeFileSync(join(runDir, 'tester', 'record.json'), `${JSON.stringify(tester, null, 2)}\n`)
+    const r = state('tester', { run: RUN })
+    if (!r.ok) say(`RUN_PLANS: could not record the tester's result: ${r.error ?? ''}`)
+  }
+  const planTextOf = (nnn, path) => {
+    const onRun = git(ROOT, 'show', `origin/${RUN_BRANCH}:${path}`)
+    return onRun.status === 0 ? onRun.out : readFileSync(join(ROOT, path), 'utf8')
+  }
+  /** The folder ready to use the app in: at `head`, with its packages and the QA login of the main folder's .env. */
+  const readyFolder = (folder, head, nnn) => {
+    ensureIn(folder, { nnn })
+    const login = DEV_COMMAND && copyQaLogin(ROOT, folder)
+    const clean = (f) => {
+      cleanFolder(f)
+      git(f, 'checkout', '--quiet', '--force', '--detach', head)
+    }
+    const app = !DEV_COMMAND ? [] : [`start it with \`npm run ${DEV_COMMAND}\` on a free port and stop it when you are done`, ...(login.ok ? [`sign in with ${login.keys.join(' and ')} from the .env of your folder`] : [])]
+    return { clean, app }
+  }
+  /** One test: the call (once more when it gave no usable answer), then each fault repeated without the model. */
+  const testWork = async (name, { base, head, plans, early = false }) => {
+    const nnn = early ? name : null
+    const files = git(ROOT, 'diff', '--name-only', '--no-renames', base, head).out.split('\n').map((f) => f.trim()).filter(Boolean)
+    const items = plans.flatMap((p) => handChecks(p.nnn, humanItems(p.text)))
+    const rec = { at: nowIso(), tree: treeOf(ROOT, head), plans: plans.map((p) => p.nnn), checked: [], found: [], minor: [], dropped: [], settled: [] }
+    say(`RUN_PLANS: ${early ? `plan ${name}` : `run ${RUN}`}: the tester tries the work (${TESTER_MODEL})`)
+    try {
+      await inTestFolder({ run: RUN, name, head, fn: async (folder) => {
+        const { clean, app } = readyFolder(folder, head, nnn)
+        const prompt = testPrompt({ run: RUN, base, head: head.slice(0, 12), plans, files, app, items, early })
+        for (let n = 1; ; n++) {
+          const r = await modelCall(name, 'tester', () => runAgent({ agent: testerAgent, model: TESTER_MODEL, cwd: folder, prompt, timeoutMs: TESTER_TIMEOUT_MIN * 60_000, bin: o.claude, allow: true, runs: true, settings: guardSettings, trustCwdSettings: false }), { model: TESTER_MODEL })
+          rec.tokens = { calls: (rec.tokens?.calls ?? 0) + 1, input: (rec.tokens?.input ?? 0) + (r.tokens?.input ?? 0), output: (rec.tokens?.output ?? 0) + (r.tokens?.output ?? 0) }
+          const t = r.ok ? readTest(r.text) : { ok: false, errors: [String(r.error ?? 'the call failed')] }
+          if (t.ok) {
+            const { proved, small, dropped } = await proveFaults({ folder, problems: t.problems, keepDir: join(runDir, 'tester', name), clean })
+            Object.assign(rec, { checked: t.checked, found: proved, minor: small, dropped, settled: settled(items, t.checked) })
+            return
+          }
+          rec.error = t.errors.join('; ').slice(0, 300)
+          rec.refused = r.refused === true
+          // A refused call and one that used up its time are not paid for twice.
+          if (n >= 2 || r.refused || r.timedOut) return
+          clean(folder)
+        }
+      } })
+      if (rec.checked.length) delete rec.error
+    } catch (e) {
+      if (e instanceof RunStop) throw e
+      rec.error = String(e?.message ?? e).slice(0, 300)
+    }
+    const line = rec.error ? `the tester could not try the work: ${rec.error}` : `the tester tried ${rec.checked.length} thing(s): ${rec.found.length} fault(s) proved${rec.dropped.length ? `, ${rec.dropped.length} dropped (not shown again)` : ''}`
+    say(`RUN_PLANS: ${early ? `plan ${name}: ` : ''}${line}`)
+    note(line, nnn ?? undefined)
+    return rec
+  }
+  /** The kept scripts of a test on commit `head`, no model call: each fault is fixed only when its script prints OK. */
+  const repeatTest = async (name, rec, head) => {
+    if (!rec.found.length) return
+    await inTestFolder({ run: RUN, name, head, fn: async (folder) => {
+      const { clean } = readyFolder(folder, head, name === 'final' ? null : name)
+      for (const f of [...rec.found, ...rec.minor.filter((x) => x.script)]) {
+        const r = await repeatOn({ folder, script: f.script, clean })
+        f.fixed = r.state === 'ok'
+        if (!f.fixed) f.shown = r.line
+      }
+    } })
+    note(`the tester's ${rec.found.length} fault script(s) run again: ${rec.found.filter((f) => f.fixed).length} fixed`, name === 'final' ? undefined : name)
+  }
+  const openFaults = (rec) => rec.found.filter((f) => !f.fixed)
+  /** The faults as a builder's findings, with its own copy of the scripts (the kept ones judge the fix). `small`: the open small ones that go along. */
+  const toFix = (name, faults, small = []) => findingsFor([...faults, ...small.filter((f) => f.script && !f.fixed)], join(runDir, 'faults-to-fix', name))
+  /**
+   * A plan tried alone before its merge, when others build on it or it touches a dangerous part: its failure, or null. A
+   * branch that brings its own local settings is `refused`; a sensitive plan nobody could try is `untried` (an ask).
+   */
+  const testEarly = async ({ nnn, files, head }) => {
+    let rec = tester.early[nnn]
+    const sensitive = files.some((x) => isSensitive(x))
+    if (rec?.error && !rec.refused && !sensitive) return null // the test of the finished run covers it
+    if (rec && !rec.error) await repeatTest(nnn, rec, head)
+    else {
+      const why = rec?.why ?? earlyTestWhy({ nnn, files, open: all.filter((n) => n !== nnn && !ended.has(n)), edges: order.edges ?? [], isSensitive })
+      if (!why) return null
+      note(`tested before its merge: ${why}`, nnn)
+      const base = git(ROOT, 'merge-base', `origin/${RUN_BRANCH}`, head).out
+      rec = await testWork(nnn, { base, head, early: true, plans: [{ nnn, text: planTextOf(nnn, lint[nnn].path) }] })
+      tester.early[nnn] = Object.assign(rec, { why })
+    }
+    rec.tree = treeOf(ROOT, head)
+    saveTester()
+    if (rec.error) return rec.refused ? { refused: rec.error } : sensitive ? { untried: rec.error } : null
+    const left = openFaults(rec)
+    if (!left.length) return null
+    const why = `tester: ${left.map((f) => f.rule).join('; ')}`.slice(0, 300)
+    return { why, fingerprint: `tester: ${left.map((f) => f.id).sort().join(',')}`, findings: toFix(nnn, left, rec.minor), check: 'tester', tail: left.map((f) => f.shown).join('\n') }
   }
 
   const runPlan = async (nnn, { answer = null, finalFix = null } = {}) => {
@@ -1301,6 +1432,8 @@ async function main() {
     const resume = finalFix ? null : resumeOf({ root: ROOT, run: RUN, runBranch: RUN_BRANCH, nnn, branch: l.branch, answered: Boolean(answer) })
     const info = state('plan-info', { run: RUN, plan: nnn, 'with-worktree': 'yes', 'from-branch': resume?.kind === 'park' ? resume.parkBranch : undefined })
     if (!info.ok) return { nnn, state: 'parked', reason: `plan-info: ${info.error}` }
+    // A plan built again from nothing is tested again.
+    if (!resume && !answer && !finalFix) delete tester.early[nnn]
     const ctx = { nnn, info, wt: info.wt, tier: l.start.tier, tierReason: l.start.reason, round: 0, escalated: false, findings: [], lastWhy: null, mode: 'first', builderCalls: 0, builderSeconds: 0 }
     // A relaunch carries the plan's round count and last failure (RC5): the budget is per plan, not per launch.
     if (!finalFix) {
@@ -1312,10 +1445,10 @@ async function main() {
       }
     }
     if (finalFix) {
-      // The final gate's fix round: the plan's own tier, the next round of its maxFixRounds, the findings of the failing check.
+      // A merged plan's fix round (the final gate or the tester): its own tier, the next round of its maxFixRounds, the findings.
       ctx.round = finalFix.round
       ctx.tier = finalFix.tier
-      ctx.tierReason = 'final gate fix round, on the tier the plan merged on'
+      ctx.tierReason = `fix round after ${finalFix.from}, on the tier the plan merged on`
       ctx.escalated = finalFix.tier === 'judgment'
       ctx.findings = finalFix.findings
       ctx.lastWhy = null
@@ -1340,7 +1473,7 @@ async function main() {
         ctx.builderSeconds = Math.max(0, (LIMITS.builderMinutes - 60) * 60)
         try { rmSync(join(runDir, `builder-state-${nnn}.json`), { force: true }) } catch { /* the counts then carry on */ }
       }
-      // "review again": the saved commits go back through the gate and the review, no builder.
+      // "review again": the saved commits go back through the gate and the tester, no builder.
       if (resume?.kind === 'park' && /^review again:/i.test(answer.answer)) ctx.skipBuild = true
       // "retry:" on a technical ask is what its option says: a fresh builder on the judgment tier, with the hand-off.
       if (answer.ask.kind === 'technical' && /^retry:/i.test(answer.answer) && ctx.tier !== 'judgment') {
@@ -1369,7 +1502,10 @@ async function main() {
      * run's own { kind, question, options? }.
      */
     const ask = (reason, q, extra = {}) => {
-      if (asksOf(runDir, nnn).length >= ASK_MAX) return park(`${reason} (asked ${ASK_MAX} times in this run)`)
+      // A design never parks a plan: its questions, which the run answers itself, do not count here. A builder that only
+      // repeats one is stuck, and that is a technical stop.
+      const kinds = asksOf(runDir, nnn).map((id) => askKindOf(runDir, id))
+      if (kinds.filter((k) => k !== 'design').length >= ASK_MAX || kinds.length >= 2 * ASK_MAX) return park(`${reason} (asked ${ASK_MAX} times in this run)`)
       const files = info?.branch ? git(ROOT, 'diff', '--name-only', `origin/${RUN_BRANCH}...${info.branch}`).out.split('\n').filter(Boolean).slice(0, 30) : []
       park(reason, { quiet: true })
       const stated = q.stated !== false
@@ -1514,7 +1650,8 @@ async function main() {
         // A promised [auto] Done-when item the builder reports as not done never reaches the merge. A [ui] item it
         // reports as not done is a spec written but not run (its folder has no app and no QA login): a note and an
         // unchecked card for the Human, never a failure, a fix round or a tier change.
-        const { fail: left, uiNotRun } = result ? undoneSplit(planText, result.notDone) : { fail: [], uiNotRun: [] }
+        const { fail: left, uiNotRun, leftToGate } = result ? undoneSplit(planText, result.notDone, suiteSettings()) : { fail: [], uiNotRun: [], leftToGate: [] }
+        for (const x of leftToGate) note(`${x.item.slice(0, 160)}: a whole suite the builder does not run — the gate's result decides`, nnn)
         for (const x of uiNotRun) {
           note(`${x.item.slice(0, 160)}: written, not run — checked by the run's [ui] step / the Human`, nnn)
           const card = x.item.replace(/^\[ui\]\s*/, '').replace(/^[\s-]+/, '').slice(0, 160)
@@ -1532,7 +1669,7 @@ async function main() {
             note(`${first.item.slice(0, 120)}: ${started.slice(2)}`, nnn)
           }
           const why = `Done-when item left undone: ${first.item}`
-          failure = { why, fingerprint: `${why} :: ${first.reason}`.slice(0, 240), check: 'done-when', tail: `${first.reason}${started}`,
+          failure = { why, fingerprint: undoneFingerprint(left), check: 'done-when', tail: `${first.reason}${started}`,
             findings: left.map((x, i) => ({ id: `undone-${i + 1}`, file: x.item.slice(0, 80), line: 1, rule: 'Done-when item left undone', reasoning: `You reported it not done: ${x.reason}.${started} Do it, run its check, and report it done.`, severity: 'blocker' })) }
         } else {
         ensureIn(wt, { nnn })
@@ -1673,37 +1810,23 @@ async function main() {
         }
         }
       }
-      // ---- review ----
+      // ---- the diff, and for some plans the tester ----
       if (!failure) {
         setPlan(nnn, { state: 'checking', round: ctx.round })
-        const diff = state('diff', { run: RUN, plan: nnn, 'no-notes': true })
+        const diff = state('diff', { run: RUN, plan: nnn })
         if (!diff.ok) failure = { why: `diff: ${diff.error}` }
         else if (diff.head !== checkedHead) failure = { why: `origin/${info.branch} is at ${String(diff.head).slice(0, 7)}, not the commit the gate ran on (${String(checkedHead).slice(0, 7)})` }
         else if (Array.isArray(diff.testsOutOfScope) && diff.testsOutOfScope.length) {
           const findings = diff.testsOutOfScope.map((f, i) => ({ id: `scope-${i + 1}`, severity: 'blocker', file: f, line: 1, rule: 'no scope line names a test location', reasoning: `${f} is a test file no line of the plan's Read-Write Scope names; revert it or ask the Human for approved: ${f}` }))
           failure = { why: `scope: ${diff.testsOutOfScope.join(', ')}`, fingerprint: `scope: ${diff.testsOutOfScope.join(',')}`, findings }
-        } else {
-          const reviewOnce = () => reviewStep({ nnn, RUN, RUN_BRANCH, branch: info.branch, checkedHead, reviewPath: diff.reviewPath, receipt, reviewerAgent, REVIEW_MODEL, bin: o.claude, modelCall, mode: l.reviewerMode ?? o.reviewerMode })
-          let r = await reviewOnce()
-          // An enforced review that could not run gets one retry, then it is a question (kind review).
-          if (r.error && !r.refused && r.mode === 'gate') {
-            note(`review could not run: ${String(r.error).slice(0, 200)} — one retry`, nnn)
-            r = await reviewOnce()
-          }
-          if (r.note) note(r.note, nnn)
-          if (r.error) {
-            // A branch that brings its own local settings into the review is parked in either mode.
-            if (r.refused) return park(`review ${r.error}`)
-            if (r.mode === 'gate') return ask(`review could not run: ${r.error}`, { kind: 'review', question: `The review of plan ${nnn} could not run twice (${String(r.error).slice(0, 200)}). Run it again, or leave the plan parked?` }, { check: 'review', tail: String(r.error).slice(0, 600) })
-            note(`review could not run (advisory, not enforced): ${r.error}`, nnn)
-          } else if (r.enforced) {
-            const kept = blocking(r.problems)
-            const why = `review STOP: ${kept.map(problemLine).join('; ').slice(0, 300)}`
-            failure = { why, fingerprint: `review: ${kept.map((p) => `${p.file}|${String(p.rule).split(':')[0]}`).sort().join(',')}`, findings: kept, check: 'review', tail: why }
-          }
+        } else if (!finalFix) {
+          const t = await testEarly({ nnn, files: diff.files ?? [], head: checkedHead })
+          if (t?.refused) return park(`the tester's call was ${t.refused}`)
+          if (t?.untried) return ask(`the tester could not try it: ${t.untried}`, { kind: 'review', question: `Plan ${nnn} touches sign-in or permissions and the tester could not try it twice (${t.untried.slice(0, 200)}). Try again, or leave the plan parked?` }, { check: 'tester', tail: t.untried })
+          failure = t
         }
       }
-      // ---- visual check: once per page-changing plan, after the gate and the review; one fix round at most, then notes ----
+      // ---- visual check: once per page-changing plan, after the gate; one fix round at most, then notes ----
       if (!failure) {
         const vs = await visualRun({ nnn, ctx, l, wt, finalFix })
         if (vs.failure) failure = vs.failure
@@ -1732,6 +1855,10 @@ async function main() {
             if (w) decided({ plan: nnn, kind: 'test changed — fewer checks?', what: `${f}: ${w.before} → ${w.after} checks${w.added ? `, ${w.added} skip/only/todo added` : ''}`, why: 'an existing test the plan changed now checks less; it may be right (an old check removed on purpose) or a test bent to pass', undo: `read the diff: git diff ${m.sha.slice(0, 8)}^1 ${m.sha.slice(0, 8)} -- ${f}` })
           }
           showDesigns(nnn, ctx, mergeFolder)
+          // -z: a name with letters outside ASCII comes as it is, not quoted.
+          const changed = git(mergeFolder, 'diff', '--name-only', '--no-renames', '-z', `${m.sha}^1`, m.sha)
+          if (changed.status === 0) for (const card of designCards({ nnn, files: changed.out.split('\0').filter(Boolean), mockups: l.mockups })) decided(card)
+          else if (l.mockups.state !== 'off') decided({ plan: nnn, kind: 'design', what: `${NO_MOCKUP} the files plan ${nnn} changed could not be listed — look at its pages`, why: 'git diff failed', undo: '' })
           return { nnn, state: 'merged', sha: m.sha, round: ctx.round, tier: ctx.tier }
         }
         if (m.pin) return park(m.why)
@@ -1777,7 +1904,7 @@ async function main() {
       ctx.findings = failure.findings ?? []
       if (failure.escalate || (ctx.round >= 2 && !failure.visual)) {
         const h = state('handoff', {
-          run: RUN, plan: nnn, 'reset-base': true, step: `round ${ctx.round}`, check: String(failure.check ?? failure.why).slice(0, 200),
+          run: RUN, plan: nnn, ...(failure.check === 'done-when' ? {} : { 'reset-base': true }), step: `round ${ctx.round}`, check: String(failure.check ?? failure.why).slice(0, 200),
           tail: failingLines(failure.tail ?? failure.why, { last: 5 }).join(' / ').slice(0, 390), tried: `${ctx.tier} builder, mode ${ctx.mode}`,
           failed: [`${failure.check ?? failure.why}`, ...ctx.findings.slice(0, 10).map((f) => `${f.id} ${f.file}:${f.line ?? '?'} ${f.rule ?? ''}`)].join(' | ').slice(0, 390),
           replan: result?.planChange?.needed === true ? 'yes' : 'no', 'replan-why': String(result?.planChange?.why ?? 'the builder gave no planChange').slice(0, 240),
@@ -1788,6 +1915,7 @@ async function main() {
         ctx.tierReason = `escalated after round ${ctx.round}`
         ctx.escalated = true
         ctx.mode = 'handoff'
+        ctx.keptWork = failure.check === 'done-when'
         note(`escalated to a fresh judgment-tier builder (round ${ctx.round}): ${failure.why}`, nnn)
       } else ctx.mode = 'fix'
     }
@@ -1853,7 +1981,7 @@ async function main() {
     // An answer already there (the Human's, given while the run was down, or the advisor's before a crash) stands.
     if (existsSync(join(runDir, 'asks', `${ask.id}.answer.json`))) return null
     const planText = (() => { try { return readFileSync(join(ROOT, lint[nnn].path), 'utf8') } catch { return '' } })()
-    const use = advisorUse.get(nnn) ?? { granted: 0, technical: 0, review: 0 }
+    const use = advisorUse.get(nnn) ?? { granted: 0, technical: 0 }
     // The paths come only from the ask's own `approved: …` option, else the question's backticked paths — never prose.
     const approved = (Array.isArray(ask.options) ? ask.options : []).find((x) => /^approved:/i.test(String(x)))
     const paths = ask.kind !== 'scope' ? [] : approved ? scopePaths(String(approved).replace(/^approved:/i, '')) : scopePaths([...String(ask.question ?? '').matchAll(/`([^`]+)`/g)].map((m) => m[1]).join(' '))
@@ -1874,6 +2002,7 @@ async function main() {
     }
     writeFileSync(join(runDir, 'asks', `${ask.id}.answer.json`), `${JSON.stringify({ by: 'advisor', option: advice.option, at: nowIso() }, null, 2)}\n`)
     if (ask.kind === 'scope') use.granted += paths.length
+    else if (ask.kind === 'design') { /* never counted: a design does not use up the plan's answers */ }
     else use[ask.kind] = (use[ask.kind] ?? 0) + 1
     advisorUse.set(nnn, use)
     const undo = /^park:/i.test(advice.option) ? `${advice.undo} — the work is kept on park/${RUN}-${nnn}` : /^retry:/i.test(advice.option) ? `${advice.undo}; the first attempt is kept on park/${RUN}-${nnn}` : advice.undo
@@ -1899,7 +2028,7 @@ async function main() {
   /**
    * One plan, and once more when it parks for the PC's reason (parkClass `infra`, an environment failure, a folder that
    * could not be made, a git lock file, a killed child) — before what it holds is held or skipped. A plan reason (a
-   * failing check, a review STOP, an ask) and a stopped run never relaunch; a second environment park stands.
+   * failing check, a proved fault, an ask) and a stopped run never relaunch; a second environment park stands.
    */
   const runOne = async (nnn, opts) => {
     const res = await runOneTry(nnn, opts)
@@ -2025,7 +2154,7 @@ async function main() {
   /** A scope answer's paths added to the plan's scope on the run branch and on main. Returns { ok, error? }. */
   const applyScopeAnswer = async (nnn, ask, ans) => {
     // A decision about the plan's content becomes an amendment in the plan (run branch and main), so the builder and the
-    // review read the answer as part of the plan instead of a contradiction (a "replan needed" park).
+    // tester read the answer as part of the plan instead of a contradiction (a "replan needed" park).
     if (amendsPlan(ask, ans)) {
       const a = { id: ask.id, by: ans.by, question: ask.question, answer: ans.answer }
       const edit = (t) => withAmendment(t, a)
@@ -2058,10 +2187,10 @@ async function main() {
     return { ok: true }
   }
   /**
-   * The answer to an ask raised in the final gate's fix round (KIT-FIXES item 6): the advisor's, written at once, or the
+   * The answer to an ask raised in a merged plan's fix round (KIT-FIXES item 6): the advisor's, written at once, or the
    * Human's within ASK_WAIT_MS (polled). null when none came (or it was refused).
    */
-  const finalFixAnswer = async (nnn, ask) => {
+  const finalFixAnswer = async (nnn, ask, from) => {
     const until = Date.now() + ASK_WAIT_MS
     let told = false
     while (!stopReason) {
@@ -2069,7 +2198,7 @@ async function main() {
       if (ans?.refused) refusedNote(nnn, { ask }, ans)
       if (ans && !ans.refused) return ans
       if (Date.now() >= until) return null
-      if (!told) { note(`ask ${ask.id} raised in the final gate's fix round: the run waits for its answer (up to ${Math.round(ASK_WAIT_MS / 60_000)} min)`, nnn); told = true }
+      if (!told) { note(`ask ${ask.id} raised in ${from}'s fix round: the run waits for its answer (up to ${Math.round(ASK_WAIT_MS / 60_000)} min)`, nnn); told = true }
       await sleep(ASK_POLL_MS)
     }
     return null
@@ -2232,12 +2361,48 @@ async function main() {
     // The new-design pictures were never waited for; they finish here, before the report is made.
     await Promise.allSettled(designJobs)
     // ---- the final gate on the run branch ----
-    const merged = outcomes.filter((x) => x.state === 'merged')
+    // One fix round for a merged plan, in its own folder (its tier, counted against maxFixRounds), and its merge again. A
+    // question it raises gets its answer (the advisor's at once, or the Human's within the ask wait) and the same round goes
+    // on with it, at most ASK_MAX times; unanswered (or answered park), the plan parks with its question. `from`: who found it.
+    const fixRound = async (nnn, prior, { findings, why, from }) => {
+      const finalFix = { round: (Number(prior.round) || 0) + 1, tier: prior.tier === 'judgment' ? 'judgment' : 'build', findings, why, from }
+      let out
+      try {
+        lint[nnn] ??= lintPlan(nnn, prior.path, RUN_BRANCH, { statuses, opts: o, runPlans: all })
+        out = await runPlan(nnn, { finalFix })
+        for (let n = 0; out.state === 'asking' && out.ask && n < ASK_MAX && !stopReason; n++) {
+          const ans = await finalFixAnswer(nnn, out.ask, from)
+          if (!ans || /^park:/i.test(ans.answer)) break
+          note(`ask ${out.ask.id} answered by the ${ans.by}: ${ans.answer}`.slice(0, 400), nnn)
+          say(`RUN_PLANS: plan ${nnn} — ask ${out.ask.id} answered by the ${ans.by}: ${ans.answer}; ${from}'s fix round goes on`)
+          const s = await applyScopeAnswer(nnn, out.ask, ans)
+          if (!s.ok) break
+          out = await runPlan(nnn, { finalFix, answer: { ...ans, ask: out.ask } })
+        }
+      } catch (e) {
+        out = { nnn, state: 'parked', reason: e instanceof RunStop ? `stopped: ${e.message}` : String(e?.message ?? e).slice(0, 300) }
+      }
+      if (out.state === 'asking' || out.state === 'held') {
+        const id = out.ask?.id ?? 'of the fix round'
+        const reason = `${out.reason ?? 'a question'} — ask ${id} not answered: ${from}'s fix round ends the run`
+        setPlan(nnn, { state: 'parked', reason: reason.slice(0, 380) })
+        note(`ask ${id} raised in ${from}'s fix round — plan ${nnn} parked; the question was: ${out.ask?.question ?? '(none)'}`, nnn)
+        say(`RUN_PLANS: plan ${nnn} parked — ${reason}`)
+        out = { nnn, state: 'parked', reason, ...(out.ask?.id ? { ask: out.ask.id } : {}) }
+      }
+      state('release', { run: RUN, plan: nnn })
+      const at = outcomes.findIndex((x) => x.nnn === nnn && x.state === 'merged')
+      if (at >= 0) outcomes.splice(at, 1)
+      outcomes.push(out)
+      return out
+    }
+    const roundLeft = (prior) => (Number(prior.round) || 0) + 1 <= MAX_FIX_ROUNDS
     const finalBase = gateCommands({ prepare: PREPARE, pm: PM, ...COMMANDS, manifest: init.kitManifest === true })
     const finalMirror = (Array.isArray(CI_MIRROR) ? CI_MIRROR : []).map(entryOf).filter((e) => e && !checkProblem(e.command, init.npmScripts ?? null)).map((e) => (e.touches ? e : e.command))
     const finalLeft = [affectedCommand([...finalTests].sort()), ...finalCommands].filter(Boolean)
     const finalChecks = [...new Set([...finalBase, ...finalMirror.map((e) => entryOf(e).command), ...finalLeft])]
-    if ((merged.length || order.skipped.length) && finalChecks.length && !stopReason) {
+    // The whole final gate, its one fix round included; sets finalGate, and stopReason when it still fails.
+    const gateRun = async () => {
       const runFinal = async () => {
         say(`RUN_PLANS: final gate on ${RUN_BRANCH} (${finalChecks.length} command(s))`)
         git(mergeFolder, 'fetch', '--quiet', 'origin')
@@ -2312,45 +2477,14 @@ async function main() {
             say(`RUN_PLANS: final gate bisect — ${finalGate.command} first fails at the merge of plan ${blamed}`)
           }
         }
-        const prior = blamed ? merged.find((x) => x.nnn === blamed) : null
-        if (blamed && prior && (Number(prior.round) || 0) + 1 <= MAX_FIX_ROUNDS) {
+        const prior = blamed ? outcomes.find((x) => x.nnn === blamed && x.state === 'merged') : null
+        if (prior && roundLeft(prior)) {
           finalGate.blamed = blamed
           note(`final gate failed on ${finalGate.command}: plan ${blamed} gets one fix round`, blamed)
           say(`RUN_PLANS: final gate failed on ${finalGate.command} — plan ${blamed} changed the file it names; one fix round for plan ${blamed}`)
           const why = `final gate: ${finalGate.command}`
           const findings = [{ id: 'final-1', file: finalGate.command, line: 1, rule: 'the final gate fails on the run branch', reasoning: `${String(finalGate.tail).split('\n').slice(0, 40).join('\n')}\nThe run branch (with the other merged plans) fails this check on a file your plan changed: merge origin/${RUN_BRANCH} into your branch, fix it, rerun the checks.`, severity: 'blocker' }]
-          const finalFix = { round: (Number(prior.round) || 0) + 1, tier: prior.tier === 'judgment' ? 'judgment' : 'build', findings, why }
-          let out
-          try {
-            out = await runPlan(blamed, { finalFix })
-            // A question the fix round raises gets its answer (the advisor's at once, or the Human's within the ask wait)
-            // and the same fix round goes on with it — at most ASK_MAX times; it no longer ends the run unanswered.
-            for (let n = 0; out.state === 'asking' && out.ask && n < ASK_MAX && !stopReason; n++) {
-              const ans = await finalFixAnswer(blamed, out.ask)
-              if (!ans || /^park:/i.test(ans.answer)) break
-              note(`ask ${out.ask.id} answered by the ${ans.by}: ${ans.answer}`.slice(0, 400), blamed)
-              say(`RUN_PLANS: plan ${blamed} — ask ${out.ask.id} answered by the ${ans.by}: ${ans.answer}; the final gate's fix round goes on`)
-              const s = await applyScopeAnswer(blamed, out.ask, ans)
-              if (!s.ok) break
-              out = await runPlan(blamed, { finalFix, answer: { ...ans, ask: out.ask } })
-            }
-          } catch (e) {
-            out = { nnn: blamed, state: 'parked', reason: e instanceof RunStop ? `stopped: ${e.message}` : String(e?.message ?? e).slice(0, 300) }
-          }
-          // A question still unanswered (or answered park): the plan parks with its question, and the run stops on the
-          // final gate as before.
-          if (out.state === 'asking' || out.state === 'held') {
-            const id = out.ask?.id ?? 'of the fix round'
-            const reason = `${out.reason ?? 'a question'} — ask ${id} not answered: the final gate's fix round ends the run`
-            setPlan(blamed, { state: 'parked', reason: reason.slice(0, 380) })
-            note(`ask ${id} raised in the final gate's fix round — plan ${blamed} parked; the question was: ${out.ask?.question ?? '(none)'}`, blamed)
-            say(`RUN_PLANS: plan ${blamed} parked — ${reason}`)
-            out = { nnn: blamed, state: 'parked', reason, ...(out.ask?.id ? { ask: out.ask.id } : {}) }
-          }
-          state('release', { run: RUN, plan: blamed })
-          const at = outcomes.findIndex((x) => x.nnn === blamed && x.state === 'merged')
-          if (at >= 0) outcomes.splice(at, 1)
-          outcomes.push(out)
+          const out = await fixRound(blamed, prior, { findings, why, from: 'the final gate' })
           if (out.state === 'merged') {
             const blamedAt = finalGate.blamed
             finalGate = await runFinal()
@@ -2364,6 +2498,59 @@ async function main() {
         stopReason = finalGateStopReason({ command: finalGate.command, tail: finalGate.tail, merged: changed })
         state('stop', { run: RUN, reason: stopReason, 'keep-processes': true })
       }
+    }
+    // ---- the tester on the finished run ----
+    // Every plan merged into the run branch, an earlier launch's too, in merge order, with the files it changed (all rounds).
+    const touched = {}
+    const mergedNow = () => {
+      const inBranch = git(mergeFolder, 'rev-list', '--reverse', '--first-parent', `origin/${RUN_BRANCH}`).out.split('\n').map((x) => x.trim())
+      let plans = {}
+      try { plans = JSON.parse(readFileSync(join(runDir, 'status.json'), 'utf8')).plans ?? {} } catch { /* only this launch's */ }
+      return Object.values(plans).filter((x) => x.state === 'merged' && inBranch.includes(x.sha))
+        .sort((x, y) => inBranch.indexOf(x.sha) - inBranch.indexOf(y.sha))
+        .map((x) => {
+          touched[x.nnn] = [...new Set([...(touched[x.nnn] ?? []), ...git(mergeFolder, 'diff', '--name-only', '--no-renames', `${x.sha}^1`, x.sha).out.split('\n').map((f) => f.trim()).filter(Boolean)])]
+          return { nnn: x.nnn, sha: x.sha, round: x.round, tier: x.tier, files: touched[x.nnn], path: lint[x.nnn]?.path ?? findOpenPlan(ROOT, x.nnn) }
+        })
+    }
+    const testRun = async () => {
+      git(mergeFolder, 'fetch', '--quiet', 'origin')
+      git(mergeFolder, 'merge', '--quiet', '--ff-only', `origin/${RUN_BRANCH}`)
+      const head = git(mergeFolder, 'rev-parse', 'HEAD').out
+      const merged = mergedNow()
+      const names = merged.map((x) => x.nnn)
+      const prev = tester.final
+      const alone = names.length === 1 ? tester.early[names[0]] : null
+      live.step('final', 'tester')
+      if (prev && !prev.error && names.every((n) => prev.plans.includes(n))) await repeatTest('final', prev, head)
+      else if (alone && !alone.error && alone.tree === treeOf(mergeFolder)) return []
+      else if (names.length) {
+        tester.final = await testWork('final', { base: git(ROOT, 'merge-base', `origin/${MAIN}`, head).out, head, plans: merged.map((x) => ({ nnn: x.nnn, text: planTextOf(x.nnn, x.path), tested: Boolean(tester.early[x.nnn] && !tester.early[x.nnn].error) })) })
+      } else return []
+      saveTester()
+      return openFaults(tester.final)
+    }
+    // The gate, the test, the fix rounds, and again: the gate, then only the kept scripts, while faults and rounds are left.
+    const givenUp = new Set()
+    while ((outcomes.some((x) => x.state === 'merged') || order.skipped.length) && !stopReason) {
+      if (finalChecks.length) await gateRun()
+      if (stopReason) break
+      const left = await testRun()
+      if (!left.length) break
+      const merged = mergedNow()
+      const byPlan = {}
+      for (const f of left) (byPlan[givenUp.has(f.plan) ? f.plan : planOfFault(f, merged)] ??= []).push(f)
+      let sent = 0
+      for (const [nnn, faults] of Object.entries(byPlan)) {
+        const prior = merged.find((x) => x.nnn === nnn)
+        if (!prior || givenUp.has(nnn) || !roundLeft(prior) || stopReason) continue
+        say(`RUN_PLANS: the tester's ${faults.length} proved fault(s) go back to plan ${nnn}: one fix round`)
+        note(`the tester sends back: ${faults.map((f) => f.rule).join('; ')}`, nnn)
+        const out = await fixRound(nnn, prior, { findings: toFix('final', faults, tester.final?.minor.filter((f) => planOfFault(f, merged) === nnn)), why: `tester: ${faults[0].rule}`, from: 'the tester' })
+        if (out.state === 'merged') sent++
+        else givenUp.add(nnn)
+      }
+      if (!sent) stopReason = stopReason ?? `tester: ${left[0].rule}${left.length > 1 ? ` (and ${left.length - 1} more)` : ''}`
     }
   } catch (e) {
     stopReason = stopReason ?? `run stopped with an error: ${String(e?.message ?? e).slice(0, 300)}`
@@ -2392,17 +2579,23 @@ async function main() {
   const skippedList = outcomes.filter((x) => x.state === 'skipped').map((x) => x.nnn)
   say(`RUN_PLANS: ${stopReason ? `stopped (${stopReason})` : 'finished'} — merged ${mergedList.join(', ') || 'none'}; parked ${parkedList.join(', ') || 'none'}; skipped ${skippedList.join(', ') || 'none'}`)
   say(`RUN_PLANS: report ${fin.report ?? '(not committed)'} · local copy ${fin.local ?? '?'} · calls ${csv.replace(/\\/g, '/')}`)
+  // A finished run nobody tried ends non-zero and says why: never taken for tried work.
+  const untested = stopReason ? null : untestedLine(tester)
+  if (untested) say(`RUN_PLANS: ${untested}`)
   // The end of a run reaches the desktop and the phone; a rate-limit stop does not (the supervisor relaunches it).
   if (!(stopReason && /^rate-limit/.test(stopReason))) {
     const waiting = [...asking.keys()]
-    notifyHuman({
-      title: `Run ${RUN}: ${stopReason ? 'stopped' : 'finished'}`,
-      text: `merged ${mergedList.length}, parked ${parkedList.length}, skipped ${skippedList.length}${waiting.length ? `, waiting for you: ${waiting.join(', ')}` : ''}${stopReason ? ` — ${String(stopReason).slice(0, 120)}` : ''}`,
-    })
+    notifyHuman(endNotice({ run: RUN, merged: mergedList, parked: parkedList, skipped: skippedList, waiting, stopReason, untested }))
   }
-  say(`RUN_PLANS_JSON ${JSON.stringify({ ok: !stopReason && !parkedList.length && !skippedList.length, run: RUN, branch: RUN_BRANCH, merged: mergedList, parked: parkedList, skipped: skippedList, outcomes, stopReason, ...(stopReason && /^rate-limit/.test(stopReason) ? { stopped: 'rate-limit' } : {}), finalGate, report: fin.report ?? null, local: fin.local ?? null, calls: csv.replace(/\\/g, '/') })}`)
-  return mergedList.length === all.length && !stopReason ? 0 : 2
+  say(`RUN_PLANS_JSON ${JSON.stringify({ ok: !stopReason && !untested && !parkedList.length && !skippedList.length, run: RUN, branch: RUN_BRANCH, merged: mergedList, parked: parkedList, skipped: skippedList, outcomes, stopReason, ...(untested ? { untested: tester.final.error } : {}), ...(stopReason && /^rate-limit/.test(stopReason) ? { stopped: 'rate-limit' } : {}), finalGate, report: fin.report ?? null, local: fin.local ?? null, calls: csv.replace(/\\/g, '/') })}`)
+  return all.every((n) => mergedList.includes(n)) && !stopReason && !untested ? 0 : 2
 }
+
+/** The desktop and phone notice at the end of a run. */
+export const endNotice = ({ run, merged, parked, skipped, waiting = [], stopReason = null, untested = null }) => ({
+  title: `Run ${run}: ${stopReason ? 'stopped' : untested ? 'finished, NOT TRIED' : 'finished'}`,
+  text: `merged ${merged.length}, parked ${parked.length}, skipped ${skipped.length}${waiting.length ? `, waiting for you: ${waiting.join(', ')}` : ''}${stopReason || untested ? ` — ${String(stopReason ?? untested).slice(0, 160)}` : ''}`,
+})
 
 /**
  * The builder's guard hooks in headless mode: `--setting-sources local` loads no project settings, so the project's
@@ -2441,26 +2634,30 @@ export function builderSettings(runDir, { write = true } = {}) {
  * that holds the lock, so its own heavy commands wait their turn. Returns { env, stateFile }.
  */
 export function builderHookEnv({ runDir, nnn, l, planText = '', runBranch = '', limits = LIMITS }) {
-  const scripts = npmScripts()
-  const testScripts = [...new Set([COMMANDS.test, COMMANDS.testCi, ...Object.keys(scripts).filter((k) => /^test(?::|$)/.test(k) && !/(?:lint|seed|fixture|data|watch)/.test(k))].filter((s) => typeof s === 'string' && s))]
-  // The project's framework command lines: the first word of what its test, build and e2e scripts run (a word that is not a
-  // package manager or a plain program), so `<runner> test` and `<runner> build` are known as heavy.
-  const runners = [...new Set(Object.entries(scripts).filter(([k]) => /^(?:test|build|e2e)(?::|$)/.test(k)).map(([, body]) => String(body).trim().split(/\s+/)[0]).filter((w) => /^[a-z][\w.-]*$/i.test(w ?? '') && !['npm', 'pnpm', 'yarn', 'npx', 'node', 'sh', 'bash', 'cross-env', 'echo', 'rimraf', 'rm', 'cd', 'tsc'].includes(w)))]
   const atomic = /^##\s+Atomic Sub-tasks[^\n]*\n([\s\S]*?)(?=^##\s|(?![\s\S]))/m.exec(String(planText).replace(/\r\n/g, '\n'))
-  const suites = [...(Array.isArray(CI_MIRROR) ? CI_MIRROR : []).map((e) => entryOf(e)?.command), ...RELEASE_ONLY].filter(Boolean)
   const stateFile = join(runDir, `builder-state-${nnn}.json`)
   const file = join(runDir, `builder-hook-${nnn}.json`)
   mkdirSync(runDir, { recursive: true })
-  writeFileSync(file, `${JSON.stringify({ testScripts, runners, lintScripts: [COMMANDS.lint].filter((s) => typeof s === 'string' && s), suites, atomicText: atomic?.[1] ?? '', runBranch, root: ROOT.replace(/\\/g, '/'), limits, stateFile }, null, 2)}\n`)
+  writeFileSync(file, `${JSON.stringify({ ...suiteSettings(), atomicText: atomic?.[1] ?? '', runBranch, root: ROOT.replace(/\\/g, '/'), limits, stateFile }, null, 2)}\n`)
   // The shell the builder's own Bash tool uses (hooks.shellPath): heavy-lock runs a wrapped command in it, never in cmd.exe.
   const env = { ...process.env, KIT_BUILDER_HOOK: file, KIT_BUILDER_SHELL: 'C:/Program Files/Git/bin/bash.exe' }
   delete env.KIT_HEAVY_LOCK_HELD
   return { env, stateFile }
 }
 
+/** What counts as a whole suite in this project: the test and lint scripts, the runners' own commands, the listed suites. */
+export function suiteSettings(scripts = npmScripts()) {
+  const testScripts = [...new Set([COMMANDS.test, COMMANDS.testCi, ...Object.keys(scripts).filter((k) => /^test(?::|$)/.test(k) && !/(?:lint|seed|fixture|data|watch)/.test(k))].filter((s) => typeof s === 'string' && s))]
+  // The project's framework command lines: the first word of what its test, build and e2e scripts run (a word that is not a
+  // package manager or a plain program), so `<runner> test` and `<runner> build` are known as heavy.
+  const runners = [...new Set(Object.entries(scripts).filter(([k]) => /^(?:test|build|e2e)(?::|$)/.test(k)).map(([, body]) => String(body).trim().split(/\s+/)[0]).filter((w) => /^[a-z][\w.-]*$/i.test(w ?? '') && !['npm', 'pnpm', 'yarn', 'npx', 'node', 'sh', 'bash', 'cross-env', 'echo', 'rimraf', 'rm', 'cd', 'tsc'].includes(w)))]
+  const suites = [...(Array.isArray(CI_MIRROR) ? CI_MIRROR : []).map((e) => entryOf(e)?.command), ...RELEASE_ONLY].filter(Boolean)
+  return { testScripts, runners, lintScripts: [COMMANDS.lint].filter((s) => typeof s === 'string' && s), suites }
+}
+
 /** The body of the project's test script (what `npm run test` runs), or ''. */
 // Park reasons that are the PC's beyond parkClass: the run's own environment and worktree parks, a git lock file, a
-// killed child. Anything else (a check, a review, an ask, the rounds used up) is the plan's.
+// killed child. Anything else (a check, a fault, an ask, the rounds used up) is the plan's.
 const ENV_PARK_RE = /^environment\b|^worktree:|index\.lock|\.lock'?:? File exists|another git process|\b(killed|SIGKILL|SIGTERM)\b/i
 /** True when a park reason is the environment's, not the plan's: a run that parks for it runs the plan once more. */
 export function isEnvPark(reason) {
@@ -2629,7 +2826,7 @@ export const mechanicalAnswer = (answer) => /^(?:approved|park|retry|review agai
 /**
  * True when an answer is written into the plan as an amendment: a decision about the plan's content, given by the
  * Human. An advisor's answer is an option the builder itself wrote and recommended: as an amendment it would let the
- * builder change its own plan's criteria (the review reads "this answer overrides the plan text above") with no Human,
+ * builder change its own plan's criteria (the tester reads "this answer overrides the plan text above") with no Human,
  * so it goes only into the builder's task (ANSWER), as every answer did before.
  */
 export const amendsPlan = (ask, ans) => ask?.kind !== 'scope' && ans?.by === 'human' && !mechanicalAnswer(ans?.answer)
@@ -2774,6 +2971,8 @@ export function extendScopeOnMain({ root, planPath, paths, id, run, nnn, main = 
 
 /** After the builder: no uncommitted file, at least one commit beyond the run branch, and the branch on origin. */
 function landBranch(wt, branch, runBranch) {
+  // The tester's proof scripts a fix round copied in: never part of the work.
+  if (!git(wt, 'ls-files', '--', TEST_DIR).out) rmSync(join(wt, TEST_DIR), { recursive: true, force: true, maxRetries: 5, retryDelay: 200 })
   const dirty = git(wt, 'status', '--porcelain').out.split('\n').filter((l) => l && !/^\?\? \.worktree-/.test(l) && !l.endsWith('.claude/gate-receipt.json'))
   if (dirty.length) return { why: `builder left uncommitted files: ${dirty.map((l) => l.slice(3)).slice(0, 5).join(', ')}`, findings: [{ id: 'commit-1', file: dirty[0].slice(3), line: 1, rule: 'uncommitted work', reasoning: 'commit the files you changed (named paths) or remove them', severity: 'blocker' }] }
   const ahead = Number(git(wt, 'rev-list', '--count', `origin/${runBranch}..HEAD`).out) || 0
@@ -2852,6 +3051,8 @@ export function builderPrompt({ RUN, RUN_BRANCH, ctx, l, LESSONS, builderTests =
       LAYOUT: layout.length ? layout : undefined,
       // The project's look (reuse.designDoc) and the plan's page recipes with their pieces and states (reuse.pageRecipesDoc).
       DESIGN: design.DESIGN, PAGE_RECIPE: design.PAGE_RECIPE,
+      // The approved mockups (docs/agent/mockups.md), read from the main folder: this one may not hold them.
+      MOCKUPS: l.mockups?.state === 'approved' ? l.mockups.rows.map((r) => ({ page: r.page, file: join(ROOT, r.file).replace(/\\/g, '/'), covers: r.covers, does: r.does })) : undefined,
     }),
     ctx.answer ? `Your plan's question ${ctx.answer.id} was answered by the ${ctx.answer.by}: follow ANSWER.answer. It settles the stop that raised the question; the plan, its scope and the hard limits still hold.` : '',
     split.suites.length ? 'Never run a GATE_SUITES command (a whole test suite, lint): the shell hook refuses it and the gate runs it whole after you. Run only the tests of your own change (FOCUSED_TESTS lists them); list each GATE_SUITES entry in checksRun as not-run. A command that failed the same way three times is not run a fourth: return status "blocked" with its output.' : '',
@@ -2859,88 +3060,40 @@ export function builderPrompt({ RUN, RUN_BRANCH, ctx, l, LESSONS, builderTests =
     layout.length ? 'Follow every LAYOUT line: it says how that family must look at that breakpoint (phone, tablet, desktop …); a UI that breaks one is a failed check, not a style choice.' : '',
     design.DESIGN ? `Before you style anything, read DESIGN (${design.DESIGN}): its surfaces, engine classes and dialog rules are the look; where a later section of it overrides an earlier one, the later one holds.` : '',
     design.PAGE_RECIPE ? 'Build each page or panel the plan adds from its PAGE_RECIPE line: use the pieces it lists under "built from" (header, panels with their title row and actions, empty state) and give it every state it lists. A container with no title, content or actions is not a finished piece.' : '',
+    l.mockups?.state === 'approved' ? 'MOCKUPS are what the Human approved: open each file and build that look and what its controls do, from the project\'s own pieces and tokens, never by pasting its markup. A shared piece it draws differently from the app stays as the app has it.' : '',
+    l.mockups && l.mockups.state !== 'off' ? 'Never stop or ask for a design. When something people see has no approved mockup, or cannot be built as drawn, use the closest existing piece, go on, and say in decisions what you added and why (`behaviour: [design] …`): the Human sees it as a card at the end.' : '',
     ui ? uiSpecTask({ nnn: ctx.nnn, branch: ctx.info.branch, specCommand: UI_SPEC, seedCommand: UI_SEED, ...ui }) : '',
     `HARD LIMITS (the Human's; an open choice that would break one is a blocker, not a default): ${HARD_LIMITS.join(' ')}`,
     `Push with git push -u origin ${ctx.info.branch} — never a bare git push (the branch tracks its own remote branch, never the run branch).`,
     fixFocused ? `Fix exactly the FINDINGS and nothing else. Then run only the tests FOCUSED_TESTS lists (the test files of what your fix changed since ${String(ctx.fixBase).slice(0, 7)}), once — not the whole CHECKS list and not the same test again: the gate runs every check after you. Commit and push your branch at once; list the CHECKS you did not run in checksRun as not-run.`
       : ctx.mode === 'fix' ? 'Fix exactly the FINDINGS, rerun the checks, commit and push your branch.' : '',
-    ctx.mode === 'handoff' ? 'You are a fresh builder: the folder is back at the plan branch\'s base. Read the HANDOFF file and the plan, rerun the failing check first, and re-implement the plan from the base.' : '',
+    ctx.mode === 'handoff' && ctx.keptWork ? 'You are a fresh builder: the branch keeps the earlier commits. Read the HANDOFF file and the plan, and do only the Done-when items left undone.' : '',
+    ctx.mode === 'handoff' && !ctx.keptWork ? 'You are a fresh builder: the folder is back at the plan branch\'s base. Read the HANDOFF file and the plan, rerun the failing check first, and re-implement the plan from the base.' : '',
     ctx.mode === 'resume' ? 'You continue an attempt that stopped (not for its own code): the branch holds its saved commits and the packages are installed. Read the HANDOFF file and git diff against the run branch, tick the plan\'s sub-tasks they finish, and continue from there.' : '',
     ctx.mode === 'first' && ctx.wt.resumed ? `The branch already has ${ctx.wt.resumed} commit(s) from an earlier attempt, and the packages are installed: read git diff against the run branch, tick the plan's sub-tasks they finish, and continue from there.` : '',
     'Return only your JSON result.',
   ].filter(Boolean).join('\n\n')
 }
 
-/** The review: a detached review folder at the checked head, one reviewer call in it, the folder removed after. */
-async function reviewStep({ nnn, RUN, RUN_BRANCH, branch, checkedHead, reviewPath, receipt, reviewerAgent, REVIEW_MODEL, bin, modelCall, mode: asked }) {
-  // A sensitive diff (ship-prep's own check, security.sensitivePaths included) is reviewed as gate whatever the plan's
-  // Reviewer: line or --reviewer-mode says: a STOP gets a fix round, then parks, and a review that cannot run parks.
-  const { mode, note: sensitiveNote } = reviewModeFor({ asked, files: diffFiles(`origin/${RUN_BRANCH}...${checkedHead}`) })
-  const r = await reviewIn({ nnn, RUN, RUN_BRANCH, branch, checkedHead, reviewPath, receipt, reviewerAgent, REVIEW_MODEL, bin, modelCall, mode })
-  return { ...r, mode, note: [sensitiveNote, r.note].filter(Boolean).join(' · ') || undefined }
-}
-
-/** The files a diff range touches (git diff --name-only; renames listed by their new path). */
-function diffFiles(range) {
-  return git(ROOT, 'diff', '--name-only', '--no-renames', range).out.split(/\r?\n/).map((f) => f.trim()).filter(Boolean)
-}
-
 /**
- * The review mode of one plan's diff: the asked mode (the plan's own, from optionProblems), except that a diff that
- * touches a sensitive path is always gate. Returns { mode, sensitive, note }.
+ * A throwaway copy of commit `head` for the tester: `fn(folder)` runs in it and it is removed after. Removing it never
+ * changes an outcome: on Windows a child may hold a handle for a moment, so the removal retries for about 5 s and then only
+ * warns, and an old folder that cannot be removed at the start makes this one use a fresh name (-<n>).
  */
-export function reviewModeFor({ asked, files, sensitive = isSensitive }) {
-  const hits = files.filter(sensitive)
-  if (asked === 'gate' || !hits.length) return { mode: asked, sensitive: hits, note: null }
-  const shown = hits.slice(0, 3).join(', ') + (hits.length > 3 ? ` and ${hits.length - 3} more` : '')
-  return { mode: 'gate', sensitive: hits, note: `reviewer gate: the diff touches a sensitive path (${shown}) — advisory never applies to a sensitive diff` }
-}
-
-// The review folder: removing it must never change a plan's outcome. On Windows a reviewer child may hold a
-// handle for a moment, so the removal retries for about 5 s and then only warns; an old folder that cannot be removed
-// at the start makes the review use a fresh name (-<n>) instead of failing.
-export function removeReviewFolder(folder, { git: g = git, rm = rmSync, exists = existsSync, retry = { maxRetries: 10, retryDelay: 500 } } = {}) {
-  try {
-    g(ROOT, 'worktree', 'remove', '--force', folder)
-    if (exists(folder)) rm(folder, { recursive: true, force: true, ...retry })
-  } catch (e) {
-    say(`RUN_PLANS: review folder left behind: ${folder} (${e?.code ?? e?.message ?? e})`)
-  }
-}
-
-export async function reviewIn({ nnn, RUN, RUN_BRANCH, branch, checkedHead, reviewPath, receipt, reviewerAgent, REVIEW_MODEL, bin, modelCall, mode }, io = {}) {
-  const { git: g = git, rm = rmSync, exists = existsSync, reviewFn = review } = io
-  const repo = ROOT.split(/[\\/]/).pop()
-  const base = join(dirname(ROOT), `${repo}-orch-review-${RUN}-${nnn}`)
-  let folder = base
-  if (exists(folder)) {
+export async function inTestFolder({ run, name, head, fn }, { git: g = git, rm = rmSync, exists = existsSync, retry = { maxRetries: 10, retryDelay: 500 } } = {}) {
+  const base = join(dirname(ROOT), `${ROOT.split(/[\\/]/).pop()}-orch-test-${run}-${name}`)
+  const remove = (f) => {
     try {
-      g(ROOT, 'worktree', 'remove', '--force', folder)
-      if (exists(folder)) rm(folder, { recursive: true, force: true })
-    } catch { /* falls through to a fresh name */ }
-    for (let n = 1; exists(folder) && n < 100; n++) folder = `${base}-${n}`
+      g(ROOT, 'worktree', 'remove', '--force', f)
+      if (exists(f)) rm(f, { recursive: true, force: true, ...retry })
+    } catch (e) { say(`RUN_PLANS: test folder left behind: ${f} (${e?.code ?? e?.message ?? e})`) }
   }
-  const add = g(ROOT, 'worktree', 'add', '--quiet', '--detach', folder, checkedHead)
-  if (add.status !== 0) return { error: `review folder: git worktree add: ${lastLine(add.err)}` }
-  try {
-    const diffText = g(ROOT, 'diff', '--no-color', `origin/${RUN_BRANCH}...${checkedHead}`).out
-    const planText = reviewPath && existsSync(join(ROOT, reviewPath)) ? readFileSync(join(ROOT, reviewPath), 'utf8') : ''
-    let callAnswer = null
-    const r = await reviewFn({
-      agentFile: reviewerAgent.file, model: REVIEW_MODEL, cwd: folder, nnn, run: RUN, planText, base: `origin/${RUN_BRANCH}`, branch: `origin/${branch}`, diffText, receipt, mode,
-      call: async (args) => {
-        // allow: the reviewer is read-only, so only its read tools are pre-approved (no Bash); trustCwdSettings false: the
-        // folder is the branch under review, and a .claude/settings.local.json in it refuses the call.
-        callAnswer = await modelCall(nnn, 'reviewer', () => runAgent({ ...args, agent: reviewerAgent, timeoutMs: REVIEW_TIMEOUT_MIN * 60_000, bin, allow: true, trustCwdSettings: false }), { model: REVIEW_MODEL })
-        return callAnswer
-      },
-    })
-    if (!r.call.ok) return { error: r.call.error, refused: r.call.refused === true }
-    say(`RUN_PLANS: plan ${nnn} review ${r.verdict}${r.verdict === 'STOP' && !r.enforced ? ' (advisory, not enforced)' : ''}`)
-    return r
-  } finally {
-    removeReviewFolder(folder, { git: g, rm, exists })
-  }
+  if (exists(base)) remove(base)
+  let folder = base
+  for (let n = 1; exists(folder) && n < 100; n++) folder = `${base}-${n}`
+  const add = g(ROOT, 'worktree', 'add', '--quiet', '--detach', folder, head)
+  if (add.status !== 0) throw new Error(`test folder: git worktree add: ${lastLine(add.err)}`)
+  try { return await fn(folder) } finally { remove(folder) }
 }
 
 const isMain = process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)

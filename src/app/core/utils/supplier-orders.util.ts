@@ -1,8 +1,8 @@
 import type { EventPlan, RawLine } from '../engine/event-plan.types'
 import { formatQty } from '../engine/rounding'
-import { cheapestSupplier } from '../engine/supplier-choice'
+import { cheapestSupplier, isPriceHidden, orderAtSource } from '../engine/supplier-choice'
 import type { SupplierMove } from '@models/menu-event.model'
-import type { Product, ProductSource } from '@models/product.model'
+import type { Product } from '@models/product.model'
 import type { Supplier } from '@models/supplier.model'
 import { isRecipeMeasureUnit } from './supplier-unit.util'
 
@@ -42,6 +42,15 @@ function byName(a: string, b: string): number {
   return a.localeCompare(b, 'he')
 }
 
+/** The order of the supplier cards: by name (one name twice: by id), then the suppliers that no longer exist. */
+export function supplierCardOrder(suppliersById: ReadonlyMap<string, Supplier>): (a: string, b: string) => number {
+  return (a, b) => {
+    const [first, second] = [suppliersById.get(a), suppliersById.get(b)]
+    if (!first || !second) return Number(!first) - Number(!second)
+    return byName(first.nameHebrew, second.nameHebrew) || (a < b ? -1 : a > b ? 1 : 0)
+  }
+}
+
 /** The first of the supplier's numbers WhatsApp can open, else the first number written, else null. */
 function pickPhone(supplier: Supplier): string | null {
   const numbers = [supplier.phone, supplier.phone2].map((p) => (p ?? '').trim()).filter((p) => p !== '')
@@ -61,46 +70,26 @@ function makeCard(supplierId: string | null, name: string, phone: string | null,
 }
 
 /**
- * Plan 881: the pack a supplier sells in: the purchase unit that lists the supplier and is measured in the base unit,
- * else the legacy fields of the source (data migration 0013 has not reached yet).
- */
-function packOf(product: Product, source: ProductSource): { size: number; unit: string; price?: number } | null {
-  // Plan 930: a recipe measure is never a pack; an option that lists no supplier is sold by every supplier.
-  const real = (product.purchaseOptions ?? []).filter(
-    (o) => !isRecipeMeasureUnit(o.unitSymbol) && o.uom === product.baseUnit && o.conversionRate > 0
-  )
-  const option =
-    real.find((o) => o.supplierIds?.includes(source.supplierId)) ?? real.find((o) => !o.supplierIds?.length)
-  if (option) return { size: option.conversionRate, unit: option.unitSymbol, price: option.priceOverride }
-  const size = source.packSize
-  if (typeof size !== 'number' || !(size > 0)) return null
-  return { size, unit: source.packUnit ?? '', price: source.packPrice }
-}
-
-/**
  * Plan 819: a line inside a supplier's card is priced at that supplier's own price (never the average the event
  * cost uses). A line whose product has no positive price at its card's supplier keeps the engine's cost.
+ * With a hidden price (plan 1028) the line gets the supplier's pack and names, and no cost.
  */
 export function priceAtSupplier(line: RawLine, productsById: Map<string, Product>): RawLine {
   if (!line.supplierId || !line.productId) return line
   const product = productsById.get(line.productId)
-  const source = (product?.sources ?? []).find((s) => s.supplierId === line.supplierId && s.price > 0)
+  const source = (product?.sources ?? []).find(
+    (s) => s.supplierId === line.supplierId && (s.price > 0 || isPriceHidden(s))
+  )
   if (!product || !source) return line
   const names = {
     ...(source.sku ? { sku: source.sku } : {}),
     ...(source.supplierProductName ? { supplierProductName: source.supplierProductName } : {})
   }
-  const found = packOf(product, source)
-  if (found) {
-    // Plan 843: whole packs at this supplier; float noise is dropped before rounding up.
-    const { size, unit, price } = found
-    const count = Math.max(1, Math.ceil(Math.round((line.buyQty / size) * 1e6) / 1e6))
-    const lineCost = price && price > 0 ? count * price : count * size * source.price
-    return { ...line, ...names, lineCost, pack: { count, size, unit }, purchase: { unit, count } }
-  }
+  const { cost, pack } = orderAtSource(product, source, line.buyQty)
+  if (pack) return { ...line, ...names, lineCost: cost, pack, purchase: { unit: pack.unit, count: pack.count } }
   const { purchase, ...rest } = line
   const keep = purchase && !isRecipeMeasureUnit(purchase.unit) ? { purchase } : {}
-  return { ...rest, ...keep, ...names, lineCost: line.buyQty * source.price }
+  return { ...rest, ...keep, ...names, lineCost: cost }
 }
 
 export function buildSupplierOrders(
@@ -125,12 +114,13 @@ export function buildSupplierOrders(
     }
   }
 
+  const order = supplierCardOrder(suppliersById)
   const cards = [...bySupplier.entries()]
+    .sort(([a], [b]) => order(a, b))
     .map(([id, lines]) => {
       const supplier = suppliersById.get(id) as Supplier
       return makeCard(id, supplier.nameHebrew, pickPhone(supplier), lines)
     })
-    .sort((a, b) => byName(a.name, b.name))
   if (noSupplier.length > 0) cards.push(makeCard(null, t('no_supplier'), null, noSupplier))
 
   review.sort((a, b) => byName(a.name, b.name))
@@ -143,16 +133,16 @@ export interface CheaperElsewhere {
   supplierName: string
   /** Price per base unit at the cheaper supplier. */
   price: number
-  /** Plan 820: what this line's exact order amount costs at the cheaper supplier. */
+  /** What this line really costs at the cheaper supplier, in whole packs. */
   cost: number
-  /** Plan 820: what this line's exact order amount costs at the supplier it is on now. */
+  /** What this line really costs at the supplier it is on now, in whole packs. */
   currentCost: number
-  /** (this supplier's price − the cheaper price) × the line's base-unit quantity. */
+  /** `currentCost` − `cost`. */
   saving: number
 }
 
 /**
- * The cheaper supplier for one line, or null when the line is already at the cheapest priced supplier or the
+ * The cheaper supplier for one line's quantity, or null when the line is already at the cheapest one or the
  * event already moved it. Compared from the supplier the recipes use (`recipeSupplierId`).
  */
 export function cheaperElsewhere(
@@ -164,18 +154,24 @@ export function cheaperElsewhere(
   const product = productsById.get(line.productId)
   if (!product) return null
   const current = (product.sources ?? []).find((s) => s.supplierId === line.supplierId && s.price > 0)
-  const cheapest = cheapestSupplier(product)
-  if (!current || !cheapest || cheapest.supplierId === line.supplierId || !(cheapest.price < current.price)) return null
+  const cheapest = cheapestSupplier(product, { qty: line.buyQty })
+  if (!current || !cheapest || cheapest.supplierId === line.supplierId) return null
+  // A hidden price gives no hint: there is nothing to compare (and nothing that may be shown).
+  const source = product.sources.find((s) => s.supplierId === cheapest.supplierId && s.price > 0)
   const supplier = suppliersById.get(cheapest.supplierId)
-  if (!supplier) return null
-  const saving = (current.price - cheapest.price) * line.buyQty
-  if (!(saving > 0)) return null
+  if (!source || !supplier) return null
+  const cost = orderAtSource(product, source, line.buyQty).cost
+  const currentCost = orderAtSource(product, current, line.buyQty).cost
+  if (cost === null || currentCost === null) return null
+  const saving = currentCost - cost
+  // Less than half an agora is not a saving.
+  if (!(saving > 0.005)) return null
   return {
     supplierId: cheapest.supplierId,
     supplierName: supplier.nameHebrew,
-    price: cheapest.price,
-    cost: cheapest.price * line.buyQty,
-    currentCost: current.price * line.buyQty,
+    price: source.price,
+    cost,
+    currentCost,
     saving
   }
 }
@@ -190,10 +186,10 @@ export function cardSavings(
   return { hints, total: hints.reduce((sum, h) => sum + (h?.saving ?? 0), 0) }
 }
 
-/** A move still applies only while its target supplier has a positive price on the product. */
+/** A move still applies only while its target supplier has a positive (or hidden) price on the product. */
 function moveIsLive(move: SupplierMove, productsById: Map<string, Product>): boolean {
   const product = productsById.get(move.productId)
-  return !!product?.sources?.some((s) => s.supplierId === move.toSupplierId && s.price > 0)
+  return !!product?.sources?.some((s) => s.supplierId === move.toSupplierId && (s.price > 0 || isPriceHidden(s)))
 }
 
 /** The event's moves with one added: one entry per product + from-supplier (a new move replaces the old). */
@@ -220,6 +216,39 @@ export function withoutMove(
 ): SupplierMove[] {
   return (moves ?? []).filter(
     (m) => !(m.productId === productId && m.fromSupplierId === fromSupplierId) && moveIsLive(m, productsById)
+  )
+}
+
+/** The keys a line's moves are stored under: every recipe pick in it, and the amount nobody picked a supplier for. */
+const moveKeysOf = (line: RawLine): string[] =>
+  line.moveKeys?.length ? line.moveKeys : line.recipeSupplierId ? [line.recipeSupplierId] : []
+
+/** The event's moves with this whole line moved: a joined line needs one move per pick, or part of it stays behind. */
+export function moveWholeLine(
+  moves: readonly SupplierMove[] | undefined,
+  line: RawLine,
+  toSupplierId: string,
+  productsById: Map<string, Product>
+): SupplierMove[] {
+  const { productId } = line
+  if (!productId) return [...(moves ?? [])]
+  return moveKeysOf(line).reduce<SupplierMove[]>(
+    (all, fromSupplierId) => withMove(all, { productId, fromSupplierId, toSupplierId }, productsById),
+    [...(moves ?? [])]
+  )
+}
+
+/** The event's moves without this line's: all of it goes back to where its recipes buy it. */
+export function undoWholeLine(
+  moves: readonly SupplierMove[] | undefined,
+  line: RawLine,
+  productsById: Map<string, Product>
+): SupplierMove[] {
+  const { productId } = line
+  if (!productId) return [...(moves ?? [])]
+  return moveKeysOf(line).reduce<SupplierMove[]>(
+    (all, fromSupplierId) => withoutMove(all, productId, fromSupplierId, productsById),
+    [...(moves ?? [])]
   )
 }
 

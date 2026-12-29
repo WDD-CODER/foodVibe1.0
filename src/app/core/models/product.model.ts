@@ -39,6 +39,7 @@ export interface PendingUnit {
 /** One supplier's offering of this product — price per base_unit. */
 export interface ProductSource {
   supplierId: string
+  /** Always stored; the key is absent in a staff read (ADR 0038), so test it with `isPriceHidden`. */
   price: number
   addedBy?: string
   addedAt?: number
@@ -63,6 +64,8 @@ export interface Product {
   /** Plan 881 */
   pendingUnits?: PendingUnit[]
   categories: string[]
+  /** Bought with no VAT: the owner's own choice. Absent = decided by the category (`isZeroRatedProduct`). */
+  vatZeroRated?: boolean
   yieldFactor: number
   allergens: string[]
   minStockLevel: number

@@ -3,7 +3,15 @@ import { ComponentFixture, TestBed } from '@angular/core/testing'
 import { ListChecks, LucideAngularModule } from 'lucide-angular'
 import { EventPlanService } from 'src/app/core/engine/event-plan.service'
 import { computeEventPlan } from 'src/app/core/engine/event-plan.engine'
-import { FIXTURE_SUPPLIERS, buildFixtureInput } from 'src/app/core/engine/testing/event-plan.fixture'
+import {
+  FIXTURE_SUPPLIERS,
+  buildFixtureInput,
+  makeEvent,
+  makeInput,
+  makeProduct,
+  makeRecipe,
+  productIng
+} from 'src/app/core/engine/testing/event-plan.fixture'
 import type { EventPlan, EventPlanInput } from 'src/app/core/engine/event-plan.types'
 import { buildPrepSheetGroups, prepSheetTableRows } from 'src/app/core/utils/prep-sheet-groups.util'
 import { ExportService } from '@services/export.service'
@@ -17,6 +25,8 @@ import { TEST_LUCIDE_ICONS } from 'src/testing/test-lucide-icons'
 import { PrepSheetService } from '@services/prep-sheet.service'
 import { UserMsgService } from '@services/user-msg.service'
 import type { PrepSheet, PrepSheetSaveResult } from '@models/prep-sheet.model'
+import { StockCountService } from 'src/app/pages/inventory/services/stock-count.service'
+import type { Supplier } from '@models/supplier.model'
 import { PrepSheetsComponent } from './prep-sheets.component'
 
 const TEXTS: Record<string, string> = {
@@ -39,6 +49,9 @@ describe('PrepSheetsComponent', () => {
   let prepSheets: jasmine.SpyObj<PrepSheetService>
   let userMsg: jasmine.SpyObj<UserMsgService>
   let savedSheet: PrepSheet | null
+  let loadOnHand: jasmine.Spy
+  /** An input other than the shared fixture. */
+  let extra: EventPlanInput | null
   const storedEvents = signal<MenuEvent[]>([])
 
   const t = (key: string): string => TEXTS[key] ?? key
@@ -51,7 +64,7 @@ describe('PrepSheetsComponent', () => {
       .join('\n')
 
   function create(mode: 'by_dish' | 'by_category' | 'by_station' | 'by_supplier' = 'by_station'): void {
-    input = buildFixtureInput()
+    input = extra ?? buildFixtureInput()
     for (const r of input.recipes) r.defaultStation = r._id === 'r-salad' ? 'קר' : ''
     plan = computeEventPlan(input)
     const planService = jasmine.createSpyObj<EventPlanService>('EventPlanService', ['planFor'])
@@ -64,7 +77,14 @@ describe('PrepSheetsComponent', () => {
       recipes_: signal(input.recipes),
       recipesById_: signal(new Map(input.recipes.map((r) => [r._id, r]))),
       productsById_: signal(new Map(input.products.map((p) => [p._id, p]))),
-      suppliersById_: signal(new Map(FIXTURE_SUPPLIERS.map((s) => [s._id, s])))
+      suppliersById_: signal(
+        new Map(
+          [...FIXTURE_SUPPLIERS, ...['A', 'B'].map((id) => ({ _id: id, nameHebrew: id }) as Supplier)].map((s) => [
+            s._id,
+            s
+          ])
+        )
+      )
     }
     prepSheets = jasmine.createSpyObj<PrepSheetService>('PrepSheetService', ['forEvent', 'save'])
     prepSheets.forEvent.and.callFake(() => Promise.resolve(savedSheet))
@@ -75,13 +95,14 @@ describe('PrepSheetsComponent', () => {
       providers: [
         { provide: PrepSheetService, useValue: prepSheets },
         { provide: UserMsgService, useValue: userMsg },
+        { provide: StockCountService, useValue: { loadOnHand } },
         { provide: MenuEventDataService, useValue: { allMenuEvents_: storedEvents } },
         { provide: EventPlanService, useValue: planService },
         { provide: KitchenStateService, useValue: kitchenState },
         { provide: StationRegistryService, useValue: { stations_: signal(['חם', 'קר']) } },
         { provide: TranslationService, useValue: translation },
         { provide: ExportService, useValue: exportService },
-        { provide: LoggingService, useValue: jasmine.createSpyObj<LoggingService>('LoggingService', ['error']) }
+        { provide: LoggingService, useValue: jasmine.createSpyObj<LoggingService>('LoggingService', ['error', 'warn']) }
       ]
     })
     fixture = TestBed.createComponent(PrepSheetsComponent)
@@ -94,6 +115,8 @@ describe('PrepSheetsComponent', () => {
   beforeEach(() => {
     printSpy = spyOn(window, 'print')
     savedSheet = null
+    extra = null
+    loadOnHand = jasmine.createSpy('loadOnHand').and.resolveTo([])
     storedEvents.set([])
   })
 
@@ -299,6 +322,33 @@ describe('PrepSheetsComponent', () => {
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
     expect(closed).toBe(1)
     expect(el().querySelector('[role="dialog"]')).toBeTruthy()
+  })
+
+  it('by supplier: the same supplier as the order sheet once the shelf is counted, the plain one when it cannot be read', async () => {
+    const product = makeProduct({
+      _id: 'p',
+      nameHebrew: 'תה',
+      sources: [
+        { supplierId: 'A', price: 10 },
+        { supplierId: 'B', price: 9 }
+      ],
+      purchaseOptions: [{ unitSymbol: 'box', conversionRate: 10, uom: 'kg', supplierIds: ['B'] }]
+    })
+    const dish = makeRecipe({ _id: 'd', nameHebrew: 'd', recipeType: 'dish', ingredients: [productIng('p', 10, 'kg')] })
+    extra = makeInput(makeEvent([{ recipeId: 'd', derivedPortions: 1 }]), [product], [dish])
+    loadOnHand.and.resolveTo([{ productId: 'p', baseQuantity: 7, countedAt: Date.now() }])
+    const titles = (): string[] =>
+      (component as unknown as { groups_: () => { key: string }[] }).groups_().map((g) => g.key)
+    create('by_supplier')
+    expect(titles()).toEqual(['B'])
+    await settle()
+    expect(titles()).toEqual(['A'])
+
+    TestBed.resetTestingModule()
+    loadOnHand.and.rejectWith(new Error('403'))
+    create('by_supplier')
+    await settle()
+    expect(titles()).toEqual(['B'])
   })
 
   it('says there is nothing to print when the plan has no groups', () => {

@@ -3,6 +3,7 @@ import { DatePipe } from '@angular/common'
 import { FormsModule } from '@angular/forms'
 import { LucideAngularModule } from 'lucide-angular'
 import type { Invoice } from '@schemas/entities'
+import { isZeroRatedProduct } from '@schemas/dish-analysis/purchase-vat'
 import { BUSINESS_SETTINGS_DEFAULTS } from '@schemas/entities/business.schema'
 import { buildJournalRows, exportToFile, type CheckReason } from 'src/app/core/utils/accounting-export.util'
 import { currentMonthKey, shiftMonthKey } from 'src/app/core/utils/month-key.util'
@@ -17,6 +18,7 @@ import { COLUMN_CAROUSEL } from 'src/app/shared/column-carousel'
 import { EmptyStateComponent } from 'src/app/shared/empty-state/empty-state.component'
 import type { ListColumn } from 'src/app/shared/list-shell/list-columns.util'
 import { ListShellComponent } from 'src/app/shared/list-shell/list-shell.component'
+import { KitchenStateService } from '@services/kitchen-state.service'
 import { InvoiceDataService } from '@services/invoice-data.service'
 import { PermissionService } from '@services/permission.service'
 import { ReturnToService } from '@services/return-to.service'
@@ -56,6 +58,9 @@ function money(agorot: number): string {
 
 const REASON_KEYS: Readonly<Record<CheckReason, string>> = {
   vat: 'accounting_export_check_vat',
+  no_vat: 'accounting_export_check_no_vat',
+  zero_vat: 'accounting_export_check_zero_vat',
+  fresh: 'accounting_export_check_fresh',
   date: 'accounting_export_check_date'
 }
 
@@ -85,6 +90,7 @@ const REASON_KEYS: Readonly<Record<CheckReason, string>> = {
 export class InvoicesListComponent implements OnInit {
   private readonly data_ = inject(InvoiceDataService)
   private readonly business_ = inject(BusinessService).business_
+  private readonly kitchenState_ = inject(KitchenStateService)
   private readonly permission_ = inject(PermissionService)
   private readonly returnTo_ = inject(ReturnToService)
   private readonly translation_ = inject(TranslationService)
@@ -123,12 +129,14 @@ export class InvoicesListComponent implements OnInit {
   protected readonly exportDone_ = signal('')
   private readonly journal_ = computed(() => {
     const settings = this.business_()?.settings
+    const products = new Map(this.kitchenState_.products_().map((p) => [p._id, p]))
     return buildJournalRows(this.invoices_(), {
       fromDate: this.exportFrom_(),
       toDate: this.exportTo_(),
       vatRatePct: settings?.vatRatePct ?? BUSINESS_SETTINGS_DEFAULTS.vatRatePct,
       dealerType: settings?.dealerType ?? BUSINESS_SETTINGS_DEFAULTS.dealerType,
-      codes: { purchases: this.codePurchases_(), inputVat: this.codeVat_(), supplier: this.codeSupplier_() }
+      codes: { purchases: this.codePurchases_(), inputVat: this.codeVat_(), supplier: this.codeSupplier_() },
+      isFreshLine: (line) => isZeroRatedProduct(products.get(line.productId ?? '') ?? {}, line.printedName)
     })
   })
   protected readonly exportCounts_ = computed(() => this.journal_().counts)

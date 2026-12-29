@@ -1,3 +1,4 @@
+import { invoiceVatRule, lineAgorot, splitLines } from '@schemas/dish-analysis/purchase-vat'
 import type { Invoice } from '@schemas/entities'
 import { downloadCsv, toCsv, type CsvColumn } from './csv.util'
 
@@ -31,10 +32,16 @@ export interface JournalOptions {
   vatRatePct: number
   dealerType: string
   codes: JournalCodes
+  /** Is the line's product bought with no VAT; an unmarked line of such a product is listed to check. */
+  isFreshLine?: (line: Invoice['lines'][number]) => boolean
 }
 
-/** Why an invoice needs a look: its VAT mode or its date was assumed. */
-export type CheckReason = 'vat' | 'date'
+/**
+ * Why an invoice needs a look: its VAT mode or its date was assumed; no VAT is printed though some lines carry it
+ * (`no_vat`); a VAT of 0 is printed over goods that usually carry it (`zero_vat`); an older invoice counts VAT on fresh
+ * produce (`fresh`).
+ */
+export type CheckReason = 'vat' | 'date' | 'no_vat' | 'zero_vat' | 'fresh'
 
 /** The three amounts of an invoice or of the period, in agorot; a credit note's are negative. */
 export interface JournalAmounts {
@@ -74,27 +81,30 @@ function israelDay(ms: number): string {
   return DAY_FORMAT.format(new Date(ms))
 }
 
-/** Sum of the line amounts in agorot, or null when no line has an amount. */
-function linesTotalAgorot(invoice: Invoice): number | null {
-  let total = 0
-  let found = false
-  for (const line of invoice.lines) {
-    let amount: number | undefined
-    if (typeof line.lineTotal === 'number') amount = line.lineTotal
-    else if (typeof line.quantity === 'number' && typeof line.unitPrice === 'number')
-      amount = line.quantity * line.unitPrice
-    if (amount === undefined || !Number.isFinite(amount)) continue
-    total += Math.round(amount * 100)
-    found = true
-  }
-  return found ? total : null
-}
-
 /** `12345` to `123.45`. */
 function formatMoney(agorot: number): string {
   const sign = agorot < 0 ? '-' : ''
   const abs = Math.abs(agorot)
   return `${sign}${Math.floor(abs / 100)}.${String(abs % 100).padStart(2, '0')}`
+}
+
+/**
+ * An older invoice has no marks: some of its lines are products bought with no VAT (fresh produce) and still count VAT.
+ * The numbers stay; the owner is told. Not when the printed total holds that VAT, or when it changes nothing.
+ */
+function isFreshUnmarked(invoice: Invoice, options: JournalOptions, now: { net: number; gross: number }): boolean {
+  const { isFreshLine } = options
+  if (!isFreshLine) return false
+  const lines = invoice.lines.map((line) =>
+    line.vatZeroRated === undefined && isFreshLine(line) ? { ...line, vatZeroRated: true } : line
+  )
+  const marked = splitLines(lines, invoiceVatRule({ ...invoice, lines }, options.vatRatePct))
+  // One agora may come from rounding alone.
+  if (Math.abs(marked.grossAgorot - now.gross) > 1) {
+    const printed = invoice.total === undefined ? null : Math.abs(invoice.total * 100)
+    return printed === null || Math.abs(printed - Math.abs(now.gross)) > 100
+  }
+  return options.dealerType !== 'patur' && Math.abs(marked.netAgorot - now.net) > 1
 }
 
 export function buildJournalRows(
@@ -111,27 +121,22 @@ export function buildJournalRows(
   const isPatur = options.dealerType === 'patur'
   const rows: JournalRow[] = []
   for (const { invoice, day } of dated) {
-    const rawSum = linesTotalAgorot(invoice)
-    if (rawSum === null) {
+    if (invoice.lines.every((line) => lineAgorot(line) === null)) {
       counts.left++
       continue
     }
     // Plan 921: an invoice keeps the rate it was made with; one without a stored rate uses the business rate.
-    const rate = invoice.vatRatePct ?? options.vatRatePct
+    const rule = invoiceVatRule(invoice, options.vatRatePct)
+    const { netAgorot, grossAgorot } = splitLines(invoice.lines, rule)
     const isCredit = invoice.isCreditNote === true
     // A credit note is booked by the absolute value of its lines, on the opposite sides.
-    const sum = isCredit ? Math.abs(rawSum) : rawSum
-    let net: number
-    let gross: number
-    if (invoice.vatIncluded === true) {
-      gross = sum
-      net = Math.round(sum / (1 + rate / 100))
-    } else {
-      net = sum
-      gross = sum + Math.round((sum * rate) / 100)
-    }
+    const net = isCredit ? Math.abs(netAgorot) : netAgorot
+    const gross = isCredit ? Math.abs(grossAgorot) : grossAgorot
     const reasons: CheckReason[] = []
-    if (invoice.vatIncluded === undefined) reasons.push('vat')
+    if (rule.doubt) reasons.push(rule.doubt)
+    // Goods with no VAT cost the same whether the prices include it or not.
+    else if (invoice.vatIncluded === undefined && !rule.isIncluded && gross !== net) reasons.push('vat')
+    if (!rule.doubt && isFreshUnmarked(invoice, options, { net: netAgorot, gross: grossAgorot })) reasons.push('fresh')
     if (invoice.invoiceDate === undefined) reasons.push('date')
     if (reasons.length) counts.check++
     counts.invoices++

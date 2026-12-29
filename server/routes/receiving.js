@@ -49,7 +49,7 @@ async function baseAmounts(req, order, items) {
     const product = line.productId && byId.get(line.productId)
     if (!product) continue
     const { unit } = receivingUnitOf(line)
-    const result = unit ? toBase(item.receivedQty, unit, product, rates) : null
+    const result = unit ? toBase(item.receivedQty, unit, product, rates, order.supplierId) : null
     if (result !== null && Number.isFinite(result) && result >= 0) out.set(item.lineIndex, round(result))
   }
   return out

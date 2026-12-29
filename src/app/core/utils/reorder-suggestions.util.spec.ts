@@ -56,6 +56,24 @@ function build(
 }
 
 describe('reorder-suggestions.util', () => {
+  it('orders 3 kg missing in 1 kg bags for 13.20, not in a 25 kg sack for 100', () => {
+    const flour = product({
+      sources: [
+        { supplierId: 's1', price: 4 },
+        { supplierId: 's2', price: 4.4 }
+      ],
+      purchaseOptions: [
+        { unitSymbol: 'שק', conversionRate: 25, uom: 'kg', supplierIds: ['s1'] },
+        { unitSymbol: 'שקית', conversionRate: 1, uom: 'kg', supplierIds: ['s2'] }
+      ]
+    })
+    const [line] = build([flour], [{ productId: 'p1', baseQuantity: 7, countedAt: NOW }]).lines
+    expect(line.supplierId).toBe('s2')
+    expect(itemFor(line, line.supplierId, null).cost).toBeCloseTo(13.2, 9)
+    // never counted: no quantity is known, so the price per unit decides
+    expect(build([flour], []).lines[0].supplierId).toBe('s1')
+  })
+
   it('suggests par minus on hand', () => {
     const { lines } = build([product()], [{ productId: 'p1', baseQuantity: 4, countedAt: NOW }])
     expect(lines).toHaveSize(1)
@@ -245,5 +263,62 @@ describe('reorder-suggestions.util', () => {
       purchase: { unit: 'שק', count: 1 }
     })
     expect(reorderOrderLines([item], true)[0].expectedPrice).toBe(5 * 25)
+  })
+
+  it("staff get the owner's cards (plan 1028)", () => {
+    const owned = [
+      product({
+        sources: [
+          { supplierId: 's1', price: 7 },
+          { supplierId: 's2', price: 5, packSize: 25, packUnit: 'שק', packPrice: 40 }
+        ]
+      }),
+      product({
+        _id: 'p2',
+        nameHebrew: 'שמן',
+        sources: [
+          { supplierId: 'gone', price: 1 },
+          { supplierId: 's1', price: 3 }
+        ],
+        purchaseOptions: [{ unitSymbol: 'box', conversionRate: 4, uom: 'kg', priceOverride: 10 }]
+      })
+    ]
+    // As the server sends them to staff: suppliers cheapest first, no price keys.
+    const staff = owned.map((p) => ({
+      ...p,
+      sources: [...p.sources]
+        .sort((a, b) => a.price - b.price)
+        .map(({ price: _price, packPrice: _pack, ...rest }) => rest as Product['sources'][number]),
+      purchaseOptions: p.purchaseOptions.map(({ priceOverride: _override, ...rest }) => rest)
+    }))
+    const onHand = [
+      { productId: 'p1', baseQuantity: 4, countedAt: NOW },
+      { productId: 'p2', baseQuantity: 5, countedAt: NOW }
+    ]
+    const cardsOf = (products: Product[]) =>
+      build(products, onHand).lines.map((line) => itemFor(line, line.supplierId, null))
+    const seen = (items: ReturnType<typeof cardsOf>) =>
+      items.map((i) => ({ id: i.line.productId, supplierId: i.supplierId, qty: i.qty, pack: i.pack }))
+
+    expect(seen(cardsOf(staff))).toEqual(seen(cardsOf(owned)))
+    expect(seen(cardsOf(staff))).toEqual([
+      { id: 'p1', supplierId: 's2', qty: 25, pack: { count: 1, size: 25, unit: 'שק' } },
+      { id: 'p2', supplierId: 's1', qty: 8, pack: { count: 2, size: 4, unit: 'box' } }
+    ])
+    expect(cardsOf(staff).map((i) => i.cost)).toEqual([null, null])
+  })
+
+  it('staff cannot weigh whole packs: without prices the supplier is the lowest per unit, for any quantity', () => {
+    const p1 = product({
+      sources: [
+        { supplierId: 's1', price: 7 },
+        { supplierId: 's2', price: 5, packSize: 25, packUnit: 'שק' }
+      ]
+    })
+    const hidden = { ...p1, sources: [{ supplierId: 's2' }, { supplierId: 's1' }] as Product['sources'] }
+    const existing = new Set(['s1', 's2'])
+    // 6 kg: 42 at s1, a 125 sack at s2.
+    expect(chooseReorderSupplier(p1, existing, 6)).toBe('s1')
+    expect(chooseReorderSupplier(hidden, existing, 6)).toBe('s2')
   })
 })

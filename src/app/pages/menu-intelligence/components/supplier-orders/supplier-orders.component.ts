@@ -22,13 +22,12 @@ import { formatMoney, formatQty } from 'src/app/core/engine/rounding'
 import {
   buildAllOrdersMessage,
   buildOrderMessage,
-  buildSupplierOrders,
   cardSavings,
   describeOrderLine,
+  moveWholeLine,
   toWhatsAppPhone,
   unitLabel,
-  withMove,
-  withoutMove,
+  undoWholeLine,
   type CheaperElsewhere,
   type OrderHeader,
   type OrderLineView,
@@ -43,7 +42,14 @@ import {
   type MinimumCheck,
   type PlanSchedule
 } from 'src/app/core/utils/supplier-schedule.util'
-import { applyStockOffset, nothingToOrder, type StockOffsetResult } from 'src/app/core/utils/stock-offset.util'
+import {
+  buildOrdersAfterStock,
+  nothingToOrder,
+  stockTakenByOthers,
+  type StockInput,
+  type StockOffsetResult,
+  type StockTaken
+} from 'src/app/core/utils/stock-offset.util'
 import { StockCountService } from 'src/app/pages/inventory/services/stock-count.service'
 import { LoggingService } from '@services/logging.service'
 import type { OnHandRow } from '@schemas/stock/stock-count-input.schema'
@@ -178,18 +184,37 @@ export class SupplierOrdersComponent {
   protected readonly canSaveMove_ = computed(() => !!this.event()._id && !!this.stored_())
   /** Plan 836: the stored event's id for the shopping sheet; null while the event is not saved. */
   protected readonly shoppingEventId_ = computed(() => this.stored_()?._id ?? null)
-  private readonly rawOrders_ = computed(() =>
-    buildSupplierOrders(this.plan_(), this.kitchenState_.productsById_(), this.kitchenState_.suppliersById_(), this.t_)
+  /** Shelf stock that approved events use first: it is not offered to this one. */
+  private readonly taken_ = computed(() =>
+    stockTakenByOthers(this.onHand_(), [this.event()], this.menuEventData_.allMenuEvents_(), (e) =>
+      e._id === this.event()._id ? this.plan_() : this.eventPlan_.planFor(e)
+    )
   )
-  /** Plan 854: the cards with the counted stock taken off (the full amounts until the counts arrive). */
-  private readonly offset_ = computed(() => {
+  /** The stock this sheet takes off, with the chef's switches; the self-shopping list reads the same. */
+  protected readonly stock_ = computed<StockInput>(() => {
     const onHand = this.onHand_()
-    const ignored = this.useStock_() ? this.ignored_() : new Set(onHand.map((r) => r.productId))
-    return applyStockOffset(this.rawOrders_().cards, onHand, ignored, this.now_().getTime())
+    return {
+      onHand,
+      now: this.now_().getTime(),
+      taken: this.taken_(),
+      ignored: this.useStock_() ? this.ignored_() : new Set(onHand.map((r) => r.productId))
+    }
   })
-  protected readonly orders_ = computed(() => ({ ...this.rawOrders_(), cards: this.offset_().cards }))
+  /**
+   * Plan 854: the orders with the counted stock taken off (the full amounts until the counts arrive). A supplier nobody
+   * chose is the cheapest one for what is left to buy.
+   */
+  protected readonly orders_ = computed(() =>
+    buildOrdersAfterStock(
+      this.plan_(),
+      this.kitchenState_.productsById_(),
+      this.kitchenState_.suppliersById_(),
+      this.t_,
+      this.stock_()
+    )
+  )
   /** Plan 854: at least one line has a count row: the sheet switch shows. */
-  protected readonly hasStockLines_ = computed(() => this.offset_().products.size > 0)
+  protected readonly hasStockLines_ = computed(() => this.orders_().products.size > 0)
   /** Plan 854: per card, whether every line is covered by stock. */
   protected readonly cardCovered_ = computed(() => this.orders_().cards.map((c) => nothingToOrder(c)))
   /** Plan 536: per card, the cheaper-elsewhere hint of each unmoved line and the card's total possible saving. */
@@ -222,8 +247,10 @@ export class SupplierOrdersComponent {
           ? ''
           : this.t_('supplier_terms_next_delivery').replace('{when}', this.whenText(schedule.nextDelivery))
       const min = formatMoney(supplier.minOrderMov)
-      const minimumText =
-        minimum.kind === 'below'
+      // Plan 1028: the minimum is an amount, so a user whose prices are hidden gets no line about it.
+      const minimumText = this.hideMoney_()
+        ? ''
+        : minimum.kind === 'below'
           ? this.t_('supplier_terms_below_min').replace('{min}', min).replace('{gap}', formatMoney(minimum.gap))
           : minimum.kind === 'unknown'
             ? this.t_('supplier_terms_min_unknown').replace('{min}', min)
@@ -325,14 +352,23 @@ export class SupplierOrdersComponent {
 
   /** Plan 854: what the offset did to one line (null = untouched). */
   protected stockOf(cardIndex: number, lineIndex: number): StockOffsetResult | null {
-    return this.offset_().lines[cardIndex]?.[lineIndex] ?? null
+    return this.orders_().lines[cardIndex]?.[lineIndex] ?? null
+  }
+
+  private qtyText(n: number, unit: string): string {
+    const q = formatQty(n, unit)
+    return `${q.qty} ${unitLabel(q.unit, this.t_)}`
+  }
+
+  /** The stock approved events use first, and which events. */
+  protected takenText(taken: StockTaken, line: RawLine): string {
+    return this.t_('stock_offset_taken')
+      .replace('{qty}', this.qtyText(taken.qty, line.unit))
+      .replace('{events}', taken.events.join(', '))
   }
 
   protected stockLineText(r: StockOffsetResult, line: RawLine): string {
-    const part = (n: number): string => {
-      const q = formatQty(n, line.unit)
-      return `${q.qty} ${unitLabel(q.unit, this.t_)}`
-    }
+    const part = (n: number): string => this.qtyText(n, line.unit)
     return this.t_('stock_offset_line')
       .replace('{need}', part(r.needed))
       .replace('{have}', part(r.inStock))
@@ -406,16 +442,14 @@ export class SupplierOrdersComponent {
   /** Move one item to the cheaper supplier for this event only (saved on the event). */
   protected async moveLine(line: RawLine, hint: CheaperElsewhere): Promise<void> {
     if (!line.productId || !line.recipeSupplierId) return
-    const move = { productId: line.productId, fromSupplierId: line.recipeSupplierId, toSupplierId: hint.supplierId }
-    await this.saveMoves(withMove(this.stored_()?.supplierMoves, move, this.kitchenState_.productsById_()))
+    const products = this.kitchenState_.productsById_()
+    await this.saveMoves(moveWholeLine(this.stored_()?.supplierMoves, line, hint.supplierId, products))
   }
 
   /** Undo a move: the item goes back to the supplier its recipes use. */
   protected async undoMove(line: RawLine): Promise<void> {
     if (!line.productId || !line.movedFrom) return
-    await this.saveMoves(
-      withoutMove(this.stored_()?.supplierMoves, line.productId, line.movedFrom, this.kitchenState_.productsById_())
-    )
+    await this.saveMoves(undoWholeLine(this.stored_()?.supplierMoves, line, this.kitchenState_.productsById_()))
   }
 
   protected productOf(line: RawLine): Product | null {

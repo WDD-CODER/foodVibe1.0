@@ -37,8 +37,9 @@ import { readFileSync, readdirSync, existsSync, statSync, realpathSync, unlinkSy
 import { spawnSync } from 'child_process'
 import { join, resolve, dirname, relative, isAbsolute, basename } from 'path'
 import { fileURLToPath, pathToFileURL } from 'url'
-import { OPEN_PLAN_RE, findOpenPlan } from './plan-paths.mjs'
+import { OPEN_PLAN_RE, MOCKUP_RE, findOpenPlan } from './plan-paths.mjs'
 import { dbWriteAsk, builderMarker } from './db-write.mjs'
+import { editProblem, forgedApproval, maybeVisible } from './mockups.mjs'
 
 const MAIN_BRANCHES = ['main', 'master']
 // Gitignored runtime files the workflow writes on main: never a branch decision.
@@ -1201,7 +1202,7 @@ function scopeRule(here, file, branch) {
 }
 
 /** Is this repo-relative path one that stays writable on main (plans, the todo list, runtime files)? */
-const mainAllowed = (rel) => OPEN_PLAN_RE.test(rel) || rel === '.claude/todo.md' || RUNTIME_ON_MAIN.some((re) => re.test(rel))
+const mainAllowed = (rel) => OPEN_PLAN_RE.test(rel) || MOCKUP_RE.test(rel) || rel === '.claude/todo.md' || RUNTIME_ON_MAIN.some((re) => re.test(rel))
 
 /**
  * The decision when the real check could not run (another worktree's guard gave no answer, or the delegation depth
@@ -1217,7 +1218,7 @@ function localFallback(mode, wt, file, why) {
 function branchRule(here, file, branch, tool) {
   if (!MAIN_BRANCHES.includes(branch)) return allow()
   const rel = toPosix(relative(canon(here.root), canon(file)))
-  if (OPEN_PLAN_RE.test(rel) || rel === '.claude/todo.md') return allow(`BRANCH_GUARD: Planner admin bypass - ${rel} stays on ${branch}.`)
+  if (OPEN_PLAN_RE.test(rel) || MOCKUP_RE.test(rel) || rel === '.claude/todo.md') return allow(`BRANCH_GUARD: Planner admin bypass - ${rel} stays on ${branch}.`)
   if (RUNTIME_ON_MAIN.some((re) => re.test(rel))) return allow()
   if (!existsSync(join(here.root, '.worktree-port'))) {
     return deny(`BRANCH_GUARD: the Planner folder stays on ${branch} - only plans/*.plan.md and .claude/todo.md are written here${tool === 'Bash' ? ` (a shell command writes ${rel})` : ''}. Do code work in a wt-N slot (take-plan). If the Human explicitly wants it done in this folder, create the branch first (git switch -c <type>/<slug>) and tell them every session in this folder moves with it.`)
@@ -1245,7 +1246,21 @@ function decideFile(mode, here, file, tool) {
     return localFallback(mode, wt, file, 'delegation depth used up')
   }
   const branch = currentBranch(here)
-  return mode === 'scope' ? scopeRule(here, file, branch) : branchRule(here, file, branch, tool)
+  if (mode !== 'scope') return branchRule(here, file, branch, tool)
+  const r = scopeRule(here, file, branch)
+  return r.decision === 'deny' ? r : lookRule(here, file, branch) ?? r
+}
+
+/** A page file changes only with an approved mockup (lib/mockups.mjs). A run's builder is never stopped by it: the run lists what it added. */
+function lookRule(here, file, branch) {
+  const rel = toPosix(relative(canon(here.root), canon(file)))
+  try {
+    if (builderMarker(here.root)) return null
+    const why = editProblem({ root: here.root, file: rel, plan: scopedPlan(here.root, branch) })
+    return why ? deny(why) : null
+  } catch (e) {
+    return maybeVisible(rel) ? deny(`MOCKUPS: could not check whether ${rel} has an approved mockup (${String(e?.message ?? e).split('\n')[0]}) - write refused until it can. Run npm ci in scripts/ and retry.`) : null
+  }
 }
 
 function existingAncestor(p) {
@@ -1361,6 +1376,19 @@ export function decide(mode, input, here) {
   } else {
     targets = filesOf(ti).map((p) => ({ path: resolve(cwd, nativePath(p)) }))
     if (!targets.length) return null
+  }
+  if (mode === 'scope') {
+    const shell = typeof ti?.command === 'string' && !filesOf(ti).length
+    // In Claude Code the message hook runs `hear`; a command that runs either would speak for the Human.
+    if (shell && process.env.CLAUDE_PROJECT_DIR && /run-asks-hook\.mjs|mockups\.mjs["']?\s+["']?hear\b/.test(String(ti.command))) return deny('MOCKUPS: `mockups.mjs hear` runs from the message hook only. Ask the Human to reply designs ok.')
+    const edits = shell ? [] : Array.isArray(ti.edits) ? ti.edits : typeof (ti.content ?? ti.new_string) === 'string' ? [ti] : []
+    for (const t of targets) {
+      if (t.unresolved !== undefined) continue
+      const root = worktreeOf(existingAncestor(t.path))?.root
+      if (!root) continue
+      const why = forgedApproval({ root, file: toPosix(relative(canon(root), canon(t.path))), edits, command: shell ? String(ti.command) : null })
+      if (why) return deny(why)
+    }
   }
   const notes = []
   for (const t of targets) {

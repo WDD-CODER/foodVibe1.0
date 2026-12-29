@@ -539,10 +539,11 @@
   }
 }
 
-// Mandatory section: two even columns at every width; the lock note spans a row and is hidden when empty.
+// Mandatory section: two even columns at every width; the VAT chip and the lock note span a row; an empty lock note is hidden.
 .form-container .form-section.form-section--mandatory {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 
+  > .c-cluster,
   > app-product-price-lock {
     grid-column: 1 / -1;
   }

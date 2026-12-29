@@ -118,6 +118,20 @@
           (valueChange)="onBaseUnitValueChange($event)"
         />
       </app-form-field>
+
+      @if (!hidePrices_()) {
+        <div class="c-cluster">
+          <label class="c-chip c-chip--toggle" [appTooltip]="'vat_zero_rated_hint' | translatePipe">
+            <input
+              type="checkbox"
+              data-testid="product-vat-zero"
+              [checked]="isVatZeroRated_()"
+              (change)="onVatZeroRated($event)"
+            />
+            <span>{{ 'vat_zero_rated' | translatePipe }}</span>
+          </label>
+        </div>
+      }
     </div>
 
     <div class="form-section form-section--purchase border-top" formArrayName="purchaseOptions">
@@ -383,6 +397,7 @@
                 <span class="prefix">%</span>
               </div>
               <p class="helper-text">{{ 'waste_percent_help_text' | translatePipe }}</p>
+              <p class="helper-text">{{ 'waste_percent_recipe_rule' | translatePipe }}</p>
             </div>
 
             <div class="product-field yield-logic" appNumberBox>

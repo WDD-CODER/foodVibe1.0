@@ -307,6 +307,64 @@ const simplify = (value: string): string =>
     .replace(/\s+/g, ' ')
     .trim()
 
+/** Words that say what is not in the sum, or is, right before the thing itself (VAT, a discount, a tip...). */
+const NOT_IN =
+  '[ושה]?(?:(?:לא|אינו|אינה|אינם) (?:כולל|כוללת|כוללים|כלול)|ללא|בלי|לפני|פחות|בניכוי)' +
+  '|(?:not|no|does not) incl\\w*|excl\\w*|without|w o|net of|before|less|minus|ex|no|pre'
+const IN = '[ושה]?(?:כולל|כוללת|כוללים|לרבות|עם|אחרי|לאחר|בתוספת)|incl\\w*|inc|with|after|plus'
+/** Small words that may stand between: "כולל 18% מע"מ", "before the discount". */
+const BETWEEN = '(?:(?:\\d+|כל|the|of|all|any) )*'
+const VAT_WORD = '(?:ה|מ|מה)?מעמ|vat'
+const NOT_IN_VAT = new RegExp(`(?:^| )(?:${NOT_IN}|נטו|פטור) ${BETWEEN}(?:${VAT_WORD})(?= |$)`, 'u')
+const IN_VAT = new RegExp(`(?:^| )(?:${IN}) ${BETWEEN}(?:${VAT_WORD})(?= |$)`, 'u')
+const ALSO_VAT = new RegExp(`^(.*) (?:ו(?:${VAT_WORD})|and vat)(?= |$)`, 'u')
+const QUALIFIER = new RegExp(`(?:^| )(?:(${NOT_IN})|(${IN}))(?= )`, 'gu')
+const VAT_IS = /(?:^| )(?:מעמ|vat) (?:(לא כלול|not incl|excl)|(?:כלול|incl|inc(?= |$)))/u
+const TOTAL_PLUS_VAT = new RegExp(`(?:^| )(?:סהכ|הכל|סכום|total|sum|amount) (?:\\+ |ו|and )(?:${VAT_WORD})(?= |$)`, 'u')
+const HAS_VAT = new RegExp(`(?:^| )ו?(?:${VAT_WORD})(?= |$)`, 'u')
+/** "ללא טיפ ושירות" is one part; "לפני מע"מ ואחרי הנחה" is two. */
+const NEW_PART = `(?!(?:${NOT_IN}|${IN}) )`
+const QUALIFIED = new RegExp(
+  `(^| )(?:${NOT_IN}|${IN}) ${BETWEEN}\\S+(?: ${NEW_PART}(?:ו|and ${NEW_PART})\\S+)*(?= |$)`,
+  'gu'
+)
+
+/** A header as plain words: no quotes or dots, and any other sign but a plus is a space. */
+function headerWords(header: string): string {
+  return String(header ?? '')
+    .toLowerCase()
+    .replace(/["'`״׳.]/g, '')
+    .replace(/\+/g, ' + ')
+    .replace(/[^\p{L}\d+]+/gu, ' ')
+    .trim()
+}
+
+/** What the column itself is: its words without the parts that say what is in it or not ("before discount", "ללא טיפ"). */
+export function headerSubject(header: string): string {
+  return headerWords(header).replace(QUALIFIED, ' ').trim()
+}
+
+/**
+ * What a column header says of VAT: `with` / `without` it, `only` when the column is the VAT itself, '' when nothing.
+ * Only words about the VAT count: "כולל מע"מ ללא טיפ" is with VAT.
+ */
+export function headerVat(header: string): 'with' | 'without' | 'only' | '' {
+  const text = headerWords(header)
+  if (!HAS_VAT.test(text)) return ''
+  if (NOT_IN_VAT.test(text)) return 'without'
+  if (IN_VAT.test(text)) return 'with'
+  // "before discount and VAT": the last such word before the VAT speaks for both.
+  const last = [...(ALSO_VAT.exec(text)?.[1] ?? '').matchAll(QUALIFIER)].pop()
+  if (last) return last[1] ? 'without' : 'with'
+  const said = VAT_IS.exec(text)
+  if (said) return said[1] ? 'without' : 'with'
+  return TOTAL_PLUS_VAT.test(text) ? 'with' : 'only'
+}
+
+export function isVatIncludedHeader(header: string): boolean {
+  return headerVat(header) === 'with'
+}
+
 /** For each header cell the field it most likely is ('' = none). A field is given to one column only (the first). */
 export function guessColumns(kind: ImportKind, header: string[]): string[] {
   const fields = FIELDS_BY_KIND[kind]
@@ -409,6 +467,8 @@ export interface ProductCleanOptions {
   fileUnit?: string
   /** Plan 944: a unit the owner picked for one row (by row index); it wins over the file's own unit word. */
   rowUnits?: Readonly<Record<number, string>>
+  /** Given when the price column includes VAT: the row's price without it. */
+  withoutVat?: (price: number, name: string, category: string) => number
 }
 
 /** Plan 944: the price column is per pack when a pack quantity column is mapped and some row holds a number above 1. */
@@ -452,6 +512,8 @@ export function cleanProductRows(rows: string[][], mapping: string[], options: P
 
     let price = parseNumber(valueOf(row, mapping, 'price'))
     if (price !== null && price <= 0) price = null
+    if (price !== null && options.withoutVat)
+      price = round4(options.withoutVat(price, name, valueOf(row, mapping, 'category')))
     if (price !== null && options.pricePerPack) {
       if (purchaseQty === null) {
         price = null

@@ -76,6 +76,22 @@
                 </app-form-field>
               }
             </div>
+            @if (canTakeVatOff_()) {
+              <div class="c-cluster">
+                <label class="c-chip c-chip--toggle" [appTooltip]="'sales_import_includes_vat_hint' | translatePipe">
+                  <input
+                    type="checkbox"
+                    data-testid="sales-import-with-vat"
+                    [checked]="includesVat_()"
+                    (change)="toggleIncludesVat()"
+                  />
+                  <span>{{ 'sales_import_includes_vat' | translatePipe }}</span>
+                </label>
+                @if (includesVat_()) {
+                  <p class="c-note" role="status" data-testid="sales-import-vat-note">{{ vatText_() }}</p>
+                }
+              </div>
+            }
             @if (missingKey_(); as missing) {
               <p class="c-note" role="alert" data-testid="sales-import-missing">{{ missing | translatePipe }}</p>
             }

@@ -44,6 +44,7 @@ import { MenuDishCostService } from '@services/menu-dish-cost.service'
 import { dishComponentsOf } from '@models/menu-dish.model'
 import { ReturnToService } from '@services/return-to.service'
 import { BUSINESS_SETTINGS_DEFAULTS } from '@schemas/entities'
+import { hasVatInPrices, invoiceVatRule, printedVatGap, unmarkedGoods } from '@schemas/dish-analysis/purchase-vat'
 import { priceInProductUnit } from '@schemas/units/price-unit'
 import { TooltipDirective } from 'src/app/shared/tooltip/tooltip.directive'
 import { warnBeforeUnload } from '@utils/leave-warning.util'
@@ -104,6 +105,9 @@ import {
   invoiceStateFrom,
   nearSupplierId,
   isIsoDate,
+  isRowZeroRated,
+  vatInvoiceOf,
+  vatMarkOf,
   isVatNetted,
   positiveNumber,
   priceToSave,
@@ -281,14 +285,16 @@ export class ProductImportComponent {
     const threshold =
       this.business_.business_()?.settings?.priceRiseAlertPct ?? BUSINESS_SETTINGS_DEFAULTS.priceRiseAlertPct
     // Plan 844: VAT comes off the printed price when the invoice says prices include it (not for an exempt dealer).
-    const vatIncluded = this.invoice_()?.header.vatIncluded
+    // The invoice's printed totals say it when the header does not.
+    const vatInvoice = this.vatInvoice_()
+    const vatRows = this.vatRows_()
     const vatSettings = this.business_.business_()?.settings
-    const vatRatePct = vatSettings?.vatRatePct ?? BUSINESS_SETTINGS_DEFAULTS.vatRatePct
+    const vatRatePct = this.vatRatePct_()
+    const vatIncluded = vatInvoice !== null && hasVatInPrices(vatInvoice, vatRatePct)
     const dealerType = vatSettings?.dealerType ?? BUSINESS_SETTINGS_DEFAULTS.dealerType
-    const vatNetted = isVatNetted(vatIncluded, dealerType)
     const isCredit = this.isCreditNote_()
     const printed = this.invoice_()?.printed ?? []
-    return this.rows_().map((row) => {
+    return this.rows_().map((row, index) => {
       const match = this.matchOf_(row, products)
       let status: ImportRowStatus = !match && pendingIds.has(row.id) ? 'matching' : 'new'
       let oldPrice: number | null = null
@@ -304,6 +310,9 @@ export class ProductImportComponent {
       let newUnit: { symbol: string; amount: number | null } | null = null
       // Plan 843: compare at the price per the product's own unit; another unit family is held (the server holds it too).
       let rowPrice = row.price
+      // Fresh produce carries no VAT: its printed price is saved as it is, whatever the invoice says of its prices.
+      const vatZeroRated = vatRows[index].isZeroRated
+      const rowVatIncluded = vatIncluded && !vatZeroRated
       if (match && row.price !== null && !isCredit) {
         const converted = priceInProductUnit(row.price, row.baseUnit, match.baseUnit)
         if (converted === null) {
@@ -313,7 +322,7 @@ export class ProductImportComponent {
           unitHeld = amount === null
         } else rowPrice = converted
       }
-      if (rowPrice !== null && !unitHeld) rowPrice = priceToSave(rowPrice, vatIncluded, vatRatePct, dealerType)
+      if (rowPrice !== null && !unitHeld) rowPrice = priceToSave(rowPrice, rowVatIncluded, vatRatePct, dealerType)
       if (rowPrice !== null && newUnit?.amount) rowPrice = Math.round((rowPrice / newUnit.amount) * 1e6) / 1e6
       if (match) {
         const previous = previousPriceOf(match, supplierKey)
@@ -363,7 +372,8 @@ export class ProductImportComponent {
         comparedName,
         printed: printedLineOf(printed, row.printedName),
         savePrice: rowPrice,
-        vatNetted: vatNetted && rowPrice !== null,
+        vatNetted: isVatNetted(rowVatIncluded, dealerType) && rowPrice !== null,
+        vatZeroRated,
         invoiceUnit: match && row.baseUnit !== match.baseUnit ? row.baseUnit : null,
         otherSupplierName,
         targetSupplierId,
@@ -374,6 +384,49 @@ export class ProductImportComponent {
       }
     })
   })
+
+  private readonly vatRatePct_ = computed(
+    () => this.business_.business_()?.settings?.vatRatePct ?? BUSINESS_SETTINGS_DEFAULTS.vatRatePct
+  )
+
+  /** Each row's VAT mark, apart from `view_`: the printed totals need all of them to say if the prices include VAT. */
+  private readonly vatRows_ = computed(() => {
+    const products = this.kitchenState_.products_()
+    const hasInvoice = this.invoice_() !== null
+    return this.rows_().map((row) => ({
+      row,
+      isZeroRated: hasInvoice && isRowZeroRated(row, this.matchOf_(row, products))
+    }))
+  })
+  private readonly vatInvoice_ = computed(() => {
+    const invoice = this.invoice_()
+    return invoice ? vatInvoiceOf(invoice, this.vatRows_()) : null
+  })
+
+  /** The printed VAT does not fit the rows marked as bought with no VAT: says both amounts, else ''. */
+  protected readonly vatGapText_ = computed(() => {
+    const invoice = this.vatInvoice_()
+    const gap = invoice && printedVatGap(invoice, this.vatRatePct_())
+    if (!gap) return ''
+    return this.translation_
+      .translate('invoice_vat_lines_gap')
+      .replace('{printed}', formatMoney(gap.printedAgorot / 100))
+      .replace('{lines}', formatMoney(gap.linesAgorot / 100))
+  })
+
+  /** A VAT of 0 is printed (or misread) and some rows are goods that carry VAT: the owner says which, once for all. */
+  protected readonly isZeroVatAsked_ = computed(() => {
+    const invoice = this.vatInvoice_()
+    return invoice !== null && invoiceVatRule(invoice, this.vatRatePct_()).doubt === 'zero_vat'
+  })
+
+  /** The owner's one answer for every row nobody marked. */
+  protected answerZeroVat(isZeroRated: boolean): void {
+    if (this.isSaving_()) return
+    const open = new Set(unmarkedGoods(this.vatInvoice_()?.lines ?? []))
+    this.edited_.set(true)
+    this.rows_.update((rows) => rows.map((row, i) => (open.has(i) ? { ...row, vatZeroRated: isZeroRated } : row)))
+  }
 
   /** The strip shows while the preview came from a file and has rows. */
   protected readonly showStrip_ = computed(() => this.invoice_() !== null && this.rows_().length > 0)
@@ -662,7 +715,7 @@ export class ProductImportComponent {
     this.isSaving_.set(true)
     try {
       const categoryKeys = await this.resolveCategories_()
-      const rows: ApplyRow[] = this.view_().map(({ row, status, match, targetSupplierId, newUnit }) => ({
+      const rows: ApplyRow[] = this.view_().map(({ row, status, match, targetSupplierId, newUnit, vatZeroRated }) => ({
         name: match ? match.nameHebrew : row.name.trim(),
         baseUnit: row.baseUnit,
         // Plan 950: the printed price; the server takes the VAT off (from `invoice.vatIncluded`) and converts the unit.
@@ -671,6 +724,7 @@ export class ProductImportComponent {
         purchaseUnit: status === 'new' && row.purchaseUnit.trim() ? row.purchaseUnit.trim() : null,
         purchaseQty: status === 'new' ? row.purchaseQty : null,
         ...(targetSupplierId ? { targetSupplierId } : {}),
+        ...(vatMarkOf(row, vatZeroRated) === undefined ? {} : { vatZeroRated }),
         ...(newUnit
           ? { asPurchaseUnit: { unitSymbol: newUnit.symbol, ...(row.unitAmount ? { amount: row.unitAmount } : {}) } }
           : {})
@@ -913,6 +967,14 @@ export class ProductImportComponent {
     this.updateRow(id, { price: positiveNumber(value) })
   }
 
+  /** The owner says whether this line was bought with no VAT. */
+  protected setVatZeroRated(id: number, event: Event): void {
+    const box = event.target as HTMLInputElement
+    // Rows are locked during a save, so the box goes back to what it was.
+    if (this.isSaving_()) box.checked = !box.checked
+    else this.updateRow(id, { vatZeroRated: box.checked })
+  }
+
   protected setPurchaseQty(id: number, value: string | number | null): void {
     this.updateRow(id, { purchaseQty: positiveNumber(value) })
   }
@@ -953,7 +1015,8 @@ export class ProductImportComponent {
       duplicate: row.duplicate,
       matchedId: null,
       supplierChoice: null,
-      unitAmount: null
+      unitAmount: null,
+      vatZeroRated: null
     }
   }
 

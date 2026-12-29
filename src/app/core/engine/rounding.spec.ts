@@ -31,6 +31,18 @@ describe('rounding', () => {
     expect(formatQty(2.346, 'liter')).toEqual({ qty: 2.35, unit: 'liter' })
   })
 
+  it('formatQty never turns a small amount into 0', () => {
+    expect(formatQty(0.004, 'kg')).toEqual({ qty: 4, unit: 'gram' })
+    expect(formatQty(0.014, 'kg')).toEqual({ qty: 14, unit: 'gram' })
+    expect(formatQty(0.0025, 'liter')).toEqual({ qty: 3, unit: 'ml' })
+    expect(formatQty(0.0004, 'kg')).toEqual({ qty: 0.4, unit: 'gram' })
+    expect(formatQty(0.3, 'gram')).toEqual({ qty: 0.3, unit: 'gram' })
+    expect(formatQty(0.001, 'ml')).toEqual({ qty: 0.01, unit: 'ml' })
+    expect(formatQty(0.05, 'kg')).toEqual({ qty: 0.05, unit: 'kg' })
+    expect(formatQty(0.125, 'kg')).toEqual({ qty: 0.13, unit: 'kg' })
+    expect(formatQty(0, 'kg')).toEqual({ qty: 0, unit: 'kg' })
+  })
+
   it('formatQty rounds countable units up and keeps the unit label', () => {
     expect(formatQty(2.1, 'unit')).toEqual({ qty: 3, unit: 'unit' })
     expect(formatQty(1.875, 'ארגז')).toEqual({ qty: 2, unit: 'ארגז' })
@@ -71,6 +83,11 @@ describe('rounding', () => {
     expect(cleanFloat(110.00000000000001, 2)).toBe(110)
     expect(cleanFloat(5.25, 2)).toBe(5.25)
   })
+
+  it('a half goes away from 0, for a loss as for a profit', () => {
+    expect(roundMoney(149.995)).toBe(150)
+    expect(roundMoney(-149.995)).toBe(-150)
+  })
 })
 
 describe('cookAmount (plan 942)', () => {
@@ -83,9 +100,16 @@ describe('cookAmount (plan 942)', () => {
     expect(cookAmount(0.17, 'liter')).toEqual({ qty: 170, unit: 'ml' })
   })
 
-  it('leaves other units, and an amount that would round to 0, as they are', () => {
+  it('writes less than 1 g as part of a gram, never 0', () => {
+    expect(cookAmount(0.0004, 'kg')).toEqual({ qty: 0.4, unit: 'gram' })
+    expect(cookAmount(0.0002, 'kg')).toEqual({ qty: 0.2, unit: 'gram' })
+    expect(cookAmount(0.0009996, 'liter')).toEqual({ qty: 1, unit: 'ml' })
+    expect(cookAmount(0.000001, 'kg')).toEqual({ qty: 0.01, unit: 'gram' })
+    expect(cookAmount(0, 'kg')).toEqual({ qty: 0, unit: 'gram' })
+  })
+
+  it('leaves other units as they are', () => {
     expect(cookAmount(2.5, 'unit')).toEqual({ qty: 2.5, unit: 'unit' })
     expect(cookAmount(1.5, 'tablespoon')).toEqual({ qty: 1.5, unit: 'tablespoon' })
-    expect(cookAmount(0.0002, 'kg')).toEqual({ qty: 0.0002, unit: 'kg' })
   })
 })

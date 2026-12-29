@@ -1,6 +1,6 @@
 import type { Product } from '@models/product.model'
 import type { OnHandRow } from '@schemas/stock/stock-count-input.schema'
-import { unitFamily } from '@schemas/units/to-base'
+import { toBase, unitFamily, unitSizesDiffer, type UnitRates } from '@schemas/units/to-base'
 
 /** Plan 636: the units a product can be counted in — exactly those the shared `toBase` rule can convert for it. */
 export function unitOptionsFor(product: Pick<Product, 'baseUnit' | 'purchaseOptions'>): string[] {
@@ -21,6 +21,51 @@ export function unitOptionsFor(product: Pick<Product, 'baseUnit' | 'purchaseOpti
     add('liter')
   }
   return out
+}
+
+/** One choice of a unit list. `supplierId` is set only when suppliers use this unit name for different sizes. */
+export interface UnitPick {
+  value: string
+  unit: string
+  supplierId?: string
+}
+
+/** The list value of a unit counted from a supplier's box (the unit itself when no supplier is needed). */
+export function unitPickValue(line: { unit: string; supplierId?: string }): string {
+  return line.supplierId ? `${line.unit}|${line.supplierId}` : line.unit
+}
+
+/** The units as list choices: a name with different sizes becomes one choice per supplier (and one for "any supplier"). */
+export function unitPicksFor(
+  product: Pick<Product, 'baseUnit' | 'purchaseOptions'>,
+  symbols: readonly string[],
+  units: UnitRates
+): UnitPick[] {
+  return symbols.flatMap((unit) => {
+    if (!unitSizesDiffer(product, unit, units)) return [{ value: unit, unit }]
+    const options = (product.purchaseOptions ?? []).filter((o) => o.unitSymbol === unit)
+    const suppliers = [...new Set(options.flatMap((o) => o.supplierIds ?? []))]
+    const anyone = options.some((o) => !o.supplierIds?.length) ? [{ value: unit, unit }] : []
+    return [
+      ...suppliers.map((supplierId) => ({ value: unitPickValue({ unit, supplierId }), unit, supplierId })),
+      ...anyone
+    ]
+  })
+}
+
+/** «box · supplier». A supplier that was deleted reads as unknown, with the size so two of them can be told apart. */
+export function unitPickLabel(
+  product: Pick<Product, 'baseUnit' | 'purchaseOptions'>,
+  pick: { unit: string; supplierId?: string },
+  units: UnitRates,
+  suppliersById: ReadonlyMap<string, { nameHebrew: string }>,
+  translate: (key: string) => string
+): string {
+  if (!pick.supplierId) return translate(pick.unit)
+  const name = suppliersById.get(pick.supplierId)?.nameHebrew
+  if (name) return `${translate(pick.unit)} · ${name}`
+  const size = toBase(1, pick.unit, product, units, pick.supplierId)
+  return `${translate(pick.unit)} · ${translate('supplier_unknown')} (${size} ${translate(product.baseUnit)})`
 }
 
 export interface BelowMinimumRow {

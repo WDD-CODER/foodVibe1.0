@@ -146,8 +146,8 @@ A project that has the settings is left as it is.
 
 ## The Human's design corrections
 
-`node scripts/decision-log.mjs note --design --family <id> --text "<words>"` keeps a correction ("same as X"), and so does
-a `✗` on a listed decision tagged `[design:<family-id>]` (kept in `design.jsonl` with the other remarks). The second one for a family
+`node scripts/decision-log.mjs note --design --family <id> --text "<words>"` keeps a correction ("same as X"), also
+one on a listed decision tagged `[design:<family-id>]` (`design.jsonl`, with the other remarks). The second one for a family
 proposes a default and a `when:` line; neither is written without the Human's `default yes design-<family>`.
 
 **Angular examples.** A new piece is a `*.component.ts`, a pipe or a service, a class in a component `.scss`, a `.c-*`

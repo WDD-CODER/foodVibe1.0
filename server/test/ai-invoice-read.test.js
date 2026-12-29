@@ -208,6 +208,19 @@ describe('plan 881: credit note, total and VAT', () => {
   });
 });
 
+describe('a printed VAT of 0 (fresh produce)', () => {
+  it('keeps the 0 as a number or as text, and drops a VAT that was not printed', async () => {
+    for (const printed of [0, '0', '0.00']) {
+      fetchMock.mockResolvedValueOnce(reply({ total: 1000, vatAmount: printed }));
+      expect((await post(file())).body.header).toEqual({ total: 1000, vatAmount: 0 });
+    }
+    for (const missing of [null, '', ' ']) {
+      fetchMock.mockResolvedValueOnce(reply({ total: 1000, vatAmount: missing }));
+      expect((await post(file())).body.header).toEqual({ total: 1000 });
+    }
+  });
+});
+
 describe('permission, limiter and prompt', () => {
   it('a staff token answers 403 before the model and the usage count does not move', async () => {
     const before = await getUsageCount();

@@ -30,11 +30,12 @@ const TEXTS: Record<string, string> = {
   production_unit_sent_now: 'sent {sent} · now {now}',
   production_unit_split_line: '{event} {qty}',
   production_unit_msg_name: '{name} ({n})',
-  kg: 'kg'
+  kg: 'kg',
+  stock_offset_taken: 'taken {qty}: {events}'
 }
 
 function event(_id: string, name: string, eventDate: string): MenuEvent {
-  return { _id, name, eventDate, guestCount: 50, stage: 'confirmed' } as unknown as MenuEvent
+  return { _id, name, eventDate, guestCount: 50, stage: 'deposit_paid' } as unknown as MenuEvent
 }
 
 let planLineCost: number | null = 99.5
@@ -286,6 +287,14 @@ describe('ProductionUnitsPage', () => {
     const { root } = await open('/production-units/u1')
     expect(root.querySelector('[data-testid="stock-covered"]')?.textContent).toContain('stock_offset_covered')
     expect(root.querySelector('[data-testid="line-price"]')?.textContent?.trim()).toBe('₪0.00')
+  })
+
+  it('does not offer the unit stock that an earlier event outside it uses, and names that event', async () => {
+    units.set([unitOf({ eventIds: ['e2', 'e3'] })])
+    onHandRows = [{ productId: 'p1', baseQuantity: 5, countedAt: new Date('2030-06-01T08:00:00Z').getTime() }]
+    const { root } = await open('/production-units/u1')
+    expect(root.querySelector('.pu-line-qty')?.textContent).toContain('12 kg')
+    expect(root.querySelector('[data-testid="stock-taken"]')?.textContent).toBe('taken 5 kg: A')
   })
 
   it('shows the covered chip but no ₪ to staff', async () => {

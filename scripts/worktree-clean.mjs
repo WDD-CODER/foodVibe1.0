@@ -8,13 +8,13 @@
  *   node scripts/worktree-clean.mjs add <name> --branch <b> [--from <ref>] | --detach <ref>
  *       makes <repo>-<name> beside the project; <name> starts with review-, fix- or scratch-. Prints WORKTREE_ADD: <path>.
  *
- * Kit-made: <repo>-orch-<run>-<NNN> (builders), <repo>-orch-merge-<run>, <repo>-orch-review-<run>-<NNN>, and
+ * Kit-made: <repo>-orch-<run>-<NNN> (builders), <repo>-orch-merge-<run>, <repo>-orch-test-<run>-<NNN|final>, and
  * <repo>-review-*, -fix-*, -scratch-*, -kit-*, -sync-*, plus <root>/.claude/worktrees/*. Never the main folder, a
  * permanent slot (<repo>-wt-N) or any other sibling (the Human's own folders).
  * Removed only when: git lists it, it is not locked, it has no uncommitted file (server logs .claude/*.log aside),
  * its run is not live, no hand-off names it, it is not on park/…, and its work is safe elsewhere:
  *   a branch merged into origin/<main> or (a builder) origin/<run branch>, or whose upstream is gone (squash merge);
- *   (a merge folder stays until its run branch is merged: the run's grade and lessons still work in it — unless its
+ *   (a merge folder stays until its run branch is merged: the run's report and card answers still go there — unless its
  *   commit is on an origin branch other than its own run branch, as when a run was fast-forwarded onto a later one);
  *   a detached folder: its commit is on an origin branch.
  * A sweep also keeps a non-orchestrator folder made in the last two hours (an agent may still use it).
@@ -106,6 +106,19 @@ export function handoffTexts(root) {
   return out
 }
 
+const escRe = (s) => String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+/**
+ * True when a hand-off text names the folder: its full path, or its name as a whole path segment (between slashes,
+ * spaces, quotes or line ends). A substring is not enough: a folder named `cc` matched a hand-off that only named a temp
+ * folder `kit-step-Y4wfcc` (the kit's release run, 2026-12-22).
+ */
+export function namesFolder(text, path, name) {
+  const t = String(text)
+  if (path && t.includes(path)) return true
+  if (!name) return false
+  return new RegExp(`(?:^|[\\s/\`'"(])${escRe(name)}(?=$|[\\s/\`'".,:;)])`, 'm').test(t)
+}
+
 /** git worktree list, parsed: [{ path, branch, detached, locked, head }]. */
 export function listWorktrees(root) {
   const out = []
@@ -123,7 +136,7 @@ export function listWorktrees(root) {
 
 /**
  * What kind of kit folder `path` is, or null (not the kit's: never touched).
- * { kind: 'builder'|'merge'|'orch-review'|<agent kind>|'claude', run? }
+ * { kind: 'builder'|'merge'|'orch-test'|'orch-review'|<agent kind>|'claude', run? }
  */
 export function kitKind(path, { root, repo }) {
   const p = norm(path)
@@ -138,8 +151,9 @@ export function kitKind(path, { root, repo }) {
   const rest = name.slice(repo.length + 1).replace(/-stale-\d+$/, '')
   let m
   if ((m = /^orch-merge-(.+)$/.exec(rest))) return { kind: 'merge', run: m[1] }
-  if ((m = /^orch-review-(.+)-(\d{3,4})-(\d{1,2})$/.exec(rest))) return { kind: 'orch-review', run: m[1] }
-  if ((m = /^orch-review-(.+)-(\d{1,4})$/.exec(rest))) return { kind: 'orch-review', run: m[1] }
+  // orch-review: the folders of kits before the tester
+  if ((m = /^orch-(review|test)-(.+)-(\d{3,4}|final)-(\d{1,2})$/.exec(rest))) return { kind: `orch-${m[1]}`, run: m[2] }
+  if ((m = /^orch-(review|test)-(.+)-(\d{1,4}|final)$/.exec(rest))) return { kind: `orch-${m[1]}`, run: m[2] }
   if ((m = /^orch-(.+)-(\d{1,4})$/.exec(rest))) return { kind: 'builder', run: m[1], nnn: m[2] }
   const agent = AGENT_KINDS.find((k) => rest.startsWith(`${k}-`))
   return agent ? { kind: agent } : null
@@ -178,7 +192,7 @@ const originHolding = (root, commit, except = '') => gitIn(root, 'for-each-ref',
 export function judge(wt, kind, { root, live, handoffs, now = Date.now(), youngMs = YOUNG_MS }) {
   const name = basename(wt.path)
   if (kind.run && live.has(kind.run)) return { keep: `run ${kind.run} is live` }
-  if (handoffs.some((t) => t.includes(wt.path) || t.includes(name))) return { keep: 'a parked plan\'s hand-off names it' }
+  if (handoffs.some((t) => namesFolder(t, wt.path, name))) return { keep: 'a parked plan\'s hand-off names it' }
   const parked = kind.kind === 'builder' ? parkedInUnfinishedRun(root, kind.run, kind.nnn) : null
   if (parked) return { keep: parked }
   if (wt.locked) return { keep: 'git has it locked (git worktree unlock it first)' }
@@ -187,7 +201,7 @@ export function judge(wt, kind, { root, live, handoffs, now = Date.now(), youngM
   const ch = changes(wt.path)
   if (ch === null) return { keep: 'git cannot read its status' }
   if (ch.length) return { keep: 'it has uncommitted files' }
-  if (youngMs > 0 && !['builder', 'merge', 'orch-review'].includes(kind.kind)) {
+  if (youngMs > 0 && !['builder', 'merge', 'orch-test', 'orch-review'].includes(kind.kind)) {
     let born = 0
     try {
       const st = statSync(wt.path)
@@ -205,13 +219,13 @@ export function judge(wt, kind, { root, live, handoffs, now = Date.now(), youngM
     .find((ref) => refOk(root, ref) && ancestor(root, b, ref))
   if (into) return { why: `${wt.branch} is merged into ${into} (branch kept)` }
   if (gitIn(root, 'for-each-ref', '--format=%(upstream:track)', b).out === '[gone]') return { why: `${wt.branch} was merged and its remote branch deleted (branch kept)` }
-  // A merge folder stays until its run branch is merged: grade, lessons, finish and clean still work in it. When its
+  // A merge folder stays until its run branch is merged: the report, card answers and clean still work in it. When its
   // commit is on another origin branch (a run fast-forwarded onto a later run branch), that run carries the work on.
   if (kind.kind === 'merge') {
     const on = originHolding(root, wt.head || b, `origin/${wt.branch}`)
     if (on) return { why: `its commit is on ${on} (branch kept)` }
   }
-  if (kind.kind === 'merge') return { keep: `${wt.branch} is not merged into origin/${MAIN} (the run's grade and lessons still use this folder)` }
+  if (kind.kind === 'merge') return { keep: `${wt.branch} is not merged into origin/${MAIN} (the run's report and card answers still use this folder)` }
   // A parked plan's builder folder its run kept for a relaunch (plan-park.mjs): clean, and its commit is on origin.
   if (kind.kind === 'builder') {
     const on = originHolding(root, wt.head || b)
@@ -288,7 +302,7 @@ export function judgeUnlisted(path, kind, { root, live, handoffs }) {
   if (kind.kind === 'builder') return judgeUnlistedBuilder(path, kind, { root, live, handoffs })
   if (kind.kind !== 'merge') return { keep: `${UNLISTED}, so its content cannot be checked` }
   if (live.has(kind.run)) return { keep: `run ${kind.run} is live` }
-  if (handoffs.some((t) => t.includes(path) || t.includes(basename(path)))) return { keep: 'a parked plan\'s hand-off names it' }
+  if (handoffs.some((t) => namesFolder(t, path, basename(path)))) return { keep: 'a parked plan\'s hand-off names it' }
   const branch = `${RUN_PREFIX}${kind.run}`
   const local = `refs/heads/${branch}`
   const tip = refOk(root, local) ? local : refOk(root, `origin/${branch}`) ? `origin/${branch}` : null
@@ -310,7 +324,7 @@ export function judgeUnlistedBuilder(path, kind, { root, live, handoffs }) {
   const nnn = /-(\d{1,4})(?:-stale-\d+)?$/.exec(name)?.[1]
   if (!nnn) return { keep: `${UNLISTED}, so its content cannot be checked` }
   if (live.has(kind.run)) return { keep: `run ${kind.run} is live` }
-  if (handoffs.some((t) => t.includes(path) || t.includes(name))) return { keep: 'a parked plan\'s hand-off names it' }
+  if (handoffs.some((t) => namesFolder(t, path, name))) return { keep: 'a parked plan\'s hand-off names it' }
   const branch = `${RUN_PREFIX}${kind.run}`
   const tip = [`refs/heads/${branch}`, `origin/${branch}`].find((r) => refOk(root, r))
   if (!tip) return { keep: `${UNLISTED} and run branch ${branch} is gone, so its work cannot be checked` }

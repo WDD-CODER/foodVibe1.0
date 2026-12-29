@@ -105,13 +105,15 @@ describe('ProductDataService', () => {
       ...mockProducts[0],
       _id: `p${i}`,
       nameHebrew: name,
-      par: { base }
+      par: { base },
+      ...(i < 2 ? { vatZeroRated: i === 0 } : {})
     }))
     storageSpy.query.and.returnValue(Promise.resolve(rows))
     ;(storageSpy as unknown as { search: jasmine.Spy }).search = jasmine.createSpy('search').and.resolveTo(rows)
     const fresh = TestBed.runInInjectionContext(() => new ProductDataService())
     tick()
     expect(fresh.allProducts_().map((p) => p.par)).toEqual(rows.map((r) => r.par))
+    expect(fresh.allProducts_().map((p) => p.vatZeroRated)).toEqual([true, false, ...Array(5).fill(undefined)])
     let found: Product[] = []
     fresh.searchProducts('x').then((r) => (found = r))
     tick()

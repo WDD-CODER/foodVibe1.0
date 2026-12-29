@@ -159,6 +159,9 @@ export interface ClosingSupplier {
  */
 export const PRICE_CHOICE_FROM = 'average'
 
+/** `fromSupplierId` of a move that takes the amount no recipe picked a supplier for, whoever is the cheapest for it. */
+export const UNPICKED_FROM = 'unpicked'
+
 export interface SupplierMove {
   productId: string
   fromSupplierId: string

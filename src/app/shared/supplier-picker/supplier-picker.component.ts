@@ -66,6 +66,8 @@ export class SupplierPickerComponent {
   /** The line's chosen supplier id; null = automatic (cheapest). */
   readonly value = input<string | null>(null)
   readonly canEdit = input(false)
+  /** The base-unit quantity to buy, when known: «cheapest» is then what it really costs in whole packs. */
+  readonly qty = input(0)
   /** Plan 815: false hides the automatic (average) row, so only real suppliers with their prices are listed. */
   readonly showAuto = input(true)
   /** Why the supplier cannot be changed (translated); with it the rows stay reachable and say it. */
@@ -94,7 +96,7 @@ export class SupplierPickerComponent {
   protected readonly rows_ = computed<SupplierPickerRow[]>(() => {
     const p = this.product()
     if (!p) return []
-    const cheapest = cheapestSupplier(p)?.supplierId
+    const cheapest = cheapestSupplier(p, { qty: this.qty() })?.supplierId
     const byId = this.kitchenState_.suppliersById_()
     const seen = new Set<string>()
     const rows: SupplierPickerRow[] = []

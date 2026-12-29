@@ -101,7 +101,8 @@ describe('units', () => {
         { amount: 2, unit: 'liter' }
       ]
     })
-    expect(toYield(500, 'ml', soup, FIXTURE_UNITS)).toBeNull()
+    expect(toYield(500, 'ml', soup, FIXTURE_UNITS)).toBe(500)
+    expect(toYield(1, 'cup', soup, FIXTURE_UNITS)).toBeCloseTo(240, 9)
     expect(toYield(1, 'liter', soup, FIXTURE_UNITS)).toBe(1000)
     expect(toYield(1, 'dish', spread, FIXTURE_UNITS)).toBe(750)
   })
@@ -114,6 +115,7 @@ describe('units', () => {
     expect(yieldConversionIsPlausible({ amount: 300, unit: 'gram' }, spread, FIXTURE_UNITS)).toBeFalse()
     expect(readYield(300, 'ml', spread, FIXTURE_UNITS)).toEqual({ qty: null, reason: 'bad-conversion' })
     expect(toYield(300, 'ml', spread, FIXTURE_UNITS)).toBeNull()
+    expect(readYield(0.3, 'liter', spread, FIXTURE_UNITS)).toEqual({ qty: null, reason: 'bad-conversion' })
   })
 
   it('says there is no unit path when ml meets a gram yield with no ml conversion', () => {

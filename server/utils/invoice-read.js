@@ -31,7 +31,7 @@ Header rules:
 - "invoiceNumber": the document number, as printed.
 - "invoiceDate": the document date exactly as printed. Do not reformat it.
 - "vatIncluded": true when the document says the line prices include VAT; false when it says they do not, or when VAT is added as its own line under the lines; null when the document does not say.
-- "total": the printed final total of the document; "vatAmount": the printed VAT amount. Keep a minus sign.
+- "total": the printed final total of the document; "vatAmount": the printed VAT amount, 0 when the document prints a VAT of 0, null when no VAT amount is printed. Keep a minus sign.
 - "isCreditNote": true when the document says it is a credit or a return (זיכוי, החזרה, credit note), or its total is negative; otherwise false.
 - Use null for anything that is not printed. Never guess a value.
 
@@ -88,7 +88,8 @@ function cleanInvoiceHeader(header) {
   if (h.vatIncluded === true || h.vatIncluded === false) out.vatIncluded = h.vatIncluded
   const total = signed(h.total)
   if (total !== null) out.total = total
-  const vatAmount = signed(h.vatAmount)
+  // A printed VAT of 0 is a fact (fresh produce carries none), unlike a VAT that is not printed.
+  const vatAmount = isPrintedZero(h.vatAmount) ? 0 : signed(h.vatAmount)
   if (vatAmount !== null) out.vatAmount = vatAmount
   if (h.isCreditNote === true || (total !== null && total < 0)) out.isCreditNote = true
   return out
@@ -99,6 +100,8 @@ function signed(value) {
   const n = typeof value === 'string' ? Number(value.trim().replace(/^(.+)-$/, '-$1')) : value
   return typeof n === 'number' && Number.isFinite(n) && n !== 0 ? n : null
 }
+
+const isPrintedZero = value => value === 0 || (typeof value === 'string' && value.trim() !== '' && Number(value) === 0)
 
 /** The printed lines as read, in order (at most 200); nothing is calculated. */
 function cleanPrintedLines(rows) {

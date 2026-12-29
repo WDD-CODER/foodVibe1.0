@@ -22,6 +22,8 @@ export const invoiceLineSchema = z.strictObject({
   lineTotal: z.number().optional(),
   price: z.number().nullable(),
   needsReview: z.boolean(),
+  /** true = bought with no VAT (fresh produce); absent = the line carries VAT; false = the owner said it does. */
+  vatZeroRated: z.boolean().optional(),
   productId: z.string().optional(),
   /** Plan 641: the supplier whose price this line changed (the target supplier when the owner chose to update it). */
   supplierId: z.string().optional(),

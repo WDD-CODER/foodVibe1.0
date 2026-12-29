@@ -32,11 +32,12 @@ import { FormFieldComponent } from 'src/app/shared/form-field/form-field.compone
 import { LoaderComponent } from 'src/app/shared/loader/loader.component'
 import { TooltipDirective } from 'src/app/shared/tooltip/tooltip.directive'
 import { DisabledWhyDirective } from 'src/app/shared/tooltip/disabled-why.directive'
-import { unitOptionsFor } from 'src/app/core/utils/stock-count.util'
+import { unitOptionsFor, unitPickLabel, unitPicksFor, type UnitPick } from 'src/app/core/utils/stock-count.util'
 import { unitLabel } from 'src/app/core/utils/supplier-orders.util'
 import type { ExportPayload } from 'src/app/core/utils/export.util'
 import { formatQty } from 'src/app/core/engine/rounding'
 import { ExportPreviewComponent } from 'src/app/shared/export-preview/export-preview.component'
+import { UnitRegistryService } from '@services/unit-registry.service'
 import { WasteExportService } from '@services/waste-export.service'
 import { StockCountService } from '../../services/stock-count.service'
 import { ConfirmModalService } from '@services/confirm-modal.service'
@@ -122,6 +123,7 @@ export class WasteComponent implements OnInit {
   private readonly userMsg_ = inject(UserMsgService)
   private readonly logging_ = inject(LoggingService)
   private readonly translation_ = inject(TranslationService)
+  private readonly units_ = inject(UnitRegistryService)
 
   protected readonly kinds = WASTE_KINDS
   protected readonly reasons = WASTE_REASONS
@@ -132,6 +134,7 @@ export class WasteComponent implements OnInit {
   protected readonly kind_ = signal<WasteKind>('product')
   protected readonly itemId_ = signal('')
   protected readonly amount_ = signal(0)
+  /** A value of `unitOptions_`; for a prep or dish, its yield unit. */
   protected readonly unit_ = signal('')
   protected readonly reason_ = signal<WasteReason | null>(null)
   /** '' is the general station. */
@@ -167,10 +170,21 @@ export class WasteComponent implements OnInit {
       .sort((a, b) => a.label.localeCompare(b.label, 'he'))
   })
 
-  protected readonly unitOptions_ = computed(() => {
+  /** A unit whose size depends on the supplier is offered once per supplier. */
+  private readonly unitPicks_ = computed<UnitPick[]>(() => {
     if (this.kind_() !== 'product') return []
     const product = this.kitchen_.productsById_().get(this.itemId_())
-    return product ? unitOptionsFor(product).map((u) => ({ value: u, label: u })) : []
+    return product ? unitPicksFor(product, unitOptionsFor(product), this.units_) : []
+  })
+  protected readonly unitOptions_ = computed(() => {
+    const product = this.kitchen_.productsById_().get(this.itemId_())
+    if (!product) return []
+    const suppliers = this.kitchen_.suppliersById_()
+    const t = (key: string): string => this.translation_.translate(key)
+    return this.unitPicks_().map((pick) => ({
+      value: pick.value,
+      label: pick.supplierId ? unitPickLabel(product, pick, this.units_, suppliers, t) : pick.unit
+    }))
   })
 
   protected readonly stations_ = computed(() => {
@@ -280,6 +294,7 @@ export class WasteComponent implements OnInit {
     const reason = this.reason_()
     if (this.blockedWhy_() || !reason) return
     const note = this.note_().trim()
+    const pick = this.unitPicks_().find((p) => p.value === this.unit_())
     const wastedAt = wastedAtOf(this.date_(), Date.now())
     this.saving_.set(true)
     this.clearStockLine_()
@@ -288,7 +303,8 @@ export class WasteComponent implements OnInit {
         kind: this.kind_(),
         itemId: this.itemId_(),
         quantity: this.amount_(),
-        unit: this.unit_(),
+        unit: pick?.unit ?? this.unit_(),
+        ...(pick?.supplierId && { supplierId: pick.supplierId }),
         reason,
         ...(wastedAt !== undefined && { wastedAt }),
         ...(this.station_() && { station: this.station_() }),

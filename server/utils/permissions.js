@@ -171,9 +171,32 @@ const moneySignature = (doc, path) =>
       .sort((x, y) => (x[0] < y[0] ? -1 : x[0] > y[0] ? 1 : JSON.stringify(x[1]) < JSON.stringify(y[1]) ? -1 : 1)),
   )
 
+/** Plan 1030: the types whose `ingredients` lines carry a chosen supplier. */
+const SUPPLIER_LINE_TYPES = new Set(['recipes', 'dishes'])
+
+/** True when the two lines are one line (by `_id`) still holding the same product (by `referenceId`). */
+const isSameLine = (line, row) =>
+  isPlainObject(line) && isPlainObject(row) && line._id != null && line._id === row._id && line.referenceId === row.referenceId
+
+/**
+ * Plan 1030: a line's supplier goes away with its ingredient, so a stored line that `after` deleted or put another
+ * product on loses its supplier before the comparison. A line without `_id` is compared as stored.
+ */
+function withoutGoneLineSuppliers(before, after) {
+  if (!Array.isArray(before?.ingredients)) return before
+  const rows = Array.isArray(after?.ingredients) ? after.ingredients : []
+  const ingredients = before.ingredients.map(line => {
+    if (line?._id == null || rows.some(row => isSameLine(line, row))) return line
+    const { supplierId: _supplierId, ...rest } = line
+    return rest
+  })
+  return { ...before, ingredients }
+}
+
 /** True when any money field of `type` differs between the two documents (absent, null and 0 are the same). */
 function moneyFieldsChanged(type, before, after) {
-  return (MONEY_FIELDS[type] || []).some(path => moneySignature(before, path) !== moneySignature(after, path))
+  const from = SUPPLIER_LINE_TYPES.has(type) ? withoutGoneLineSuppliers(before, after) : before
+  return (MONEY_FIELDS[type] || []).some(path => moneySignature(from, path) !== moneySignature(after, path))
 }
 
 const isPlainObject = v => v !== null && typeof v === 'object' && !Array.isArray(v)
@@ -195,6 +218,16 @@ function omitPath(node, steps) {
 }
 
 /**
+ * Plan 1028: a copy of a product with the suppliers that have a price first, cheapest first (equals keep their
+ * order), then the others as stored. Staff clients take the first named source as the one to order from.
+ */
+function cheapestFirst(doc) {
+  if (!Array.isArray(doc?.sources)) return doc
+  const priced = doc.sources.filter(s => s?.price > 0).sort((a, b) => a.price - b.price)
+  return { ...doc, sources: [...priced, ...doc.sources.filter(s => !(s?.price > 0))] }
+}
+
+/**
  * Plan 917 (ADR 0038): what a caller may read of `docOrDocs` (one document or an array). The owner, a consultant and
  * anyone who is not staff get the same value back; staff get a copy without the type's STAFF_HIDDEN_MONEY_FIELDS.
  */
@@ -202,7 +235,9 @@ function hideMoneyFromStaff(user, type, docOrDocs) {
   const paths = STAFF_HIDDEN_MONEY_FIELDS[type]
   if (user?.businessRole !== 'staff' || !paths?.length || docOrDocs == null) return docOrDocs
   const stepsList = paths.map(parsePath)
-  const hideOne = doc => stepsList.reduce((acc, steps) => omitPath(acc, steps), doc)
+  // Plan 1028: the order of a product's suppliers is all staff learn of its prices (set before they are removed).
+  const prepare = type === 'products' ? cheapestFirst : doc => doc
+  const hideOne = doc => stepsList.reduce((acc, steps) => omitPath(acc, steps), prepare(doc))
   return Array.isArray(docOrDocs) ? docOrDocs.map(hideOne) : hideOne(docOrDocs)
 }
 
@@ -260,14 +295,37 @@ function inKeyOrder(model, row) {
  * Plan 917: a staff save of a document read without its money (`hideMoneyFromStaff`) gets the hidden values back from
  * the stored document, so the save keeps the money (and the caches built from it) and is not refused as a money
  * change. Rows are matched by supplier, unit, role or `_id`, else by position; a value is only copied where the
- * stored row had one.
+ * stored row had one. Plan 1030: a recipe or dish line that still holds the same product and was sent without a
+ * supplier keeps the stored one (the staff form cannot tell it apart from a hidden value).
  * Returns a deep copy of `incoming`.
  */
 function restoreHiddenMoney(type, stored, incoming) {
   const copy = structuredClone(incoming)
   if (!isPlainObject(stored) || !isPlainObject(copy)) return copy
   for (const path of STAFF_HIDDEN_MONEY_FIELDS[type] || []) restorePath(stored, copy, parsePath(path), isMoneyWritePath(type, path))
+  if (type === 'products') restoreSourceOrder(stored, copy)
+  if (SUPPLIER_LINE_TYPES.has(type)) restoreLineSuppliers(stored, copy)
   return copy
+}
+
+/** Plan 1030: puts the chosen supplier back on each incoming line that still holds the same product (mutates). */
+function restoreLineSuppliers(stored, copy) {
+  if (!Array.isArray(stored.ingredients) || !Array.isArray(copy.ingredients)) return
+  for (const row of copy.ingredients) {
+    if (!isPlainObject(row) || row.supplierId != null) continue
+    const line = stored.ingredients.find(s => isSameLine(s, row))
+    if (line?.supplierId != null) row.supplierId = line.supplierId
+  }
+}
+
+/** Plan 1028: puts the suppliers staff read cheapest first back in the stored order (mutates); new rows stay last. */
+function restoreSourceOrder(stored, copy) {
+  if (!Array.isArray(stored.sources) || !Array.isArray(copy.sources)) return
+  const place = row => {
+    const index = stored.sources.findIndex(s => s?.supplierId === row?.supplierId)
+    return index === -1 ? stored.sources.length : index
+  }
+  copy.sources.sort((a, b) => place(a) - place(b))
 }
 
 module.exports = { can, assertCan, staffProjection, OWNER_ONLY_TYPES, stripMoneyFields, moneyFieldsChanged, valuesAt, hideMoneyFromStaff, restoreHiddenMoney, LOCKED_TAXONOMY_KINDS, SYSTEM_TYPES, ACTIONS, CONSULTANT_DENIED }

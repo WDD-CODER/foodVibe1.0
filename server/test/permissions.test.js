@@ -219,6 +219,14 @@ describe('plan 536 supplier choice is a money field', () => {
     expect(moneyFieldsChanged('recipes', before, { ingredients: [l('b', { supplierId: 's2' }), l('a', { supplierId: 's1' })] })).toBe(false)
     expect(moneyFieldsChanged('recipes', before, { ingredients: [l('a', { supplierId: 's1', amount: 9 }), l('b', { supplierId: 's2' })] })).toBe(false)
   })
+  it('plan 1030: a supplier that leaves with its ingredient is not a money change', () => {
+    const before = { ingredients: [l('a'), l('b', { supplierId: 's1' })] }
+    for (const type of ['recipes', 'dishes']) {
+      expect(moneyFieldsChanged(type, before, { ingredients: [l('a')] })).toBe(false)
+      expect(moneyFieldsChanged(type, before, { ingredients: [l('a'), l('b', { referenceId: 'px' })] })).toBe(false)
+      expect(moneyFieldsChanged(type, before, { ingredients: [l('a'), l('b', { referenceId: 'px', supplierId: 's1' })] })).toBe(true)
+    }
+  })
   it('supplierMoves on an event is a money field', () => {
     const mv = { productId: 'p', fromSupplierId: 'a', toSupplierId: 'b' }
     expect(moneyFieldsChanged('menuEvents', { name: 'x' }, { name: 'x', supplierMoves: [mv] })).toBe(true)
@@ -297,10 +305,21 @@ describe('plan 917: staff never read money', () => {
   it('a staff save of a product the owner has since priced keeps the prices and is not a money change', () => {
     const incoming = { nameHebrew: 'עגבניות שרי', sources: [{ supplierId: 's2' }, { supplierId: 's1' }], purchaseOptions: [{ unitSymbol: 'box', conversionRate: 12 }] }
     const restored = restoreHiddenMoney('products', product, incoming)
-    expect(restored.sources).toEqual([{ supplierId: 's2', price: 10 }, { supplierId: 's1', price: 8.8, packPrice: 30 }])
+    // Plan 1028: back in the stored order, whatever order staff sent.
+    expect(restored.sources).toEqual([{ supplierId: 's1', price: 8.8, packPrice: 30 }, { supplierId: 's2', price: 10 }])
     expect(restored.purchaseOptions).toEqual([{ unitSymbol: 'box', conversionRate: 12, priceOverride: 70 }])
     expect(moneyFieldsChanged('products', product, { ...product, ...restored })).toBe(false)
     expect(incoming.sources[0].price).toBeUndefined()
+  })
+
+  it('plan 1028: staff get the suppliers cheapest first, and a save puts them back with new rows last', () => {
+    const stored = { sources: [{ supplierId: 'a', price: 5 }, { supplierId: 'c' }, { supplierId: 'b', price: 3 }, { supplierId: 'd', price: 3 }] }
+    const before = structuredClone(stored)
+    const seen = hideMoneyFromStaff(STAFF, 'products', stored)
+    expect(seen.sources.map(s => s.supplierId)).toEqual(['b', 'd', 'a', 'c'])
+    expect(stored).toEqual(before)
+    const restored = restoreHiddenMoney('products', stored, { sources: [{ supplierId: 'new' }, ...seen.sources] })
+    expect(restored.sources.map(s => s.supplierId)).toEqual(['a', 'c', 'b', 'd', 'new'])
   })
 
   it('a price the form sends as 0 or null (it never got one) is the stored price again', () => {

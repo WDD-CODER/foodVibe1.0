@@ -194,6 +194,115 @@ describe('buildJournalRows', () => {
     })
   })
 
+  describe('goods with no VAT (fresh produce) and printed totals', () => {
+    const line = (lineTotal: number, extra: object = {}) => ({ printedName: 'a', lineTotal, ...extra })
+    const lines = (...l: object[]) => l as unknown as Invoice['lines']
+    const three = (invoice: Invoice, opts: Partial<JournalOptions> = {}) => {
+      const { purchasesAgorot, vatAgorot, creditAgorot } = buildJournalRows([invoice], { ...OPTS, ...opts }).totals
+      return [purchasesAgorot, vatAgorot, creditAgorot]
+    }
+    const zero = { vatZeroRated: true }
+
+    it('a 1,000 produce invoice is 1,000 with 0 VAT, whatever it says about its prices, and has no VAT row', () => {
+      for (const vatIncluded of [true, false, undefined]) {
+        const invoice = inv('veg', { vatIncluded, lines: lines(line(600, zero), line(400, zero)) })
+        expect(three(invoice)).withContext(String(vatIncluded)).toEqual([100000, 0, 100000])
+        expect(three(invoice, { dealerType: 'patur' })).toEqual([100000, 0, 100000])
+        const { rows, counts } = buildJournalRows([invoice], OPTS)
+        expect(rows.map((r) => r.role)).toEqual(['purchases', 'supplier'])
+        expect(counts.check).toBe(0)
+      }
+    })
+
+    it('a mixed invoice puts VAT only on the lines that carry it', () => {
+      const excluded = inv('m', { vatIncluded: false, lines: lines(line(1000, zero), line(500)) })
+      expect(three(excluded)).toEqual([150000, 9000, 159000])
+      const included = inv('m', { vatIncluded: true, lines: lines(line(1000, zero), line(590)) })
+      expect(three(included)).toEqual([150000, 9000, 159000])
+    })
+
+    it('a printed VAT of 0 is kept: nothing is claimed on lines nobody marked', () => {
+      for (const vatIncluded of [true, false, undefined]) {
+        const invoice = inv('v0', { vatIncluded, vatAmount: 0, total: 1000, lines: lines(line(1000)) })
+        expect(three(invoice)).withContext(String(vatIncluded)).toEqual([100000, 0, 100000])
+      }
+    })
+
+    it('the printed VAT of a mixed invoice wins over unmarked lines when the printed total agrees', () => {
+      const excluded = inv('p', { vatIncluded: false, vatAmount: 90, total: 1590, lines: lines(line(1000), line(500)) })
+      expect(three(excluded)).toEqual([150000, 9000, 159000])
+      const included = inv('p', { vatIncluded: true, vatAmount: 90, total: 1590, lines: lines(line(1000), line(590)) })
+      expect(three(included)).toEqual([150000, 9000, 159000])
+    })
+
+    it('a printed VAT is not used when lines were removed, so nothing extra is claimed', () => {
+      const kept = inv('r', { vatIncluded: false, vatAmount: 180, total: 2180, lines: lines(line(1000, zero)) })
+      expect(three(kept)).toEqual([100000, 0, 100000])
+    })
+
+    it('a line the owner marked as carrying VAT is not freed by a VAT that was read as 0', () => {
+      const invoice = inv('o', { vatIncluded: false, vatAmount: 0, lines: lines(line(100, { vatZeroRated: false })) })
+      expect(three(invoice)).toEqual([10000, 1800, 11800])
+    })
+
+    const reasons = (invoice: Invoice, opts: object = {}) =>
+      buildJournalRows([invoice], { ...OPTS, ...opts } as JournalOptions).invoices[0].reasons as string[]
+
+    it('no VAT is printed and the printed total is the sum of the lines: the lines decide, and it is to check', () => {
+      for (const extra of [{}, { vatZeroRated: false }]) {
+        const invoice = inv('t', { vatIncluded: false, total: 1000, lines: lines(line(1000, extra)) })
+        expect(three(invoice)).toEqual([100000, 18000, 118000])
+        expect(reasons(invoice)).toEqual(['no_vat'])
+      }
+      const mixed = inv('t', { vatIncluded: false, total: 1000, lines: lines(line(800, zero), line(200)) })
+      expect(three(mixed)).toEqual([100000, 3600, 103600])
+      expect(reasons(mixed)).toEqual(['no_vat'])
+      const produce = inv('t', { vatIncluded: false, total: 1000, lines: lines(line(1000, zero)) })
+      expect(three(produce)).toEqual([100000, 0, 100000])
+      expect(reasons(produce)).toEqual([])
+    })
+
+    it('a printed VAT of 0 over lines nobody marked is to check; a printed total that holds the VAT wins over it', () => {
+      expect(reasons(inv('z', { vatIncluded: false, vatAmount: 0, total: 1000, lines: lines(line(1000)) }))).toEqual([
+        'zero_vat'
+      ])
+      expect(
+        reasons(inv('z', { vatIncluded: false, vatAmount: 0, total: 900, lines: lines(line(1000, zero), line(-100)) }))
+      ).toEqual([])
+      const misread = inv('z', { vatIncluded: false, vatAmount: 0, total: 1180, lines: lines(line(1000)) })
+      expect(three(misread)).toEqual([100000, 18000, 118000])
+    })
+
+    it('a discount on produce carries no VAT', () => {
+      const invoice = inv('d', { vatIncluded: false, lines: lines(line(1000, zero), line(-100)) })
+      expect(three(invoice)).toEqual([90000, 0, 90000])
+    })
+
+    it('an unknown VAT mode that the printed VAT proves is not to check', () => {
+      const invoice = inv('u', { vatIncluded: undefined, vatAmount: 180, total: 1180, lines: lines(line(1180)) })
+      expect(three(invoice)).toEqual([100000, 18000, 118000])
+      expect(reasons(invoice)).toEqual([])
+    })
+
+    it('an old invoice whose lines are fresh products with no mark keeps its numbers and is to check', () => {
+      const isFreshLine = (l: { productId?: string }) => l.productId === 'veg'
+      const veg = line(1180, { productId: 'veg' })
+      const old = inv('o', { vatIncluded: true, lines: lines(veg) })
+      expect(three(old)).toEqual([100000, 18000, 118000])
+      expect(reasons(old, { isFreshLine })).toEqual(['fresh'])
+      expect(reasons(inv('o', { vatIncluded: true, lines: lines(line(1180)) }), { isFreshLine })).toEqual([])
+      // an exempt dealer pays the same either way, and a printed VAT already decided
+      expect(reasons(old, { isFreshLine, dealerType: 'patur' })).toEqual([])
+      const printed = inv('o', { vatIncluded: true, vatAmount: 180, total: 1180, lines: lines(veg) })
+      expect(reasons(printed, { isFreshLine })).toEqual([])
+    })
+
+    it('a credit note for produce carries no VAT', () => {
+      const invoice = inv('c', { isCreditNote: true, vatIncluded: false, lines: lines(line(300, zero)) })
+      expect(three(invoice)).toEqual([-30000, 0, -30000])
+    })
+  })
+
   it('writes the BOM, \\r\\n and a safe cell for a name starting with =', () => {
     const { rows } = buildJournalRows([inv('a', { supplierName: '=cmd' })], OPTS)
     const text = journalCsv(rows)

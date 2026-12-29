@@ -73,6 +73,7 @@ import {
   pricesFromProduct,
   type SupplierPrices
 } from './supplier-prices/supplier-prices.util'
+import { isZeroRatedProduct } from '@schemas/dish-analysis/purchase-vat'
 import { priceInProductUnit } from '@schemas/units/price-unit'
 import { CustomMultiSelectComponent } from 'src/app/shared/custom-multi-select/custom-multi-select.component'
 import { TooltipDirective } from 'src/app/shared/tooltip/tooltip.directive'
@@ -107,6 +108,8 @@ interface ProductFormValue {
   yieldFactor?: number
   allergens?: string[]
   categories?: string[]
+  vatZeroRated?: boolean | null
+  productName?: string
   supplierIds_?: string[]
   supplierPrices_?: SupplierPrices
   noSupplierPrice_?: number | null
@@ -231,6 +234,17 @@ export class ProductFormComponent implements OnInit, AfterViewInit {
     const yieldFactor = currentForm?.yieldFactor || 1
     return yieldFactor > 0 ? price / yieldFactor : 0
   })
+
+  /** Bought with no VAT: the owner's choice, else the default of the chosen category (fresh produce). */
+  protected readonly isVatZeroRated_ = computed(() => {
+    const { vatZeroRated, categories, productName } = this.formValue_()
+    return isZeroRatedProduct({ vatZeroRated: vatZeroRated ?? undefined, categories, nameHebrew: productName })
+  })
+
+  protected onVatZeroRated(event: Event): void {
+    this.productForm_.patchValue({ vatZeroRated: (event.target as HTMLInputElement).checked })
+    this.productForm_.markAsDirty()
+  }
 
   protected selectedAllergensSignal_ = computed(() => {
     return this.formValue_()?.allergens || []
@@ -405,6 +419,8 @@ export class ProductFormComponent implements OnInit, AfterViewInit {
       buy_price_global_: [0, [Validators.min(0)]],
       categories: [[]],
       supplierIds_: [[]],
+      // Bought with no VAT: the owner's choice; null = as the category says.
+      vatZeroRated: [null as boolean | null],
       supplierPrices_: [{}],
       // Plan 881: the price saved without a supplier; null = there is none.
       noSupplierPrice_: [null as number | null],
@@ -768,6 +784,7 @@ export class ProductFormComponent implements OnInit, AfterViewInit {
       baseUnit: raw?.baseUnit ?? '',
       buy_price_global_: Number(raw?.buy_price_global_) || 0,
       categories: [...((raw?.categories ?? []) as string[])].sort(),
+      vatZeroRated: raw?.vatZeroRated ?? null,
       supplierIds_: [...(raw?.supplierIds_ ?? [])].sort(),
       supplierPrices_: raw?.supplierPrices_ ?? {},
       noSupplierPrice_: raw?.noSupplierPrice_ ?? null,
@@ -1021,6 +1038,7 @@ export class ProductFormComponent implements OnInit, AfterViewInit {
       baseUnit: data.baseUnit,
       buy_price_global_: getEffectivePrice(data),
       categories: withDairy,
+      vatZeroRated: data.vatZeroRated ?? null,
       supplierIds_: getSupplierIds(data),
       supplierPrices_: pricesFromProduct(data),
       noSupplierPrice_: noSupplierPriceOf(data),
@@ -1134,6 +1152,7 @@ export class ProductFormComponent implements OnInit, AfterViewInit {
       baseUnit: val.baseUnit,
       sources,
       categories: categories,
+      ...(typeof val.vatZeroRated === 'boolean' ? { vatZeroRated: val.vatZeroRated } : {}),
       minStockLevel: val.minStockLevel ?? 0,
       expiryDaysDefault: val.expiryDaysDefault ?? 0,
       yieldFactor: val.yieldFactor,

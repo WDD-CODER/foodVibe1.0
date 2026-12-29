@@ -1,5 +1,10 @@
 import type { Product } from '@models/product.model'
-import { groupRowsBySupplier, mergeSameRows, supplierIdOfProduct } from './recipe-supplier-split.util'
+import {
+  groupRowsBySupplier,
+  mergeSameRows,
+  supplierIdOfProduct,
+  supplierIdsOfRows
+} from './recipe-supplier-split.util'
 
 describe('recipe-supplier-split.util', () => {
   const names: Record<string, string> = { s1: 'בית הירקות', s2: 'אלון' }
@@ -24,6 +29,54 @@ describe('recipe-supplier-split.util', () => {
     expect(supplierIdOfProduct(product, 'a')).toBe('a')
     expect(supplierIdOfProduct(product, 'gone')).toBe('b')
     expect(supplierIdOfProduct(product, null)).toBe('b')
+  })
+
+  it('3 kg of flour (over two rows) goes to the 1 kg bags, 24 kg to the 25 kg sack', () => {
+    const flour = {
+      _id: 'f',
+      baseUnit: 'kg',
+      yieldFactor: 1,
+      sources: [
+        { supplierId: 'sack', price: 4 },
+        { supplierId: 'bag', price: 4.4 }
+      ],
+      purchaseOptions: [
+        { unitSymbol: 'שק', conversionRate: 25, uom: 'kg', supplierIds: ['sack'] },
+        { unitSymbol: 'שקית', conversionRate: 1, uom: 'kg', supplierIds: ['bag'] }
+      ]
+    } as unknown as Product
+    const units = { getConversion: (key: string): number => (key === 'kg' ? 1000 : 1) }
+    const pick = (kg: number): (string | null)[] => {
+      const rows = [
+        { productId: 'f', amount: kg / 2, unit: 'kg' },
+        { productId: 'f', amount: kg * 500, unit: 'gram' }
+      ]
+      return rows.map(supplierIdsOfRows(rows, new Map([['f', flour]]), units))
+    }
+    expect(pick(3)).toEqual(['bag', 'bag'])
+    expect(pick(24)).toEqual(['sack', 'sack'])
+  })
+
+  it('reads a box by the supplier picked on the row, as the event does', () => {
+    const tea = {
+      _id: 't',
+      baseUnit: 'kg',
+      yieldFactor: 1,
+      sources: [
+        { supplierId: 'a', price: 10 },
+        { supplierId: 'b', price: 9 }
+      ],
+      purchaseOptions: [
+        { unitSymbol: 'box', conversionRate: 2, uom: 'kg', supplierIds: ['a'] },
+        { unitSymbol: 'box', conversionRate: 5, uom: 'kg', supplierIds: ['b'] }
+      ]
+    } as unknown as Product
+    const rows = [
+      { productId: 't', amount: 1, unit: 'kg' },
+      { productId: 't', amount: 1, unit: 'box', chosenSupplierId: 'b' }
+    ]
+    // b's box is 5 kg and full, so 1 kg more costs 45 there and 20 at a (a 2 kg reading leaves 3 kg of room at b)
+    expect(supplierIdsOfRows(rows, new Map([['t', tea]]), { getConversion: () => 1 })(rows[0])).toBe('a')
   })
 
   it('groups by supplier name, puts the no-supplier section last and keeps every row', () => {

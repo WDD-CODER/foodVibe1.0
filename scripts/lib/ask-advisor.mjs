@@ -117,6 +117,13 @@ function decide(ask, { paths = [], granted = 0, used = {}, off = false, isSensit
   const no = (why) => ({ advice: null, why })
   const yes = (advice) => ({ advice, why: '' })
   if (!ask) return no('no question')
+  // A run never waits for a design (docs/agent/orchestrator.md, Designs in a run): a fixed answer, also with the advisor off.
+  if (ask.kind === 'design') {
+    return yes({
+      option: 'go on without a mockup: use the closest existing piece with its own look, build the simplest version that does what the plan says, and name it in decisions',
+      why: 'design: a run never waits for a design; what people see and no mockup covers is a card at the end', undo: "answer its card at the run's end",
+    })
+  }
   if (off) return no('the advisor is off for this plan or run')
   if (ask.humanOnly) return no('only the Human answers this kind of question')
   if (ask.kind === 'scope') {
@@ -157,13 +164,13 @@ function decide(ask, { paths = [], granted = 0, used = {}, off = false, isSensit
     }
     const option = pick(ask, 'retry:', 'retry: a fresh judgment-tier builder with the hand-off and this answer')
     if (!option) return no('the ask lists no retry option and recommends none')
-    return yes({ option, why: 'technical: one retry on the judgment tier with the hand-off', undo: 'nothing to undo: the retry is checked by the same gate and review; a second failure parks' })
+    return yes({ option, why: 'technical: one retry on the judgment tier with the hand-off', undo: 'nothing to undo: the retry is checked by the same gate; a second failure parks' })
   }
   if (ask.kind === 'review') {
-    if ((used.review ?? 0) >= 1) return park('review: the review could not run again — parked', 'run /review-it on the park branch, or relaunch the run')
-    const option = pick(ask, 'review again:', 'review again: the gate and the review run again on the saved commits')
+    if ((used.review ?? 0) >= 1) return park('review: the tester could not run again — parked', 'run /review-it on the park branch, or relaunch the run')
+    const option = pick(ask, 'review again:', 'review again: the gate and the tester run again on the saved commits')
     if (!option) return no('the ask lists no review-again option')
-    return yes({ option, why: 'review: one more gate and review on the same commits', undo: 'nothing to undo: no code changes' })
+    return yes({ option, why: 'review: one more gate and test on the same commits', undo: 'nothing to undo: no code changes' })
   }
   if (ask.kind === 'environment') {
     // A setup problem the run already tried to heal: one retry when the ask offers one, then park. Parking stops only

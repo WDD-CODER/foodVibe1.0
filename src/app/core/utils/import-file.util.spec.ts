@@ -1,5 +1,6 @@
 import { toCsv } from './csv.util'
 import {
+  headerVat,
   classifyProductRow,
   cleanClientRows,
   cleanProductRows,
@@ -419,4 +420,47 @@ describe('plan 944: units, pack default and mismatch', () => {
     const out = cleanProductRows(rows, mapping, { pricePerPack: true, fileUnit: 'kg' })
     expect(out.map((r) => r.price)).toEqual([10.5, 5.2, 8, 4.5])
   })
+})
+
+describe('headerVat', () => {
+  const cases: Record<ReturnType<typeof headerVat>, string[]> = {
+    with: [
+      'סה"כ כולל מע"מ',
+      'סה"כ כולל מע"מ ללא טיפ',
+      'סה"כ לפני הנחה כולל מע"מ',
+      'סה"כ כולל מע"מ לא כולל שירות',
+      'סה"כ כולל 18% מע"מ',
+      'סה"כ כולל שירות ומע"מ',
+      'סה"כ (כולל מע״מ)',
+      'סה"כ אחרי מע"מ',
+      'סה"כ + מע"מ',
+      'מחיר כולל מע"מ לפני הנחה',
+      'Total incl VAT before discount',
+      'Total before discount incl. VAT',
+      'Total after VAT',
+      'Total (VAT included)',
+      'Price inc. VAT excl. deposit'
+    ],
+    without: [
+      'סה"כ לפני מע"מ',
+      'סה"כ ללא מע"מ',
+      'סה"כ לא כולל מע"מ',
+      'סה"כ אינו כולל מע"מ',
+      'סה"כ כולל שירות ללא מע"מ',
+      'סה"כ אחרי הנחה לפני מע"מ',
+      'סה"כ לפני הנחה ומע"מ',
+      'Total before VAT',
+      'Total excl. VAT',
+      'Total excluding VAT incl. service',
+      'Total (VAT not included)',
+      'Price ex VAT',
+      'Total w/o VAT',
+      'Total net of VAT'
+    ],
+    only: ['מע"מ', 'סכום מע"מ', 'סה"כ מע"מ', 'VAT', 'Total VAT', 'מע"מ 18%'],
+    '': ['סה"כ', 'Total', 'סה"כ ללא טיפ', 'private total', 'מחיר']
+  }
+  for (const [answer, headers] of Object.entries(cases))
+    for (const header of headers)
+      it(`${header} -> ${answer || 'nothing'}`, () => expect(headerVat(header)).toBe(answer))
 })

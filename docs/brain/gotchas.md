@@ -47,6 +47,16 @@ See also `docs/brain/how-it-works.md` for the visual tour and `docs/brain/index.
 
 **What to do instead:** Call `stubFinePointer()` (`src/testing/fine-pointer.ts`) in the spec's `beforeEach`, before the component is created.
 
+## A `price > 0` check skips every supplier for staff
+
+**What hurt:** Staff found no supplier for any product and could not send an order (plan 1028): the server removes `sources[].price` from a staff read (ADR 0038), so code that skips a source without `price > 0` skips them all.
+
+**Why the obvious fix is wrong:** Sending staff a price of 0 or a made-up one breaks either the no-money rule or the owner's rule that an unpriced source is skipped.
+
+**What to do instead:** An absent `price` key means hidden: accept the source with `isPriceHidden(source)` (`src/app/core/engine/supplier-choice.ts`) and treat its cost as null. The server sends the sources cheapest first.
+
+A form that leaves out a money field for this reason does not just lose it: a line's `supplierId` is money on write (plan 536), so the server reads the missing value as a money change and refuses the whole save with 403 (plan 1030). The form keeps it, and `restoreHiddenMoney` puts it back on a line that still holds the same product.
+
 ## An unreachable server is not an expired session
 
 **What hurt:** Reloading while the server was down signed the user out (`user.service.ts` restore, `auth.interceptor.ts` refresh error): any failed `/auth/refresh` cleared the session, including status 0, 5xx and the 10 s timeout.

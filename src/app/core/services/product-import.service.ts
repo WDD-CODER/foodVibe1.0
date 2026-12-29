@@ -34,6 +34,8 @@ export interface ApplyRow {
   targetSupplierId?: string
   /** Plan 881: a unit that does not fit the product becomes its purchase unit; without `amount` it waits for one. */
   asPurchaseUnit?: { unitSymbol: string; amount?: number }
+  /** An invoice row: true = bought with no VAT, false = the owner said it carries VAT; absent = it carries VAT. */
+  vatZeroRated?: boolean
 }
 
 /** The header the invoice read printed (C-INVREAD); a value that was not read is absent. */

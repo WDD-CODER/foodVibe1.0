@@ -50,7 +50,8 @@ const TEXTS: Record<string, string> = {
   supplier_terms_min_unknown: 'מינימום הזמנה {min} — אי אפשר לבדוק',
   supplier_terms_summary_next: 'ההזמנה הקרובה לשליחה: {supplier} עד {when}',
   supplier_terms_summary_late: '{n} ספקים — כבר מאוחר',
-  stock_offset_line: 'need {need} · have {have} · order {order}'
+  stock_offset_line: 'need {need} · have {have} · order {order}',
+  stock_offset_taken: 'taken {qty}: {events}'
 }
 
 describe('SupplierOrdersComponent', () => {
@@ -403,6 +404,36 @@ describe('SupplierOrdersComponent', () => {
       expect(saved.supplierMoves).toEqual([{ productId: 'onion', fromSupplierId: 'shuk', toSupplierId: 'david' }])
     })
 
+    it('a move of a line that also holds an unpicked amount moves both, and undo brings both back', async () => {
+      const salad = makeRecipe({
+        _id: 'salad',
+        nameHebrew: 'סלט',
+        recipeType: 'dish',
+        ingredients: [productIng('onion', 1, 'kg', 'בצל')]
+      })
+      const items = ['soup', 'salad'].map((recipeId) => ({ recipeId, derivedPortions: 1 }))
+      const crates = {
+        ...onion,
+        purchaseOptions: [{ unitSymbol: 'ארגז', conversionRate: 10, uom: 'kg', supplierIds: ['shuk'] }]
+      } as Product
+      const planWith = (moves: MenuEvent['supplierMoves']): EventPlan =>
+        computeEventPlan(makeInput({ ...makeEvent(items), supplierMoves: moves }, [crates], [soup, salad]))
+      createWithOnion()
+      const sheet = component as unknown as {
+        moveLine(line: unknown, hint: { supplierId: string }): Promise<void>
+        undoMove(line: unknown): Promise<void>
+      }
+      const [joined, ...rest] = planWith([]).rawLines
+      expect([rest.length, joined.supplierId, joined.buyQty]).toEqual([0, 'shuk', 3])
+      await sheet.moveLine(joined, { supplierId: 'david' })
+      const saved = (updateMenuEvent.calls.mostRecent().args[0] as MenuEvent).supplierMoves
+      const after = planWith(saved).rawLines
+      expect(after.map((l) => [l.supplierId, l.buyQty, l.movedFrom])).toEqual([['david', 3, 'shuk']])
+      storedEvents[0].supplierMoves = saved
+      await sheet.undoMove(after[0])
+      expect((updateMenuEvent.calls.mostRecent().args[0] as MenuEvent).supplierMoves).toEqual([])
+    })
+
     it('a moved line shows where it came from and the undo button removes the move', async () => {
       createWithOnion([{ productId: 'onion', fromSupplierId: 'shuk', toSupplierId: 'david' }])
       expect(text()).toContain('supplier_moved_from')
@@ -437,6 +468,33 @@ describe('SupplierOrdersComponent', () => {
       await fixture.whenStable()
       fixture.detectChanges()
       expect(fixture.nativeElement.querySelector('.so-order-mark-sent')).not.toBeNull()
+    })
+
+    it('plan 1028: staff, who get no prices, see each product under its supplier, with no ₪', () => {
+      isOwner = false
+      isStaff = true
+      const hidden = {
+        ...onion,
+        sources: onion.sources.map(({ price: _price, ...rest }) => rest as (typeof onion.sources)[number])
+      }
+      suppliers = [
+        { _id: 'david', nameHebrew: 'דוד', minOrderMov: 500 } as unknown as Supplier,
+        { _id: 'shuk', nameHebrew: 'שוק' } as unknown as Supplier
+      ]
+      extraProducts = [hidden]
+      const salad = makeRecipe({
+        _id: 'salad',
+        nameHebrew: 'סלט',
+        recipeType: 'dish',
+        ingredients: [productIng('onion', 1, 'kg', 'בצל')]
+      })
+      plan = computeEventPlan(makeInput(makeEvent([{ recipeId: 'salad', derivedPortions: 1 }]), [hidden], [salad]))
+      create()
+      expect(fixture.nativeElement.querySelector('.so-card-name')?.textContent).toContain('דוד')
+      expect(text()).not.toContain('no_supplier')
+      expect(text()).not.toContain('supplier_terms_min')
+      expect(text()).not.toContain('₪')
+      expect(fixture.nativeElement.querySelector('.so-order-save')).not.toBeNull()
     })
 
     it('plan 917: the owner keeps the total and the saving hint', () => {
@@ -803,6 +861,61 @@ describe('SupplierOrdersComponent', () => {
       await createWithStock()
       expect(tomatoLine().querySelector('.so-stock-line')?.textContent).toContain('18.75')
       expect(tomatoLine().querySelector('.so-stock-line')?.textContent).toContain('13.75')
+    })
+
+    it('stock an approved event uses is not offered again, and the line says who took it', async () => {
+      storedEvents = [
+        { ...makeEvent([]), _id: 'earlier', name: 'חתונה', eventDate: '2026-11-19', stage: 'deposit_paid' },
+        { ...makeEvent([]), _id: 'lost', name: 'אבוד', eventDate: '2026-11-18', stage: 'not_closed' },
+        { ...makeEvent([]), _id: 'quote', name: 'טיוטה', eventDate: '2026-11-18', stage: 'quote_sent' },
+        { ...makeEvent([]), _id: 'later', name: 'מאוחר', eventDate: '2026-11-21' }
+      ]
+      const countedAt = new Date('2026-11-15T08:00:00Z').getTime()
+      loadOnHand.and.resolveTo([{ productId: 'p-tomato', baseQuantity: 18.75, countedAt }])
+      await createWithStock()
+      expect(tomatoLine().querySelector('.so-stock-line')?.textContent).toContain('have 0')
+      expect(tomatoLine().querySelector('.so-stock-line')?.textContent).toContain('order 18.75')
+      const taken = tomatoLine().querySelector('[data-testid="stock-taken"]')?.textContent
+      expect(taken).toContain('18.75')
+      expect(taken).toContain('חתונה')
+      expect(taken).not.toContain('אבוד')
+      expect(taken).not.toContain('טיוטה')
+      expect(taken).not.toContain('מאוחר')
+    })
+
+    it('the automatic supplier is the cheapest for what the shelf lacks; full stock-off goes back to the sack', async () => {
+      const flour = makeProduct({
+        _id: 'flour',
+        nameHebrew: 'קמח',
+        baseUnit: 'kg',
+        sources: [
+          { supplierId: 'sack', price: 4 },
+          { supplierId: 'bag', price: 4.4 }
+        ],
+        purchaseOptions: [
+          { unitSymbol: 'שק', conversionRate: 25, uom: 'kg', supplierIds: ['sack'] },
+          { unitSymbol: 'שקית', conversionRate: 1, uom: 'kg', supplierIds: ['bag'] }
+        ]
+      })
+      const bread = makeRecipe({
+        _id: 'bread',
+        nameHebrew: 'לחם',
+        recipeType: 'dish',
+        ingredients: [productIng('flour', 25, 'kg', 'קמח')]
+      })
+      extraProducts = [flour]
+      suppliers = ['sack', 'bag'].map((id) => ({ _id: id, nameHebrew: id }) as unknown as Supplier)
+      plan = computeEventPlan(makeInput(makeEvent([{ recipeId: 'bread', derivedPortions: 1 }]), [flour], [bread]))
+      loadOnHand.and.resolveTo([{ productId: 'flour', baseQuantity: 22, countedAt: Date.now() }])
+      await createWithStock()
+      const sheet = component as unknown as {
+        orders_: () => { cards: { supplierId: string; total: number }[] }
+        useStock_: { set(v: boolean): void }
+      }
+      const cards = (): unknown[] => sheet.orders_().cards.map((c) => [c.supplierId, Math.round(c.total * 100) / 100])
+      expect(cards()).toEqual([['bag', 13.2]])
+      sheet.useStock_.set(false)
+      expect(cards()).toEqual([['sack', 100]])
     })
 
     it('a line covered by stock says so and is left out of the copy', async () => {
