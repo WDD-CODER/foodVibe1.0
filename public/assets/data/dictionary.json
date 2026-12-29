@@ -5268,6 +5268,24 @@
     "tour_dash_support_title": "משהו לא עובד?",
     "tour_dash_support_text": "כאן מדווחים על בעיה, והיא מגיעה אלינו ישר.",
     "tour_dash_guide_title": "הסיור תמיד כאן",
-    "tour_dash_guide_text": "לחיצה כאן מפעילה שוב את הסיור של העמוד שבו אתם נמצאים."
+    "tour_dash_guide_text": "לחיצה כאן מפעילה שוב את הסיור של העמוד שבו אתם נמצאים.",
+    "tour_inv_intro_title": "רשימת המוצרים שלכם",
+    "tour_inv_intro_text": "כל מה שהעסק קונה נמצא כאן, עם ספק ויחידת מידה.",
+    "tour_inv_search_title": "חיפוש",
+    "tour_inv_search_text": "מקלידים שם של מוצר, והרשימה מצטמצמת מיד.",
+    "tour_inv_add_title": "הוספת מוצר",
+    "tour_inv_add_text": "מכאן מוסיפים מוצר חדש, עם ספק ויחידת מידה.",
+    "tour_inv_price_title": "מחיר",
+    "tour_inv_price_text": "המחיר של כל מוצר. ממנו מחושבת העלות של כל מתכון.",
+    "tour_rb_intro_title": "כך בונים מתכון",
+    "tour_rb_intro_text": "ממלאים פרטים, מוסיפים מרכיבים ושומרים.",
+    "tour_rb_header_title": "פרטי המתכון",
+    "tour_rb_header_text": "שם המתכון והכמות שהוא מפיק.",
+    "tour_rb_ingredients_title": "מרכיבים",
+    "tour_rb_ingredients_text": "מוסיפים מוצרים מהרשימה, עם כמות ויחידה.",
+    "tour_rb_cost_title": "עלות",
+    "tour_rb_cost_text": "העלות של המתכון. היא מתעדכנת לבד עם כל מרכיב.",
+    "tour_rb_save_title": "שמירה",
+    "tour_rb_save_text": "שומרים, והמתכון נכנס לספר המתכונים."
   }
 }

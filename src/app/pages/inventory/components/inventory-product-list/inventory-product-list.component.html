@@ -12,7 +12,7 @@
 
   <ng-container shell-search>
     <label class="visually-hidden" for="product-search">{{ 'search' | translatePipe }}</label>
-    <div class="c-input-wrapper">
+    <div class="c-input-wrapper" data-tour="inv-search">
       <lucide-icon name="search" [size]="18"></lucide-icon>
       <input
         #searchInput
@@ -49,6 +49,7 @@
     <button
       type="button"
       class="c-btn-primary"
+      data-tour="inv-add"
       (click)="onAddProduct()"
       [appDisabledWhy]="!isLoggedIn() ? ('sign_in_to_use' | translatePipe) : null"
     >
@@ -125,7 +126,12 @@
         {{ 'unit' | translatePipe }}
       </div>
       @if (!hidePrices_()) {
-        <div class="col-price c-grid-header-cell" *appFallColumn="'price'; label: 'price'" role="columnheader">
+        <div
+          class="col-price c-grid-header-cell"
+          *appFallColumn="'price'; label: 'price'"
+          role="columnheader"
+          data-tour="inv-price"
+        >
           {{ 'price' | translatePipe }}
         </div>
       }
