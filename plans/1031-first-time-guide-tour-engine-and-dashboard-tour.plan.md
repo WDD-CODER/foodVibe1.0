@@ -248,3 +248,5 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - Builder: `[ui]` test `e2e/ui/1031-1.spec.ts` written, not run.
 - Builder (fix round 1): setup step, double-click and arrow keys fixed; the three tester scripts print OK; the specs of the tour, header, app component and dashboard overview: 111 SUCCESS.
 
+- Builder (fix round 2): the tour run list is per user; the guide closes when a navigation starts, before the leave guard. `ng test --include=tour.service.spec.ts` -> exit 0, 23 SUCCESS; `.run-tester/second-user-same-tab.mjs` and `back-window-under-guide.mjs` print OK.
+- Builder (fix round 2): behaviour: a navigation that the leave guard cancels still leaves the guide closed and seen; the header button replays it — reverse: close on `NavigationEnd` only.

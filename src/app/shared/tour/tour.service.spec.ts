@@ -312,6 +312,47 @@ describe('TourService (plan 1031)', () => {
     discardPeriodicTasks()
   }))
 
+  it('a second user in the same page load gets the tour the first one had', fakeAsync(() => {
+    ALL.forEach((name) => anchor(name))
+    open()
+    destroy()
+    user.set(null)
+    TestBed.flushEffects()
+    user.set({ ...OWNER, _id: 'u2' })
+    TestBed.flushEffects()
+    tick(SETTLED)
+    expect(configs.length).toBe(2)
+    discardPeriodicTasks()
+  }))
+
+  it('a tour ended after another user signed in is not saved as seen by them', fakeAsync(() => {
+    ALL.forEach((name) => anchor(name))
+    open()
+    user.set({ ...OWNER, _id: 'u2' })
+    destroy()
+    expect(user()!.toursSeen).toBeUndefined()
+    discardPeriodicTasks()
+  }))
+
+  it('the tour is closed before the leave guard of the page runs', fakeAsync(() => {
+    ALL.forEach((name) => anchor(name))
+    const service = TestBed.inject(TourService)
+    let runningAtGuard: boolean | null = null
+    const guard = () => {
+      runningAtGuard = service.isRunning_()
+      return false
+    }
+    TestBed.inject(Router).resetConfig([
+      { path: 'dashboard', component: BlankComponent, canDeactivate: [guard] },
+      { path: 'inventory', component: BlankComponent }
+    ])
+    open()
+    expect(service.isRunning_()).toBeTrue()
+    open('/inventory', 0)
+    expect(runningAtGuard).toBeFalse()
+    discardPeriodicTasks()
+  }))
+
   it('a navigation while the tour runs ends it', fakeAsync(() => {
     ALL.forEach((name) => anchor(name))
     const service = open()
