@@ -272,13 +272,6 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 - [ ] Uptime: start a missed nightly backup by itself when the newest one is older than 26 h (the one piece of closed #767 not on main; code on branch fix/uptime-quiet-hours-backup-selfheal)
 - [ ] Stop wt-1's servers (served orch/style-fixes-1) and remove ../foodVibe1.0-orch-merge-style-fixes-1 once the grade above is done
 
-### Plan 1020 — Claude works as an AI provider, and buttons it cannot serve are blurred with the reason
-- [ ] A1: Claude can answer every text, picture, PDF and assistant request
-- [ ] A2: The server says what the provider can do and refuses the rest clearly
-- [ ] A3: The app knows what the provider can do
-- [ ] A4: Buttons the provider cannot serve are blurred and say why
-- [ ] A5: Tests and records
-
 ### Plan 1021 — An OpenAI-style provider is registered as a skeleton, ready to be filled in later
 - [ ] A1: Register an OpenAI-style provider as a skeleton that refuses honestly
 - [ ] A2: Test the skeleton and note it
