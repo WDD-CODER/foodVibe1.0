@@ -471,6 +471,7 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - Status: stable (plan 1031)
 - Use: `src/app/shared/tour/` · `TourService` (`startForCurrentRoute`, `hasTourForRoute_`, `markSeen`).
 - When: a page shows a new user what to press, one control after another.
+- Tours (`tours/`): `dashboard` (`/dashboard`), `inventory-list` (products list, `/inventory/list`), `recipe-builder` (recipe builder, `/recipe-builder`).
 - A new tour is one file under `tours/` plus a line in `tour-registry.ts` plus `data-tour="…"` on its anchors. Anchors are `data-tour` attributes only, never classes or `data-testid`. Pages never import `driver.js`.
 - Look: `.c-tour` and `--z-tour` in `src/styles.scss`.
 - Known copies: none.
