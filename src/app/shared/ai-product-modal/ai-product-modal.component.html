@@ -17,18 +17,20 @@
     </div>
 
     <!-- Usage indicator -->
-    <div class="ai-product-usage-bar" [attr.data-status]="usageColor_()">
-      <span class="ai-product-usage-label">{{ 'ai_daily_budget' | translatePipe }}</span>
-      <span class="ai-product-usage-count">
-        {{ geminiUsage_().used }} / {{ geminiUsage_().budget }} · {{ budgetLeftLabel_() }}
-        @if (modelsAvailableLabel_()) {
-          · {{ modelsAvailableLabel_() }}
-        }
-      </span>
-      <div class="ai-product-usage-track">
-        <div class="ai-product-usage-fill" [style.width.%]="usageFillPercent_()"></div>
+    @if (geminiUsage_().budget > 0) {
+      <div class="ai-product-usage-bar" [attr.data-status]="usageColor_()">
+        <span class="ai-product-usage-label">{{ 'ai_daily_budget' | translatePipe }}</span>
+        <span class="ai-product-usage-count">
+          {{ geminiUsage_().used }} / {{ geminiUsage_().budget }} · {{ budgetLeftLabel_() }}
+          @if (modelsAvailableLabel_()) {
+            · {{ modelsAvailableLabel_() }}
+          }
+        </span>
+        <div class="ai-product-usage-track">
+          <div class="ai-product-usage-fill" [style.width.%]="usageFillPercent_()"></div>
+        </div>
       </div>
-    </div>
+    }
     @if (callsLeftLine_()) {
       <div class="ai-product-usage-bar">
         <span class="ai-product-usage-label" data-testid="ai-calls-left">{{ callsLeftLine_() }}</span>

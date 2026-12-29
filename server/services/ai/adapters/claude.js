@@ -26,6 +26,8 @@ const DEFAULT_MODELS = Object.freeze(['claude-haiku-5-5', 'claude-sonnet-5-6']);
 const MEDIA = Object.freeze(['image', 'pdf']);
 
 const models = Object.freeze({
+  /** The names of this provider's models, retired ones too. */
+  namePattern: /^claude-/,
   catalog: DEFAULT_MODELS,
   /** A paid API: no free requests a day. */
   dailyBudgets: Object.freeze({}),

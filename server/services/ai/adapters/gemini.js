@@ -117,6 +117,8 @@ function modelTakes(model, medium) {
 }
 
 const models = Object.freeze({
+  /** The names of this provider's models, retired ones too. */
+  namePattern: /^(gemini|gemma)-/,
   catalog: DEFAULT_MODELS,
   dailyBudgets: MODEL_DAILY_BUDGETS,
   imageOutput: IMAGE_OUTPUT_MODELS,

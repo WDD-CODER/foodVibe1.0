@@ -1,6 +1,8 @@
 'use strict';
 /** Plan 1020: the neutral request and answer, translated to Claude's Messages API and back. No network. */
-const { callAi, resetForTests } = require('../services/ai/ai-client');
+const fs = require('fs');
+const path = require('path');
+const { callAi, getChainSettings, resetForTests } = require('../services/ai/ai-client');
 const { buildRequest, parseResponse, classifyError, models } = require('../services/ai/adapters/claude');
 const { filePart, assistantMessage, toolResultPart } = require('../services/ai/neutral');
 const { AI_PRICES } = require('../constants/ai-prices');
@@ -151,5 +153,24 @@ describe('a Claude answer as the neutral answer and result kinds', () => {
 
   it('every model has a price', () => {
     for (const model of models.catalog) expect(AI_PRICES[model]).toBeDefined();
+  });
+});
+
+describe('after a change of provider', () => {
+  const removedNames = async () => (await getChainSettings()).filter(m => m.removed).map(m => m.name);
+
+  it('calls a retired model of the active provider removed, never a model of another provider', async () => {
+    process.env.AI_MODELS = 'gemini-3.6-flash,claude-retired-1';
+    expect(await removedNames()).toEqual(['claude-retired-1']);
+    process.env.AI_PROVIDER = 'gemini';
+    process.env.AI_MODELS = 'claude-haiku-5-5,gemini-retired-1';
+    expect(await removedNames()).toEqual(['gemini-retired-1']);
+  });
+
+  it('the AI texts of the app name no provider', () => {
+    const dictionary = fs.readFileSync(path.join(__dirname, '../../public/assets/data/dictionary.json'), 'utf8');
+    const aiLines = dictionary.split('\n').filter(line => /^\s*"ai_/.test(line));
+    expect(aiLines.length).toBeGreaterThan(0);
+    expect(aiLines.filter(line => /gemini|google|claude|anthropic/i.test(line))).toEqual([]);
   });
 });
