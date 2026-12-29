@@ -271,16 +271,6 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 - [ ] Inbox: the conversation list scrolls with the page, not inside its own area (seen by run D4/D6, older than plan 1001)
 - [ ] Stop wt-1's servers (served orch/style-fixes-1) and remove ../foodVibe1.0-orch-merge-style-fixes-1 once the grade above is done
 
-### Plan 1019 — One neutral AI layer with a single key, and Gemini moved onto it
-- [ ] A1: One place holds which AI provider is used, its key and its models
-- [ ] A2: A neutral request and answer format replaces Google's shape, with a Google translator
-- [ ] A3: The one AI caller works through the chosen adapter and keeps every limit it has
-- [ ] A4: Every AI feature asks for what it needs in the neutral shape, with no Google words
-- [ ] A5: Usage and cost are recorded from the neutral numbers, and an unpriced model shows cost as unknown
-- [ ] A6: The evaluation scripts use the same key and caller as the app
-- [ ] A7: Tests cover the settings, the translator and the boundary, and the old tests follow the new names
-- [ ] A8: The written rules say any AI provider, and the settings are documented
-
 ### Plan 1020 — Claude works as an AI provider, and buttons it cannot serve are blurred with the reason
 - [ ] A1: Claude can answer every text, picture, PDF and assistant request
 - [ ] A2: The server says what the provider can do and refuses the rest clearly
