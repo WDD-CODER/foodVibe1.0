@@ -229,6 +229,19 @@ describe('AiRecipeModalComponent paste tab (plan 439)', () => {
         expect(all('.ai-usage-track .ai-usage-fill').length).toBe(1)
       })
 
+      it(`shows no daily budget when the provider has none (${mode})`, async () => {
+        const mine = { allowance: 100, used: 0, remaining: 100, unlimited: true }
+        gemini.fetchUsage.and.callFake(() => Promise.resolve({ ...usage, budget: 0, used: 0, remaining: 0, mine }))
+        mode_.set(mode)
+        isOpen_.set(true)
+        fixture.detectChanges()
+        await fixture.whenStable()
+        fixture.detectChanges()
+        expect(labels()).toEqual(['ai_calls_unlimited'])
+        expect(all('.ai-usage-count').length).toBe(0)
+        expect(all('.ai-usage-track').length).toBe(0)
+      })
+
       it(`shows no bar when there is no allowance line (${mode})`, async () => {
         await open(mode)
         expect(all('.ai-usage-bar').length).toBe(0)

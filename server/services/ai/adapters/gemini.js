@@ -120,6 +120,8 @@ const models = Object.freeze({
   catalog: DEFAULT_MODELS,
   dailyBudgets: MODEL_DAILY_BUDGETS,
   imageOutput: IMAGE_OUTPUT_MODELS,
+  /** A model name of this provider, retired ones too. */
+  owns: name => /^(gemini|gemma)-/.test(name),
   takes: modelTakes,
 });
 

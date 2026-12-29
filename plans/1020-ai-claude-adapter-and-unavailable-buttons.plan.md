@@ -169,3 +169,4 @@ The OpenAI-compatible adapter; tuning prompts for Claude; using a second provide
 - Planner 2026-12-27, for the builder: the whole test suites and the build named in the Done-when are run by the gate, after you. List each one only in checksRun, with status not-run. Never put them in notDone: the runner reads that as unfinished work and sends the plan back before the gate runs.
 - Human 2026-12-25: unsupported actions stay visible, blurred, with a tooltip that explains.
 - Human 2026-12-27: `run without mockups` — built from the words in `## Mockups`; the blurred buttons are shown as `NEW, NOT SEEN BEFORE` cards at the end of the run, and the merge waits for them.
+- Builder, fix round 1: the daily budget line shows only when the provider has daily budgets; AI error texts name no provider; a saved model of another provider is not listed as removed. The three tester scripts print OK; focused server 1169, Angular 1164 and script tests pass.

@@ -30,6 +30,8 @@ const models = Object.freeze({
   /** A paid API: no free requests a day. */
   dailyBudgets: Object.freeze({}),
   imageOutput: Object.freeze([]),
+  /** A model name of this provider, retired ones too. */
+  owns: name => name.startsWith('claude-'),
   takes: (model, medium) => DEFAULT_MODELS.includes(model) && MEDIA.includes(medium),
 });
 

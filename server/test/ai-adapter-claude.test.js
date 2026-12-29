@@ -1,6 +1,8 @@
 'use strict';
 /** Plan 1020: the neutral request and answer, translated to Claude's Messages API and back. No network. */
-const { callAi, resetForTests } = require('../services/ai/ai-client');
+const fs = require('fs');
+const path = require('path');
+const { callAi, getChainSettings, resetForTests } = require('../services/ai/ai-client');
 const { buildRequest, parseResponse, classifyError, models } = require('../services/ai/adapters/claude');
 const { filePart, assistantMessage, toolResultPart } = require('../services/ai/neutral');
 const { AI_PRICES } = require('../constants/ai-prices');
@@ -151,5 +153,28 @@ describe('a Claude answer as the neutral answer and result kinds', () => {
 
   it('every model has a price', () => {
     for (const model of models.catalog) expect(AI_PRICES[model]).toBeDefined();
+  });
+});
+
+describe('texts and lists after a change of provider', () => {
+  it('lists a saved Gemini model neither as a Claude model nor as removed; a retired Claude one as removed', async () => {
+    process.env.AI_MODELS = 'gemini-3.6-flash,gemini-2.5-flash,claude-old-1';
+    const names = (await getChainSettings()).map(m => [m.name, m.removed]);
+    expect(names.filter(([name]) => name.startsWith('gemini-'))).toEqual([]);
+    expect(names).toContainEqual(['claude-old-1', true]);
+  });
+
+  it('no AI message of the app names one provider', () => {
+    const file = path.join(__dirname, '../../public/assets/data/dictionary.json');
+    const texts = [];
+    const walk = (node) => {
+      for (const [key, value] of Object.entries(node)) {
+        if (typeof value === 'object' && value !== null) walk(value);
+        else if (key.startsWith('ai_')) texts.push(value);
+      }
+    };
+    walk(JSON.parse(fs.readFileSync(file, 'utf8')));
+    expect(texts.length).toBeGreaterThan(0);
+    expect(texts.filter(text => /gemini|google/i.test(text))).toEqual([]);
   });
 });

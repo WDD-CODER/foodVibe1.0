@@ -57,6 +57,16 @@ describe('AiProductModalComponent base unit (plan 497)', () => {
 
   const root = (): HTMLElement => fixture.nativeElement as HTMLElement
 
+  it('shows the daily budget only when the provider has one (plan 1020)', () => {
+    const usage_ = (component as unknown as { geminiUsage_: { set(u: unknown): void } }).geminiUsage_
+    usage_.set({ ...getGeminiUsage(), budget: 0, used: 0, remaining: 0, models: [] })
+    fixture.detectChanges()
+    expect(root().querySelector('.ai-product-usage-count')).toBeNull()
+    usage_.set({ ...getGeminiUsage(), budget: 100, used: 40, remaining: 60, models: [] })
+    fixture.detectChanges()
+    expect(root().querySelector('.ai-product-usage-count')?.textContent).toContain('40 / 100')
+  })
+
   it('shows the monthly cap message for the cap refusal (plan 620)', () => {
     const key = (component as unknown as { resolveErrorKey_(e: unknown): string }).resolveErrorKey_(
       new HttpErrorResponse({ status: 429, error: { error: 'ai_monthly_cap_reached', code: 'ai_monthly_cap_reached' } })
