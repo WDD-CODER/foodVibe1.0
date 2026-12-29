@@ -1,0 +1,1540 @@
+{
+  "run": "onboarding-tour",
+  "branch": "orch/onboarding-tour",
+  "base": "main",
+  "startedAt": "2026-12-29T11:54:49.960Z",
+  "mainShaAtStart": "0f194ec68e1f0b17ac367df17dabe4e234abddc8",
+  "plans": {
+    "1031": {
+      "nnn": "1031",
+      "title": "First-time guide: tour engine and the dashboard tour",
+      "branch": "feat/1031-first-time-guide-tour",
+      "state": "merged",
+      "round": 2,
+      "tier": "build",
+      "models": {
+        "builder fix": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-29T15:52:34.861Z"
+        }
+      },
+      "humanItems": [
+        "On desktop and on a phone, the dimmed page, the highlighted control and the box look right in Hebrew RTL: text right-aligned, the buttons in reading order, the box never off-screen, the texts read naturally.",
+        "A staff account opens the dashboard for the first time · the guide starts too, without the «הקמת העסק» step and with no word about prices.",
+        "A newly created account whose owner typed the password signs in, chooses a new password and accepts the terms · the guide starts after the last of these windows closes. It is seen once; after «דלג על הסיור» or «סיום» it does not come back after a reload, or after signing in on another browser.",
+        "any page · press Tab through the buttons, open a popup and press Escape · every control shows the same ring, Escape closes only the popup, and the focus is back on the button that opened it",
+        "any page with an icon button or an explained control · hover it with the mouse (near the screen's edges too), then reach it with Tab · the same tooltip box appears beside it both times, fully inside the screen; on a touch screen a tap shows it"
+      ],
+      "history": [
+        {
+          "at": "2026-12-29T11:57:02.186Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-29T11:57:03.099Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-29T12:36:01.264Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-29T13:14:41.236Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-29T13:17:07.200Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-29T13:53:33.707Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-29T13:53:33.856Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-29T13:53:34.413Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-29T14:02:13.075Z",
+          "state": "gate",
+          "round": 1
+        },
+        {
+          "at": "2026-12-29T14:02:13.386Z",
+          "state": "gate",
+          "round": 1
+        },
+        {
+          "at": "2026-12-29T14:33:00.618Z",
+          "state": "checking",
+          "round": 1
+        },
+        {
+          "at": "2026-12-29T14:39:20.532Z",
+          "state": "merging",
+          "round": 1
+        },
+        {
+          "at": "2026-12-29T14:39:30.535Z",
+          "state": "merged",
+          "round": 1
+        },
+        {
+          "at": "2026-12-29T15:40:47.224Z",
+          "state": "fixing",
+          "round": 2
+        },
+        {
+          "at": "2026-12-29T15:40:47.618Z",
+          "state": "fixing",
+          "round": 2
+        },
+        {
+          "at": "2026-12-29T15:47:45.610Z",
+          "state": "parked",
+          "round": 2
+        },
+        {
+          "at": "2026-12-29T15:47:47.461Z",
+          "state": "asking",
+          "round": 2
+        },
+        {
+          "at": "2026-12-29T15:47:50.572Z",
+          "state": "fixing",
+          "round": 2
+        },
+        {
+          "at": "2026-12-29T15:47:50.926Z",
+          "state": "fixing",
+          "round": 2
+        },
+        {
+          "at": "2026-12-29T15:52:24.637Z",
+          "state": "gate",
+          "round": 2
+        },
+        {
+          "at": "2026-12-29T15:52:24.983Z",
+          "state": "gate",
+          "round": 2
+        },
+        {
+          "at": "2026-12-29T15:52:34.134Z",
+          "state": "gate",
+          "round": 2
+        },
+        {
+          "at": "2026-12-29T15:52:34.497Z",
+          "state": "fixing",
+          "round": 2
+        },
+        {
+          "at": "2026-12-29T15:52:34.863Z",
+          "state": "fixing",
+          "round": 2
+        },
+        {
+          "at": "2026-12-29T15:53:01.656Z",
+          "state": "gate",
+          "round": 2
+        },
+        {
+          "at": "2026-12-29T15:54:33.909Z",
+          "state": "gate",
+          "round": 2
+        },
+        {
+          "at": "2026-12-29T15:54:34.113Z",
+          "state": "parked",
+          "round": 2
+        },
+        {
+          "at": "2026-12-29T15:54:35.948Z",
+          "state": "asking",
+          "round": 2
+        },
+        {
+          "at": "2026-12-29T15:54:36.805Z",
+          "state": "parked",
+          "round": 2
+        }
+      ],
+      "earlier": [
+        {
+          "nnn": "1031",
+          "title": "First-time guide: tour engine and the dashboard tour",
+          "branch": "feat/1031-first-time-guide-tour",
+          "state": "merged",
+          "round": 1,
+          "tier": "build",
+          "models": {
+            "builder": {
+              "model": "sonnet",
+              "tier": "build",
+              "at": "2026-12-29T11:57:03.096Z"
+            },
+            "tester": {
+              "model": "sonnet",
+              "at": "2026-12-29T13:17:07.197Z"
+            },
+            "builder fix": {
+              "model": "sonnet",
+              "tier": "build",
+              "at": "2026-12-29T13:53:34.411Z"
+            }
+          },
+          "tiers": [
+            "build"
+          ],
+          "freeDiskGb": 10.8,
+          "sha": "3e0bf7da82433e14211b78bec463d61d3f52ec40",
+          "calls": [
+            {
+              "stage": "builder",
+              "model": "sonnet",
+              "seconds": 2331.7,
+              "tokens": {
+                "input": 10866219,
+                "output": 64936
+              },
+              "exit": 0
+            },
+            {
+              "stage": "tester",
+              "model": "sonnet",
+              "seconds": 1983.4,
+              "tokens": {
+                "input": 6058654,
+                "output": 57873
+              },
+              "exit": 0
+            },
+            {
+              "stage": "builder fix",
+              "model": "sonnet",
+              "seconds": 516.1,
+              "tokens": {
+                "input": 1867080,
+                "output": 22688
+              },
+              "exit": 0
+            }
+          ],
+          "lastFailure": {
+            "fp": "tester: setup-step-dropped",
+            "tree": "f62be33b57d5217c12277b4765e142dfd379eaba",
+            "at": "2026-12-29T13:53:33.705Z"
+          },
+          "failureLedger": [
+            {
+              "fp": "tester: setup-step-dropped",
+              "tree": "f62be33b57d5217c12277b4765e142dfd379eaba",
+              "at": "2026-12-29T13:53:33.705Z"
+            }
+          ],
+          "roundCauses": [
+            "round 1: tester: When the server is a bit slow, a new owner's guide starts before the «הקמת העסק» card has loaded, so that step is missing and the guide does not come back by itself to show it."
+          ],
+          "uiCards": [
+            {
+              "card": "`/dashboard` · with `localStorage.fv_tour_force` set to `1` before the page loads, open the page · the text «ברוכים הבאים ל-foodCo» is visible; press «דלג על הס",
+              "status": "unchecked",
+              "via": "none",
+              "page": "",
+              "screenshots": [],
+              "round": 1
+            }
+          ],
+          "checkedHead": "b05f967c4de773baa53cf1a3091cc9accf59dbd8"
+        },
+        {
+          "nnn": "1031",
+          "title": "First-time guide: tour engine and the dashboard tour",
+          "branch": "feat/1031-first-time-guide-tour",
+          "state": "asking",
+          "round": 2,
+          "tier": "build",
+          "models": {
+            "builder fix": {
+              "model": "sonnet",
+              "tier": "build",
+              "at": "2026-12-29T15:40:47.617Z"
+            }
+          },
+          "tiers": [
+            "build"
+          ],
+          "freeDiskGb": 11.4,
+          "reason": "asking 1031-1: ESCALATE technical: `kit-checks.mjs --base origin/orch/onboarding-tour` exits 1 with two reuse-registry-missing-piece findings; the same check with the pre-1031 base (3e0bf7da^1) exits 0, because it only counts registry lines added since the base.",
+          "calls": [
+            {
+              "stage": "builder fix",
+              "model": "sonnet",
+              "seconds": 417.8,
+              "tokens": {
+                "input": 1307950,
+                "output": 20200
+              },
+              "exit": 0
+            }
+          ]
+        }
+      ],
+      "tiers": [
+        "build"
+      ],
+      "freeDiskGb": 11.4,
+      "sha": "3e0bf7da82433e14211b78bec463d61d3f52ec40",
+      "calls": [
+        {
+          "stage": "builder fix",
+          "model": "sonnet",
+          "seconds": 271.2,
+          "tokens": {
+            "input": 703519,
+            "output": 10504
+          },
+          "exit": 0
+        },
+        {
+          "stage": "builder fix",
+          "model": "sonnet",
+          "seconds": 24.2,
+          "tokens": {
+            "input": 162254,
+            "output": 2837
+          },
+          "exit": 0
+        }
+      ],
+      "uiCards": [
+        {
+          "card": "`/dashboard` · with `localStorage.fv_tour_force` set to `1` before the page loads, open the page · the text «ברוכים הבאים ל-foodCo» is visible; press «דלג על הס",
+          "status": "unchecked",
+          "via": "none",
+          "page": "",
+          "screenshots": [],
+          "round": 2
+        }
+      ],
+      "roundCauses": [
+        "round 3: gate: node \"C:/coding projects/Cursor/foodVibe1.0/scripts/kit-checks.mjs\" --base origin/orch/onboarding-tour --plan plans/1031-first-time-guide-tour-engine-and-dashboard-tour.plan.md"
+      ],
+      "lastFailure": {
+        "fp": "gate: node \"C:/coding projects/Cursor/foodVibe1.0/scripts/kit-checks.mjs\" --base origin/orch/onboarding-tour --plan plans/1031-first-time-guide-tour-engine-and-dashboard-tour.plan.md :: KIT_CHECKS: fail (2 findings, 0 debt kinds raised)",
+        "tree": "90da9a8be116271db397b2ea14ab412b1e501197",
+        "at": "2026-12-29T15:54:33.907Z"
+      },
+      "failureLedger": [
+        {
+          "fp": "gate: node \"C:/coding projects/Cursor/foodVibe1.0/scripts/kit-checks.mjs\" --base origin/orch/onboarding-tour --plan plans/1031-first-time-guide-tour-engine-and-dashboard-tour.plan.md :: KIT_CHECKS: fail (2 findings, 0 debt kinds raised)",
+          "tree": "90da9a8be116271db397b2ea14ab412b1e501197",
+          "at": "2026-12-29T15:54:33.907Z"
+        }
+      ],
+      "reason": "gate: node \"C:/coding projects/Cursor/foodVibe1.0/scripts/kit-checks.mjs\" --base origin/orch/onboarding-tour --plan plans/1031-first-time-guide-tour-engine-and-dashboard-tour.plan.md (fix rounds used: 2 of 2) — needs the Human — ask 1031-2 not answered: the tester's fix round ends the run"
+    },
+    "1032": {
+      "nnn": "1032",
+      "title": "First-time guide: inventory and recipe builder tours",
+      "branch": "feat/1032-first-time-guide-inventory",
+      "state": "merged",
+      "round": 2,
+      "tier": "build",
+      "models": {
+        "builder fix": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-29T16:24:46.526Z"
+        }
+      },
+      "humanItems": [
+        "A staff account opens a new recipe for the first time · the guide has no «עלות» step and no word about prices.",
+        "On desktop and on a phone, each step of both tours points at the right control, the box does not cover it, and the texts read naturally in Hebrew."
+      ],
+      "history": [
+        {
+          "at": "2026-12-29T14:42:31.379Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-29T14:42:32.157Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-29T14:49:41.605Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-29T14:51:02.994Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-29T14:51:05.075Z",
+          "state": "merging",
+          "round": 0
+        },
+        {
+          "at": "2026-12-29T14:51:12.549Z",
+          "state": "merged",
+          "round": 0
+        },
+        {
+          "at": "2026-12-29T15:56:08.735Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-29T15:56:09.108Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-29T16:06:55.516Z",
+          "state": "gate",
+          "round": 1
+        },
+        {
+          "at": "2026-12-29T16:06:55.916Z",
+          "state": "gate",
+          "round": 1
+        },
+        {
+          "at": "2026-12-29T16:06:56.335Z",
+          "state": "gate",
+          "round": 1
+        },
+        {
+          "at": "2026-12-29T16:08:25.072Z",
+          "state": "checking",
+          "round": 1
+        },
+        {
+          "at": "2026-12-29T16:08:27.702Z",
+          "state": "merging",
+          "round": 1
+        },
+        {
+          "at": "2026-12-29T16:08:35.911Z",
+          "state": "merged",
+          "round": 1
+        },
+        {
+          "at": "2026-12-29T16:24:46.023Z",
+          "state": "fixing",
+          "round": 2
+        },
+        {
+          "at": "2026-12-29T16:24:46.528Z",
+          "state": "fixing",
+          "round": 2
+        },
+        {
+          "at": "2026-12-29T16:29:15.350Z",
+          "state": "gate",
+          "round": 2
+        },
+        {
+          "at": "2026-12-29T16:30:38.184Z",
+          "state": "checking",
+          "round": 2
+        },
+        {
+          "at": "2026-12-29T16:30:40.548Z",
+          "state": "merging",
+          "round": 2
+        },
+        {
+          "at": "2026-12-29T16:30:48.283Z",
+          "state": "merged",
+          "round": 2
+        }
+      ],
+      "earlier": [
+        {
+          "nnn": "1032",
+          "title": "First-time guide: inventory and recipe builder tours",
+          "branch": "feat/1032-first-time-guide-inventory",
+          "state": "merged",
+          "round": 0,
+          "tier": "build",
+          "models": {
+            "builder": {
+              "model": "sonnet",
+              "tier": "build",
+              "at": "2026-12-29T14:42:32.154Z"
+            }
+          },
+          "tiers": [
+            "build"
+          ],
+          "freeDiskGb": 12.2,
+          "sha": "379c111381f2d918009126cf04ef1ef1b805f15a",
+          "calls": [
+            {
+              "stage": "builder",
+              "model": "sonnet",
+              "seconds": 426.9,
+              "tokens": {
+                "input": 2069325,
+                "output": 23765
+              },
+              "exit": 0
+            }
+          ],
+          "checkedHead": "776c28e18ba2c5ea94a92c0e87b18d13de782a69"
+        },
+        {
+          "nnn": "1032",
+          "title": "First-time guide: inventory and recipe builder tours",
+          "branch": "feat/1032-first-time-guide-inventory",
+          "state": "merged",
+          "round": 1,
+          "tier": "build",
+          "models": {
+            "builder fix": {
+              "model": "sonnet",
+              "tier": "build",
+              "at": "2026-12-29T15:56:09.107Z"
+            }
+          },
+          "tiers": [
+            "build"
+          ],
+          "freeDiskGb": 10.4,
+          "sha": "e619a2b213129333d606a886f42e405ed993d514",
+          "calls": [
+            {
+              "stage": "builder fix",
+              "model": "sonnet",
+              "seconds": 643.9,
+              "tokens": {
+                "input": 1445590,
+                "output": 21384
+              },
+              "exit": 0
+            }
+          ],
+          "uiCards": [
+            {
+              "card": "`/inventory/list` · with `localStorage.fv_tour_force` set to `1` before the page loads, open the page · the text «רשימת המוצרים שלכם» is visible.",
+              "status": "unchecked",
+              "via": "none",
+              "page": "",
+              "screenshots": [],
+              "round": 1
+            },
+            {
+              "card": "`/recipe-builder` · with `localStorage.fv_tour_force` set to `1` before the page loads, open the page · the text «כך בונים מתכון» is visible.",
+              "status": "unchecked",
+              "via": "none",
+              "page": "",
+              "screenshots": [],
+              "round": 1
+            }
+          ],
+          "checkedHead": "4bbcddd3b6f8c638f5df9a42770182947bfa39c4"
+        }
+      ],
+      "tiers": [
+        "build"
+      ],
+      "freeDiskGb": 10.1,
+      "sha": "9f17a696a59570971fc6ecb5586ceb2fa796ecfe",
+      "calls": [
+        {
+          "stage": "builder fix",
+          "model": "sonnet",
+          "seconds": 266.4,
+          "tokens": {
+            "input": 618050,
+            "output": 9374
+          },
+          "exit": 0
+        }
+      ],
+      "checkedHead": "18f8dd07a5da7680b75b1f6e5d2077d2fd002c84"
+    }
+  },
+  "notes": [
+    {
+      "at": "2026-12-29T11:57:01.893Z",
+      "plan": "1031",
+      "text": "the folder foodVibe1.0-orch-onboarding-tour-1031 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-29T12:35:55.188Z",
+      "plan": "1031",
+      "text": "builder left undone (round 0): [ui] 1031-1: written, not run; Focused tests: I ran only the files listed in evidence. The list the script prints covers most of the suite, so the rest is left to the gate."
+    },
+    {
+      "at": "2026-12-29T12:36:06.502Z",
+      "plan": "1031",
+      "text": "the folder foodVibe1.0-orch-onboarding-tour-1031 was installed (root)"
+    },
+    {
+      "at": "2026-12-29T12:36:06.906Z",
+      "plan": "1031",
+      "text": "GATE: whole suites — run in this gate: package.json is a broad file"
+    },
+    {
+      "at": "2026-12-29T13:14:43.661Z",
+      "plan": "1031",
+      "text": "tested before its merge: plan 1032 builds on it"
+    },
+    {
+      "at": "2026-12-29T13:17:06.761Z",
+      "plan": "1031",
+      "text": "the folder foodVibe1.0-orch-test-onboarding-tour-1031 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-29T13:53:33.086Z",
+      "plan": "1031",
+      "text": "the tester tried 17 thing(s): 1 fault(s) proved"
+    },
+    {
+      "at": "2026-12-29T14:02:10.615Z",
+      "plan": "1031",
+      "text": "builder left undone (round 1): [ui] /dashboard skip test (e2e/ui/1031-1.spec.ts): written, not run"
+    },
+    {
+      "at": "2026-12-29T14:02:13.262Z",
+      "plan": "1031",
+      "text": "[ui] `/dashboard` · with `localStorage.fv_tour_force` set to `1` before the page loads, open the page · the text «ברוכים הבאים ל-foodCo» is visible; press «דלג : written, not run — checked by the run's [ui] step / the Human"
+    },
+    {
+      "at": "2026-12-29T14:02:13.699Z",
+      "plan": "1031",
+      "text": "GATE: whole suites — run in this gate: package.json is a broad file"
+    },
+    {
+      "at": "2026-12-29T14:35:04.093Z",
+      "plan": "1031",
+      "text": "the folder foodVibe1.0-orch-test-onboarding-tour-1031 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-29T14:39:19.189Z",
+      "plan": "1031",
+      "text": "the tester's 1 fault script(s) run again: 1 fixed"
+    },
+    {
+      "at": "2026-12-29T14:39:30.327Z",
+      "plan": "1031",
+      "text": "merge check: skipped — clean merge"
+    },
+    {
+      "at": "2026-12-29T14:39:31.223Z",
+      "plan": "1031",
+      "text": "decided without the Human: design: [design:tour] new family tour (nearest family: none) — picture: (no picture: no catalog page set)"
+    },
+    {
+      "at": "2026-12-29T14:39:31.649Z",
+      "plan": "1031",
+      "text": "decided without the Human: design: new engine class .c-tour (nearest family: none) — picture: (no picture: no catalog page set)"
+    },
+    {
+      "at": "2026-12-29T14:39:31.924Z",
+      "plan": "1031",
+      "text": "new design pieces of plan 1031 not shown: no ui.catalogRoute is set and the plan has no page of its own to render them on"
+    },
+    {
+      "at": "2026-12-29T14:42:31.122Z",
+      "plan": "1032",
+      "text": "the folder foodVibe1.0-orch-onboarding-tour-1032 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-29T14:49:39.267Z",
+      "plan": "1032",
+      "text": "builder left undone (round 0): [ui] products list guide: written, not run; [ui] recipe builder guide: written, not run"
+    },
+    {
+      "at": "2026-12-29T14:49:42.996Z",
+      "plan": "1032",
+      "text": "GATE: whole suites — left to the final gate (2 plans in this run)"
+    },
+    {
+      "at": "2026-12-29T14:49:43.249Z",
+      "plan": "1032",
+      "text": "GATE: the plan's own Done-when names the whole suite pnpm run test:ci — its run in the final gate is that item's evidence"
+    },
+    {
+      "at": "2026-12-29T14:51:12.397Z",
+      "plan": "1032",
+      "text": "merge check: skipped — clean merge"
+    },
+    {
+      "at": "2026-12-29T14:51:12.940Z",
+      "plan": "1032",
+      "text": "decided without the Human: design: [no-mockup] src/app/pages/inventory/components/inventory-product-list/inventory-product-list — changed: src/app/pages/inventory/components/inventory-product-list/inventory-product-list.component.html"
+    },
+    {
+      "at": "2026-12-29T14:51:13.270Z",
+      "plan": "1032",
+      "text": "decided without the Human: design: [no-mockup] src/app/pages/recipe-builder/components/recipe-header/recipe-header — changed: src/app/pages/recipe-builder/components/recipe-header/recipe-header.component.html"
+    },
+    {
+      "at": "2026-12-29T14:51:13.679Z",
+      "plan": "1032",
+      "text": "decided without the Human: design: [no-mockup] src/app/pages/recipe-builder/recipe-builder — changed: src/app/pages/recipe-builder/recipe-builder.page.html"
+    },
+    {
+      "at": "2026-12-29T14:52:03.403Z",
+      "text": "the folder foodVibe1.0-orch-merge-onboarding-tour was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-29T14:52:03.641Z",
+      "text": "FINAL: same tree as plan 1032's gate — node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm, pnpm run build, pnpm run lint, node scripts/override-check.mjs, pnpm run lint:icons, pnpm run lint:no-native-select, node scripts/plan-ledger-check.mjs, node scripts/breadcrumbs-check.mjs, node scripts/ci-scope-check.mjs --checkout-branch skipped"
+    },
+    {
+      "at": "2026-12-29T15:01:19.396Z",
+      "text": "the folder foodVibe1.0-orch-test-onboarding-tour-final was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-29T15:39:17.945Z",
+      "text": "the tester tried 19 thing(s): 2 fault(s) proved"
+    },
+    {
+      "at": "2026-12-29T15:39:18.430Z",
+      "plan": "1031",
+      "text": "the tester sends back: If someone signs out and another person signs in on the same tab, the new person gets no first-time guide for any page whose guide already ran there, until the page is reloaded."
+    },
+    {
+      "at": "2026-12-29T15:40:47.064Z",
+      "plan": "1031",
+      "text": "the folder foodVibe1.0-orch-onboarding-tour-1031 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-29T15:47:47.637Z",
+      "plan": "1031",
+      "text": "ask 1031-1 (technical, the Human or the advisor answers): kit-checks reports the 1031 registry rows as missing only because they are already on the run branch; how should this round pass it?"
+    },
+    {
+      "at": "2026-12-29T15:47:47.996Z",
+      "plan": "1031",
+      "text": "decided without the Human: advisor · technical: ask 1031-1 (\"kit-checks reports the 1031 registry rows as missing only because they are already on the run branch; how should this round pass it?\") answered: Accept the two findings as a false stop and gate commit 99643732 as it is"
+    },
+    {
+      "at": "2026-12-29T15:47:48.182Z",
+      "plan": "1031",
+      "text": "ask 1031-1 answered by the advisor: Accept the two findings as a false stop and gate commit 99643732 as it is"
+    },
+    {
+      "at": "2026-12-29T15:52:22.274Z",
+      "plan": "1031",
+      "text": "builder left undone (round 2): [ui] /dashboard shows the welcome step and «דלג על הסיור» removes it: written, not run"
+    },
+    {
+      "at": "2026-12-29T15:52:24.834Z",
+      "plan": "1031",
+      "text": "[ui] `/dashboard` · with `localStorage.fv_tour_force` set to `1` before the page loads, open the page · the text «ברוכים הבאים ל-foodCo» is visible; press «דלג : written, not run — checked by the run's [ui] step / the Human"
+    },
+    {
+      "at": "2026-12-29T15:52:26.972Z",
+      "plan": "1031",
+      "text": "GATE: whole suites — left to the final gate (2 plans in this run)"
+    },
+    {
+      "at": "2026-12-29T15:52:27.121Z",
+      "plan": "1031",
+      "text": "GATE: the plan's own Done-when names the whole suite pnpm run test:ci, pnpm run test:server — its run in the final gate is that item's evidence"
+    },
+    {
+      "at": "2026-12-29T15:52:33.395Z",
+      "plan": "1031",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodVibe1.0/scripts/kit-checks.mjs\" --base origin/orch/onboarding-tour --plan plans/1031-first-time-guide-tour-engine-and-dashboard-tour.plan.md failed first; runs after the fix: node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm"
+    },
+    {
+      "at": "2026-12-29T15:52:33.545Z",
+      "plan": "1031",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodVibe1.0/scripts/kit-checks.mjs\" --base origin/orch/onboarding-tour --plan plans/1031-first-time-guide-tour-engine-and-dashboard-tour.plan.md failed first; runs after the fix: pnpm run build"
+    },
+    {
+      "at": "2026-12-29T15:52:33.688Z",
+      "plan": "1031",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodVibe1.0/scripts/kit-checks.mjs\" --base origin/orch/onboarding-tour --plan plans/1031-first-time-guide-tour-engine-and-dashboard-tour.plan.md failed first; runs after the fix: pnpm run lint"
+    },
+    {
+      "at": "2026-12-29T15:52:33.830Z",
+      "plan": "1031",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodVibe1.0/scripts/kit-checks.mjs\" --base origin/orch/onboarding-tour --plan plans/1031-first-time-guide-tour-engine-and-dashboard-tour.plan.md failed first; runs after the fix: pnpm run lint:icons"
+    },
+    {
+      "at": "2026-12-29T15:52:33.982Z",
+      "plan": "1031",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodVibe1.0/scripts/kit-checks.mjs\" --base origin/orch/onboarding-tour --plan plans/1031-first-time-guide-tour-engine-and-dashboard-tour.plan.md failed first; runs after the fix: pnpm run lint:no-native-select"
+    },
+    {
+      "at": "2026-12-29T15:52:34.287Z",
+      "plan": "1031",
+      "text": "node \"C:/coding projects/Cursor/foodVibe1.0/scripts/kit-checks.mjs\" --base origin/orch/onboarding-tour --plan plans/1031-first-time-guide-tour-engine-and-dashboard-tour.plan.md failed before the slow checks: back to the builder (a bounce, not counted in maxFixRounds); the next gate runs every check"
+    },
+    {
+      "at": "2026-12-29T15:52:59.224Z",
+      "plan": "1031",
+      "text": "builder left undone (round 2): 1031 [ui] dashboard tour, skip: written, not run"
+    },
+    {
+      "at": "2026-12-29T15:53:03.548Z",
+      "plan": "1031",
+      "text": "GATE: whole suites — left to the final gate (2 plans in this run)"
+    },
+    {
+      "at": "2026-12-29T15:53:03.688Z",
+      "plan": "1031",
+      "text": "GATE: the plan's own Done-when names the whole suite pnpm run test:ci, pnpm run test:server — its run in the final gate is that item's evidence"
+    },
+    {
+      "at": "2026-12-29T15:54:33.653Z",
+      "plan": "1031",
+      "text": "GATE: passed before on this tree (90da9a8) — not run again: node \"C:/coding projects/Cursor/foodVibe1.0/scripts/kit-manifest-check.mjs\" --root ., node scripts/override-check.mjs, node scripts/plan-ledger-check.mjs, node scripts/breadcrumbs-check.mjs, node scripts/ci-scope-check.mjs --checkout-branch, node scripts/reuse-lint.mjs --check-registry, node scripts/log-query.mjs --since=plan-start --leve"
+    },
+    {
+      "at": "2026-12-29T15:54:36.275Z",
+      "plan": "1031",
+      "text": "ask 1031-2 (technical, the Human or the advisor answers): Plan 1031 used its fix rounds (2 of 2) and still fails: gate: node \"C:/coding projects/Cursor/foodVibe1.0/scripts/kit-checks.mjs\" --base origin/orch/onboarding-tour --plan plans/1031-first-time-guide-tour-engine-and-dashboard-tour.plan.md. Leave it parked, or retry it?"
+    },
+    {
+      "at": "2026-12-29T15:54:36.646Z",
+      "plan": "1031",
+      "text": "decided without the Human: advisor · technical: ask 1031-2 (\"Plan 1031 used its fix rounds (2 of 2) and still fails: gate: node \"C:/coding projects/Cursor/foodVibe1.0/scripts/kit-checks.mjs\" --base origin/orch/onboarding-\") answered: park: leave the plan parked for the Human to replan"
+    },
+    {
+      "at": "2026-12-29T15:54:36.970Z",
+      "plan": "1031",
+      "text": "ask 1031-2 raised in the tester's fix round — plan 1031 parked; the question was: Plan 1031 used its fix rounds (2 of 2) and still fails: gate: node \"C:/coding projects/Cursor/foodVibe1.0/scripts/kit-checks.mjs\" --base origin/orch/onboarding-tour --plan plans/1031-first-time-guide-tour-engine-and-dashboard-tour.plan.md. Leave it parked, or retry it?"
+    },
+    {
+      "at": "2026-12-29T15:54:37.380Z",
+      "plan": "1032",
+      "text": "the tester sends back: On a phone the recipe builder guide never starts by itself, and when opened from the menu it skips the recipe-details step."
+    },
+    {
+      "at": "2026-12-29T15:56:08.572Z",
+      "plan": "1032",
+      "text": "the folder foodVibe1.0-orch-onboarding-tour-1032 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-29T16:06:53.173Z",
+      "plan": "1032",
+      "text": "builder left undone (round 1): [ui] /inventory/list guide: written, not run; [ui] /recipe-builder guide, including the new phone case: written, not run"
+    },
+    {
+      "at": "2026-12-29T16:06:55.748Z",
+      "plan": "1032",
+      "text": "[ui] `/inventory/list` · with `localStorage.fv_tour_force` set to `1` before the page loads, open the page · the text «רשימת המוצרים שלכם» is visible.: written, not run — checked by the run's [ui] step / the Human"
+    },
+    {
+      "at": "2026-12-29T16:06:56.100Z",
+      "plan": "1032",
+      "text": "[ui] `/recipe-builder` · with `localStorage.fv_tour_force` set to `1` before the page loads, open the page · the text «כך בונים מתכון» is visible.: written, not run — checked by the run's [ui] step / the Human"
+    },
+    {
+      "at": "2026-12-29T16:06:57.759Z",
+      "plan": "1032",
+      "text": "GATE: whole suites — left to the final gate (2 plans in this run)"
+    },
+    {
+      "at": "2026-12-29T16:06:57.899Z",
+      "plan": "1032",
+      "text": "GATE: the plan's own Done-when names the whole suite pnpm run test:ci — its run in the final gate is that item's evidence"
+    },
+    {
+      "at": "2026-12-29T16:08:35.749Z",
+      "plan": "1032",
+      "text": "merge check: skipped — clean merge"
+    },
+    {
+      "at": "2026-12-29T16:08:36.409Z",
+      "plan": "1032",
+      "text": "decided without the Human: design: [no-mockup] src/app/pages/recipe-builder/components/recipe-header/recipe-header — changed: src/app/pages/recipe-builder/components/recipe-header/recipe-header.component.html"
+    },
+    {
+      "at": "2026-12-29T16:09:22.510Z",
+      "text": "FINAL: same tree as plan 1032's gate — node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm, pnpm run build, pnpm run lint, node scripts/override-check.mjs, pnpm run lint:icons, pnpm run lint:no-native-select, node scripts/plan-ledger-check.mjs, node scripts/breadcrumbs-check.mjs, node scripts/ci-scope-check.mjs --checkout-branch skipped"
+    },
+    {
+      "at": "2026-12-29T16:23:16.598Z",
+      "text": "FINAL: pnpm run test:ci failed (exit 1); run once more alone under the heavy lock: fail"
+    },
+    {
+      "at": "2026-12-29T16:24:45.828Z",
+      "plan": "1032",
+      "text": "the folder foodVibe1.0-orch-onboarding-tour-1032 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-29T16:29:17.077Z",
+      "plan": "1032",
+      "text": "GATE: whole suites — left to the final gate (2 plans in this run)"
+    },
+    {
+      "at": "2026-12-29T16:29:17.220Z",
+      "plan": "1032",
+      "text": "GATE: the plan's own Done-when names the whole suite pnpm run test:ci — its run in the final gate is that item's evidence"
+    },
+    {
+      "at": "2026-12-29T16:30:48.139Z",
+      "plan": "1032",
+      "text": "merge check: skipped — clean merge"
+    },
+    {
+      "at": "2026-12-29T16:31:35.249Z",
+      "text": "FINAL: same tree as plan 1032's gate — node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm, pnpm run build, pnpm run lint, node scripts/override-check.mjs, pnpm run lint:icons, pnpm run lint:no-native-select, node scripts/plan-ledger-check.mjs, node scripts/breadcrumbs-check.mjs, node scripts/ci-scope-check.mjs --checkout-branch skipped"
+    },
+    {
+      "at": "2026-12-29T16:39:48.078Z",
+      "text": "the folder foodVibe1.0-orch-test-onboarding-tour-final was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-29T16:43:28.385Z",
+      "text": "the tester's 2 fault script(s) run again: 1 fixed"
+    },
+    {
+      "at": "2026-12-29T16:43:29.314Z",
+      "text": "stop: plan 1031: folder C:/coding projects/Cursor/foodVibe1.0-orch-onboarding-tour-1031 detached — feat/1031-first-time-guide-tour is free"
+    },
+    {
+      "at": "2026-12-29T16:43:30.999Z",
+      "text": "builders at once: at most 1"
+    },
+    {
+      "at": "2026-12-29T16:43:31.371Z",
+      "text": "make this a default? an auto-start waits until the page has been ready for 1 second, so the setup card, which loads later, is less likely to be dropped; a slower load can still drop it. Reverse: set SETTLE_TICKS to 1 in s (trigger: screen) — reply: default yes run-screen"
+    },
+    {
+      "at": "2026-12-29T16:43:31.522Z",
+      "text": "make this a default? for an owner, the dashboard guide asks for the setup status itself (one extra request) and waits for the answer; after 10 s without one it starts without waiting — reverse: remove watchData from dashb (trigger: destructive-action) — reply: default yes run-destructive-action"
+    }
+  ],
+  "attempts": 1,
+  "phase": "stopped",
+  "freeDiskGb": 10.1,
+  "updatedAt": "2026-12-29T16:43:33.276Z",
+  "tester": {
+    "early": {
+      "1031": {
+        "at": "2026-12-29T13:14:43.943Z",
+        "tree": "bfde2421b2b1bab38f0a04a4b5345270aeb12dbd",
+        "plans": [
+          "1031"
+        ],
+        "checked": [
+          {
+            "plan": "1031",
+            "item": "1031-H1",
+            "what": "Tour box look in Hebrew at desktop, tablet and phone widths",
+            "ran": "Screenshots at 1280, 900, 768, 390 and 320 px wide: text right-aligned, box stayed on screen. At 320 px the box covers the lower half of the setup card. On phones the close X sits a little below the title line.",
+            "result": "owner: look, feel, a real phone and how the texts read"
+          },
+          {
+            "plan": "1031",
+            "item": "1031-H2",
+            "what": "A new staff account gets the guide without the setup step and with no word about prices",
+            "ran": "Owner added a staff member; signed in as staff through the app's own window. The guide started with 5 steps (welcome, products, recipes, support, guide). No setup step, and none of the step texts mentions prices or costs.",
+            "result": "ok"
+          },
+          {
+            "plan": "1031",
+            "item": "1031-H3",
+            "what": "Owner-typed password account: the guide starts after the last window closes and is seen only once",
+            "ran": "Staff sign-in showed the terms window, then the new-password window, with no guide behind either; it started once both closed. After «סיום», no guide on reload or when signing in from a second browser context. After «דלג על הסיור» (owner account), the server saved it and there was no guide on reload.",
+            "result": "ok"
+          },
+          {
+            "plan": "1031",
+            "item": "1031-H4",
+            "what": "Same focus ring; Escape closes only the popup and focus returns",
+            "ran": "Dashboard only: the guide button and the box buttons showed the same ring; Escape on the tour returned focus to the guide button; Escape on the support popup closed it and returned focus to the support button.",
+            "result": "not tried: other pages and their popups"
+          },
+          {
+            "plan": "1031",
+            "item": "1031-H5",
+            "what": "Same tooltip on hover and keyboard focus",
+            "ran": "Guide button: «סיור בעמוד» appeared on hover and on focus, inside the screen; no tooltip was left over the running tour or after skipping.",
+            "result": "owner: touch screens, other pages and buttons near the screen edges"
+          },
+          {
+            "plan": "1031",
+            "what": "A first visit auto-starts the six-step dashboard tour with the planned texts and order",
+            "ran": "New owner account on /dashboard in Chromium against this checkout's server and a throwaway database",
+            "result": "ok"
+          },
+          {
+            "plan": "1031",
+            "what": "All steps are shown to a new owner when the server answers slowly",
+            "ran": "Same visit with 0.8 s and 1.2 s per server answer, and with only setup-status delayed 3 s",
+            "result": "fault setup-step-dropped"
+          },
+          {
+            "plan": "1031",
+            "what": "Skip, done, X, Escape, press on the dimmed area, never-show and browser back all mark it seen",
+            "ran": "Ended the tour each way with a fresh account, read toursSeen from the server, reloaded",
+            "result": "ok"
+          },
+          {
+            "plan": "1031",
+            "what": "Every step shows title, text, previous/next/done, step count, X and skip; step 1 also shows never-show",
+            "ran": "Walked the tour and took screenshots",
+            "result": "ok"
+          },
+          {
+            "plan": "1031",
+            "what": "Clicking «הבא» twice quickly",
+            "ran": "Two clicks on the same spot 80–90 ms apart, then 250 ms and 600 ms apart",
+            "result": "fault double-click-closes-tour"
+          },
+          {
+            "plan": "1031",
+            "what": "Keyboard use in a right-to-left screen",
+            "ran": "Tab order, Escape, ArrowLeft and ArrowRight on the running tour",
+            "result": "fault rtl-arrow-keys"
+          },
+          {
+            "plan": "1031",
+            "what": "Header button only on routes with a tour; replays a seen tour; phone profile-menu item",
+            "ran": "Visited /, /dashboard variants, inventory, recipe book, settings, venues and ?tab=metadata; replayed from the header and the 390 px profile menu; double-clicked the button; replayed while scrolled down",
+            "result": "ok"
+          },
+          {
+            "plan": "1031",
+            "what": "No auto-start in automated browsers unless fv_tour_force is set; the welcome text goes after skip",
+            "ran": "Playwright with and without localStorage.fv_tour_force",
+            "result": "ok"
+          },
+          {
+            "plan": "1031",
+            "what": "driver.js stays out of the initial bundle and only src/app/shared/tour imports it; reuse registry check",
+            "ran": "Development build output, search of src, node scripts/reuse-lint.mjs --check-registry",
+            "result": "ok"
+          },
+          {
+            "plan": "1031",
+            "what": "No automatic start while acting inside another business",
+            "ran": "Read only",
+            "result": "not tried: no consultant or platform-admin session was set up in the browser"
+          },
+          {
+            "plan": "1031",
+            "what": "A terms window that opens late (new terms version) or two tabs with an out-of-date stored user",
+            "ran": "Read only",
+            "result": "not tried: neither state was set up"
+          },
+          {
+            "plan": "1031",
+            "what": "pnpm test:ci, test:server, lint, production build and the error-log check",
+            "ran": "Not rerun",
+            "result": "not tried: left to the gate"
+          }
+        ],
+        "found": [
+          {
+            "id": "setup-step-dropped",
+            "plan": "1031",
+            "file": "src/app/shared/tour/tour.service.ts",
+            "line": 158,
+            "rule": "When the server is a bit slow, a new owner's guide starts before the «הקמת העסק» card has loaded, so that step is missing and the guide does not come back by itself to show it.",
+            "reasoning": "Expected: six steps for a new owner whose setup card is on the dashboard; the plan drops that step only for staff or a finished or hidden setup. Got: five steps at 0.8 s or 1.2 s per server answer, or with setup-status 3 s late (six at 0.3 s and 0.5 s), although the card was on screen. The ready anchor, the products tile, is drawn before any data arrives, so the tour starts about 1 s later whether or not the card has loaded. If the user presses «הבא» before the card lands, the highlight also stays on the old spot, over the setup card, while the box talks about products. The use that hits it is a new pilot customer's first visit on the hosted free-tier server.",
+            "severity": "major",
+            "script": "C:\\coding projects\\Cursor\\foodVibe1.0\\.claude\\orchestrator-runs\\onboarding-tour\\tester\\1031\\setup-step-dropped.mjs",
+            "shown": "FAULT: a new owner sees the setup card on the dashboard but the guide skips it (steps shown: ברוכים הבאים ל-foodCo | המוצרים שלכם | המתכונים שלכם | משהו לא עובד? | הסיור תמיד כאן)",
+            "fixed": true
+          }
+        ],
+        "minor": [
+          {
+            "id": "double-click-closes-tour",
+            "plan": "1031",
+            "file": "src/app/shared/tour/tour.service.ts",
+            "line": 229,
+            "rule": "Double-clicking «הבא» closes the whole guide and marks it as seen.",
+            "reasoning": "Expected: the guide moves on. Got: with a second click 80–90 ms after the first it disappeared; 250 ms and 600 ms apart it stayed. The box is hidden while it moves, so the second click lands on the dimmed area, which ends the tour. It takes a double-click, and the header button replays the tour.",
+            "severity": "minor",
+            "script": "C:\\coding projects\\Cursor\\foodVibe1.0\\.claude\\orchestrator-runs\\onboarding-tour\\tester\\1031\\double-click-closes-tour.mjs",
+            "shown": "FAULT: a double-click on «הבא» closed the whole guide (and marked it seen)",
+            "fixed": true
+          },
+          {
+            "id": "rtl-arrow-keys",
+            "plan": "1031",
+            "file": "src/app/shared/tour/tour.service.ts",
+            "line": 229,
+            "rule": "In the Hebrew guide the left arrow key goes back and the right arrow key goes forward, the opposite of the reading direction.",
+            "reasoning": "Expected: the left arrow moves forward in a right-to-left screen. Got: ArrowLeft on step 2 returned to step 1, and ArrowRight advanced. The package's left-to-right key handling is used unchanged. Only keyboard users who press arrows meet it.",
+            "severity": "minor",
+            "script": "C:\\coding projects\\Cursor\\foodVibe1.0\\.claude\\orchestrator-runs\\onboarding-tour\\tester\\1031\\rtl-arrow-keys.mjs",
+            "shown": "FAULT: on the Hebrew screen the left arrow key, which points forward, goes back a step",
+            "fixed": true
+          }
+        ],
+        "dropped": [],
+        "settled": [
+          {
+            "id": "1031-H2",
+            "plan": "1031",
+            "text": "A staff account opens the dashboard for the first time · the guide starts too, without the «הקמת העסק» step and with no word about prices.",
+            "saw": "A new staff account gets the guide without the setup step and with no word about prices (ran: Owner added a staff member; signed in as staff through the app's own window. The guide started with 5 steps (welcome, products, recipes, support, guide). No setup step, and none of the step texts mentions prices or costs.)"
+          },
+          {
+            "id": "1031-H3",
+            "plan": "1031",
+            "text": "A newly created account whose owner typed the password signs in, chooses a new password and accepts the terms · the guide starts after the last of these windows closes. It is seen once; after «דלג על הסיור» or «סיום» it does not come back after a reload, or after signing in on another browser.",
+            "saw": "Owner-typed password account: the guide starts after the last window closes and is seen only once (ran: Staff sign-in showed the terms window, then the new-password window, with no guide behind either; it started once both closed. After «סיום», no guide on reload or when signing in from a second browser context. After «דלג על הסיור» (owner account), the server saved it and there was no guide on re"
+          }
+        ],
+        "tokens": {
+          "calls": 1,
+          "input": 6058654,
+          "output": 57873
+        },
+        "why": "plan 1032 builds on it"
+      }
+    },
+    "final": {
+      "at": "2026-12-29T14:59:56.967Z",
+      "tree": "a057db782641a54be91bea9916b7c3770d69a770",
+      "plans": [
+        "1031",
+        "1032"
+      ],
+      "checked": [
+        {
+          "plan": "1031",
+          "what": "The dashboard guide starts, shows the right steps and closes on skip",
+          "ran": "Browser against my own backend with an in-memory database, desktop and phone. A new business owner got 6 steps (4 on phone); staff got no setup step",
+          "result": "ok"
+        },
+        {
+          "plan": "1031",
+          "what": "Skip, X, Escape, a press on the dimmed area, done and 'never show' end the guide and are remembered on the account",
+          "ran": "Each one tried, then reload and a second browser; ids read back from the database. 'Never show' stored all three tours",
+          "result": "ok"
+        },
+        {
+          "plan": "1031",
+          "what": "The guide auto-starts once per user, on that user's first visit",
+          "ran": "Owner skipped the guide, signed out, and a person who had never seen it signed in on the same tab",
+          "result": "fault second-user-same-tab"
+        },
+        {
+          "plan": "1031",
+          "what": "No auto-start for an already-seen tour, a signed-out visitor, a platform admin acting inside another business, or the dashboard tab pages",
+          "ran": "Each opened in the browser. The header button showed for the acting admin and was absent when signed out and on ?tab=metadata",
+          "result": "ok"
+        },
+        {
+          "plan": "1031",
+          "what": "The new tours-seen server route",
+          "ran": "Real requests: repeat call keeps one entry; bad, empty, extra or too long ids give 400; no token gives 401",
+          "result": "ok"
+        },
+        {
+          "plan": "1031",
+          "what": "Header button and phone profile-menu item replay the tour; arrows, Tab, double-click and double press on the button",
+          "ran": "Keyboard and mouse in the browser; header at widths 769 to 1440",
+          "result": "ok"
+        },
+        {
+          "plan": "1031",
+          "what": "Browser Back while the guide is open over an unsaved recipe",
+          "ran": "Typed a name, replayed the guide, pressed Back, then pressed Cancel in the window that opened",
+          "result": "fault back-window-under-guide"
+        },
+        {
+          "plan": "1031",
+          "what": "No errors from the tour in the logs; driver.js is loaded only when a tour starts",
+          "ran": "Read the client log rows in my database (no tour warnings or errors); searched the source for driver.js imports",
+          "result": "ok"
+        },
+        {
+          "plan": "1031",
+          "what": "How the proofs were validated",
+          "ran": "Temporary fixes in my copy, including one test CSS line appended to src/styles.scss, all removed with git restore. A later stylesheet edit was blocked by the mockup hook and was not worked around",
+          "result": "ok"
+        },
+        {
+          "plan": "1032",
+          "what": "The products list guide starts and points at search, add and price",
+          "ran": "Desktop, tablet and phone. 4 steps for the owner and 3 for staff; 320 and 360 wide phones have no price column, so that step is dropped",
+          "result": "ok"
+        },
+        {
+          "plan": "1032",
+          "what": "The recipe builder guide on desktop and tablet, on a new and an existing recipe",
+          "ran": "Walked every step: 5 for the owner, 4 for staff",
+          "result": "ok"
+        },
+        {
+          "plan": "1032",
+          "what": "The recipe builder guide on a phone",
+          "ran": "/recipe-builder at 320, 375, 390 and 480 wide",
+          "result": "fault phone-recipe-tour"
+        },
+        {
+          "plan": "1031",
+          "item": "1031-H1",
+          "what": "I saw the box right to left and inside the screen at every size tried. On short screens (375x667, 1366x600) it covers part of the tall setup card",
+          "ran": "Screenshots on desktop, tablet and phone sizes",
+          "result": "owner: look, wording and a real phone can only be judged by you"
+        },
+        {
+          "plan": "1031",
+          "item": "1031-H2",
+          "what": "In a fresh tab a staff account gets the guide, with no setup step and no price words. Signing in on the same tab after someone else ran the guide gives none",
+          "ran": "Staff of a new business in a fresh browser, then the same-tab sign-in",
+          "result": "fault second-user-same-tab"
+        },
+        {
+          "plan": "1031",
+          "item": "1031-H3",
+          "what": "In a fresh tab the guide starts after the terms and password windows and does not return after skip, reload or another browser. On a tab where the owner already ran it, the new person gets none",
+          "ran": "New account with a typed password, then the same-tab sign-in",
+          "result": "fault second-user-same-tab"
+        },
+        {
+          "plan": "1031",
+          "item": "1031-H4",
+          "what": "On the guide's own controls the focus ring appears, Escape closes the guide and focus returns to its button. Other pages and popups were not swept",
+          "ran": "Keyboard on the dashboard",
+          "result": "owner: the check covers every page and only the guide's controls were tried"
+        },
+        {
+          "plan": "1031",
+          "item": "1031-H5",
+          "what": "The guide button's tooltip shows on hover and on keyboard focus, inside the screen. Other icon buttons and touch tooltips were not swept",
+          "ran": "Hover and Escape on the dashboard header",
+          "result": "owner: the check covers every page and only the guide button was tried"
+        },
+        {
+          "plan": "1032",
+          "item": "1032-H1",
+          "what": "A staff account's new-recipe guide had 4 steps on desktop, with no «עלות» step and no price words. On a phone it does not start by itself (separate fault); replayed from the menu it also has no cost step",
+          "ran": "Staff account on /recipe-builder, desktop and 390 wide",
+          "result": "ok"
+        },
+        {
+          "plan": "1032",
+          "item": "1032-H2",
+          "what": "On a phone the recipe builder guide never starts by itself and has no recipe-details step",
+          "ran": "Both tours walked on desktop and phone",
+          "result": "fault phone-recipe-tour"
+        }
+      ],
+      "found": [
+        {
+          "id": "phone-recipe-tour",
+          "plan": "1032",
+          "file": "src/app/shared/tour/tours/recipe-builder.tour.ts",
+          "line": 6,
+          "rule": "On a phone the recipe builder guide never starts by itself, and when opened from the menu it skips the recipe-details step.",
+          "reasoning": "Expected: the first visit to /recipe-builder starts a 5-step guide, on desktop and phone. Got: no guide at 320 to 480 wide, while it starts at 600 and up. The menu button gives a guide without «פרטי המתכון». Because: the guide waits for and points at .center-controls, which is display: contents on phones (recipe-header.component.scss:464), so it measures 0x0. Who hits it: any pilot user who opens the recipe builder on a phone.",
+          "severity": "major",
+          "script": "C:\\coding projects\\Cursor\\foodVibe1.0\\.claude\\orchestrator-runs\\onboarding-tour\\tester\\final\\phone-recipe-tour.mjs",
+          "shown": "FAULT: on a 390px phone the recipe builder page loaded but its first-visit guide never started",
+          "fixed": true
+        },
+        {
+          "id": "second-user-same-tab",
+          "plan": "1031",
+          "file": "src/app/shared/tour/tour.service.ts",
+          "line": 60,
+          "rule": "If someone signs out and another person signs in on the same tab, the new person gets no first-time guide for any page whose guide already ran there, until the page is reloaded.",
+          "reasoning": "Expected: a tour auto-starts once per user, on that user's first visit. Got: a second user with nothing seen reached the dashboard and no guide started; after a reload it did. Because: the list of tours already run is kept for the page load, not per user. Who hits it: the owner who creates a staff account, signs out and signs in as that person (hand checks H2 and H3), or a shared kitchen device.",
+          "severity": "major",
+          "script": "C:\\coding projects\\Cursor\\foodVibe1.0\\.claude\\orchestrator-runs\\onboarding-tour\\tester\\final\\second-user-same-tab.mjs",
+          "shown": "FAULT: a second person who never saw a guide signed in on the same tab and the dashboard guide did not start",
+          "fixed": false
+        }
+      ],
+      "minor": [
+        {
+          "id": "back-window-under-guide",
+          "plan": "1031",
+          "file": "src/app/shared/tour/tour.service.ts",
+          "line": 71,
+          "rule": "If you press Back while the guide is open over an unsaved recipe, the first press on the 'unsaved changes' window only closes the guide and the button does nothing.",
+          "reasoning": "Expected: the window's buttons answer the first press. Got: Cancel stayed open after one press. Because: the guide is closed only when a navigation finishes, and until then it blocks presses on everything else. It is minor because it needs a replayed guide, unsaved changes and Back together, and a second press works.",
+          "severity": "minor",
+          "script": "C:\\coding projects\\Cursor\\foodVibe1.0\\.claude\\orchestrator-runs\\onboarding-tour\\tester\\final\\back-window-under-guide.mjs",
+          "shown": "FAULT: the unsaved-changes window opened over the guide and pressing its Cancel button did nothing to the window",
+          "fixed": false
+        }
+      ],
+      "dropped": [],
+      "settled": [
+        {
+          "id": "1032-H1",
+          "plan": "1032",
+          "text": "A staff account opens a new recipe for the first time · the guide has no «עלות» step and no word about prices.",
+          "saw": "A staff account's new-recipe guide had 4 steps on desktop, with no «עלות» step and no price words. On a phone it does not start by itself (separate fault); replayed from the menu it also has no cost step (ran: Staff account on /recipe-builder, desktop and 390 wide)"
+        }
+      ],
+      "tokens": {
+        "calls": 1,
+        "input": 9915898,
+        "output": 84498
+      }
+    }
+  },
+  "selfDecided": [
+    {
+      "plan": "1031",
+      "kind": "design",
+      "what": "[design:tour] new family tour (nearest family: none) — picture: (no picture: no catalog page set)",
+      "why": "the plan added a design piece; no ui.catalogRoute is set, so no picture was taken",
+      "undo": "",
+      "at": "2026-12-29T14:39:30.995Z",
+      "id": "S1"
+    },
+    {
+      "plan": "1031",
+      "kind": "design",
+      "what": "new engine class .c-tour (nearest family: none) — picture: (no picture: no catalog page set)",
+      "why": "the plan added a design piece; no ui.catalogRoute is set, so no picture was taken",
+      "undo": "",
+      "at": "2026-12-29T14:39:31.436Z",
+      "id": "S2"
+    },
+    {
+      "plan": "1032",
+      "kind": "design",
+      "what": "[no-mockup] src/app/pages/inventory/components/inventory-product-list/inventory-product-list — changed: src/app/pages/inventory/components/inventory-product-list/inventory-product-list.component.html",
+      "why": "the plan says it needs no mockup",
+      "undo": "git checkout origin/main -- src/app/pages/inventory/components/inventory-product-list/inventory-product-list.component.html on the run branch",
+      "at": "2026-12-29T14:51:12.792Z",
+      "id": "S3"
+    },
+    {
+      "plan": "1032",
+      "kind": "design",
+      "what": "[no-mockup] src/app/pages/recipe-builder/components/recipe-header/recipe-header — changed: src/app/pages/recipe-builder/components/recipe-header/recipe-header.component.html",
+      "why": "the plan says it needs no mockup",
+      "undo": "git checkout origin/main -- src/app/pages/recipe-builder/components/recipe-header/recipe-header.component.html on the run branch",
+      "at": "2026-12-29T14:51:13.091Z",
+      "id": "S4"
+    },
+    {
+      "plan": "1032",
+      "kind": "design",
+      "what": "[no-mockup] src/app/pages/recipe-builder/recipe-builder — changed: src/app/pages/recipe-builder/recipe-builder.page.html",
+      "why": "the plan says it needs no mockup",
+      "undo": "git checkout origin/main -- src/app/pages/recipe-builder/recipe-builder.page.html on the run branch",
+      "at": "2026-12-29T14:51:13.513Z",
+      "id": "S5"
+    },
+    {
+      "plan": "1031",
+      "kind": "advisor · technical",
+      "what": "ask 1031-1 (\"kit-checks reports the 1031 registry rows as missing only because they are already on the run branch; how should this round pass it?\") answered: Accept the two findings as a false stop and gate commit 99643732 as it is",
+      "why": "technical: the option the ask recommends (once per plan in a run)",
+      "undo": "before merge it: read the plan's change; a second question on this plan goes to the Human or parks",
+      "at": "2026-12-29T15:47:47.797Z",
+      "id": "S6"
+    },
+    {
+      "plan": "1031",
+      "kind": "advisor · technical",
+      "what": "ask 1031-2 (\"Plan 1031 used its fix rounds (2 of 2) and still fails: gate: node \"C:/coding projects/Cursor/foodVibe1.0/scripts/kit-checks.mjs\" --base origin/orch/onboarding-\") answered: park: leave the plan parked for the Human to replan",
+      "why": "technical: the judgment-tier builder already failed — INV-1: no third builder, parked for the Human",
+      "undo": "replan it, or answer with a new approach and relaunch the run — the work is kept on park/onboarding-tour-1031",
+      "at": "2026-12-29T15:54:36.474Z",
+      "id": "S7"
+    },
+    {
+      "plan": "1032",
+      "kind": "design",
+      "what": "[no-mockup] src/app/pages/recipe-builder/components/recipe-header/recipe-header — changed: src/app/pages/recipe-builder/components/recipe-header/recipe-header.component.html",
+      "why": "the plan says it needs no mockup",
+      "undo": "git checkout origin/main -- src/app/pages/recipe-builder/components/recipe-header/recipe-header.component.html on the run branch",
+      "at": "2026-12-29T16:08:36.255Z",
+      "id": "S8"
+    }
+  ],
+  "stopReason": "tester: If someone signs out and another person signs in on the same tab, the new person gets no first-time guide for any page whose guide already ran there, until the page is reloaded.",
+  "stops": [
+    {
+      "at": "2026-12-29T16:43:28.817Z",
+      "reason": "tester: If someone signs out and another person signs in on the same tab, the new person gets no first-time guide for any page whose guide already ran there, until the page is reloaded.",
+      "attempt": 1
+    }
+  ],
+  "decisions": [
+    {
+      "id": "D1",
+      "plan": "1031",
+      "type": "behaviour",
+      "text": "behaviour: an auto-start waits until the page has been ready for 1 second, so the setup card, which loads later, is less likely to be dropped; a slower load can still drop it. Reverse: set SETTLE_TICKS to 1 in src/app/shared/tour/tour.service.ts.",
+      "alsoFrom": [],
+      "attempt": 1
+    },
+    {
+      "id": "D2",
+      "plan": "1031",
+      "type": "behaviour",
+      "text": "behaviour: [design] the close button keeps the package's × character, styled as the app's icon button, instead of the mockup's drawn X. Reverse: set the button's content to an X icon in dressBox_.",
+      "alsoFrom": [],
+      "attempt": 1
+    },
+    {
+      "id": "D3",
+      "plan": "1031",
+      "type": "behaviour",
+      "text": "behaviour: kept the package's arrow keys, where right is next and left is back, the opposite of Hebrew reading order. Reverse: handle the arrows in TourService and turn off the package's keyboard control, which also turns off its Escape.",
+      "alsoFrom": [],
+      "attempt": 1
+    },
+    {
+      "id": "D4",
+      "plan": "1031",
+      "type": "seen",
+      "text": "seen: scripts/test/style-720.test.mjs:106 fails on origin/orch/onboarding-tour without this plan: styles.scss above its marker differs from commit 663f129e.",
+      "alsoFrom": [],
+      "attempt": 1
+    },
+    {
+      "id": "D5",
+      "plan": "1031",
+      "type": "seen",
+      "text": "seen: the main folder has an untracked file server/assets/menu-fonts/Untitled (11 bytes, Dec 2). The kit copy of scope-check reads the main folder and reports it as out of scope for this plan; I did not touch it.",
+      "alsoFrom": [],
+      "attempt": 1
+    },
+    {
+      "id": "D6",
+      "plan": "1031",
+      "type": "seen",
+      "text": "seen: the build warns that the initial bundle is over its 820 kB budget by 32 kB (angular.json budgets). I did not measure how much of that was there before this plan.",
+      "alsoFrom": [],
+      "attempt": 1
+    },
+    {
+      "id": "D7",
+      "plan": "1031",
+      "type": "behaviour",
+      "text": "behaviour: for an owner, the dashboard guide asks for the setup status itself (one extra request) and waits for the answer; after 10 s without one it starts without waiting — reverse: remove watchData from dashboard.tour.ts",
+      "alsoFrom": [],
+      "attempt": 1
+    },
+    {
+      "id": "D8",
+      "plan": "1031",
+      "type": "behaviour",
+      "text": "behaviour: a press on the dimmed page does nothing for 500 ms after a step changes, and arrow keys are ignored for the same time — reverse: set STEP_MOVE_MS to 0 in tour.service.ts",
+      "alsoFrom": [],
+      "attempt": 1
+    },
+    {
+      "id": "D9",
+      "plan": "1031",
+      "type": "behaviour",
+      "text": "behaviour: while the guide runs, the highlight and box move with their element when the page shifts — reverse: remove followActiveElement_() in tour.service.ts",
+      "alsoFrom": [],
+      "attempt": 1
+    },
+    {
+      "id": "D10",
+      "plan": "1032",
+      "type": "seen",
+      "text": "seen: server/assets/menu-fonts/Untitled is an untracked file in the main checkout (C:/coding projects/Cursor/foodVibe1.0); it makes that folder's scope-check.mjs report SCOPE: out when run for a worktree",
+      "alsoFrom": [],
+      "attempt": 1
+    },
+    {
+      "id": "D11",
+      "plan": "1031",
+      "type": "behaviour",
+      "text": "behaviour: the guide now closes, and counts as seen, as soon as a navigation starts, even if the unsaved-changes window then cancels it; the header button replays it — reverse: close the guide only on NavigationEnd in tour.service.ts",
+      "alsoFrom": [],
+      "attempt": 1
+    },
+    {
+      "id": "D12",
+      "plan": "1031",
+      "type": "seen",
+      "text": "seen: C:/coding projects/Cursor/foodVibe1.0/scripts/scope-check.mjs:81 — the kit copy takes its repository from its own folder, so run from a worktree it checks the main folder",
+      "alsoFrom": [],
+      "attempt": 1
+    },
+    {
+      "id": "D13",
+      "plan": "1031",
+      "type": "seen",
+      "text": "seen: scripts/lib/checks/reuse-new-items.mjs:131 — a fix round on an already merged plan is told its registry rows are missing, because only lines added since the base count",
+      "alsoFrom": [],
+      "attempt": 1
+    },
+    {
+      "id": "D14",
+      "plan": "1031",
+      "type": "seen",
+      "text": "seen: scripts/ci-scope-check.mjs — with --checkout-branch in this worktree it printed `skipped (branch \"\" is not feat/NNN-*)` although the branch is feat/1031-first-time-guide-tour, so it checked nothing",
+      "alsoFrom": [],
+      "attempt": 1
+    },
+    {
+      "id": "D15",
+      "plan": "1031",
+      "type": "behaviour",
+      "text": "behaviour: a navigation that the leave guard cancels still leaves the guide closed and marked seen; the header button replays it — reverse: close the guide on NavigationEnd only",
+      "alsoFrom": [],
+      "attempt": 1
+    },
+    {
+      "id": "D16",
+      "plan": "1031",
+      "type": "seen",
+      "text": "seen: C:/coding projects/Cursor/foodVibe1.0/server/assets/menu-fonts/Untitled:1 is an untracked stray file in the main checkout, and it makes the kit copy of scope-check report 'out' for this plan",
+      "alsoFrom": [],
+      "attempt": 1
+    },
+    {
+      "id": "D17",
+      "plan": "1031",
+      "type": "seen",
+      "text": "seen: scripts/override-check.mjs:1 is a small check that reads two files, but the builder shell hook refuses it (and the lint:icons and plan-ledger checks) as a whole suite, although the task lists them as checks",
+      "alsoFrom": [],
+      "attempt": 1
+    },
+    {
+      "id": "D18",
+      "plan": "1032",
+      "type": "behaviour",
+      "text": "behaviour: [design] the «פרטי המתכון» step now highlights the dish/preparation toggle and name row at every screen width, not the whole middle block of the header, so the yield quantity its text mentions is outside the highlight — reverse: move data-tour=\"rb-header\" back to .center-controls and give that block a box on phones in recipe-header.component.scss (outside this plan's",
+      "alsoFrom": [],
+      "attempt": 1
+    },
+    {
+      "id": "D19",
+      "plan": "1032",
+      "type": "seen",
+      "text": "seen: server/assets/menu-fonts/Untitled:1 — a stray untracked file in the main checkout (C:/coding projects/Cursor/foodVibe1.0) makes the kit copy of scope-check report SCOPE: out for this plan; left untouched",
+      "alsoFrom": [],
+      "attempt": 1
+    }
+  ],
+  "finishedAt": "2026-12-29T16:43:33.274Z",
+  "finalGate": {
+    "ok": true,
+    "command": null,
+    "at": "2026-12-29T16:43:33.276Z",
+    "attempt": 1,
+    "blamed": []
+  }
+}
