@@ -246,4 +246,5 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - Builder: `--z-tour` is declared in the appended tour block, not in the z-index token block: that block is inside the frozen part `scripts/test/style-703.test.mjs` compares.
 - Builder: behaviour: an auto-start waits until the page has been ready for 1 s (5 ticks), so a card that loads after the ready anchor (the setup checklist) is not dropped from the tour — reverse: set `SETTLE_TICKS` to 1 in `tour.service.ts`.
 - Builder: `[ui]` test `e2e/ui/1031-1.spec.ts` written, not run.
+- Builder (fix round 1): setup step, double-click and arrow keys fixed; the three tester scripts print OK; the specs of the tour, header, app component and dashboard overview: 111 SUCCESS.
 

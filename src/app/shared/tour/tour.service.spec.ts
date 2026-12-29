@@ -4,6 +4,7 @@ import { Component, signal } from '@angular/core'
 import { discardPeriodicTasks, fakeAsync, TestBed, tick } from '@angular/core/testing'
 import { provideRouter, Router } from '@angular/router'
 import type { Config, Driver } from 'driver.js'
+import { BusinessService } from '@services/business.service'
 import { LoggingService } from '@services/logging.service'
 import { PermissionService } from '@services/permission.service'
 import { TranslationService } from '@services/translation.service'
@@ -25,6 +26,9 @@ describe('TourService (plan 1031)', () => {
   let configs: Config[]
   let destroy: () => void
   let elements: HTMLElement[]
+  let loadSetupStatus: jasmine.Spy
+  let moves: jasmine.SpyObj<Pick<Driver, 'moveNext' | 'movePrevious' | 'refresh'>>
+  let activeElement: Element | undefined
 
   function anchor(name: string, height = 10): HTMLElement {
     const el = document.createElement('div')
@@ -48,7 +52,10 @@ describe('TourService (plan 1031)', () => {
     const end = () => config.onDestroyed?.(undefined, {}, {} as never)
     return {
       drive: () => (destroy = end),
-      destroy: end
+      destroy: end,
+      ...moves,
+      hasPreviousStep: () => true,
+      getActiveElement: () => activeElement
     } as unknown as Driver
   }
 
@@ -57,6 +64,10 @@ describe('TourService (plan 1031)', () => {
     elements = []
     user.set({ ...OWNER })
     isStaff.set(false)
+    loadSetupStatus = jasmine.createSpy('loadSetupStatus').and.callFake(() => Promise.resolve({}))
+    moves = jasmine.createSpyObj('driver', ['moveNext', 'movePrevious', 'refresh'])
+    activeElement = undefined
+    destroy = () => undefined
     localStorage.removeItem('fv_tour_force')
     spyOnProperty(Navigator.prototype, 'webdriver', 'get').and.returnValue(false)
     TestBed.configureTestingModule({
@@ -68,7 +79,11 @@ describe('TourService (plan 1031)', () => {
         provideHttpClient(),
         provideHttpClientTesting(),
         { provide: UserService, useValue: { user_: user, _saveUserLocal: (u: User | null) => user.set(u) } },
-        { provide: PermissionService, useValue: { isStaff_: isStaff } },
+        { provide: PermissionService, useValue: { isStaff_: isStaff, can: () => !isStaff() } },
+        {
+          provide: BusinessService,
+          useValue: { business_: signal({ _id: 'b1' }), loadSetupStatus: () => loadSetupStatus() }
+        },
         { provide: TranslationService, useValue: { translate: (key: string) => key } },
         { provide: LoggingService, useValue: jasmine.createSpyObj('LoggingService', ['warn']) },
         { provide: TOUR_DRIVER_LOADER, useValue: () => Promise.resolve(fakeDriver) }
@@ -77,6 +92,8 @@ describe('TourService (plan 1031)', () => {
   })
 
   afterEach(() => {
+    // A tour left running would keep its key listener on the window and take the next test's arrows.
+    destroy()
     elements.forEach((el) => el.remove())
     localStorage.removeItem('fv_tour_force')
   })
@@ -227,6 +244,71 @@ describe('TourService (plan 1031)', () => {
     const service = open('/dashboard?tab=metadata')
     expect(configs.length).toBe(0)
     expect(service.hasTourForRoute_()).toBeFalse()
+    discardPeriodicTasks()
+  }))
+
+  it('an auto-start waits for a late setup status, so the setup step is in the tour', fakeAsync(() => {
+    let answer: () => void = () => undefined
+    loadSetupStatus.and.returnValue(new Promise<void>((resolve) => (answer = resolve)))
+    ALL.filter((name) => name !== 'dash-setup').forEach((name) => anchor(name))
+    open('/dashboard', 3000)
+    expect(configs.length).toBe(0)
+    anchor('dash-setup')
+    answer()
+    tick(SETTLED)
+    expect(titles()).toContain('tour_dash_setup_title')
+    discardPeriodicTasks()
+  }))
+
+  it('a setup status that never arrives does not stop the tour', fakeAsync(() => {
+    loadSetupStatus.and.returnValue(new Promise<void>(() => undefined))
+    ALL.forEach((name) => anchor(name))
+    open('/dashboard', 12_000)
+    expect(configs.length).toBe(1)
+    discardPeriodicTasks()
+  }))
+
+  it('a press on the dimmed page is ignored while the box moves, and ends the tour after', fakeAsync(() => {
+    ALL.forEach((name) => anchor(name))
+    open()
+    const config = configs[0]
+    const press = config.overlayClickBehavior as unknown as (...args: unknown[]) => void
+    const driver = jasmine.createSpyObj('driver', ['destroy'])
+    ;(config.onHighlightStarted as unknown as () => void)()
+    tick(90)
+    press(undefined, {}, { driver })
+    expect(driver.destroy).not.toHaveBeenCalled()
+    tick(600)
+    press(undefined, {}, { driver })
+    expect(driver.destroy).toHaveBeenCalledTimes(1)
+    destroy()
+    discardPeriodicTasks()
+  }))
+
+  it('the left arrow goes forward and the right arrow back, until the tour ends', fakeAsync(() => {
+    ALL.forEach((name) => anchor(name))
+    open()
+    const press = (key: string) => window.dispatchEvent(new KeyboardEvent('keyup', { key }))
+    press('ArrowLeft')
+    expect(moves.moveNext).toHaveBeenCalledTimes(1)
+    press('ArrowRight')
+    expect(moves.movePrevious).toHaveBeenCalledTimes(1)
+    destroy()
+    press('ArrowLeft')
+    expect(moves.moveNext).toHaveBeenCalledTimes(1)
+    discardPeriodicTasks()
+  }))
+
+  it('the highlight follows its element when the page moves it', fakeAsync(() => {
+    ALL.forEach((name) => anchor(name))
+    open()
+    activeElement = elements[1]
+    tick(400)
+    expect(moves.refresh).not.toHaveBeenCalled()
+    elements[1].style.height = '50px'
+    tick(400)
+    expect(moves.refresh).toHaveBeenCalledTimes(1)
+    destroy()
     discardPeriodicTasks()
   }))
 

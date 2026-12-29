@@ -17,5 +17,10 @@ export interface TourDef {
   readyAnchor: string
   /** The tour does not belong to the URL while it has this query parameter. */
   notWithQuery?: string
+  /**
+   * For a step drawn from data that arrives after the readyAnchor: run in an injection context, it returns a check
+   * that is true once that data is in. An auto-start waits for it.
+   */
+  watchData?: () => () => boolean
   steps: TourStep[]
 }

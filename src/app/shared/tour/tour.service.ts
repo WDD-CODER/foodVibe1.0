@@ -1,5 +1,15 @@
 import { HttpClient } from '@angular/common/http'
-import { computed, effect, inject, Injectable, InjectionToken, signal, untracked } from '@angular/core'
+import {
+  computed,
+  effect,
+  inject,
+  Injectable,
+  InjectionToken,
+  Injector,
+  runInInjectionContext,
+  signal,
+  untracked
+} from '@angular/core'
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop'
 import { NavigationEnd, Router } from '@angular/router'
 import { filter } from 'rxjs'
@@ -25,6 +35,8 @@ const ANCHOR_TIMEOUT_MS = 10_000
 /** Ticks the page must stay ready before an auto-start: cards that load after the ready anchor get to appear. */
 const SETTLE_TICKS = 5
 const MIN_STEPS = 2
+/** After a step changes the box is hidden while it moves: a second press of a double-click lands on the dimmed page. */
+const STEP_MOVE_MS = 500
 const FORCE_KEY = 'fv_tour_force'
 
 /** Plan 1031: the one guided-tour engine (a wrapper around driver.js). */
@@ -37,6 +49,7 @@ export class TourService {
   private readonly logging_ = inject(LoggingService)
   private readonly http_ = inject(HttpClient)
   private readonly loadDriver_ = inject(TOUR_DRIVER_LOADER)
+  private readonly injector_ = inject(Injector)
 
   private readonly url_ = signal(this.router_.url)
   private readonly running_ = signal(false)
@@ -48,6 +61,7 @@ export class TourService {
   private waiting_: { tourId: string; timer: ReturnType<typeof setInterval> } | null = null
   private driver_: Driver | null = null
   private isStarting_ = false
+  private movedAt_ = 0
   /** Counts navigations, so a start that was still loading the package when the user left is dropped. */
   private navigation_ = 0
 
@@ -140,6 +154,8 @@ export class TourService {
     this.cancelWait_()
     let missingMs = 0
     let readyTicks = 0
+    let dataMs = 0
+    const hasData = tour.watchData && runInInjectionContext(this.injector_, tour.watchData)
     const timer = setInterval(() => {
       if (!this.mayAutoStart_(tour)) {
         this.cancelWait_()
@@ -149,6 +165,11 @@ export class TourService {
         readyTicks = 0
         missingMs += TICK_MS
         if (missingMs >= ANCHOR_TIMEOUT_MS) this.cancelWait_()
+        return
+      }
+      // Data that never arrives does not cancel the tour: after the timeout it starts without that step.
+      if (hasData && !hasData() && (dataMs += TICK_MS) < ANCHOR_TIMEOUT_MS) {
+        readyTicks = 0
         return
       }
       if (document.querySelector('.c-modal-overlay')) {
@@ -217,6 +238,8 @@ export class TourService {
     const focused = document.activeElement as HTMLElement | null
     this.ran_.add(tour.id)
     this.running_.set(true)
+    const stopKeys = this.mirrorArrowKeys_()
+    const stopFollowing = this.followActiveElement_()
     this.driver_ = createDriver({
       steps,
       showProgress: true,
@@ -227,8 +250,16 @@ export class TourService {
       closeBtnLabel: this.translation_.translate('close'),
       popoverClass: 'c-tour',
       disableActiveInteraction: true,
+      onHighlightStarted: () => {
+        this.movedAt_ = Date.now()
+      },
+      overlayClickBehavior: (_element, _step, { driver }) => {
+        if (!this.isMoving_()) driver.destroy()
+      },
       onPopoverRender: (popover, { driver }) => this.dressBox_(popover, driver),
       onDestroyed: () => {
+        stopKeys()
+        stopFollowing()
         this.driver_ = null
         this.running_.set(false)
         this.markSeen([tour.id])
@@ -236,6 +267,41 @@ export class TourService {
       }
     })
     this.driver_.drive()
+  }
+
+  private isMoving_(): boolean {
+    return Date.now() - this.movedAt_ < STEP_MOVE_MS
+  }
+
+  /**
+   * The package reads the arrows left to right. The screen is Hebrew, so the left arrow goes forward and the right
+   * one back; the capture phase keeps the package from seeing them. Returns the removal of the listener.
+   */
+  private mirrorArrowKeys_(): () => void {
+    const onKeyup = (event: KeyboardEvent) => {
+      if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return
+      event.stopImmediatePropagation()
+      const driver = this.driver_
+      if (!driver || this.isMoving_() || event.altKey || event.ctrlKey || event.metaKey) return
+      if (event.key === 'ArrowLeft') driver.moveNext()
+      else if (driver.hasPreviousStep()) driver.movePrevious()
+    }
+    window.addEventListener('keyup', onKeyup, true)
+    return () => window.removeEventListener('keyup', onKeyup, true)
+  }
+
+  /** A card that loads while the tour runs moves the page: the highlight follows its element. */
+  private followActiveElement_(): () => void {
+    let last: { element: Element; spot: string } | null = null
+    const timer = setInterval(() => {
+      const element = this.driver_?.getActiveElement()
+      if (!element) return
+      const { x, y, width, height } = element.getBoundingClientRect()
+      const spot = [x, y, width, height].join()
+      if (last?.element === element && last.spot !== spot) this.driver_?.refresh()
+      last = { element, spot }
+    }, TICK_MS)
+    return () => clearInterval(timer)
   }
 
   /** Gives the package's box the app's buttons, the RTL direction and the row that leaves the tour. */
