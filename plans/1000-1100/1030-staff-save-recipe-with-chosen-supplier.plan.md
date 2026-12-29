@@ -1,6 +1,6 @@
 # Plan 1030 — Staff can save their recipe after the owner chose a supplier on a line
 
-Status: draft
+Status: done
 Track: fix
 Depends-on: none
 Caused-by: 917
@@ -109,12 +109,12 @@ STOP for a go only on a `conflict`.
 ## Functional Requirements
 
 ### Must Have (P0)
-- [ ] A staff save of their own recipe or dish is not refused because of a supplier the owner chose.
-- [ ] The owner's choice stays on a line that keeps its product.
-- [ ] Staff cannot set, change or clear a supplier.
+- [x] A staff save of their own recipe or dish is not refused because of a supplier the owner chose.
+- [x] The owner's choice stays on a line that keeps its product.
+- [x] Staff cannot set, change or clear a supplier.
 
 ### Should Have (P1)
-- [ ] A staff member's recipe export lists a line under the supplier the owner chose.
+- [x] A staff member's recipe export lists a line under the supplier the owner chose.
 
 ### Nice to Have (P2)
 - none
@@ -156,3 +156,4 @@ STOP for a go only on a `conflict`.
 - builder: `ng test --include=.../recipe-form.service.spec.ts` -> 18 of 18 SUCCESS.
 - builder: `ng test` on recipe-ingredients-table.component.spec.ts + recipe-ai-flow.service.spec.ts -> 72 of 72 SUCCESS.
 - builder: `pnpm run build` -> exit 0.
+- Closed 2026-12-29: the Human answered both cards with done; merged to main in #826.
