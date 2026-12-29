@@ -143,6 +143,12 @@ STOP for a go only on a `conflict`. Merged plans 1019 and 1020 are expected: the
   - `asr_f_handoff_reason` "מה ה-AI כתב" · `asr_add_info` "הוספת המידע"
 - `ibx_fix_saved` stays for a staff correction ("נשמרה טיוטה למידע על העסק").
 
+## Mockups
+- handover-reason — page: מה העוזר עשה, one handled message — change — file: plans/mockups/1029/handover-reason.html — covers: src/app/pages/frontdesk/assistant/** — does: the button "הוספת המידע" opens /frontdesk/knowledge and shows only when information is missing; "לשיחה" opens the chat as today; a step opens and closes on a click, and the step that stopped is open; the other controls work as today
+- inbox-after-fix — page: שיחות עם לקוחות, a test chat after a correction by the owner — change — file: plans/mockups/1029/inbox-after-fix.html — covers: src/app/pages/inbox/** — does: a click on a chat keeps the chosen filter, and "חזרה" returns to the list with it; the green message closes by itself or on a click; the other controls work as today
+
+Mockups-approved: Human 2026-12-29 — f62df2fc7a9709c7
+
 ## Atomic Sub-tasks
 
 - [ ] A1: Make an owner's correction live at once, in the owner's own words — `status` is `approved` when `can(req.user, 'create', { type: 'knowledgeItems' }).ok`, else `draft`; the stored `answer` is always the typed text; the model gives only `topic`, `question` and `variations` (prompt and parsing without `answer`); without a model answer the item is stored the same way with the guest's message as question; the log line gains `status` — server/routes/ai/frontdesk.js, server/services/knowledge-correction-prompt.js, server/test/ai-frontdesk-fix.test.js

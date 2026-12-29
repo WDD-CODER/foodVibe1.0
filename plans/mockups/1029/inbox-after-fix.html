@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>שיחות עם לקוחות</title>
+<link rel="stylesheet" href="app.css">
+<style>
+.h-inbox {
+  display: block;
+}
+
+.ibx-body {
+  display: grid;
+  grid-template-columns: 22rem minmax(0, 1fr);
+  gap: var(--space-4);
+  align-items: start;
+  min-block-size: 30rem;
+}
+
+.ibx-list {
+  --stack-gap: var(--space-2);
+}
+
+.ibx-frame li:first-child > span:first-child {
+  border-start-start-radius: var(--radius-lg);
+}
+
+.ibx-frame li:first-child > span:last-child {
+  border-start-end-radius: var(--radius-lg);
+}
+
+.ibx-frame li:last-child > span:first-child {
+  border-end-start-radius: var(--radius-lg);
+}
+
+.ibx-frame li:last-child > span:last-child {
+  border-end-end-radius: var(--radius-lg);
+}
+
+.ibx-filters {
+  flex-wrap: wrap;
+}
+
+span:has(> .ibx-name) {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+}
+
+.ibx-name {
+  max-inline-size: 100%;
+}
+
+.ibx-preview {
+  max-inline-size: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--color-text-muted);
+  font-size: var(--fs-sm);
+}
+
+span:has(> .ibx-time) {
+  gap: var(--space-2);
+  white-space: nowrap;
+}
+
+.ibx-time {
+  flex: none;
+  color: var(--color-text-muted);
+  font-size: var(--fs-sm);
+}
+
+.ibx-thread {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+  min-block-size: 24rem;
+  max-block-size: calc(100dvh - 12rem);
+  overflow: hidden;
+}
+
+.ibx-thread:has(> [data-list-message]:only-child) {
+  justify-content: center;
+}
+
+.ibx-thread-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  padding: var(--space-2) var(--space-3);
+  border-block-end: 1px solid var(--border-default);
+}
+
+.ibx-who {
+  --cluster-gap: var(--space-1) var(--space-2);
+}
+
+.ibx-phone {
+  color: var(--color-text-muted);
+  font-size: var(--fs-base);
+  white-space: nowrap;
+}
+
+.ibx-window {
+  flex: 1 1 12rem;
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--fs-base);
+  line-height: var(--lh-snug);
+}
+
+.ibx-actions {
+  display: flex;
+  gap: var(--space-2);
+  margin-inline-start: auto;
+}
+
+.ibx-back {
+  display: none;
+  align-items: center;
+  gap: var(--space-1);
+  text-decoration: none;
+}
+
+.ibx-card {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border-block-end: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  background: var(--bg-muted);
+}
+
+.ibx-card-link {
+  margin-inline-start: auto;
+  text-decoration: none;
+}
+
+.ibx-ai-failed-note {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-2);
+  border-block-start: 1px solid var(--border-default);
+  color: var(--text-secondary);
+  font-size: var(--fs-sm);
+}
+
+.ibx-messages {
+  flex: 1 1 auto;
+  min-block-size: 0;
+}
+
+@media (max-width: 1023px) {
+  .ibx-body {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  }
+}
+@media (max-width: 599px) {
+  .ibx-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ibx--thread .ibx-list,
+  .ibx:not(.ibx--thread) .ibx-thread,
+  .ibx--thread .ibx-header {
+    display: none;
+  }
+  .ibx-thread {
+    max-block-size: calc(100dvh - 9rem);
+  }
+  .ibx-back {
+    display: inline-flex;
+  }
+}
+.user-msg {
+  position: fixed;
+  inset-block-start: calc(env(safe-area-inset-top, 0px) + var(--space-4));
+  inset-inline-end: var(--space-4);
+  z-index: 9999;
+  inline-size: 16rem;
+  max-inline-size: calc(100% - 2 * var(--space-4));
+  overflow-wrap: anywhere;
+  text-align: center;
+  background: var(--bg-glass-strong);
+  padding: var(--space-4);
+  border: thin solid var(--border-glass);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+  backdrop-filter: var(--blur-glass);
+  -webkit-backdrop-filter: var(--blur-glass);
+}
+.user-msg p {
+  margin-block: 0 var(--space-2);
+  margin-inline: 0;
+  color: inherit;
+}
+.user-msg .undo-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  max-inline-size: 100%;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: inherit;
+  background: transparent;
+  padding: 0.25rem 0.75rem;
+  border: thin solid currentColor;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+.user-msg .undo-btn:hover {
+  background: color-mix(in srgb, currentColor 15%, transparent);
+}
+.user-msg.success {
+  background: var(--color-success);
+  color: var(--color-text-on-primary);
+  border-color: var(--border-glass);
+}
+.user-msg.error {
+  background: var(--color-danger);
+  color: var(--color-text-on-primary);
+  border-color: var(--border-glass);
+}
+.user-msg.warning {
+  background: var(--border-warning);
+  color: var(--color-text-on-primary);
+  border-color: var(--border-glass);
+}
+.user-msg.info {
+  background: var(--bg-glass-strong);
+  color: var(--color-text-main);
+  border-color: var(--color-info);
+}
+.mk-msgs { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-4); } .mk-b { max-inline-size: 75%; padding: var(--space-2) var(--space-3); border-radius: var(--radius-md); background: var(--bg-muted); font-size: var(--fs-base); } .mk-b--us { align-self: flex-end; background: var(--color-primary-soft); }
+body { margin: 0; padding: var(--space-4); background: var(--bg-body); font-family: var(--font-sans); }
+.mk-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); margin-block-end: var(--space-3); }
+.mk-head h1 { margin: 0; font-size: var(--fs-xl); }
+.mk-note { max-inline-size: 60rem; margin-block: var(--space-8) 0; padding-block-start: var(--space-4); border-block-start: 2px dashed var(--border-strong); color: var(--color-text-secondary); font-size: var(--fs-base); }
+.mk-note li { margin-block: var(--space-2); }
+.mk-tabs { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+</style>
+</head>
+<body>
+<div class="h-msg"><div class="user-msg success"><p>התיקון נשמר, והעוזר כבר משתמש בו</p></div></div>
+<section class="c-page ibx ibx--thread h-inbox" dir="rtl">
+<div class="mk-head ibx-header"><h1>שיחות עם לקוחות</h1><span class="mk-tabs"><a class="c-btn-ghost" href="#"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/></svg><span class="btn-label">סימולטור</span></a><a class="c-btn-ghost" href="#"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg><span class="btn-label">מה העוזר עשה</span></a></span></div>
+<div class="ibx-body">
+<aside class="ibx-list c-stack"><div class="c-chip-group ibx-filters"><label class="c-chip c-chip--toggle"><input type="radio" name="radio-f"><span>הכול</span></label><label class="c-chip c-chip--toggle"><input type="radio" name="radio-f"><span>אצלי</span></label><label class="c-chip c-chip--toggle"><input type="radio" name="radio-f"><span>אצל העוזר</span></label><label class="c-chip c-chip--toggle"><input type="radio" name="radio-f" checked><span>בדיקה</span></label></div>
+<div class="c-glass-panel ibx-frame"><ul class="c-list" role="list"><li class="c-list-row c-list-row--link is-selected" role="listitem"><span class="c-list-body-cell"><a class="c-row-link ibx-name c-ellipsis" href="#">אורח בדיקה</a><span class="ibx-preview">עד מתי אתם פתוחים?</span></span><span class="c-list-body-cell c-list-body-cell--end"><span class="ibx-time">14:32</span><span class="c-chip c-chip--tag c-chip--sm ">צוות</span><span class="c-chip c-chip--tag c-chip--sm ">בדיקה</span></span></li><li class="c-list-row c-list-row--link" role="listitem"><span class="c-list-body-cell"><a class="c-row-link ibx-name c-ellipsis" href="#">אורחת בדיקה 2</a><span class="ibx-preview">יש לכם מנות טבעוניות?</span></span><span class="c-list-body-cell c-list-body-cell--end"><span class="ibx-time">14:30</span><span class="c-chip c-chip--tag c-chip--sm ">העוזר</span><span class="c-chip c-chip--tag c-chip--sm ">בדיקה</span></span></li></ul></div></aside>
+<div class="c-glass-panel ibx-thread">
+<header class="ibx-thread-head"><a class="c-btn-ghost--sm ibx-back" href="#"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg><span class="btn-label">חזרה</span></a><div class="ibx-who c-cluster"><strong>אורח בדיקה</strong><span class="c-chip c-chip--tag c-chip--sm ">צוות</span></div><p class="ibx-window">אפשר לענות חופשי עוד 23:41</p><div class="ibx-actions"><button type="button" class="c-btn-ghost"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="8" width="16" height="12" rx="2"/><path d="M12 8V4H8M9 13v2M15 13v2"/></svg><span class="btn-label">החזרה לעוזר</span></button><button type="button" class="c-btn-ghost"><span class="btn-label">סגירת השיחה</span></button></div></header>
+<div class="mk-msgs"><div class="mk-b">עד מתי אתם פתוחים?</div><div class="mk-b mk-b--us">אני בודק עם הצוות ונחזור אליכם.</div></div>
+</div></div></section>
+<section class="mk-note"><strong>לא חלק מהמסך</strong><ul><li>כשעובד מתקן (לא הבעלים), ההודעה נשארת: "נשמרה טיוטה למידע על העסק".</li><li>הסינון "בדיקה" נשאר מסומן גם אחרי שפותחים שיחה וגם אחרי "חזרה".</li></ul></section>
+</body>
+</html>
