@@ -8,7 +8,7 @@
 const { logger } = require('../../logger');
 
 /** Every provider that has an adapter in `adapters/`. */
-const PROVIDERS = Object.freeze(['gemini']);
+const PROVIDERS = Object.freeze(['gemini', 'claude']);
 const DEFAULT_PROVIDER = 'gemini';
 
 /** The refused AI_PROVIDER value that was already logged, so one bad setting is one log line. */

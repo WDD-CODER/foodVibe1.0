@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core'
+import { ChangeDetectionStrategy, Component, computed, effect, inject, signal, untracked } from '@angular/core'
+import { AiCapabilitiesService } from '@services/ai-capabilities.service'
 import {
   ActivatedRouteSnapshot,
   Router,
@@ -98,6 +99,7 @@ export class AppComponent {
   private readonly signedOutRedirect_ = inject(SignedOutRedirectService)
   protected readonly loading_ = inject(LoadingService)
   protected readonly layout = inject(LayoutModeService)
+  private readonly aiCapabilities_ = inject(AiCapabilitiesService)
 
   // Open signals for @defer (when …) — services stay root singletons; only the modal component chunks defer.
   protected readonly aiRecipeModal = inject(AiRecipeModalService)
@@ -153,5 +155,13 @@ export class AppComponent {
         this.isRouteLoading.set(event instanceof NavigationStart)
         if (event instanceof NavigationEnd) this.ownLoader_.set(this.hasOwnLoader_())
       })
+    // Plan 1020: what the AI provider can do is read once a member is signed in, and forgotten at sign-out.
+    effect(() => {
+      const signedIn = !!this.userService.user_()
+      untracked(() => {
+        if (signedIn) void this.aiCapabilities_.load()
+        else this.aiCapabilities_.reset()
+      })
+    })
   }
 }

@@ -1,5 +1,16 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, Injector, inject, input, output, signal } from '@angular/core'
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  Injector,
+  computed,
+  inject,
+  input,
+  output,
+  signal
+} from '@angular/core'
 import { Router } from '@angular/router'
+import { AiCapabilitiesService } from '@services/ai-capabilities.service'
 import { LucideAngularModule } from 'lucide-angular'
 import { firstValueFrom } from 'rxjs'
 import { MENU_DESIGN_WORDS_MAX, type MenuDesignFromImageResponse } from '@schemas/ai-menu-design.schema'
@@ -62,6 +73,7 @@ export class MenuDesignAiPanelComponent {
   private readonly translation = inject(TranslationService)
   private readonly logging = inject(LoggingService)
   private readonly cloudinary = inject(CloudinaryService)
+  private readonly capabilities = inject(AiCapabilitiesService)
   /** The support service and the router are read only when the chef asks for AI pictures. */
   private readonly injector = inject(Injector)
 
@@ -80,6 +92,8 @@ export class MenuDesignAiPanelComponent {
     hintKey: `${choice.labelKey}_hint`,
     hintId: `${this.uid}-hint-${choice.value}`
   }))
+  /** Plan 1020: the AI provider makes no pictures, so both picture actions are blocked and say why. */
+  protected readonly noPictures_ = computed(() => this.capabilities.lacks('imageOutput'))
   protected readonly kind_ = signal<ChoiceKind>('menu')
   protected readonly words_ = signal('')
   protected readonly isBusy_ = signal(false)
@@ -146,7 +160,7 @@ export class MenuDesignAiPanelComponent {
   /** Plan 775: asks for pictures in the style of the words. A failure is a message; the design stays as it is. */
   async fromWords(): Promise<void> {
     const words = this.words_().trim()
-    if (!words || this.isBusy_()) return
+    if (!words || this.isBusy_() || this.noPictures_()) return
     this.retry_ = () => this.fromWords()
     this.isBusy_.set(true)
     this.isDrawing_.set(true)
@@ -201,7 +215,7 @@ export class MenuDesignAiPanelComponent {
    * design's background. A failure is a message; the design stays as it is.
    */
   async fromOwnMenu(file: File): Promise<void> {
-    if (this.isBusy_()) return
+    if (this.isBusy_() || this.noPictures_()) return
     this.retry_ = () => this.fromOwnMenu(file)
     this.isBusy_.set(true)
     this.isCleaning_.set(true)

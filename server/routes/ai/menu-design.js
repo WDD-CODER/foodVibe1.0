@@ -13,6 +13,7 @@ const { createRateLimiter, userOrIpKey } = require('../../middleware/rate-limit'
 const { badRequest } = require('../../middleware/validate')
 const { callAi } = require('../../services/ai/ai-client')
 const { hasAiKey } = require('../../services/ai/provider-config')
+const { requireAiCapability } = require('../../services/ai/capabilities')
 const { markAiUsageRejected } = require('../../services/ai-usage')
 const { extractJsonPayload } = require('../../services/ai-recipe-helpers')
 const {
@@ -44,7 +45,11 @@ function configured(req, res, next) {
 
 const gate = [verifyToken, requireModule('menu_design'), menuDesignLimiter, configured]
 // Plan 808: the two picture routes also need the platform admin's switch for this user; a refusal uses no rate-limit slot.
-const pictureGate = [verifyToken, requireModule('menu_design'), requireImageAi, menuDesignLimiter, configured]
+// Plan 1020: a provider that makes no pictures refuses first, whatever the user's switch says.
+const pictureGate = [
+  verifyToken, requireModule('menu_design'), requireAiCapability('imageOutput'), requireImageAi, menuDesignLimiter,
+  configured,
+]
 
 /** The error code of a picture the routes do not take, or null; a missing value is left to the schema. */
 function pictureRefusal(mimeType, imageBase64) {

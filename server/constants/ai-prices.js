@@ -16,6 +16,10 @@ const AI_PRICES = Object.freeze({
   // Plan 773, read on 2026-11-28; paid only. A picture answer is billed as output tokens at $30 per 1M: one 1K picture
   // is 1,120 tokens = $0.0336. The model's text and thinking output costs less ($1.50), so the estimate errs high.
   'gemini-3.1-flash-lite-image': { inputPerMTok: 0.25, outputPerMTok: 30 },
+  // Plan 1020, read on 2026-12-29 from https://platform.claude.com/docs/en/about-claude/pricing (base input / output).
+  // claude-haiku-5-5: the price of a prompt up to 100,000 tokens; a longer one costs five times this.
+  'claude-haiku-5-5': { inputPerMTok: 0.1, outputPerMTok: 0.5 },
+  'claude-sonnet-5-6': { inputPerMTok: 2, outputPerMTok: 10 },
 });
 
 module.exports = { AI_PRICES, PRICES_AS_OF, PRICES_SOURCE };

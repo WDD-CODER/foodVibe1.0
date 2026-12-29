@@ -26,7 +26,10 @@ const { capState } = require('../ai-cap');
 const config = require('./provider-config');
 const { reserveAiCall, isRealBusiness, isScanFeature } = require('../ai-allowance');
 
-const ADAPTERS = Object.freeze({ gemini: require('./adapters/gemini') });
+const ADAPTERS = Object.freeze({ gemini: require('./adapters/gemini'), claude: require('./adapters/claude') });
+
+/** Every medium a feature may ask for; an adapter lists the ones its provider takes. */
+const KNOWN_MEDIA = Object.freeze(['image', 'audio', 'pdf']);
 
 /** The adapter in use; with an unknown provider the default one, so the model lists still answer (no call is made then). */
 function adapter() {
@@ -74,6 +77,12 @@ function removedModels() {
   return [...new Set(named.filter(n => typeof n === 'string' && !isCatalogModel(n)))];
 }
 
+/** The list without a saved chain: the base chain on, the rest of the catalog off. */
+function baseSettings(catalog) {
+  const base = new Set(baseChain());
+  return [...baseChain(), ...catalog.filter(m => !base.has(m))].map(name => ({ name, enabled: base.has(name) }));
+}
+
 /**
  * The admin's full list, in order, with on/off: the saved settings (models still in the
  * catalog), then any catalog model the settings don't mention, off. Without settings: the
@@ -81,11 +90,9 @@ function removedModels() {
  */
 function chainSettings() {
   const catalog = modelCatalog();
-  if (!adminSettings) {
-    const base = new Set(baseChain());
-    return [...baseChain(), ...catalog.filter(m => !base.has(m))].map(name => ({ name, enabled: base.has(name) }));
-  }
-  const saved = adminSettings.filter(e => catalog.includes(e?.name));
+  // Plan 1020: a chain saved for another provider names none of these models; it counts as no saved chain.
+  const saved = (adminSettings ?? []).filter(e => catalog.includes(e?.name));
+  if (saved.length === 0) return baseSettings(catalog);
   const savedNames = new Set(saved.map(e => e.name));
   return [...saved, ...catalog.filter(m => !savedNames.has(m)).map(name => ({ name, enabled: false }))];
 }
@@ -379,6 +386,7 @@ function allExhausted(candidates) {
  * the adapter's picture models instead of the chain. Never throws. Returns:
  *   { kind: 'ok', model, answer }              (the neutral answer)
  *   { kind: 'not_configured' }                 (plan 1019: AI_PROVIDER names a provider the server has no adapter for; no call made)
+ *   { kind: 'unsupported' }                    (plan 1020: the provider takes no such medium or makes no pictures; no call)
  *   { kind: 'image_off', code: 'IMAGE_AI_OFF' }  (plan 808: `request.imageOutput` without `imageAllowed`; no call made)
  *   { kind: 'business_cap', model, cap, used }  (plan 617: monthly cap reached; no call made)
  *   { kind: 'model_removed', model }
@@ -410,11 +418,15 @@ async function callAiInner({
   }
   let medium = needsVision ? 'image' : null;
   if (needsMedia !== undefined) {
-    if (adapter().capabilities.media.includes(needsMedia)) medium = needsMedia;
+    if (KNOWN_MEDIA.includes(needsMedia)) medium = needsMedia;
     else if (process.env.VITEST) throw new Error('callAi: unknown needsMedia');
     else log.error({ event: 'ai.media.unknown', eventPrefix });
   }
   if (!config.provider()) return { kind: 'not_configured' };
+  if ((medium && !adapter().capabilities.media.includes(medium)) || (imageOutput && !adapter().capabilities.imageOutput)) {
+    log.info({ event: 'ai.feature.unsupported', eventPrefix });
+    return { kind: 'unsupported' };
+  }
   await ensureLoaded();
   if (typeof requested === 'string' && !isCatalogModel(requested)) {
     log.warn({ event: `${eventPrefix}.model_removed`, model: requested });
@@ -541,7 +553,7 @@ const MIN_CALL_MS = 2000;
 // not spent early).
 const SLOW_SWITCH_MIN_BUDGET = 100;
 const SLOW_SWITCH_BUDGET_SHARE = 0.5;
-const FALLBACK_STATUSES = new Set([429, 500, 502, 503, 504]);
+const FALLBACK_STATUSES = new Set([429, 500, 502, 503, 504, 529]);
 
 /** Plan 701: with `fallback`, a call worth moving to another model: network, timeout, 429 (not daily) or 5xx. */
 function isOverloaded(result) {
@@ -632,7 +644,7 @@ async function callWithFallback({
   }
   return result;
 }
-const TRANSIENT_STATUSES = new Set([429, 500, 502, 503, 504]);
+const TRANSIENT_STATUSES = new Set([429, 500, 502, 503, 504, 529]);
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 /** 0.5 s, 1 s, 2 s between attempts; no wait under the test runner. */
 const retryDelayMs = attempt => (process.env.VITEST ? 0 : 500 * 2 ** (attempt - 1));
@@ -721,7 +733,7 @@ async function callOnce({
     log.error({ event: `${eventPrefix}.gemini_failed`, model, status: res.status, geminiMessage: 'unreadable response body' });
     return done({ kind: 'provider_error', model, status: res.status, message: 'unreadable response body' });
   }
-  const answer = parseResponse(data);
+  const answer = parseResponse(data, request);
   record(true, undefined, answer.usage);
   return done({ kind: 'ok', model, answer });
 }

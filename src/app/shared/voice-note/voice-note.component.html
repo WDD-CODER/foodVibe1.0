@@ -21,8 +21,9 @@
           <button
             type="button"
             class="c-btn-ghost"
-            [disabled]="disabled() && !disabledWhy()"
-            [appDisabledWhy]="disabledWhy()"
+            [class.c-unavailable]="noAudio_()"
+            [disabled]="disabled() && !disabledWhy() && !noAudio_()"
+            [appDisabledWhy]="noAudio_() ? ('ai_unavailable_provider' | translatePipe) : disabledWhy()"
             (click)="start()"
           >
             <lucide-icon name="mic" [size]="16"></lucide-icon>
@@ -49,8 +50,9 @@
           <button
             type="button"
             class="c-btn-primary"
-            [disabled]="disabled() && !disabledWhy()"
-            [appDisabledWhy]="disabledWhy()"
+            [class.c-unavailable]="noAudio_()"
+            [disabled]="disabled() && !disabledWhy() && !noAudio_()"
+            [appDisabledWhy]="noAudio_() ? ('ai_unavailable_provider' | translatePipe) : disabledWhy()"
             (click)="transcribe()"
           >
             {{ 'voice_note_transcribe' | translatePipe }}

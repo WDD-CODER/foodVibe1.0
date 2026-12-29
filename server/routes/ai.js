@@ -103,6 +103,7 @@ const {
   todayKey,
 } = require('../services/ai/ai-client');
 const { hasAiKey } = require('../services/ai/provider-config');
+const { aiCapabilities } = require('../services/ai/capabilities');
 const { trackAiOutcome, aggregateAiUsage } = require('../services/ai-usage');
 const { trackAiAllowance, allowanceOf, businessAllowanceOf, scanAllowanceOf, isRealBusiness } = require('../services/ai-allowance');
 const { jerusalemDate } = require('../middleware/usage');
@@ -145,6 +146,12 @@ function aiBudgetContactEmail() {
 
 // Cap on model output copied into a parse/validation failure log line (Plan 383).
 const RAW_LOG_CHARS = 2000;
+
+// ---------------------------------------------------------------------------
+// GET /api/v1/ai/capabilities
+// Signed-in only (plan 1020) — what the active provider can do, so the app can mark the buttons it cannot serve.
+// ---------------------------------------------------------------------------
+router.get('/capabilities', verifyToken, (_req, res) => res.json(aiCapabilities()));
 
 // ---------------------------------------------------------------------------
 // GET /api/v1/ai/usage
@@ -444,6 +451,8 @@ function respondFromAiFailure(res, result) {
       });
     case 'not_configured':
       return res.status(503).json({ error: 'AI generation is not configured on this server', code: 'not_configured' });
+    case 'unsupported':
+      return res.status(422).json({ error: 'AI_FEATURE_UNSUPPORTED', code: 'AI_FEATURE_UNSUPPORTED' });
     case 'model_removed':
       return badRequest(res, 'model_removed', { model: result.model });
     case 'provider_error':

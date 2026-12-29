@@ -3346,6 +3346,13 @@ input[type='number']::-webkit-outer-spin-button {
   }
 }
 
+/* Plan 1020: an action the AI provider cannot do — it keeps its place and size, faded and slightly blurred. Always
+   beside appDisabledWhy, which blocks it and says why. */
+.c-unavailable {
+  filter: blur(1px);
+  opacity: 0.5;
+}
+
 .c-table--compact {
   th,
   td {
