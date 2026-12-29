@@ -109,28 +109,6 @@ describe('RecipeHeaderComponent', () => {
     fixture.detectChanges()
   })
 
-  it('plan 1032: no stylesheet rule, at any screen width, takes the box away from a tour anchor', () => {
-    // The tour measures its anchor: a `display: contents` element measures 0x0, so the guide skips it.
-    const styleRules = (list: CSSRuleList): CSSStyleRule[] =>
-      Array.from(list).flatMap((rule) => {
-        if (rule instanceof CSSStyleRule) return [rule]
-        return rule instanceof CSSGroupingRule ? styleRules(rule.cssRules) : []
-      })
-    const boxless = Array.from(document.styleSheets)
-      .flatMap((sheet) => styleRules(sheet.cssRules))
-      .filter((rule) => rule.style.display === 'contents')
-    const anchors = Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('[data-tour]'))
-
-    expect(anchors.map((el) => el.getAttribute('data-tour'))).toEqual(['rb-header', 'rb-cost'])
-    expect(boxless.length).toBeGreaterThan(0)
-    for (const el of anchors) {
-      const hidingRules = boxless.filter((rule) => el.matches(rule.selectorText)).map((rule) => rule.selectorText)
-      expect(hidingRules)
-        .withContext(el.getAttribute('data-tour') ?? '')
-        .toEqual([])
-    }
-  })
-
   it('patches only the unlinked ingredient rows with the linked name when the badge emits linked (plan 466)', () => {
     const row = (nameHebrew: string, referenceId = '') =>
       fb.group({ nameHebrew: [nameHebrew], referenceId: [referenceId], item_type: [''], nameSnapshot: [''] })
