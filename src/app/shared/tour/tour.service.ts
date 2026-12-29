@@ -9,8 +9,8 @@ import { PermissionService } from '@services/permission.service'
 import { TranslationService } from '@services/translation.service'
 import { UserService } from '@services/user.service'
 import { environment } from '../../../environments/environment'
-import { User } from '../../core/models/user.model'
-import { API } from '../../core/services/http-storage.adapter'
+import { User } from '@models/user.model'
+import { API } from '@services/http-storage.adapter'
 import { TOURS } from './tour-registry'
 import type { TourDef, TourStep } from './tour.types'
 
@@ -245,9 +245,9 @@ export class TourService {
     popover.nextButton.classList.add('c-btn-primary')
     popover.previousButton.classList.add('c-btn-ghost--sm')
 
-    popover.wrapper.querySelector('.c-tour__skip')?.remove()
+    popover.wrapper.querySelector('.driver-popover-skip')?.remove()
     const row = document.createElement('div')
-    row.className = 'c-tour__skip'
+    row.className = 'driver-popover-skip'
     row.append(this.boxButton_('tour_skip', () => driver.destroy()))
     if (driver.isFirstStep()) {
       row.append(

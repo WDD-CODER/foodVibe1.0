@@ -8,7 +8,7 @@ import { LoggingService } from '@services/logging.service'
 import { PermissionService } from '@services/permission.service'
 import { TranslationService } from '@services/translation.service'
 import { UserService } from '@services/user.service'
-import { User } from '../../core/models/user.model'
+import { User } from '@models/user.model'
 import { TOUR_DRIVER_LOADER, TourService } from './tour.service'
 
 @Component({ standalone: true, template: '' })
