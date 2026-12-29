@@ -175,3 +175,4 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - Builder: `ng test` with one `--include` per focused spec (25 files) → 404 of 404 SUCCESS, with `tour-registry.spec.ts` among them.
 - Builder: server focused tests (`vitest run`, 11 files) → 333 passed; `node --test` on `style-711/715/888` → 15 pass, 0 fail.
 - Builder: `e2e/ui/1032-1.spec.ts` and `1032-2.spec.ts` written, not run (no running app in this folder).
+- Builder (fix round 1): on phones `.center-controls` is `display: contents`, so `data-tour="rb-header"` moved from it to its `.top-row`. The tester's `phone-recipe-tour.mjs` → OK; `ng test` of the new `tour-anchors.spec.ts` with the registry and service specs → 22 of 22 (the new case fails on the old markup); `style-888.test.mjs` → 10 pass.
