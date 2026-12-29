@@ -1,6 +1,6 @@
 'use strict';
 // Plan 626 (C-INVREAD): POST /api/v1/ai/invoices/read — one invoice image or PDF -> header, supplier suggestion, checked rows.
-// ai.js requires this file before it sets its own module.exports, so respondFromGeminiFailure, usageOf, requestedModel
+// ai.js requires this file before it sets its own module.exports, so respondFromAiFailure, usageOf, requestedModel
 // and appendKnownMetadata are read with require('../ai') INSIDE the handler, never at the top of this file.
 const { Router } = require('express');
 const mongoose = require('mongoose');
@@ -10,7 +10,9 @@ const { badRequest } = require('../../middleware/validate');
 const { assertCan } = require('../../utils/permissions');
 const { scopeFilter } = require('../../utils/business-scope');
 const { LIVE } = require('../../jobs/purge-deleted');
-const { callGemini, responseText } = require('../../services/gemini-client');
+const { callAi } = require('../../services/ai/ai-client');
+const { hasAiKey } = require('../../services/ai/provider-config');
+const { filePart } = require('../../services/ai/neutral');
 const { extractJsonPayload } = require('../../services/ai-recipe-helpers');
 const { putPrivateFile } = require('../../services/file-store');
 const { saveAiDraft } = require('../../services/ai-drafts');
@@ -41,7 +43,7 @@ const invoiceReadLimiter = createRateLimiter({
 router.post('/read', verifyToken, (req, res, next) => {
   if (assertCan(req, res, 'editMoney', { type: 'products' })) next();
 }, invoiceReadLimiter, async (req, res) => {
-  if (!process.env.GEMINI_API_KEY) {
+  if (!hasAiKey()) {
     return res.status(503).json({ error: 'AI generation is not configured on this server' });
   }
   if (typeof req.body?.mimeType === 'string' && !INVOICE_FILE_MIME_TYPES.includes(req.body.mimeType)) {
@@ -56,14 +58,14 @@ router.post('/read', verifyToken, (req, res, next) => {
 
   try {
     const ai = require('../ai');
-    const call = await callGemini({
-      body: {
-        system_instruction: { parts: [{ text: INVOICE_READ_SYSTEM_PROMPT }] },
-        contents: [{ role: 'user', parts: [
-          { text: ai.appendKnownMetadata('Read this document.', { knownCategories }) },
-          { inlineData: { mimeType, data: fileBase64 } },
+    const call = await callAi({
+      request: {
+        system: INVOICE_READ_SYSTEM_PROMPT,
+        messages: [{ role: 'user', parts: [
+          { type: 'text', text: ai.appendKnownMetadata('Read this document.', { knownCategories }) },
+          filePart(mimeType, fileBase64),
         ] }],
-        generationConfig: { temperature: 0.1, maxOutputTokens: 8192 },
+        temperature: 0.1, maxOutputTokens: 8192,
       },
       timeoutMs: 45000,
       log: req.log,
@@ -72,9 +74,9 @@ router.post('/read', verifyToken, (req, res, next) => {
       model: ai.requestedModel(req),
       usage: { ...ai.usageOf(req), feature: 'invoice_read' },
     });
-    if (call.kind !== 'ok') return ai.respondFromGeminiFailure(res, call);
+    if (call.kind !== 'ok') return ai.respondFromAiFailure(res, call);
 
-    const raw = responseText(call.data);
+    const raw = call.answer.text;
     const extracted = extractJsonPayload(raw);
     if (extracted.error === 'empty') {
       return res.status(200).json({

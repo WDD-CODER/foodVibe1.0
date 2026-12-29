@@ -218,7 +218,8 @@ function main() {
   server.listen(port, '127.0.0.1', () => {
     const address = `http://127.0.0.1:${server.address().port}`
     console.log(`Claude stand-in on ${address} (model ${claudeModel}, cache ${cacheMode}). Set in the server's terminal:`)
-    console.log('$env:GEMINI_API_KEY = "standin"')
+    console.log('$env:AI_PROVIDER = "gemini"')
+    console.log('$env:AI_API_KEY = "standin"')
     console.log(`$env:GEMINI_BASE_URL = "${address}/v1beta/models"`)
     console.log('$env:OPERATOR_MODEL_TIMEOUT_MS = "60000"')
   })

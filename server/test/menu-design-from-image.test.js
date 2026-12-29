@@ -8,7 +8,8 @@ const request = require('supertest')
 
 process.env.GEMINI_API_KEY = 'test-key'
 const { buildTestApp, teardownTestApp, signTestToken, testDb } = require('./helpers/app')
-const { resetForTests, IMAGE_OUTPUT_MODELS, DEFAULT_MODELS, responseImage } = require('../services/gemini-client')
+const { resetForTests } = require('../services/ai/ai-client')
+const { IMAGE_OUTPUT_MODELS, DEFAULT_MODELS, parseResponse } = require('../services/ai/adapters/gemini')
 const { clearCapCache } = require('../services/ai-cap')
 const { _waitForUsageWritesForTests } = require('../services/ai-usage')
 const { clearModuleCache } = require('../middleware/require-module')
@@ -236,12 +237,13 @@ describe('the picture answer', () => {
   it('reads the last picture that is not a thought, of a PNG or JPEG type only', () => {
     const part = (mimeType, data, extra = {}) => ({ inlineData: { mimeType, data }, ...extra })
     const data = parts => ({ candidates: [{ content: { parts } }] })
-    expect(responseImage(data([
+    const imageOf = body => parseResponse(body).image
+    expect(imageOf(data([
       { text: 'here' }, part('image/jpeg', 'bbb'), part('image/png', 'ttt', { thought: true }),
     ]))).toEqual({ mimeType: 'image/jpeg', base64: 'bbb' })
-    expect(responseImage(data([part('image/gif', 'ggg')]))).toBeNull()
-    expect(responseImage(data([]))).toBeNull()
-    expect(responseImage({})).toBeNull()
+    expect(imageOf(data([part('image/gif', 'ggg')]))).toBeNull()
+    expect(imageOf(data([]))).toBeNull()
+    expect(imageOf({})).toBeNull()
   })
 
   it('makes no second call when the picture call fails', async () => {

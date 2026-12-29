@@ -11,7 +11,7 @@
  *
  * One counted call per user request that reaches the model and ends with a status below 400:
  * - `trackAiAllowance` (mounted on the AI router) gives each request one holder `req.aiAllowance`.
- * - `callGemini` reserves through the holder right before it calls Google, at most once per request
+ * - `callAi` reserves through the holder right before it calls the provider, at most once per request
  *   (retries inside one request and the recipe routes' second attempt reuse the same reservation).
  * - On `finish` a reserved request that answered 400 or more is refunded.
  * The check and the count are one atomic update, so parallel requests never spend more than the allowance.

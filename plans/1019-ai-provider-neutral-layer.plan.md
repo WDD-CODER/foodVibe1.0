@@ -79,6 +79,9 @@ append the path to the scope block above and retry.
 ## Reuse Check
 
 - neutral AI layer (`server/services/ai/`) — family: none — rung: 4 — why: there is no provider-independent AI code today; `gemini-client.js` is Google-only — uses: none (server only)
+- provider-config (`server/services/ai/provider-config.js`) — family: ai-neutral — rung: 4 — why: the settings were read in each route — uses: none (server only)
+- gemini (`server/services/ai/adapters/gemini.js`) — family: ai-neutral — rung: 4 — why: Google's shape needs one home outside the neutral layer — uses: none (server only)
+- gemini-probe (`server/services/ai/adapters/gemini-probe.js`) — family: ai-neutral — rung: 4 — why: the `--probe-models` code of `ai-eval-recipes.js`, moved because it speaks Google's shape — uses: gemini
 
 ## Adopt Check
 - neutral multi-provider AI client — candidate: ai — considered: ai, @langchain/core — verdict: build — license: none — why: the app's own quota chain, caps, allowance and usage ledger wrap every call, and the three API styles are plain HTTP; a library would add a dependency without replacing those.
@@ -96,23 +99,23 @@ append the path to the scope block above and retry.
 ## Functional Requirements
 
 ### Must Have (P0)
-- [ ] One place reads the provider, key and models.
-- [ ] Routes and services speak only the neutral shape.
-- [ ] Gemini keeps its model chain, daily quotas, fallback, caps, allowance and ledger.
+- [x] One place reads the provider, key and models.
+- [x] Routes and services speak only the neutral shape.
+- [x] Gemini keeps its model chain, daily quotas, fallback, caps, allowance and ledger.
 
 ## UI/UX Notes
 - Page recipe: none — no screen: server-only plan.
 
 ## Atomic Sub-tasks
 
-- [ ] A1: One place holds which AI provider is used, its key and its models — new `provider-config.js` exporting `provider()`, `keyFor(businessId)`, `hasAiKey()`, `configuredModels()`; `AI_API_KEY` falls back to `GEMINI_API_KEY` and `AI_MODELS` to `GEMINI_MODELS` only when the provider is `gemini`; `services/ai-key.js` re-exports it — server/services/ai/provider-config.js, server/services/ai-key.js
-- [ ] A2: A neutral request and answer format replaces Google's shape, with a Google translator — request `{ system, messages: [{ role: 'user'|'assistant', parts: [{ type: 'text'|'image'|'pdf'|'audio'|'tool_call'|'tool_result', … }] }], json, temperature, maxOutputTokens, tools: [{ name, description, parameters }], toolChoice, imageOutput }`; answer `{ text, toolCalls: [{ id, name, args, providerData }], image, usage: { inputTokens, outputTokens, totalTokens } }`; `providerData` is opaque and sent back unchanged (Gemini `thoughtSignature`); adapter exports `buildRequest`, `parseResponse`, `classifyError`, `models`, `capabilities` — server/services/ai/adapters/gemini.js, server/services/ai/neutral.js
-- [ ] A3: The one AI caller works through the chosen adapter and keeps every limit it has — move the chain, quota, fallback, cap and allowance code of `gemini-client.js` to `ai-client.js` as `callAi`; keep the result kinds, rename `gemini_error` to `provider_error` in code (the HTTP error codes the browser sees stay the same); the `GEMINI_BASE_URL` development override of plan 1010 stays inside the Gemini adapter; `gemini-client.js` is removed — server/services/ai/ai-client.js
-- [ ] A4: Every AI feature asks for what it needs in the neutral shape, with no Google words — convert each call in routes and services (including the operator assistant's tool calls) and replace every `GEMINI_API_KEY` guard with `hasAiKey()`; prompt texts do not change — server/routes/ai.js, server/routes/ai/**, server/utils/**, server/services/**
-- [ ] A5: Usage and cost are recorded from the neutral numbers, and an unpriced model shows cost as unknown — ledger rows keep their field names; a model with no entry in `ai-prices.js` records tokens with no cost — server/services/ai-usage.js, server/constants/ai-prices.js
-- [ ] A6: The evaluation scripts use the same key and caller as the app — server/scripts/ai-eval-recipes.js, server/scripts/ai-eval-frontdesk.js, server/scripts/menu-background-trial.js, scripts/operator-sim/**
-- [ ] A7: Tests cover the settings, the translator and the boundary, and the old tests follow the new names — new `server/test/ai-provider-config.test.js` and `server/test/ai-neutral-gemini.test.js`; new script that fails on provider words outside `server/services/ai/` — server/test/**, scripts/ai-provider-boundary.mjs
-- [ ] A8: The written rules say any AI provider, and the settings are documented — ADR 0039 superseding the wording of INV-6; INV-6 rule becomes "every AI call, to any provider, goes through the server (`server/routes/ai.js` and `server/routes/ai/`); the browser never holds an AI key"; same wording in AGENTS.md; `AI_PROVIDER`, `AI_API_KEY`, `AI_MODELS` in the example env file and render.yaml (`sync: false` for the key); folder map — docs/brain/decisions/0039-ai-calls-through-the-server-any-provider.md, docs/brain/invariants.md, AGENTS.md, server/.env.example, render.yaml, server/breadcrumbs.md
+- [x] A1: One place holds which AI provider is used, its key and its models — new `provider-config.js` exporting `provider()`, `keyFor(businessId)`, `hasAiKey()`, `configuredModels()`; `AI_API_KEY` falls back to `GEMINI_API_KEY` and `AI_MODELS` to `GEMINI_MODELS` only when the provider is `gemini`; `services/ai-key.js` re-exports it — server/services/ai/provider-config.js, server/services/ai-key.js
+- [x] A2: A neutral request and answer format replaces Google's shape, with a Google translator — request `{ system, messages: [{ role: 'user'|'assistant', parts: [{ type: 'text'|'image'|'pdf'|'audio'|'tool_call'|'tool_result', … }] }], json, temperature, maxOutputTokens, tools: [{ name, description, parameters }], toolChoice, imageOutput }`; answer `{ text, toolCalls: [{ id, name, args, providerData }], image, usage: { inputTokens, outputTokens, totalTokens } }`; `providerData` is opaque and sent back unchanged (Gemini `thoughtSignature`); adapter exports `buildRequest`, `parseResponse`, `classifyError`, `models`, `capabilities` — server/services/ai/adapters/gemini.js, server/services/ai/neutral.js
+- [x] A3: The one AI caller works through the chosen adapter and keeps every limit it has — move the chain, quota, fallback, cap and allowance code of `gemini-client.js` to `ai-client.js` as `callAi`; keep the result kinds, rename `gemini_error` to `provider_error` in code (the HTTP error codes the browser sees stay the same); the `GEMINI_BASE_URL` development override of plan 1010 stays inside the Gemini adapter; `gemini-client.js` is removed — server/services/ai/ai-client.js
+- [x] A4: Every AI feature asks for what it needs in the neutral shape, with no Google words — convert each call in routes and services (including the operator assistant's tool calls) and replace every `GEMINI_API_KEY` guard with `hasAiKey()`; prompt texts do not change — server/routes/ai.js, server/routes/ai/**, server/utils/**, server/services/**
+- [x] A5: Usage and cost are recorded from the neutral numbers, and an unpriced model shows cost as unknown — ledger rows keep their field names; a model with no entry in `ai-prices.js` records tokens with no cost — server/services/ai-usage.js, server/constants/ai-prices.js
+- [x] A6: The evaluation scripts use the same key and caller as the app — server/scripts/ai-eval-recipes.js, server/scripts/ai-eval-frontdesk.js, server/scripts/menu-background-trial.js, scripts/operator-sim/**
+- [x] A7: Tests cover the settings, the translator and the boundary, and the old tests follow the new names — new `server/test/ai-provider-config.test.js` and `server/test/ai-neutral-gemini.test.js`; new script that fails on provider words outside `server/services/ai/` — server/test/**, scripts/ai-provider-boundary.mjs
+- [x] A8: The written rules say any AI provider, and the settings are documented — ADR 0039 superseding the wording of INV-6; INV-6 rule becomes "every AI call, to any provider, goes through the server (`server/routes/ai.js` and `server/routes/ai/`); the browser never holds an AI key"; same wording in AGENTS.md; `AI_PROVIDER`, `AI_API_KEY`, `AI_MODELS` in the example env file and render.yaml (`sync: false` for the key); folder map — docs/brain/decisions/0039-ai-calls-through-the-server-any-provider.md, docs/brain/invariants.md, AGENTS.md, server/.env.example, render.yaml, server/breadcrumbs.md
 
 ## Technical Considerations
 - Dependencies: every AI route; the operator assistant (plans 1006–1018) must be merged first.
@@ -132,3 +135,16 @@ The Claude and OpenAI-compatible adapters; any screen change; renaming stored co
 
 ## Execution Notes
 - Human 2026-12-25: `approve neutral design, approve arch change INV-6`.
+- Drift: `scope-check --drift` reports drift (plans 1007–1025 merged since the snapshot); the plan has no Step 0, so the code as it is now was converted.
+- Tests, one file at a time: 59 server files that touch AI (`ai-*`, `frontdesk-*`, `operator-*`, `gemini-fallback`, `invariants` and others) → 0 failed; before them `menu-design-*`, `assistant-engine-settings` and `operator-*` turn tests; `ai-usage.test.js` 32 passed, `ai-provider-config.test.js` 6 passed, `ai-neutral-gemini.test.js` 9 passed.
+- `node scripts/ai-provider-boundary.mjs` → exit 0, `ai-provider-boundary: ok (156 files)`.
+- `test:server` and `test:ci` whole are left to the gate.
+- `gemini-client.test.js` is now `ai-client.test.js`, `gemini-client-image-off.test.js` is `ai-client-image-off.test.js`.
+- No live model was called: the `[human]` items are open.
+- Kept on purpose: the `gemini_error` reason inside stored front desk runs (the run page reads it), the error texts and `geminiStatus` / `geminiMessage` of the HTTP answers, the `*.gemini_call` / `*.gemini_failed` log events.
+- An unknown `AI_PROVIDER` answers 503 `not_configured` and calls nobody.
+- `--probe-models` of `ai-eval-recipes.js` moved to `server/services/ai/adapters/gemini-probe.js`.
+- A4 finished after ask 1019-1 (`approved: server/operator/proposal-view.js`): `linksOf` reads `tool_call` and `tool_result` parts.
+  Rerun one file at a time: 36 server test files (`operator-*` turn, route and tool tests, `ai-client`, `ai-usage`, `frontdesk-turn`, `invariants`, `menu-design-from-*` and others) → 0 failed;
+  `operator-proposal-view.test.js` 6 passed, `operator-photo.test.js` 10 passed.
+- Fix round 1: every server test file this branch changed was run with vitest, one file at a time: 56 files, 0 failed. The branch changes no file under src/, so no browser spec changed. The whole suites test:server and test:ci were not run here (the shell hook refuses them; the gate runs them).

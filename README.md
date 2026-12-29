@@ -56,7 +56,7 @@ Add each image to docs/images/, then move its two lines below out of this commen
 | Server | Node.js, Express, Mongoose |
 | Shared | One Zod schema package used by both sides |
 | Data | MongoDB Atlas |
-| AI | Google Gemini, called only from the server |
+| AI | Google Gemini behind a provider-neutral layer, called only from the server |
 | Tests | Karma / Jasmine, Vitest with in-memory MongoDB, Playwright |
 | Hosting | Render |
 

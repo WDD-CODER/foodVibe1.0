@@ -7,11 +7,12 @@ const request = require('supertest');
 
 process.env.GEMINI_API_KEY = 'test-key';
 const { buildTestApp, teardownTestApp, signTestToken, testDb } = require('./helpers/app');
-const { resetForTests } = require('../services/gemini-client');
+const { resetForTests } = require('../services/ai/ai-client');
 const { clearCapCache } = require('../services/ai-cap');
 const { clearModuleCache } = require('../middleware/require-module');
 const { _waitForUsageWritesForTests } = require('../services/ai-usage');
 const { runOperatorTurn } = require('../services/operator-turn');
+const { parseResponse } = require('../services/ai/adapters/gemini');
 const { OPERATOR_PROMPT_VERSION } = require('../services/operator-prompt');
 const { todayBlock } = require('../services/frontdesk-prompt');
 const { allSkills, skillIndex, loadSkill } = require('../operator/skills');
@@ -21,7 +22,7 @@ const staff = { userId: 'u2', businessId: 'b', businessRole: 'staff' };
 const now = new Date('2026-03-10T09:30:00Z');
 const suppliersSkill = allSkills().find(skill => skill.id === 'suppliers');
 
-const reply = parts => ({ kind: 'ok', model: 'm1', data: { candidates: [{ content: { role: 'model', parts } }] } });
+const reply = parts => ({ kind: 'ok', model: 'm1', answer: parseResponse({ candidates: [{ content: { parts } }] }) });
 const callPart = (name, args = {}) => ({ functionCall: { name, args } });
 const call = (name, args) => reply([callPart(name, args)]);
 const text = value => reply([{ text: value }]);
@@ -39,9 +40,9 @@ async function turnOf(answers, user = owner) {
   return { ask, turn };
 }
 
-const declaredIn = body => body.tools[0].functionDeclarations.map(d => d.name);
+const declaredIn = body => body.tools.map(d => d.name);
 /** What the model was told about its calls of the round before request `at`. */
-const heard = (ask, at) => ask.mock.calls[at][0].contents.at(-1).parts.map(p => p.functionResponse.response);
+const heard = (ask, at) => ask.mock.calls[at][0].messages.at(-1).parts.map(p => p.result);
 
 describe('operator skill turn', () => {
   it('stage one has no write tool', async () => {
@@ -50,7 +51,7 @@ describe('operator skill turn', () => {
     const names = declaredIn(body);
     expect(names).toEqual(expect.arrayContaining(['load_skill', 'find_items', 'get_item', 'count_items', 'my_actions_today']));
     expect(names.filter(name => name.startsWith('propose_'))).toEqual([]);
-    const system = body.system_instruction.parts[0].text;
+    const system = body.system;
     for (const { id } of skillIndex({ role: 'owner' })) expect(system).toContain(id);
     expect(system).toContain('call load_skill');
     for (const line of todayBlock(now).split('\n')) expect(system).toContain(line);
@@ -95,8 +96,8 @@ describe('operator skill turn', () => {
   it('the round budget is six', async () => {
     const ask = vi.fn(async () => call('count_items', { type: 'products' }));
     await runOperatorTurn({ messages: [{ role: 'user', text: 'כמה?' }], ask, api, log, user: owner, now });
-    expect(ask.mock.calls.map(([body]) => body.toolConfig.functionCallingConfig.mode))
-      .toEqual(['AUTO', 'AUTO', 'AUTO', 'AUTO', 'AUTO', 'AUTO', 'NONE']);
+    expect(ask.mock.calls.map(([body]) => body.toolChoice))
+      .toEqual(['auto', 'auto', 'auto', 'auto', 'auto', 'auto', 'none']);
   });
 });
 

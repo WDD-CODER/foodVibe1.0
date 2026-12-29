@@ -42,10 +42,10 @@ describe('the fonts of an answer', () => {
   const kindOf = family => MENU_FONT_CATALOG.find(font => font.family === family)?.kind
   const fromPicture = async fonts => {
     const answers = {
-      clean: { candidates: [{ content: { parts: [{ inlineData: { mimeType: 'image/png', data: 'x' } }] } }] },
-      look: { candidates: [{ content: { parts: [{ text: JSON.stringify({ fonts }) }] } }] },
+      clean: { text: '', image: { mimeType: 'image/png', base64: 'x' } },
+      look: { text: JSON.stringify({ fonts }), image: null },
     }
-    const ask = async step => ({ kind: 'ok', data: answers[step] })
+    const ask = async step => ({ kind: 'ok', answer: answers[step] })
     return (await designFromMenuPicture({ mimeType: 'image/png', data: 'x' }, ask)).draft.fonts
   }
 

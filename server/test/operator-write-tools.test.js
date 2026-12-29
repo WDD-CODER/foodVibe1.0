@@ -13,6 +13,7 @@ const { operatorPlanSchema } = require('../generated/schemas/ai-operator.schema'
 const { TOOLS } = require('../services/operator-tools');
 const { runWriteTool, writeDeclarations } = require('../services/operator-write-tools');
 const { runOperatorTurn } = require('../services/operator-turn');
+const { parseResponse } = require('../services/ai/adapters/gemini');
 const { buildOperatorBody } = require('../services/operator-prompt');
 const { confirmPlan, _resetUsedForTests } = require('../services/operator-confirm');
 const { createWriteCaller } = require('../services/operator-write-api');
@@ -55,7 +56,7 @@ const productsApi = () => apiOf({
 });
 const newProductApi = () => apiOf({ '/data/products': [], '/data/taxonomyTerms': TERMS, '/data/suppliers/s1': storedSupplier });
 
-const reply = parts => ({ kind: 'ok', model: 'm1', data: { candidates: [{ content: { role: 'model', parts } }] } });
+const reply = parts => ({ kind: 'ok', model: 'm1', answer: parseResponse({ candidates: [{ content: { parts } }] }) });
 const createCall = name => ({
   functionCall: { name: 'propose_create', args: { type: 'suppliers', fields: JSON.stringify({ nameHebrew: name }) } },
 });
@@ -67,7 +68,7 @@ const turnWith = (...answers) => {
   const messages = [{ role: 'user', text: 'תוסיף ספק' }];
   return { ask, turn: runOperatorTurn({ messages, ask, api: fakeApi([]), log: fakeLog(), user: owner }) };
 };
-const heard = (ask, call) => ask.mock.calls[call][0].contents.at(-1).parts.map(p => p.functionResponse.response);
+const heard = (ask, call) => ask.mock.calls[call][0].messages.at(-1).parts.map(p => p.result);
 
 let seq = 0;
 const step = (kind, type, extra = {}) => ({
@@ -287,7 +288,7 @@ describe('operator write tools', () => {
     expect(api.get).not.toHaveBeenCalled();
     const systemOf = extra => buildOperatorBody({
       messages: [{ role: 'user', text: 'שלום' }], now: new Date(), toolsAllowed: true, user: owner, ...extra,
-    }).system_instruction.parts[0].text;
+    }).system;
     expect(systemOf({})).toContain('הוספת ספק');
     expect(systemOf({ policy })).not.toContain('הוספת ספק');
     // The price of a product stays possible when the other changes are off.
@@ -396,16 +397,16 @@ describe('operator write tools', () => {
   it('the request declares the tools the policy allows', () => {
     const bodyFor = user => buildOperatorBody({ messages: [{ role: 'user', text: 'שלום' }], now: new Date(), toolsAllowed: true, user });
     const body = bodyFor(owner);
-    expect(body.tools[0].functionDeclarations.map(d => d.name)).toEqual([
+    expect(body.tools.map(d => d.name)).toEqual([
       'find_items', 'get_item', 'count_items', 'propose_create', 'propose_update', 'propose_trash', 'propose_restore',
       'undo_last', 'my_actions_today', 'load_skill', 'resolve_key', 'resolve_weekdays', 'resolve_item', 'propose_action',
       'find_conversations', 'show_link',
     ]);
-    const system = body.system_instruction.parts[0].text;
+    const system = body.system;
     expect(system).toContain('nothing is saved until the member confirms');
     expect(system).toContain('הוספת ספק');
     expect(system).toContain('0 = Sunday');
-    const forStaff = bodyFor(staff).system_instruction.parts[0].text;
+    const forStaff = bodyFor(staff).system;
     for (const row of ACTIONS.filter(r => r.entity === 'suppliers')) expect(forStaff).not.toContain(row.label);
     for (const field of MONEY_FIELDS.menuEvents.filter(p => /^\w+$/.test(p))) expect(forStaff).not.toMatch(new RegExp(`\\b${field}\\b`));
   });

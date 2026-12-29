@@ -9,7 +9,7 @@ const request = require('supertest');
 
 process.env.GEMINI_API_KEY = 'test-key';
 const { buildTestApp, teardownTestApp, signTestToken } = require('./helpers/app');
-const { resetForTests } = require('../services/gemini-client');
+const { resetForTests } = require('../services/ai/ai-client');
 const { PRICE_LIST_SYSTEM_PROMPT } = require('../routes/ai');
 const { FAILING_LINE, MESSY_TEXT, MODEL_REPLY, EXPECTED_ROWS } = require('./fixtures/price-list-messy');
 

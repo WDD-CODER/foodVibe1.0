@@ -1,10 +1,5 @@
 'use strict';
-/**
- * Plan 679 (C-AIKEY): the one place that resolves the model key of a business. Today every business uses the
- * environment key; a key of its own would be read here later. The argument is accepted and unused (D5).
- */
-function keyFor(_businessId) {
-  return process.env.GEMINI_API_KEY ?? '';
-}
+/** Plan 679 (C-AIKEY): the model key of a business. Plan 1019: the settings are read in `ai/provider-config.js`. */
+const { keyFor, hasAiKey } = require('./ai/provider-config');
 
-module.exports = { keyFor };
+module.exports = { keyFor, hasAiKey };

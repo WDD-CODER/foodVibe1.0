@@ -847,7 +847,7 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 
 - Status: stable — plan 617
 - Use: `server/services/ai-cap.js` — `capState`, `monthTokensByBusiness`, `clearCapCache`; checked before the model call
-  in `server/services/gemini-client.js`. Plan 736: its per-user twin `server/services/ai-allowance.js` (`reserveAiCall`,
+  in `server/services/ai/ai-client.js`. Plan 736: its per-user twin `server/services/ai-allowance.js` (`reserveAiCall`,
   `refundAiCall`, `allowanceOf`, `trackAiAllowance`) counts each user's lifetime AI requests at the same point; plan 796 adds the per-business
   monthly count in the same file (`reserveBusinessCall`, `refundBusinessCall`, `businessAllowanceOf`, `INVOICE_SCAN_FEATURES`); plan 803 adds the
   separate invoice-scan allowance per business: reserveScanCall / refundScanCall / scanAllowanceOf in server/services/ai-allowance.js; the
@@ -1036,13 +1036,21 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - When: any public, unauthenticated read route that must be capped per caller.
 - Known copies: none.
 
-### model-media — `needsMedia` and `imageOutput` in `callGemini` for audio, PDF and picture work
+### ai-neutral — `callAi`, `provider-config`, `neutral`, the adapter `gemini` and `gemini-probe` in `server/services/ai/` (plan 1019)
+
+- Status: stable — server only
+- Use: every AI feature builds a neutral request (`server/services/ai/neutral.js`: `system`, `messages`, `json`, `temperature`, `maxOutputTokens`, `tools`, `toolChoice`, `imageOutput`) and passes it to `callAi` (`server/services/ai/ai-client.js`), which answers `{ kind: 'ok', model, answer }` with `answer.text`, `answer.toolCalls`, `answer.image` and `answer.usage`. Whether AI is on is `hasAiKey()` of `server/services/ai/provider-config.js`.
+- Pieces: callAi, provider, keyFor, hasAiKey, configuredModels, filePart, assistantMessage, toolResultPart, countParts, buildRequest, parseResponse, classifyError, scriptedResponse, probeModels, ai-provider-boundary.
+- When: any new AI feature, provider or model. A provider's own words stay in its adapter (`server/services/ai/adapters/gemini.js`); `scripts/ai-provider-boundary.mjs` checks it.
+- Known copies: none.
+
+### model-media — `needsMedia` and `imageOutput` in `callAi` for audio, PDF and picture work
 
 - Status: stable — plans 619, 773
-- Use: needsMedia in callGemini (server/services/gemini-client.js) picks a media-capable model in the chain.
-  `imageOutput` (plan 773) sends the call to the paid picture model (`IMAGE_OUTPUT_MODELS`, outside the chain) and
-  `responseImage` reads the picture from its answer.
-- Plan 773: image output from the model (callGemini returns the image part) — server/services/gemini-client.js.
+- Use: needsMedia in callAi (server/services/ai/ai-client.js) picks a media-capable model in the chain.
+  `imageOutput` (plan 773) sends the call to the paid picture model (the adapter's `models.imageOutput`, outside the chain) and
+  `answer.image` holds the picture.
+- Plan 773: image output from the model (callAi returns the image part) — server/services/ai/ai-client.js.
 - When: a model call carries audio or a PDF, or must answer with a picture.
 - Known copies: none.
 
@@ -1196,7 +1204,7 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - Status: stable — plan 637
 - Use: `src/app/pages/inventory/components/stock-count/stock-ai-draft/stock-ai-draft.component.ts` — the "count by voice or text" section of the stock count sheet: the open button, the shared recorder (`app-voice-note`, purpose `stock`), the waiting state, the "not recognised" and "already counted" lists (plan 650: each spoken line shows its candidates as `c-chip--toggle` chips, an `app-search-combobox` of all products and «הוספת מוצר חדש»); it emits the server's answer and the sheet applies it.
 - Pieces: StockAiDraftComponent, app-stock-ai-draft.
-- Plan 841: `server/routes/ai/menu-import.js` (sub-router) follows the same sub-router pattern, with `callGemini` and the shared limiter from `server/routes/ai.js`.
+- Plan 841: `server/routes/ai/menu-import.js` (sub-router) follows the same sub-router pattern, with `callAi` and the shared limiter from `server/routes/ai.js`.
 - When: a stock suggestion from voice or text is read and reviewed; never a second review UI for stock.
 - Known copies: none.
 
@@ -1389,7 +1397,7 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 ### assistant-turn — `keyFor`, `fixedText`, `turnAnswerSchema`, `buildTurnBody`, `runTurn`, `applyGuardrails`, `askTurnModel` (plan 679)
 
 - Status: stable — server only
-- Use: the guest-facing assistant. The model key is resolved only by `keyFor` (`server/services/ai-key.js`). A fixed Hebrew sentence leaves the server through `fixedText` / `reasonText` (`server/utils/fixed-text.js`), never written in code. The model's answer shape is `turnAnswerSchema` (`shared/schemas/front-desk/turn-answer.schema.ts`); its request is `buildTurnBody` (`server/services/frontdesk-prompt.js`). The turn is `runTurn` (`server/services/frontdesk-turn.js`); every block lives in `applyGuardrails` (`server/services/frontdesk-guardrails.js`); the one model call is `askTurnModel` in `server/routes/ai/frontdesk.js`. plan 751: between the model's answer and the rules, `runTurn` calls `fillWhen` (`server/services/frontdesk-when.js`, with `currentGuestText`; family date-words). plan 753: `unansweredTail`, the UNANSWERED block. plan 755: the facts are picked by `pickFacts`.
+- Use: the guest-facing assistant. The model key is resolved only by `keyFor` (`server/services/ai/provider-config.js`). A fixed Hebrew sentence leaves the server through `fixedText` / `reasonText` (`server/utils/fixed-text.js`), never written in code. The model's answer shape is `turnAnswerSchema` (`shared/schemas/front-desk/turn-answer.schema.ts`); its request is `buildTurnBody` (`server/services/frontdesk-prompt.js`). The turn is `runTurn` (`server/services/frontdesk-turn.js`); every block lives in `applyGuardrails` (`server/services/frontdesk-guardrails.js`); the one model call is `askTurnModel` in `server/routes/ai/frontdesk.js`. plan 751: between the model's answer and the rules, `runTurn` calls `fillWhen` (`server/services/frontdesk-when.js`, with `currentGuestText`; family date-words). plan 753: `unansweredTail`, the UNANSWERED block. plan 755: the facts are picked by `pickFacts`.
 - Plan 755: publicFacts in server/services/knowledge.js takes the guest's current question and returns what was sent and what was left out (family fact-pick).
 - Plan 753: unansweredTail and the UNANSWERED data block in server/services/frontdesk-prompt.js name the guest messages one reply must answer.
 - Pieces: keyFor, fixedText, reasonText, turnAnswerSchema, TURN_SYSTEM_PROMPT, buildTurnBody, unansweredTail, runTurn, decide, applyGuardrails, askTurnModel.
@@ -1431,13 +1439,13 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - When: any code that needs a date or a clock time out of a person's words — call it, never a second word table.
 - Known copies: none.
 
-### gemini-fallback — `callGemini({ fallback, deadlineMs })`, `failureReason(kind, status)` in `server/services/frontdesk-turn.js`, `server/test/gemini-fallback.test.js` (plan 701)
+### gemini-fallback — `callAi({ fallback, deadlineMs })`, `failureReason(kind, status)` in `server/services/frontdesk-turn.js`, `server/test/gemini-fallback.test.js` (plan 701)
 
 - Status: stable — server only
-- Use: an unattended caller (the front desk) passes `fallback: true` (and `deadlineMs`) to `callGemini` in `server/services/gemini-client.js`: on overload the same request tries the next free catalog model. `failureReason(kind, status)` in `server/services/frontdesk-turn.js` maps a failure to `busy`, `timeout`, `quota` or `other`; a failed guest turn stores it as `assistantFailed` on the conversation.
-- Pieces: callGemini({ fallback, deadlineMs }), failureReason(kind, status) in server/services/frontdesk-turn.js, assistantFailed, gemini-fallback.test.js; plan 730: `isGone(result)` and the `goneUntil` map in `server/services/gemini-client.js` (a retired model is skipped), with the new cases in `server/test/gemini-fallback.test.js`; plan 754: `callGemini({ firstLimitMs, onCall })`, `slowTarget`, `FIRST_MODEL_LIMIT_MS` in `server/routes/ai/frontdesk.js`.
-- Plan 754: The options firstLimitMs and onCall of callGemini, with slowTarget in server/services/gemini-client.js and FIRST_MODEL_LIMIT_MS in server/routes/ai/frontdesk.js cut a slow first model and report every call (R-30).
-- When: any new unattended model call or failure reason; a second model-switching loop is never added; a new time limit for a model is an option of `callGemini`, never a timer around it.
+- Use: an unattended caller (the front desk) passes `fallback: true` (and `deadlineMs`) to `callAi` in `server/services/ai/ai-client.js`: on overload the same request tries the next free catalog model. `failureReason(kind, status)` in `server/services/frontdesk-turn.js` maps a failure to `busy`, `timeout`, `quota` or `other`; a failed guest turn stores it as `assistantFailed` on the conversation.
+- Pieces: callAi({ fallback, deadlineMs }), failureReason(kind, status) in server/services/frontdesk-turn.js, assistantFailed, gemini-fallback.test.js; plan 730: `isGone(result)` and the `goneUntil` map in `server/services/ai/ai-client.js` (a retired model is skipped), with the new cases in `server/test/gemini-fallback.test.js`; plan 754: `callAi({ firstLimitMs, onCall })`, `slowTarget`, `FIRST_MODEL_LIMIT_MS` in `server/routes/ai/frontdesk.js`.
+- Plan 754: The options firstLimitMs and onCall of callAi, with slowTarget in server/services/ai/ai-client.js and FIRST_MODEL_LIMIT_MS in server/routes/ai/frontdesk.js cut a slow first model and report every call (R-30).
+- When: any new unattended model call or failure reason; a second model-switching loop is never added; a new time limit for a model is an option of `callAi`, never a timer around it.
 - Known copies: none.
 
 ### assistant-failure — `assistantFailureKey(reason)`, `showAssistantFailure(conversation)`, the Reason lines of the suggestion bar, the small map before a time is chosen (plan 702)
@@ -1757,7 +1765,7 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - Evals: Plan 1015: scenario evals — `scripts/operator-sim/run-evals.mjs` plays the Hebrew cases of `server/operator/evals/` against the real route in three modes, checked by tools and data, never by wording. Its pieces: eval-format (`loadEvalFiles`, `parseEvalFile`, `matchValue`), eval-check (`checkCase`, `renderTable`, `reportOf`), eval-run (`runEvalSet`), model-proxy (`startModelProxy`), cassette (`scriptedFromCase`, `readCassette`, `writeCassette`), fixtures (`buildFixture`, in `server/operator/evals/fixtures.js`).
 - Writing: generic propose tools and the plan confirm (runWriteTool, confirmPlan) — plan 1011: one tool per kind of change for every type that is on, and one confirm that runs up to 20 steps in order.
 - Pieces: createApiCaller, defaultBaseUrl, TOOLS, runTool, declarations, OPERATOR_SYSTEM_PROMPT, buildOperatorBody, runOperatorTurn, WRITE_TOOLS, runWriteTool, writeDeclarations, createPolicy, decide, entityInfo, writableFields, checkFields, confirmPlan, createWriteCaller, operatorModelTimeoutMs, createStandinServer, runClaude, buildClaudeArgs, assertNotProduction, translateRequest, parseClaudeResult, toGeminiResponse, requestKey, createReplayCache, logProposals, beginStep, finishStep, lastUndoable, actionsToday, runUndoTool, confirmUndo, parseSkillFile, skillIndex, skillIndexText, loadSkill, resolveWeekdays, matchKey, matchItem, resolveKey, resolveItem, skillDeclarations, runSkillTool, STAGE_ONE_TOOLS, allDeclarations, parseEvalFile, loadEvalFiles, matchValue, checkCase, renderTable, reportOf, runEvalSet, startModelProxy, scriptedFromCase, readCassette, writeCassette, buildFixture, decoratePlan, linksOf, buildStepViews, formatOperatorValue, operatorCardTitle, toResultLines, undoIndexOf, operatorResultSummary, operatorConfirmErrorKey, decideAction, SEND_ACTIONS, isSend, checkSendFields, verifySend, mapAnswer, runActionTool, actionDeclarations, turnLinks, linkDeclarations, show_link, encodeOperatorImage.
-- Photos: Plan 1018: a photo rides in the turn as `inlineData` on the last user message in every round, is shrunk in the browser (`GeminiService.encodeOperatorImage`), is neither stored nor logged, and counts as ordinary `operator_turn` calls; `show_link` answers the link of an import page.
+- Photos: Plan 1018: a photo rides in the turn as an `image` part on the last user message in every round, is shrunk in the browser (`GeminiService.encodeOperatorImage`), is neither stored nor logged, and counts as ordinary `operator_turn` calls; `show_link` answers the link of an import page.
 - show_link (server/services/operator-action-tools.js: declaration and runner of a closed two-page table): the two import pages a photo of more than one item is sent to (plan 1018).
 - Sends: Plan 1017: a send is a `special` card with the exact message; the recipient comes from the app's saved data, never from the model; the confirm recomputes the preview and sends through the app's own route; a send is never undone; X1–X3 are fixed off rows the loader enforces (`server/operator/special-actions.js`, `server/services/operator-action-tools.js`).
 - Skills: Plan 1013: skills — `server/operator/skills/*.md`, `loadSkill`, the two-stage turn, `resolve_*`; one tool registry, one turn loop.

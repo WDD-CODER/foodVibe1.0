@@ -54,19 +54,19 @@ function rowOfCall({ name, args }, policy) {
 
 /**
  * One link per tool answer `action_off` of the turn, at most three, without repeats.
- * @param {object[]} contents what the model was last asked with; the tool answers follow the calls they answer.
+ * @param {object[]} messages what the model was last asked with; the tool answers follow the calls they answer.
  * @returns {{ label: string, page: string }[]}
  */
-function linksOf(contents, { policy = defaultPolicy } = {}) {
+function linksOf(messages, { policy = defaultPolicy } = {}) {
   const links = new Map();
-  contents.forEach((content, at) => {
-    const answers = (content.parts ?? []).filter(part => part.functionResponse);
+  messages.forEach((message, at) => {
+    const answers = (message.parts ?? []).filter(part => part.type === 'tool_result');
     if (answers.length === 0) return;
-    const calls = (contents[at - 1]?.parts ?? []).filter(part => part.functionCall);
-    answers.forEach(({ functionResponse: { response } }, index) => {
-      if (response?.error !== 'action_off' || !response.page || !calls[index]) return;
-      const label = rowOfCall(calls[index].functionCall, policy)?.label;
-      if (label) links.set(label + response.page, { label, page: response.page });
+    const calls = (messages[at - 1]?.parts ?? []).filter(part => part.type === 'tool_call');
+    answers.forEach(({ result }, index) => {
+      if (result?.error !== 'action_off' || !result.page || !calls[index]) return;
+      const label = rowOfCall(calls[index], policy)?.label;
+      if (label) links.set(label + result.page, { label, page: result.page });
     });
   });
   return [...links.values()].slice(0, LINKS_MAX);

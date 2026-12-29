@@ -1,12 +1,13 @@
 'use strict';
 /**
- * The AI usage ledger (plan 566, C-AIUSAGE): one `aiUsage` row per real Gemini HTTP call.
+ * The AI usage ledger (plan 566, C-AIUSAGE): one `aiUsage` row per real model HTTP call.
  * Never stores prompt text, reply text or phone. Writes are fire-and-forget: a failed insert
  * is logged and never changes the AI action's result.
  */
 const mongoose = require('mongoose');
 const { AI_PRICES } = require('../constants/ai-prices');
 const { jerusalemDate } = require('../middleware/usage');
+const { countParts } = require('./ai/neutral');
 const { isScanFeature, INVOICE_SCAN_FEATURES } = require('./ai-allowance');
 
 const COLLECTION = 'aiUsage';
@@ -18,6 +19,7 @@ function round6(n) {
   return Math.round(n * 1e6) / 1e6;
 }
 
+/** The cost in USD, or null for a model that has no price in `ai-prices.js` (plan 1019: unknown, not free). */
 function estimateCostUsd(model, inputTokens, outputTokens, log) {
   const price = AI_PRICES[model];
   if (!price) {
@@ -25,41 +27,14 @@ function estimateCostUsd(model, inputTokens, outputTokens, log) {
       warnedNoPrice.add(model);
       log?.warn?.({ event: 'ai.usage.no_price', model });
     }
-    return 0;
+    return null;
   }
   return round6((inputTokens * price.inputPerMTok + outputTokens * price.outputPerMTok) / 1e6);
 }
 
-function countImages(body) {
-  let n = 0;
-  const contents = Array.isArray(body?.contents) ? body.contents : [];
-  for (const c of contents) {
-    for (const p of Array.isArray(c?.parts) ? c.parts : []) {
-      const mime = p?.inlineData?.mimeType;
-      if (typeof mime === 'string' && mime.startsWith('image/')) n += 1;
-    }
-  }
-  return n;
-}
-
-/** Plan 619: audio and PDF parts (files other than pictures). */
-function countFiles(body) {
-  let n = 0;
-  const contents = Array.isArray(body?.contents) ? body.contents : [];
-  for (const c of contents) {
-    for (const p of Array.isArray(c?.parts) ? c.parts : []) {
-      const mime = p?.inlineData?.mimeType;
-      if (typeof mime === 'string' && (mime.startsWith('audio/') || mime === 'application/pdf')) n += 1;
-    }
-  }
-  return n;
-}
-
-function buildRow({ usage, model, ok, errorCode, data, body, latencyMs, log }) {
-  const meta = data?.usageMetadata ?? {};
-  const inputTokens = meta.promptTokenCount ?? 0;
-  const outputTokens = (meta.candidatesTokenCount ?? 0) + (meta.thoughtsTokenCount ?? 0);
-  const totalTokens = meta.totalTokenCount ?? inputTokens + outputTokens;
+function buildRow({ usage, model, ok, errorCode, tokens, request, latencyMs, log }) {
+  const { inputTokens = 0, outputTokens = 0, totalTokens = inputTokens + outputTokens } = tokens ?? {};
+  const estCostUsd = estimateCostUsd(model, inputTokens, outputTokens, log);
   const at = Date.now();
   const row = {
     _id: new mongoose.Types.ObjectId(),
@@ -71,7 +46,7 @@ function buildRow({ usage, model, ok, errorCode, data, body, latencyMs, log }) {
     outputTokens,
     totalTokens,
     latencyMs,
-    estCostUsd: estimateCostUsd(model, inputTokens, outputTokens, log),
+    ...(estCostUsd !== null && { estCostUsd }),
     at,
     day: jerusalemDate(at),
   };
@@ -80,16 +55,17 @@ function buildRow({ usage, model, ok, errorCode, data, body, latencyMs, log }) {
   if (ok) row.outcome = 'accepted';
   if (usage.userId) row.userId = usage.userId;
   if (errorCode) row.errorCode = errorCode;
-  const images = countImages(body);
+  const images = countParts(request, ['image']);
   if (images > 0) row.imageCount = images;
-  const files = countFiles(body);
+  // Plan 619: audio and PDF parts (files other than pictures).
+  const files = countParts(request, ['audio', 'pdf']);
   if (files > 0) row.fileCount = files;
   const seconds = usage.audioSeconds;
   if (typeof seconds === 'number' && Number.isFinite(seconds) && seconds > 0 && seconds <= 34200) row.audioSeconds = Math.round(seconds);
   return row;
 }
 
-/** Fire-and-forget: builds and inserts the row; never throws, never awaited by callGemini. */
+/** Fire-and-forget: builds and inserts the row; never throws, never awaited by callAi. */
 function recordAiUsage(args) {
   const { usage, model, log } = args;
   let promise;
@@ -119,7 +95,7 @@ function recordAiUsage(args) {
   return tracked;
 }
 
-/** Plan 580: marks rows whose Gemini answer the route refused (ok stays true). Fire-and-forget. */
+/** Plan 580: marks rows whose model's answer the route refused (ok stays true). Fire-and-forget. */
 function markAiUsageRejected({ ids, code, log }) {
   if (!Array.isArray(ids) || ids.length === 0) return Promise.resolve();
   const tracked = (async () => {
@@ -165,7 +141,10 @@ async function _waitForUsageWritesForTests() {
   while (pending.size > 0) await Promise.all([...pending]);
 }
 
-/** Totals per group key over `day` in [from, to]; `groupBy=business` adds the business name. */
+/**
+ * Totals per group key over `day` in [from, to]; `groupBy=business` adds the business name. Plan 1019: `unpricedCalls`,
+ * only when there are any, says how many calls have an unknown cost; `estCostUsd` does not hold them.
+ */
 async function aggregateAiUsage(db, { from, to, groupBy, businessId, kind }) {
   const field = {
     business: '$businessId', feature: '$feature', model: '$model', day: '$day',
@@ -187,6 +166,7 @@ async function aggregateAiUsage(db, { from, to, groupBy, businessId, kind }) {
       outputTokens: { $sum: '$outputTokens' },
       totalTokens: { $sum: '$totalTokens' },
       estCostUsd: { $sum: '$estCostUsd' },
+      unpricedCalls: { $sum: { $cond: [{ $eq: [{ $type: '$estCostUsd' }, 'missing'] }, 1, 0] } },
     } },
     { $sort: groupBy === 'month' ? { _id: 1 } : { estCostUsd: -1, _id: 1 } },
   ]).toArray();
@@ -212,9 +192,12 @@ async function aggregateAiUsage(db, { from, to, groupBy, businessId, kind }) {
     row.totalTokens = g.totalTokens;
     row.estCostUsd = round6(g.estCostUsd);
     for (const k of Object.keys(totals)) totals[k] += row[k];
+    if (g.unpricedCalls > 0) row.unpricedCalls = g.unpricedCalls;
     return row;
   });
   totals.estCostUsd = round6(totals.estCostUsd);
+  const unpricedCalls = rows.reduce((sum, row) => sum + (row.unpricedCalls ?? 0), 0);
+  if (unpricedCalls > 0) totals.unpricedCalls = unpricedCalls;
   return { rows, totals };
 }
 

@@ -1,12 +1,13 @@
 'use strict';
 /**
  * Plan 1006: one turn of the operator assistant. The model call comes in as `ask`; this file does not call the model
- * itself. The content of the model goes back exactly as it came, so every `thoughtSignature` stays on its own part.
+ * itself. The calls of the model go back with their `providerData` unchanged (`ai/neutral.js`).
  * Plan 1011: the proposals of a turn become one plan, in call order.
  * Plan 1012: a turn holds either a plan or one undo card, never both.
  * Plan 1013: two stages. The model first sees the skill index and reading tools; after `load_skill` it gets the tools of
  * that skill only, and a call to a tool it was not offered runs nothing.
  */
+const { assistantMessage, toolResultPart } = require('./ai/neutral');
 const { OPERATOR_TOOL_ROUNDS } = require('../generated/schemas/ai-operator.schema');
 const {
   OPERATOR_MAX_SKILLS_PER_TURN, loadSkillArgsSchema,
@@ -44,14 +45,6 @@ const pendingSend = step => ({
   step,
   note: 'A card with this message is shown to the member. Nothing is sent until the member confirms.',
 });
-
-const partsOf = data => data?.candidates?.[0]?.content?.parts ?? [];
-
-const textOf = data => partsOf(data)
-  .filter(p => typeof p.text === 'string' && !p.thought)
-  .map(p => p.text)
-  .join('')
-  .trim();
 
 /** The same change proposed twice in a turn is one step: the second would fail at the confirm. */
 const sameStep = (a, b) => ['kind', 'type', 'targetId', 'fields', 'action']
@@ -95,10 +88,10 @@ async function runOperatorTurn({
   let skill = null;
   let loads = 0;
   const offered = () => (skill ? [...skill.tools, 'load_skill'] : STAGE_ONE_TOOLS);
-  const bodyOf = toolsAllowed => buildOperatorBody({
+  const requestOf = toolsAllowed => buildOperatorBody({
     messages, now, toolsAllowed, user, policy, toolNames: offered(), skillIndexText: index, image,
   });
-  const contents = [...bodyOf(true).contents];
+  const conversation = [...requestOf(true).messages];
   const steps = [];
   const proposals = [];
   let held = null;
@@ -156,7 +149,7 @@ async function runOperatorTurn({
     return isSend(proposal) ? pendingSend(proposals.length) : pendingStep(proposals.length);
   };
   const answer = call => {
-    const reply = textOf(call.data);
+    const reply = call.answer.text.trim();
     if (!reply) return { ok: false, failure: { kind: 'empty_answer' } };
     const undo = held && { undo: held.proposal, undoTargetStepId: held.targetStepId };
     return { ok: true, reply, steps, model: call.model, ...planOf(proposals), ...undo };
@@ -164,15 +157,15 @@ async function runOperatorTurn({
 
   for (let round = 1; round <= OPERATOR_TOOL_ROUNDS; round++) {
     const names = offered();
-    const call = await ask({ ...bodyOf(true), contents: [...contents] });
+    const call = await ask({ ...requestOf(true), messages: [...conversation] });
     if (call.kind !== 'ok') return { ok: false, failure: call };
-    const calls = partsOf(call.data).filter(p => p.functionCall);
-    if (calls.length === 0) return answer(call);
+    const { toolCalls } = call.answer;
+    if (toolCalls.length === 0) return answer(call);
 
-    contents.push(call.data.candidates[0].content);
+    conversation.push(assistantMessage(call.answer));
     const responses = [];
-    for (const { functionCall } of calls) {
-      const { name, args, id } = functionCall;
+    for (const toolCall of toolCalls) {
+      const { name, args } = toolCall;
       const result = await run(name, args, names);
       // What the action log keeps about a proposal; a symbol key, so it never leaves the server.
       if (result.proposal) {
@@ -189,14 +182,14 @@ async function runOperatorTurn({
       } else if (result.proposal) {
         response = take(result.proposal);
       }
-      responses.push({ functionResponse: { name, ...(id !== undefined && { id }), response } });
+      responses.push(toolResultPart(toolCall, response));
       const count = result.proposal ? 1 : result.matched ?? result.count ?? (result.item ? 1 : 0);
       steps.push({ tool: name, ok: !response.error, count: response.error ? 0 : count });
     }
-    contents.push({ role: 'user', parts: responses });
+    conversation.push({ role: 'user', parts: responses });
   }
 
-  const call = await ask({ ...bodyOf(false), contents: [...contents] });
+  const call = await ask({ ...requestOf(false), messages: [...conversation] });
   if (call.kind !== 'ok') return { ok: false, failure: call };
   return answer(call);
 }

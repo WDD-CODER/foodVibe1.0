@@ -50,8 +50,8 @@ Each section below is parsed by `scripts/lib/invariants.mjs` — keep the exact 
 - Test: none
 
 ## INV-6 — AI calls only through the server
-- Rule: every Gemini call goes through `server/routes/ai.js`; the browser never holds an AI key.
-- Source: AGENTS.md hard rules
+- Rule: every AI call, to any provider, goes through the server (`server/routes/ai.js` and `server/routes/ai/`); the browser never holds an AI key.
+- Source: ADR 0039 (plan 1019), AGENTS.md hard rules
 - Touches: `server/routes/ai.js`, `server/routes/ai/**`, `src/app/**/*ai*`
 - Users lose if broken: the AI key leaks to anyone who opens the browser tools, and anyone can run up the bill.
 - Test: none

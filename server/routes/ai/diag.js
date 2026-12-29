@@ -1,13 +1,14 @@
 'use strict'
 // Plan 633 (C-DIAG): POST /api/v1/ai/diag/menu — a pasted menu -> names and prices as printed, nothing computed.
-// ai.js requires this file before it sets its own module.exports, so respondFromGeminiFailure, usageOf, requestedModel
+// ai.js requires this file before it sets its own module.exports, so respondFromAiFailure, usageOf, requestedModel
 // and aiLimiter are read with require('../ai') INSIDE a handler (or a lazy getter), never at the top of this file.
 const { Router } = require('express')
 const { verifyToken } = require('../../middleware/auth')
 const { requireHomeModule } = require('../../middleware/require-module')
 const { badRequest } = require('../../middleware/validate')
 const { assertCan } = require('../../utils/permissions')
-const { callGemini, responseText } = require('../../services/gemini-client')
+const { callAi } = require('../../services/ai/ai-client')
+const { hasAiKey } = require('../../services/ai/provider-config')
 const { extractJsonPayload } = require('../../services/ai-recipe-helpers')
 const { saveAiDraft } = require('../../services/ai-drafts')
 const { menuPricesReplySchema } = require('../../generated/schemas/diag/menu-draft')
@@ -35,7 +36,7 @@ const router = Router()
 router.post('/menu', verifyToken, requireHomeModule('consultant_diag'), (req, res, next) => {
   if (assertCan(req, res, 'editMoney', { type: 'diagnoses' })) next()
 }, (req, res, next) => require('../ai').aiLimiter(req, res, next), async (req, res) => {
-  if (!process.env.GEMINI_API_KEY) {
+  if (!hasAiKey()) {
     return res.status(503).json({ error: 'AI generation is not configured on this server' })
   }
   const text = typeof req.body?.text === 'string' ? req.body.text.trim() : ''
@@ -44,11 +45,11 @@ router.post('/menu', verifyToken, requireHomeModule('consultant_diag'), (req, re
 
   try {
     const ai = require('../ai')
-    const call = await callGemini({
-      body: {
-        system_instruction: { parts: [{ text: MENU_PRICES_SYSTEM_PROMPT }] },
-        contents: [{ role: 'user', parts: [{ text }] }],
-        generationConfig: { temperature: 0.1, maxOutputTokens: 8192 },
+    const call = await callAi({
+      request: {
+        system: MENU_PRICES_SYSTEM_PROMPT,
+        messages: [{ role: 'user', parts: [{ type: 'text', text }] }],
+        temperature: 0.1, maxOutputTokens: 8192,
       },
       timeoutMs: 45000,
       log: req.log,
@@ -56,9 +57,9 @@ router.post('/menu', verifyToken, requireHomeModule('consultant_diag'), (req, re
       usage: { ...ai.usageOf(req), feature: 'menu_prices_parse' },
       model: ai.requestedModel(req),
     })
-    if (call.kind !== 'ok') return ai.respondFromGeminiFailure(res, call)
+    if (call.kind !== 'ok') return ai.respondFromAiFailure(res, call)
 
-    const raw = responseText(call.data)
+    const raw = call.answer.text
     const extracted = extractJsonPayload(raw)
     if (extracted.error === 'empty') return res.status(200).json({ items: [], draftId: null })
     const parsed = extracted.error ? null : menuPricesReplySchema.safeParse(extracted.value)

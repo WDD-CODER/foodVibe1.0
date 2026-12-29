@@ -1,7 +1,7 @@
 'use strict';
 /**
  * Plan 679 (C-AI): the assistant's request to the model. The fixed rules (English) are the only thing in
- * `systemInstruction`; the guest's words, the facts, the date and the request kinds are data in `contents`.
+ * `system`; the guest's words, the facts, the date and the request kinds are data in `messages`.
  * R-16: no rolling summary; the newest messages are the window (plan 760: an engine setting, 12 by default).
  * Plan 753 (R-28): several unanswered guest messages are all answered; their number is data in the UNANSWERED block.
  */
@@ -86,7 +86,7 @@ function unansweredTail(history, glueMax = GLUE_MAX) {
   return list.slice(lastAnswer + 1).slice(-glueMax);
 }
 
-/** @returns the Gemini request body of one turn. `history` is oldest first; only the last `historyWindow` are sent. */
+/** @returns the neutral AI request (`ai/neutral.js`) of one turn. `history` is oldest first; only the last `historyWindow` are sent. */
 function buildTurnBody({
   profile, facts, history, now, tablesOn = false, areas = [], historyWindow = HISTORY_WINDOW, glueMax = GLUE_MAX,
 }) {
@@ -103,23 +103,23 @@ function buildTurnBody({
     '=== CONVERSATION FOLLOWS ===',
   ].join('\n');
   const recent = (history ?? []).slice(-historyWindow).map(m => ({
-    role: m.author === 'guest' ? 'user' : 'model',
-    parts: [{ text: messageText(m) }],
+    role: m.author === 'guest' ? 'user' : 'assistant',
+    parts: [{ type: 'text', text: messageText(m) }],
   }));
   return {
-    systemInstruction: { parts: [{ text: TURN_SYSTEM_PROMPT.replace('{{TONE}}', tone) + (tablesOn ? '\n' + TABLE_SYSTEM_PROMPT : '') }] },
-    contents: [{ role: 'user', parts: [{ text: lead }] }, ...recent],
-    generationConfig: { responseMimeType: 'application/json', temperature: 0.2 },
+    system: TURN_SYSTEM_PROMPT.replace('{{TONE}}', tone) + (tablesOn ? '\n' + TABLE_SYSTEM_PROMPT : ''),
+    messages: [{ role: 'user', parts: [{ type: 'text', text: lead }] }, ...recent],
+    json: true,
+    temperature: 0.2,
   };
 }
 
 /** Plan 731: appended to the rules for the one retry after a malformed answer. Fixed English, never guest data. */
 const SHAPE_RETRY_LINE = 'Your previous answer was not one valid JSON object of the required shape. Answer again with exactly one JSON object as described above, and nothing else.';
 
-/** @returns a new request body whose rules end with SHAPE_RETRY_LINE; the input is not changed. */
-function withShapeReminder(body) {
-  const part = body.systemInstruction.parts[0];
-  return { ...body, systemInstruction: { ...body.systemInstruction, parts: [{ ...part, text: part.text + '\n' + SHAPE_RETRY_LINE }] } };
+/** @returns a new request whose rules end with SHAPE_RETRY_LINE; the input is not changed. */
+function withShapeReminder(request) {
+  return { ...request, system: request.system + '\n' + SHAPE_RETRY_LINE };
 }
 
 module.exports = {

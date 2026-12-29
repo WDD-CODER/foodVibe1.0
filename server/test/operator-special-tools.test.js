@@ -11,6 +11,7 @@ const { createPolicy } = require('../operator/policy');
 const { allSkills, loadSkill } = require('../operator/skills');
 const { actionDeclarations, runActionTool } = require('../services/operator-action-tools');
 const { runOperatorTurn } = require('../services/operator-turn');
+const { parseResponse } = require('../services/ai/adapters/gemini');
 const { allDeclarations } = require('../services/operator-prompt');
 const { runUndoTool } = require('../services/operator-undo');
 const { confirmPlan, _resetUsedForTests } = require('../services/operator-confirm');
@@ -193,7 +194,7 @@ describe('plan 1017: the send tools', () => {
   });
 });
 
-const reply = parts => ({ kind: 'ok', model: 'm1', data: { candidates: [{ content: { role: 'model', parts } }] } });
+const reply = parts => ({ kind: 'ok', model: 'm1', answer: parseResponse({ candidates: [{ content: { parts } }] }) });
 const call = (name, args) => ({ functionCall: { name, args } });
 const load = id => reply([call('load_skill', { id })]);
 const createCall = call('propose_create', { type: 'suppliers', fields: JSON.stringify({ nameHebrew: 'ספק' }) });
@@ -209,10 +210,9 @@ async function turnOf(...answers) {
   });
   const messages = [{ role: 'user', text: 'שלח את ההזמנה' }];
   const turn = await runOperatorTurn({ messages, ask, api, log: fakeLog(), user: owner });
-  const responses = ask.mock.calls.at(-1)[0].contents
-    .flatMap(content => content.parts)
-    .filter(part => part.functionResponse)
-    .map(part => part.functionResponse);
+  const responses = ask.mock.calls.at(-1)[0].messages
+    .flatMap(message => message.parts)
+    .filter(part => part.type === 'tool_result');
   return { turn, responses: responses.filter(one => one.name !== 'load_skill') };
 }
 
@@ -221,18 +221,18 @@ describe('plan 1017: a turn with a send', () => {
     // Each skill offers its own tools, so the two calls come in two answers of the one turn.
     const after = await turnOf(load('suppliers'), reply([createCall]), load('sends'), reply([sendCall]));
     expect(after.turn.plan.steps.map(step => step.kind)).toEqual(['create']);
-    expect(after.responses.at(-1).response).toEqual({ error: 'send_alone' });
+    expect(after.responses.at(-1).result).toEqual({ error: 'send_alone' });
 
     const before = await turnOf(load('sends'), reply([sendCall]), load('suppliers'), reply([createCall]));
     expect(before.turn.plan.steps.map(step => step.action)).toEqual(['C5']);
-    expect(before.responses.at(-1).response).toEqual({ error: 'send_alone' });
-    expect(before.responses[0].response.pending).toBe(true);
-    expect(before.responses[0].response.note).toContain('Nothing is sent until the member confirms.');
-    expect(before.responses[0].response).not.toHaveProperty('proposal');
+    expect(before.responses.at(-1).result).toEqual({ error: 'send_alone' });
+    expect(before.responses[0].result.pending).toBe(true);
+    expect(before.responses[0].result.note).toContain('Nothing is sent until the member confirms.');
+    expect(before.responses[0].result).not.toHaveProperty('proposal');
 
     const twice = await turnOf(load('sends'), reply([sendCall, sendCall]));
     expect(twice.turn.plan.steps).toHaveLength(1);
-    expect(twice.responses[1].response).toEqual({ error: 'send_alone' });
+    expect(twice.responses[1].result).toEqual({ error: 'send_alone' });
   });
 });
 

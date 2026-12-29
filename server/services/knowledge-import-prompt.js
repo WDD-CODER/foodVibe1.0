@@ -18,7 +18,7 @@ Rules:
 const KNOWLEDGE_IMPORT_GENERATION_CONFIG = {
   temperature: 0.2,
   maxOutputTokens: 8192,
-  responseMimeType: 'application/json',
+  json: true,
 }
 
 module.exports = { KNOWLEDGE_IMPORT_PROMPT, KNOWLEDGE_IMPORT_GENERATION_CONFIG }

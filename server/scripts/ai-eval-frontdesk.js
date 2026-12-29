@@ -13,7 +13,7 @@
  *   node server/scripts/ai-eval-frontdesk.js --dry            validates the files, prints "30 dialogues ok"
  *   node server/scripts/ai-eval-frontdesk.js [--only=1,4] [--model=<id>]
  *
- * The live run needs GEMINI_API_KEY (server/.env or the environment; exit 2 without it), starts an in-memory database
+ * The live run needs AI_API_KEY or GEMINI_API_KEY (server/.env or the environment; exit 2 without it), starts an in-memory database
  * (mongodb-memory-server) and never connects to the configured one. It prints one line per dialogue (`ok` /
  * `FAIL: <fields>`) and the score `N/30`; exit 0 at 26 of 30 or more (scaled for --only), 1 below, 3 on the daily
  * quota. Output carries dialogue ids, intents and field names only — never a guest line or a phone.
@@ -29,7 +29,7 @@ const EVAL_GUEST = 'אורח בדיקה';
 const PASS_BAR = 26;
 const SET_SIZE = 30;
 const TURN_GAP_MS = 60000;
-// Free-tier Gemini allows ~15 requests a minute: pace the live calls (as ai-eval-recipes.js does).
+// The free tier allows ~15 requests a minute: pace the live calls (as ai-eval-recipes.js does).
 const CALL_GAP_MS = 4500;
 
 let runSeq = 0;
@@ -66,7 +66,7 @@ function pipeline() {
     templates: require('../generated/schemas/front-desk-templates'),
     localTime: require('../generated/schemas/front-desk/local-time'),
     room: require('../eval/frontdesk/room14'),
-    gemini: require('../services/gemini-client'),
+    adapter: require('../services/ai/ai-client').adapter(),
     helpers: require('../services/ai-recipe-helpers'),
   };
 }
@@ -74,7 +74,7 @@ function pipeline() {
 const modelResponse = answer => ({
   ok: true,
   status: 200,
-  json: async () => ({ candidates: [{ content: { parts: [{ text: JSON.stringify(answer) }] } }] }),
+  json: async () => require('../services/ai/ai-client').adapter().scriptedResponse(JSON.stringify(answer)),
 });
 
 /**
@@ -97,17 +97,17 @@ function liveFetch(state, realFetch, p) {
     const res = await realFetch(url, init);
     if (res.status === 429) {
       const body = await res.clone().json().catch(() => ({}));
-      if (p.gemini.isDailyQuota(body)) state.dailyQuota = true;
+      if (p.adapter.classifyError(res.status, body).dailyQuota) state.dailyQuota = true;
     }
     return res;
   };
 }
 
-/** Reads the model's structured answer out of a Gemini response body (live mode), or null. */
+/** Reads the model's structured answer out of the provider's response body (live mode), or null. */
 async function answerOf(res, p) {
   try {
     const body = await res.clone().json();
-    const payload = p.helpers.extractJsonPayload(p.gemini.responseText(body));
+    const payload = p.helpers.extractJsonPayload(p.adapter.parseResponse(body).text);
     return payload.error ? null : payload.value;
   } catch {
     return null;
@@ -349,12 +349,12 @@ async function main() {
   }
 
   require('dotenv').config({ path: path.resolve(__dirname, '..', '.env') });
-  if (!process.env.GEMINI_API_KEY) {
-    console.error('GEMINI_API_KEY is not set (server/.env or the environment).');
+  if (!require('../services/ai/provider-config').hasAiKey()) {
+    console.error('AI_API_KEY is not set (server/.env or the environment).');
     process.exit(2);
   }
   const model = argOf('model');
-  if (model) process.env.GEMINI_MODELS = model;
+  if (model) process.env.AI_MODELS = model;
   const only = (argOf('only') || '').split(',').filter(Boolean).map(Number);
   const picked = only.length ? dialogues.filter((_, i) => only.includes(i + 1)) : dialogues;
 
@@ -371,7 +371,7 @@ async function main() {
     for (const d of picked) {
       const result = await runDialogue(db, d, { model: 'live' });
       if (result.dailyQuota) {
-        console.log(`${d.id} stopped: Gemini daily quota used up. Try again tomorrow, or use --only.`);
+        console.log(`${d.id} stopped: the daily quota is used up. Try again tomorrow, or use --only.`);
         code = 3;
         break;
       }

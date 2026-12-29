@@ -12,11 +12,11 @@ const { MAX_IMPORT_TEXT, normalizePriceListRows, normalizeReceiptRows } = requir
 const { todayBlock } = require('../services/frontdesk-prompt');
 const { cleanProductDraft } = require('../utils/ai-product-draft');
 
-// Plan 321 Phase 1 — strict per-user limit on the Gemini-backed AI routes (they cost
+// Plan 321 Phase 1 — strict per-user limit on the AI routes (they cost
 // real money per call). Keyed by `user:<id>` (with an IPv6-safe IP fallback), not by IP,
 // since verifyToken has already run by the time this middleware executes on each route
-// below — a shared office/NAT IP must not throttle every user on it together. The daily cap is Google's own per-model free
-// quota, handled by the model chain in services/gemini-client.js (plan 395); this one
+// below — a shared office/NAT IP must not throttle every user on it together. The daily cap is the provider's own per-model free
+// quota, handled by the model chain in services/ai/ai-client.js (plan 395); this one
 // caps how fast any single account can burn through it.
 const aiLimiter = createRateLimiter({
   windowMs: 15 * 60 * 1000, // 15 minutes
@@ -94,15 +94,15 @@ async function safeFetch(url, options) {
 }
 
 const {
-  callGemini,
+  callAi,
   getChainSettings,
   getModelStatus,
   getUsageCount,
-  responseText,
   saveChainSettings,
   summarizeBudget,
   todayKey,
-} = require('../services/gemini-client');
+} = require('../services/ai/ai-client');
+const { hasAiKey } = require('../services/ai/provider-config');
 const { trackAiOutcome, aggregateAiUsage } = require('../services/ai-usage');
 const { trackAiAllowance, allowanceOf, businessAllowanceOf, scanAllowanceOf, isRealBusiness } = require('../services/ai-allowance');
 const { jerusalemDate } = require('../middleware/usage');
@@ -114,7 +114,7 @@ router.use(trackAiAllowance);
 
 // Plan 615 (C-REGISTRY): empty sub-routers filled by plans 621, 622, 626, 633, 637. They sit after trackAiOutcome so the
 // outcome tracker covers them. This file requires each one before it sets its own module.exports, so a sub-router must
-// read respondFromGeminiFailure, usageOf, requestedModel and aiLimiter with require('../ai') inside a handler (or a lazy
+// read respondFromAiFailure, usageOf, requestedModel and aiLimiter with require('../ai') inside a handler (or a lazy
 // getter), never at the top of its module.
 router.use('/voice', require('./ai/voice'));
 router.use('/logistics', require('./ai/logistics'));
@@ -126,7 +126,7 @@ router.use('/menu-design', require('./ai/menu-design'));
 router.use('/menu-import', require('./ai/menu-import'));
 router.use('/operator', require('./ai/operator'));
 
-/** Plan 580: usage context for callGemini; `ids` lets the outcome tracker mark refused answers. */
+/** Plan 580: usage context for callAi; `ids` lets the outcome tracker mark refused answers. */
 function usageOf(req) {
   return {
     businessId: req.user.businessId,
@@ -280,7 +280,7 @@ function shotsCol() {
 // (not just admins) can now submit shots, free-text fields are screened for
 // instruction-like content before an 'approved' shot is allowed in — the
 // same pattern-based check standards-security.md prescribes for scanning
-// untrusted content, applied here to protect *other users'* Gemini calls
+// untrusted content, applied here to protect *other users'* AI calls
 // rather than the agent itself.
 const SHOTS_CAP = 50;
 
@@ -344,18 +344,18 @@ async function getSharedShots() {
 }
 
 /**
- * One attempt at calling Gemini for a recipe draft: dispatch (through the model chain),
+ * One attempt at asking the model for a recipe draft: dispatch (through the model chain),
  * parse, normalize units, validate. `log` is the caller's req.log; `eventPrefix` (e.g.
  * 'ai.generate') prefixes every event it logs. Every dispatched call is counted by
- * callGemini — including a caller retrying this same function, and a model fallback,
+ * callAi — including a caller retrying this same function, and a model fallback,
  * since both are real spend. Returns a discriminated result — never throws.
  */
-async function callGeminiForRecipe(requestBody, options) {
+async function callAiForRecipe(request, options) {
   const { log, eventPrefix } = options;
-  const call = await callGemini({ body: requestBody, ...options });
+  const call = await callAi({ request, ...options });
   if (call.kind !== 'ok') return call;
 
-  const raw = responseText(call.data);
+  const raw = call.answer.text;
   const parsed = extractJsonPayload(raw);
   if (parsed.error === 'empty') return { kind: 'empty' };
   if (parsed.error === 'invalid') {
@@ -376,17 +376,17 @@ async function callGeminiForRecipe(requestBody, options) {
 }
 
 /**
- * Retries once when Gemini responded but its content was unusable (bad JSON,
+ * Retries once when the model responded but its content was unusable (bad JSON,
  * or JSON that fails our schema) — not on API-level errors (bad key, model
  * overloaded) or timeouts, which a fresh attempt is unlikely to fix. Each
- * attempt dispatched here is a real Gemini call and is counted independently
- * by callGemini, never assumed free just because it's a retry.
+ * attempt dispatched here is a real model call and is counted independently
+ * by callAi, never assumed free just because it's a retry.
  */
-async function callGeminiForRecipeWithRetry(requestBody, options) {
-  let result = await callGeminiForRecipe(requestBody, options);
+async function callAiForRecipeWithRetry(request, options) {
+  let result = await callAiForRecipe(request, options);
   if (result.kind === 'invalid_json' || result.kind === 'validation_failed') {
     options.log.warn({ event: `${options.eventPrefix}.retry`, after: result.kind });
-    result = await callGeminiForRecipe(requestBody, options);
+    result = await callAiForRecipe(request, options);
   }
   return result;
 }
@@ -397,12 +397,12 @@ function requestedModel(req) {
 }
 
 /**
- * Response for a callGemini() result that isn't 'ok' (plan 395). 'model_exhausted' (429)
+ * Response for a callAi() result that isn't 'ok' (plan 395). 'model_exhausted' (429)
  * names the next usable model so the client can offer the switch; 'daily_limit_reached'
  * (429) when every model in the chain is out of its daily quota; 'model_removed' (400) when
  * the user's chosen model left the catalog (plan 412).
  */
-function respondFromGeminiFailure(res, result) {
+function respondFromAiFailure(res, result) {
   switch (result.kind) {
     case 'model_exhausted':
       return res.status(429).json({
@@ -442,15 +442,17 @@ function respondFromGeminiFailure(res, result) {
         ...(result.scope === 'business' && result.renewsOn ? { renewsOn: result.renewsOn } : {}),
         contactEmail: aiBudgetContactEmail(),
       });
+    case 'not_configured':
+      return res.status(503).json({ error: 'AI generation is not configured on this server', code: 'not_configured' });
     case 'model_removed':
       return badRequest(res, 'model_removed', { model: result.model });
-    case 'gemini_error':
+    case 'provider_error':
       return res.status(502).json({
         error: `Gemini API error: ${result.status}`,
         geminiMessage: result.message,
         code: 'ai_error',
         geminiStatus: result.status,
-        // Plan 1014: Google answers a project over its spending cap with 429; "busy, try again" would be wrong.
+        // Plan 1014: the provider (Google) answers a project over its spending cap with 429; "busy, try again" would be wrong.
         ...(result.status === 429 && /spend/i.test(result.message ?? '') ? { spendCap: true } : {}),
       });
     case 'timeout':
@@ -471,20 +473,19 @@ function respondFromRecipeResult(res, result) {
     case 'validation_failed':
       return res.status(502).json({ error: 'Gemini returned a malformed recipe', details: result.errors });
     default:
-      return respondFromGeminiFailure(res, result);
+      return respondFromAiFailure(res, result);
   }
 }
 
 // ---------------------------------------------------------------------------
 // POST /generate
-// Accepts { prompt: string }, calls Gemini with DB-fetched few-shot examples,
+// Accepts { prompt: string }, calls the model with DB-fetched few-shot examples,
 // returns { recipe: AiRecipeDraft }.
 // Requires a valid JWT — prevents unauthenticated use of the API quota.
 // ---------------------------------------------------------------------------
 
 router.post('/generate', verifyToken, requireModule('ai_create'), aiLimiter, async (req, res) => {
-  const apiKey = process.env.GEMINI_API_KEY;
-  if (!apiKey) {
+  if (!hasAiKey()) {
     return res.status(503).json({ error: 'AI generation is not configured on this server' });
   }
 
@@ -492,14 +493,15 @@ router.post('/generate', verifyToken, requireModule('ai_create'), aiLimiter, asy
   if (!requireFields(res, req.body, { prompt: 'text' })) return;
 
   const shots = pickShots(await getApprovedShots(req), await getSharedShots(), prompt, FEW_SHOT_COUNT);
-  const requestBody = {
-    contents: [{ parts: [{
+  const request = {
+    messages: [{ role: 'user', parts: [{
+      type: 'text',
       text: buildFewShotBlock(shots) + SYSTEM_PROMPT + '\n\n## הבקשה הנוכחית — החזר JSON בלבד עבורה:\n' + prompt.trim(),
     }] }],
-    generationConfig: RECIPE_GENERATION_CONFIG,
+    ...RECIPE_GENERATION_CONFIG,
   };
 
-  const result = await callGeminiForRecipeWithRetry(requestBody, {
+  const result = await callAiForRecipeWithRetry(request, {
     timeoutMs: 30000,
     log: req.log,
     eventPrefix: 'ai.generate',
@@ -565,8 +567,7 @@ If type is "dish", return:
 }`;
 
 router.post('/parse-text', verifyToken, requireModule('ai_create'), aiLimiter, async (req, res) => {
-  const apiKey = process.env.GEMINI_API_KEY;
-  if (!apiKey) {
+  if (!hasAiKey()) {
     return res.status(503).json({ error: 'AI generation is not configured on this server' });
   }
 
@@ -574,9 +575,9 @@ router.post('/parse-text', verifyToken, requireModule('ai_create'), aiLimiter, a
   if (!requireFields(res, req.body, { rawText: 'text' })) return;
 
   try {
-    const call = await callGemini({
-      body: {
-        contents: [{ parts: [{ text: TEXT_IMPORT_SYSTEM_PROMPT + '\n\nText to analyze:\n' + rawText.trim() }] }],
+    const call = await callAi({
+      request: {
+        messages: [{ role: 'user', parts: [{ type: 'text', text: TEXT_IMPORT_SYSTEM_PROMPT + '\n\nText to analyze:\n' + rawText.trim() }] }],
       },
       timeoutMs: 30000,
       log: req.log,
@@ -584,9 +585,9 @@ router.post('/parse-text', verifyToken, requireModule('ai_create'), aiLimiter, a
       usage: { ...usageOf(req), feature: 'parse_text' },
       model: requestedModel(req),
     });
-    if (call.kind !== 'ok') return respondFromGeminiFailure(res, call);
+    if (call.kind !== 'ok') return respondFromAiFailure(res, call);
 
-    const raw = responseText(call.data);
+    const raw = call.answer.text;
 
     const parsed = extractJsonPayload(raw);
     if (parsed.error === 'empty') {
@@ -607,7 +608,7 @@ router.post('/parse-text', verifyToken, requireModule('ai_create'), aiLimiter, a
 // ---------------------------------------------------------------------------
 // POST /parse-price-list (plan 432)
 // Accepts { rawText: string, knownCategories?: string[] } — a supplier price list (WhatsApp text or
-// columns pasted from Excel). One Gemini call turns it into product rows; the pure helper in
+// columns pasted from Excel). One model call turns it into product rows; the pure helper in
 // utils/price-list-import.js cleans them (units, per-unit price, duplicates, 200-row cap).
 // Owner only (prices are money): the permission check runs BEFORE the limiter, so staff never burn quota.
 // Response: { rows: ImportRow[], truncated: boolean }
@@ -638,8 +639,7 @@ Examples:
 router.post('/parse-price-list', verifyToken, (req, res, next) => {
   if (assertCan(req, res, 'editMoney', { type: 'products' })) next();
 }, aiLimiter, async (req, res) => {
-  const apiKey = process.env.GEMINI_API_KEY;
-  if (!apiKey) {
+  if (!hasAiKey()) {
     return res.status(503).json({ error: 'AI generation is not configured on this server' });
   }
 
@@ -650,11 +650,11 @@ router.post('/parse-price-list', verifyToken, (req, res, next) => {
   }
 
   try {
-    const call = await callGemini({
-      body: {
-        system_instruction: { parts: [{ text: appendKnownMetadata(PRICE_LIST_SYSTEM_PROMPT, { knownCategories: req.body.knownCategories }) }] },
-        contents: [{ role: 'user', parts: [{ text: rawText.trim() }] }],
-        generationConfig: { temperature: 0.2, maxOutputTokens: 8192 },
+    const call = await callAi({
+      request: {
+        system: appendKnownMetadata(PRICE_LIST_SYSTEM_PROMPT, { knownCategories: req.body.knownCategories }),
+        messages: [{ role: 'user', parts: [{ type: 'text', text: rawText.trim() }] }],
+        temperature: 0.2, maxOutputTokens: 8192,
       },
       timeoutMs: 45000,
       log: req.log,
@@ -662,9 +662,9 @@ router.post('/parse-price-list', verifyToken, (req, res, next) => {
       usage: { ...usageOf(req), feature: 'parse_price_list' },
       model: requestedModel(req),
     });
-    if (call.kind !== 'ok') return respondFromGeminiFailure(res, call);
+    if (call.kind !== 'ok') return respondFromAiFailure(res, call);
 
-    const raw = responseText(call.data);
+    const raw = call.answer.text;
 
     const parsed = extractJsonPayload(raw);
     if (parsed.error === 'empty') {
@@ -686,7 +686,7 @@ router.post('/parse-price-list', verifyToken, (req, res, next) => {
 // ---------------------------------------------------------------------------
 // POST /parse-receipt-photo (plan 465)
 // Accepts { imageBase64, mimeType, knownCategories? } — a photo of a supplier receipt or invoice. One vision
-// Gemini call reads what is PRINTED per line; utils/price-list-import.js `normalizeReceiptRows` turns it into the
+// model call reads what is PRINTED per line; utils/price-list-import.js `normalizeReceiptRows` turns it into the
 // per-unit price and the same cleaned rows as the pasted price list (200-row cap, units, duplicates).
 // Owner only (prices are money), checked BEFORE the limiter so staff never burn quota. The photo is never stored
 // and never logged — only its mime type and size.
@@ -710,8 +710,7 @@ Rules:
 router.post('/parse-receipt-photo', verifyToken, (req, res, next) => {
   if (assertCan(req, res, 'editMoney', { type: 'products' })) next();
 }, aiLimiter, async (req, res) => {
-  const apiKey = process.env.GEMINI_API_KEY;
-  if (!apiKey) {
+  if (!hasAiKey()) {
     return res.status(503).json({ error: 'AI generation is not configured on this server' });
   }
 
@@ -723,14 +722,14 @@ router.post('/parse-receipt-photo', verifyToken, (req, res, next) => {
   const { imageBase64, mimeType, knownCategories } = body.data;
 
   try {
-    const call = await callGemini({
-      body: {
-        system_instruction: { parts: [{ text: appendKnownMetadata(RECEIPT_PHOTO_SYSTEM_PROMPT, { knownCategories }) }] },
-        contents: [{ role: 'user', parts: [
-          { text: 'Read the lines of this receipt.' },
-          { inlineData: { mimeType, data: imageBase64 } },
+    const call = await callAi({
+      request: {
+        system: appendKnownMetadata(RECEIPT_PHOTO_SYSTEM_PROMPT, { knownCategories }),
+        messages: [{ role: 'user', parts: [
+          { type: 'text', text: 'Read the lines of this receipt.' },
+          { type: 'image', mimeType, data: imageBase64 },
         ] }],
-        generationConfig: { temperature: 0.1, maxOutputTokens: 8192 },
+        temperature: 0.1, maxOutputTokens: 8192,
       },
       timeoutMs: 45000,
       log: req.log,
@@ -739,9 +738,9 @@ router.post('/parse-receipt-photo', verifyToken, (req, res, next) => {
       needsVision: true,
       model: requestedModel(req),
     });
-    if (call.kind !== 'ok') return respondFromGeminiFailure(res, call);
+    if (call.kind !== 'ok') return respondFromAiFailure(res, call);
 
-    const raw = responseText(call.data);
+    const raw = call.answer.text;
     const parsed = extractJsonPayload(raw);
     if (parsed.error === 'empty') {
       return res.status(200).json({ rows: [], truncated: false });
@@ -764,7 +763,7 @@ router.post('/parse-receipt-photo', verifyToken, (req, res, next) => {
 // ---------------------------------------------------------------------------
 // POST /match-product-names (plan 463)
 // Accepts { names: [{ name, unit }], products: [{ name, unit }], model? } — pasted ingredient names the browser
-// could not match exactly, plus the candidate product names. One Gemini call answers with POSITIONS in those two
+// could not match exactly, plus the candidate product names. One model call answers with POSITIONS in those two
 // lists (never ids), so nothing outside what the caller sent can be selected and no database read is needed.
 // Any signed-in member may call it (staff paste ingredients too). Names are never logged, only counts.
 // Response: { matches: [{ i, product }] } — only real links; unsure names are simply absent.
@@ -824,8 +823,7 @@ function cleanProductMatches(value, nameCount, productCount) {
 }
 
 router.post('/match-product-names', verifyToken, aiLimiter, async (req, res) => {
-  const apiKey = process.env.GEMINI_API_KEY;
-  if (!apiKey) {
+  if (!hasAiKey()) {
     return res.status(503).json({ error: 'AI generation is not configured on this server' });
   }
 
@@ -836,11 +834,11 @@ router.post('/match-product-names', verifyToken, aiLimiter, async (req, res) => 
   const list = (items) => items.map((it, n) => `${n}. ${JSON.stringify(it.name)}${it.unit ? ` (${it.unit})` : ''}`).join('\n');
 
   try {
-    const call = await callGemini({
-      body: {
-        system_instruction: { parts: [{ text: PRODUCT_MATCH_SYSTEM_PROMPT }] },
-        contents: [{ role: 'user', parts: [{ text: `NAMES:\n${list(names)}\n\nPRODUCTS:\n${list(products)}` }] }],
-        generationConfig: { temperature: 0, maxOutputTokens: 4096 },
+    const call = await callAi({
+      request: {
+        system: PRODUCT_MATCH_SYSTEM_PROMPT,
+        messages: [{ role: 'user', parts: [{ type: 'text', text: `NAMES:\n${list(names)}\n\nPRODUCTS:\n${list(products)}` }] }],
+        temperature: 0, maxOutputTokens: 4096,
       },
       timeoutMs: 30000,
       log: req.log,
@@ -848,9 +846,9 @@ router.post('/match-product-names', verifyToken, aiLimiter, async (req, res) => 
       usage: { ...usageOf(req), feature: 'product_match' },
       model: requestedModel(req),
     });
-    if (call.kind !== 'ok') return respondFromGeminiFailure(res, call);
+    if (call.kind !== 'ok') return respondFromAiFailure(res, call);
 
-    const raw = responseText(call.data);
+    const raw = call.answer.text;
     const parsed = extractJsonPayload(raw);
     if (parsed.error === 'empty') {
       return res.status(502).json({ error: 'Gemini returned an empty response' });
@@ -880,7 +878,7 @@ router.post('/match-product-names', verifyToken, aiLimiter, async (req, res) => 
 // ---------------------------------------------------------------------------
 // POST /patch-recipe
 // Accepts { currentRecipe: AiRecipeDraft, instruction: string }.
-// Gemini reads the current recipe + user instruction and returns ONLY the
+// The model reads the current recipe + user instruction and returns ONLY the
 // fields that should change as a sparse patch object.
 // Response: { changes: { nameHebrew?, ingredients?, steps?, yield_amount?, yield_unit?, equipment? } }
 // Requires a valid JWT.
@@ -934,8 +932,7 @@ Format:
 }`;
 
 router.post('/patch-recipe', verifyToken, requireModule('ai_create'), aiLimiter, async (req, res) => {
-  const apiKey = process.env.GEMINI_API_KEY;
-  if (!apiKey) {
+  if (!hasAiKey()) {
     return res.status(503).json({ error: 'AI generation is not configured on this server' });
   }
 
@@ -945,9 +942,9 @@ router.post('/patch-recipe', verifyToken, requireModule('ai_create'), aiLimiter,
   const userContent = `CURRENT RECIPE:\n${JSON.stringify(currentRecipe, null, 2)}\n\nUSER INSTRUCTION:\n${instruction.trim()}`;
 
   try {
-    const call = await callGemini({
-      body: {
-        contents: [{ parts: [{ text: PATCH_SYSTEM_PROMPT + '\n\n' + userContent }] }],
+    const call = await callAi({
+      request: {
+        messages: [{ role: 'user', parts: [{ type: 'text', text: PATCH_SYSTEM_PROMPT + '\n\n' + userContent }] }],
       },
       timeoutMs: 30000,
       log: req.log,
@@ -955,9 +952,9 @@ router.post('/patch-recipe', verifyToken, requireModule('ai_create'), aiLimiter,
       usage: { ...usageOf(req), feature: 'recipe_patch' },
       model: requestedModel(req),
     });
-    if (call.kind !== 'ok') return respondFromGeminiFailure(res, call);
+    if (call.kind !== 'ok') return respondFromAiFailure(res, call);
 
-    const raw = responseText(call.data);
+    const raw = call.answer.text;
 
     const parsed = extractJsonPayload(raw);
     if (parsed.error === 'empty') {
@@ -1022,7 +1019,7 @@ const todayData = () => `=== TODAY (data) ===\n${todayBlock(Date.now())}\n\n`;
 // ---------------------------------------------------------------------------
 // POST /generate-menu
 // Accepts { rawText: string }.
-// Gemini reads the natural-language description and returns a structured menu draft.
+// The model reads the natural-language description and returns a structured menu draft.
 // Response: { menu: AiMenuDraft }
 // Requires a valid JWT.
 // ---------------------------------------------------------------------------
@@ -1167,8 +1164,7 @@ function validateMenuDraft(menu) {
 }
 
 router.post('/generate-menu', verifyToken, requireModule('ai_create'), aiLimiter, async (req, res) => {
-  const apiKey = process.env.GEMINI_API_KEY;
-  if (!apiKey) {
+  if (!hasAiKey()) {
     return res.status(503).json({ error: 'AI generation is not configured on this server', code: 'not_configured' });
   }
 
@@ -1180,11 +1176,11 @@ router.post('/generate-menu', verifyToken, requireModule('ai_create'), aiLimiter
 
   try {
     const userContent = todayData() + buildMenuFewShotBlock(menuShots) + rawText + buildDishBookBlock(book);
-    const call = await callGemini({
-      body: {
-        system_instruction: { parts: [{ text: MENU_GENERATE_SYSTEM_PROMPT }] },
-        contents: [{ role: 'user', parts: [{ text: userContent }] }],
-        generationConfig: { temperature: 0.7, maxOutputTokens: 4096 },
+    const call = await callAi({
+      request: {
+        system: MENU_GENERATE_SYSTEM_PROMPT,
+        messages: [{ role: 'user', parts: [{ type: 'text', text: userContent }] }],
+        temperature: 0.7, maxOutputTokens: 4096,
       },
       timeoutMs: 45000,
       log: req.log,
@@ -1192,9 +1188,9 @@ router.post('/generate-menu', verifyToken, requireModule('ai_create'), aiLimiter
       usage: { ...usageOf(req), feature: 'menu_generate' },
       model: requestedModel(req),
     });
-    if (call.kind !== 'ok') return respondFromGeminiFailure(res, call);
+    if (call.kind !== 'ok') return respondFromAiFailure(res, call);
 
-    const raw = responseText(call.data);
+    const raw = call.answer.text;
 
     const parsed = extractJsonPayload(raw);
     if (parsed.error === 'empty') {
@@ -1224,7 +1220,7 @@ router.post('/generate-menu', verifyToken, requireModule('ai_create'), aiLimiter
 // ---------------------------------------------------------------------------
 // POST /patch-menu
 // Accepts { currentMenu: AiMenuDraft, instruction: string }.
-// Gemini reads the current menu + user instruction and returns ONLY the
+// The model reads the current menu + user instruction and returns ONLY the
 // fields that should change as a sparse patch object.
 // Response: { changes: { name?, eventType?, eventDate?, servingType?, guestCount?, sections? } }
 // Requires a valid JWT.
@@ -1270,8 +1266,7 @@ Format:
 }`;
 
 router.post('/patch-menu', verifyToken, requireModule('ai_create'), aiLimiter, async (req, res) => {
-  const apiKey = process.env.GEMINI_API_KEY;
-  if (!apiKey) {
+  if (!hasAiKey()) {
     return res.status(503).json({ error: 'AI generation is not configured on this server', code: 'not_configured' });
   }
 
@@ -1281,11 +1276,11 @@ router.post('/patch-menu', verifyToken, requireModule('ai_create'), aiLimiter, a
   try {
     const userMessage = `${todayData()}CURRENT MENU:\n${JSON.stringify(currentMenu, null, 2)}\n\nUSER INSTRUCTION:\n${instruction}`;
 
-    const call = await callGemini({
-      body: {
-        system_instruction: { parts: [{ text: MENU_PATCH_SYSTEM_PROMPT }] },
-        contents: [{ role: 'user', parts: [{ text: userMessage }] }],
-        generationConfig: { temperature: 0.3, maxOutputTokens: 4096 },
+    const call = await callAi({
+      request: {
+        system: MENU_PATCH_SYSTEM_PROMPT,
+        messages: [{ role: 'user', parts: [{ type: 'text', text: userMessage }] }],
+        temperature: 0.3, maxOutputTokens: 4096,
       },
       timeoutMs: 45000,
       log: req.log,
@@ -1293,9 +1288,9 @@ router.post('/patch-menu', verifyToken, requireModule('ai_create'), aiLimiter, a
       usage: { ...usageOf(req), feature: 'menu_patch' },
       model: requestedModel(req),
     });
-    if (call.kind !== 'ok') return respondFromGeminiFailure(res, call);
+    if (call.kind !== 'ok') return respondFromAiFailure(res, call);
 
-    const raw = responseText(call.data);
+    const raw = call.answer.text;
 
     const parsed = extractJsonPayload(raw);
     if (parsed.error === 'empty') {
@@ -1322,7 +1317,7 @@ router.post('/patch-menu', verifyToken, requireModule('ai_create'), aiLimiter, a
 // ---------------------------------------------------------------------------
 // POST /generate-product
 // Accepts { rawText: string, knownCategories?: string[], knownAllergens?: string[] }.
-// Gemini reads the raw text and returns a structured AiProductDraft JSON.
+// The model reads the raw text and returns a structured AiProductDraft JSON.
 // Response: { product: AiProductDraft }
 // Requires a valid JWT.
 // ---------------------------------------------------------------------------
@@ -1398,8 +1393,7 @@ function appendKnownMetadata(systemPrompt, { knownCategories, knownAllergens } =
 }
 
 router.post('/generate-product', verifyToken, requireModule('ai_create'), aiLimiter, async (req, res) => {
-  const apiKey = process.env.GEMINI_API_KEY;
-  if (!apiKey) {
+  if (!hasAiKey()) {
     return res.status(503).json({ error: 'AI generation is not configured on this server' });
   }
 
@@ -1407,11 +1401,11 @@ router.post('/generate-product', verifyToken, requireModule('ai_create'), aiLimi
   if (!requireFields(res, req.body, { rawText: 'text' })) return;
 
   try {
-    const call = await callGemini({
-      body: {
-        system_instruction: { parts: [{ text: appendKnownMetadata(PRODUCT_GENERATE_SYSTEM_PROMPT, req.body) }] },
-        contents: [{ role: 'user', parts: [{ text: rawText }] }],
-        generationConfig: { temperature: 0.5, maxOutputTokens: 1024 },
+    const call = await callAi({
+      request: {
+        system: appendKnownMetadata(PRODUCT_GENERATE_SYSTEM_PROMPT, req.body),
+        messages: [{ role: 'user', parts: [{ type: 'text', text: rawText }] }],
+        temperature: 0.5, maxOutputTokens: 1024,
       },
       timeoutMs: 30000,
       log: req.log,
@@ -1419,9 +1413,9 @@ router.post('/generate-product', verifyToken, requireModule('ai_create'), aiLimi
       usage: { ...usageOf(req), feature: 'product_generate' },
       model: requestedModel(req),
     });
-    if (call.kind !== 'ok') return respondFromGeminiFailure(res, call);
+    if (call.kind !== 'ok') return respondFromAiFailure(res, call);
 
-    const raw = responseText(call.data);
+    const raw = call.answer.text;
 
     const parsed = extractJsonPayload(raw);
     if (parsed.error === 'empty') {
@@ -1449,7 +1443,7 @@ router.post('/generate-product', verifyToken, requireModule('ai_create'), aiLimi
 // POST /patch-product
 // Accepts { currentProduct: AiProductDraft, instruction: string,
 //           knownCategories?: string[], knownAllergens?: string[] }.
-// Gemini reads the current product + user instruction and returns ONLY the
+// The model reads the current product + user instruction and returns ONLY the
 // fields that should change as a sparse patch object.
 // Response: { changes: { ...only changed fields... } }
 // Requires a valid JWT.
@@ -1488,8 +1482,7 @@ Format:
 }`;
 
 router.post('/patch-product', verifyToken, requireModule('ai_create'), aiLimiter, async (req, res) => {
-  const apiKey = process.env.GEMINI_API_KEY;
-  if (!apiKey) {
+  if (!hasAiKey()) {
     return res.status(503).json({ error: 'AI generation is not configured on this server' });
   }
 
@@ -1499,11 +1492,11 @@ router.post('/patch-product', verifyToken, requireModule('ai_create'), aiLimiter
   try {
     const userMessage = `CURRENT PRODUCT:\n${JSON.stringify(currentProduct, null, 2)}\n\nUSER INSTRUCTION:\n${instruction}`;
 
-    const call = await callGemini({
-      body: {
-        system_instruction: { parts: [{ text: appendKnownMetadata(PRODUCT_PATCH_SYSTEM_PROMPT, req.body) }] },
-        contents: [{ role: 'user', parts: [{ text: userMessage }] }],
-        generationConfig: { temperature: 0.3, maxOutputTokens: 1024 },
+    const call = await callAi({
+      request: {
+        system: appendKnownMetadata(PRODUCT_PATCH_SYSTEM_PROMPT, req.body),
+        messages: [{ role: 'user', parts: [{ type: 'text', text: userMessage }] }],
+        temperature: 0.3, maxOutputTokens: 1024,
       },
       timeoutMs: 45000,
       log: req.log,
@@ -1511,9 +1504,9 @@ router.post('/patch-product', verifyToken, requireModule('ai_create'), aiLimiter
       usage: { ...usageOf(req), feature: 'product_patch' },
       model: requestedModel(req),
     });
-    if (call.kind !== 'ok') return respondFromGeminiFailure(res, call);
+    if (call.kind !== 'ok') return respondFromAiFailure(res, call);
 
-    const raw = responseText(call.data);
+    const raw = call.answer.text;
 
     const parsed = extractJsonPayload(raw);
     if (parsed.error === 'empty') {
@@ -1539,14 +1532,13 @@ router.post('/patch-product', verifyToken, requireModule('ai_create'), aiLimiter
 // ---------------------------------------------------------------------------
 // POST /generate-from-image
 // Accepts { imageBase64: string, mimeType: string }.
-// Sends the image to Gemini via inline_data alongside the SYSTEM_PROMPT and
+// Sends the image to the model alongside the SYSTEM_PROMPT and
 // returns { recipe: AiRecipeDraft }.
 // Requires a valid JWT.
 // ---------------------------------------------------------------------------
 
 router.post('/generate-from-image', verifyToken, requireModule('ai_create'), aiLimiter, async (req, res) => {
-  const apiKey = process.env.GEMINI_API_KEY;
-  if (!apiKey) {
+  if (!hasAiKey()) {
     return res.status(503).json({ error: 'AI generation is not configured on this server' });
   }
 
@@ -1559,17 +1551,18 @@ router.post('/generate-from-image', verifyToken, requireModule('ai_create'), aiL
   // No request text to match approved examples against (selectShots would pick none),
   // and an unrelated recent example would only skew the portion sizes — so no few-shot
   // block on the image route (plan 370).
-  const requestBody = {
-    contents: [{
+  const request = {
+    messages: [{
+      role: 'user',
       parts: [
-        { text: SYSTEM_PROMPT },
-        { inlineData: { mimeType, data: imageBase64 } },
+        { type: 'text', text: SYSTEM_PROMPT },
+        { type: 'image', mimeType, data: imageBase64 },
       ],
     }],
-    generationConfig: RECIPE_GENERATION_CONFIG,
+    ...RECIPE_GENERATION_CONFIG,
   };
 
-  const result = await callGeminiForRecipeWithRetry(requestBody, {
+  const result = await callAiForRecipeWithRetry(request, {
     timeoutMs: 30000,
     log: req.log,
     eventPrefix: 'ai.generate_from_image',
@@ -1584,7 +1577,7 @@ router.post('/generate-from-image', verifyToken, requireModule('ai_create'), aiL
 // POST /generate-product-from-image
 // Accepts { imageBase64: string, mimeType: string, hint?: string,
 //           knownCategories?: string[], knownAllergens?: string[] }.
-// Gemini identifies the product from the photo (packaging, label, or the item)
+// The model identifies the product from the photo (packaging, label, or the item)
 // and returns a product record. The photo is never stored.
 // Response: { product: AiProductDraft }
 // Requires a valid JWT.
@@ -1594,8 +1587,7 @@ const PRODUCT_FROM_IMAGE_INSTRUCTION = 'Identify the product from the photo (pac
 const PRODUCT_IMAGE_HINT_MAX_LEN = 300;
 
 router.post('/generate-product-from-image', verifyToken, requireModule('ai_create'), aiLimiter, async (req, res) => {
-  const apiKey = process.env.GEMINI_API_KEY;
-  if (!apiKey) {
+  if (!hasAiKey()) {
     return res.status(503).json({ error: 'AI generation is not configured on this server' });
   }
 
@@ -1605,18 +1597,18 @@ router.post('/generate-product-from-image', verifyToken, requireModule('ai_creat
     return badRequest(res, 'mimeType must be a valid image MIME type');
   }
 
-  const parts = [{ text: PRODUCT_FROM_IMAGE_INSTRUCTION }];
+  const parts = [{ type: 'text', text: PRODUCT_FROM_IMAGE_INSTRUCTION }];
   if (typeof hint === 'string' && hint.trim()) {
-    parts.push({ text: `User hint: ${hint.trim().slice(0, PRODUCT_IMAGE_HINT_MAX_LEN)}` });
+    parts.push({ type: 'text', text: `User hint: ${hint.trim().slice(0, PRODUCT_IMAGE_HINT_MAX_LEN)}` });
   }
-  parts.push({ inlineData: { mimeType, data: imageBase64 } });
+  parts.push({ type: 'image', mimeType, data: imageBase64 });
 
   try {
-    const call = await callGemini({
-      body: {
-        system_instruction: { parts: [{ text: appendKnownMetadata(PRODUCT_GENERATE_SYSTEM_PROMPT, req.body) }] },
-        contents: [{ role: 'user', parts }],
-        generationConfig: { temperature: 0.4, maxOutputTokens: 1024 },
+    const call = await callAi({
+      request: {
+        system: appendKnownMetadata(PRODUCT_GENERATE_SYSTEM_PROMPT, req.body),
+        messages: [{ role: 'user', parts }],
+        temperature: 0.4, maxOutputTokens: 1024,
       },
       timeoutMs: 30000,
       log: req.log,
@@ -1625,9 +1617,9 @@ router.post('/generate-product-from-image', verifyToken, requireModule('ai_creat
       needsVision: true,
       model: requestedModel(req),
     });
-    if (call.kind !== 'ok') return respondFromGeminiFailure(res, call);
+    if (call.kind !== 'ok') return respondFromAiFailure(res, call);
 
-    const raw = responseText(call.data);
+    const raw = call.answer.text;
 
     const parsed = extractJsonPayload(raw);
     if (parsed.error === 'empty') {
@@ -1655,7 +1647,7 @@ router.post('/generate-product-from-image', verifyToken, requireModule('ai_creat
 // POST /generate-from-url
 // Accepts { url: string }.
 // Fetches the URL server-side, extracts recipe text (ld+json first, then
-// stripped HTML fallback), sends to Gemini, returns { recipe: AiRecipeDraft }.
+// stripped HTML fallback), sends to the model, returns { recipe: AiRecipeDraft }.
 // Requires a valid JWT.
 // ---------------------------------------------------------------------------
 
@@ -1694,8 +1686,7 @@ function extractTextFromHtml(html) {
 }
 
 router.post('/generate-from-url', verifyToken, requireModule('ai_create'), aiLimiter, async (req, res) => {
-  const apiKey = process.env.GEMINI_API_KEY;
-  if (!apiKey) {
+  if (!hasAiKey()) {
     return res.status(503).json({ error: 'AI generation is not configured on this server' });
   }
 
@@ -1741,12 +1732,12 @@ router.post('/generate-from-url', verifyToken, requireModule('ai_create'), aiLim
   }
 
   const shots = pickShots(await getApprovedShots(req), await getSharedShots(), pageText.slice(0, URL_SHOT_MATCH_CHARS), FEW_SHOT_COUNT);
-  const requestBody = {
-    contents: [{ parts: [{ text: buildFewShotBlock(shots) + SYSTEM_PROMPT + '\n\nטקסט לניתוח:\n' + pageText }] }],
-    generationConfig: RECIPE_GENERATION_CONFIG,
+  const request = {
+    messages: [{ role: 'user', parts: [{ type: 'text', text: buildFewShotBlock(shots) + SYSTEM_PROMPT + '\n\nטקסט לניתוח:\n' + pageText }] }],
+    ...RECIPE_GENERATION_CONFIG,
   };
 
-  const result = await callGeminiForRecipeWithRetry(requestBody, {
+  const result = await callAiForRecipeWithRetry(request, {
     timeoutMs: 30000,
     log: req.log,
     eventPrefix: 'ai.generate_from_url',
@@ -1758,7 +1749,7 @@ router.post('/generate-from-url', verifyToken, requireModule('ai_create'), aiLim
 
 // ---------------------------------------------------------------------------
 // POST /knowledge-import (plan 554, C-KB)
-// Accepts exactly one of { text } or { url }. One metered Gemini call turns the source into up to 60 draft knowledge
+// Accepts exactly one of { text } or { url }. One metered model call turns the source into up to 60 draft knowledge
 // items, stored in the same request as `draft` / `ai_import` / `public`. Owner only, checked BEFORE the limiter.
 // Logs carry counts only, never the source text or the items.
 // Response 201: { items, dropped }
@@ -1814,8 +1805,7 @@ async function fetchImportText(req, res, url) {
 router.post('/knowledge-import', verifyToken, requireModule('frontdesk'), (req, res, next) => {
   if (assertCan(req, res, 'create', { type: 'knowledgeItems' })) next();
 }, aiLimiter, async (req, res) => {
-  const apiKey = process.env.GEMINI_API_KEY;
-  if (!apiKey) {
+  if (!hasAiKey()) {
     return res.status(503).json({ error: 'AI generation is not configured on this server' });
   }
 
@@ -1836,20 +1826,20 @@ router.post('/knowledge-import', verifyToken, requireModule('frontdesk'), (req, 
   }
 
   try {
-    const call = await callGemini({
-      body: {
-        system_instruction: { parts: [{ text: KNOWLEDGE_IMPORT_PROMPT }] },
-        contents: [{ role: 'user', parts: [{ text: source }] }],
-        generationConfig: KNOWLEDGE_IMPORT_GENERATION_CONFIG,
+    const call = await callAi({
+      request: {
+        system: KNOWLEDGE_IMPORT_PROMPT,
+        messages: [{ role: 'user', parts: [{ type: 'text', text: source }] }],
+        ...KNOWLEDGE_IMPORT_GENERATION_CONFIG,
       },
       timeoutMs: 30000,
       log: req.log,
       eventPrefix: 'ai.knowledge_import',
       usage: { ...usageOf(req), feature: 'knowledge_import' },
     });
-    if (call.kind !== 'ok') return respondFromGeminiFailure(res, call);
+    if (call.kind !== 'ok') return respondFromAiFailure(res, call);
 
-    const raw = responseText(call.data);
+    const raw = call.answer.text;
     const parsed = extractJsonPayload(raw);
     if (parsed.error) {
       req.log.error({ event: 'ai.knowledge_import.parse_failed', rawLength: raw.length });
@@ -2004,7 +1994,7 @@ module.exports.appendKnownMetadata = appendKnownMetadata;
 module.exports.PRODUCT_GENERATE_SYSTEM_PROMPT = PRODUCT_GENERATE_SYSTEM_PROMPT;
 module.exports.PRICE_LIST_SYSTEM_PROMPT = PRICE_LIST_SYSTEM_PROMPT;
 // Plan 615: shared with the sub-routers under ./ai/ (read lazily, see the comment above the mounts).
-module.exports.respondFromGeminiFailure = respondFromGeminiFailure;
+module.exports.respondFromAiFailure = respondFromAiFailure;
 module.exports.usageOf = usageOf;
 module.exports.requestedModel = requestedModel;
 module.exports.aiLimiter = aiLimiter;

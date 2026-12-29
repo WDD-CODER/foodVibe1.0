@@ -7,7 +7,7 @@
 const mongoose = require('mongoose');
 const request = require('supertest');
 const { buildTestApp, teardownTestApp, signTestToken, testDb } = require('./helpers/app');
-const { callGemini, resetForTests } = require('../services/gemini-client');
+const { callAi, resetForTests } = require('../services/ai/ai-client');
 const { _waitForUsageWritesForTests } = require('../services/ai-usage');
 const { clearCapCache } = require('../services/ai-cap');
 const { allowanceOf, reserveAiCall, refundAiCall, _waitForRefundsForTests } = require('../services/ai-allowance');
@@ -89,12 +89,12 @@ describe('reserveAiCall / refundAiCall', () => {
   });
 });
 
-describe('callGemini', () => {
+describe('callAi', () => {
   const call = (usage, log = fakeLog()) =>
-    callGemini({ body: { contents: [] }, timeoutMs: 1000, log, eventPrefix: 'ai.test', usage: { businessId: '__platform__', feature: 'parse_text', ...usage } });
+    callAi({ request: { messages: [] }, timeoutMs: 1000, log, eventPrefix: 'ai.test', usage: { businessId: '__platform__', feature: 'parse_text', ...usage } });
 
   it('throws under the test runner when a signed-in call has no allowance holder', async () => {
-    await expect(call({ userId: 'u1' })).rejects.toThrow('callGemini: usage.allowance required');
+    await expect(call({ userId: 'u1' })).rejects.toThrow('callAi: usage.allowance required');
   });
   it('retries inside one request count once', async () => {
     const id = await addUser();

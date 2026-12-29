@@ -6726,6 +6726,22 @@
       "params": [],
       "refs": [],
       "notes": "Installed by kit-sync (.kit/install.json, managed, kit 3.15.0). Classified project/stay here so the kit-owned list stays as is."
+    },
+    {
+      "path": "docs/brain/decisions/0039-ai-calls-through-the-server-any-provider.md",
+      "tier": "project",
+      "action": "stay",
+      "params": [],
+      "refs": [],
+      "notes": "FoodVibe ADR 0039 (every AI call, to any provider, goes through the server; INV-6 reworded; plan 1019)."
+    },
+    {
+      "path": "scripts/ai-provider-boundary.mjs",
+      "tier": "project",
+      "action": "stay",
+      "params": [],
+      "refs": [],
+      "notes": "Plan 1019: fails on AI provider words outside server/services/ai/"
     }
   ]
 }

@@ -7,7 +7,7 @@
 const { engineSettings, engineRanges } = require('./assistant-engine-settings');
 const { tablesFor } = require('./frontdesk-tables');
 const { tableServiceOf } = require('../generated/schemas/front-desk/table-service');
-const { modelChain } = require('./gemini-client');
+const { modelChain } = require('./ai/ai-client');
 
 const PROFILE_FIELDS = ['displayName', 'phone', 'address', 'serviceArea'];
 

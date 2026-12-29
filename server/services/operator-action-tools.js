@@ -121,7 +121,7 @@ const ACTION_TOOLS = Object.freeze([
 
 const ACTION_NAMES = new Set(ACTION_TOOLS.map(tool => tool.name));
 
-/** The Gemini function declarations: only the sends that are on for this role. */
+/** The tool declarations: only the sends that are on for this role. */
 function actionDeclarations({ policy = defaultPolicy, user } = {}) {
   const on = Object.keys(SEND_ACTIONS).filter(id => policy.decideAction(id, user?.businessRole).ok);
   if (on.length === 0) return [];
@@ -187,25 +187,25 @@ async function runActionTool(name, args, {
  * The links of a turn, those of `show_link` among them. A send tool that answered `action_off` links by the action it was asked for, which `linksOf`
  * cannot read from the call, so its answers are taken out of what `linksOf` sees.
  */
-function turnLinks(contents, { policy = defaultPolicy } = {}) {
+function turnLinks(messages, { policy = defaultPolicy } = {}) {
   const direct = [];
-  const rest = contents.map((content, at) => {
-    const calls = (contents[at - 1]?.parts ?? []).filter(part => part.functionCall);
+  const rest = messages.map((message, at) => {
+    const calls = (messages[at - 1]?.parts ?? []).filter(part => part.type === 'tool_call');
     let index = 0;
-    const parts = (content.parts ?? []).map(part => {
-      if (!part.functionResponse) return part;
-      const call = calls[index++]?.functionCall;
+    const parts = message.parts.map(part => {
+      if (part.type !== 'tool_result') return part;
+      const call = calls[index++];
       if (!ACTION_NAMES.has(call?.name)) return part;
-      const { response } = part.functionResponse;
+      const { result } = part;
       if (call.name === 'show_link') {
-        if (response?.link) direct.push(response.link);
-        return { functionResponse: { ...part.functionResponse, response: {} } };
+        if (result?.link) direct.push(result.link);
+        return { ...part, result: {} };
       }
       const row = policy.policyFor(call.name === 'propose_action' ? call.args?.action : REPLY);
-      if (response?.error === 'action_off' && response.page && row) direct.push({ label: row.label, page: response.page });
-      return { functionResponse: { ...part.functionResponse, response: {} } };
+      if (result?.error === 'action_off' && result.page && row) direct.push({ label: row.label, page: result.page });
+      return { ...part, result: {} };
     });
-    return { ...content, parts };
+    return { ...message, parts };
   });
   const all = new Map([...linksOf(rest, { policy }), ...direct].map(link => [link.label + link.page, link]));
   return [...all.values()].slice(0, LINKS_MAX);

@@ -2,30 +2,30 @@
 /**
  * ai-eval-recipes.js — opt-in live eval of AI recipe generation (plan 370).
  *
- * Sends a fixed set of prompts to Gemini, several runs each, with the same system prompt
+ * Sends a fixed set of prompts to the app's AI provider through the app's own caller, several runs each, with the same system prompt
  * and generation config as POST /api/v1/ai/generate, then checks that the portions and
- * amounts are realistic. Not part of `npm test` and never run in CI: it makes real Gemini
- * calls (5 prompts × 5 runs = 25+, counted against the Google API quota).
+ * amounts are realistic. Not part of `npm test` and never run in CI: it makes real model
+ * calls (5 prompts × 5 runs = 25+, counted against the provider's quota).
  *
  * No few-shot examples are sent (no DB connection), so this measures the prompt rules alone.
  * The app's daily usage counter (GEMINI_USAGE) is not incremented.
  *
  * Calls are paced for the free tier (~15/min), so a full run takes a few minutes.
  *
- * Usage (needs GEMINI_API_KEY in server/.env or the environment):
+ * Usage (needs AI_API_KEY or GEMINI_API_KEY in server/.env or the environment):
  *   node server/scripts/ai-eval-recipes.js [--runs=5] [--only=1,2] [--model=gemini-3.1-flash-lite]
  *
  * --check-models: instead of the eval, one real recipe call ("חביתה") to every selectable model
- * (gemini-client's catalog), parsed and validated like the route. Prints status, time and the
+ * (the provider's catalog), parsed and validated like the route. Prints status, time and the
  * answer per model; exit 1 if any model fails. ~1 call per model.
  *   node server/scripts/ai-eval-recipes.js --check-models
  *
  * --probe-models: one GET v1beta/models plus one tiny call per free-tier candidate (and every
- * listed Gemma model); prints status, answering modelVersion and 429 quota ids (plan 412).
+ * listed Gemma model), Gemini only; prints status, answering modelVersion and 429 quota ids (plan 412).
  *   node server/scripts/ai-eval-recipes.js --probe-models
  *
- * --model picks the one model to evaluate (default: the first in the chain, GEMINI_MODELS or
- * gemini-client.js's default order). No fallback here: each model is measured on its own (plan 395).
+ * --model picks the one model to evaluate (default: the first in the chain, AI_MODELS or
+ * the provider's default order). No fallback here: each model is measured on its own (plan 395).
  *
  * --only picks prompts by their 1-based position in CASES. The free tier allows only 20 calls
  * per model per day, so a full 5×5 run has to be split across days (e.g. --only=1,2,3 today,
@@ -38,7 +38,8 @@
 const path = require('path');
 require('dotenv').config({ path: path.resolve(__dirname, '..', '.env') });
 
-const { isDailyQuota, modelCatalog, modelChain, modelUrl } = require('../services/gemini-client');
+const { callAi, modelCatalog, modelChain } = require('../services/ai/ai-client');
+const { hasAiKey, keyFor, provider } = require('../services/ai/provider-config');
 const {
   RECIPE_GENERATION_CONFIG,
   SYSTEM_PROMPT,
@@ -54,7 +55,7 @@ const RUNS = Number((process.argv.find((a) => a.startsWith('--runs=')) || '').sp
 const MIN_PASS_RATIO = 4 / 5;
 const TIMEOUT_MS = 30000;
 const EGG_NAME_PATTERN = /ביצ|\begg/i;
-// Free-tier Gemini allows ~15 requests a minute: pace the calls, and on a 429 wait and try again.
+// The free tier allows ~15 requests a minute: pace the calls, and on a 429 wait and try again.
 const CALL_GAP_MS = 4500;
 const RATE_LIMIT_WAIT_MS = 30000;
 const RATE_LIMIT_RETRIES = 3;
@@ -108,41 +109,45 @@ function checkDraft(draft, testCase) {
   return failures;
 }
 
-/** One Gemini call, parsed and validated like the route does. Returns { draft } or { error }. */
-async function generateOnce(apiKey, prompt, model = MODEL) {
-  const body = {
-    contents: [{ parts: [{ text: SYSTEM_PROMPT + '\n\n## הבקשה הנוכחית — החזר JSON בלבד עבורה:\n' + prompt }] }],
-    generationConfig: RECIPE_GENERATION_CONFIG,
-  };
-  try {
-    const res = await fetch(`${modelUrl(model)}?key=${apiKey}`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(body),
-      signal: AbortSignal.timeout(TIMEOUT_MS),
-    });
-    if (res.status === 429 && isDailyQuota(await res.json().catch(() => ({})))) return { error: 'daily quota', dailyQuota: true, retry: false };
-    if (!res.ok) return { error: `http ${res.status}`, status: res.status, retry: false };
-    const data = await res.json();
-    const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text ?? '';
-    const parsed = extractJsonPayload(raw);
-    if (parsed.error) return { error: `json ${parsed.error}`, retry: true };
-    normalizeIngredientUnits(parsed.value);
-    const errors = validateRecipeDraft(parsed.value);
-    if (errors.length > 0) return { error: `invalid: ${errors[0]}`, retry: true };
-    return { draft: parsed.value };
-  } catch (err) {
-    return { error: err?.name === 'TimeoutError' ? 'timeout' : 'network error', retry: false };
-  }
+/** The script measures answers, not the server: the caller's log lines are dropped. */
+const SILENT = { info: () => {}, warn: () => {}, error: () => {} };
+
+/** One recipe call, parsed and validated like the route does. Returns { draft } or { error }. */
+async function generateOnce(prompt, model = MODEL) {
+  // A chain of this one model: the caller never answers with another one.
+  process.env.AI_MODELS = model;
+  const call = await callAi({
+    request: {
+      messages: [{
+        role: 'user',
+        parts: [{ type: 'text', text: SYSTEM_PROMPT + '\n\n## הבקשה הנוכחית — החזר JSON בלבד עבורה:\n' + prompt }],
+      }],
+      ...RECIPE_GENERATION_CONFIG,
+    },
+    timeoutMs: TIMEOUT_MS,
+    log: SILENT,
+    eventPrefix: 'ai.eval_recipes',
+    usage: { businessId: '__platform__', feature: 'eval' },
+    model,
+  });
+  if (call.kind === 'all_exhausted' || call.kind === 'model_exhausted') return { error: 'daily quota', dailyQuota: true, retry: false };
+  if (call.kind === 'provider_error') return { error: `http ${call.status}`, status: call.status, retry: false };
+  if (call.kind !== 'ok') return { error: call.kind, retry: false };
+  const parsed = extractJsonPayload(call.answer.text);
+  if (parsed.error) return { error: `json ${parsed.error}`, retry: true };
+  normalizeIngredientUnits(parsed.value);
+  const errors = validateRecipeDraft(parsed.value);
+  if (errors.length > 0) return { error: `invalid: ${errors[0]}`, retry: true };
+  return { draft: parsed.value };
 }
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /** Paced call that waits out free-tier rate limits (429) before giving up. */
-async function pacedCall(apiKey, prompt) {
+async function pacedCall(prompt) {
   for (let attempt = 0; ; attempt++) {
     await sleep(CALL_GAP_MS);
-    const result = await generateOnce(apiKey, prompt);
+    const result = await generateOnce(prompt);
     if (result.status !== 429 || attempt >= RATE_LIMIT_RETRIES) return result;
     process.stdout.write('~');
     await sleep(RATE_LIMIT_WAIT_MS);
@@ -150,18 +155,18 @@ async function pacedCall(apiKey, prompt) {
 }
 
 /** Same retry rule as the route: one more try when the content was unusable. */
-async function generate(apiKey, prompt) {
-  const first = await pacedCall(apiKey, prompt);
-  return first.retry ? pacedCall(apiKey, prompt) : first;
+async function generate(prompt) {
+  const first = await pacedCall(prompt);
+  return first.retry ? pacedCall(prompt) : first;
 }
 
 /** --check-models: one recipe call per selectable model; does each one answer with a valid recipe? */
-async function checkModels(apiKey) {
+async function checkModels() {
   const prompt = 'חביתה';
   const rows = [];
   for (const model of modelCatalog()) {
     const started = Date.now();
-    const result = await generateOnce(apiKey, prompt, model);
+    const result = await generateOnce(prompt, model);
     const ms = Date.now() - started;
     const answer = result.draft
       ? `${result.draft.nameHebrew} · ${result.draft.yield_amount} ${result.draft.yield_unit} · ${result.draft.ingredients.length} ingredients · ${result.draft.steps.length} steps`
@@ -179,79 +184,20 @@ async function checkModels(apiKey) {
   process.exitCode = failed.length === 0 ? 0 : 1;
 }
 
-/** Free-tier candidates to probe (plan 412 A1); --probe-models adds every Gemma model the key lists. */
-const PROBE_CANDIDATES = [
-  'gemini-3.8-flash',
-  'gemini-3.6-flash',
-  'gemini-3.5-flash-lite',
-  'gemini-3.1-flash-lite',
-  'gemini-3-flash-preview',
-  'gemini-2.5-flash',
-  'gemini-2.5-flash-lite',
-  'gemini-3.5-flash',
-  'gemini-3.7-flash',
-];
-
-/** The quota violations of a 429 body, as "quotaId=quotaValue" strings. */
-function quotaViolations(body) {
-  const details = Array.isArray(body?.error?.details) ? body.error.details : [];
-  return details
-    .flatMap((d) => (Array.isArray(d.violations) ? d.violations : []))
-    .map((v) => `${v.quotaId ?? '?'}=${v.quotaValue ?? '?'}`);
-}
-
-/**
- * --probe-models (plan 412 A1): one GET v1beta/models, then one tiny generateContent per
- * candidate. Prints status, the answering modelVersion (shows auto-routing) and any 429
- * quotaId/quotaValue. Never prints the key.
- */
-async function probeModels(apiKey) {
-  const listRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?pageSize=1000&key=${apiKey}`, {
-    signal: AbortSignal.timeout(TIMEOUT_MS),
-  });
-  const listed = listRes.ok ? ((await listRes.json()).models ?? []) : [];
-  const generative = listed
-    .filter((m) => (m.supportedGenerationMethods ?? []).includes('generateContent'))
-    .map((m) => m.name.replace(/^models\//, ''));
-  console.log(`GET models: http ${listRes.status}, ${generative.length} with generateContent:`);
-  console.log(generative.join(', '));
-
-  const gemma = generative.filter((m) => m.startsWith('gemma-'));
-  const candidates = [...new Set([...PROBE_CANDIDATES, ...gemma])];
-  const body = { contents: [{ parts: [{ text: 'Reply with the single word: ok' }] }], generationConfig: { maxOutputTokens: 8 } };
-  console.log('\n| Model | Listed | Status | modelVersion | quotaId / quotaValue |');
-  console.log('| --- | --- | --- | --- | --- |');
-  for (const model of candidates) {
-    let status = 'network';
-    let version = '';
-    let quota = '';
-    try {
-      const res = await fetch(`${modelUrl(model)}?key=${apiKey}`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(body),
-        signal: AbortSignal.timeout(TIMEOUT_MS),
-      });
-      status = String(res.status);
-      const json = await res.json().catch(() => ({}));
-      version = json.modelVersion ?? '';
-      if (!res.ok) quota = quotaViolations(json).join('; ') || (json?.error?.message ?? '').slice(0, 120);
-    } catch (err) {
-      status = err?.name === 'TimeoutError' ? 'timeout' : 'network';
-    }
-    console.log(`| ${model} | ${generative.includes(model) ? 'yes' : 'no'} | ${status} | ${version} | ${quota} |`);
-    await sleep(CALL_GAP_MS);
-  }
-}
-
 async function main() {
-  const apiKey = process.env.GEMINI_API_KEY;
-  if (!apiKey) {
-    console.error('GEMINI_API_KEY is not set (server/.env or environment). Skipping live eval.');
+  if (!hasAiKey()) {
+    console.error('AI_API_KEY is not set (server/.env or environment). Skipping live eval.');
     process.exit(2);
   }
-  if (process.argv.includes('--check-models')) return checkModels(apiKey);
-  if (process.argv.includes('--probe-models')) return probeModels(apiKey);
+  if (process.argv.includes('--check-models')) return checkModels();
+  if (process.argv.includes('--probe-models')) {
+    if (provider() !== 'gemini') {
+      console.error('--probe-models works with the gemini provider only.');
+      process.exit(2);
+    }
+    const { probeModels } = require('../services/ai/adapters/gemini-probe');
+    return probeModels({ apiKey: keyFor(), timeoutMs: TIMEOUT_MS, gapMs: CALL_GAP_MS });
+  }
 
   const minPasses = Math.ceil(RUNS * MIN_PASS_RATIO);
   console.log(`Model: ${MODEL}`);
@@ -261,10 +207,10 @@ async function main() {
     let passes = 0;
     const notes = [];
     for (let run = 1; run <= RUNS; run++) {
-      const result = await generate(apiKey, testCase.prompt);
+      const result = await generate(testCase.prompt);
       if (result.dailyQuota) {
         console.error(`
-Gemini daily quota for ${MODEL} used up at "${testCase.prompt}" run ${run}. Try again tomorrow, or use --only / --runs.`);
+Daily quota for ${MODEL} used up at "${testCase.prompt}" run ${run}. Try again tomorrow, or use --only / --runs.`);
         process.exitCode = 3;
         return;
       }

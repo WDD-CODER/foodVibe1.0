@@ -12,7 +12,7 @@ Single source of truth for hard rules and skill triggers. Both agents defer here
 - `.c-*` engine classes live in `src/styles.scss` only.
 - Logical CSS properties only.
 - No `any`. Single quotes and no semicolons in `.ts`. Double quotes in `.html`.
-- Gemini calls proxied through `server/routes/ai.js` only — never a client-side key.
+- Every AI call, to any provider, goes through the server (`server/routes/ai.js` and `server/routes/ai/`) — the browser never holds an AI key. Provider words live in `server/services/ai/` only (`scripts/ai-provider-boundary.mjs`).
 - Servers: in a `wt-N` slot the agent starts and stops them (`node scripts/slot-serve.mjs`); in the main folder they are the Human's - the agent asks, never starts them. Slots and builder folders are local-only: the live URI lives only in the main folder's `server/.env.live`.
 - Secrets live in `.env` only. Never read, print, hardcode, or commit them.
 - Hebrew UI strings always through `translatePipe` + `dictionary.json`.

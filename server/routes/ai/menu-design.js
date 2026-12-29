@@ -2,8 +2,8 @@
 // Plan 766 (C-AI): the menu designer's AI. POST /api/v1/ai/menu-design/refine (a design and a request in words -> the
 // changed design), plan 773 /from-image (a picture of the chef's own menu -> that picture without its text, and a design
 // on it) and plan 775 /from-words (a few words -> up to two empty menu pictures, each with a design). Nothing is stored
-// but the usage rows callGemini writes. Logs carry lengths and counts only: never the text or the picture.
-// ai.js requires this file before it sets its own module.exports, so respondFromGeminiFailure, usageOf and
+// but the usage rows callAi writes. Logs carry lengths and counts only: never the text or the picture.
+// ai.js requires this file before it sets its own module.exports, so respondFromAiFailure, usageOf and
 // requestedModel are read with require('../ai') INSIDE a handler, never at the top of this file.
 const { Router } = require('express')
 const { verifyToken } = require('../../middleware/auth')
@@ -11,7 +11,8 @@ const { requireModule } = require('../../middleware/require-module')
 const { requireImageAi } = require('../../middleware/require-image-ai')
 const { createRateLimiter, userOrIpKey } = require('../../middleware/rate-limit')
 const { badRequest } = require('../../middleware/validate')
-const { callGemini, responseText } = require('../../services/gemini-client')
+const { callAi } = require('../../services/ai/ai-client')
+const { hasAiKey } = require('../../services/ai/provider-config')
 const { markAiUsageRejected } = require('../../services/ai-usage')
 const { extractJsonPayload } = require('../../services/ai-recipe-helpers')
 const {
@@ -37,7 +38,7 @@ const menuDesignLimiter = createRateLimiter({
 })
 
 function configured(req, res, next) {
-  if (process.env.GEMINI_API_KEY) return next()
+  if (hasAiKey()) return next()
   return res.status(503).json({ error: 'AI generation is not configured on this server' })
 }
 
@@ -70,11 +71,11 @@ router.post('/refine', ...gate, async (req, res) => {
   try {
     const ai = require('../ai')
     const text = `CURRENT DESIGN:\n${JSON.stringify(design)}\n\nREQUEST:\n${request}`
-    const call = await callGemini({
-      body: {
-        system_instruction: { parts: [{ text: menuDesignPrompt('refine') }] },
-        contents: [{ role: 'user', parts: [{ text }] }],
-        generationConfig: { temperature: 0.3, maxOutputTokens: 8192 },
+    const call = await callAi({
+      request: {
+        system: menuDesignPrompt('refine'),
+        messages: [{ role: 'user', parts: [{ type: 'text', text }] }],
+        temperature: 0.3, maxOutputTokens: 8192,
       },
       timeoutMs: TIMEOUT_MS,
       log: req.log,
@@ -82,9 +83,9 @@ router.post('/refine', ...gate, async (req, res) => {
       model: ai.requestedModel(req),
       usage: { ...ai.usageOf(req), feature: 'menu_design_refine' },
     })
-    if (call.kind !== 'ok') return ai.respondFromGeminiFailure(res, call)
+    if (call.kind !== 'ok') return ai.respondFromAiFailure(res, call)
 
-    const raw = responseText(call.data)
+    const raw = call.answer.text
     const refined = cleanRefinedDesign(extractJsonPayload(raw).value, design)
     req.log[refined.fallback ? 'warn' : 'info']({
       event: 'ai.menu_design_refine.done',
@@ -104,15 +105,15 @@ router.post('/refine', ...gate, async (req, res) => {
  * `ids` collects the usage rows the request's outcome is tied to; a call without it is not tied to the outcome (were the
  * text call a second tracked row, the picture's row would be marked as a retried one).
  */
-function askAboutPicture(req, step, body, ids) {
+function askAboutPicture(req, step, request, ids) {
   const ai = require('../ai')
   const isLook = step === 'look'
-  return callGemini({
-    body,
+  return callAi({
+    request,
     timeoutMs: isLook ? TIMEOUT_MS : IMAGE_TIMEOUT_MS,
     log: req.log,
     eventPrefix: 'ai.menu_design_background',
-    ...(isLook ? { needsMedia: 'image', model: ai.requestedModel(req) } : { imageOutput: true, imageAllowed: req.imageAiAllowed === true }),
+    ...(isLook ? { needsMedia: 'image', model: ai.requestedModel(req) } : { imageAllowed: req.imageAiAllowed === true }),
     usage: { ...ai.usageOf(req), feature: 'menu_design_background', ids },
   })
 }
@@ -127,9 +128,9 @@ router.post('/from-image', ...pictureGate, async (req, res) => {
   try {
     const made = await designFromMenuPicture(
       { mimeType, data: imageBase64 },
-      (step, requestBody) => askAboutPicture(req, step, requestBody, step === 'look' ? undefined : req.aiUsageIds),
+      (step, request) => askAboutPicture(req, step, request, step === 'look' ? undefined : req.aiUsageIds),
     )
-    if (made.failure) return require('../ai').respondFromGeminiFailure(res, made.failure)
+    if (made.failure) return require('../ai').respondFromAiFailure(res, made.failure)
     if (!made.image) return refuseNoImage(req, res)
     req.log[made.lookRead ? 'info' : 'warn']({
       event: 'ai.menu_design_background.done', imageLength: made.image.base64.length, lookRead: made.lookRead,
@@ -149,15 +150,15 @@ router.post('/from-words', ...pictureGate, async (req, res) => {
   try {
     // The usage rows of each picture call on their own: both pictures are wanted, so neither is a retry of the other.
     const rowsOf = []
-    const { answers, choices } = await designsFromWords(words, (step, requestBody, i) => {
+    const { answers, choices } = await designsFromWords(words, (step, request, i) => {
       if (step !== 'look') rowsOf[i] = []
-      return askAboutPicture(req, step, requestBody, step === 'look' ? undefined : rowsOf[i])
+      return askAboutPicture(req, step, request, step === 'look' ? undefined : rowsOf[i])
     })
     if (choices.length === 0) {
       // A refused answer marks all of the request's rows with its code.
       req.aiUsageIds.push(...rowsOf.flat())
       const failed = answers.find(answer => answer.call.kind !== 'ok')
-      if (failed) return require('../ai').respondFromGeminiFailure(res, failed.call)
+      if (failed) return require('../ai').respondFromAiFailure(res, failed.call)
       return refuseNoImage(req, res)
     }
     answers.forEach((answer, i) => {

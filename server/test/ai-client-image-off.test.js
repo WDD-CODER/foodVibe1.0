@@ -1,11 +1,12 @@
 'use strict'
-/** Plan 808 — callGemini never reaches the paid picture model unless the caller passes `imageAllowed: true`. */
+/** Plan 808 — callAi never reaches the paid picture model unless the caller passes `imageAllowed: true`. */
 
-const { callGemini, resetForTests } = require('../services/gemini-client')
+const { callAi, resetForTests } = require('../services/ai/ai-client')
 
+const PICTURE = { messages: [], imageOutput: true }
 const fakeLog = () => ({ info: vi.fn(), warn: vi.fn(), error: vi.fn() })
-const call = (extra = {}, log = fakeLog()) => callGemini({
-  body: { contents: [] },
+const call = (extra = {}, log = fakeLog()) => callAi({
+  request: { messages: [] },
   timeoutMs: 1000,
   log,
   eventPrefix: 'ai.test',
@@ -25,17 +26,17 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
-describe('callGemini imageOutput without imageAllowed (plan 808)', () => {
+describe('callAi imageOutput without imageAllowed (plan 808)', () => {
   it('returns IMAGE_AI_OFF and never calls fetch', async () => {
     const log = fakeLog()
-    const result = await call({ imageOutput: true }, log)
+    const result = await call({ request: PICTURE }, log)
     expect(result).toEqual({ kind: 'image_off', code: 'IMAGE_AI_OFF' })
     expect(fetchMock).not.toHaveBeenCalled()
     expect(log.warn).toHaveBeenCalledWith({ event: 'ai.test.image_off' })
   })
 
   it('refuses an explicit imageAllowed: false too', async () => {
-    const result = await call({ imageOutput: true, imageAllowed: false })
+    const result = await call({ request: PICTURE, imageAllowed: false })
     expect(result.code).toBe('IMAGE_AI_OFF')
     expect(fetchMock).not.toHaveBeenCalled()
   })
@@ -46,7 +47,7 @@ describe('callGemini imageOutput without imageAllowed (plan 808)', () => {
       status: 200,
       json: async () => ({ candidates: [{ content: { parts: [{ inlineData: { mimeType: 'image/png', data: 'eA==' } }] } }] }),
     })
-    const result = await call({ imageOutput: true, imageAllowed: true })
+    const result = await call({ request: PICTURE, imageAllowed: true })
     expect(result.kind).toBe('ok')
     expect(fetchMock).toHaveBeenCalledTimes(1)
   })

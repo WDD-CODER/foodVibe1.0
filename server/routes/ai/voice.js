@@ -1,11 +1,12 @@
 'use strict';
 // Plan 621 (C-VOICE): POST /api/v1/ai/voice/transcribe — one short recording to text, metered, recording kept.
-// ai.js requires this file before it sets its own module.exports, so respondFromGeminiFailure, usageOf, requestedModel
+// ai.js requires this file before it sets its own module.exports, so respondFromAiFailure, usageOf, requestedModel
 // and aiLimiter are read with require('../ai') INSIDE a handler (or the lazy limit below), never at the top of this file.
 const { Router } = require('express');
 const { verifyToken } = require('../../middleware/auth');
 const { badRequest } = require('../../middleware/validate');
-const { callGemini, responseText } = require('../../services/gemini-client');
+const { callAi } = require('../../services/ai/ai-client');
+const { hasAiKey } = require('../../services/ai/provider-config');
 const { putPrivateFile } = require('../../services/file-store');
 const {
   voiceTranscribeRequestSchema, VOICE_AUDIO_MAX_BASE64, VOICE_TRANSCRIPT_MAX,
@@ -28,8 +29,8 @@ const MODEL_MIME = { 'audio/mp4': 'audio/m4a' };
 const limit = (req, res, next) => require('../ai').aiLimiter(req, res, next);
 
 router.post('/transcribe', verifyToken, limit, async (req, res) => {
-  const { usageOf, requestedModel, respondFromGeminiFailure } = require('../ai');
-  if (!process.env.GEMINI_API_KEY) {
+  const { usageOf, requestedModel, respondFromAiFailure } = require('../ai');
+  if (!hasAiKey()) {
     return res.status(503).json({ error: 'AI generation is not configured on this server' });
   }
   if (typeof req.body?.audioBase64 === 'string' && req.body.audioBase64.length > VOICE_AUDIO_MAX_BASE64) {
@@ -44,14 +45,14 @@ router.post('/transcribe', verifyToken, limit, async (req, res) => {
   try {
     const usage = { ...usageOf(req), feature: 'voice_transcribe' };
     if (durationSec !== undefined) usage.audioSeconds = durationSec;
-    const call = await callGemini({
-      body: {
-        system_instruction: { parts: [{ text: VOICE_TRANSCRIBE_PROMPT }] },
-        contents: [{ role: 'user', parts: [
-          { text: 'Transcribe this recording.' },
-          { inlineData: { mimeType: MODEL_MIME[mimeType] ?? mimeType, data: audioBase64 } },
+    const call = await callAi({
+      request: {
+        system: VOICE_TRANSCRIBE_PROMPT,
+        messages: [{ role: 'user', parts: [
+          { type: 'text', text: 'Transcribe this recording.' },
+          { type: 'audio', mimeType: MODEL_MIME[mimeType] ?? mimeType, data: audioBase64 },
         ] }],
-        generationConfig: { temperature: 0, maxOutputTokens: 8192 },
+        temperature: 0, maxOutputTokens: 8192,
       },
       timeoutMs: 60000,
       log: req.log,
@@ -60,9 +61,9 @@ router.post('/transcribe', verifyToken, limit, async (req, res) => {
       needsMedia: 'audio',
       model: requestedModel(req),
     });
-    if (call.kind !== 'ok') return respondFromGeminiFailure(res, call);
+    if (call.kind !== 'ok') return respondFromAiFailure(res, call);
 
-    const transcript = String(responseText(call.data) ?? '').trim().slice(0, VOICE_TRANSCRIPT_MAX);
+    const transcript = String(call.answer.text ?? '').trim().slice(0, VOICE_TRANSCRIPT_MAX);
     if (transcript === '') return res.json({ transcript: '', fileId: null });
 
     const fileId = (await putPrivateFile(req, { kind: 'voice', mimeType, buffer })) ?? null;

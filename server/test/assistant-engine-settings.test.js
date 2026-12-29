@@ -266,8 +266,8 @@ describe('the assistant works with the saved numbers', () => {
 
     expect(unansweredTail(history, 2).map(m => m._id)).toEqual(['g2', 'g3']);
     const body = buildTurnBody({ profile: {}, facts: { text: '' }, history, now: NOW, historyWindow: 2, glueMax: 2 });
-    expect(body.contents).toHaveLength(3);
-    expect(body.contents[0].parts[0].text).toContain('no answer yet: 2');
+    expect(body.messages).toHaveLength(3);
+    expect(body.messages[0].parts[0].text).toContain('no answer yet: 2');
   });
 
   it('a turn reads the daily quota, the window and the turn limit that were saved', async () => {
