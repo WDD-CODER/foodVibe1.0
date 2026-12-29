@@ -2,11 +2,10 @@
 
 One row per orchestrator run, written by `node scripts/orch-state.mjs finish` from the run's `status.json` — never by hand. `orch-readiness` reads the last three rows (a reason that parked a plan in two of them is asked about before the run starts), and the run report ends with a trend line from them (`node scripts/orch-state.mjs trend`). The `✗` columns of a run are filled by the next `finish`, from `decision-log.md` (a log row belongs to the run whose plan list holds its plan number); the newest run's stay `-` until then. The table keeps the 20 newest rows; older ones are rolled into one `Earlier (N runs): …` line above it.
 
-Earlier (165 runs): plans 416 · merged 370 · parked 29 · fix rounds 164 · escalations 98 · gate fails 66 · ✗ 21 · checker misses 7 — per run: plans 2.52 · parked 0.18 · fix rounds 0.99 · ✗ per plan 0.05
+Earlier (166 runs): plans 417 · merged 371 · parked 29 · fix rounds 164 · escalations 98 · gate fails 66 · ✗ 21 · checker misses 7 — per run: plans 2.51 · parked 0.17 · fix rounds 0.99 · ✗ per plan 0.05
 
 | Date | Run | Plans | Merged | Parked | Parked reasons | Fix rounds | Escalations | Gate fails | Final gate | ✗ | Checker misses | ✗ per plan | Merged plans | Caused by |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 2026-11-27 | live-fix | 761 | 1 | 0 | - | 0 | 0 | 0 | ok | 0 | 0 | 0 | - | - |
 | 2026-11-27 | biz-final | 763 | 1 | 0 | - | 0 | 1 | 0 | ok | 0 | 0 | 0 | - | - |
 | 2026-11-27 | md-1 | 765,767 | 2 | 0 | - | 1 | 0 | 0 | ok | 0 | 0 | 0 | - | - |
 | 2026-11-28 | md-2a | 766,772 | 1 | 1 | other | 0 | 0 | 0 | ok | 0 | 0 | 0 | - | - |
@@ -25,4 +24,5 @@ Earlier (165 runs): plans 416 · merged 370 · parked 29 · fix rounds 164 · es
 | 2026-12-26 | run-1010 | 1010,1011,1012,1013,1014,1015,1016,1017,1018 | 9 | 0 | - | 7 | 2 | 0 | ok | 0 | 0 | 0 | 1010,1011,1012,1013,1014,1015,1016,1017,1018 | - |
 | 2026-12-27 | op-1023 | 1023,1024,1025 | 2 | 1 | fix-rounds | 3 | 1 | 0 | ok | 0 | 0 | 0 | 1023,1024 | - |
 | 2026-12-27 | run-1028 | 1028 | 1 | 0 | - | 0 | 0 | 0 | ok | 0 | 0 | 0 | 1028 | 917 |
-| 2026-12-28 | run-1030 | 1030 | 1 | 0 | - | 0 | 0 | 0 | ok | - | - | - | 1030 | 917 |
+| 2026-12-28 | run-1030 | 1030 | 1 | 0 | - | 0 | 0 | 0 | ok | 0 | 0 | 0 | 1030 | 917 |
+| 2026-12-29 | run-1020 | 1020 | 1 | 0 | - | 2 | 1 | 2 | ok | - | - | - | 1020 | - |

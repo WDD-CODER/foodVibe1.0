@@ -1,0 +1,1055 @@
+{
+  "run": "run-1020",
+  "branch": "orch/run-1020",
+  "base": "main",
+  "startedAt": "2026-12-29T08:54:36.771Z",
+  "mainShaAtStart": "8314a2ce45e752c710309644936b192958b53419",
+  "plans": {
+    "1020": {
+      "nnn": "1020",
+      "title": "Claude works as an AI provider, and buttons it cannot serve are blurred with the reason",
+      "branch": "feat/1020-ai-claude-adapter-and",
+      "state": "merged",
+      "round": 2,
+      "tier": "judgment",
+      "models": {
+        "builder fix": {
+          "model": "opus",
+          "tier": "judgment",
+          "at": "2026-12-29T11:10:22.370Z"
+        },
+        "judgment builder": {
+          "model": "opus",
+          "tier": "judgment",
+          "at": "2026-12-29T10:58:32.693Z"
+        }
+      },
+      "humanItems": [
+        "The same page · look at the record button, tap it on a phone width · it is visibly blurred, the tap does nothing but show the reason, and the other buttons look as before.",
+        "Dandan's PC, the slot's `server/.env` with `AI_PROVIDER=claude` and `AI_API_KEY` set by Dandan · recipe builder, create a recipe from a Hebrew sentence · a usable Hebrew recipe draft appears (this call is billed to Dandan's API account).",
+        "a dialog with an explained control · hover the control · its explanation shows as a tooltip and no explanation text sits on the modal",
+        "any page with a small floating box · open it on a row near the top and on a row near the bottom of the screen · it is as wide as its text, sits right above or below the row, and is never cut off",
+        "any page with an icon button or an explained control · hover it with the mouse (near the screen's edges too), then reach it with Tab · the same tooltip box appears beside it both times, fully inside the screen; on a touch screen a tap shows it",
+        "a page with a blocked button · at phone width tap it, then tap elsewhere or scroll; on a desktop click it, then hover it · phone: the tooltip shows and then hides; desktop: a click shows nothing and hover shows it",
+        "create menu from AI · ask for an event tomorrow · the event gets tomorrow's real date"
+      ],
+      "history": [
+        {
+          "at": "2026-12-29T08:56:45.329Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-29T08:56:46.190Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-29T09:16:18.491Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-29T09:39:22.120Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-29T09:39:25.123Z",
+          "state": "merging",
+          "round": 0
+        },
+        {
+          "at": "2026-12-29T09:39:36.089Z",
+          "state": "merged",
+          "round": 0
+        },
+        {
+          "at": "2026-12-29T10:13:52.450Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-29T10:13:52.949Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-29T10:29:40.613Z",
+          "state": "parked",
+          "round": 1
+        },
+        {
+          "at": "2026-12-29T10:29:42.223Z",
+          "state": "asking",
+          "round": 1
+        },
+        {
+          "at": "2026-12-29T10:29:45.052Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-29T10:29:45.423Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-29T10:39:03.066Z",
+          "state": "gate",
+          "round": 1
+        },
+        {
+          "at": "2026-12-29T10:39:14.568Z",
+          "state": "gate",
+          "round": 1
+        },
+        {
+          "at": "2026-12-29T10:39:15.020Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-29T10:39:15.559Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-29T10:39:52.805Z",
+          "state": "gate",
+          "round": 1
+        },
+        {
+          "at": "2026-12-29T10:58:19.426Z",
+          "state": "gate",
+          "round": 1
+        },
+        {
+          "at": "2026-12-29T10:58:32.121Z",
+          "state": "fixing",
+          "round": 2
+        },
+        {
+          "at": "2026-12-29T10:58:32.695Z",
+          "state": "fixing",
+          "round": 2
+        },
+        {
+          "at": "2026-12-29T11:10:14.027Z",
+          "state": "gate",
+          "round": 2
+        },
+        {
+          "at": "2026-12-29T11:10:21.845Z",
+          "state": "gate",
+          "round": 2
+        },
+        {
+          "at": "2026-12-29T11:10:22.104Z",
+          "state": "fixing",
+          "round": 2
+        },
+        {
+          "at": "2026-12-29T11:10:22.371Z",
+          "state": "fixing",
+          "round": 2
+        },
+        {
+          "at": "2026-12-29T11:10:59.933Z",
+          "state": "gate",
+          "round": 2
+        },
+        {
+          "at": "2026-12-29T11:31:58.886Z",
+          "state": "gate",
+          "round": 2
+        },
+        {
+          "at": "2026-12-29T11:31:59.107Z",
+          "state": "parked",
+          "round": 2
+        },
+        {
+          "at": "2026-12-29T11:32:00.986Z",
+          "state": "asking",
+          "round": 2
+        },
+        {
+          "at": "2026-12-29T11:32:01.609Z",
+          "state": "parked",
+          "round": 2
+        }
+      ],
+      "earlier": [
+        {
+          "nnn": "1020",
+          "title": "Claude works as an AI provider, and buttons it cannot serve are blurred with the reason",
+          "branch": "feat/1020-ai-claude-adapter-and",
+          "state": "merged",
+          "round": 0,
+          "tier": "build",
+          "models": {
+            "builder": {
+              "model": "sonnet",
+              "tier": "build",
+              "at": "2026-12-29T08:56:46.187Z"
+            }
+          },
+          "tiers": [
+            "build"
+          ],
+          "freeDiskGb": 8.4,
+          "sha": "fc77c446ce1474f654129c302348a4f76e28d99c",
+          "calls": [
+            {
+              "stage": "builder",
+              "model": "sonnet",
+              "seconds": 1169.2,
+              "tokens": {
+                "input": 10107603,
+                "output": 64748
+              },
+              "exit": 0
+            }
+          ],
+          "checkedHead": "52943d0e0ced99ff1071a37bb91cdb7ecec10f1d"
+        },
+        {
+          "nnn": "1020",
+          "title": "Claude works as an AI provider, and buttons it cannot serve are blurred with the reason",
+          "branch": "feat/1020-ai-claude-adapter-and",
+          "state": "asking",
+          "round": 1,
+          "tier": "build",
+          "models": {
+            "builder fix": {
+              "model": "sonnet",
+              "tier": "build",
+              "at": "2026-12-29T10:13:52.946Z"
+            }
+          },
+          "tiers": [
+            "build"
+          ],
+          "freeDiskGb": 8.7,
+          "reason": "asking 1020-1: ESCALATE technical: `node .../scripts/kit-checks.mjs --base origin/orch/run-1020 --plan <plan>` exits 1 with 6 reuse-registry-missing-piece findings, although docs/brain/component-families.md already has those lines and headings (merged in fc77c446); with `--base 0b0925d7` it exits 0.",
+          "calls": [
+            {
+              "stage": "builder fix",
+              "model": "sonnet",
+              "seconds": 947.3,
+              "tokens": {
+                "input": 1947375,
+                "output": 20875
+              },
+              "exit": 0
+            }
+          ]
+        }
+      ],
+      "tiers": [
+        "build",
+        "judgment"
+      ],
+      "freeDiskGb": 6.7,
+      "sha": "fc77c446ce1474f654129c302348a4f76e28d99c",
+      "calls": [
+        {
+          "stage": "builder fix",
+          "model": "sonnet",
+          "seconds": 555.2,
+          "tokens": {
+            "input": 551550,
+            "output": 8560
+          },
+          "exit": 0
+        },
+        {
+          "stage": "builder fix",
+          "model": "sonnet",
+          "seconds": 34.9,
+          "tokens": {
+            "input": 161779,
+            "output": 3466
+          },
+          "exit": 0
+        },
+        {
+          "stage": "judgment builder",
+          "model": "opus",
+          "seconds": 698.4,
+          "tokens": {
+            "input": 812098,
+            "output": 22193
+          },
+          "exit": 0
+        },
+        {
+          "stage": "builder fix",
+          "model": "opus",
+          "seconds": 34.2,
+          "tokens": {
+            "input": 71794,
+            "output": 2892
+          },
+          "exit": 0
+        }
+      ],
+      "roundCauses": [
+        "round 2: gate: node \"C:/coding projects/Cursor/foodVibe1.0/scripts/kit-checks.mjs\" --base origin/orch/run-1020 --plan plans/1020-ai-claude-adapter-and-unavailable-buttons.plan.md",
+        "round 3: gate: node \"C:/coding projects/Cursor/foodVibe1.0/scripts/kit-checks.mjs\" --base origin/orch/run-1020 --plan plans/1020-ai-claude-adapter-and-unavailable-buttons.plan.md"
+      ],
+      "lastFailure": {
+        "fp": "gate: node \"C:/coding projects/Cursor/foodVibe1.0/scripts/kit-checks.mjs\" --base origin/orch/run-1020 --plan plans/1020-ai-claude-adapter-and-unavailable-buttons.plan.md :: KIT_CHECKS: fail (6 findings, 0 debt kinds raised)",
+        "tree": "897043bfdda3f1bf12c55739a9c2ebdfc490ceae",
+        "at": "2026-12-29T11:31:58.884Z"
+      },
+      "failureLedger": [
+        {
+          "fp": "gate: node \"C:/coding projects/Cursor/foodVibe1.0/scripts/kit-checks.mjs\" --base origin/orch/run-1020 --plan plans/1020-ai-claude-adapter-and-unavailable-buttons.plan.md :: KIT_CHECKS: fail (6 findings, 0 debt kinds raised)",
+          "tree": "9b33f1ab7b6d7aaf10c39a77f3912ee6664786f2",
+          "at": "2026-12-29T10:58:19.424Z"
+        },
+        {
+          "fp": "gate: node \"C:/coding projects/Cursor/foodVibe1.0/scripts/kit-checks.mjs\" --base origin/orch/run-1020 --plan plans/1020-ai-claude-adapter-and-unavailable-buttons.plan.md :: KIT_CHECKS: fail (6 findings, 0 debt kinds raised)",
+          "tree": "897043bfdda3f1bf12c55739a9c2ebdfc490ceae",
+          "at": "2026-12-29T11:31:58.884Z"
+        }
+      ],
+      "escalations": [
+        {
+          "step": "round 2",
+          "check": "node \"C:/coding projects/Cursor/foodVibe1.0/scripts/kit-checks.mjs\" --base origin/orch/run-1020 --plan plans/1020-ai-claude-adapter-and-unavailable-buttons.plan.md"
+        }
+      ],
+      "replan": "no — the builder gave no planChange",
+      "resetToBase": "fc77c446ce1474f654129c302348a4f76e28d99c",
+      "resetFrom": "2471e0fbe2fad3b70189fd2bd87769f0ac677e67",
+      "resetSaved": "park/run-1020-1020-was-2471e0f",
+      "reason": "same reason twice: gate: node \"C:/coding projects/Cursor/foodVibe1.0/scripts/kit-checks.mjs\" --base origin/orch/run-1020 --plan plans/1020-ai-claude-adapter-and-unavailable-buttons.plan.md — ask 1020-2 not answered: the tester's fix round ends the run"
+    }
+  },
+  "notes": [
+    {
+      "at": "2026-12-29T08:56:45.032Z",
+      "plan": "1020",
+      "text": "the folder foodVibe1.0-orch-run-1020-1020 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-29T09:39:35.851Z",
+      "plan": "1020",
+      "text": "merge check: skipped — clean merge"
+    },
+    {
+      "at": "2026-12-29T09:39:36.916Z",
+      "plan": "1020",
+      "text": "decided without the Human: design: [design:ai-neutral] new family ai-neutral (nearest family: ai-capabilities) — picture: (no picture: no catalog page set)"
+    },
+    {
+      "at": "2026-12-29T09:39:37.475Z",
+      "plan": "1020",
+      "text": "decided without the Human: design: [design:ai-capabilities] new family ai-capabilities (nearest family: ai-neutral) — picture: (no picture: no catalog page set)"
+    },
+    {
+      "at": "2026-12-29T09:39:37.959Z",
+      "plan": "1020",
+      "text": "decided without the Human: design: new engine class .c-unavailable (nearest family: none) — picture: (no picture: no catalog page set)"
+    },
+    {
+      "at": "2026-12-29T09:39:38.662Z",
+      "plan": "1020",
+      "text": "decided without the Human: design: [no-mockup] src/app/shared/menu-designer/ai-panel/menu-design-ai-panel — changed: src/app/shared/menu-designer/ai-panel/menu-design-ai-panel.component.html"
+    },
+    {
+      "at": "2026-12-29T09:39:39.131Z",
+      "plan": "1020",
+      "text": "decided without the Human: design: [no-mockup] src/app/shared/voice-note/voice-note — changed: src/app/shared/voice-note/voice-note.component.html"
+    },
+    {
+      "at": "2026-12-29T09:39:39.613Z",
+      "plan": "1020",
+      "text": "decided without the Human: design: [no-mockup] src/styles.scss — changed: src/styles.scss"
+    },
+    {
+      "at": "2026-12-29T09:39:39.854Z",
+      "plan": "1020",
+      "text": "new design pieces of plan 1020 not shown: no ui.catalogRoute is set and the plan has no page of its own to render them on"
+    },
+    {
+      "at": "2026-12-29T09:41:29.036Z",
+      "text": "the folder foodVibe1.0-orch-merge-run-1020 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-29T09:41:29.223Z",
+      "text": "FINAL: same tree as plan 1020's gate — node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm, pnpm run build, pnpm run lint, pnpm run test:ci, node scripts/override-check.mjs, pnpm run lint:icons, pnpm run lint:no-native-select, node scripts/plan-ledger-check.mjs, node scripts/breadcrumbs-check.mjs, node scripts/ci-scope-check.mjs --checkout-branch"
+    },
+    {
+      "at": "2026-12-29T09:43:10.059Z",
+      "text": "the folder foodVibe1.0-orch-test-run-1020-final was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-29T10:12:04.096Z",
+      "text": "the tester tried 23 thing(s): 1 fault(s) proved"
+    },
+    {
+      "at": "2026-12-29T10:12:04.766Z",
+      "plan": "1020",
+      "text": "the tester sends back: With Claude, the AI windows show you a daily budget of 0 / 0 with 0 calls left, although AI calls work and there is no daily limit."
+    },
+    {
+      "at": "2026-12-29T10:13:52.265Z",
+      "plan": "1020",
+      "text": "the folder foodVibe1.0-orch-run-1020-1020 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-29T10:29:40.432Z",
+      "plan": "1020",
+      "text": "builder left undone (round 1): [ui] record button tooltip with audio: false (e2e/ui/1020-1.spec.ts): written, not run"
+    },
+    {
+      "at": "2026-12-29T10:29:42.356Z",
+      "plan": "1020",
+      "text": "ask 1020-1 (technical, the Human or the advisor answers): The fix is pushed, but kit-checks fails only because its base already holds this plan's registry lines; accept the run-start result (9 checks ok) and send the fix to the gate?"
+    },
+    {
+      "at": "2026-12-29T10:29:42.637Z",
+      "plan": "1020",
+      "text": "decided without the Human: advisor · technical: ask 1020-1 (\"The fix is pushed, but kit-checks fails only because its base already holds this plan's registry lines; accept the run-start result (9 checks ok) and send the f\") answered: Accept the result against 0b0925d7 and let the gate take the pushed fix"
+    },
+    {
+      "at": "2026-12-29T10:29:42.773Z",
+      "plan": "1020",
+      "text": "ask 1020-1 answered by the advisor: Accept the result against 0b0925d7 and let the gate take the pushed fix"
+    },
+    {
+      "at": "2026-12-29T10:39:13.320Z",
+      "plan": "1020",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodVibe1.0/scripts/kit-checks.mjs\" --base origin/orch/run-1020 --plan plans/1020-ai-claude-adapter-and-unavailable-buttons.plan.md failed first; runs after the fix: node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm"
+    },
+    {
+      "at": "2026-12-29T10:39:13.497Z",
+      "plan": "1020",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodVibe1.0/scripts/kit-checks.mjs\" --base origin/orch/run-1020 --plan plans/1020-ai-claude-adapter-and-unavailable-buttons.plan.md failed first; runs after the fix: pnpm run build"
+    },
+    {
+      "at": "2026-12-29T10:39:13.670Z",
+      "plan": "1020",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodVibe1.0/scripts/kit-checks.mjs\" --base origin/orch/run-1020 --plan plans/1020-ai-claude-adapter-and-unavailable-buttons.plan.md failed first; runs after the fix: pnpm run lint"
+    },
+    {
+      "at": "2026-12-29T10:39:13.845Z",
+      "plan": "1020",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodVibe1.0/scripts/kit-checks.mjs\" --base origin/orch/run-1020 --plan plans/1020-ai-claude-adapter-and-unavailable-buttons.plan.md failed first; runs after the fix: pnpm run test:ci"
+    },
+    {
+      "at": "2026-12-29T10:39:14.012Z",
+      "plan": "1020",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodVibe1.0/scripts/kit-checks.mjs\" --base origin/orch/run-1020 --plan plans/1020-ai-claude-adapter-and-unavailable-buttons.plan.md failed first; runs after the fix: pnpm run lint:icons"
+    },
+    {
+      "at": "2026-12-29T10:39:14.174Z",
+      "plan": "1020",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodVibe1.0/scripts/kit-checks.mjs\" --base origin/orch/run-1020 --plan plans/1020-ai-claude-adapter-and-unavailable-buttons.plan.md failed first; runs after the fix: pnpm run lint:no-native-select"
+    },
+    {
+      "at": "2026-12-29T10:39:14.320Z",
+      "plan": "1020",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodVibe1.0/scripts/kit-checks.mjs\" --base origin/orch/run-1020 --plan plans/1020-ai-claude-adapter-and-unavailable-buttons.plan.md failed first; runs after the fix: pnpm run test:server"
+    },
+    {
+      "at": "2026-12-29T10:39:14.735Z",
+      "plan": "1020",
+      "text": "node \"C:/coding projects/Cursor/foodVibe1.0/scripts/kit-checks.mjs\" --base origin/orch/run-1020 --plan plans/1020-ai-claude-adapter-and-unavailable-buttons.plan.md failed before the slow checks: back to the builder (a bounce, not counted in maxFixRounds); the next gate runs every check"
+    },
+    {
+      "at": "2026-12-29T10:58:18.979Z",
+      "plan": "1020",
+      "text": "GATE: passed before on this tree (9b33f1a) — not run again: node \"C:/coding projects/Cursor/foodVibe1.0/scripts/kit-manifest-check.mjs\" --root ., node scripts/override-check.mjs, node scripts/plan-ledger-check.mjs, node scripts/breadcrumbs-check.mjs, node scripts/ci-scope-check.mjs --checkout-branch, node scripts/ai-provider-boundary.mjs, node scripts/log-query.mjs --since=plan-start --level=error"
+    },
+    {
+      "at": "2026-12-29T10:58:31.817Z",
+      "plan": "1020",
+      "text": "escalated to a fresh judgment-tier builder (round 2): gate: node \"C:/coding projects/Cursor/foodVibe1.0/scripts/kit-checks.mjs\" --base origin/orch/run-1020 --plan plans/1020-ai-claude-adapter-and-unavailable-buttons.plan.md"
+    },
+    {
+      "at": "2026-12-29T11:10:11.283Z",
+      "plan": "1020",
+      "text": "builder left undone (round 2): [ui] voice-note record button tooltip (e2e/ui/1020-1.spec.ts): written, not run"
+    },
+    {
+      "at": "2026-12-29T11:10:20.721Z",
+      "plan": "1020",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodVibe1.0/scripts/kit-checks.mjs\" --base origin/orch/run-1020 --plan plans/1020-ai-claude-adapter-and-unavailable-buttons.plan.md failed first; runs after the fix: node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm"
+    },
+    {
+      "at": "2026-12-29T11:10:21.004Z",
+      "plan": "1020",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodVibe1.0/scripts/kit-checks.mjs\" --base origin/orch/run-1020 --plan plans/1020-ai-claude-adapter-and-unavailable-buttons.plan.md failed first; runs after the fix: pnpm run build"
+    },
+    {
+      "at": "2026-12-29T11:10:21.162Z",
+      "plan": "1020",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodVibe1.0/scripts/kit-checks.mjs\" --base origin/orch/run-1020 --plan plans/1020-ai-claude-adapter-and-unavailable-buttons.plan.md failed first; runs after the fix: pnpm run lint"
+    },
+    {
+      "at": "2026-12-29T11:10:21.308Z",
+      "plan": "1020",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodVibe1.0/scripts/kit-checks.mjs\" --base origin/orch/run-1020 --plan plans/1020-ai-claude-adapter-and-unavailable-buttons.plan.md failed first; runs after the fix: pnpm run test:ci"
+    },
+    {
+      "at": "2026-12-29T11:10:21.447Z",
+      "plan": "1020",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodVibe1.0/scripts/kit-checks.mjs\" --base origin/orch/run-1020 --plan plans/1020-ai-claude-adapter-and-unavailable-buttons.plan.md failed first; runs after the fix: pnpm run lint:icons"
+    },
+    {
+      "at": "2026-12-29T11:10:21.579Z",
+      "plan": "1020",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodVibe1.0/scripts/kit-checks.mjs\" --base origin/orch/run-1020 --plan plans/1020-ai-claude-adapter-and-unavailable-buttons.plan.md failed first; runs after the fix: pnpm run lint:no-native-select"
+    },
+    {
+      "at": "2026-12-29T11:10:21.709Z",
+      "plan": "1020",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodVibe1.0/scripts/kit-checks.mjs\" --base origin/orch/run-1020 --plan plans/1020-ai-claude-adapter-and-unavailable-buttons.plan.md failed first; runs after the fix: pnpm run test:server"
+    },
+    {
+      "at": "2026-12-29T11:10:21.970Z",
+      "plan": "1020",
+      "text": "node \"C:/coding projects/Cursor/foodVibe1.0/scripts/kit-checks.mjs\" --base origin/orch/run-1020 --plan plans/1020-ai-claude-adapter-and-unavailable-buttons.plan.md failed before the slow checks: back to the builder (a bounce, not counted in maxFixRounds); the next gate runs every check"
+    },
+    {
+      "at": "2026-12-29T11:10:56.761Z",
+      "plan": "1020",
+      "text": "builder left undone (round 2): [ui] voice-note record button tooltip (e2e/ui/1020-1.spec.ts): written, not run"
+    },
+    {
+      "at": "2026-12-29T11:31:58.622Z",
+      "plan": "1020",
+      "text": "GATE: passed before on this tree (897043b) — not run again: node \"C:/coding projects/Cursor/foodVibe1.0/scripts/kit-manifest-check.mjs\" --root ., node scripts/override-check.mjs, node scripts/plan-ledger-check.mjs, node scripts/breadcrumbs-check.mjs, node scripts/ci-scope-check.mjs --checkout-branch, node scripts/ai-provider-boundary.mjs, node scripts/log-query.mjs --since=plan-start --level=error"
+    },
+    {
+      "at": "2026-12-29T11:32:01.142Z",
+      "plan": "1020",
+      "text": "ask 1020-2 (technical, the Human or the advisor answers): Plan 1020 failed twice for the same reason (gate: node \"C:/coding projects/Cursor/foodVibe1.0/scripts/kit-checks.mjs\" --base origin/orch/run-1020 --plan plans/1020-ai-claude-adapter-and-unavailable-buttons.plan.md). Leave it parked, or retry it?"
+    },
+    {
+      "at": "2026-12-29T11:32:01.452Z",
+      "plan": "1020",
+      "text": "decided without the Human: advisor · technical: ask 1020-2 (\"Plan 1020 failed twice for the same reason (gate: node \"C:/coding projects/Cursor/foodVibe1.0/scripts/kit-checks.mjs\" --base origin/orch/run-1020 --plan plans/1\") answered: park: leave the plan parked for the Human to replan"
+    },
+    {
+      "at": "2026-12-29T11:32:01.779Z",
+      "plan": "1020",
+      "text": "ask 1020-2 raised in the tester's fix round — plan 1020 parked; the question was: Plan 1020 failed twice for the same reason (gate: node \"C:/coding projects/Cursor/foodVibe1.0/scripts/kit-checks.mjs\" --base origin/orch/run-1020 --plan plans/1020-ai-claude-adapter-and-unavailable-buttons.plan.md). Leave it parked, or retry it?"
+    },
+    {
+      "at": "2026-12-29T11:32:02.745Z",
+      "text": "stop: plan 1020: folder C:/coding projects/Cursor/foodVibe1.0-orch-run-1020-1020 detached — feat/1020-ai-claude-adapter-and is free"
+    },
+    {
+      "at": "2026-12-29T11:32:05.430Z",
+      "text": "builders at once: at most 1"
+    },
+    {
+      "at": "2026-12-29T11:32:05.744Z",
+      "text": "make this a default? [design] added the engine class .c-unavailable (opacity 0.5 and a 1px blur) — why: the plan asks for a faded, lightly blurred button and none existed — reverse: change or remove the rule in src/styles (trigger: destructive-action) — reply: default yes run-destructive-action"
+    },
+    {
+      "at": "2026-12-29T11:32:05.901Z",
+      "text": "make this a default? a model order saved for another provider now counts as no saved order, so the admin list shows the Claude models switched on — reverse: drop the saved.length check in chainSettings (trigger: list) — reply: default yes run-list"
+    }
+  ],
+  "attempts": 1,
+  "phase": "stopped",
+  "freeDiskGb": 6.7,
+  "updatedAt": "2026-12-29T11:32:07.972Z",
+  "selfDecided": [
+    {
+      "plan": "1020",
+      "kind": "design",
+      "what": "[design:ai-neutral] new family ai-neutral (nearest family: ai-capabilities) — picture: (no picture: no catalog page set)",
+      "why": "the plan added a design piece; no ui.catalogRoute is set, so no picture was taken",
+      "undo": "",
+      "at": "2026-12-29T09:39:36.640Z",
+      "id": "S1"
+    },
+    {
+      "plan": "1020",
+      "kind": "design",
+      "what": "[design:ai-capabilities] new family ai-capabilities (nearest family: ai-neutral) — picture: (no picture: no catalog page set)",
+      "why": "the plan added a design piece; no ui.catalogRoute is set, so no picture was taken",
+      "undo": "",
+      "at": "2026-12-29T09:39:37.191Z",
+      "id": "S2"
+    },
+    {
+      "plan": "1020",
+      "kind": "design",
+      "what": "new engine class .c-unavailable (nearest family: none) — picture: (no picture: no catalog page set)",
+      "why": "the plan added a design piece; no ui.catalogRoute is set, so no picture was taken",
+      "undo": "",
+      "at": "2026-12-29T09:39:37.722Z",
+      "id": "S3"
+    },
+    {
+      "plan": "1020",
+      "kind": "design",
+      "what": "[no-mockup] src/app/shared/menu-designer/ai-panel/menu-design-ai-panel — changed: src/app/shared/menu-designer/ai-panel/menu-design-ai-panel.component.html",
+      "why": "the plan says it needs no mockup",
+      "undo": "git checkout origin/main -- src/app/shared/menu-designer/ai-panel/menu-design-ai-panel.component.html on the run branch",
+      "at": "2026-12-29T09:39:38.437Z",
+      "id": "S4"
+    },
+    {
+      "plan": "1020",
+      "kind": "design",
+      "what": "[no-mockup] src/app/shared/voice-note/voice-note — changed: src/app/shared/voice-note/voice-note.component.html",
+      "why": "the plan says it needs no mockup",
+      "undo": "git checkout origin/main -- src/app/shared/voice-note/voice-note.component.html on the run branch",
+      "at": "2026-12-29T09:39:38.887Z",
+      "id": "S5"
+    },
+    {
+      "plan": "1020",
+      "kind": "design",
+      "what": "[no-mockup] src/styles.scss — changed: src/styles.scss",
+      "why": "the plan says it needs no mockup",
+      "undo": "git checkout origin/main -- src/styles.scss on the run branch",
+      "at": "2026-12-29T09:39:39.367Z",
+      "id": "S6"
+    },
+    {
+      "plan": "1020",
+      "kind": "advisor · technical",
+      "what": "ask 1020-1 (\"The fix is pushed, but kit-checks fails only because its base already holds this plan's registry lines; accept the run-start result (9 checks ok) and send the f\") answered: Accept the result against 0b0925d7 and let the gate take the pushed fix",
+      "why": "technical: the option the ask recommends (once per plan in a run)",
+      "undo": "before merge it: read the plan's change; a second question on this plan goes to the Human or parks",
+      "at": "2026-12-29T10:29:42.501Z",
+      "id": "S7"
+    },
+    {
+      "plan": "1020",
+      "kind": "advisor · technical",
+      "what": "ask 1020-2 (\"Plan 1020 failed twice for the same reason (gate: node \"C:/coding projects/Cursor/foodVibe1.0/scripts/kit-checks.mjs\" --base origin/orch/run-1020 --plan plans/1\") answered: park: leave the plan parked for the Human to replan",
+      "why": "technical: the judgment-tier builder already failed — INV-1: no third builder, parked for the Human",
+      "undo": "replan it, or answer with a new approach and relaunch the run — the work is kept on park/run-1020-1020",
+      "at": "2026-12-29T11:32:01.299Z",
+      "id": "S8"
+    }
+  ],
+  "tester": {
+    "early": {},
+    "final": {
+      "at": "2026-12-29T09:41:31.272Z",
+      "tree": "4fe3728395ed66fbf0b8f3fad226beda6e979e00",
+      "plans": [
+        "1020"
+      ],
+      "checked": [
+        {
+          "plan": "1020",
+          "item": "1020-H1",
+          "what": "The record button looks blurred, a tap on a phone only shows the reason, the other buttons look as before. I saw it faded and blurred at 390 px; the tap showed the reason inside the screen, no microphone opened, and the other buttons looked normal. The look is yours to judge.",
+          "ran": "real app in a browser, Claude mode with a fake Claude, event logistics voice note, phone context, screenshot",
+          "result": "owner: whether the blur looks right"
+        },
+        {
+          "plan": "1020",
+          "item": "1020-H2",
+          "what": "A Hebrew sentence gives a usable recipe draft from real Claude. With a fake Claude answer (thinking block plus fenced JSON) the draft appeared in the window.",
+          "ran": "recipe AI window in the browser against a fake Claude",
+          "result": "not tried: needs your Claude key and a billed call"
+        },
+        {
+          "plan": "1020",
+          "item": "1020-H3",
+          "what": "Explanation inside a dialog shows as a tooltip only",
+          "ran": "none; this change adds no explained control to a dialog",
+          "result": "not tried: no dialog control was opened for this"
+        },
+        {
+          "plan": "1020",
+          "item": "1020-H4",
+          "what": "Small floating box near the top and bottom rows",
+          "ran": "none; this change does not touch floating boxes",
+          "result": "not tried: not exercised"
+        },
+        {
+          "plan": "1020",
+          "item": "1020-H5",
+          "what": "Blocked button: mouse hover and Tab showed the same box in the same place, inside the screen; a phone tap showed it near the screen edge. The notifications icon near the screen edge showed its box fully inside.",
+          "ran": "browser: hover, Tab and touch tap on /menu-design/new and the voice note",
+          "result": "ok"
+        },
+        {
+          "plan": "1020",
+          "item": "1020-H6",
+          "what": "Phone: tap showed the reason; a tap elsewhere, a scroll or a second tap hid it. Desktop: nothing 100 ms after a click, the box appeared on continued hover and went on leaving.",
+          "ran": "browser at 390 px with touch, and at 1366 px with a mouse",
+          "result": "ok"
+        },
+        {
+          "plan": "1020",
+          "item": "1020-H7",
+          "what": "An event asked for tomorrow gets tomorrow's date. The request to Claude carries today's date and a returned 2026-12-30 came back unchanged, but whether Claude computes it needs a real call.",
+          "ran": "POST generate-menu against a fake Claude",
+          "result": "not tried: needs a real model call"
+        },
+        {
+          "plan": "1020",
+          "item": "",
+          "what": "Request goes to the Messages address with x-api-key, anthropic-version and max_tokens, sends no temperature; images and PDFs go as base64 blocks; every tool has an object input_schema",
+          "ran": "real server with Claude's address stubbed: assistant turn, invoice PDF and JPG, recipe photo, menu, product, price list",
+          "result": "ok"
+        },
+        {
+          "plan": "1020",
+          "item": "",
+          "what": "Assistant tool round trip: tool results returned as tool_result blocks matched to their calls, earlier thinking and tool_use blocks returned unchanged over three rounds, photo turn",
+          "ran": "POST operator/turn with scripted tool_use answers",
+          "result": "ok"
+        },
+        {
+          "plan": "1020",
+          "item": "",
+          "what": "429 and 529 are retried (4 attempts); 401, 400 and 413 are not; a spend-limit 429 is marked spendCap; the key is in no server log line",
+          "ran": "operator/turn with scripted error answers, server output searched for the key",
+          "result": "ok"
+        },
+        {
+          "plan": "1020",
+          "item": "",
+          "what": "Capabilities answers the six flags when signed in and 401 without a token; voice answers 422 AI_FEATURE_UNSUPPORTED with no provider call and nothing counted",
+          "ran": "real server, GET capabilities and POST voice/transcribe, call log and usage read",
+          "result": "ok"
+        },
+        {
+          "plan": "1020",
+          "item": "",
+          "what": "Both menu picture buttons stay in place, blurred, open no file window on click, Enter, Space or tap, and send nothing",
+          "ran": "browser /menu-design/new in Claude mode",
+          "result": "ok"
+        },
+        {
+          "plan": "1020",
+          "item": "",
+          "what": "The plan's own browser spec, which the builder had not run",
+          "ran": "playwright e2e/ui/1020-1.spec.ts against the app and a test database with one event type and one menu type added",
+          "result": "ok"
+        },
+        {
+          "plan": "1020",
+          "item": "",
+          "what": "Gemini setup as before: all capabilities on, budget numbers shown by the server, file window opens, suggest is disabled with no words",
+          "ran": "same server and browser with AI_PROVIDER=gemini",
+          "result": "ok"
+        },
+        {
+          "plan": "1020",
+          "item": "",
+          "what": "Capabilities read fails: buttons stay usable and the server's refusal is shown in Hebrew",
+          "ran": "browser with the capabilities request answered 500",
+          "result": "ok"
+        },
+        {
+          "plan": "1020",
+          "item": "",
+          "what": "Claude with only a Gemini key answers 503 with no call; a provider name with spaces and capitals is accepted",
+          "ran": "server with an empty AI_API_KEY and AI_PROVIDER=' Claude '",
+          "result": "ok"
+        },
+        {
+          "plan": "1020",
+          "item": "",
+          "what": "Daily budget line of the AI windows under Claude",
+          "ran": "recipe AI window as platform admin",
+          "result": "fault claude-budget-zero"
+        },
+        {
+          "plan": "1020",
+          "item": "",
+          "what": "Message shown when a Claude answer cannot be read",
+          "ran": "recipe AI window with an unreadable fake answer",
+          "result": "fault claude-error-names-gemini"
+        },
+        {
+          "plan": "1020",
+          "item": "",
+          "what": "Model list after switching from a saved Gemini list to Claude",
+          "ran": "metadata model list screen with a saved Gemini chain",
+          "result": "fault removed-models-blame-google"
+        },
+        {
+          "plan": "1020",
+          "item": "",
+          "what": "Cost recorded for a Claude call follows the listed price (0.51 USD for 100k input and 1M output tokens). Whether the listed Claude prices are the real ones is not checked.",
+          "ran": "one call with scripted token counts, usage row read from the test database",
+          "result": "ok"
+        },
+        {
+          "plan": "1020",
+          "item": "",
+          "what": "Provider boundary check",
+          "ran": "node scripts/ai-provider-boundary.mjs, exit 0",
+          "result": "ok"
+        },
+        {
+          "plan": "1020",
+          "item": "",
+          "what": "Behaviour of the real Claude API: model names, the thinking beta header, and whether thinking uses up the 1024-token limit of the product features (an answer holding only thinking gives an 'empty response' error)",
+          "ran": "stubbed answers only",
+          "result": "not tried: needs a real key and billed calls"
+        },
+        {
+          "plan": "1020",
+          "item": "",
+          "what": "Full server and client test suites, and the error-log query",
+          "ran": "none",
+          "result": "not tried: left to the gate"
+        }
+      ],
+      "found": [
+        {
+          "id": "claude-budget-zero",
+          "plan": "1020",
+          "file": "server/services/ai/adapters/claude.js",
+          "line": 31,
+          "rule": "With Claude, the AI windows show you a daily budget of 0 / 0 with 0 calls left, although AI calls work and there is no daily limit.",
+          "reasoning": "Expected: no daily budget line, or one that does not claim nothing is left. Got: the AI recipe window shows 'תקציב AI יומי 0 / 0 · נותרו 0', and GET /ai/usage still answers budget 0 and remaining 0 after real calls. Claude has no daily budgets, so the sum of known budgets is 0 and the screen prints it. You meet it as platform admin each time you open an AI create window with AI_PROVIDER=claude. The product and menu windows read the same numbers.",
+          "severity": "major",
+          "script": "C:\\coding projects\\Cursor\\foodVibe1.0\\.claude\\orchestrator-runs\\run-1020\\tester\\final\\claude-budget-zero.mjs",
+          "shown": "FAULT: with Claude working, the AI window shows a daily budget of 0 / 0 with 0 calls left: תקציב AI יומי (לכל המשתמשים) 0 / 0 · נותרו 0 קריאות AI ללא הגבלה (מנהל מערכת)"
+        }
+      ],
+      "minor": [
+        {
+          "id": "claude-error-names-gemini",
+          "plan": "1020",
+          "file": "public/assets/data/dictionary.json",
+          "line": 410,
+          "rule": "With Claude, a failed recipe answer tells the person that Gemini returned a bad reply.",
+          "reasoning": "Expected: a message that does not name the wrong provider. Got: 'Gemini החזיר תגובה לא תקינה. נסה שוב.' after Claude answered something unreadable. The text is older than this change and became wrong only now that a second provider exists. It does no harm beyond misleading.",
+          "severity": "minor",
+          "script": "C:\\coding projects\\Cursor\\foodVibe1.0\\.claude\\orchestrator-runs\\run-1020\\tester\\final\\claude-error-names-gemini.mjs",
+          "shown": "FAULT: a failed Claude answer is reported to the person as Gemini: \"Gemini החזיר תגובה לא תקינה. נסה שוב. תקציב A\""
+        },
+        {
+          "id": "removed-models-blame-google",
+          "plan": "1020",
+          "file": "server/services/ai/ai-client.js",
+          "line": 78,
+          "rule": "If you saved a Gemini model list and then switch to Claude, the model list screen says Google discontinued those Gemini models.",
+          "reasoning": "Expected: models of the other provider are hidden, or not described as discontinued. Got: each saved Gemini model is listed with 'הוסר — Google הפסיקה את המודל', which is not true. It needs a saved list and a visit to the admin model screen, so it is rarely met.",
+          "severity": "minor",
+          "script": "C:\\coding projects\\Cursor\\foodVibe1.0\\.claude\\orchestrator-runs\\run-1020\\tester\\final\\removed-models-blame-google.mjs",
+          "shown": "FAULT: after switching to Claude the model list says Google discontinued the saved Gemini models"
+        }
+      ],
+      "dropped": [],
+      "settled": [
+        {
+          "id": "1020-H5",
+          "plan": "1020",
+          "text": "any page with an icon button or an explained control · hover it with the mouse (near the screen's edges too), then reach it with Tab · the same tooltip box appears beside it both times, fully inside the screen; on a touch screen a tap shows it",
+          "saw": "Blocked button: mouse hover and Tab showed the same box in the same place, inside the screen; a phone tap showed it near the screen edge. The notifications icon near the screen edge showed its box fully inside. (ran: browser: hover, Tab and touch tap on /menu-design/new and the voice note)"
+        },
+        {
+          "id": "1020-H6",
+          "plan": "1020",
+          "text": "a page with a blocked button · at phone width tap it, then tap elsewhere or scroll; on a desktop click it, then hover it · phone: the tooltip shows and then hides; desktop: a click shows nothing and hover shows it",
+          "saw": "Phone: tap showed the reason; a tap elsewhere, a scroll or a second tap hid it. Desktop: nothing 100 ms after a click, the box appeared on continued hover and went on leaving. (ran: browser at 390 px with touch, and at 1366 px with a mouse)"
+        }
+      ],
+      "tokens": {
+        "calls": 1,
+        "input": 10749042,
+        "output": 75303
+      }
+    }
+  },
+  "stopReason": "tester: With Claude, the AI windows show you a daily budget of 0 / 0 with 0 calls left, although AI calls work and there is no daily limit.",
+  "stops": [
+    {
+      "at": "2026-12-29T11:32:02.162Z",
+      "reason": "tester: With Claude, the AI windows show you a daily budget of 0 / 0 with 0 calls left, although AI calls work and there is no daily limit.",
+      "attempt": 1
+    }
+  ],
+  "decisions": [
+    {
+      "id": "D1",
+      "plan": "1020",
+      "type": "behaviour",
+      "text": "behaviour: [design] added the engine class .c-unavailable (opacity 0.5 and a 1px blur) — why: the plan asks for a faded, lightly blurred button and none existed — reverse: change or remove the rule in src/styles.scss",
+      "alsoFrom": [],
+      "attempt": 1
+    },
+    {
+      "id": "D2",
+      "plan": "1020",
+      "type": "behaviour",
+      "text": "behaviour: with a voice-less provider only the record and transcribe buttons are blocked; typing and sending a note still work — reverse: pass the reason as disabledWhy to the whole voice note",
+      "alsoFrom": [],
+      "attempt": 1
+    },
+    {
+      "id": "D3",
+      "plan": "1020",
+      "type": "behaviour",
+      "text": "behaviour: what the provider can do is read once per sign-in, so a provider change on the server shows after a reload — reverse: re-read on navigation",
+      "alsoFrom": [],
+      "attempt": 1
+    },
+    {
+      "id": "D4",
+      "plan": "1020",
+      "type": "behaviour",
+      "text": "behaviour: with Claude there is no free daily budget, so the platform admin's usage line in the recipe and product AI dialogs shows 0 / 0; I did nothing extra — reverse: not needed; to hide it, show the line only when budget > 0",
+      "alsoFrom": [],
+      "attempt": 1
+    },
+    {
+      "id": "D5",
+      "plan": "1020",
+      "type": "behaviour",
+      "text": "behaviour: a model order saved for another provider now counts as no saved order, so the admin list shows the Claude models switched on — reverse: drop the saved.length check in chainSettings",
+      "alsoFrom": [],
+      "attempt": 1
+    },
+    {
+      "id": "D6",
+      "plan": "1020",
+      "type": "behaviour",
+      "text": "behaviour: Claude gets `auto` for tool choice `any` (no feature asks for it, and claude-sonnet-5-6 refuses it), and a 529 overload is retried like a 503 — reverse: edit TOOL_CHOICE_OF and the two status lists",
+      "alsoFrom": [],
+      "attempt": 1
+    },
+    {
+      "id": "D7",
+      "plan": "1020",
+      "type": "behaviour",
+      "text": "behaviour: when earlier Claude thinking blocks are sent back, the request asks the API to drop blocks that no longer match instead of failing, because the assistant changes its tools between rounds — reverse: remove the beta header and `thinking` field in adapters/claude.js",
+      "alsoFrom": [],
+      "attempt": 1
+    },
+    {
+      "id": "D8",
+      "plan": "1020",
+      "type": "seen",
+      "text": "seen: server/routes/ai.js respondFromAiFailure still answers 'Gemini API error' and 'Gemini request timed out' when the provider is Claude",
+      "alsoFrom": [],
+      "attempt": 1
+    },
+    {
+      "id": "D9",
+      "plan": "1020",
+      "type": "seen",
+      "text": "seen: public/assets/data/dictionary.json:406, :410 and :1099 name Gemini or Google in messages users can see, which is wrong with Claude",
+      "alsoFrom": [],
+      "attempt": 1
+    },
+    {
+      "id": "D10",
+      "plan": "1020",
+      "type": "behaviour",
+      "text": "behaviour: [design] the AI recipe and product windows show no daily budget line when the provider has no daily budgets — why: 0 / 0 read as nothing left — reverse: drop the budget > 0 condition in the two templates",
+      "alsoFrom": [],
+      "attempt": 1
+    },
+    {
+      "id": "D11",
+      "plan": "1020",
+      "type": "behaviour",
+      "text": "behaviour: [design] reworded the unreadable-answer, key-setup and removed-model texts to say AI or AI provider instead of Gemini or Google — why: they were wrong with Claude — reverse: restore the three dictionary.json lines",
+      "alsoFrom": [],
+      "attempt": 1
+    },
+    {
+      "id": "D12",
+      "plan": "1020",
+      "type": "behaviour",
+      "text": "behaviour: saved models of the provider not in use are hidden from the admin model list instead of shown as removed — reverse: drop ofAnotherProvider() from removedModels() in server/services/ai/ai-client.js",
+      "alsoFrom": [],
+      "attempt": 1
+    },
+    {
+      "id": "D13",
+      "plan": "1020",
+      "type": "seen",
+      "text": "seen: scripts/scope-check.mjs:81 takes the repo root from its own folder, so running the main folder's copy from a worktree checks the main folder's files; I used the worktree's copy",
+      "alsoFrom": [],
+      "attempt": 1
+    },
+    {
+      "id": "D14",
+      "plan": "1020",
+      "type": "behaviour",
+      "text": "behaviour: [design] the AI product, recipe and menu windows show no daily budget line when the provider has no daily budgets; the calls-left line stays — why: 0 / 0 read as nothing left. Reverse: remove the budget > 0 condition",
+      "alsoFrom": [],
+      "attempt": 1
+    },
+    {
+      "id": "D15",
+      "plan": "1020",
+      "type": "behaviour",
+      "text": "behaviour: [design] the AI key, bad-reply and removed-model texts say AI or AI provider instead of Gemini or Google — why: a second provider exists. Reverse: restore the three dictionary.json values",
+      "alsoFrom": [],
+      "attempt": 1
+    },
+    {
+      "id": "D16",
+      "plan": "1020",
+      "type": "behaviour",
+      "text": "behaviour: a saved or configured model of a provider not in use is left out of the admin model list, not shown as removed. Reverse: drop ofAnotherProvider() from removedModels()",
+      "alsoFrom": [],
+      "attempt": 1
+    },
+    {
+      "id": "D17",
+      "plan": "1020",
+      "type": "seen",
+      "text": "seen: C:/coding projects/Cursor/foodVibe1.0/scripts/scope-check.mjs:81 — the root comes from the script's own folder, so running the kit copy for a worktree checks the main checkout",
+      "alsoFrom": [],
+      "attempt": 1
+    },
+    {
+      "id": "D18",
+      "plan": "1020",
+      "type": "behaviour",
+      "text": "behaviour: [design] the daily budget line in the product and recipe AI dialogs is hidden when the provider has no daily budget, as the menu dialog already did — why: with Claude it would read 0 / 0 — reverse: remove the budget > 0 condition in the two templates",
+      "alsoFrom": [],
+      "attempt": 1
+    },
+    {
+      "id": "D19",
+      "plan": "1020",
+      "type": "behaviour",
+      "text": "behaviour: three AI texts now say 'AI provider' instead of Gemini or Google — reverse: restore ai_recipe_configure_key, ai_recipe_invalid_response and ai_model_removed in dictionary.json",
+      "alsoFrom": [],
+      "attempt": 1
+    },
+    {
+      "id": "D20",
+      "plan": "1020",
+      "type": "behaviour",
+      "text": "behaviour: after a change of provider, the admin model list leaves out the other provider's saved models instead of showing them as removed — reverse: drop isOtherProvidersModel from removedModels() in server/services/ai/ai-client.js",
+      "alsoFrom": [],
+      "attempt": 1
+    },
+    {
+      "id": "D21",
+      "plan": "1020",
+      "type": "seen",
+      "text": "seen: server/routes/ai.js:460 and other lines there, server/routes/ai/logistics.js:133, menu-import.js:79 and stock.js:79 still answer with English error texts that name Gemini, whatever the provider is",
+      "alsoFrom": [],
+      "attempt": 1
+    }
+  ],
+  "finishedAt": "2026-12-29T11:32:07.970Z",
+  "finalGate": {
+    "ok": true,
+    "command": null,
+    "at": "2026-12-29T11:32:07.971Z",
+    "attempt": 1,
+    "blamed": []
+  }
+}

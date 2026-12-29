@@ -7,6 +7,7 @@ const { verifyToken } = require('../../middleware/auth');
 const { badRequest } = require('../../middleware/validate');
 const { callAi } = require('../../services/ai/ai-client');
 const { hasAiKey } = require('../../services/ai/provider-config');
+const { requireAiCapability } = require('../../services/ai/capabilities');
 const { putPrivateFile } = require('../../services/file-store');
 const {
   voiceTranscribeRequestSchema, VOICE_AUDIO_MAX_BASE64, VOICE_TRANSCRIPT_MAX,
@@ -28,7 +29,7 @@ const MODEL_MIME = { 'audio/mp4': 'audio/m4a' };
 
 const limit = (req, res, next) => require('../ai').aiLimiter(req, res, next);
 
-router.post('/transcribe', verifyToken, limit, async (req, res) => {
+router.post('/transcribe', verifyToken, requireAiCapability('audio'), limit, async (req, res) => {
   const { usageOf, requestedModel, respondFromAiFailure } = require('../ai');
   if (!hasAiKey()) {
     return res.status(503).json({ error: 'AI generation is not configured on this server' });

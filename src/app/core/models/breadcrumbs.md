@@ -30,6 +30,7 @@ TypeScript interfaces, types, and small constants for domain entities and shared
 | `front-desk-profile.model.ts` | Front desk profile type and constants, mirror of the profile schema | FrontDeskProfile, BUSINESS_TYPES, FRONT_DESK_STATUSES |
 | `ai-shot.model.ts` | Recipe AI example rows of the platform admin's shared pool (plan 600) | AiShotRow, AiShotsReport |
 | `ai-usage.model.ts` | AI usage ledger report shapes (platform admin) | AiUsageRow, AiUsageReport, AiUsageParams, AiUsageGroupBy |
+| `ai-capabilities.model.ts` | What the server's AI provider can do (plan 1020) | AiCapabilities, AiCapability |
 | `user.model.ts` | User/session | User |
 | `msg.model.ts` | User message / toast | Msg |
 | `label.model.ts` | Label definitions for UI | LabelDefinition, LABEL_COLOR_PALETTE |

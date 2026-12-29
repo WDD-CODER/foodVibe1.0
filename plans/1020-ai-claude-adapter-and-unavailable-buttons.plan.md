@@ -96,6 +96,10 @@ append the path to the scope block above and retry.
 ## Reuse Check
 
 - `AiCapabilitiesService` (client signal of what the provider can do) — family: none — rung: 4 — why: nothing holds this today — uses: none (service)
+- `ai-capabilities` (the file of that service) — family: none — rung: 4 — why: the row above — uses: none (service)
+- `claude` (the adapter) — family: ai-neutral — rung: 3 — why: a second adapter of the neutral layer — uses: callAi
+- `capabilities` (server flags and the route guard) — family: ai-neutral — rung: 3 — why: the routes and the endpoint read the same flags — uses: provider
+- `.c-unavailable` (the blurred look) — family: tooltip — rung: 3 — why: named by the plan's sub-task A4 — uses: none
 - blurred unavailable state — family: tooltip — rung: 3 — why: `appDisabledWhy` already blocks and explains; this adds only the blurred look as `.c-unavailable` — uses: .c-unavailable
 
 ## Adopt Check
@@ -135,11 +139,11 @@ append the path to the scope block above and retry.
 
 ## Atomic Sub-tasks
 
-- [ ] A1: Claude can answer every text, picture, PDF and assistant request — new adapter over plain HTTP; `max_tokens` from `maxOutputTokens` or 8192; no `temperature`; JSON requests add "answer with JSON only" to the system text and strip code fences; default models `claude-haiku-5-5`, `claude-sonnet-5-6`, overridable by `AI_MODELS`; no free daily budgets; check the request shape against the current Anthropic documentation — server/services/ai/adapters/claude.js, server/services/ai/provider-config.js, server/constants/ai-prices.js (prices read from Anthropic's pricing page, with source and date)
-- [ ] A2: The server says what the provider can do and refuses the rest clearly — capability flags per adapter; `GET /api/v1/ai/capabilities`; a `requireAiCapability('audio'|'imageOutput'|…)` middleware answering 422 `AI_FEATURE_UNSUPPORTED` before any allowance is taken; the admin model list shows the active provider's models — server/routes/ai.js, server/routes/ai/**, server/services/ai/**
-- [ ] A3: The app knows what the provider can do — signal service loaded after sign-in; while unknown or on error every capability counts as available and the server still refuses — src/app/core/services/ai-capabilities.service.ts
-- [ ] A4: Buttons the provider cannot serve are blurred and say why — apply `appDisabledWhy` with `ai_unavailable_provider` and `.c-unavailable` (opacity plus a light blur) to every action that needs a missing capability: voice-note record buttons, the menu design AI background and picture actions, and any other action found by searching the callers of the gated endpoints — src/app/shared/**, src/app/pages/**, src/styles.scss, public/assets/data/dictionary.json
-- [ ] A5: Tests and records — adapter and capability tests, the one `[ui]` spec, folder maps and registry — server/test/**, e2e/ui/1020-1.spec.ts, server/breadcrumbs.md, docs/brain/component-families.md, docs/brain/inventory.md
+- [x] A1: Claude can answer every text, picture, PDF and assistant request — new adapter over plain HTTP; `max_tokens` from `maxOutputTokens` or 8192; no `temperature`; JSON requests add "answer with JSON only" to the system text and strip code fences; default models `claude-haiku-5-5`, `claude-sonnet-5-6`, overridable by `AI_MODELS`; no free daily budgets; check the request shape against the current Anthropic documentation — server/services/ai/adapters/claude.js, server/services/ai/provider-config.js, server/constants/ai-prices.js (prices read from Anthropic's pricing page, with source and date)
+- [x] A2: The server says what the provider can do and refuses the rest clearly — capability flags per adapter; `GET /api/v1/ai/capabilities`; a `requireAiCapability('audio'|'imageOutput'|…)` middleware answering 422 `AI_FEATURE_UNSUPPORTED` before any allowance is taken; the admin model list shows the active provider's models — server/routes/ai.js, server/routes/ai/**, server/services/ai/**
+- [x] A3: The app knows what the provider can do — signal service loaded after sign-in; while unknown or on error every capability counts as available and the server still refuses — src/app/core/services/ai-capabilities.service.ts
+- [x] A4: Buttons the provider cannot serve are blurred and say why — apply `appDisabledWhy` with `ai_unavailable_provider` and `.c-unavailable` (opacity plus a light blur) to every action that needs a missing capability: voice-note record buttons, the menu design AI background and picture actions, and any other action found by searching the callers of the gated endpoints — src/app/shared/**, src/app/pages/**, src/styles.scss, public/assets/data/dictionary.json
+- [x] A5: Tests and records — adapter and capability tests, the one `[ui]` spec, folder maps and registry — server/test/**, e2e/ui/1020-1.spec.ts, server/breadcrumbs.md, docs/brain/component-families.md, docs/brain/inventory.md
 
 ## Technical Considerations
 - Dependencies: plan 1019's neutral layer.
@@ -158,6 +162,11 @@ The OpenAI-compatible adapter; tuning prompts for Claude; using a second provide
 - none
 
 ## Execution Notes
+- Builder 2026-12-29, evidence: `vitest run test/ai- test/gemini-fallback test/menu-design test/frontdesk test/operator test/modules test/assistant test/generate-from-url test/diag-router test/price-list-prompt` (in `server/`) -> 82 files, 1338 tests passed; `ng test --include=…` (app component, capabilities service, voice note, menu design AI panel and error, menu designer, stock AI draft, event logistics panel) -> 106 SUCCESS; `node --test` disabled-why-scss, breakpoints-no-literals, style-guard -> 19 pass, 0 fail.
+- Builder: the Claude request shape, model ids and prices were read on 2026-12-29 from platform.claude.com/docs (messages/create, models/overview, pricing, define-tools, preserved-thinking/prefix-checks). No call was made to Anthropic.
+- Builder: claude-sonnet-5-6 refuses `tool_choice: any`, so the adapter sends `auto` for it; no feature asks for `any`. Thinking is on by default and counts toward `max_tokens`; when earlier thinking blocks are sent back the adapter adds the beta header and `prefix_mismatch_behavior: drop_block`, because the operator changes its system text and tools between rounds.
+- Builder: `e2e/ui/1020-1.spec.ts` is written, not run.
 - Planner 2026-12-27, for the builder: the whole test suites and the build named in the Done-when are run by the gate, after you. List each one only in checksRun, with status not-run. Never put them in notDone: the runner reads that as unfinished work and sends the plan back before the gate runs.
+- Builder, round 2 (fresh builder on the base that already holds round 1): the daily budget shows only when the provider has one (product and recipe AI dialogs, as the menu dialog did); three AI texts name no provider; a saved model of another provider is not listed as removed. Tests: `server/test/ai-adapter-claude.test.js`, the two dialogs' specs.
 - Human 2026-12-25: unsupported actions stay visible, blurred, with a tooltip that explains.
 - Human 2026-12-27: `run without mockups` — built from the words in `## Mockups`; the blurred buttons are shown as `NEW, NOT SEEN BEFORE` cards at the end of the run, and the merge waits for them.

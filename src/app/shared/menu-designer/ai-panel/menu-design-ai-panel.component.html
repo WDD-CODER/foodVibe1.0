@@ -49,7 +49,9 @@
         type="button"
         class="c-btn-primary"
         data-testid="menu-design-ai-own-menu"
-        [disabled]="isBusy_()"
+        [class.c-unavailable]="noPictures_()"
+        [disabled]="isBusy_() && !noPictures_()"
+        [appDisabledWhy]="noPictures_() ? ('ai_unavailable_provider' | translatePipe) : null"
         (click)="ownMenuFile.click()"
       >
         <lucide-icon name="image-up" [size]="18"></lucide-icon>
@@ -75,7 +77,9 @@
         type="button"
         class="c-btn-primary"
         data-testid="menu-design-ai-suggest"
-        [disabled]="!words_().trim() || isBusy_()"
+        [class.c-unavailable]="noPictures_()"
+        [disabled]="(!words_().trim() || isBusy_()) && !noPictures_()"
+        [appDisabledWhy]="noPictures_() ? ('ai_unavailable_provider' | translatePipe) : null"
         (click)="fromWords()"
       >
         {{ 'menu_design_ai_suggest' | translatePipe }}
