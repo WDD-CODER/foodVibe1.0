@@ -1,6 +1,6 @@
 # Plan 1031 — First-time guide: tour engine and the dashboard tour
 
-Status: draft
+Status: done
 Track: feature
 Depends-on: none
 Snapshot: 8314a2ce45e752c710309644936b192958b53419
@@ -146,20 +146,20 @@ a go only on a `conflict` (a symbol, line or file this plan names was removed, r
 ## Functional Requirements
 
 ### Must Have (P0)
-- [ ] A tour is data: an id, the route it belongs to, the element that says the page is ready, and ordered steps (anchor selector or none, title key, text key, owner only or not).
-- [ ] A tour auto-starts once per user, on the first visit to its route, only when every condition in A4 holds; a window that blocks it (password, terms) delays it and does not cancel it.
-- [ ] Every step shows: title, text, «הקודם» / «הבא» (last step: «סיום»), the step count, a close X, and «דלג על הסיור».
-- [ ] The first step also shows «אל תציגו לי סיורים», which marks every registered tour as seen.
-- [ ] Ending a tour in any way (done, skip, X, Escape, a press on the dimmed area) marks it seen on the user's account.
-- [ ] A header button, shown only on a route that has a tour, replays that route's tour.
-- [ ] The dashboard tour with the six steps listed in `## UI/UX Notes`.
-- [ ] Pages and features never import `driver.js`; only files under `src/app/shared/tour/` do.
+- [x] A tour is data: an id, the route it belongs to, the element that says the page is ready, and ordered steps (anchor selector or none, title key, text key, owner only or not).
+- [x] A tour auto-starts once per user, on the first visit to its route, only when every condition in A4 holds; a window that blocks it (password, terms) delays it and does not cancel it.
+- [x] Every step shows: title, text, «הקודם» / «הבא» (last step: «סיום»), the step count, a close X, and «דלג על הסיור».
+- [x] The first step also shows «אל תציגו לי סיורים», which marks every registered tour as seen.
+- [x] Ending a tour in any way (done, skip, X, Escape, a press on the dimmed area) marks it seen on the user's account.
+- [x] A header button, shown only on a route that has a tour, replays that route's tour.
+- [x] The dashboard tour with the six steps listed in `## UI/UX Notes`.
+- [x] Pages and features never import `driver.js`; only files under `src/app/shared/tour/` do.
 
 ### Should Have (P1)
-- [ ] `driver.js` is loaded with a dynamic `import()` on the first tour start, so it is not in the initial bundle.
+- [x] `driver.js` is loaded with a dynamic `import()` on the first tour start, so it is not in the initial bundle.
 
 ### Nice to Have (P2)
-- [ ] none
+- [x] none
 
 ## UI/UX Notes
 - Page recipe: recipe-board — dashboard (the tour box floats over the page and changes no piece of its frame; the header gets one icon button)
@@ -250,3 +250,5 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 
 - Builder (fix round 2): the tour run list is per user; the guide closes when a navigation starts, before the leave guard. `ng test --include=tour.service.spec.ts` -> exit 0, 23 SUCCESS; `.run-tester/second-user-same-tab.mjs` and `back-window-under-guide.mjs` print OK.
 - Builder (fix round 2): behaviour: a navigation that the leave guard cancels still leaves the guide closed and seen; the header button replays it — reverse: close on `NavigationEnd` only.
+
+- Closed 2026-12-30: the Human answered the four cards with done; merged to main in #835.

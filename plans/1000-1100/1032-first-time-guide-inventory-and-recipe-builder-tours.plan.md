@@ -1,6 +1,6 @@
 # Plan 1032 — First-time guide: inventory and recipe builder tours
 
-Status: draft
+Status: done
 Track: feature
 Depends-on: 1031
 Snapshot: 8314a2ce45e752c710309644936b192958b53419
@@ -95,16 +95,16 @@ a go only on a `conflict` (a symbol, line or file this plan names was removed, r
 ## Functional Requirements
 
 ### Must Have (P0)
-- [ ] Tour `inventory-list` on route `/inventory/list` with the four steps of `## UI/UX Notes`.
-- [ ] Tour `recipe-builder` on route `/recipe-builder` (the new-recipe page and an existing recipe, `/recipe-builder/:id`) with the five steps of `## UI/UX Notes`.
-- [ ] Both tours are registered in `TOURS`, so the header button replays them and «אל תציגו לי סיורים» covers them.
-- [ ] No line is added to `src/app/pages/recipe-builder/recipe-builder.page.ts` (growth-frozen): the tours need template attributes only.
+- [x] Tour `inventory-list` on route `/inventory/list` with the four steps of `## UI/UX Notes`.
+- [x] Tour `recipe-builder` on route `/recipe-builder` (the new-recipe page and an existing recipe, `/recipe-builder/:id`) with the five steps of `## UI/UX Notes`.
+- [x] Both tours are registered in `TOURS`, so the header button replays them and «אל תציגו לי סיורים» covers them.
+- [x] No line is added to `src/app/pages/recipe-builder/recipe-builder.page.ts` (growth-frozen): the tours need template attributes only.
 
 ### Should Have (P1)
-- [ ] none
+- [x] none
 
 ### Nice to Have (P2)
-- [ ] none
+- [x] none
 
 ## UI/UX Notes
 - Page recipe: recipe-list — products list (no frame change: attributes only; the tour box floats over the page)
@@ -177,3 +177,5 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - Builder: `e2e/ui/1032-1.spec.ts` and `1032-2.spec.ts` written, not run (no running app in this folder).
 - Builder (fix round 1): on phones `.center-controls` is `display: contents`, so `data-tour="rb-header"` moved from it to its `.top-row`. The tester's `phone-recipe-tour.mjs` → OK; `ng test` of the new `tour-anchors.spec.ts` with the registry and service specs → 22 of 22 (the new case fails on the old markup); `style-888.test.mjs` → 10 pass.
 - Builder (fix round 2): the final gate failed in `tour-anchors.spec.ts` with a `SecurityError`: the case read `cssRules` of a cross-origin stylesheet another spec left in the page. It now skips such a sheet.
+
+- Closed 2026-12-30: the Human answered the four cards with done; merged to main in #835.
