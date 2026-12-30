@@ -1,6 +1,12 @@
 <section class="team-tab" dir="rtl">
   <div class="team-actions">
-    <button type="button" class="c-btn-primary" data-testid="team-invite-open" (click)="openInvite()">
+    <button
+      data-tour="settings-invite"
+      type="button"
+      class="c-btn-primary"
+      data-testid="team-invite-open"
+      (click)="openInvite()"
+    >
       <lucide-icon name="plus" [size]="16" />
       {{ 'team_invite_by_email' | translatePipe }}
     </button>

@@ -29,7 +29,7 @@
   }
 
   <div class="sim-body">
-    <aside class="sim-side" data-testid="sim-side">
+    <aside data-tour="sim-guests" class="sim-side" data-testid="sim-side">
       @if (guest_() && !sideOpen_()) {
       <div class="sim-collapsed">
         <span data-testid="sim-guest-label">{{ guestLabel_() }}</span>

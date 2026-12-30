@@ -47,7 +47,7 @@
       </app-form-field>
     </ng-template>
 
-    <section class="ob-card c-stack c-glass-panel">
+    <section data-tour="onboarding-type" class="ob-card c-stack c-glass-panel">
       <div class="ob-grid">
         <app-form-field label="onboarding_business_type" [error]="showErrors_() && !type_() ? 'field_required' : null">
           <app-custom-select

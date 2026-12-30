@@ -10,11 +10,17 @@
 
   <ng-container shell-actions>
     @if (isOwner_()) {
-      <button type="button" class="c-btn-ghost" data-testid="invoices-export" (click)="openExport()">
+      <button
+        data-tour="invc-export"
+        type="button"
+        class="c-btn-ghost"
+        data-testid="invoices-export"
+        (click)="openExport()"
+      >
         <lucide-icon name="download" [size]="18"></lucide-icon>
         <span class="btn-label">{{ 'accounting_export' | translatePipe }}</span>
       </button>
-      <button type="button" class="c-btn-primary" data-testid="invoices-scan" (click)="scanNew()">
+      <button data-tour="invc-scan" type="button" class="c-btn-primary" data-testid="invoices-scan" (click)="scanNew()">
         <lucide-icon name="camera" [size]="18"></lucide-icon>
         <span class="btn-label">{{ 'invoices_scan_new' | translatePipe }}</span>
       </button>

@@ -35,6 +35,8 @@ jobs:
         run: node scripts/kit-manifest-check.mjs
       - name: Breadcrumbs
         run: node scripts/breadcrumbs-check.mjs
+      - name: App guide
+        run: node scripts/app-guide.mjs --check
       # A Worker branch (feat/NNN-*) may only change files inside its plan's Read-Write Scope.
       # The head branch name is untrusted input: it goes through env, never into the run line.
       - name: Plan scope (Worker branches)

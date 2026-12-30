@@ -76,7 +76,7 @@ describe('tour anchors (plan 1032)', () => {
       .filter((rule) => rule.style.display === 'contents')
     const anchors = Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('[data-tour]'))
 
-    expect(anchors.map((el) => el.getAttribute('data-tour'))).toEqual(['rb-header', 'rb-cost'])
+    expect(anchors.map((el) => el.getAttribute('data-tour'))).toEqual(['rb-header', 'rb-yield'])
     expect(boxless.length).toBeGreaterThan(0)
     for (const el of anchors) {
       const hiding = boxless.filter((rule) => el.matches(rule.selectorText)).map((rule) => rule.selectorText)

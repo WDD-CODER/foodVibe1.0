@@ -52,7 +52,7 @@
           [appTooltip]="'supplier_order_cutoff_hint' | translatePipe"
         />
       </app-form-field>
-      <app-form-field label="min_order" forId="minOrderMov">
+      <app-form-field data-tour="supplier-minimum" label="min_order" forId="minOrderMov">
         <input id="minOrderMov" type="number" formControlName="minOrderMov" min="0" class="c-input" />
       </app-form-field>
       <app-form-field label="lead_time" forId="leadTimeDays">
@@ -60,7 +60,7 @@
       </app-form-field>
     </div>
 
-    <div class="form-section days-section">
+    <div data-tour="supplier-days" class="form-section days-section">
       <h3>{{ 'delivery_days' | translatePipe }}</h3>
       <div class="c-chip-group" formArrayName="deliveryDays">
         @for (ctrl of deliveryDaysArray.controls; track $index) {

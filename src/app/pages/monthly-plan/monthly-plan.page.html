@@ -1,5 +1,5 @@
 <div class="mp-page" dir="rtl">
-  <app-page-header titleKey="mp_title">
+  <app-page-header data-tour="monthly-plan-header" titleKey="mp_title">
     <ng-container header-actions>
       @if (!isLoading_() && !loadFailed_() && months_().length > 0) {
       <button type="button" class="c-btn-primary" data-testid="mp-new-month" (click)="startNew()">
@@ -35,6 +35,7 @@
   </div>
   } @else if (months_().length === 0) {
   <app-empty-state
+    data-tour="monthly-plan-first"
     messageKey="mp_empty"
     icon="calendar-days"
     ctaLabelKey="mp_new_month"

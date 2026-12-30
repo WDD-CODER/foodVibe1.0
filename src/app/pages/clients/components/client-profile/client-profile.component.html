@@ -54,7 +54,7 @@
         }
       </div>
 
-      <div class="profile-actions c-cluster">
+      <div data-tour="client-actions" class="profile-actions c-cluster">
         <a class="c-btn-ghost" data-testid="client-call" [href]="telHref_()">
           <lucide-icon name="phone" [size]="18"></lucide-icon>
           <span class="btn-label">{{ 'client_call' | translatePipe }}</span>
@@ -87,7 +87,13 @@
           </button>
         }
         @if (isOwner_()) {
-          <button type="button" class="c-btn-ghost" data-testid="client-merge" (click)="isMergeOpen_.set(true)">
+          <button
+            data-tour="client-merge"
+            type="button"
+            class="c-btn-ghost"
+            data-testid="client-merge"
+            (click)="isMergeOpen_.set(true)"
+          >
             <lucide-icon name="git-merge" [size]="18"></lucide-icon>
             <span class="btn-label">{{ 'client_merge' | translatePipe }}</span>
           </button>

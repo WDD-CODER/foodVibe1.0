@@ -132,6 +132,7 @@
               type="button"
               class="c-btn-ghost import-photo-btn"
               data-testid="import-photo-upload"
+              data-tour="imp-file"
               [disabled]="isParsing_() || isSaving_()"
               (click)="uploadInput.click()"
             >
@@ -142,6 +143,7 @@
               type="button"
               class="c-btn-primary"
               data-testid="import-parse"
+              data-tour="imp-parse"
               [disabled]="isParsing_() || isSaving_()"
               [appDisabledWhy]="!text_().trim() ? ('why_import_paste_first' | translatePipe) : null"
               (click)="parse()"

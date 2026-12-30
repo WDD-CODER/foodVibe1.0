@@ -2,7 +2,7 @@
   <app-page-header titleKey="menu_import_title" backLink="/recipe-book" backLabelKey="back" />
 
   <div class="menu-import">
-    <section class="menu-import__panel c-glass-panel" data-testid="menu-import-step-menu">
+    <section data-tour="mi-menu" class="menu-import__panel c-glass-panel" data-testid="menu-import-step-menu">
       <h2 class="menu-import__panel-title">{{ 'menu_import_panel_menu' | translatePipe }}</h2>
 
       @if (pasteMode_()) {
@@ -61,7 +61,7 @@
       </div>
     </section>
 
-    <section class="menu-import__panel c-glass-panel" data-testid="menu-import-step-queue">
+    <section data-tour="mi-queue" class="menu-import__panel c-glass-panel" data-testid="menu-import-step-queue">
       <div class="menu-import__panel-head">
         <h2 class="menu-import__panel-title">{{ 'menu_import_panel_queue' | translatePipe }}</h2>
         @if (rows_().length > 0) {

@@ -2,7 +2,7 @@
   <!-- One body at a time: two boxes on one control do not echo each other's typing, so the bar's boxes are
        re-created (with the current values) when the sheet closes. -->
   @if (!isSheetOpen()) {
-    <div class="pricing-meter no-print">
+    <div class="pricing-meter no-print" data-tour="event-pricing">
       <ng-container [ngTemplateOutlet]="meterBody" />
     </div>
   }

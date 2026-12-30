@@ -1,0 +1,14 @@
+{
+  "routes": {
+    "/platform": "only the platform admin",
+    "/welcome": "the public front page",
+    "/book/:slug": "a customer's page, not a member's",
+    "/book/:slug/r/:token": "a customer's page, not a member's",
+    "/q/:token": "a customer's quote page, not a member's",
+    "/reset-password": "one form, reached from an email",
+    "/join/:token": "one form, reached from an email"
+  },
+  "processes": {
+    "P48": "no screen deletes a client; only the API does"
+  }
+}

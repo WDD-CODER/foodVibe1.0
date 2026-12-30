@@ -469,11 +469,19 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 ### tour — a guided walk through a page
 
 - Status: stable (plan 1031)
-- Use: `src/app/shared/tour/` · `TourService` (`startForCurrentRoute`, `hasTourForRoute_`, `markSeen`).
+- Use: `src/app/shared/tour/` · `TourService` (`startForCurrentRoute`, `hasTourForRoute_`, `markSeen`); `tour-registry.service.ts` · `TourRegistryService` (`tours_`).
 - When: a page shows a new user what to press, one control after another.
-- Tours (`tours/`): `dashboard` (`/dashboard`), `inventory-list` (products list, `/inventory/list`), `recipe-builder` (recipe builder, `/recipe-builder`).
-- A new tour is one file under `tours/` plus a line in `tour-registry.ts` plus `data-tour="…"` on its anchors. Anchors are `data-tour` attributes only, never classes or `data-testid`. Pages never import `driver.js`.
+- A tour is a guide page: `docs/app-guide/<id>.md` (format and rules in its `README.md`). `node scripts/app-guide.mjs --write` writes the live pages to `public/assets/data/tours.he.json`, which `TourRegistryService` loads; `--check` guards pages, routes and anchors.
+- A new tour is a `## Tour` block in the guide page, `data-tour="…"` on its anchors, `live: true` and `--write`. Never edit the written file. Anchors are `data-tour` attributes only, never classes or `data-testid`. Pages never import `driver.js`.
 - Look: `.c-tour` and `--z-tour` in `src/styles.scss`.
+- Known copies: none.
+
+### app-guide — the screen guide and its check (plan 1033)
+
+- Status: stable (plan 1033)
+- Use: `scripts/app-guide.mjs` (`--check`, `--write`) over `docs/app-guide/README.md` and its page files.
+- Pieces: app-guide.
+- When: a screen, route, tour anchor or tour text is added or changes.
 - Known copies: none.
 
 ## Logic families

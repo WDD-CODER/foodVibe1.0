@@ -1,0 +1,47 @@
+---
+id: "shell"
+title: "סרגל האפליקציה"
+area: "shell"
+routes: []
+query: null
+modules: []
+roles: ["owner","consultant","staff"]
+processes: ["P74","P71","P72"]
+priority: 2
+live: false
+---
+# Shell
+
+What surrounds every screen: the header, the chips under it, the floating button and the windows they open. On a phone a bottom bar replaces the header, with the extras under "פרופיל".
+
+## On the screen
+
+| Feature | What it does | Who sees it | In the tour |
+| --- | --- | --- | --- |
+| Header links | "לוח בקרה", "מלאי", "ספר מתכונים", "תפריטי אירוע", "לקוחות והזמנות", "אבחון", "תפריט המסעדה", "הגדרות" | by module; settings when signed in | obvious |
+| "יתרות פתוחות" | Opens events with money still open | only when there is a balance | only after data exists |
+| Your name | A press signs you out, with no question | signed in, computer and tablet | rare |
+| Small exit icon beside it | "יציאה מכל המכשירים", asks first | signed in | rare |
+| Business switcher "החלפת עסק" | Works inside another business you have access to | who has more than one | rare |
+| "סיור בעמוד" (?) | Runs this page's tour again | screens with a tour | minor |
+| "דיווח על בעיה" | "בעיה" or "רעיון", sent with the screen address, your name, role, business and recent errors | signed in | minor |
+| Bell "התראות" | Unusual price changes; a press on one opens it, switching business if needed | signed in | obvious |
+| Chips under the header | Sub-screens of the current section | by module; money chips not for staff | obvious |
+| Floating flame button "פעולות מהירות" | This page's actions (add, AI, export, cook view) and "בונה מתכונים" | everyone | proposed |
+| "העוזר" (inside the flame button) | Chat that answers and proposes changes ("שום דבר לא נשמר עד שתאשרו"), can undo the last action, takes a photo | not in the production build | rare |
+
+## Flow
+
+1. Move between sections with the header (phone: bottom bar), and between sub-screens with the chips.
+2. Press the flame button for the current screen's quick actions.
+3. Report a problem with the message button.
+
+## Good to know
+
+- The flame button's content differs from screen to screen. It hides while the page scrolls, and on phones on the add and edit forms of products, equipment, suppliers and venues.
+- "העוזר" is left out of the production build.
+- Pressing your own name signs you out.
+
+## Tour
+
+No tour: no screen of its own; its one step, the flame button, is part of the dashboard tour.

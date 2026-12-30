@@ -87,7 +87,13 @@
       (valueChange)="soldThrough_.set($event)"
     />
     }
-    <button type="button" class="c-btn-primary" data-testid="menu-dish-add" (click)="openAdd()">
+    <button
+      data-tour="restaurant-menu-add"
+      type="button"
+      class="c-btn-primary"
+      data-testid="menu-dish-add"
+      (click)="openAdd()"
+    >
       <lucide-icon name="plus" [size]="18"></lucide-icon>
       <span class="btn-label">{{ 'menu_dish_add' | translatePipe }}</span>
     </button>

@@ -12,7 +12,13 @@
         data-testid="diag-queue-input"
         (change)="onFilesChosen($event)"
       />
-      <button type="button" class="c-btn-ghost" data-testid="diag-queue-pick" (click)="fileInput.click()">
+      <button
+        data-tour="diagnosis-invoices"
+        type="button"
+        class="c-btn-ghost"
+        data-testid="diag-queue-pick"
+        (click)="fileInput.click()"
+      >
         <lucide-icon name="upload" [size]="16" />
         {{ 'diag_choose_files' | translatePipe }}
       </button>

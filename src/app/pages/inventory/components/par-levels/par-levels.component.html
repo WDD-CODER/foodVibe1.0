@@ -1,7 +1,7 @@
 <section class="c-page par">
   <h1 class="par__title" data-testid="par-title">{{ 'par_title' | translatePipe }}</h1>
 
-  <app-scroll-rail snap="proximity" data-testid="par-days">
+  <app-scroll-rail data-tour="par-days" snap="proximity" data-testid="par-days">
     <button
       type="button"
       class="c-chip c-chip--tab"
@@ -42,6 +42,7 @@
         {{ productsLabel_() }}
       </button>
       <button
+        data-tour="par-preps"
         type="button"
         class="c-chip c-chip--tab"
         data-testid="par-tab-preps"

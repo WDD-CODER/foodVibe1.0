@@ -3,7 +3,7 @@ import { InboxBadgeService } from '@services/inbox-badge.service'
 import { MenuEventDataService } from '@services/menu-event-data.service'
 import { OpenBalanceBadgeService } from '@services/open-balance-badge.service'
 import { ComponentFixture, TestBed } from '@angular/core/testing'
-import { HttpClientTestingModule } from '@angular/common/http/testing'
+import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing'
 import { HeaderComponent } from './header.component'
 import { provideRouter, Router, RouterLinkWithHref, RouterOutlet } from '@angular/router'
 import { By } from '@angular/platform-browser'
@@ -46,7 +46,10 @@ const moduleStub = {
 /** Plan 725: who has the owner's rights (the owner or an acting consultant); staff and guests do not. */
 const ownerRights = signal(false)
 const signedIn = signal(false)
-const permissionStub = { provide: PermissionService, useValue: { isOwner_: ownerRights.asReadonly() } }
+const permissionStub = {
+  provide: PermissionService,
+  useValue: { isOwner_: ownerRights.asReadonly(), isStaff_: signal(false) }
+}
 beforeEach(() => {
   modulesOn.set(ALL_MODULES)
   ownerRights.set(false)
@@ -1103,6 +1106,12 @@ describe('HeaderComponent guide button (plan 1031)', () => {
     }).compileComponents()
     signedIn.set(true)
     fixture = TestBed.createComponent(HeaderComponent)
+    fixture.detectChanges()
+    TestBed.flushEffects()
+    const step = { anchor: null, title: 't', text: 'x' }
+    TestBed.inject(HttpTestingController)
+      .expectOne('/assets/data/tours.he.json')
+      .flush([{ id: 'dashboard', routes: ['/dashboard'], readyAnchor: 'a', steps: [step, step] }])
   })
 
   it('is absent on a route without a tour and present on /dashboard', async () => {
