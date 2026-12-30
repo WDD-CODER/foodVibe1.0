@@ -5259,6 +5259,10 @@
     "tour_open": "סיור בעמוד",
     "reorder_way_title": "הזמנות בדרך",
     "reorder_way_note": "כשהסחורה מגיעה, רושמים כאן מה התקבל והמלאי מתעדכן.",
-    "receiving_save_confirm": "הקבלה תעדכן את המלאי, ואי אפשר לערוך או למחוק אותה אחר כך. לשמור?"
+    "receiving_save_confirm": "הקבלה תעדכן את המלאי, ואי אפשר לערוך או למחוק אותה אחר כך. לשמור?",
+    "kpi_low_stock_below": "מוצרים מתחת לכמות המינימום",
+    "kpi_low_stock_below_uncounted": "מתחת למינימום · {n} עוד לא נספרו",
+    "kpi_low_stock_unknown": "לא הצלחנו לקרוא את המלאי",
+    "kpi_low_stock_open": "לרשימת החוסרים"
   }
 }

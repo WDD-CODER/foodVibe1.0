@@ -652,6 +652,27 @@ describe('StockCountComponent', () => {
     expect(btn('stk-finalize').getAttribute('aria-disabled')).toBeNull()
   })
 
+  describe('?view= (plan 1038)', () => {
+    afterEach(() => (query = {}))
+
+    it('opens on the below-minimum view', async () => {
+      query = { view: 'below' }
+      await setup()
+      expect(btn('stk-tab-below').classList).toContain('active')
+    })
+
+    for (const [name, value] of [
+      ['no view', {}],
+      ['another value', { view: 'other' }]
+    ] as [string, Record<string, string>][]) {
+      it(`opens on the sheet with ${name}`, async () => {
+        query = value
+        await setup()
+        expect(btn('stk-tab-below').classList).not.toContain('active')
+      })
+    }
+  })
+
   it('finalises: saves, closes, empties the sheet and switches to below minimum', async () => {
     await setup()
     comp().setAmount(product('a', 'אורז'), 1)
