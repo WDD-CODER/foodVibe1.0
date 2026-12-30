@@ -11,15 +11,15 @@ test('1033-1: the products list tour comes from the guide, with no search step',
   const title = page.locator('.driver-popover-title')
   await expect(title).toHaveText('המוצרים שלכם', { timeout: 15000 })
   await page.screenshot({ path: 'screens/1033-1.png' })
-  const next = page.locator('.driver-popover-next-btn')
-  const titles: string[] = []
-  // Press through the tour: the last press closes the box.
-  while (await title.isVisible()) {
-    const current = await title.innerText()
-    titles.push(current)
-    await next.click()
-    await expect(page.getByRole('dialog').getByText(current, { exact: true })).toHaveCount(0)
+  const progress = page.locator('.driver-popover-progress-text')
+  const total = Number((await progress.innerText()).match(/\d+/g)?.[1])
+  expect(total).toBeGreaterThan(1)
+  const titles = [await title.innerText()]
+  // The box is hidden while it moves to the next control: wait for the count, not for the box.
+  for (let step = 2; step <= total; step++) {
+    await page.locator('.driver-popover-next-btn').click()
+    await expect(progress).toHaveText(new RegExp(`^${step}\\D`))
+    titles.push(await title.innerText())
   }
-  expect(titles.length).toBeGreaterThan(1)
   expect(titles).not.toContain('חיפוש')
 })
