@@ -118,6 +118,36 @@ describe('PriceRisesCardComponent', () => {
     expect(text).toContain('+10.0%')
   })
 
+  async function drawnIn(width: number): Promise<HTMLElement> {
+    await setup(Promise.resolve([rise('p2')]))
+    el().style.width = `${width}px`
+    document.body.appendChild(el())
+    return el()
+  }
+
+  it('keeps a gap between the new price and its unit (plan 1041)', async () => {
+    const host = await drawnIn(900)
+    const price = host.querySelectorAll('.c-rows__value')[2]
+    const [amount, unit] = Array.from(price.querySelectorAll(':scope > span:not(.c-rows__label)'), (part) =>
+      part.getBoundingClientRect()
+    )
+    expect(Math.max(amount.left - unit.right, unit.left - amount.right)).toBeGreaterThan(2)
+    host.remove()
+  })
+
+  it('stays inside its container and keeps the name readable with a long supplier name (plan 1041)', async () => {
+    const host = await drawnIn(640)
+    // the stub translation returns long one-word keys; real titles are short Hebrew words
+    host.querySelectorAll('.c-rows__head > span, .c-rows__label').forEach((title) => (title.textContent = 'מחיר'))
+    const supplier = host.querySelector('.c-rows__value') as HTMLElement
+    supplier.append(' החברה הישראלית לשיווק והפצה של מוצרי בשר ועוף טריים מהגליל העליון')
+    const section = card() as HTMLElement
+    expect(section.scrollWidth).toBeLessThanOrEqual(section.clientWidth)
+    const nameColumn = host.querySelector('.c-rows__head > span') as HTMLElement
+    expect(nameColumn.getBoundingClientRect().width).toBeGreaterThan(80)
+    host.remove()
+  })
+
   it('is hidden with no rows', async () => {
     await setup(Promise.resolve([]))
     expect(card()).toBeNull()

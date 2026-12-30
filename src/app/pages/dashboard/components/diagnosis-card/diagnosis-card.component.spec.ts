@@ -100,6 +100,18 @@ describe('DiagnosisCardComponent', () => {
     expect(values[0].textContent).toContain('04/04/2026')
   })
 
+  it('starts an English name on the same line as a Hebrew one (plan 1041)', async () => {
+    list.and.resolveTo([diag('d2', 'אבחון', 'open', 2), diag('d1', 'Audit', 'open', 1)])
+    await render()
+    const host = fixture.nativeElement as HTMLElement
+    document.body.appendChild(host)
+    const [hebrew, english] = Array.from(host.querySelectorAll('a.c-rows__name'), (name) =>
+      name.getBoundingClientRect()
+    )
+    expect(Math.abs(hebrew.right - english.right)).toBeLessThan(2)
+    host.remove()
+  })
+
   it('«יצירת אבחון» opens /diagnosis', async () => {
     await render()
     const create = q('diagnosis-card-create')

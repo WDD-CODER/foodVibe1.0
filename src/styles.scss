@@ -4211,7 +4211,7 @@ app-page-header .ph.ph--list .ph-end > :not([header-leading]) {
 
 .c-rows {
   display: grid;
-  grid-template-columns: fit-content(var(--rows-name-max, 18rem)) repeat(var(--rows-values, 1), max-content);
+  grid-template-columns: fit-content(var(--rows-name-max, 18rem)) repeat(var(--rows-values, 1), minmax(min-content, max-content));
   column-gap: var(--space-6);
 
   font-size: var(--fs-sm);
@@ -4236,12 +4236,21 @@ app-page-header .ph.ph--list .ph-end > :not([header-leading]) {
   padding-block-end: var(--space-1);
 }
 
+/* The first title holds the name column open, so a name is never squeezed to a few letters a line. */
+.c-rows__head > :first-child {
+  min-inline-size: 8rem;
+}
+
 .c-rows__row {
   padding-block: var(--space-2);
   border-block-start: 1px solid var(--border-row);
 }
 
+/* Only as wide as its text, so a Latin name (dir="auto") stays at the start. */
 .c-rows__name {
+  justify-self: start;
+
+  inline-size: fit-content;
   min-inline-size: 0;
 
   font-weight: var(--fw-bold);
@@ -4252,8 +4261,13 @@ app-page-header .ph.ph--list .ph-end > :not([header-leading]) {
   display: contents;
 }
 
+/* The parts of a value (a price and its unit) keep a gap; long text wraps between words. */
 .c-rows__value {
-  white-space: nowrap;
+  display: flex;
+  gap: var(--space-1);
+  align-items: baseline;
+
+  overflow-wrap: break-word;
 }
 
 .c-rows__value--muted {
@@ -4279,6 +4293,12 @@ app-page-header .ph.ph--list .ph-end > :not([header-leading]) {
   border: 0;
 
   clip: rect(0, 0, 0, 0);
+}
+
+@media (max-width: $break-tablet-max) {
+  .c-rows {
+    column-gap: var(--space-3);
+  }
 }
 
 @media (max-width: $break-phone-max) {
@@ -4328,7 +4348,6 @@ app-page-header .ph.ph--list .ph-end > :not([header-leading]) {
     font-size: var(--fs-xs);
 
     margin: 0;
-    margin-inline-end: var(--space-1);
 
     clip: auto;
   }
