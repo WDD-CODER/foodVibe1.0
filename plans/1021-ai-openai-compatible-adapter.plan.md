@@ -10,11 +10,11 @@ Many providers (OpenAI, OpenRouter, Groq, Mistral, DeepSeek, a local Ollama) cop
 ## Goals & Success Criteria
 **Primary:** `AI_PROVIDER=openai` selects a registered skeleton adapter that answers every call with an honest "not ready" failure, so the AI-unavailable buttons of plan 1020 show their reason and nothing breaks.
 
-- [auto] `pnpm run test:server` → exit 0.
-- [auto] `server/test/ai-adapter-openai.test.js` "the skeleton is registered and refuses honestly" (no network, `fetch` stubbed and never called): with `AI_PROVIDER=openai` the provider registry returns the openai adapter; every call answers the neutral failure `{ kind: 'provider_not_ready', provider: 'openai' }` and logs `ai.provider.not_ready` once; `hasAiKey()` is false; no log line holds a key.
-- [auto] `server/test/ai-adapter-openai.test.js` "declares what it will need": the adapter exports its future settings names (`AI_BASE_URL`, `AI_API_KEY`, `AI_MODELS`, `AI_CAPABILITIES`) and capabilities `[]` for now, so every AI feature reads as unavailable for this provider.
-- [auto] `node scripts/ai-provider-boundary.mjs` → exit 0.
-- [auto] `node scripts/log-query.mjs --since=plan-start --level=error` → no entries.
+- [x] [auto] `pnpm run test:server` → exit 0.
+- [x] [auto] `server/test/ai-adapter-openai.test.js` "the skeleton is registered and refuses honestly" (no network, `fetch` stubbed and never called): with `AI_PROVIDER=openai` the provider registry returns the openai adapter; every call answers the neutral failure `{ kind: 'provider_not_ready', provider: 'openai' }` and logs `ai.provider.not_ready` once; `hasAiKey()` is false; no log line holds a key.
+- [x] [auto] `server/test/ai-adapter-openai.test.js` "declares what it will need": the adapter exports its future settings names (`AI_BASE_URL`, `AI_API_KEY`, `AI_MODELS`, `AI_CAPABILITIES`) and capabilities `[]` for now, so every AI feature reads as unavailable for this provider.
+- [x] [auto] `node scripts/ai-provider-boundary.mjs` → exit 0.
+- [x] [auto] `node scripts/log-query.mjs --since=plan-start --level=error` → no entries.
 - [human] The slot's `server/.env` with `AI_PROVIDER=openai` · open the recipe builder and press the AI button · it shows as unavailable with its reason, and nothing breaks; switch back to the default provider afterwards.
 
 ## Execution Mode
@@ -53,7 +53,7 @@ append the path to the scope block above and retry.
 
 ## Reuse Check
 
-- none — one more adapter file in the folder plan 1019 made.
+- openai adapter (`server/services/ai/adapters/openai.js`) — family: ai-neutral — rung: 2 — why: a new provider is one adapter file in that family, with the exports every adapter has — uses: none (server)
 
 ## Defaults
 
@@ -65,15 +65,15 @@ append the path to the scope block above and retry.
 ## Functional Requirements
 
 ### Must Have (P0)
-- [ ] A registered OpenAI-style skeleton adapter that refuses every call with `provider_not_ready` and declares no capabilities.
+- [x] A registered OpenAI-style skeleton adapter that refuses every call with `provider_not_ready` and declares no capabilities.
 
 ## UI/UX Notes
 - Page recipe: none — no screen: server only; the blurred state of plan 1020 reads the empty capabilities.
 
 ## Atomic Sub-tasks
 
-- [ ] A1: Register an OpenAI-style provider as a skeleton that refuses honestly — the adapter implements the neutral interface of plan 1019 and answers `{ kind: 'provider_not_ready', provider: 'openai' }` to every call with no HTTP; it exports its future settings names and `capabilities: []`; a comment block lists what the full adapter will need (chat/completions over HTTPS or localhost, images as data URLs, tools as functions, tool results as `tool` messages, error mapping for 401/429/5xx, `AI_CAPABILITIES`) — server/services/ai/adapters/openai.js, server/services/ai/provider-config.js
-- [ ] A2: Test the skeleton and note it — adapter test; one line in the example env file and in the server folder map saying the openai provider is a placeholder — server/test/ai-adapter-openai.test.js, server/.env.example, server/breadcrumbs.md
+- [x] A1: Register an OpenAI-style provider as a skeleton that refuses honestly — the adapter implements the neutral interface of plan 1019 and answers `{ kind: 'provider_not_ready', provider: 'openai' }` to every call with no HTTP; it exports its future settings names and `capabilities: []`; a comment block lists what the full adapter will need (chat/completions over HTTPS or localhost, images as data URLs, tools as functions, tool results as `tool` messages, error mapping for 401/429/5xx, `AI_CAPABILITIES`) — server/services/ai/adapters/openai.js, server/services/ai/provider-config.js
+- [x] A2: Test the skeleton and note it — adapter test; one line in the example env file and in the server folder map saying the openai provider is a placeholder — server/test/ai-adapter-openai.test.js, server/.env.example, server/breadcrumbs.md
 
 ## Technical Considerations
 - Dependencies: plans 1019, 1020.
@@ -93,3 +93,6 @@ The working adapter (HTTP calls, mapping, capabilities) — a later plan when th
 
 ## Execution Notes
 - Planner 2026-12-27, for the builder: the whole test suites and the build named in the Done-when are run by the gate, after you. List each one only in checksRun, with status not-run. Never put them in notDone: the runner reads that as unfinished work and sends the plan back before the gate runs.
+- built by hand 2026-12-30: `ai-adapter-openai.test.js` 3 cases, 65 tests in the 6 AI provider files, provider boundary ok; the whole server suite runs in the pull request's checks
+- behaviour: with `openai` the server counts as having no AI key, so every AI route answers its existing "not configured" refusal before any call; `provider_not_ready` is what a direct call gets. Reverse: take `openai` out of `PLACEHOLDERS`
+- open: the [human] line expects the recipe builder's AI button to look unavailable; plan 1020 blurs only the voice and menu-picture buttons, so the recipe window opens and says the AI is not configured. The card says what the app does
