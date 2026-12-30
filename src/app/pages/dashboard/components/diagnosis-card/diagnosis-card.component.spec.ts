@@ -90,6 +90,16 @@ describe('DiagnosisCardComponent', () => {
     expect(q('diagnosis-card-count').nativeElement.textContent).toContain('3 פתוחים')
   })
 
+  it('draws each diagnosis on the shared rows: the name is the link, the one value is the date (plan 1041)', async () => {
+    await render()
+    const row = q('diagnosis-card-row').nativeElement as HTMLElement
+    expect(row.matches('ul.c-rows > li.c-rows__row')).toBeTrue()
+    expect(row.querySelector('a.c-rows__name')?.getAttribute('href')).toBe('/diagnosis/d4')
+    const values = row.querySelectorAll('.c-rows__value')
+    expect(values.length).toBe(1)
+    expect(values[0].textContent).toContain('04/04/2026')
+  })
+
   it('«יצירת אבחון» opens /diagnosis', async () => {
     await render()
     const create = q('diagnosis-card-create')

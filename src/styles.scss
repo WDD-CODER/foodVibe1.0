@@ -4193,3 +4193,143 @@ app-page-header .ph.ph--list .ph-end > :not([header-leading]) {
   flex-direction: column;
   gap: var(--space-4);
 }
+
+/* ---- Engine: Rows (plan 1041): a group of rows that are a name with a few values, inside a card or panel. The
+   values sit beside the name in aligned columns under one line of titles; the card is as wide as its content.
+   The list sets the number of value columns with --rows-values. A full list page uses .c-list instead. ---- */
+.c-rows-card {
+  display: grid;
+  gap: var(--space-3);
+  align-self: start;
+  justify-self: start;
+
+  inline-size: fit-content;
+  max-inline-size: 100%;
+
+  padding: var(--space-4) var(--space-5);
+}
+
+.c-rows {
+  display: grid;
+  grid-template-columns: fit-content(var(--rows-name-max, 18rem)) repeat(var(--rows-values, 1), max-content);
+  column-gap: var(--space-6);
+
+  font-size: var(--fs-sm);
+
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.c-rows__head,
+.c-rows__row {
+  display: grid;
+  grid-template-columns: subgrid;
+  grid-column: 1 / -1;
+  align-items: baseline;
+}
+
+.c-rows__head {
+  color: var(--color-text-muted);
+  font-size: var(--fs-xs);
+
+  padding-block-end: var(--space-1);
+}
+
+.c-rows__row {
+  padding-block: var(--space-2);
+  border-block-start: 1px solid var(--border-row);
+}
+
+.c-rows__name {
+  min-inline-size: 0;
+
+  font-weight: var(--fw-bold);
+  overflow-wrap: anywhere;
+}
+
+.c-rows__values {
+  display: contents;
+}
+
+.c-rows__value {
+  white-space: nowrap;
+}
+
+.c-rows__value--muted {
+  color: var(--color-text-muted);
+}
+
+.c-rows__value--danger {
+  color: var(--color-danger);
+}
+
+/* Read aloud but not seen on a computer (the declarations of .visually-hidden); shown on a phone. */
+.c-rows__label {
+  position: absolute;
+
+  width: 1px;
+  height: 1px;
+
+  overflow: hidden;
+  white-space: nowrap;
+
+  padding: 0;
+  margin: -1px;
+  border: 0;
+
+  clip: rect(0, 0, 0, 0);
+}
+
+@media (max-width: $break-phone-max) {
+  .c-rows-card {
+    align-self: stretch;
+    justify-self: stretch;
+
+    inline-size: auto;
+  }
+
+  .c-rows,
+  .c-rows__row {
+    display: block;
+  }
+
+  .c-rows__head {
+    display: none;
+  }
+
+  .c-rows__name {
+    display: block;
+  }
+
+  .c-rows__values {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-3);
+
+    margin-block-start: var(--space-2);
+  }
+
+  .c-rows__value--boxed {
+    padding: var(--space-1) var(--space-2);
+    border-radius: var(--radius-sm);
+    background: var(--bg-muted);
+  }
+
+  .c-rows__label {
+    position: static;
+
+    width: auto;
+    height: auto;
+
+    overflow: visible;
+    color: var(--color-text-muted);
+    font-size: var(--fs-xs);
+
+    margin: 0;
+    margin-inline-end: var(--space-1);
+
+    clip: auto;
+  }
+}
