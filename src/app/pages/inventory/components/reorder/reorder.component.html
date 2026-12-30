@@ -13,6 +13,36 @@
       (ctaClick)="load()"
     />
   } @else {
+    @if (onTheWay_().length) {
+      <article class="c-glass-card c-stack reorder__card" data-testid="reorder-way">
+        <header class="c-cluster reorder__head">
+          <h2 class="reorder__name">{{ 'reorder_way_title' | translatePipe }}</h2>
+          <span class="c-note">{{ 'reorder_way_note' | translatePipe }}</span>
+        </header>
+        <div role="list">
+          @for (row of onTheWay_(); track row.id) {
+            <div class="c-cluster reorder__way-row" role="listitem" data-testid="reorder-way-row">
+              <bdi class="reorder__way-name">{{ row.supplierName }}</bdi>
+              <span class="c-cluster reorder__way-meta">
+                @if (row.partly) {
+                  <span class="c-chip c-chip--sm c-chip--green">{{ 'receiving_status_partial' | translatePipe }}</span>
+                }
+                @if (row.sentText) {
+                  <span class="c-note">{{ row.sentText }}</span>
+                }
+                <a
+                  class="c-btn-ghost c-btn-ghost--sm"
+                  data-testid="reorder-way-receive"
+                  [routerLink]="['/receiving', row.id]"
+                  >{{ 'receiving_open' | translatePipe }}</a
+                >
+              </span>
+            </div>
+          }
+        </div>
+      </article>
+    }
+
     @if (stockState_() === 'failed') {
       <app-empty-state
         role="alert"

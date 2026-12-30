@@ -821,9 +821,6 @@
     "routes": [
       "/receiving/:id"
     ],
-    "modules": [
-      "events"
-    ],
     "readyAnchor": "receiving-header",
     "steps": [
       {

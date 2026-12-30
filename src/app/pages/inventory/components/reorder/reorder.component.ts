@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core'
-import { Router } from '@angular/router'
+import { Router, RouterLink } from '@angular/router'
 import { TranslatePipe } from 'src/app/core/pipes/translation-pipe.pipe'
 import { EmptyStateComponent } from 'src/app/shared/empty-state/empty-state.component'
 import { LoaderComponent } from 'src/app/shared/loader/loader.component'
@@ -19,7 +19,7 @@ import {
   type ReorderItem,
   type ReorderLine
 } from 'src/app/core/utils/reorder-suggestions.util'
-import { sentLinesOf } from 'src/app/core/utils/purchase-orders.util'
+import { sentAtLabel, sentLinesOf } from 'src/app/core/utils/purchase-orders.util'
 import { useSavingState } from 'src/app/core/utils/saving-state.util'
 import { isoFromCountedAt } from 'src/app/core/utils/stock-count.util'
 import { formatDate, toWhatsAppPhone, unitLabel } from 'src/app/core/utils/supplier-orders.util'
@@ -67,11 +67,21 @@ export interface ReorderCard {
   schedule: PlanSchedule | null
 }
 
+/** Plan 1037: one order made here that is still on the way. */
+interface OnTheWayRow {
+  id: string
+  supplierName: string
+  sentText: string
+  /** Part of it has arrived already. */
+  partly: boolean
+}
+
 /** Plan 860: «הזמנה לפי המלאי» — per supplier, what to order so the shelf reaches its par (par − on hand − on order). */
 @Component({
   selector: 'app-reorder',
   standalone: true,
   imports: [
+    RouterLink,
     TranslatePipe,
     EmptyStateComponent,
     LoaderComponent,
@@ -190,6 +200,21 @@ export class ReorderComponent implements OnInit {
     return cards.sort((a, b) =>
       a.supplierId === null ? 1 : b.supplierId === null ? -1 : a.name.localeCompare(b.name, 'he')
     )
+  })
+
+  /** Plan 1037: the sent orders made here that have not fully arrived, the oldest first; no date = last. */
+  protected readonly onTheWay_ = computed<OnTheWayRow[]>(() => {
+    const suppliers = this.kitchen_.suppliersById_()
+    return this.orders_
+      .allOrders_()
+      .filter((o) => o.source === 'stock' && (o.status === 'sent' || o.status === 'partially_received'))
+      .sort((a, b) => (a.sentAt ?? Infinity) - (b.sentAt ?? Infinity) || 0)
+      .map((o) => ({
+        id: o._id,
+        supplierName: suppliers.get(o.supplierId)?.nameHebrew ?? this.t_('supplier_unknown'),
+        sentText: o.sentAt ? this.t_('purchase_order_sent_at').replace('{date}', sentAtLabel(o.sentAt)) : '',
+        partly: o.status === 'partially_received'
+      }))
   })
 
   ngOnInit(): void {

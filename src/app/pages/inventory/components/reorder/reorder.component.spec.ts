@@ -459,4 +459,74 @@ describe('ReorderComponent', () => {
     expect(q('reorder-covered')).not.toBeNull()
     expect(q('reorder-covered-on-order')?.textContent).toContain('reorder_on_order: 6')
   })
+
+  describe('plan 1037: the stock orders that are on the way', () => {
+    const order = (id: string, extra: Partial<PurchaseOrder> = {}): PurchaseOrder =>
+      ({
+        _id: id,
+        supplierId: 's1',
+        supplierName: 'ירקות כהן',
+        eventIds: [],
+        source: 'stock',
+        status: 'sent',
+        sentAt: NOW.getTime(),
+        sendCount: 1,
+        lines: [{ productId: 'p1', name: 'קמח', unit: 'kg', buyQty: 6 }],
+        ...extra
+      }) as unknown as PurchaseOrder
+
+    beforeEach(() => {
+      products.set([product('p1', 'קמח', 's1')])
+      suppliers.set([supplier('s1', 'ירקות כהן'), supplier('s2', 'שמנים לוי')])
+    })
+
+    it('shows a sent order with its supplier and a link to its receiving screen', async () => {
+      orders.set([order('po9')])
+      await setup([counted('p1', 4)])
+      expect(q('reorder-way')).not.toBeNull()
+      expect(all('reorder-way-row')).toHaveSize(1)
+      expect(q('reorder-way-row')?.textContent).toContain('ירקות כהן')
+      expect(q('reorder-way-row')?.textContent).toContain('purchase_order_sent_at')
+      expect(q('reorder-way-row')?.textContent).not.toContain('receiving_status_partial')
+      expect(q('reorder-way-receive')?.getAttribute('href')).toMatch(/\/receiving\/po9$/)
+    })
+
+    it('marks a partly received order and lists the oldest sent first, one without a date last', async () => {
+      orders.set([
+        order('new', { sentAt: 300 }),
+        order('undated', { sentAt: undefined }),
+        order('old', { sentAt: 100, supplierId: 's2', status: 'partially_received' })
+      ])
+      await setup([counted('p1', 4)])
+      expect(all('reorder-way-receive').map((a) => a.getAttribute('href')?.split('/').pop())).toEqual([
+        'old',
+        'new',
+        'undated'
+      ])
+      expect(all('reorder-way-row')[0].textContent).toContain('receiving_status_partial')
+      expect(all('reorder-way-row')[0].textContent).toContain('שמנים לוי')
+    })
+
+    it('leaves out event orders, drafts and closed orders, and the card with them', async () => {
+      orders.set([
+        order('event', { source: 'event', eventIds: ['e1'] }),
+        order('draft', { status: 'draft' }),
+        order('received', { status: 'received' }),
+        order('cancelled', { status: 'cancelled' })
+      ])
+      await setup([counted('p1', 4)])
+      expect(q('reorder-way')).toBeNull()
+    })
+
+    it('shows when nothing needs ordering and when no product has a target', async () => {
+      orders.set([order('po9')])
+      await setup([counted('p1', 10)])
+      expect(q('reorder-covered-empty')).not.toBeNull()
+      expect(q('reorder-way')).not.toBeNull()
+      products.set([product('p1', 'קמח', 's1', { par: undefined })])
+      await settle()
+      expect(q('reorder-empty')).not.toBeNull()
+      expect(q('reorder-way')).not.toBeNull()
+    })
+  })
 })
