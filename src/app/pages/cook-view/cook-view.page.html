@@ -312,8 +312,8 @@
     <!-- Two-column body -->
     <div class="cv-body">
       <!-- Ingredient pane -->
-      <section class="cv-pane cv-ing-pane" #ingPane>
-        <h2 class="cv-pane-head" data-tour="cook-ingredients">
+      <section class="cv-pane cv-ing-pane" data-tour="cook-ingredients" #ingPane>
+        <h2 class="cv-pane-head">
           <lucide-icon name="flask-conical" [size]="18"></lucide-icon>
           {{ 'ingredients_index' | translatePipe }}
           <em class="cv-pane-count cv-num"

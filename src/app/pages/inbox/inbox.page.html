@@ -14,7 +14,7 @@
     }
   </app-page-header>
 
-  <div class="ibx-body">
+  <div class="ibx-body" data-tour="inbox-body">
     <aside class="ibx-list c-stack" data-testid="inbox-list">
       <div class="c-chip-group ibx-filters" role="radiogroup">
         @for (f of filters; track f) {
@@ -81,7 +81,7 @@
       }
     </aside>
 
-    <div class="c-glass-panel ibx-thread" data-testid="inbox-thread" data-tour="inbox-thread">
+    <div class="c-glass-panel ibx-thread" data-testid="inbox-thread">
       @if (current_(); as t) { @if (true) {
       <header class="ibx-thread-head">
         <a

@@ -4134,3 +4134,23 @@ app-form-field .c-chip-group:has(> .c-chip--toggle),
     border-inline-start-color: var(--bg-body);
   }
 }
+
+/* Plan 1034: the list header places three actions: a fourth and later take their own cells, never lie on the third. */
+app-page-header .ph.ph--list .ph-end {
+  > :not([header-leading]) ~ :not([header-leading]) ~ :not([header-leading]) ~ :not([header-leading]) {
+    grid-area: 1 / 9;
+  }
+
+  > :not([header-leading]) ~ :not([header-leading]) ~ :not([header-leading]) ~ :not([header-leading]) ~ :not([header-leading]) {
+    grid-area: 1 / 10;
+  }
+
+  > :not([header-leading]) ~ :not([header-leading]) ~ :not([header-leading]) ~ :not([header-leading]) ~ :not([header-leading]) ~ :not([header-leading]) {
+    grid-area: 1 / 11;
+  }
+}
+
+/* Plan 1034: a stack inside a page that keeps the page gap. */
+.c-stack[data-tour='daily-prep-sheet'] {
+  --stack-gap: var(--space-4);
+}

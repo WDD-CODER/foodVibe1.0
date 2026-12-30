@@ -172,9 +172,15 @@ per commit: `ok` or `conflict: <what>`. STOP for a go only on a `conflict`.
 - Planner 2026-12-30: the guide pages in `docs/app-guide` are on the run branch `orch/app-guide`, written before the run. The Human chose: every page opens its tour once, on the first visit; one run branch; no merge to main before his word.
 - Builder 2026-12-30: the 14 pages have their data-tour attributes and `live: true`; tours file rewritten with `app-guide.mjs --write`.
 - behaviour: the product form step «פחת וניצולת» is owner-only, because its text speaks of recipe cost and staff see no money text. Reverse: remove ownerOnly from that step in docs/app-guide/product-form.md and rewrite the tours file.
-- behaviour: the cook tour waits for the quantity bar (cook-scale), not the ingredients title, which is hidden on a phone and would have stopped the whole tour there. On a phone the ingredients step is dropped. Reverse: set readyAnchor back to cook-ingredients in docs/app-guide/cook.md.
-- behaviour: both inbox steps sit on the conversation pane, hidden on the phone list, so on a phone the tour opens when a conversation is opened (/inbox/:id), not on the list. Reverse: move the anchor to .ibx-body.
-- behaviour: without the tables module the bookings page opens no tour (only the opening box is left, and a tour needs 2 steps), as the guide page writes it. Reverse: drop the module key from one bookings step.
+- behaviour: [design] the cook ingredients step sits on the whole ingredients pane, so a phone shows it too. Reverse: move data-tour back to the pane title.
+- behaviour: [design] the inbox steps sit on the list and thread body, so a phone opens the tour on the list; their texts start with «בתוך שיחה». Reverse: put the anchor back on .ibx-thread.
+- behaviour: the bookings tour has a new step on dates and views for everyone, so it opens without table service. Reverse: remove that step from docs/app-guide/bookings.md.
+- behaviour: the guest count step no longer speaks of cost, because staff see it. Reverse: restore the text in docs/app-guide/event-editor.md.
+- behaviour: [design] a fourth and later action of a list header take their own cells on every list page, none lies on the third. Reverse: remove the plan 1034 list header block in src/styles.scss.
+- Retry 2026-12-30: the daily prep step sits on a wrapper of the sheet area, which is there while the sheet loads.
+- Retry 2026-12-30: left as is (minor): the pricing step on a phone. It needs an anchor bound in component code, outside this scope.
+- Retry 2026-12-30: repro scripts bookings-no-tour, inbox-phone-no-tour, event-staff-cost-step, daily-prep-slow-step-lost and cook-phone-no-ingredient-step print OK.
+- Retry 2026-12-30: menu-library-wrong-button still prints FAULT: the tour sets pointer-events none on the highlighted button, so its hit test cannot reach it. A copy that removes that class first prints OK.
 - The pf-waste anchor is on the waste field wrapper, so it keeps a size whether the field is open or closed.
 - Evidence: `node scripts/app-guide.mjs --check` exit 0, `GUIDE: ok (71 routes, 55 pages, 17 live tours)`.
 - Evidence: `pnpm run build` exit 0.

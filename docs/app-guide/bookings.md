@@ -47,6 +47,7 @@ The day and week of bookings, and with table service the live room. People come 
   "readyAnchor": "bookings-views",
   "steps": [
     {"anchor":null,"on":"src/app/pages/bookings/bookings.page.html:35 whole screen","title":"יומן ההזמנות","text":"כאן רואים את ההזמנות ומסמנים מי הגיע, סיים או לא הגיע."},
+    {"anchor":"bookings-views","on":"src/app/pages/bookings/bookings.page.html:35 .bk-views","title":"תאריכים ותצוגות","text":"בחצים עוברים בין תאריכים, ובלשוניות בוחרים איך לראות אותם."},
     {"anchor":"bookings-views","on":"src/app/pages/bookings/bookings.page.html:35 .bk-views","title":"פעולות על שולחן","text":"בתצוגת ״חדר״ לוחצים על שולחן כדי להושיב, לבטל או להעביר.","module":"tables"},
     {"anchor":"bookings-views","on":"src/app/pages/bookings/bookings.page.html:35 .bk-views","title":"השולחן מוכן","text":"ברשימת ההמתנה ״השולחן מוכן״ שולח הודעה אם יש לאורח שיחה פתוחה.","module":"tables"}
   ]

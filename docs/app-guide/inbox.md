@@ -42,11 +42,11 @@ The WhatsApp conversations with customers. People come here to see what the assi
 
 ```json
 {
-  "readyAnchor": "inbox-thread",
+  "readyAnchor": "inbox-body",
   "steps": [
     {"anchor":null,"on":"src/app/pages/inbox/inbox.page.html:19 whole screen","title":"שיחות עם לקוחות","text":"כאן רואים את שיחות הוואטסאפ ואת התשובות של העוזר."},
-    {"anchor":"inbox-thread","on":"src/app/pages/inbox/inbox.page.html:84 .ibx-thread","title":"מי עונה","text":"״אני עונה״ עוצר את העוזר בשיחה, ו״החזרה לעוזר״ מחזיר אותו."},
-    {"anchor":"inbox-thread","on":"src/app/pages/inbox/inbox.page.html:84 .ibx-thread","title":"הודעה אמיתית","text":"״שליחה״ שולחת וואטסאפ ללקוח. אחרי 24 שעות אפשר רק הודעת תבנית."}
+    {"anchor":"inbox-body","on":"src/app/pages/inbox/inbox.page.html:19 .ibx-body","title":"מי עונה","text":"בתוך שיחה, ״אני עונה״ עוצר את העוזר, ו״החזרה לעוזר״ מחזיר אותו."},
+    {"anchor":"inbox-body","on":"src/app/pages/inbox/inbox.page.html:19 .ibx-body","title":"הודעה אמיתית","text":"בתוך שיחה, ״שליחה״ שולחת וואטסאפ ללקוח. אחרי 24 שעות אפשר רק הודעת תבנית."}
   ]
 }
 ```

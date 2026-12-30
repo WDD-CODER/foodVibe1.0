@@ -561,6 +561,13 @@ describe('MenuLibraryListComponent stage filter', () => {
     })
   })
 
+  it('gives every header action its own cell, so none hides another (plan 1034)', () => {
+    const header = fixture.nativeElement.querySelector('app-page-header .ph-end') as HTMLElement
+    const actions = Array.from(header.children).filter((e) => !e.hasAttribute('header-leading'))
+    const cells = actions.map((e) => getComputedStyle(e).gridColumnStart)
+    expect(new Set(cells).size).toBe(actions.length)
+  })
+
   describe('new-inquiry window placement (plan 460)', () => {
     it('renders the dialog outside .menu-library-container, whose backdrop-filter would shrink its overlay', () => {
       const open = component as unknown as { isInquiryOpen_: { set(v: boolean): void } }
