@@ -8,6 +8,7 @@ import { PermissionService } from '@services/permission.service'
 import { ConfirmModalService } from '@services/confirm-modal.service'
 import { TranslationService } from '@services/translation.service'
 import { UserMsgService } from '@services/user-msg.service'
+import { UserService } from '@services/user.service'
 import type { EventPricing } from '../../../../core/engine/event-pricing'
 
 describe('quoteFigures', () => {
@@ -22,6 +23,7 @@ describe('quoteFigures', () => {
 describe('EventQuotePanelComponent', () => {
   let service: jasmine.SpyObj<EventQuoteService>
   let canEdit: boolean
+  let user: ReturnType<typeof signal<{ businessRole: string } | null>>
   let stored: ReturnType<typeof signal<Record<string, unknown>[]>>
   let openSpy: jasmine.Spy
 
@@ -58,6 +60,7 @@ describe('EventQuotePanelComponent', () => {
 
   beforeEach(() => {
     canEdit = true
+    user = signal<{ businessRole: string } | null>({ businessRole: 'owner' })
     stored = signal<Record<string, unknown>[]>([{ _id: 'e1', clientName: 'משפחת מזרחי', clientPhone: '052-4445566' }])
     openSpy = spyOn(window, 'open')
     service = jasmine.createSpyObj<EventQuoteService>('EventQuoteService', [
@@ -75,6 +78,7 @@ describe('EventQuotePanelComponent', () => {
         { provide: EventQuoteService, useValue: service },
         { provide: MenuEventDataService, useValue: { allMenuEvents_: stored.asReadonly() } },
         { provide: PermissionService, useValue: { can: () => canEdit } },
+        { provide: UserService, useValue: { user_: user.asReadonly() } },
         { provide: ConfirmModalService, useValue: { open: async () => false } },
         { provide: TranslationService, useValue: { translate: (key: string) => key } },
         {
@@ -110,6 +114,21 @@ describe('EventQuotePanelComponent', () => {
     const fixture = create()
     expect(fixture.nativeElement.querySelector('.quote')).toBeNull()
     expect(service.list).not.toHaveBeenCalled()
+  })
+
+  for (const businessRole of ['consultant', 'staff']) {
+    it(`plan 1040: shows nothing to a ${businessRole} and asks nothing of the server`, () => {
+      user.set({ businessRole })
+      const fixture = create()
+      expect(fixture.nativeElement.querySelector('.quote')).toBeNull()
+      expect(service.list).not.toHaveBeenCalled()
+    })
+  }
+
+  it('plan 1040: shows the panel to the owner and loads the quotes', () => {
+    const fixture = create()
+    expect(fixture.nativeElement.querySelector('.quote')).not.toBeNull()
+    expect(service.list).toHaveBeenCalledOnceWith('e1')
   })
 
   it('shows the empty state when there is no version yet', async () => {
