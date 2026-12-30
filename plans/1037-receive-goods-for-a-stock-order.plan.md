@@ -1,6 +1,6 @@
 # Plan 1037 — Receive goods for an order made from stock
 
-Status: draft
+Status: done
 Track: fix
 Depends-on: 1034
 Caused-by: 860
@@ -31,9 +31,9 @@ person is asked once before a receipt is saved.
 - [x] [auto] `node scripts/app-guide.mjs --check` → exit 0.
 - [x] [auto] `pnpm run build` → exit 0; `pnpm run lint` → exit 0.
 - [x] [auto] `node scripts/log-query.mjs --since=plan-start --level=error` → no entries.
-- [human] `/inventory/reorder` signed in as the owner of a business without the events module · send one supplier card with "העתק" then "סימון כנשלחה" · a card "הזמנות בדרך" appears above the suggestion with that supplier, "נשלחה ב-<today>" and a button "קבלת סחורה".
-- [human] The same card · press "קבלת סחורה", fill what arrived, press "שמור קבלה" · a question says the receipt updates the stock and cannot be edited later; "ביטול" keeps the form as it was; confirming shows "הקבלה נשמרה" and returns to "הזמנה לפי המלאי", where the row is gone and the products no longer count as "בהזמנה".
-- [human] An event's supplier orders, signed in as the owner of a business with events · open receiving for a sent order and save · the same question appears, and after saving the screen returns to the event as before.
+- [x] [human] `/inventory/reorder` signed in as the owner of a business without the events module · send one supplier card with "העתק" then "סימון כנשלחה" · a card "הזמנות בדרך" appears above the suggestion with that supplier, "נשלחה ב-<today>" and a button "קבלת סחורה".
+- [x] [human] The same card · press "קבלת סחורה", fill what arrived, press "שמור קבלה" · a question says the receipt updates the stock and cannot be edited later; "ביטול" keeps the form as it was; confirming shows "הקבלה נשמרה" and returns to "הזמנה לפי המלאי", where the row is gone and the products no longer count as "בהזמנה".
+- [x] [human] An event's supplier orders, signed in as the owner of a business with events · open receiving for a sent order and save · the same question appears, and after saving the screen returns to the event as before.
 
 ## Execution Mode
 - Parallel: no — it changes the same two templates as plan 1034 (tour anchors), so it runs after it
