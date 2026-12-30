@@ -303,3 +303,29 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 - [ ] A6: Tell the person who corrected whether the assistant already uses it
 - [ ] A7: Keep the inbox filter when a chat is opened
 - [ ] A8: Prove it on the page and in the maps
+
+### Plan 1033 — The app guide is checked by script and feeds every page tour
+- [ ] A1: The guide script
+- [ ] A2: The tours come from the file
+- [ ] A3: The engine learns the guide's rules
+- [ ] A4: The first three pages
+- [ ] A5: The `[ui]` tests
+- [ ] A6: Everybody finds the guide
+
+### Plan 1034 — First-visit tours of the daily work pages
+- [ ] A1: Anchors of the first pages
+- [ ] A2: Anchors of the other pages
+- [ ] A3: Switch the tours on
+- [ ] A4: The `[ui]` tests
+
+### Plan 1035 — First-visit tours of the weekly and set-up pages
+- [ ] A1: Anchors of the first pages
+- [ ] A2: Anchors of the other pages
+- [ ] A3: Switch the tours on
+- [ ] A4: The `[ui]` tests
+
+### Plan 1036 — First-visit tours of the restaurant and business pages
+- [ ] A1: Anchors of the first pages
+- [ ] A2: Anchors of the other pages
+- [ ] A3: Switch the tours on
+- [ ] A4: The `[ui]` tests
