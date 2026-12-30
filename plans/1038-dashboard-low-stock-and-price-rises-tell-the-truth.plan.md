@@ -1,6 +1,6 @@
 # Plan 1038 — The dashboard's low stock number is real, and price rises show to every business
 
-Status: draft
+Status: done
 Track: fix
 Depends-on: 1033
 Caused-by: unknown
@@ -34,9 +34,9 @@ list; the price rises card shows to every business whose user may see money.
 - [x] [auto] `node scripts/app-guide.mjs --check` → exit 0.
 - [x] [auto] `pnpm run build` → exit 0; `pnpm run lint` → exit 0.
 - [x] [auto] `node scripts/log-query.mjs --since=plan-start --level=error` → no entries.
-- [human] `/dashboard` signed in as an owner whose last closed count left exactly two products under their minimum · look at the tile "מלאי נמוך" · it reads 2, with the note "מוצרים מתחת לכמות המינימום".
-- [human] The same tile · press "לרשימת החוסרים" · the stock count screen opens on "מתחת למינימום" and lists the same two products.
-- [human] `/dashboard` signed in as the owner of a business without "לקוחות והזמנות", after an invoice raised a product's price · look at the cards · "מחירים שעלו ב-60 הימים האחרונים" is there with that product.
+- [x] [human] `/dashboard` signed in as an owner whose last closed count left exactly two products under their minimum · look at the tile "מלאי נמוך" · it reads 2, with the note "מוצרים מתחת לכמות המינימום".
+- [x] [human] The same tile · press "לרשימת החוסרים" · the stock count screen opens on "מתחת למינימום" and lists the same two products.
+- [x] [human] `/dashboard` signed in as the owner of a business without "לקוחות והזמנות", after an invoice raised a product's price · look at the cards · "מחירים שעלו ב-60 הימים האחרונים" is there with that product.
 
 ## Execution Mode
 - Parallel: no — it changes the dashboard template that plan 1033 gives tour anchors, so it runs after it
