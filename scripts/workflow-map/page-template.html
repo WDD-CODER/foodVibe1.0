@@ -6,86 +6,110 @@
 <title>Workflow map</title>
 <style>
 :root {
-  --bg: #f6f5f1; --panel: #ffffff; --ink: #1d1d1f; --muted: #6a6a70; --line: #dddbd3; --soft: #efede7; --accent: #2f5bd0;
-  --command: #2f5bd0; --skill: #0f8a6a; --agent: #8a4fd0; --hook: #c2410c; --rule: #b4233a; --trigger: #a16207; --script: #4b5563; --doc: #0e7490; --config: #6d5f2b;
+  --bg: #faf8f3; --panel: #ffffff; --ink: #17161c; --muted: #5d5a66; --line: #d9d5ca; --soft: #f1eee5; --accent: #3567e8;
+  --command: #3567e8; --skill: #12805a; --agent: #7c4dd6; --hook: #c9560c; --rule: #c42f55; --trigger: #95660a; --script: #566074; --doc: #0d7896; --config: #6d5f2b;
+  --canvas: #fdfcf9; --dots: #dcd7ca; --radius: 10px; --shadow: 0 2px 0 rgba(23, 22, 28, .12);
+  --ribbon: linear-gradient(90deg, #3567e8 0 25%, #12805a 25% 50%, #c9560c 50% 75%, #7c4dd6 75%);
+  --font-ui: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; --font-head: "Space Grotesk", Bahnschrift, "Segoe UI", sans-serif;
+  --bp-narrow: 0px;
+  --bp-wide: 901px;
 }
 @media (prefers-color-scheme: dark) {
-  :root { --bg: #131417; --panel: #1b1d22; --ink: #ececf0; --muted: #9a9ba3; --line: #2e3138; --soft: #23262c; --accent: #8fb0ff;
-    --command: #8fb0ff; --skill: #5fd3b3; --agent: #c4a2ff; --hook: #ff9d6b; --rule: #ff8a9b; --trigger: #e6c05c; --script: #aab2bf; --doc: #6fd0e6; --config: #d1c078; }
+  :root { --bg: #16151a; --panel: #1f1e24; --ink: #f4f2ec; --muted: #a9a5b3; --line: #35333c; --soft: #2a2830; --accent: #7ea2ff;
+    --command: #7ea2ff; --skill: #4fd0a2; --agent: #b795f5; --hook: #f5944f; --rule: #f5718f; --trigger: #e2bc55; --script: #a7b0c4; --doc: #5cc5e0; --config: #cfc07a;
+    --canvas: #19181d; --dots: #34323b; --shadow: 0 2px 0 rgba(0, 0, 0, .5); }
 }
 * { box-sizing: border-box; }
 html, body { height: 100%; }
-body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; display: grid; grid-template-rows: auto 1fr; }
-header { display: flex; gap: 16px; align-items: center; padding: 10px 18px; border-bottom: 1px solid var(--line); background: var(--panel); flex-wrap: wrap; }
-header h1 { font-size: 17px; margin: 0; font-weight: 650; cursor: pointer; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 14.5px/1.55 var(--font-ui); display: grid; grid-template-rows: auto auto 1fr; }
+h1, h2, h3 { font-family: var(--font-head); font-weight: 600; letter-spacing: -.01em; }
+[hidden] { display: none !important; }
+.ribbon { block-size: 4px; background: var(--ribbon); }
+header { display: flex; gap: 16px; align-items: center; padding: 10px 20px; border-bottom: 1.5px solid var(--line); background: var(--panel); flex-wrap: wrap; }
+header h1 { font-size: 18px; margin: 0; cursor: pointer; }
 header .meta { color: var(--muted); font-size: 13px; }
-header input { margin-inline-start: auto; inline-size: min(340px, 100%); padding: 7px 11px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink); font: inherit; }
-.wrap { display: grid; grid-template-columns: 330px 1fr; min-height: 0; }
-aside { border-inline-end: 1px solid var(--line); background: var(--panel); display: grid; grid-template-rows: auto 1fr; min-height: 0; }
-.chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 12px; border-bottom: 1px solid var(--line); }
-.chip { border: 1px solid var(--line); background: transparent; color: var(--ink); border-radius: 999px; padding: 3px 10px; font: inherit; font-size: 13px; cursor: pointer; display: inline-flex; gap: 6px; align-items: center; }
-.chip[aria-pressed="true"] { background: var(--soft); border-color: var(--k, var(--accent)); }
+header input { margin-inline-start: auto; inline-size: min(340px, 100%); padding: 7px 12px; border: 1.5px solid var(--line); border-radius: var(--radius); background: var(--bg); color: var(--ink); font: inherit; }
+.wrap { display: grid; grid-template-columns: 290px 1fr; grid-template-rows: minmax(0, 1fr); min-height: 0; }
+aside { border-inline-end: 1.5px solid var(--line); background: var(--panel); overflow: auto; padding: 12px; min-height: 0; }
 .dot { inline-size: 9px; block-size: 9px; border-radius: 50%; background: var(--k, var(--muted)); flex: none; }
-.list { overflow: auto; padding: 6px; }
-.row { display: grid; grid-template-columns: auto 1fr auto; gap: 8px; align-items: center; inline-size: 100%; text-align: start; border: 0; background: transparent; color: var(--ink); padding: 6px 8px; border-radius: 7px; font: inherit; cursor: pointer; }
+.group { margin-block-end: 8px; }
+.group > summary { display: flex; align-items: center; gap: 10px; padding: 9px 11px; font-weight: 600; list-style: none; cursor: pointer; border: 1.5px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); background: var(--panel); }
+.group > summary::-webkit-details-marker { display: none; }
+.group > summary::before { content: ""; inline-size: 4px; block-size: 16px; border-radius: 2px; background: var(--k); }
+.group > summary::after { content: "\203A"; color: var(--muted); font-size: 18px; line-height: 1; }
+.group[open] > summary::after { transform: rotate(90deg); }
+.group > summary b { margin-inline-start: auto; padding: 0 8px; font-size: 12px; font-weight: 600; border-radius: 99px; background: var(--soft); color: var(--muted); }
+.group > summary:hover { border-color: var(--k); }
+.row { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; inline-size: calc(100% - 13px); margin-inline-start: 13px; text-align: start; border: 0; border-inline-start: 2px solid var(--line); background: transparent; color: var(--ink); padding: 5px 10px; font: inherit; cursor: pointer; }
 .row:hover, .row[aria-current="true"] { background: var(--soft); }
+.row[aria-current="true"] { border-inline-start-color: var(--k); font-weight: 600; }
 .row .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.row .cnt { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.row .cnt { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; font-weight: 400; }
 .row .cnt.zero { color: var(--rule); font-weight: 600; }
-.grp { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); padding: 10px 8px 3px; }
-main { overflow: auto; padding: 22px 26px 60px; min-width: 0; }
-h2 { font-size: 24px; margin: 0 0 4px; overflow-wrap: anywhere; }
-h3 { font-size: 15px; margin: 28px 0 8px; }
-.badge { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--k); font-weight: 650; }
-.lead { color: var(--ink); max-inline-size: 80ch; margin: 6px 0; }
+main { overflow: auto; padding: 22px 28px 40px; min-width: 0; }
+h2 { font-size: 36px; line-height: 1.2; margin: 8px 0 0; overflow-wrap: anywhere; }
+h3 { font-size: 17px; margin: 26px 0 8px; }
+.badge { display: inline-flex; align-items: center; gap: 7px; padding: 1px 10px; font-size: 12px; font-weight: 600; color: var(--k); background: color-mix(in srgb, var(--k) 16%, var(--panel)); border: 1.5px solid color-mix(in srgb, var(--k) 40%, transparent); border-radius: 99px; }
+.summary { display: grid; grid-template-columns: repeat(2, 1fr); margin-block: 12px; background: var(--panel); border: 1.5px solid var(--line); border-block-start: 3px solid var(--k); border-radius: var(--radius); box-shadow: var(--shadow); max-inline-size: 110ch; }
+.summary > div { padding: 12px 18px; overflow-wrap: anywhere; }
+.summary > div + div { border-inline-start: 1.5px solid var(--line); }
+.summary b { display: block; font-size: 12px; color: var(--muted); font-weight: 600; }
+.checks { margin-block: 0 12px; padding: 12px 18px; background: var(--panel); border: 1.5px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); max-inline-size: 110ch; }
+.checks b { display: block; font-size: 12px; color: var(--muted); font-weight: 600; margin-block-end: 6px; }
+.checks ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 4px 18px; }
+.checks li { display: flex; gap: 8px; }
+.checks li::before { content: "\2713"; color: var(--k); font-weight: 700; }
+.lead { max-inline-size: 80ch; margin: 6px 0; }
 .sub { color: var(--muted); font-size: 13px; }
-.facts { display: flex; flex-wrap: wrap; gap: 6px 18px; color: var(--muted); font-size: 13px; margin: 8px 0 0; }
+.facts { display: flex; flex-wrap: wrap; gap: 6px 18px; color: var(--muted); font-size: 13px; margin: 0 0 12px; }
 .facts b { color: var(--ink); font-weight: 600; }
 code, .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; }
-.note { background: var(--soft); border-radius: 8px; padding: 9px 12px; font-size: 13.5px; max-inline-size: 90ch; margin: 10px 0; }
+.note { background: var(--soft); border-radius: var(--radius); padding: 9px 12px; font-size: 13.5px; max-inline-size: 90ch; margin: 10px 0; }
 .note.warn { border-inline-start: 3px solid var(--rule); }
-.hood { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(180px, 260px) minmax(0, 1fr); gap: 70px; align-items: start; margin-top: 6px; }
-.hood svg { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; pointer-events: none; }
-.hood svg path { fill: none; stroke: var(--muted); stroke-opacity: .45; stroke-width: 1.5; }
-.col { display: flex; flex-direction: column; gap: 6px; position: relative; z-index: 1; min-width: 0; }
-.colhead { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin-bottom: 2px; }
-.card { display: grid; grid-template-columns: auto 1fr; gap: 8px; align-items: center; text-align: start; border: 1px solid var(--line); border-inline-start: 4px solid var(--k); background: var(--panel); color: var(--ink); border-radius: 8px; padding: 6px 10px; font: inherit; font-size: 14px; cursor: pointer; min-width: 0; }
-.card:hover { border-color: var(--k); }
-.card .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.card small { grid-column: 2; color: var(--muted); font-size: 12px; }
-.me { border: 2px solid var(--k); background: var(--panel); border-radius: 10px; padding: 12px; text-align: center; font-weight: 650; position: relative; z-index: 1; overflow-wrap: anywhere; margin-top: 24px; }
+.bar { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; margin-block-end: 10px; }
+.tabs, .zoom { display: flex; gap: 3px; padding: 3px; background: var(--soft); border-radius: var(--radius); }
+.tabs button, .zoom button { font: inherit; font-weight: 600; padding: 4px 14px; border: 0; border-radius: 8px; background: transparent; color: var(--muted); cursor: pointer; }
+.tabs button[aria-selected="true"], .zoom button:hover { background: var(--panel); color: var(--ink); box-shadow: var(--shadow); }
+.map { position: relative; overflow: hidden; block-size: clamp(380px, calc(100vh - 400px), 780px); border: 1.5px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); background-color: var(--canvas); background-image: radial-gradient(var(--dots) 1.2px, transparent 1.2px); background-size: 22px 22px; cursor: grab; touch-action: none; user-select: none; }
+.map.dragging, .map.dragging button { cursor: grabbing; }
+.world { position: absolute; top: 0; left: 0; transform-origin: 0 0; }
+.world svg { position: absolute; overflow: visible; width: 1px; height: 1px; }
+.world path { fill: none; stroke: var(--k); stroke-width: 2.5; stroke-linecap: round; }
+.node, .me { position: absolute; border: 1.5px solid var(--k); border-radius: var(--radius); color: var(--ink); font: inherit; }
+.node { width: 210px; height: 50px; padding: 4px 14px; text-align: start; background: color-mix(in srgb, var(--k) 16%, var(--panel)); cursor: pointer; }
+.node:hover { box-shadow: 0 0 0 2px var(--k); }
+.node .nm, .me .nm { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.node small, .me small { display: block; font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.me { width: 220px; height: 76px; padding: 12px; text-align: center; background: var(--k); color: var(--panel); }
+.me .nm { font: 600 20px/1.4 var(--font-head); }
+.me small { color: inherit; font-size: 12px; }
+.fold { position: absolute; width: 22px; height: 22px; padding: 0; border-radius: 50%; border: 1.5px solid var(--k); background: var(--panel); color: var(--k); font: 600 15px/1 var(--font-ui); cursor: pointer; }
+.side { position: absolute; top: 10px; font-size: 12px; font-weight: 600; color: var(--muted); pointer-events: none; }
+.side.in { left: 14px; } .side.out { right: 14px; }
 .empty { color: var(--muted); font-size: 13px; font-style: italic; }
 .why { display: grid; grid-template-columns: minmax(160px, 260px) 1fr; gap: 4px 14px; font-size: 13.5px; max-inline-size: 110ch; }
 .why .q { color: var(--muted); border-inline-start: 2px solid var(--line); padding-inline-start: 10px; overflow-wrap: anywhere; }
-.why a, .tree a, .ov a { color: var(--k, var(--accent)); text-decoration: none; cursor: pointer; }
-.why a:hover, .tree a:hover, .ov a:hover { text-decoration: underline; }
-.tree details { margin-inline-start: 16px; }
-.tree > details { margin-inline-start: 0; }
-.tree summary { cursor: pointer; padding: 2px 0; list-style-position: outside; }
-.tree .leaf { margin-inline-start: 16px; padding: 2px 0 2px 16px; }
-.tree .t { color: var(--muted); font-size: 12px; margin-inline-start: 6px; }
-pre { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 14px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 13px; max-block-size: 70vh; }
-details.file > summary { cursor: pointer; font-weight: 600; margin-top: 28px; }
+.why a, ol.plain a { color: var(--k, var(--accent)); text-decoration: none; cursor: pointer; }
+.why a:hover, ol.plain a:hover { text-decoration: underline; }
+pre { background: var(--panel); border: 1.5px solid var(--line); border-radius: var(--radius); padding: 14px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 13px; }
 .ov { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 12px; margin-top: 14px; }
-.ovc { border: 1px solid var(--line); border-block-start: 4px solid var(--k); background: var(--panel); border-radius: 10px; padding: 12px 14px; cursor: pointer; }
+.ovc { border: 1.5px solid var(--line); border-block-start: 4px solid var(--k); background: var(--panel); border-radius: var(--radius); box-shadow: var(--shadow); padding: 12px 14px; cursor: pointer; }
 .ovc b { font-size: 22px; }
 .ovc p { margin: 4px 0 0; font-size: 13.5px; color: var(--muted); }
 .cols2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 0 30px; }
 ol.plain { margin: 0; padding-inline-start: 20px; font-size: 14px; }
-@media (max-width: 900px) { .wrap { grid-template-columns: 1fr; } aside { max-block-size: 40vh; } .hood { grid-template-columns: 1fr; gap: 14px; } .hood svg { display: none; } }
+@media (max-width: 900px) { .wrap { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); } aside { max-block-size: 38vh; border-inline-end: 0; border-block-end: 1.5px solid var(--line); } main { padding: 16px 14px 30px; } h2 { font-size: 28px; } .summary { grid-template-columns: 1fr; } .summary > div + div { border-inline-start: 0; border-block-start: 1.5px solid var(--line); } .side { display: none; } }
 </style>
 </head>
 <body>
+<div class="ribbon"></div>
 <header>
   <h1 id="home" title="Back to the overview">Workflow map</h1>
   <span class="meta" id="meta"></span>
   <input id="q" type="search" placeholder="Search names, descriptions and paths" aria-label="Search">
 </header>
 <div class="wrap">
-  <aside>
-    <div class="chips" id="chips"></div>
-    <div class="list" id="list"></div>
-  </aside>
+  <aside id="list"></aside>
   <main id="main"></main>
 </div>
 <script>
@@ -115,92 +139,183 @@ const el = (tag, attrs = {}, ...kids) => {
   return e
 }
 const go = (id) => { location.hash = id ? '#' + encodeURIComponent(id) : '' }
-const link = (n) => el('a', { k: n.kind, onclick: () => go(n.id), title: KINDS[n.kind][0] + ' \u2014 ' + n.path }, n.name)
-const state = { kinds: new Set(), q: '' }
+const link = (n) => el('a', { k: n.kind, onclick: () => go(n.id), title: n.what }, n.name)
+const one = (k) => KINDS[k][0].replace(/s$/, '')
+const state = { open: new Set(), q: '' }
 
 document.getElementById('meta').textContent = `${DATA.project} \u00b7 ${DATA.nodes.length} parts, ${DATA.edges.length} links \u00b7 generated ${DATA.generated}${DATA.commit ? ' from commit ' + DATA.commit : ''}`
 document.title = `Workflow map \u2014 ${DATA.project}`
 document.getElementById('home').addEventListener('click', () => go(''))
 document.getElementById('q').addEventListener('input', (e) => { state.q = e.target.value.toLowerCase(); renderList() })
 
-function renderChips() {
-  const box = document.getElementById('chips'); box.replaceChildren()
-  for (const k of kindOrder) {
-    const n = DATA.nodes.filter((x) => x.kind === k).length; if (!n) continue
-    box.append(el('button', { class: 'chip', k, 'aria-pressed': String(state.kinds.has(k)), title: KINDS[k][1], onclick: () => { state.kinds.has(k) ? state.kinds.delete(k) : state.kinds.add(k); renderChips(); renderList() } }, el('span', { class: 'dot' }), `${KINDS[k][0]} ${n}`))
-  }
-}
+// ---- the left list: one button per kind, closed until clicked --------------------------------------------------
 function renderList() {
   const box = document.getElementById('list'); box.replaceChildren()
   const cur = decodeURIComponent(location.hash.slice(1))
-  const match = (n) => (!state.kinds.size || state.kinds.has(n.kind)) && (!state.q || (n.name + ' ' + n.desc + ' ' + n.path).toLowerCase().includes(state.q))
-  let last = ''
-  for (const n of DATA.nodes.filter(match).sort(sortN)) {
-    if (n.kind !== last) { box.append(el('div', { class: 'grp' }, KINDS[n.kind][0])); last = n.kind }
-    const i = inE[n.id].length, o = outE[n.id].length
-    const zero = i === 0 && !ENTRY.has(n.kind) && n.path !== 'AGENTS.md' && n.path !== 'CLAUDE.md'
-    box.append(el('button', { class: 'row', k: n.kind, 'aria-current': String(n.id === cur), onclick: () => go(n.id), title: n.desc }, el('span', { class: 'dot' }), el('span', { class: 'nm' }, n.name), el('span', { class: 'cnt' + (zero ? ' zero' : ''), title: `${i} parts point to it, it points to ${o}` }, `\u2190${i} \u2192${o}`)))
+  const match = (n) => !state.q || (n.name + ' ' + n.desc + ' ' + n.what + ' ' + n.path).toLowerCase().includes(state.q)
+  for (const k of kindOrder) {
+    const ns = DATA.nodes.filter((n) => n.kind === k && match(n)).sort(sortN); if (!ns.length) continue
+    const head = el('summary', { title: KINDS[k][1] }, el('span', {}, KINDS[k][0]), el('b', {}, String(ns.length)))
+    const group = el('details', { class: 'group ' + k, k }, head, ns.map((n) => {
+      const i = inE[n.id].length, o = outE[n.id].length
+      const zero = i === 0 && !ENTRY.has(n.kind) && n.path !== 'AGENTS.md' && n.path !== 'CLAUDE.md'
+      return el('button', { class: 'row', 'aria-current': String(n.id === cur), onclick: () => go(n.id), title: n.what }, el('span', { class: 'nm' }, n.name), el('span', { class: 'cnt' + (zero ? ' zero' : ''), title: `${i} parts point to it, it points to ${o}` }, `\u2190${i} \u2192${o}`))
+    }))
+    if (state.q || state.open.has(k)) group.open = true
+    // while a search is on, opening or closing is not remembered
+    head.addEventListener('click', () => { if (!state.q) state.open[group.open ? 'delete' : 'add'](k) })
+    box.append(group)
   }
-  if (!box.children.length) box.append(el('div', { class: 'empty', style: 'padding:12px' }, 'Nothing matches.'))
+  if (!box.children.length) box.append(el('div', { class: 'empty' }, 'Nothing matches.'))
 }
 
-function card(n, e) {
-  return el('button', { class: 'card', k: n.kind, onclick: () => go(n.id), title: n.desc }, el('span', { class: 'dot' }), el('span', { class: 'nm' }, n.name), el('small', {}, `${KINDS[n.kind][0].replace(/s$/, '')} \u00b7 ${e.type}`))
+// ---- the mind map: the part in the middle, what uses it on the left, what it uses on the right -------------------
+const NW = 210, NH = 50, MW = 220, MH = 76, GX = 74, GY = 14
+const linked = (id, dir) => (dir === 'out' ? outE : inE)[id].map((e) => ({ e, n: byId[dir === 'out' ? e.to : e.from] })).sort((a, b) => sortN(a.n, b.n))
+
+/** Positions of one side, centred on the middle. Only the branches in `open` go deeper. */
+function layout(id, dir, open) {
+  const items = []; let next = 0
+  const place = ({ e, n }, depth, seen, parent) => {
+    const key = parent.key + '>' + n.id
+    const kids = seen.has(n.id) ? [] : linked(n.id, dir)
+    const item = { key, e, n, depth, parent, more: kids.length, open: open.has(key) && kids.length > 0, y: 0 }
+    items.push(item)
+    if (item.open) {
+      const ys = kids.map((k) => place(k, depth + 1, new Set([...seen, n.id]), item).y)
+      item.y = (ys[0] + ys[ys.length - 1]) / 2
+    } else { item.y = next; next += NH + GY }
+    return item
+  }
+  const root = { key: dir }
+  const tops = linked(id, dir).map((k) => place(k, 1, new Set([id]), root))
+  const mid = tops.length ? (tops[0].y + tops[tops.length - 1].y) / 2 : 0
+  for (const i of items) i.y -= mid
+  return items
 }
-function tree(id, dir, path) {
-  const es = (dir === 'out' ? outE : inE)[id].map((e) => ({ e, n: byId[dir === 'out' ? e.to : e.from] })).sort((a, b) => sortN(a.n, b.n))
-  return es.map(({ e, n }) => {
-    const more = (dir === 'out' ? outE : inE)[n.id].length
-    const label = [link(n), el('span', { class: 't' }, `${KINDS[n.kind][0].replace(/s$/, '').toLowerCase()} \u00b7 ${e.type}`)]
-    if (!more || path.has(n.id)) return el('div', { class: 'leaf' }, label, path.has(n.id) ? el('span', { class: 't' }, '(loops back)') : null)
-    const d = el('details', {}, el('summary', {}, label, el('span', { class: 't' }, `+${more}`)))
-    d.addEventListener('toggle', () => { if (d.open && d.children.length === 1) d.append(...tree(n.id, dir, new Set([...path, n.id]))) }, { once: false })
-    return d
+
+function mindMap(n) {
+  const open = new Set()
+  const view = { x: 0, y: 0, s: 1 }
+  const world = el('div', { class: 'world' })
+  const map = el('div', { class: 'map', tabindex: '0', 'aria-label': 'Mind map of ' + n.name + '. Drag to move, scroll to zoom.' }, world,
+    el('span', { class: 'side in' }, `USED BY (${inE[n.id].length})`), el('span', { class: 'side out' }, `USES (${outE[n.id].length})`))
+  let box = { x1: 0, x2: 0, y1: 0, y2: 0 }, where = new Map()
+  const apply = () => {
+    world.style.transform = `translate(${view.x}px, ${view.y}px) scale(${view.s})`
+    map.style.backgroundPosition = `${view.x}px ${view.y}px`
+  }
+  const draw = () => {
+    world.replaceChildren()
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); world.append(svg)
+    box = { x1: -MW / 2, x2: MW / 2, y1: -MH / 2, y2: MH / 2 }; where = new Map()
+    for (const dir of ['in', 'out']) {
+      const sign = dir === 'out' ? 1 : -1
+      // the edge of a node of this depth that faces the middle
+      const near = (depth) => sign * (MW / 2 + GX + (depth - 1) * (NW + GX))
+      for (const i of layout(n.id, dir, open)) {
+        const x = sign > 0 ? near(i.depth) : near(i.depth) - NW
+        where.set(i.key, { x, y: i.y })
+        box = { x1: Math.min(box.x1, x), x2: Math.max(box.x2, x + NW), y1: Math.min(box.y1, i.y - NH / 2), y2: Math.max(box.y2, i.y + NH / 2) }
+        const fromX = i.depth === 1 ? sign * MW / 2 : near(i.depth - 1) + sign * NW, fromY = i.depth === 1 ? 0 : i.parent.y
+        const m = (fromX + near(i.depth)) / 2
+        const line = document.createElementNS('http://www.w3.org/2000/svg', 'path')
+        line.setAttribute('d', `M${fromX},${fromY} C${m},${fromY} ${m},${i.y} ${near(i.depth)},${i.y}`)
+        line.style.setProperty('--k', `var(--${i.n.kind})`); svg.append(line)
+        const node = el('button', { class: 'node', k: i.n.kind, title: i.n.what, onclick: () => go(i.n.id) }, el('span', { class: 'nm' }, i.n.name), el('small', {}, `${one(i.n.kind)} \u00b7 ${i.e.type}`))
+        node.style.left = x + 'px'; node.style.top = i.y - NH / 2 + 'px'
+        world.append(node)
+        if (!i.more) continue
+        const fold = el('button', { class: 'fold', k: i.n.kind, 'aria-expanded': String(i.open), 'aria-label': `${i.open ? 'Close' : 'Open'} ${i.n.name}`, title: i.open ? 'Close this branch' : `Open ${i.more} more`, onclick: () => {
+          const before = where.get(i.key)
+          open[i.open ? 'delete' : 'add'](i.key); draw()
+          // the clicked node stays where it was on screen
+          const after = where.get(i.key)
+          view.x += (before.x - after.x) * view.s; view.y += (before.y - after.y) * view.s; apply()
+        } }, i.open ? '\u2212' : '+')
+        fold.style.left = (sign > 0 ? x + NW : x) - 11 + 'px'; fold.style.top = i.y - 11 + 'px'
+        world.append(fold)
+      }
+    }
+    const me = el('div', { class: 'me', k: n.kind }, el('span', { class: 'nm' }, n.name), el('small', {}, one(n.kind)))
+    me.style.left = -MW / 2 + 'px'; me.style.top = -MH / 2 + 'px'
+    world.append(me)
+    apply()
+  }
+  /** The map in view; `least` is the smallest scale, so that at first the names can still be read. */
+  const fit = (least) => {
+    const w = map.clientWidth || 800, h = map.clientHeight || 500
+    const bw = box.x2 - box.x1, bh = box.y2 - box.y1
+    view.s = Math.max(least, Math.min(1, (w - 48) / bw, (h - 64) / bh))
+    view.x = bw * view.s <= w ? w / 2 - (box.x1 + box.x2) / 2 * view.s : w / 2
+    view.y = bh * view.s <= h ? h / 2 - (box.y1 + box.y2) / 2 * view.s : h / 2
+    apply()
+  }
+  const zoom = (f, cx = map.clientWidth / 2, cy = map.clientHeight / 2) => {
+    const s = Math.min(2, Math.max(.1, view.s * f))
+    view.x = cx - (cx - view.x) * s / view.s; view.y = cy - (cy - view.y) * s / view.s; view.s = s; apply()
+  }
+  let from = null, dragged = false
+  map.addEventListener('pointerdown', (ev) => { if (ev.button) return; from = { x: ev.clientX - view.x, y: ev.clientY - view.y, cx: ev.clientX, cy: ev.clientY }; dragged = false })
+  map.addEventListener('pointermove', (ev) => {
+    if (!from) return
+    if (!(ev.buttons & 1)) { from = null; return }
+    if (!dragged && Math.hypot(ev.clientX - from.cx, ev.clientY - from.cy) < 5) return
+    if (!dragged) { dragged = true; map.setPointerCapture(ev.pointerId); map.classList.add('dragging') }
+    view.x = ev.clientX - from.x; view.y = ev.clientY - from.y; apply()
   })
+  for (const type of ['pointerup', 'pointercancel']) map.addEventListener(type, () => { from = null; map.classList.remove('dragging') })
+  // a drag that ends on a node is not a click on it
+  map.addEventListener('click', (ev) => { if (dragged) { ev.stopPropagation(); ev.preventDefault(); dragged = false } }, true)
+  map.addEventListener('wheel', (ev) => { ev.preventDefault(); const r = map.getBoundingClientRect(); zoom(Math.exp(-ev.deltaY * .0015), ev.clientX - r.left, ev.clientY - r.top) }, { passive: false })
+  map.addEventListener('keydown', (ev) => {
+    const step = { ArrowLeft: [60, 0], ArrowRight: [-60, 0], ArrowUp: [0, 60], ArrowDown: [0, -60] }[ev.key]
+    if (step) { ev.preventDefault(); view.x += step[0]; view.y += step[1]; apply() }
+  })
+  // focusing a node outside the frame must not scroll the frame
+  map.addEventListener('scroll', () => { map.scrollLeft = 0; map.scrollTop = 0 })
+  const zoomBar = el('div', { class: 'zoom' }, el('button', { title: 'Zoom out', onclick: () => zoom(1 / 1.25) }, '\u2212'), el('button', { title: 'Zoom in', onclick: () => zoom(1.25) }, '+'), el('button', { title: 'Show the whole map', onclick: () => fit(.1) }, 'Fit'))
+  return { map, zoomBar, start: () => { draw(); fit(.85) } }
 }
-function drawLines(hood) {
-  const svg = hood.querySelector('svg'); svg.replaceChildren()
-  const box = hood.getBoundingClientRect(); const me = hood.querySelector('.me').getBoundingClientRect()
-  const p = (x1, y1, x2, y2) => { const m = (x1 + x2) / 2; const path = document.createElementNS('http://www.w3.org/2000/svg', 'path'); path.setAttribute('d', `M${x1},${y1} C${m},${y1} ${m},${y2} ${x2},${y2}`); svg.append(path) }
-  for (const c of hood.querySelectorAll('.col.in .card')) { const r = c.getBoundingClientRect(); p(r.right - box.left, r.top + r.height / 2 - box.top, me.left - box.left, me.top + me.height / 2 - box.top) }
-  for (const c of hood.querySelectorAll('.col.out .card')) { const r = c.getBoundingClientRect(); p(me.right - box.left, me.top + me.height / 2 - box.top, r.left - box.left, r.top + r.height / 2 - box.top) }
-}
+
+// ---- one part: what it is in plain words, then three tabs --------------------------------------------------------
 function renderNode(n) {
   const main = document.getElementById('main'); main.replaceChildren()
-  const ins = inE[n.id].map((e) => ({ e, n: byId[e.from] })).sort((a, b) => sortN(a.n, b.n))
-  const outs = outE[n.id].map((e) => ({ e, n: byId[e.to] })).sort((a, b) => sortN(a.n, b.n))
+  const ins = linked(n.id, 'in'), outs = linked(n.id, 'out')
   main.append(
-    el('div', { class: 'badge', k: n.kind }, el('span', { class: 'dot' }), KINDS[n.kind][0].replace(/s$/, '')),
+    el('span', { class: 'badge', k: n.kind }, el('span', { class: 'dot' }), one(n.kind)),
     el('h2', {}, n.name),
-    el('p', { class: 'lead' }, n.desc || 'No description in the file.'),
-    el('p', { class: 'sub' }, KINDS[n.kind][1]),
+    el('div', { class: 'summary', k: n.kind }, el('div', {}, el('b', {}, 'What it does'), n.what), el('div', {}, el('b', {}, 'When it is used'), n.when)),
+    // main.append is the browser's own: a null here would show as the word "null"
+    ...(n.checks ? [el('div', { class: 'checks', k: n.kind }, el('b', {}, 'What it takes care of'), el('ul', {}, n.checks.map((c) => el('li', {}, c))))] : []),
     el('div', { class: 'facts' }, el('span', {}, 'File: ', el('code', {}, n.path)), n.lines ? el('span', {}, el('b', {}, String(n.lines)), ' lines') : null, ...Object.entries(n.extra || {}).map(([k, v]) => el('span', {}, k + ': ', el('b', {}, v)))),
   )
   if (!ins.length && !ENTRY.has(n.kind) && n.path !== 'AGENTS.md' && n.path !== 'CLAUDE.md') main.append(el('div', { class: 'note warn' }, 'Nothing in the scanned files names this part. It may still be used: a person may run it by hand, or a file outside the scan may start it. Check before removing it.'))
-  const hood = el('div', { class: 'hood' },
-    document.createElementNS('http://www.w3.org/2000/svg', 'svg'),
-    el('div', { class: 'col in' }, el('div', { class: 'colhead' }, `Used by (${ins.length})`), ins.length ? ins.map(({ e, n: m }) => card(m, e)) : el('div', { class: 'empty' }, ENTRY.has(n.kind) ? (n.kind === 'skill' ? 'No file names it. A skill is loaded by the agent itself when a task matches its description.' : 'This is a starting point: a person or Claude Code itself starts it.') : 'Nothing found.')),
-    el('div', { class: 'me', k: n.kind }, n.name),
-    el('div', { class: 'col out' }, el('div', { class: 'colhead' }, `Uses (${outs.length})`), outs.length ? outs.map(({ e, n: m }) => card(m, e)) : el('div', { class: 'empty' }, 'It names no other part.')),
-  )
-  main.append(el('h3', {}, 'What uses it, and what it uses'), hood)
-  if (outs.length) main.append(el('h3', {}, 'Why it uses each one'), el('p', { class: 'sub' }, 'The line in this file that names the other part.'), el('div', { class: 'why' }, outs.flatMap(({ e, n: m }) => [el('div', {}, link(m), el('span', { class: 'sub' }, ` \u00b7 ${e.type}${e.line ? ' \u00b7 line ' + e.line : ''}`)), el('div', { class: 'q' }, e.why)])))
-  if (ins.length) main.append(el('h3', {}, 'Why each one uses it'), el('p', { class: 'sub' }, 'The line in the other file that names this part.'), el('div', { class: 'why' }, ins.flatMap(({ e, n: m }) => [el('div', {}, link(m), el('span', { class: 'sub' }, ` \u00b7 ${e.type}${e.line ? ' \u00b7 line ' + e.line : ''}`)), el('div', { class: 'q' }, e.why)])))
-  const chains = el('div', { class: 'cols2' })
-  if (outs.length) chains.append(el('div', {}, el('h3', {}, 'Everything it leads to'), el('p', { class: 'sub' }, 'Open a line to follow the chain one step further.'), el('div', { class: 'tree' }, tree(n.id, 'out', new Set([n.id])))))
-  if (ins.length) chains.append(el('div', {}, el('h3', {}, 'Every way to reach it'), el('p', { class: 'sub' }, 'Open a line to see what starts that part.'), el('div', { class: 'tree' }, tree(n.id, 'in', new Set([n.id])))))
-  main.append(chains)
-  if (n.text) main.append(el('details', { class: 'file' }, el('summary', {}, n.textNote ? 'Text' : 'The full text of the file'), n.textNote ? el('p', { class: 'sub' }, n.textNote) : null, el('pre', {}, n.text)))
+  const why = (title, hint, list) => list.length ? [el('h3', {}, title), el('p', { class: 'sub' }, hint), el('div', { class: 'why' }, list.flatMap(({ e, n: m }) => [el('div', {}, link(m), el('span', { class: 'sub' }, ` \u00b7 ${e.type}${e.line ? ' \u00b7 line ' + e.line : ''}`)), el('div', { class: 'q' }, e.why)]))] : []
+  const mm = mindMap(n)
+  const reasons = [...why('Why it uses each one', 'The line in this file that names the other part.', outs), ...why('Why each one uses it', 'The line in the other file that names this part.', ins)]
+  const panels = {
+    'Mind map': el('div', {}, mm.map),
+    'Why': el('div', {}, reasons.length ? reasons : el('p', { class: 'empty' }, 'It names no other part, and no scanned file names it.')),
+    'Full text': el('div', {}, n.textNote ? el('p', { class: 'sub' }, n.textNote) : null, n.text ? el('pre', {}, n.text) : el('p', { class: 'empty' }, 'There is no text for this part.')),
+  }
+  const tabs = Object.keys(panels).map((name) => el('button', { role: 'tab', onclick: () => show(name) }, name))
+  const show = (name) => {
+    Object.entries(panels).forEach(([k, p], i) => { p.hidden = k !== name; tabs[i].setAttribute('aria-selected', String(k === name)) })
+    mm.zoomBar.hidden = name !== 'Mind map'
+  }
+  main.append(el('div', { class: 'bar' }, el('div', { class: 'tabs', role: 'tablist' }, tabs), mm.zoomBar), ...Object.values(panels))
+  show('Mind map')
   main.scrollTop = 0
-  requestAnimationFrame(() => drawLines(hood))
+  mm.start()
 }
 function renderOverview() {
   const main = document.getElementById('main'); main.replaceChildren()
-  main.append(el('h2', {}, `How the ${DATA.project} workflow fits together`), el('p', { class: 'lead' }, 'Every box in this page is a real file, or a rule, trigger row or hook entry inside one. Every link is a place where one file names another, with the line that names it. Pick a part on the left to see what uses it, what it uses, and why.'))
+  main.append(el('h2', {}, `How the ${DATA.project} workflow fits together`), el('p', { class: 'lead' }, 'Every box in this page is a real file, or a rule, trigger row or hook entry inside one. Every link is a place where one file names another, with the line that names it. Pick a part on the left to see what it does, when it is used and how it connects.'))
   const ov = el('div', { class: 'ov' })
   for (const k of kindOrder) {
     const ns = DATA.nodes.filter((n) => n.kind === k); if (!ns.length) continue
-    ov.append(el('div', { class: 'ovc', k, onclick: () => { state.kinds = new Set([k]); renderChips(); renderList() } }, el('div', { class: 'badge', k }, el('span', { class: 'dot' }), KINDS[k][0]), el('div', {}, el('b', {}, String(ns.length))), el('p', {}, KINDS[k][1])))
+    ov.append(el('div', { class: 'ovc', k, onclick: () => { state.open.add(k); renderList(); document.querySelector('.group.' + k)?.scrollIntoView({ block: 'start' }) } }, el('div', { class: 'badge', k }, el('span', { class: 'dot' }), KINDS[k][0]), el('div', {}, el('b', {}, String(ns.length))), el('p', {}, KINDS[k][1])))
   }
   main.append(ov)
   const top = (arr, f, n = 12) => [...arr].sort((a, b) => f(b) - f(a)).slice(0, n)
@@ -220,11 +335,10 @@ function route() {
   const id = decodeURIComponent(location.hash.slice(1))
   if (byId[id]) renderNode(byId[id]); else renderOverview()
   renderList()
-  document.querySelector('.row[aria-current="true"]')?.scrollIntoView({ block: 'nearest' })
+  document.querySelector('.group[open] .row[aria-current="true"]')?.scrollIntoView({ block: 'nearest' })
 }
 window.addEventListener('hashchange', route)
-window.addEventListener('resize', () => { const h = document.querySelector('.hood'); if (h) drawLines(h) })
-renderChips(); route()
+route()
 </script>
 </body>
 </html>

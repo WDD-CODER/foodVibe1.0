@@ -19,9 +19,15 @@ was shown: never read an older one as permission for later work.
 - One static HTML file per item, `plans/mockups/<NNN>/<id>.html`, that loads the project's real token stylesheet and nothing
   else of the app. Invented data only. It is a picture, not the code to paste: no scripts, frames, remote addresses or
   picture files (draw inline svg), so the approval covers all of it.
-- An existing piece looks as it does in the app. A difference by accident is not a request to change it.
+- An existing piece looks as it does in the app. A difference by accident is not a request to change it. The one case where
+  it is drawn differently on purpose is a restyle plan after a redesign: its row says `change` and names the piece.
 - Name every control in `does:`: what a click does, where a link goes, what is not clickable. Pictures hide this.
-- For a new look, show three looks of one page before you draw the rest.
+- For a new look of one page, show three looks of it before you draw the rest. The look of the whole app is chosen with
+  the design-direction skill (`.claude/skills/design-direction/SKILL.md`): three looks of a few basic pieces, picked with
+  `look: <id>`, which opens the stylesheets for writing that look until the Human's next message.
+- That skill's one clickable prototype (`.claude/sessions/design-direction/prototype.html`) is not a mockup: it holds a
+  script, so it is in no plan's `## Mockups`, on no approval sheet and in no commit, and it approves nothing. What the Human
+  agrees on it is written as words in the design file's Behaviour list.
 
 ## Show and approve
 

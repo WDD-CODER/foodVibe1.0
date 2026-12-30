@@ -6,7 +6,8 @@
  *   node scripts/mockups.mjs hear                                    the Human's message on stdin (the message hook runs it)
  *
  * The Human's words, each on a line of its own: `designs ok` (everything on the last sheet) · `design ok: 201, 202` ·
- * `no mockup needed` (opens the page files until the next message). `hear` is the only writer of `Mockups-approved:`, and
+ * `no mockup needed` (opens the page files until the next message) · `look: b` (a look picked on the design-direction
+ * sheet: the same, for writing that look). `hear` is the only writer of `Mockups-approved:`, and
  * only for a plan whose mockups are still what the sheet showed. An agent without message hooks pipes the Human's own
  * message into `hear` word for word; it never makes one up.
  */
@@ -19,6 +20,7 @@ import { mockupState, setPass, withApproval, SETTINGS, SHOWN } from './lib/mocku
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const WIDTHS = [].concat(["360x740","390x844","600x960","1024x768","1440x900"]).filter(Boolean)
 const SHEET = '.claude/sessions/mockups-sheet.html'
+const LOOKS_SHEET = '.claude/sessions/design-direction/sheet.html'
 const numberOf = (plan) => /(\d{1,4})(?:-[^\\/]*)?\.plan\.md$/.exec(plan)?.[1] ?? basename(plan)
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
 
@@ -67,8 +69,11 @@ export function hear(root, message, { settings = SETTINGS, today = new Date() } 
   if (builderMarker(root) || /^\s*<(?!pasted_content)/.test(message)) return ''
   const said = message.replace(/<pasted_content[\s\S]*?(<\/pasted_content[^>]*>|$)/g, '').replace(/```[\s\S]*?(```|$)/g, '')
   const small = /(?:^|[\s,.;:])no mockup needed\s*[.!]?\s*$/im.test(said)
-  setPass(root, small)
-  const out = small ? ['The Human said no mockup is needed: page files are open until their next message, for the change they describe.'] : []
+  // A look picked on the design-direction sheet (scripts/design-direction.mjs) is the yes for writing that look.
+  const look = !small && existsSync(join(root, LOOKS_SHEET)) ? /^\s*look:\s*([a-z0-9]+)\s*[.!]?\s*$/im.exec(said)?.[1] ?? null : null
+  setPass(root, small || Boolean(look))
+  const out = small ? ['The Human said no mockup is needed: page files are open until their next message, for the change they describe.']
+    : look ? [`The Human picked look ${look} on the design-direction sheet: page files are open until their next message, for writing that look and nothing else.`] : []
   const all = /^\s*designs ok\s*[.!]?\s*$/im.test(said)
   const named = [...said.matchAll(/^\s*design ok:\s*(\d{1,4}(?:\s*,\s*\d{1,4})*)\s*[.!]?\s*$/gim)].flatMap((m) => m[1].split(',').map((n) => Number(n)))
   if (!all && !named.length) return out.join('\n')

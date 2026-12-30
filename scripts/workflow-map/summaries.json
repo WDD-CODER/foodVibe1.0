@@ -1,0 +1,159 @@
+{
+  "command:done": {
+    "what": "Records that you checked a finished job yourself. It finds the matching open items and ticks them only after your yes, so nothing counts as finished just because the agent says so.",
+    "when": "After you tried the result and it works. You can also answer \"not yet\" or name the checks that failed.",
+    "checks": ["Finds the open to-do and plan items that match the job", "Ticks nothing before you validate", "Failed checks are fixed at once", "Lets you change which items are ticked"]
+  },
+  "command:fix-pr-checks": {
+    "what": "Repairs the automatic checks that failed on a pull request. It follows a fixed loop: read the failure, fix it, push and look again.",
+    "when": "When a pull request shows red checks.",
+    "checks": ["Works on the current branch's pull request", "Stops after two rounds instead of looping", "Follows the written fix procedure"]
+  },
+  "command:kit-feedback": {
+    "what": "Sends one general lesson back to the kit, so other projects benefit. It opens a pull request on the kit only after you have seen the text.",
+    "when": "When something went wrong in a way every project could hit.",
+    "checks": ["Writes the lesson in general terms", "Keeps project names, paths and code out", "Does a dry run first", "Asks for your yes before sending"]
+  },
+  "command:kit-learn": {
+    "what": "Reads what happened in recent runs and turns it into at most five problem cards. Your one-line reply decides what becomes a plan, a lesson or is dropped.",
+    "when": "In the kit's own project, when cards are waiting.",
+    "checks": ["Keeps a ledger of known problems", "Shows the trend", "Never more than five cards", "Waits for your decision before acting", "Says what is left for you"]
+  },
+  "command:map": {
+    "what": "Builds this page from the workflow files as they are now and opens it. No model reads anything, so it costs nothing and is always current.",
+    "when": "When you want to see how the parts fit together, or after changing them.",
+    "checks": ["Reads commands, skills, agents, hooks, rules, scripts and documents", "Keeps the page on this computer only", "Never reads secret files", "Opens in Chrome or your default browser"]
+  },
+  "command:orchestrate": {
+    "what": "Builds saved plans by itself, one after another or side by side, and collects them for a single merge. It tests first whether the run can start.",
+    "when": "When you want plans built while you do something else.",
+    "checks": ["Starts only after a dry run says it would start", "Survives crashes and rate limits", "Gathers the hand checks into one list at the end", "Runs the style check once per run", "Merges only when you say \"merge it\""]
+  },
+  "command:plan": {
+    "what": "Turns an idea into a written plan with clear checks before anything is built. It reviews its own draft as architect and product manager.",
+    "when": "Before building anything new or changing how something works.",
+    "checks": ["Looks for plans that already cover the same work", "Checks that named files really exist", "Limits which files the work may change", "Gives every goal a check", "Asks you only what is yours to decide"]
+  },
+  "command:review-it": {
+    "what": "Has several reviewers check finished work against its plan and reports the problems. It reports only and never fixes.",
+    "when": "After the work is built, before it is shared.",
+    "checks": ["Runs build, lint and tests", "Three finders look at the plan, bugs and project rules", "A verifier drops only disproved findings", "Gives one verdict", "Ticks nothing"]
+  },
+  "command:ship": {
+    "what": "Closes a job: checks it, saves it as a commit, sends it and follows it to the merge. Nothing is committed without your approval.",
+    "when": "When the job is done and you are ready to share it.",
+    "checks": ["Build and tests must pass first", "Reviews the change", "Shows the exact files before committing", "Keeps the branch up to date", "Opens a pull request only when the work is complete", "Saves lessons worth keeping"]
+  },
+  "command:take-plan": {
+    "what": "Claims one of the separate work folders for a plan, so several plans can be built side by side without mixing.",
+    "when": "When several plans are being built at the same time.",
+    "checks": ["Checks which folder you are in", "Refuses a plan whose prerequisites are not merged", "Gives each folder its own ports", "Shows the plan in short before work starts", "Starts the app only when needed"]
+  },
+  "command:validate-run": {
+    "what": "Tests that unattended runs still behave correctly, in a throwaway copy, and reports the verdict first.",
+    "when": "In the kit's own project, before a release.",
+    "checks": ["Offers a cheap fake mode and a real mode", "Prints the report exactly as produced", "Stops on a failure without fixing anything"]
+  },
+  "command:workflow-report": {
+    "what": "Writes a factual report of how the way of working went in this session, not of the feature. It feeds the next round of kit fixes.",
+    "when": "At the end of a session that had friction.",
+    "checks": ["Lists what ran, in order", "Quotes exact error texts", "Answers a fixed set of yes/no checks", "Ranks the proposed fixes"]
+  },
+
+  "skill:brief-detection": {
+    "what": "Notices when your message asks to build or change something, and asks how you want to handle it before doing anything. It also sets the method for fixing bugs.",
+    "when": "When you describe a feature, paste a plan or report a bug.",
+    "checks": ["Recognises a pasted plan", "Offers: refine it, plan it, or just discuss", "Bugs: find the cause first", "Bugs: write a failing test first", "Bugs: at most three tries"]
+  },
+  "skill:design-direction": {
+    "what": "Helps you choose how an app looks before it is built on. It asks a few questions, studies real products and draws three looks to pick from.",
+    "when": "Before the first screen is built, or for a redesign.",
+    "checks": ["Asks about users, devices and taste", "Shows findings before drawing", "Draws three clearly different looks", "Writes nothing before you pick", "Records the choice for later work"]
+  },
+  "skill:github-sync": {
+    "what": "Brings your copy of the project up to date and tells you what changed and what is open.",
+    "when": "At the start of a day or after time away. It runs only once a day.",
+    "checks": ["Pulls the newest changes", "Removes merged branches", "Lists open pull requests", "Summarises the state of the project"]
+  },
+  "skill:preflight": {
+    "what": "Checks that the surroundings are ready before work that needs the running app, so a missing server is not mistaken for a bug.",
+    "when": "Before opening the app, a browser check or a database query, and when something will not load.",
+    "checks": ["The app server answers on this folder's port", "The database is reachable", "You are not on the main branch"]
+  },
+  "skill:product-defaults": {
+    "what": "Keeps behaviours every screen should have, so you say them once and every later plan includes them.",
+    "when": "When you say something should always work a certain way, or repeat the same remark.",
+    "checks": ["Notices repeated remarks", "Only you can turn a default on", "Finds the existing piece that does it", "Adds it to later plans", "Lets a plan state an exception"]
+  },
+  "skill:save-plan": {
+    "what": "Saves an approved plan as a file in the project and publishes it, so another session can build it. A plan that is not on disk does not count.",
+    "when": "When you say \"save the plan\" or paste a big plan to be carried out.",
+    "checks": ["No duplicate: looks for a similar plan first", "Gives the plan the next free number", "Every task has a readable title", "Every goal has a way to check it", "Follows the architecture rules", "Confirms the plan really arrived online"]
+  },
+  "skill:styleqa": {
+    "what": "Measures how the screens look, then looks at screenshots, and writes one report of visual mistakes. It reports only.",
+    "when": "When you want a style check of a page, or to re-check after a fix.",
+    "checks": ["Starts the app if needed", "Measures spacing, overflow and style rules", "Reviews screenshots at several widths", "Sums up by severity"]
+  },
+  "skill:techdebt": {
+    "what": "Audits the code for leftovers that make later work harder and writes a dated report with a trend.",
+    "when": "Before a pull request, after a large feature, or nightly.",
+    "checks": ["Unused and repeated code", "Style-rule breaks", "Oversized files", "Unfinished TODO notes", "Security leftovers", "Trend over the last seven reports"]
+  },
+  "skill:worktree-setup": {
+    "what": "Creates or repairs the three separate work folders used to build plans side by side.",
+    "when": "Once at the start, or when a work folder is missing.",
+    "checks": ["Creates missing folders", "Installs what each needs", "Gives each its own port", "Copies the settings file it needs"]
+  },
+
+  "agent:git-agent": {
+    "what": "Looks at your changes and prepares the commit message and commands for you to run. It never changes anything itself.",
+    "when": "When you ask for help preparing a commit.",
+    "checks": ["Reads the state of the branch", "Suggests message and commands", "Never commits or pushes"]
+  },
+  "agent:orch-builder": {
+    "what": "Builds one plan on its own branch and reports the result with evidence. It never reviews or merges its own work.",
+    "when": "During an unattended run, once per plan.",
+    "checks": ["Writes only files the plan allows", "Writes real tests for the goals", "Runs every check", "Records the evidence", "Says when it is blocked"]
+  },
+  "agent:orch-check-bugs": {
+    "what": "Looks for real logic errors in the changed lines, each with an example that makes it fail.",
+    "when": "During a review, beside the two other finders.",
+    "checks": ["Changed lines only", "Gives file and line", "Names the input that breaks it", "Cannot edit anything"]
+  },
+  "agent:orch-check-plan": {
+    "what": "Compares the work with its plan: what is missing, what is extra and what contradicts it.",
+    "when": "During a review, beside the two other finders.",
+    "checks": ["Missing work", "Work nobody asked for", "Contradictions", "Proof by file and line"]
+  },
+  "agent:orch-check-rules": {
+    "what": "Checks the changed lines against the project's own rules and standards.",
+    "when": "During a review, beside the two other finders.",
+    "checks": ["Quotes the broken rule", "Knows the shared pieces that already exist", "Changed lines only"]
+  },
+  "agent:orch-security": {
+    "what": "Checks changes for security mistakes on sensitive files.",
+    "when": "Only when sign-in, secrets or other sensitive files changed.",
+    "checks": ["Reads the listed sensitive files", "Changed lines only", "Cannot run or edit anything"]
+  },
+  "agent:orch-ui": {
+    "what": "Looks in the running app at the screen checks a script could not pass.",
+    "when": "During a run, for screen checks that failed or cannot be scripted.",
+    "checks": ["Skips checks already passed", "One action per check", "Saves a screenshot each", "Never guesses a result"]
+  },
+  "agent:orch-verify": {
+    "what": "Tries to disprove each problem the finders reported, so you only see the real ones.",
+    "when": "After the three finders, before you see the list.",
+    "checks": ["Reads the code around each claim", "Drops a finding only with proof", "Scores how sure it is"]
+  },
+  "agent:run-tester": {
+    "what": "Uses the finished work the way you would, in a throwaway copy, and reports only faults it can reproduce.",
+    "when": "Once, near the end of an unattended run.",
+    "checks": ["Lists the ways it could be wrong", "Tries real and very large inputs", "Tries it a second time and after a stop", "Proves each fault with a script"]
+  },
+  "agent:styleqa-reviewer": {
+    "what": "Looks at screenshots of one page and writes down the visible style mistakes.",
+    "when": "During a style check.",
+    "checks": ["Reads images only, no code", "Uses a fixed list of visual checks", "Respects the project's theme"]
+  }
+}
