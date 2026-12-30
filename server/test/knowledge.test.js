@@ -83,6 +83,18 @@ describe('publicFacts', () => {
     expect(lines[7]).toBe(`[${menuLate._id}] menu: Q: ${menuLate.question} | A: שורה1 שורה2 | also asked: מה יש?; תפריט?`)
   })
 
+  it('plan 1029: marks a correction and puts corrections last, oldest first', async () => {
+    const late = item({ source: 'correction', topic: 'hours', createdAt: 900 })
+    const early = item({ source: 'correction', topic: 'other', createdAt: 800 })
+    const plain = item({ topic: 'other', createdAt: 950 })
+    await col().insertMany([late, early, plain])
+    const out = await publicFacts(testDb(), 'kb1')
+    expect(out.factIds).toEqual([plain._id, early._id, late._id])
+    const lines = out.text.split('\n')
+    expect(lines[0]).not.toContain('corrected by the business')
+    expect(lines[2]).toBe(`[${late._id}] hours: Q: ${late.question} | A: ${late.answer} (corrected by the business)`)
+  })
+
   it('with 200 approved items stays within 6,000 characters and cuts at a whole item', async () => {
     const many = Array.from({ length: 200 }, () => item({ answer: 'א'.repeat(300) }))
     await col().insertMany(many)

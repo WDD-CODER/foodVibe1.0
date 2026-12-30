@@ -14,7 +14,7 @@ const COUNTER_FROM = 1000
 
 /**
  * Plan 682 (R-14): a member types the right answer to a wrong assistant message and says what was wrong; the server
- * drafts a knowledge item for the owner. Nothing is sent to the guest.
+ * stores it as business information, live at once or as a draft for the owner (plan 1029). Nothing is sent to the guest.
  */
 @Component({
   selector: 'app-fix-answer-dialog',
@@ -41,8 +41,8 @@ export class FixAnswerDialogComponent {
   /** The wrong assistant message, quoted on top. */
   readonly quote = input('')
   readonly closed = output<void>()
-  /** The draft was stored; `drafted` is false when the model was unavailable. */
-  readonly saved = output<boolean>()
+  /** It was stored; `drafted` is false when the model was unavailable, `live` is true when the assistant uses it now. */
+  readonly saved = output<{ drafted: boolean; live: boolean }>()
 
   protected readonly answerMax = ANSWER_MAX
   protected readonly issueOptions = [
@@ -73,7 +73,7 @@ export class FixAnswerDialogComponent {
     this.failed_.set(false)
     const res = await this.data.fixAnswer(this.conversationId(), this.messageId(), this.answer_().trim(), this.issue_())
     this.busy_.set(false)
-    if (res.ok) this.saved.emit(res.drafted)
+    if (res.ok) this.saved.emit({ drafted: res.drafted, live: res.live })
     else this.failed_.set(true)
   }
 }

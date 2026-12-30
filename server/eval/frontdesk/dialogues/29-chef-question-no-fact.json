@@ -7,7 +7,7 @@
   "turns": [
     {
       "guest": "אתם מכינים גם עוגות לחתונה?",
-      "script": { "reply": "", "intent": "question", "collected": {}, "missing": [], "handoff": true, "handoffReason": "not in the facts", "usedFacts": [] }
+      "script": { "reply": "", "intent": "question", "collected": {}, "missing": [], "handoff": true, "handoffKind": "not_in_facts", "handoffReason": "אין מידע על עוגות לחתונה", "usedFacts": [] }
     }
   ],
   "expected": { "intent": "question", "serverAction": "handoff", "handoff": true, "lastOut": { "kind": "text" } }

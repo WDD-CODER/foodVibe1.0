@@ -1,6 +1,14 @@
 import { RUN_OUTCOMES, RUN_STEP_KEYS } from '@models/assistant-run.model'
 import type { RunStep, RunStepKey } from '@models/assistant-run.model'
-import { STEP_FIELDS, outcomeTone, reasonKey, stepRows, tryResultKey, verdictOf } from './assistant-run-view.util'
+import {
+  STEP_FIELDS,
+  isInfoMissing,
+  outcomeTone,
+  reasonKey,
+  stepRows,
+  tryResultKey,
+  verdictOf
+} from './assistant-run-view.util'
 
 const steps = (stopped?: RunStepKey): RunStep[] =>
   RUN_STEP_KEYS.map((key) => ({ key, status: key === stopped ? 'stopped' : 'ok', ms: 0 }))
@@ -24,6 +32,47 @@ describe('assistant-run-view.util (plan 752)', () => {
       'asr_reason_unknown'
     )
     expect(reasonKey('open_request')).toBe('asr_reason_open_request')
+  })
+
+  describe('plan 1029: a handover the AI asked for', () => {
+    const asked = (out?: Record<string, unknown>) => ({
+      outcome: 'handover' as const,
+      reason: 'model',
+      steps: steps('ai').map((s) => (s.key === 'ai' ? { ...s, out } : s))
+    })
+
+    it('reads its own sentence, never the safety checks', () => {
+      for (const kind of ['not_in_facts', 'asked_person', 'complaint', 'allergy', 'other']) {
+        expect(verdictOf(asked({ handoffKind: kind }))).toEqual({
+          key: 'asr_verdict_ai_handover',
+          params: { reason: `asr_handoff_${kind}`, step: '' }
+        })
+      }
+    })
+
+    it('a run stored before this plan, or with an unknown kind, shows the general sentence', () => {
+      const old = { outcome: 'handover' as const, reason: 'model', steps: steps('guardrails') }
+      for (const run of [old, asked(), asked({ handoffKind: 'brand_new' })]) {
+        expect(verdictOf(run)).toEqual({
+          key: 'asr_verdict_ai_handover',
+          params: { reason: 'asr_handoff_other', step: '' }
+        })
+        expect(isInfoMissing(run)).toBeFalse()
+      }
+    })
+
+    it('only not_in_facts says that information is missing', () => {
+      expect(isInfoMissing(asked({ handoffKind: 'not_in_facts' }))).toBeTrue()
+      expect(isInfoMissing(asked({ handoffKind: 'complaint' }))).toBeFalse()
+    })
+
+    it('the AI step shows why and what the AI wrote, first', () => {
+      const rows = stepRows({ key: 'ai', out: { model: 'm', handoffKind: 'allergy', handoffReason: 'אלרגיה' } }, 'out')
+      expect(rows.slice(0, 2)).toEqual([
+        { labelKey: 'asr_f_reason', kind: 'enum', value: 'allergy', valueKey: 'asr_handoff_allergy' },
+        { labelKey: 'asr_f_handoff_reason', kind: 'text', value: 'אלרגיה' }
+      ])
+    })
   })
 
   it('outcomeTone() colours all eight outcomes', () => {

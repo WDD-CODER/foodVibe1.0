@@ -5265,6 +5265,15 @@
     "kpi_low_stock_unknown": "לא הצלחנו לקרוא את המלאי",
     "kpi_low_stock_open": "לרשימת החוסרים",
     "stk_finalize_confirm": "סיום הספירה מעדכן את המלאי של כל מה שסומן ״נספר״, ואי אפשר לערוך או לבטל אותה אחר כך. לסיים?",
-    "client_merge_confirm_final": "כל האירועים, הבקשות וההזמנות של הלקוח יעברו ללקוח שבחרת, והלקוח הזה יימחק. אי אפשר לבטל מיזוג. להמשיך?"
+    "client_merge_confirm_final": "כל האירועים, הבקשות וההזמנות של הלקוח יעברו ללקוח שבחרת, והלקוח הזה יימחק. אי אפשר לבטל מיזוג. להמשיך?",
+    "ibx_fix_live": "התיקון נשמר, והעוזר כבר משתמש בו",
+    "asr_verdict_ai_handover": "העוזר העביר את השיחה לצוות: {reason}.",
+    "asr_handoff_not_in_facts": "התשובה לא נמצאת במידע על העסק",
+    "asr_handoff_asked_person": "האורח ביקש לדבר עם אדם",
+    "asr_handoff_complaint": "תלונה או בקשת החזר",
+    "asr_handoff_allergy": "עניין של אלרגיה שדורש אדם",
+    "asr_handoff_other": "ה-AI ביקש שאדם יענה",
+    "asr_f_handoff_reason": "מה ה-AI כתב",
+    "asr_add_info": "הוספת המידע"
   }
 }

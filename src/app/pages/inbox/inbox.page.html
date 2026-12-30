@@ -56,6 +56,7 @@
               <a
                 class="c-row-link ibx-name c-ellipsis"
                 [routerLink]="['/inbox', row._id]"
+                [queryParams]="filterQuery_()"
                 [attr.aria-current]="row._id === id_() ? 'true' : null"
                 >{{ nameOf(row) }}</a
               >
@@ -87,6 +88,7 @@
         <a
           class="c-btn-ghost--sm ibx-back"
           routerLink="/inbox"
+          [queryParams]="filterQuery_()"
           [attr.aria-label]="'back' | translatePipe"
           data-testid="inbox-back"
         >
@@ -201,7 +203,7 @@
       <app-empty-state messageKey="ibx_pick" icon="message-circle" />
       } @else if (threadFailed_() === 'not_found') {
       <app-empty-state messageKey="ibx_not_found" icon="message-circle" />
-      <a class="ibx-back-link" routerLink="/inbox">{{ 'back' | translatePipe }}</a>
+      <a class="ibx-back-link" routerLink="/inbox" [queryParams]="filterQuery_()">{{ 'back' | translatePipe }}</a>
       } @else if (threadFailed_() === 'failed') {
       <app-empty-state
         messageKey="ibx_load_failed"

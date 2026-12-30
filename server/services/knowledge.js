@@ -9,6 +9,10 @@ const { KNOWLEDGE_TOPICS } = require('../generated/schemas/entities')
 const { pickFacts, TITLE_MAX } = require('./fact-pick')
 const { ENGINE_DEFAULTS } = require('./assistant-engine-settings')
 
+/** Plan 1029: marks a member's correction, so that it wins over an older fact (the rule is in `frontdesk-prompt.js`). */
+const CORRECTED = '(corrected by the business)'
+const isCorrection = item => item.source === 'correction'
+
 /** The default budget; the turn passes the one in force as `budget` (plan 760). */
 const MAX_CHARS = ENGINE_DEFAULTS.factsMaxChars
 
@@ -41,7 +45,7 @@ const topicIndex = topic => {
 
 /** One knowledge item as its fact line, with what the picker scores it by. */
 function itemLine(item) {
-  const base = `[${item._id}] ${item.topic}: Q: ${oneLine(item.question)} | A: ${oneLine(item.answer)}`
+  const base = `[${item._id}] ${item.topic}: Q: ${oneLine(item.question)} | A: ${oneLine(item.answer)}${isCorrection(item) ? ` ${CORRECTED}` : ''}`
   const variations = Array.isArray(item.variations) ? item.variations.map(oneLine).filter(Boolean) : []
   return {
     id: String(item._id),
@@ -64,12 +68,14 @@ async function publicFacts(db, businessId, { query = '', context = '', budget = 
   const items = await db.collection('knowledgeItems')
     .find({ businessId, status: 'approved', visibility: 'public', deletedAt: { $exists: false } })
     .toArray()
+  // Corrections come last, oldest first, whatever their topic: "the later one wins" is then the newer one.
   items.sort((a, b) =>
-    topicIndex(a.topic) - topicIndex(b.topic) ||
+    Number(isCorrection(a)) - Number(isCorrection(b)) ||
+    (isCorrection(a) ? 0 : topicIndex(a.topic) - topicIndex(b.topic)) ||
     (a.createdAt ?? 0) - (b.createdAt ?? 0) ||
     (String(a._id) < String(b._id) ? -1 : String(a._id) > String(b._id) ? 1 : 0))
 
   return pickFacts({ core: profileLines(profile), items: items.map(itemLine), query, context, budget })
 }
 
-module.exports = { publicFacts, MAX_FACTS_CHARS: MAX_CHARS }
+module.exports = { publicFacts, CORRECTED, MAX_FACTS_CHARS: MAX_CHARS }

@@ -49,11 +49,26 @@ export const outcomeTone = (outcome: RunOutcome): OutcomeTone => TONES[outcome]
 export const reasonKey = (reason: string): string =>
   (RUN_REASONS as readonly string[]).includes(reason) ? `asr_reason_${reason}` : 'asr_reason_unknown'
 
+const HANDOFF_KINDS: readonly unknown[] = ['not_in_facts', 'asked_person', 'complaint', 'allergy', 'other']
+type RunHead = Pick<AssistantRunView, 'outcome' | 'reason' | 'steps'>
+
+/** Plan 1029: why the AI itself asked for a person, or `null` when it did not. A run stored earlier has no kind. */
+function handoffKindOf(run: RunHead): string | null {
+  if (run.outcome !== 'handover' || run.reason !== 'model') return null
+  const kind = run.steps.find((s) => s.key === 'ai')?.out?.['handoffKind']
+  return HANDOFF_KINDS.includes(kind) ? String(kind) : 'other'
+}
+
+/** Plan 1029: the assistant had no answer in the business information, so the owner can add it. */
+export const isInfoMissing = (run: RunHead): boolean => handoffKindOf(run) === 'not_in_facts'
+
 /** The one sentence on top of a run: its dictionary key and the keys that fill `{reason}` and `{step}`. */
-export function verdictOf(run: Pick<AssistantRunView, 'outcome' | 'reason' | 'steps'>): {
+export function verdictOf(run: RunHead): {
   key: string
   params: { reason: string; step: string }
 } {
+  const kind = handoffKindOf(run)
+  if (kind) return { key: 'asr_verdict_ai_handover', params: { reason: `asr_handoff_${kind}`, step: '' } }
   const stopped = run.steps.find((s) => s.status === 'stopped')
   return {
     key: `asr_verdict_${run.outcome}`,
@@ -126,6 +141,8 @@ export const STEP_FIELDS: Record<RunStepKey, { in: FieldDef[]; out: FieldDef[] }
   ai: {
     in: [],
     out: [
+      field('handoffKind', 'enum', 'asr_f_reason', 'asr_handoff_'),
+      field('handoffReason', 'text', 'asr_f_handoff_reason'),
       field('model', 'text', 'asr_f_model'),
       field('attempts', 'count', 'asr_f_attempts'),
       field('attempts', 'tries', 'asr_f_try_list'),
