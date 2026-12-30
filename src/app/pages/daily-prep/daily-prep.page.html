@@ -1,7 +1,7 @@
 <section class="c-page" dir="rtl">
   <app-page-header titleKey="daily_prep_title" />
 
-  <div class="c-chip-group" role="tablist">
+  <div class="c-chip-group" role="tablist" data-tour="daily-prep-days">
     @for (d of days; track d.day) {
     <button
       type="button"
@@ -28,6 +28,7 @@
   <app-loader />
   } @else if (!sheet_()) {
   <app-empty-state
+    data-tour="daily-prep-sheet"
     messageKey="daily_prep_empty"
     icon="list-checks"
     ctaLabelKey="daily_prep_create"

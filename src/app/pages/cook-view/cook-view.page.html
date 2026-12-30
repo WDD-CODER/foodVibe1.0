@@ -313,7 +313,7 @@
     <div class="cv-body">
       <!-- Ingredient pane -->
       <section class="cv-pane cv-ing-pane" #ingPane>
-        <h2 class="cv-pane-head">
+        <h2 class="cv-pane-head" data-tour="cook-ingredients">
           <lucide-icon name="flask-conical" [size]="18"></lucide-icon>
           {{ 'ingredients_index' | translatePipe }}
           <em class="cv-pane-count cv-num"
@@ -335,7 +335,7 @@
         <div class="cv-pane-inner">
           <!-- Quantity controls: multiplier chips (view mode) + counter + yield unit; hidden while scaled -->
           @if (!isScaledView_()) {
-          <div class="cv-scale-bar">
+          <div class="cv-scale-bar" data-tour="cook-scale">
             @if (!isEditMode_()) {
             <div class="cv-multiplier-chips">
               @for (chip of multiplierChips; track chip.factor) {

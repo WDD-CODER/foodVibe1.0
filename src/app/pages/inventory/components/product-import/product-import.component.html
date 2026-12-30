@@ -129,6 +129,7 @@
             </button>
             <button
               #uploadButton
+              data-tour="imp-file"
               type="button"
               class="c-btn-ghost import-photo-btn"
               data-testid="import-photo-upload"
@@ -142,6 +143,7 @@
               type="button"
               class="c-btn-primary"
               data-testid="import-parse"
+              data-tour="imp-parse"
               [disabled]="isParsing_() || isSaving_()"
               [appDisabledWhy]="!text_().trim() ? ('why_import_paste_first' | translatePipe) : null"
               (click)="parse()"

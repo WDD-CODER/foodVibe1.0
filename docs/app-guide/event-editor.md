@@ -8,7 +8,7 @@ modules: ["events"]
 roles: ["owner", "consultant", "staff"]
 processes: ["P30","P31","P32","P33","P34","P35","P36","P37","P38","P39","P59"]
 priority: 1
-live: false
+live: true
 ---
 
 # Event editor

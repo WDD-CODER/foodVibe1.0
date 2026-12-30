@@ -8,7 +8,7 @@ modules: ["frontdesk"]
 roles: ["owner", "consultant", "staff"]
 processes: ["P54", "P51"]
 priority: 1
-live: false
+live: true
 ---
 # Inbox
 The WhatsApp conversations with customers. People come here to see what the assistant answered and to take over.

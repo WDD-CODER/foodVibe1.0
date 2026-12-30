@@ -105,7 +105,12 @@
         </app-form-field>
       }
 
-      <app-form-field label="base_unit" labelStyle="caps" [error]="validationErrors_()['baseUnit'] || null">
+      <app-form-field
+        data-tour="pf-base-unit"
+        label="base_unit"
+        labelStyle="caps"
+        [error]="validationErrors_()['baseUnit'] || null"
+      >
         <app-custom-select
           formControlName="baseUnit"
           [options]="baseUnitOptions_()"
@@ -136,7 +141,7 @@
 
     <div class="form-section form-section--purchase border-top" formArrayName="purchaseOptions">
       <label class="section-header">
-        <button type="button" class="c-btn-ghost" (click)="addPurchaseOption()">
+        <button type="button" class="c-btn-ghost" data-tour="pf-units" (click)="addPurchaseOption()">
           <lucide-icon [size]="16" name="plus"></lucide-icon> {{ 'add_purchase_unit' | translatePipe }}
         </button>
       </label>
@@ -371,7 +376,7 @@
         </div>
       </div>
 
-      <div class="product-field collapsible-field">
+      <div class="product-field collapsible-field" data-tour="pf-waste">
         <div
           class="collapsible-field__content"
           [class.collapsible-field__content--hidden]="!isExpandedWasteYield_()"

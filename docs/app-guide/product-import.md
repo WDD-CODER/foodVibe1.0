@@ -8,7 +8,7 @@ modules: []
 roles: ["owner","consultant"]
 processes: ["P06","P08","P09"]
 priority: 1
-live: false
+live: true
 ---
 # Product import
 

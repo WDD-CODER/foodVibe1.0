@@ -8,7 +8,7 @@ modules: ["frontdesk"]
 roles: ["owner", "consultant", "staff"]
 processes: ["P52"]
 priority: 1
-live: false
+live: true
 ---
 # Bookings
 The day and week of bookings, and with table service the live room. People come here during service and to check a date.

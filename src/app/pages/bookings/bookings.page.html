@@ -32,7 +32,7 @@
         {{ 'bk_today' | translatePipe }}
       </button>
     </div>
-    <div class="bk-views c-cluster" role="tablist">
+    <div class="bk-views c-cluster" data-tour="bookings-views" role="tablist">
       @for (v of views_(); track v) {
       <button
         type="button"

@@ -8,7 +8,7 @@ modules: ["dish_analysis"]
 roles: ["owner","consultant","staff"]
 processes: ["P62","P05"]
 priority: 1
-live: false
+live: true
 ---
 
 # Daily prep

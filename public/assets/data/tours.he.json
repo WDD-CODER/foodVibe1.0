@@ -1,5 +1,87 @@
 [
   {
+    "id": "bookings",
+    "routes": [
+      "/bookings"
+    ],
+    "modules": [
+      "frontdesk"
+    ],
+    "readyAnchor": "bookings-views",
+    "steps": [
+      {
+        "anchor": null,
+        "title": "יומן ההזמנות",
+        "text": "כאן רואים את ההזמנות ומסמנים מי הגיע, סיים או לא הגיע."
+      },
+      {
+        "anchor": "bookings-views",
+        "title": "פעולות על שולחן",
+        "text": "בתצוגת ״חדר״ לוחצים על שולחן כדי להושיב, לבטל או להעביר.",
+        "module": "tables"
+      },
+      {
+        "anchor": "bookings-views",
+        "title": "השולחן מוכן",
+        "text": "ברשימת ההמתנה ״השולחן מוכן״ שולח הודעה אם יש לאורח שיחה פתוחה.",
+        "module": "tables"
+      }
+    ]
+  },
+  {
+    "id": "cook",
+    "routes": [
+      "/cook/:id"
+    ],
+    "readyAnchor": "cook-scale",
+    "steps": [
+      {
+        "anchor": null,
+        "title": "מצב בישול",
+        "text": "כאן מבשלים לפי המתכון: מסמנים מצרכים, עובדים לפי שלבים ומפעילים שעונים."
+      },
+      {
+        "anchor": "cook-scale",
+        "title": "כמה מכינים",
+        "text": "בוחרים כמות והכול מחושב מחדש. המתכון השמור לא משתנה.",
+        "side": "bottom"
+      },
+      {
+        "anchor": "cook-ingredients",
+        "title": "לפי מה שיש",
+        "text": "בחץ שליד מצרך מזינים כמה יש ממנו, והמתכון מותאם לכמות הזאת.",
+        "side": "bottom"
+      }
+    ]
+  },
+  {
+    "id": "daily-prep",
+    "routes": [
+      "/daily-prep"
+    ],
+    "modules": [
+      "dish_analysis"
+    ],
+    "readyAnchor": "daily-prep-days",
+    "steps": [
+      {
+        "anchor": null,
+        "title": "מה מכינים היום",
+        "text": "כאן רואים מה להכין, מסמנים מה מוכן ומעדכנים מה יש במלאי."
+      },
+      {
+        "anchor": "daily-prep-days",
+        "title": "מאיפה הכמויות",
+        "text": "הדף נבנה מ״כמויות יעד״ שבמלאי; בלי כמויות יעד אי אפשר ליצור אותו."
+      },
+      {
+        "anchor": "daily-prep-sheet",
+        "title": "יוצרים ואז סופרים",
+        "text": "אחרי יצירת הדף ממלאים ״במלאי״, והכמות להכנה מחושבת מחדש."
+      }
+    ]
+  },
+  {
     "id": "dashboard",
     "routes": [
       "/dashboard"
@@ -40,6 +122,73 @@
     ]
   },
   {
+    "id": "event-editor",
+    "routes": [
+      "/menu-intelligence",
+      "/menu-intelligence/:id"
+    ],
+    "modules": [
+      "events"
+    ],
+    "readyAnchor": "event-save",
+    "steps": [
+      {
+        "anchor": null,
+        "title": "תפריט האירוע",
+        "text": "כותבים את התפריט, ואחרי שמירה מנהלים מכאן את כל האירוע."
+      },
+      {
+        "anchor": "event-guests",
+        "title": "מספר האורחים",
+        "text": "הכמויות, ההזמנות והעלות מחושבות לפי המספר הזה."
+      },
+      {
+        "anchor": "event-save",
+        "title": "שמירה",
+        "text": "השמירה חוזרת לרשימה; בפתיחה מחדש מופיעים שלבי האירוע וכלים נוספים."
+      },
+      {
+        "anchor": "event-supplier-orders",
+        "title": "הזמנות לספקים",
+        "text": "רשימה לכל ספק לפי המנות, שאפשר לשמור כהזמנה ולשלוח לו."
+      },
+      {
+        "anchor": "event-pricing",
+        "title": "תמחור האירוע",
+        "text": "מזינים מחיר לסועד ורואים רווח ומחיר מינימלי ליעד.",
+        "ownerOnly": true
+      }
+    ]
+  },
+  {
+    "id": "inbox",
+    "routes": [
+      "/inbox",
+      "/inbox/:id"
+    ],
+    "modules": [
+      "frontdesk"
+    ],
+    "readyAnchor": "inbox-thread",
+    "steps": [
+      {
+        "anchor": null,
+        "title": "שיחות עם לקוחות",
+        "text": "כאן רואים את שיחות הוואטסאפ ואת התשובות של העוזר."
+      },
+      {
+        "anchor": "inbox-thread",
+        "title": "מי עונה",
+        "text": "״אני עונה״ עוצר את העוזר בשיחה, ו״החזרה לעוזר״ מחזיר אותו."
+      },
+      {
+        "anchor": "inbox-thread",
+        "title": "הודעה אמיתית",
+        "text": "״שליחה״ שולחת וואטסאפ ללקוח. אחרי 24 שעות אפשר רק הודעת תבנית."
+      }
+    ]
+  },
+  {
     "id": "inventory-list",
     "routes": [
       "/inventory/list"
@@ -70,6 +219,147 @@
         "text": "המחיר הוא ליחידת הבסיס, וממנו מחושבת עלות המתכונים.",
         "side": "bottom",
         "ownerOnly": true
+      }
+    ]
+  },
+  {
+    "id": "menu-library",
+    "routes": [
+      "/menu-library"
+    ],
+    "modules": [
+      "events"
+    ],
+    "readyAnchor": "menu-library-inquiry",
+    "steps": [
+      {
+        "anchor": null,
+        "title": "תפריטי אירוע",
+        "text": "כאן נמצאים כל האירועים, מהפנייה הראשונה ועד הסיום."
+      },
+      {
+        "anchor": "menu-library-inquiry",
+        "title": "פנייה חדשה",
+        "text": "רושמים לקוח שהתקשר עוד לפני שיש תפריט, והאירוע נפתח בשלב ״פנייה״."
+      },
+      {
+        "anchor": "menu-library-template",
+        "title": "מתבנית",
+        "text": "פותחים אירוע מתפריט שנשמר בעבר כתבנית משורת האירוע.",
+        "ownerOnly": true
+      },
+      {
+        "anchor": "menu-library-production",
+        "title": "ייצור משותף",
+        "text": "מאחדים כמה אירועים לרשימת קניות והכנות אחת."
+      }
+    ]
+  },
+  {
+    "id": "prep-day",
+    "routes": [
+      "/prep-sheets"
+    ],
+    "modules": [
+      "events"
+    ],
+    "readyAnchor": "prep-periods",
+    "steps": [
+      {
+        "anchor": null,
+        "title": "דפי הכנה",
+        "text": "כל הצוות מסמן כאן מה כבר הוכן, ורואים מי סימן ומתי."
+      },
+      {
+        "anchor": "prep-periods",
+        "title": "מה מופיע כאן",
+        "text": "רק אירועים שלחצו בהם בדפי ההכנה על ״שמירה כדף הכנה חי״."
+      }
+    ]
+  },
+  {
+    "id": "product-form",
+    "routes": [
+      "/inventory/add",
+      "/inventory/edit/:id"
+    ],
+    "readyAnchor": "pf-units",
+    "steps": [
+      {
+        "anchor": null,
+        "title": "כרטיס מוצר",
+        "text": "מה שנרשם כאן קובע איך המוצר מחושב בכל מתכון."
+      },
+      {
+        "anchor": "pf-base-unit",
+        "title": "יחידת בסיס",
+        "text": "המחיר הוא ליחידה הזאת, לכן כדאי לבדוק אותה לפני ששומרים.",
+        "side": "bottom",
+        "ownerOnly": true
+      },
+      {
+        "anchor": "pf-units",
+        "title": "יחידת רכש",
+        "text": "קונים בארגז או בשק? מוסיפים אותו ורושמים כמה יש בו.",
+        "side": "bottom"
+      },
+      {
+        "anchor": "pf-waste",
+        "title": "פחת וניצולת",
+        "text": "כאן רושמים כמה נזרק בניקוי, וזה משפיע על עלות המתכונים.",
+        "side": "top",
+        "ownerOnly": true
+      }
+    ]
+  },
+  {
+    "id": "product-import",
+    "routes": [
+      "/inventory/import"
+    ],
+    "readyAnchor": "imp-file",
+    "steps": [
+      {
+        "anchor": null,
+        "title": "מחירים בלי הקלדה",
+        "text": "מדביקים מחירון או מצלמים חשבונית, בודקים, ורק אז שומרים.",
+        "ownerOnly": true
+      },
+      {
+        "anchor": "imp-file",
+        "title": "קריאת חשבוניות",
+        "text": "אפשר להעלות כמה חשבוניות יחד, ושום דבר לא נשמר לפני הבדיקה.",
+        "side": "top",
+        "ownerOnly": true
+      },
+      {
+        "anchor": "imp-parse",
+        "title": "נתח",
+        "text": "הטקסט שהודבק הופך לטבלה לבדיקה, ועדיין לא נשמר דבר.",
+        "side": "top",
+        "ownerOnly": true
+      }
+    ]
+  },
+  {
+    "id": "receiving",
+    "routes": [
+      "/receiving/:id"
+    ],
+    "modules": [
+      "events"
+    ],
+    "readyAnchor": "receiving-header",
+    "steps": [
+      {
+        "anchor": null,
+        "title": "קבלת סחורה",
+        "text": "כל שורה כבר ממולאת במה שמצפים לקבל, ומשנים רק את מה ששונה."
+      },
+      {
+        "anchor": "receiving-header",
+        "title": "שמירת הקבלה",
+        "text": "״שמור קבלה״ מעדכן את המלאי, ואי אפשר לערוך או למחוק אחר כך."
       }
     ]
   },
@@ -109,6 +399,96 @@
         "title": "חותמת אישור",
         "text": "החותמת מסמנת מאושר. במתכון שמור היא גם שומרת מיד.",
         "side": "top"
+      }
+    ]
+  },
+  {
+    "id": "reorder",
+    "routes": [
+      "/inventory/reorder"
+    ],
+    "readyAnchor": "reorder-header",
+    "steps": [
+      {
+        "anchor": null,
+        "title": "הזמנה לפי המלאי",
+        "text": "ההצעה מחושבת מכמויות היעד, מספירת המלאי וממה שכבר בהזמנה."
+      },
+      {
+        "anchor": "reorder-header",
+        "title": "שליחה לספק",
+        "text": "״שליחה ב-WhatsApp״ מסמנת את ההזמנה כנשלחה, עוד לפני ששולחים בוואטסאפ."
+      }
+    ]
+  },
+  {
+    "id": "requests",
+    "routes": [
+      "/requests"
+    ],
+    "modules": [
+      "frontdesk"
+    ],
+    "readyAnchor": "requests-tabs",
+    "steps": [
+      {
+        "anchor": null,
+        "title": "בקשות מלקוחות",
+        "text": "כאן מחכות בקשות הלקוחות להחלטה: אישור, חסר מידע או דחייה."
+      },
+      {
+        "anchor": "requests-tabs",
+        "title": "מה עושה אישור",
+        "text": "אישור יוצר אירוע או הזמנה ביומן, ואין דרך לבטל את ההחלטה."
+      },
+      {
+        "anchor": null,
+        "title": "להודיע ללקוח",
+        "text": "״אישור״, ״דחייה״ ו״חסר מידע״ לא שולחים הודעה. פונים ללקוח בנפרד."
+      }
+    ]
+  },
+  {
+    "id": "stock-count",
+    "routes": [
+      "/inventory/count"
+    ],
+    "readyAnchor": "stock-count-finalize",
+    "steps": [
+      {
+        "anchor": null,
+        "title": "ספירת מלאי",
+        "text": "כאן סופרים מה יש באמת על המדפים, והטיוטה נשמרת מעצמה."
+      },
+      {
+        "anchor": "stock-count-areas",
+        "title": "אזורי אחסון",
+        "text": "מגדירים אזורים, ואז סופרים כל אזור בנפרד ולפי סדר המדפים.",
+        "ownerOnly": true
+      },
+      {
+        "anchor": "stock-count-finalize",
+        "title": "סיום ספירה",
+        "text": "מעדכנים את המלאי של מה שסומן ״נספר״, ואי אפשר לבטל."
+      }
+    ]
+  },
+  {
+    "id": "waste",
+    "routes": [
+      "/inventory/waste"
+    ],
+    "readyAnchor": "waste-save",
+    "steps": [
+      {
+        "anchor": null,
+        "title": "רישום פסולת",
+        "text": "כאן רושמים מה נזרק ולמה, ורואים מאיפה באה הפסולת."
+      },
+      {
+        "anchor": "waste-save",
+        "title": "ירידה מהמלאי",
+        "text": "שמירת פסולת של מוצר מורידה את הכמות מהמלאי; הכנה ומנה רק נרשמות."
       }
     ]
   }

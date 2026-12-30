@@ -8,7 +8,7 @@ modules: []
 roles: ["owner","consultant","staff"]
 processes: ["P01","P02","P04","P05","P09"]
 priority: 1
-live: false
+live: true
 ---
 # Product form
 
@@ -53,7 +53,7 @@ One product's name, units, price, suppliers and waste. A person comes here to ad
     {"anchor":null,"on":"src/app/pages/inventory/components/product-form/product-form.component.html:1 page","title":"כרטיס מוצר","text":"מה שנרשם כאן קובע איך המוצר מחושב בכל מתכון."},
     {"anchor":"pf-base-unit","on":"src/app/pages/inventory/components/product-form/product-form.component.html:108 base_unit field","title":"יחידת בסיס","text":"המחיר הוא ליחידה הזאת, לכן כדאי לבדוק אותה לפני ששומרים.","side":"bottom","ownerOnly":true},
     {"anchor":"pf-units","on":"src/app/pages/inventory/components/product-form/product-form.component.html:139 add purchase unit button","title":"יחידת רכש","text":"קונים בארגז או בשק? מוסיפים אותו ורושמים כמה יש בו.","side":"bottom"},
-    {"anchor":"pf-waste","on":"src/app/pages/inventory/components/product-form/product-form.component.html:431 waste heading","title":"פחת וניצולת","text":"כאן רושמים כמה נזרק בניקוי, וזה משפיע על עלות המתכונים.","side":"top"}
+    {"anchor":"pf-waste","on":"src/app/pages/inventory/components/product-form/product-form.component.html:431 waste heading","title":"פחת וניצולת","text":"כאן רושמים כמה נזרק בניקוי, וזה משפיע על עלות המתכונים.","side":"top","ownerOnly":true}
   ]
 }
 ```
