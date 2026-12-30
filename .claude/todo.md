@@ -331,3 +331,38 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 ### Plan 1040 — The client quote panel shows only to the owner, who alone may use it
 - [ ] A1: Render the quote panel only for the owner, the one role the server lets use it
 - [ ] A2: Correct the event guide page: the quote panel belongs to the owner alone
+
+### Plan 1041 — One shared rows piece: the values sit beside the name, first on two dashboard cards
+- [ ] A1: Add the shared rows classes, so a name and its values are drawn one way everywhere
+- [ ] A2: Move the price rises card onto the shared rows
+- [ ] A3: Move the diagnoses card onto the shared rows
+- [ ] A4: Register the piece and write its rule, so the next screen uses it and nobody builds a spread row again
+
+### Plan 1042 — Values beside the name on the inventory, receiving, import and platform screens
+- [ ] A1: Let a rows group stack on a tablet too
+- [ ] A2: Move the order-by-stock lines onto the rows piece
+- [ ] A3: Keep the receiving chip beside the name and stop the fields stretching
+- [ ] A4: Move the count conflicts onto the rows piece and keep a not-recognised line's controls beside its words
+- [ ] A5: Move the finished-count lines onto the rows piece
+- [ ] A6: Keep the area editor's remove buttons close to the names
+- [ ] A7: Keep a sales import link's controls beside the item name
+- [ ] A8: Keep an AI example's button right after its text
+- [ ] A9: Register the two modifiers
+
+### Plan 1043 — Values beside the name on the prep, production and cost screens
+- [ ] A1: Put the prep quantities beside their items
+- [ ] A2: Put the event ticks' details and the saved units' details beside their names
+- [ ] A3: Move the purchase and prep lines onto the shared rows
+- [ ] A4: Move the usage months onto the shared rows
+- [ ] A5: Move the price impact panel onto the shared rows
+- [ ] A6: Put the net cost beside its label
+
+### Plan 1044 — Venue, diagnosis, event panels, assistant and inbox: the values and controls sit beside the name
+- [ ] A1: Show the venue page rows with their values beside the name
+- [ ] A2: Keep each waiting invoice file beside its details
+- [ ] A3: Show each quote version with its values beside it
+- [ ] A4: Keep each dietary need beside its count
+- [ ] A5: Stop the event logistics fields stretching across the screen
+- [ ] A6: Keep the invoice batch controls beside their headings
+- [ ] A7: Keep the assistant steps from spreading across the screen
+- [ ] A8: Keep the inbox booking details beside the client
