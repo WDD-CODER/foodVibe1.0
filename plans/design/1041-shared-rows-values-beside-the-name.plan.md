@@ -57,6 +57,7 @@ public/assets/data/dictionary.json
 docs/brain/component-families.md
 docs/brain/inventory.md
 docs/agent/house-style.md
+scripts/test/style-709.test.mjs
 ```
 
 ## Read Scope
