@@ -8,7 +8,7 @@ modules: ["dish_analysis"]
 roles: ["owner","consultant","staff"]
 processes: ["P62","P05"]
 priority: 1
-live: false
+live: true
 ---
 
 # Daily prep
@@ -50,7 +50,7 @@ What the kitchen has to prepare today or tomorrow, by station. The team comes he
   "steps": [
     {"anchor":null,"on":"src/app/pages/daily-prep/daily-prep.page.html:1 page","title":"מה מכינים היום","text":"כאן רואים מה להכין, מסמנים מה מוכן ומעדכנים מה יש במלאי."},
     {"anchor":"daily-prep-days","on":"src/app/pages/daily-prep/daily-prep.page.html:4 day chips","title":"מאיפה הכמויות","text":"הדף נבנה מ״כמויות יעד״ שבמלאי; בלי כמויות יעד אי אפשר ליצור אותו."},
-    {"anchor":"daily-prep-sheet","on":"src/app/pages/daily-prep/daily-prep.page.html:30 empty state","title":"יוצרים ואז סופרים","text":"אחרי יצירת הדף ממלאים ״במלאי״, והכמות להכנה מחושבת מחדש."}
+    {"anchor":"daily-prep-sheet","on":"src/app/pages/daily-prep/daily-prep.page.html:21 .dp-sheet","title":"יוצרים ואז סופרים","text":"אחרי יצירת הדף ממלאים ״במלאי״, והכמות להכנה מחושבת מחדש."}
   ]
 }
 ```

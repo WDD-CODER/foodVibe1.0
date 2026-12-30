@@ -8,7 +8,7 @@ modules: ["events"]
 roles: ["owner", "consultant", "staff"]
 processes: ["P38", "P61"]
 priority: 1
-live: false
+live: true
 ---
 
 # Live prep sheets

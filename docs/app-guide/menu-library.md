@@ -8,7 +8,7 @@ modules: ["events"]
 roles: ["owner", "consultant", "staff"]
 processes: ["P30", "P31", "P40", "P41"]
 priority: 1
-live: false
+live: true
 ---
 
 # Event menus (menu library)

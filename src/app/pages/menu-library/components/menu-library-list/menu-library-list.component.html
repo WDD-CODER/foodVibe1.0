@@ -51,16 +51,27 @@
         >
       </button>
     }
-    <a class="c-btn-ghost" routerLink="/production-units" data-testid="production-units-link">
+    <a
+      class="c-btn-ghost"
+      routerLink="/production-units"
+      data-testid="production-units-link"
+      data-tour="menu-library-production"
+    >
       <lucide-icon name="clipboard-list" [size]="18"></lucide-icon>
       <span class="btn-label">{{ 'production_units' | translatePipe }}</span>
     </a>
-    <button type="button" class="c-btn-ghost" (click)="openInquiry()">
+    <button type="button" class="c-btn-ghost" data-tour="menu-library-inquiry" (click)="openInquiry()">
       <lucide-icon name="phone-incoming" [size]="18"></lucide-icon>
       <span class="btn-label">{{ 'new_inquiry' | translatePipe }}</span>
     </button>
     @if (isOwner_()) {
-      <button type="button" class="c-btn-ghost" data-testid="event-from-template" (click)="onFromTemplate()">
+      <button
+        type="button"
+        class="c-btn-ghost"
+        data-testid="event-from-template"
+        data-tour="menu-library-template"
+        (click)="onFromTemplate()"
+      >
         <lucide-icon name="bookmark" [size]="18"></lucide-icon>
         <span class="btn-label">{{ 'event_from_template' | translatePipe }}</span>
       </button>
