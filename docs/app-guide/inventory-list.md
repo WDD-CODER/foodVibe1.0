@@ -8,7 +8,7 @@ modules: []
 roles: ["owner","consultant","staff"]
 processes: ["P01","P02","P03","P04","P06","P07","P10"]
 priority: 1
-live: false
+live: true
 ---
 # Product list
 

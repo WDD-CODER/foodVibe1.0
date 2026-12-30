@@ -3,14 +3,18 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { Component, signal } from '@angular/core'
 import { discardPeriodicTasks, fakeAsync, TestBed, tick } from '@angular/core/testing'
 import { provideRouter, Router } from '@angular/router'
-import type { Config, Driver } from 'driver.js'
+import type { Config, Driver, PopoverDOM } from 'driver.js'
+import type { ModuleKey } from '@schemas/modules-pure'
 import { BusinessService } from '@services/business.service'
 import { LoggingService } from '@services/logging.service'
+import { ModuleService } from '@services/module.service'
 import { PermissionService } from '@services/permission.service'
 import { TranslationService } from '@services/translation.service'
 import { UserService } from '@services/user.service'
 import { User } from '@models/user.model'
+import { TourRegistryService } from './tour-registry.service'
 import { TOUR_DRIVER_LOADER, TourService } from './tour.service'
+import type { TourDef, TourStep } from './tour.types'
 
 @Component({ standalone: true, template: '' })
 class BlankComponent {}
@@ -20,9 +24,40 @@ const ALL = ['dash-setup', 'dash-products', 'dash-recipes', 'header-support', 'h
 /** Long enough for the wait to see the anchor and settle. */
 const SETTLED = 1500
 
+const step = (anchor: string | null, title: string, extra: Partial<TourStep> = {}): TourStep => ({
+  anchor,
+  title,
+  text: 'text',
+  ...extra
+})
+const DASHBOARD: TourDef = {
+  id: 'dashboard',
+  routes: ['/dashboard'],
+  notWithQuery: 'tab',
+  readyAnchor: 'dash-products',
+  steps: [
+    step(null, 'welcome'),
+    step('dash-setup', 'setup', { ownerOnly: true }),
+    step('dash-products', 'products'),
+    step('dash-recipes', 'recipes'),
+    step('header-support', 'support'),
+    step('header-guide', 'guide')
+  ]
+}
+/** A tour of two boxes, told apart by its id. */
+const boxes = (id: string, routes: string[], extra: Partial<TourDef> = {}): TourDef => ({
+  id,
+  routes,
+  readyAnchor: 'dash-products',
+  steps: [step(null, `${id}-1`), step(null, `${id}-2`)],
+  ...extra
+})
+
 describe('TourService (plan 1031)', () => {
   const user = signal<User | null>(null)
   const isStaff = signal(false)
+  const tours = signal<TourDef[]>([])
+  const modules = signal<ModuleKey[]>([])
   let configs: Config[]
   let destroy: () => void
   let elements: HTMLElement[]
@@ -64,6 +99,8 @@ describe('TourService (plan 1031)', () => {
     elements = []
     user.set({ ...OWNER })
     isStaff.set(false)
+    tours.set([DASHBOARD])
+    modules.set([])
     loadSetupStatus = jasmine.createSpy('loadSetupStatus').and.callFake(() => Promise.resolve({}))
     moves = jasmine.createSpyObj('driver', ['moveNext', 'movePrevious', 'refresh'])
     activeElement = undefined
@@ -74,8 +111,14 @@ describe('TourService (plan 1031)', () => {
       providers: [
         provideRouter([
           { path: 'dashboard', component: BlankComponent },
-          { path: 'inventory', component: BlankComponent }
+          { path: 'inventory', component: BlankComponent },
+          { path: '**', component: BlankComponent }
         ]),
+        { provide: TourRegistryService, useValue: { tours_: tours } },
+        {
+          provide: ModuleService,
+          useValue: { has: (key: ModuleKey) => modules().includes(key) }
+        },
         provideHttpClient(),
         provideHttpClientTesting(),
         { provide: UserService, useValue: { user_: user, _saveUserLocal: (u: User | null) => user.set(u) } },
@@ -176,7 +219,7 @@ describe('TourService (plan 1031)', () => {
     anchor('dash-products')
     anchor('dash-recipes', 0)
     open()
-    expect(titles()).toEqual(['tour_dash_welcome_title', 'tour_dash_products_title'])
+    expect(titles()).toEqual(['welcome', 'products'])
     discardPeriodicTasks()
   }))
 
@@ -234,7 +277,7 @@ describe('TourService (plan 1031)', () => {
     isStaff.set(true)
     ALL.forEach((name) => anchor(name))
     open()
-    expect(titles()).not.toContain('tour_dash_setup_title')
+    expect(titles()).not.toContain('setup')
     expect(titles().length).toBe(5)
     discardPeriodicTasks()
   }))
@@ -256,7 +299,7 @@ describe('TourService (plan 1031)', () => {
     anchor('dash-setup')
     answer()
     tick(SETTLED)
-    expect(titles()).toContain('tour_dash_setup_title')
+    expect(titles()).toContain('setup')
     discardPeriodicTasks()
   }))
 
@@ -350,6 +393,109 @@ describe('TourService (plan 1031)', () => {
     expect(service.isRunning_()).toBeTrue()
     open('/inventory', 0)
     expect(runningAtGuard).toBeFalse()
+    discardPeriodicTasks()
+  }))
+
+  /** The id of the tour that opens on a URL, or null when the URL has none. */
+  function tourAt(url: string): string | null {
+    configs = []
+    const service = open(url, 0)
+    void service.startForCurrentRoute()
+    tick()
+    const first = configs[0]?.steps![0].popover!.title ?? null
+    destroy()
+    return first && first.replace(/-1$/, '')
+  }
+
+  it('(plan 1033) a route matches segment by segment, :id any one segment, over the whole path', fakeAsync(() => {
+    tours.set([boxes('builder', ['/recipe-builder', '/recipe-builder/:id'])])
+    anchor('dash-products')
+    expect(tourAt('/recipe-builder')).toBe('builder')
+    expect(tourAt('/recipe-builder/r1?x=1')).toBe('builder')
+    expect(tourAt('/recipe-builder/r1/more')).toBeNull()
+    expect(tourAt('/recipe-builders')).toBeNull()
+    discardPeriodicTasks()
+  }))
+
+  it('(plan 1033) a tour with a query wins, then the one with fewer :id segments', fakeAsync(() => {
+    tours.set([
+      boxes('any', ['/menu/:id']),
+      boxes('new', ['/menu/new']),
+      boxes('meta', ['/menu/:id'], { query: 'tab=metadata' })
+    ])
+    anchor('dash-products')
+    expect(tourAt('/menu/new')).toBe('new')
+    expect(tourAt('/menu/m1')).toBe('any')
+    expect(tourAt('/menu/new?tab=metadata')).toBe('meta')
+    discardPeriodicTasks()
+  }))
+
+  it('(plan 1033) a query must be in the URL', fakeAsync(() => {
+    tours.set([boxes('meta', ['/dashboard'], { query: 'tab=metadata' })])
+    anchor('dash-products')
+    expect(tourAt('/dashboard')).toBeNull()
+    expect(tourAt('/dashboard?tab=other')).toBeNull()
+    expect(tourAt('/dashboard?tab=metadata&x=1')).toBe('meta')
+    discardPeriodicTasks()
+  }))
+
+  it('(plan 1033) with fewer than 2 steps of the user there is no tour and no button', fakeAsync(() => {
+    const owned = step(null, 'money', { ownerOnly: true })
+    const events = step(null, 'events', { module: 'events' })
+    tours.set([{ ...boxes('a', ['/dashboard']), steps: [step(null, 'intro'), owned, events] }])
+    isStaff.set(true)
+    anchor('dash-products')
+    const service = open()
+    expect(service.hasTourForRoute_()).toBeFalse()
+    expect(configs.length).toBe(0)
+    // The modules arrive: the step is the user's, and the look runs again.
+    modules.set(['events'])
+    TestBed.flushEffects()
+    tick(SETTLED)
+    expect(service.hasTourForRoute_()).toBeTrue()
+    expect(titles()).toEqual(['intro', 'events'])
+    discardPeriodicTasks()
+  }))
+
+  it('(plan 1033) the tour starts when the tours file arrives after the page', fakeAsync(() => {
+    tours.set([])
+    ALL.forEach((name) => anchor(name))
+    const service = open()
+    expect(service.hasTourForRoute_()).toBeFalse()
+    tours.set([DASHBOARD])
+    TestBed.flushEffects()
+    tick(SETTLED)
+    expect(configs.length).toBe(1)
+    discardPeriodicTasks()
+  }))
+
+  it('(plan 1033) "no tours for me" saves all', fakeAsync(() => {
+    ALL.forEach((name) => anchor(name))
+    const service = open()
+    const mark = spyOn(service, 'markSeen').and.callThrough()
+    const popover = {
+      wrapper: document.createElement('div'),
+      closeButton: document.createElement('button'),
+      nextButton: document.createElement('button'),
+      previousButton: document.createElement('button')
+    } as unknown as PopoverDOM
+    const render = configs[0].onPopoverRender as unknown as (...args: unknown[]) => void
+    render(popover, { driver: { isFirstStep: () => true, destroy } })
+    const never = Array.from(popover.wrapper.querySelectorAll('button')).find((b) => b.textContent === 'tour_never')!
+    never.click()
+    expect(mark.calls.first().args).toEqual([['all']])
+    expect(user()!.toursSeen).toContain('all')
+    discardPeriodicTasks()
+  }))
+
+  it('(plan 1033) all stops every auto-start; the header button still works', fakeAsync(() => {
+    user.set({ ...OWNER, toursSeen: ['all'] })
+    ALL.forEach((name) => anchor(name))
+    const service = open()
+    expect(configs.length).toBe(0)
+    void service.startForCurrentRoute()
+    tick()
+    expect(configs.length).toBe(1)
     discardPeriodicTasks()
   }))
 

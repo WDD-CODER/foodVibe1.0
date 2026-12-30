@@ -15,13 +15,15 @@ import { NavigationEnd, NavigationStart, Router } from '@angular/router'
 import { filter } from 'rxjs'
 import type { Config, DriveStep, Driver, PopoverDOM } from 'driver.js'
 import { LoggingService } from '@services/logging.service'
+import { ModuleService } from '@services/module.service'
 import { PermissionService } from '@services/permission.service'
 import { TranslationService } from '@services/translation.service'
 import { UserService } from '@services/user.service'
 import { environment } from '../../../environments/environment'
 import { User } from '@models/user.model'
 import { API } from '@services/http-storage.adapter'
-import { TOURS } from './tour-registry'
+import { TOUR_DATA_WATCHERS } from './tour-data-watchers'
+import { TourRegistryService } from './tour-registry.service'
 import type { TourDef, TourStep } from './tour.types'
 
 /** Loads the tour package on the first tour start, so it stays out of the initial bundle. Tests replace it. */
@@ -38,6 +40,31 @@ const MIN_STEPS = 2
 /** After a step changes the box is hidden while it moves: a second press of a double-click lands on the dimmed page. */
 const STEP_MOVE_MS = 500
 const FORCE_KEY = 'fv_tour_force'
+/** In `toursSeen`: the user asked for no tours, so none starts by itself, the ones added later too. */
+const NEVER = 'all'
+
+const selectorOf = (anchor: string) => `[data-tour="${anchor}"]`
+
+/** Segment by segment over the whole path; `:id` matches any one segment. */
+function pathMatches(route: string, path: string): boolean {
+  const wanted = route.split('/')
+  const given = path.split('/')
+  return (
+    wanted.length === given.length &&
+    wanted.every((part, i) => (part.startsWith(':') ? given[i] !== '' : part === given[i]))
+  )
+}
+
+function queryMatches(tour: TourDef, params: URLSearchParams): boolean {
+  if (tour.notWithQuery && params.has(tour.notWithQuery)) return false
+  return Array.from(new URLSearchParams(tour.query ?? '')).every(([key, value]) => params.get(key) === value)
+}
+
+/** Higher wins: a tour with a query over one without, then the one with fewer `:id` segments. */
+function rank(tour: TourDef, path: string): number {
+  const ids = tour.routes.filter((route) => pathMatches(route, path)).map((route) => route.split(':').length - 1)
+  return (tour.query ? 1000 : 0) - Math.min(...ids)
+}
 
 /** Plan 1031: the one guided-tour engine (a wrapper around driver.js). */
 @Injectable({ providedIn: 'root' })
@@ -45,6 +72,8 @@ export class TourService {
   private readonly router_ = inject(Router)
   private readonly userService_ = inject(UserService)
   private readonly permission_ = inject(PermissionService)
+  private readonly modules_ = inject(ModuleService)
+  private readonly registry_ = inject(TourRegistryService)
   private readonly translation_ = inject(TranslationService)
   private readonly logging_ = inject(LoggingService)
   private readonly http_ = inject(HttpClient)
@@ -54,7 +83,9 @@ export class TourService {
   private readonly url_ = signal(this.router_.url)
   private readonly running_ = signal(false)
   readonly isRunning_ = this.running_.asReadonly()
-  readonly hasTourForRoute_ = computed(() => this.tourFor_(this.url_()) !== null)
+  /** The current URL's tour, when at least 2 of its steps are this user's. */
+  private readonly current_ = computed(() => this.tourFor_(this.url_()))
+  readonly hasTourForRoute_ = computed(() => this.current_() !== null)
 
   /** Tours that already ran in this page load, per user: a failed save or the force flag never restarts one. */
   private readonly ran_ = new Set<string>()
@@ -88,16 +119,17 @@ export class TourService {
         this.driver_?.destroy()
         this.look_()
       })
-    // A silent sign-in, a new password and an accepted terms window bring no navigation.
+    // A silent sign-in, a new password, an accepted terms window, the tours file and the modules bring no navigation.
     effect(() => {
       this.userService_.user_()
+      this.current_()
       untracked(() => this.look_())
     })
   }
 
   /** Starts the current route's tour, seen or not. */
   async startForCurrentRoute(): Promise<void> {
-    const tour = this.tourFor_(this.url_())
+    const tour = this.current_()
     if (!tour) return
     this.cancelWait_()
     await this.start_(tour)
@@ -128,13 +160,17 @@ export class TourService {
   private tourFor_(url: string): TourDef | null {
     const [path, query = ''] = url.split('#')[0].split('?')
     const params = new URLSearchParams(query)
-    return (
-      TOURS.find(
-        (tour) =>
-          (path === tour.route || path.startsWith(`${tour.route}/`)) &&
-          !(tour.notWithQuery && params.has(tour.notWithQuery))
-      ) ?? null
-    )
+    const [best] = this.registry_
+      .tours_()
+      .filter((tour) => tour.routes.some((route) => pathMatches(route, path)) && queryMatches(tour, params))
+      .sort((one, other) => rank(other, path) - rank(one, path))
+    return best && this.userSteps_(best).length >= MIN_STEPS ? best : null
+  }
+
+  /** The steps that are the user's by role and by the business's modules. */
+  private userSteps_(tour: TourDef): TourStep[] {
+    const isStaff = this.permission_.isStaff_()
+    return tour.steps.filter((step) => !(step.ownerOnly && isStaff) && (!step.module || this.modules_.has(step.module)))
   }
 
   private mayAutoStart_(tour: TourDef): boolean {
@@ -142,7 +178,8 @@ export class TourService {
     if (!user || user.acting || user.mustChangePassword || !user.termsAcceptedVersion) return false
     if (this.ran_.has(this.ranKey_(tour)) || this.running_()) return false
     if (this.isForced_()) return true
-    return !navigator.webdriver && !(user.toursSeen ?? []).includes(tour.id)
+    const seen = user.toursSeen ?? []
+    return !navigator.webdriver && !seen.includes(tour.id) && !seen.includes(NEVER)
   }
 
   private ranKey_(tour: TourDef): string {
@@ -159,7 +196,7 @@ export class TourService {
 
   /** Begins waiting for the current route's tour when it may start by itself; one wait at a time. */
   private look_(): void {
-    const tour = this.tourFor_(this.url_())
+    const tour = this.current_()
     if (!tour || !this.mayAutoStart_(tour)) {
       this.cancelWait_()
       return
@@ -169,13 +206,14 @@ export class TourService {
     let missingMs = 0
     let readyTicks = 0
     let dataMs = 0
-    const hasData = tour.watchData && runInInjectionContext(this.injector_, tour.watchData)
+    const watch = TOUR_DATA_WATCHERS[tour.id]
+    const hasData = watch && runInInjectionContext(this.injector_, watch)
     const timer = setInterval(() => {
       if (!this.mayAutoStart_(tour)) {
         this.cancelWait_()
         return
       }
-      if (!this.sized_(tour.readyAnchor)) {
+      if (!this.sized_(selectorOf(tour.readyAnchor))) {
         readyTicks = 0
         missingMs += TICK_MS
         if (missingMs >= ANCHOR_TIMEOUT_MS) this.cancelWait_()
@@ -211,20 +249,19 @@ export class TourService {
   }
 
   private driveSteps_(tour: TourDef): DriveStep[] {
-    const isStaff = this.permission_.isStaff_()
-    return tour.steps.filter((step) => !(step.ownerOnly && isStaff)).flatMap((step) => this.driveStep_(step))
+    return this.userSteps_(tour).flatMap((step) => this.driveStep_(step))
   }
 
   /** The package step, or nothing when the step's anchor is not on the screen. */
   private driveStep_(step: TourStep): DriveStep[] {
-    const element = step.anchor === null ? null : this.sized_(step.anchor)
+    const element = step.anchor === null ? null : this.sized_(selectorOf(step.anchor))
     if (step.anchor !== null && !element) return []
     return [
       {
         ...(element && { element }),
         popover: {
-          title: this.translation_.translate(step.titleKey),
-          description: this.translation_.translate(step.textKey),
+          title: step.title,
+          description: step.text,
           ...(step.side && { side: step.side })
         }
       }
@@ -334,7 +371,7 @@ export class TourService {
     if (driver.isFirstStep()) {
       row.append(
         this.boxButton_('tour_never', () => {
-          this.markSeen(TOURS.map((tour) => tour.id))
+          this.markSeen([NEVER])
           driver.destroy()
         })
       )

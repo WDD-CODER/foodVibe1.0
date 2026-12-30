@@ -8,7 +8,7 @@ modules: []
 roles: ["owner","consultant","staff"]
 processes: ["P71","P68","P09"]
 priority: 3
-live: false
+live: true
 ---
 # Dashboard
 
@@ -54,7 +54,6 @@ The opening screen: how the business is doing, what is still to set up, and the 
     {"anchor":"dash-setup","on":"src/app/pages/dashboard/components/dashboard-overview/dashboard-overview.component.html:17 app-setup-checklist-card","title":"הקמת העסק","text":"כאן הצעדים הראשונים. כל צעד שתשלימו יסומן לבד.","side":"bottom","ownerOnly":true},
     {"anchor":"dash-products","on":"src/app/pages/dashboard/components/dashboard-overview/dashboard-overview.component.html:23 products tile","title":"המוצרים שלכם","text":"המוצרים הם הבסיס לכל מתכון. מכאן מוסיפים מוצר או פותחים את המלאי.","side":"bottom"},
     {"anchor":"fab-main","on":"src/app/core/components/hero-fab/hero-fab.component.html:48 fab-main button","title":"פעולות מהירות","text":"מאחורי הלהבה נמצאות הפעולות של העמוד, והן משתנות מעמוד לעמוד.","side":"top"},
-    {"anchor":"header-support","on":"src/app/core/components/header/header.component.html:85 support button","title":"משהו לא עובד?","text":"כאן מדווחים על בעיה, והיא מגיעה אלינו ישר.","side":"bottom"},
     {"anchor":"header-guide","on":"src/app/core/components/header/header.component.html:73 tour button","title":"הסיור תמיד כאן","text":"לחיצה כאן מפעילה שוב את הסיור של העמוד שבו אתם נמצאים.","side":"bottom"}
   ]
 }

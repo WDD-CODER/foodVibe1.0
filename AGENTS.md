@@ -41,6 +41,7 @@ Preserve across `/compact`: current plan number + branch, open todos, and any fa
 
 | Trigger | File |
 | --- | --- |
+| How is something done in the app; a new screen; a control that moves or changes its name | `docs/app-guide/README.md` (`node scripts/app-guide.mjs --check`) |
 | Before any Angular component class | `.claude/skills/angularComponentStructure/SKILL.md` |
 | Auth guards, interceptors, user services, HTTP CRUD, hashing/tokens in `auth-crypto.ts` | `.claude/skills/auth-and-logging/SKILL.md` |
 | New `pages/<x>/` or top-level subtree; files moved/deleted; before a PR that reshaped folders | `.claude/skills/breadcrumbs/SKILL.md` (+ `scripts/breadcrumbs-check.mjs`) |
