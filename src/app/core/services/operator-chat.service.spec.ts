@@ -99,6 +99,22 @@ describe('OperatorChatService (plan 1007)', () => {
   const picture = (name = 'a.png', type = 'image/png'): File => new File(['abc'], name, { type })
   const sentImage = { mimeType: 'image/png', base64: btoa('abc') }
 
+  it('names the fallback AI provider under its own answer only (plan 1026)', async () => {
+    const sent = chat.send('כמה ספקים יש לי?')
+    http.expectOne(TURN).flush({ reply: 'שניים', steps: [], model: 'm', fallbackProvider: 'gemini' })
+    await sent
+    expect(chat.fallbackProvider()).toBe('gemini')
+
+    await ask('ועוד?')
+    expect(chat.fallbackProvider()).toBeNull()
+
+    const again = chat.send('כמה?')
+    http.expectOne(TURN).flush({ reply: 'שניים', steps: [], model: 'm', fallbackProvider: 'gemini' })
+    await again
+    chat.clear()
+    expect(chat.fallbackProvider()).toBeNull()
+  })
+
   it('keeps one photo and sends it once', async () => {
     await chat.attach(picture())
     expect(chat.attachment()).toEqual({ name: 'a.png', mimeType: 'image/png' })

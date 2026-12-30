@@ -4,7 +4,8 @@
  *
  * A caller passes a neutral request (`neutral.js`) and gets a neutral answer; the adapter of the provider that
  * `provider-config.js` names translates both. This file holds what is the same for every provider: the model chain,
- * the daily quotas, the retries, the fallback, the caps, the allowance and the ledger row.
+ * the daily quotas, the retries, the fallback, the caps, the allowance and the ledger row. Plan 1026: a second provider
+ * (`AI_FALLBACK_PROVIDER`) answers what the main one cannot do, and once when the main one is down.
  *
  * Google's free tier gives each model its own daily bucket (20 to 500 calls/day on our key).
  * The admin orders the models (chain); every request makes exactly ONE model call, on the
@@ -24,6 +25,7 @@ const { isAiFeature } = require('../../constants/ai-features');
 const { recordAiUsage } = require('../ai-usage');
 const { capState } = require('../ai-cap');
 const config = require('./provider-config');
+const { isUnserved, mayFallBack } = require('./failover');
 const { reserveAiCall, isRealBusiness, isScanFeature } = require('../ai-allowance');
 
 const ADAPTERS = Object.freeze({
@@ -36,9 +38,18 @@ const ADAPTERS = Object.freeze({
 const KNOWN_MEDIA = Object.freeze(['image', 'audio', 'pdf']);
 
 /** The adapter in use; with an unknown provider the default one, so the model lists still answer (no call is made then). */
-function adapter() {
-  return ADAPTERS[config.provider() ?? config.DEFAULT_PROVIDER];
+function adapter(name = config.provider() ?? config.DEFAULT_PROVIDER) {
+  return ADAPTERS[name];
 }
+
+/** The provider in use that owns `model`, by its name; the main one when no name pattern fits. */
+function providerOf(model) {
+  const main = config.provider() ?? config.DEFAULT_PROVIDER;
+  return [main, config.fallbackProvider()].find(name => name && adapter(name).models.namePattern.test(model)) ?? main;
+}
+
+/** The provider of a ledger row: written only while there is a fallback, when a row could be of either. */
+const ledgerProvider = name => (config.fallbackProvider() ? name : undefined);
 
 const USAGE_COLLECTION = 'GEMINI_USAGE';
 
@@ -56,23 +67,23 @@ let loadPromise = null;
 // Chain + reset time
 // ---------------------------------------------------------------------------
 
-/** True when the server may call `model` at all. */
-function isCatalogModel(model) {
-  return adapter().models.catalog.includes(model);
+/** True when the server may call `model` of the provider at all. */
+function isCatalogModel(model, name) {
+  return adapter(name).models.catalog.includes(model);
 }
 
 /**
  * The chain before any admin choice: the catalog models of the models setting in its
  * order, else the whole catalog. Removed names in the setting are skipped.
  */
-function baseChain() {
-  const configured = [...new Set(config.configuredModels().filter(isCatalogModel))];
-  return configured.length > 0 ? configured : adapter().models.catalog;
+function baseChain(name) {
+  const configured = [...new Set(config.configuredModels(name).filter(model => isCatalogModel(model, name)))];
+  return configured.length > 0 ? configured : adapter(name).models.catalog;
 }
 
 /** Every model the admin may pick from — the fixed catalog, no runtime discovery. */
-function modelCatalog() {
-  return [...adapter().models.catalog];
+function modelCatalog(name) {
+  return [...adapter(name).models.catalog];
 }
 
 /** True for a model of a provider that is not in use now: nobody retired it. */
@@ -92,9 +103,9 @@ function removedModels() {
 }
 
 /** The list without a saved chain: the base chain on, the rest of the catalog off. */
-function baseSettings(catalog) {
-  const base = new Set(baseChain());
-  return [...baseChain(), ...catalog.filter(m => !base.has(m))].map(name => ({ name, enabled: base.has(name) }));
+function baseSettings(catalog, provider) {
+  const base = new Set(baseChain(provider));
+  return [...base, ...catalog.filter(m => !base.has(m))].map(name => ({ name, enabled: base.has(name) }));
 }
 
 /**
@@ -102,35 +113,35 @@ function baseSettings(catalog) {
  * catalog), then any catalog model the settings don't mention, off. Without settings: the
  * base chain on, the rest of the catalog off. Removed models are left out (removedModels).
  */
-function chainSettings() {
-  const catalog = modelCatalog();
+function chainSettings(provider) {
+  const catalog = modelCatalog(provider);
   // Plan 1020: a chain saved for another provider names none of these models; it counts as no saved chain.
   const saved = (adminSettings ?? []).filter(e => catalog.includes(e?.name));
-  if (saved.length === 0) return baseSettings(catalog);
+  if (saved.length === 0) return baseSettings(catalog, provider);
   const savedNames = new Set(saved.map(e => e.name));
   return [...saved, ...catalog.filter(m => !savedNames.has(m)).map(name => ({ name, enabled: false }))];
 }
 
 /** The ordered chain callAi walks: the admin's enabled models, else the base chain. Catalog only. */
-function modelChain() {
-  const enabled = chainSettings().filter(e => e.enabled).map(e => e.name);
-  return enabled.length > 0 ? enabled : baseChain();
+function modelChain(provider) {
+  const enabled = chainSettings(provider).filter(e => e.enabled).map(e => e.name);
+  return enabled.length > 0 ? enabled : baseChain(provider);
 }
 
 /** True when the model takes the medium ('image' | 'audio' | 'pdf'). */
 function modelTakes(model, medium) {
-  return adapter().models.takes(model, medium);
+  return adapter(providerOf(model)).models.takes(model, medium);
 }
 
 const isVisionModel = model => modelTakes(model, 'image');
 
 /** The model's free requests a day, or null when nobody knows. */
-const dailyBudgetOf = model => adapter().models.dailyBudgets[model] ?? null;
+const dailyBudgetOf = model => adapter(providerOf(model)).models.dailyBudgets[model] ?? null;
 
 /** Milliseconds the reset time zone is ahead of UTC at `date` (negative west of it). */
-function zoneOffsetMs(date) {
+function zoneOffsetMs(date, provider) {
   const parts = new Intl.DateTimeFormat('en-US', {
-    timeZone: adapter().capabilities.quotaTimeZone,
+    timeZone: adapter(provider).capabilities.quotaTimeZone,
     hourCycle: 'h23',
     year: 'numeric', month: 'numeric', day: 'numeric',
     hour: 'numeric', minute: 'numeric', second: 'numeric',
@@ -141,12 +152,12 @@ function zoneOffsetMs(date) {
 }
 
 /** The next midnight after `now` in the provider's quota time zone, when the free daily quotas reset. */
-function nextResetAt(now = new Date()) {
-  const local = new Date(now.getTime() + zoneOffsetMs(now));
+function nextResetAt(now = new Date(), provider = undefined) {
+  const local = new Date(now.getTime() + zoneOffsetMs(now, provider));
   const nextMidnightWall = Date.UTC(local.getUTCFullYear(), local.getUTCMonth(), local.getUTCDate() + 1);
-  const guess = nextMidnightWall - zoneOffsetMs(now);
+  const guess = nextMidnightWall - zoneOffsetMs(now, provider);
   // Re-read the offset at the guess so a DST change before midnight lands exactly on 00:00.
-  return new Date(nextMidnightWall - zoneOffsetMs(new Date(guess)));
+  return new Date(nextMidnightWall - zoneOffsetMs(new Date(guess), provider));
 }
 
 // ---------------------------------------------------------------------------
@@ -161,12 +172,13 @@ function todayKey(date = new Date()) {
 }
 
 /** The quota day: the calendar date in the provider's quota time zone. */
-function quotaDayKey(date = new Date()) {
-  return new Intl.DateTimeFormat('en-CA', { timeZone: adapter().capabilities.quotaTimeZone }).format(date); // "YYYY-MM-DD"
+function quotaDayKey(date = new Date(), provider = undefined) {
+  const { quotaTimeZone: timeZone } = adapter(provider).capabilities;
+  return new Intl.DateTimeFormat('en-CA', { timeZone }).format(date); // "YYYY-MM-DD"
 }
 
-function quotaDocId(date = new Date()) {
-  return `quota-${quotaDayKey(date)}`;
+function quotaDocId(date = new Date(), provider = undefined) {
+  return `quota-${quotaDayKey(date, provider)}`;
 }
 
 function usageCol() {
@@ -194,7 +206,7 @@ async function incrementUsage(model) {
     const now = new Date();
     await Promise.all([
       usageCol().updateOne({ _id: todayKey(now) }, { $inc: { count: 1 } }, { upsert: true }),
-      usageCol().updateOne({ _id: quotaDocId(now) }, { $inc: { [`calls.${encodeModelKey(model)}`]: 1 } }, { upsert: true }),
+      usageCol().updateOne({ _id: quotaDocId(now, providerOf(model)) }, { $inc: { [`calls.${encodeModelKey(model)}`]: 1 } }, { upsert: true }),
     ]);
   } catch {
     // don't crash the AI call over the counter
@@ -204,7 +216,7 @@ async function incrementUsage(model) {
 async function persistExhausted(model, resetAt, now) {
   try {
     await usageCol().updateOne(
-      { _id: quotaDocId(now) },
+      { _id: quotaDocId(now, providerOf(model)) },
       { $set: { [`exhausted.${encodeModelKey(model)}`]: resetAt.toISOString() } },
       { upsert: true }
     );
@@ -214,9 +226,9 @@ async function persistExhausted(model, resetAt, now) {
 }
 
 /** Today's quota doc, or {} when there is none or the DB is unreachable. */
-async function readQuotaDoc(now = new Date()) {
+async function readQuotaDoc(now = new Date(), provider = undefined) {
   try {
-    return (await usageCol().findOne({ _id: quotaDocId(now) })) ?? {};
+    return (await usageCol().findOne({ _id: quotaDocId(now, provider) })) ?? {};
   } catch {
     return {};
   }
@@ -230,13 +242,16 @@ function ensureLoaded() {
   if (!loadPromise) {
     loadPromise = (async () => {
       const now = new Date();
-      const [settings, doc] = await Promise.all([
+      const providers = config.providersInUse();
+      const [settings, ...docs] = await Promise.all([
         usageCol().findOne({ _id: SETTINGS_DOC_ID }),
-        usageCol().findOne({ _id: quotaDocId(now) }),
+        ...providers.map(name => usageCol().findOne({ _id: quotaDocId(now, name) })),
       ]);
       adminSettings = Array.isArray(settings?.models) ? settings.models : null;
-      const byKey = new Map([...modelCatalog(), ...adapter().models.imageOutput].map(m => [encodeModelKey(m), m]));
-      for (const [key, iso] of Object.entries(doc?.exhausted ?? {})) {
+      const byKey = new Map(providers
+        .flatMap(name => [...modelCatalog(name), ...adapter(name).models.imageOutput])
+        .map(m => [encodeModelKey(m), m]));
+      for (const [key, iso] of docs.flatMap(doc => Object.entries(doc?.exhausted ?? {}))) {
         const model = byKey.get(key);
         const resetAt = new Date(iso);
         if (!model || Number.isNaN(resetAt.getTime()) || resetAt <= now) continue;
@@ -279,7 +294,7 @@ function usableForFallback(model, now) {
 }
 
 function markExhausted(model, now) {
-  const resetAt = nextResetAt(now);
+  const resetAt = nextResetAt(now, providerOf(model));
   exhaustedUntil.set(model, resetAt);
   persistExhausted(model, resetAt, now);
   return resetAt;
@@ -398,7 +413,7 @@ function allExhausted(candidates) {
  * decides whether to send again on it. A requested model no longer in the catalog is refused
  * without a call (plan 412). `request.imageOutput` (plan 773) asks for a picture back: the call goes to
  * the adapter's picture models instead of the chain. Never throws. Returns:
- *   { kind: 'ok', model, answer }              (the neutral answer)
+ *   { kind: 'ok', model, answer }              (the neutral answer; with a fallback provider set also `provider`, who answered)
  *   { kind: 'not_configured' }                 (plan 1019: AI_PROVIDER names a provider the server has no adapter for; no call made)
  *   { kind: 'provider_not_ready', provider }   (plan 1021: the provider's adapter is only a placeholder; no call)
  *   { kind: 'unsupported' }                    (plan 1020: the provider takes no such medium or makes no pictures; no call)
@@ -412,7 +427,7 @@ function allExhausted(candidates) {
  */
 async function callAiInner({
   request, timeoutMs, log, eventPrefix, needsVision = false, needsMedia, imageAllowed = false, model: requested, usage, fallback = false, deadlineMs,
-  firstLimitMs, onCall,
+  firstLimitMs, onCall, on, once = false,
 }) {
   const imageOutput = request.imageOutput === true;
   let meter = true;
@@ -437,36 +452,39 @@ async function callAiInner({
     else if (process.env.VITEST) throw new Error('callAi: unknown needsMedia');
     else log.error({ event: 'ai.media.unknown', eventPrefix });
   }
-  if (!config.provider()) return { kind: 'not_configured' };
-  const notReady = config.notReadyProvider();
-  if (notReady) return { kind: 'provider_not_ready', provider: notReady };
-  if ((medium && !adapter().capabilities.media.includes(medium)) || (imageOutput && !adapter().capabilities.imageOutput)) {
+  if (!on) return { kind: 'not_configured' };
+  const apiKey = config.keyFor(usage?.businessId, on);
+  // Plan 1026: with a fallback, a main provider that has no key is not asked at all.
+  if (config.notReadyProvider(on) || (!apiKey && config.fallbackProvider())) return { kind: 'provider_not_ready', provider: on };
+  const { capabilities } = adapter(on);
+  if ((medium && !capabilities.media.includes(medium)) || (imageOutput && !capabilities.imageOutput)) {
     log.info({ event: 'ai.feature.unsupported', eventPrefix });
     return { kind: 'unsupported' };
   }
   await ensureLoaded();
-  if (typeof requested === 'string' && !isCatalogModel(requested)) {
+  if (typeof requested === 'string' && !isCatalogModel(requested, on)) {
     log.warn({ event: `${eventPrefix}.model_removed`, model: requested });
     return { kind: 'model_removed', model: requested };
   }
-  const apiKey = config.keyFor(usage?.businessId);
   const candidates = imageOutput
-    ? [...adapter().models.imageOutput]
-    : modelChain().filter(m => !medium || modelTakes(m, medium));
+    ? [...adapter(on).models.imageOutput]
+    : modelChain(on).filter(m => !medium || modelTakes(m, medium));
   const now = new Date();
   if (!firstUsable(candidates, now)) {
     if (medium && candidates.length === 0) log.warn({ event: 'ai.media.no_model', medium });
     return allExhausted(candidates);
   }
 
-  const model = candidates.includes(requested) ? requested : candidates[0];
+  const usable = once ? candidates.find(m => usableForFallback(m, now)) : null;
+  if (once && !usable) return allExhausted(candidates);
+  const model = usable ?? (candidates.includes(requested) ? requested : candidates[0]);
   // Plan 617: a business over its monthly token cap gets no request (C-AICAP). A ledger problem never blocks AI.
   const capId = usage?.businessId;
   if (typeof capId === 'string' && capId && capId !== '__platform__' && capId !== '__master__' && mongoose.connection.readyState === 1) {
     try {
       const state = await capState(mongoose.connection.db, capId, Date.now());
       if (state.over) {
-        if (meter) recordAiUsage({ usage, model, ok: false, errorCode: 'business_cap', latencyMs: 0, log });
+        if (meter) recordAiUsage({ usage, model, ok: false, provider: ledgerProvider(on), errorCode: 'business_cap', latencyMs: 0, log });
         log.info({ event: 'ai.cap.refused', feature: usage.feature });
         return { kind: 'business_cap', model, cap: state.cap, used: state.used };
       }
@@ -489,17 +507,22 @@ async function callAiInner({
   const reserved = await reserveAllowance(usage, log, now);
   if (reserved === 'scan_over') {
     // Plan 803: the business's invoice-scan number is spent; no request to the provider, nothing counted.
-    if (meter) recordAiUsage({ usage, model, ok: false, errorCode: 'ai_scan_allowance_exhausted', latencyMs: 0, log });
+    if (meter) recordAiUsage({ usage, model, ok: false, provider: ledgerProvider(on), errorCode: 'ai_scan_allowance_exhausted', latencyMs: 0, log });
     log.info({ event: 'ai.scan_allowance.refused', feature: usage.feature });
     return { kind: 'scan_allowance_exhausted', model, renewsOn: usage.allowance.renewsOn };
   }
   if (reserved === 'over') {
-    if (meter) recordAiUsage({ usage, model, ok: false, errorCode: 'ai_budget_exhausted', latencyMs: 0, log });
+    if (meter) recordAiUsage({ usage, model, ok: false, provider: ledgerProvider(on), errorCode: 'ai_budget_exhausted', latencyMs: 0, log });
     log.info({ event: 'ai.allowance.refused', feature: usage.feature });
     const scope = usage.allowance?.overScope === 'business' ? 'business' : 'user';
     return scope === 'business'
       ? { kind: 'ai_budget_exhausted', model, scope, renewsOn: usage.allowance.renewsOn }
       : { kind: 'ai_budget_exhausted', model, scope };
+  }
+
+  if (once) {
+    const limit = Math.min(timeoutMs, deadlineMs ?? Infinity);
+    return callOnce({ model, request, timeoutMs: limit, log, eventPrefix, apiKey, usage, meter, candidates, now, onCall });
   }
 
   // Plan 614: a failure that goes away by itself (the provider overloaded or unavailable, a dropped connection) is
@@ -523,13 +546,43 @@ async function callAiInner({
 }
 
 /**
+ * Plan 1026: the main provider, then the fallback one (`mayFallBack`). A feature the main provider lacks is asked of the
+ * fallback as of any provider; a main provider that is down is answered by ONE call to the fallback, and when that call
+ * fails too the main provider's failure stands. A caller that must not mix the two inside one conversation (the operator
+ * assistant) says which one with `pinned`: 'main' or 'fallback'. With no fallback set nothing here changes a result.
+ */
+async function callProviders({ pinned, ...options }) {
+  const main = config.provider();
+  const spare = config.fallbackProvider();
+  if (!spare) return callAiInner({ ...options, on: main });
+  const { deadlineMs, model, log, eventPrefix } = options;
+  const run = async (on, extra) => {
+    // The member's chosen model may be one of the other provider: here it is no choice, not a removed model.
+    const other = on === main ? spare : main;
+    const chosen = typeof model === 'string' && isCatalogModel(model, other) ? undefined : model;
+    const result = await callAiInner({ ...options, model: chosen, on, ...extra });
+    return result.kind === 'ok' ? { ...result, provider: on } : result;
+  };
+  if (pinned === 'fallback') return run(spare, { once: true });
+  const startedAt = Date.now();
+  const first = await run(main);
+  if (pinned === 'main' || !mayFallBack(first)) return first;
+  const left = typeof deadlineMs === 'number' ? deadlineMs - (Date.now() - startedAt) : undefined;
+  if (left < MIN_CALL_MS) return first;
+  log.warn({ event: 'ai.provider.fallback', eventPrefix, from: main, to: spare, kind: first.kind, status: first.status });
+  if (isUnserved(first)) return run(spare, { deadlineMs: left });
+  const second = await run(spare, { once: true, deadlineMs: left });
+  return second.kind === 'ok' ? second : first;
+}
+
+/**
  * The public entry. Plan 803: every 429 that means "the free daily model quota" (`model_exhausted`, `all_exhausted`)
  * says whether the call was an invoice scan, so the screen can show the scan's own busy-today message. Set here once,
  * so no result path (early, fallback, retry loop) misses it. See callAiInner for the result kinds; also
  * `{ kind: 'scan_allowance_exhausted', model, renewsOn }` (plan 803: the business's scan number is spent; no call made).
  */
 async function callAi(options) {
-  const result = await callAiInner(options);
+  const result = await callProviders(options);
   if (result && (result.kind === 'model_exhausted' || result.kind === 'all_exhausted')) {
     return { ...result, scan: isScanFeature(options?.usage?.feature) };
   }
@@ -599,7 +652,7 @@ async function slowTarget(candidates, current, now) {
   if (!next || next === current) return null;
   const budget = dailyBudgetOf(next) ?? 0;
   if (budget < SLOW_SWITCH_MIN_BUDGET) return null;
-  const used = (await readQuotaDoc(now)).calls?.[encodeModelKey(next)] ?? 0;
+  const used = (await readQuotaDoc(now, providerOf(next))).calls?.[encodeModelKey(next)] ?? 0;
   return used >= budget * SLOW_SWITCH_BUDGET_SHARE ? null : next;
 }
 
@@ -634,7 +687,7 @@ async function callWithFallback({
       next = result.nextModel;
       wait = 0;
     } else if (isGone(result)) {
-      const resetAt = nextResetAt(new Date());
+      const resetAt = nextResetAt(new Date(), providerOf(current));
       goneUntil.set(current, resetAt);
       log.warn({ event: 'ai.model.gone', model: current, resetAt: resetAt.toISOString() });
       next = nextUsableAfter(candidates, current, new Date());
@@ -677,9 +730,10 @@ async function callOnce({
   model, request, timeoutMs, log, eventPrefix, apiKey, usage, meter, candidates, now, slowLimit = false, onCall,
 }) {
   const startedAt = Date.now();
+  const provider = providerOf(model);
   const record = (ok, errorCode, tokens) => {
     if (!meter) return;
-    recordAiUsage({ usage, model, ok, errorCode, tokens, request, latencyMs: Date.now() - startedAt, log });
+    recordAiUsage({ usage, model, provider: ledgerProvider(provider), ok, errorCode, tokens, request, latencyMs: Date.now() - startedAt, log });
   };
   /** Plan 754: every way out tells `onCall` about this call. */
   const done = result => {
@@ -696,7 +750,7 @@ async function callOnce({
     return result;
   };
 
-  const { buildRequest, parseResponse, classifyError } = adapter();
+  const { buildRequest, parseResponse, classifyError } = adapter(provider);
   const { url, headers, body } = buildRequest(request, { model, apiKey });
   await incrementUsage(model);
   log.info({ event: `${eventPrefix}.gemini_call`, model });
@@ -762,7 +816,7 @@ function resetForTests() {
   adminSettings = null;
   loadPromise = null;
   config.resetForTests();
-  adapter().resetForTests();
+  for (const one of Object.values(ADAPTERS)) one.resetForTests();
 }
 
 /** Test-only: set the admin's chain without Mongo. */

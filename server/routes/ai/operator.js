@@ -6,6 +6,7 @@
 // Plan 1014: the steps of a plan carry their display fields, a turn links to the page of an action that is off, and
 // /undo also takes the id of the step the button stands next to.
 // Plan 1018: a turn may carry one photo, sent to a vision model in every round; it is never stored or logged.
+// Plan 1026: a turn the fallback AI provider answered carries its name, `fallbackProvider`.
 // ai.js requires this file before it sets its own module.exports, so respondFromAiFailure, usageOf and
 // requestedModel are read with require('../ai') INSIDE the handler, never at the top of this file.
 const { Router } = require('express');
@@ -13,7 +14,7 @@ const { verifyToken } = require('../../middleware/auth');
 const { badRequest } = require('../../middleware/validate');
 const { createRateLimiter, userOrIpKey } = require('../../middleware/rate-limit');
 const { callAi } = require('../../services/ai/ai-client');
-const { hasAiKey } = require('../../services/ai/provider-config');
+const { hasAiKey, fallbackProvider } = require('../../services/ai/provider-config');
 const { createApiCaller, defaultBaseUrl } = require('../../services/operator-api');
 const { createWriteCaller } = require('../../services/operator-write-api');
 const { confirmPlan, logHooks } = require('../../services/operator-confirm');
@@ -58,8 +59,11 @@ const operatorLimiter = createRateLimiter({
   message: 'Too many AI requests, please try again later',
 });
 
-/** The one place of the operator assistant that calls the model. No `fallback`: the user picks the next model. */
-function askOperatorModel(req, request, { image } = {}) {
+/**
+ * The one place of the operator assistant that calls the model. No `fallback`: the user picks the next model. `pinned`:
+ * the one provider of this turn, so two providers never answer inside one turn (plan 1026).
+ */
+function askOperatorModel(req, request, { image, pinned } = {}) {
   const { usageOf, requestedModel } = require('../ai');
   return callAi({
     request,
@@ -68,6 +72,7 @@ function askOperatorModel(req, request, { image } = {}) {
     eventPrefix: 'operator.turn',
     usage: { ...usageOf(req), feature: 'operator_turn' },
     model: requestedModel(req),
+    pinned,
     ...(image && { needsMedia: 'image' }),
   });
 }
@@ -83,17 +88,20 @@ router.post('/turn', gate, verifyToken, operatorLimiter, async (req, res) => {
   const started = Date.now();
   let modelCalls = 0;
   let asked = [];
+  const spare = fallbackProvider();
+  const askPinned = pinned => request => {
+    modelCalls += 1;
+    asked = request.messages;
+    return askOperatorModel(req, request, { image, pinned });
+  };
   const api = createApiCaller({ baseUrl: defaultBaseUrl(), authorization: req.headers.authorization, requestId: req.id });
   const { image } = parsed.data;
   try {
     const turn = await runOperatorTurn({
       messages: parsed.data.messages,
       image,
-      ask: request => {
-        modelCalls += 1;
-        asked = request.messages;
-        return askOperatorModel(req, request, { image });
-      },
+      ask: askPinned('main'),
+      ...(spare && { askFallback: askPinned('fallback') }),
       api,
       log: req.log,
       user: req.user,
@@ -106,7 +114,7 @@ router.post('/turn', gate, verifyToken, operatorLimiter, async (req, res) => {
       event: 'operator.turn.ok', steps: turn.steps.length, modelCalls, hasImage: Boolean(image),
       ms: Date.now() - started,
     });
-    const { reply, steps, model, plan, proposal, undo, undoTargetStepId } = turn;
+    const { reply, steps, model, plan, proposal, undo, undoTargetStepId, byFallback } = turn;
     await actionLog.logProposals({
       user: req.user,
       plan,
@@ -125,6 +133,7 @@ router.post('/turn', gate, verifyToken, operatorLimiter, async (req, res) => {
       ...(proposal && { proposal: shown.steps[0] }),
       ...(undo && { undo }),
       ...(links.length > 0 && { links }),
+      ...(byFallback && { fallbackProvider: spare }),
     });
   } catch (err) {
     req.log.error({ err, event: 'operator.turn.failed' });

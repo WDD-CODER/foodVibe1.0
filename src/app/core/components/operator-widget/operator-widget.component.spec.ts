@@ -52,7 +52,8 @@ const WORDS: Record<string, string> = {
   op_link: 'לעבור ל{label}',
   why_busy: 'הפעולה רצה כרגע',
   op_error_generic: 'העוזר לא הצליח לענות. נסו שוב.',
-  ai_model_switch_to: 'עבור ל-{model}'
+  ai_model_switch_to: 'עבור ל-{model}',
+  ai_answered_by_fallback: 'ענה ספק הגיבוי ({{provider}})'
 }
 
 const CREATE: OperatorProposal = {
@@ -107,6 +108,7 @@ describe('OperatorWidgetComponent (plan 1009)', () => {
   const result = signal<OperatorPlanResult | null>(null)
   const isUndoing = signal(false)
   const links = signal<OperatorTurnLink[]>([])
+  const fallbackProvider = signal<string | null>(null)
   const attachment = signal<OperatorAttachment | null>(null)
   const navigateByUrl = jasmine.createSpy('navigateByUrl')
   const canRetry = signal(false)
@@ -130,6 +132,7 @@ describe('OperatorWidgetComponent (plan 1009)', () => {
     result.set(null)
     isUndoing.set(false)
     links.set([])
+    fallbackProvider.set(null)
     attachment.set(null)
     navigateByUrl.calls.reset()
     canRetry.set(false)
@@ -168,6 +171,7 @@ describe('OperatorWidgetComponent (plan 1009)', () => {
             result,
             isUndoing,
             links,
+            fallbackProvider,
             attachment
           }
         },
@@ -524,6 +528,16 @@ describe('OperatorWidgetComponent (plan 1009)', () => {
     expect(all('op-result-line').map((line) => line.getAttribute('data-undone'))).toEqual([null, 'true', null, null])
     expect(all('op-result-line')[1].textContent).toContain('בוטל: דנה כהן')
     expect(document.activeElement).toBe(box())
+  })
+
+  it('says under the answer that the fallback AI provider gave it', () => {
+    messages.set([{ id: 'a', role: 'assistant', text: 'שניים', at: 1 }])
+    fixture.detectChanges()
+    const note = () => fixture.nativeElement.querySelector('[data-testid="op-fallback-note"]') as HTMLElement | null
+    expect(note()).toBeNull()
+    fallbackProvider.set('gemini')
+    fixture.detectChanges()
+    expect(note()?.textContent?.trim()).toBe('ענה ספק הגיבוי (Gemini)')
   })
 
   it('an action that is off links to its page and keeps the widget open', () => {
