@@ -6742,6 +6742,30 @@
       "params": [],
       "refs": [],
       "notes": "Plan 1019: fails on AI provider words outside server/services/ai/"
+    },
+    {
+      "path": ".claude/skills/design-direction/SKILL.md",
+      "tier": "project",
+      "action": "stay",
+      "params": [],
+      "refs": [],
+      "notes": "Installed by kit-sync (.kit/install.json, managed, kit 3.16.0). Classified project/stay here so the kit-owned list stays as is."
+    },
+    {
+      "path": "scripts/design-direction.mjs",
+      "tier": "project",
+      "action": "stay",
+      "params": [],
+      "refs": [],
+      "notes": "Installed by kit-sync (.kit/install.json, managed, kit 3.16.0). Classified project/stay here so the kit-owned list stays as is."
+    },
+    {
+      "path": "scripts/workflow-map/summaries.json",
+      "tier": "project",
+      "action": "stay",
+      "params": [],
+      "refs": [],
+      "notes": "Installed by kit-sync (.kit/install.json, managed, kit 3.16.0). Classified project/stay here so the kit-owned list stays as is."
     }
   ]
 }

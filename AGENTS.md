@@ -46,6 +46,7 @@ Preserve across `/compact`: current plan number + branch, open todos, and any fa
 | New `pages/<x>/` or top-level subtree; files moved/deleted; before a PR that reshaped folders | `.claude/skills/breadcrumbs/SKILL.md` (+ `scripts/breadcrumbs-check.mjs`) |
 | Before any `.scss` / `.css` edit in `src/` | `.claude/skills/cssLayer/SKILL.md` |
 | Before creating any new component, util, pipe, service or `.c-*` class → find its family, climb the decision ladder | `docs/agent/standards-reuse.md` + `docs/brain/component-families.md` (`scripts/reuse-lint.mjs`) |
+| New app with a screen, "new look", "redesign", or the first page while no design is set | `.claude/skills/design-direction/SKILL.md` (`node scripts/design-direction.mjs status`) |
 | Building or changing UI or a shared util | `docs/brain/inventory.md`, then `docs/agent/standards-reuse.md` |
 | Adding a page, a route, or a panel / popup / section on a page | `docs/agent/house-style.md` (its page recipe) + `.interface-design/system.md` (the look; "Depth" wins) + `docs/agent/plan-checks.md` → Page recipe |
 | New dropdown / search picker, or changing one → follow the add-option rule (incl. keyboard) | `docs/agent/standards-domain.md` → Add-option rule |
