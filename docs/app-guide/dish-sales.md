@@ -8,7 +8,7 @@ modules: ["dish_analysis"]
 roles: ["owner","consultant"]
 processes: ["P64"]
 priority: 2
-live: false
+live: true
 ---
 
 # Dish sales

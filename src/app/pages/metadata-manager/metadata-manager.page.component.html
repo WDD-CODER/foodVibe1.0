@@ -32,6 +32,7 @@
     />
 
     <app-taxonomy-kind-manager
+      data-tour="metadata-categories"
       id="mm-sec-category"
       [items]="allCategories_()"
       titleKey="metadata_product_categories_title"
@@ -157,9 +158,9 @@
       }
     </section>
 
-    <app-coefficient-manager id="mm-sec-coefficients" />
+    <app-coefficient-manager data-tour="metadata-coefficients" id="mm-sec-coefficients" />
     @if (canEditSettings_()) {
-      <app-staff-stages-manager id="mm-sec-staff-stages" />
+      <app-staff-stages-manager data-tour="metadata-staff-stages" id="mm-sec-staff-stages" />
       <app-ai-examples-share id="mm-sec-ai-share" />
     }
     <app-preparation-category-manager id="mm-sec-preparation" />

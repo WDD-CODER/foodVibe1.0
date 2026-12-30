@@ -43,7 +43,7 @@
 @if (showForm_()) {
 <section class="c-glass-panel pu-panel" data-testid="unit-form">
   <h2>{{ (editing_() ? 'edit' : 'production_unit_new') | translatePipe }}</h2>
-  <div class="pu-fields">
+  <div data-tour="production-dates" class="pu-fields">
     <label class="pu-field">
       <span>{{ 'production_unit_name' | translatePipe }}</span>
       <input

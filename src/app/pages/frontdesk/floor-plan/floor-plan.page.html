@@ -35,7 +35,12 @@
   <p class="floor-plan__note c-note" data-testid="fp-read-only-note">{{ 'fp_read_only_note' | translatePipe }}</p>
   } @else {
   <div class="floor-plan__toolbar c-glass-card" data-testid="fp-toolbar">
-    <div class="floor-plan__tools" role="group" [attr.aria-label]="'fp_tools_label' | translatePipe">
+    <div
+      data-tour="floor-tools"
+      class="floor-plan__tools"
+      role="group"
+      [attr.aria-label]="'fp_tools_label' | translatePipe"
+    >
       <button
         type="button"
         class="c-chip c-chip--tab floor-plan__tool"
@@ -172,6 +177,7 @@
       }
 
       <app-floor-map
+        data-tour="floor-map"
         class="floor-plan__map"
         [plan]="draft_()!"
         [selectedKeys]="selectedKeys_()"

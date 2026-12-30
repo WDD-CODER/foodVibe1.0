@@ -86,7 +86,12 @@
       >
         {{ 'owned_quantity' | translatePipe }}
       </div>
-      <div class="col-scaling c-grid-header-cell" *appFallColumn="'scaling'; label: 'scaling_rule'" role="presentation">
+      <div
+        data-tour="eqp-scaling"
+        class="col-scaling c-grid-header-cell"
+        *appFallColumn="'scaling'; label: 'scaling_rule'"
+        role="presentation"
+      >
         {{ 'scaling_rule' | translatePipe }}
       </div>
       <div

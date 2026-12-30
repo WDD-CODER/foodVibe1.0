@@ -8,7 +8,7 @@ modules: ["frontdesk"]
 roles: ["owner", "consultant", "staff"]
 processes: ["P56"]
 priority: 2
-live: false
+live: true
 ---
 # Business knowledge
 The questions and answers the assistant may use with customers.

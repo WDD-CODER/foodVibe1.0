@@ -8,7 +8,7 @@ modules: ["consultant_diag"]
 roles: ["owner","consultant"]
 processes: ["P66","P08"]
 priority: 2
-live: false
+live: true
 ---
 
 # Diagnosis workspace

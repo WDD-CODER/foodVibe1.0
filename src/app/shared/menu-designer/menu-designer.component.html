@@ -33,7 +33,7 @@
 
   <div class="menu-designer__controls">
     @if (hasAi()) {
-      <app-menu-design-ai-panel [design]="design()" (picked)="onAiDesign($event)">
+      <app-menu-design-ai-panel data-tour="menu-design-ai" [design]="design()" (picked)="onAiDesign($event)">
         <ng-container *ngTemplateOutlet="readyBackground" />
       </app-menu-design-ai-panel>
       @if (showsRefine()) {
@@ -48,7 +48,7 @@
       <ng-container *ngTemplateOutlet="readyBackground" />
     }
 
-    <section class="c-stack menu-designer__group c-glass-panel" data-section="fine-tune">
+    <section data-tour="menu-design-tune" class="c-stack menu-designer__group c-glass-panel" data-section="fine-tune">
       <button
         type="button"
         class="c-chip c-chip--tap"

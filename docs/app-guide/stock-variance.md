@@ -8,7 +8,7 @@ modules: []
 roles: ["owner","consultant","staff"]
 processes: ["P29"]
 priority: 2
-live: false
+live: true
 ---
 # Stock variance
 

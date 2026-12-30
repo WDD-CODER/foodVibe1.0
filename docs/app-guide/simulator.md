@@ -8,7 +8,7 @@ modules: ["frontdesk"]
 roles: ["owner", "consultant"]
 processes: ["P55", "P54"]
 priority: 2
-live: false
+live: true
 ---
 # Conversation simulator
 A test chat where the owner writes as a customer and sees how the assistant answers. Opened from שיחות עם לקוחות.

@@ -34,6 +34,35 @@
     ]
   },
   {
+    "id": "client-profile",
+    "routes": [
+      "/clients/:id"
+    ],
+    "modules": [
+      "events",
+      "frontdesk"
+    ],
+    "readyAnchor": "client-actions",
+    "steps": [
+      {
+        "anchor": null,
+        "title": "כרטיס לקוח",
+        "text": "כאן רואים את כל ההיסטוריה של הלקוח ופונים אליו."
+      },
+      {
+        "anchor": "client-actions",
+        "title": "לא ליצור קשר",
+        "text": "אחרי הסימון ״לא ליצור קשר״ המערכת לא תשלח ללקוח הודעות."
+      },
+      {
+        "anchor": "client-merge",
+        "title": "מיזוג לקוח כפול",
+        "text": "הלקוח הזה עובר ללקוח שתבחרו ונמחק, ואין דרך לבטל.",
+        "ownerOnly": true
+      }
+    ]
+  },
+  {
     "id": "cook",
     "routes": [
       "/cook/:id"
@@ -127,6 +156,114 @@
     ]
   },
   {
+    "id": "day-schedule",
+    "routes": [
+      "/day-schedule"
+    ],
+    "modules": [
+      "events"
+    ],
+    "readyAnchor": "day-schedule-panel",
+    "steps": [
+      {
+        "anchor": null,
+        "title": "לוח יום",
+        "text": "כאן רואים לפי שעה את כל מה שקורה באירועים של יום אחד."
+      },
+      {
+        "anchor": "day-schedule-panel",
+        "title": "מאיפה השעות",
+        "text": "השורות מגיעות מ״לוח זמנים לאירוע״ שממלאים בתוך כל אירוע."
+      }
+    ]
+  },
+  {
+    "id": "diagnosis-workspace",
+    "routes": [
+      "/diagnosis/:id"
+    ],
+    "modules": [
+      "consultant_diag"
+    ],
+    "readyAnchor": "diagnosis-tabs",
+    "steps": [
+      {
+        "anchor": null,
+        "title": "שלושה שלבים",
+        "text": "מעלים חשבוניות, שומרים תפריט עם מחירים ומקבלים דוח."
+      },
+      {
+        "anchor": "diagnosis-tabs",
+        "title": "העלות מהקישור",
+        "text": "ב״תפריט ומחירים״ מקשרים כל שורה למנה, אחרת אין לה עלות בדוח."
+      },
+      {
+        "anchor": "diagnosis-invoices",
+        "title": "מחירים מתעדכנים",
+        "text": "אישור חשבונית כאן מעדכן את מחירי המוצרים של העסק."
+      },
+      {
+        "anchor": "diagnosis-done",
+        "title": "נעילת האבחון",
+        "text": "״סימון כהושלם״ נועל את האבחון עד ״פתיחה מחדש״."
+      }
+    ]
+  },
+  {
+    "id": "dish-sales",
+    "routes": [
+      "/restaurant-menu/sales"
+    ],
+    "modules": [
+      "dish_analysis"
+    ],
+    "readyAnchor": "dish-sales-import",
+    "steps": [
+      {
+        "anchor": null,
+        "title": "כמה נמכר",
+        "text": "כאן נרשם לכל מנה כמה נמכרו וכמה הוחזרו בחודש.",
+        "ownerOnly": true
+      },
+      {
+        "anchor": "dish-sales-import",
+        "title": "מקובץ הקופה",
+        "text": "אחרי ייבוא לוחצים כאן ״מילוי מהמכירות היומיות״ ואז ״שמירה״.",
+        "ownerOnly": true
+      },
+      {
+        "anchor": "dish-sales-zero",
+        "title": "ריק אינו אפס",
+        "text": "תיבה ריקה פירושה ״לא הוזן״; הכפתור מסמן 0 בכל התיבות הריקות.",
+        "ownerOnly": true
+      }
+    ]
+  },
+  {
+    "id": "equipment",
+    "routes": [
+      "/inventory/equipment",
+      "/inventory/equipment/add",
+      "/inventory/equipment/edit/:id"
+    ],
+    "readyAnchor": "eqp-scaling",
+    "steps": [
+      {
+        "anchor": null,
+        "title": "הציוד שלכם",
+        "text": "כאן רושמים איזה ציוד יש לעסק וכמה מכל פריט.",
+        "module": "event_logistics"
+      },
+      {
+        "anchor": "eqp-scaling",
+        "title": "כלל סקלה",
+        "text": "קובעים פריט לכל כמה אורחים, ולפי זה נבנית רשימת ההעמסה.",
+        "side": "bottom",
+        "module": "event_logistics"
+      }
+    ]
+  },
+  {
     "id": "event-editor",
     "routes": [
       "/menu-intelligence",
@@ -161,6 +298,115 @@
         "anchor": "event-pricing",
         "title": "תמחור האירוע",
         "text": "מזינים מחיר לסועד ורואים רווח ומחיר מינימלי ליעד.",
+        "ownerOnly": true
+      }
+    ]
+  },
+  {
+    "id": "file-import",
+    "routes": [
+      "/inventory/import-file"
+    ],
+    "readyAnchor": "fimp-export",
+    "steps": [
+      {
+        "anchor": null,
+        "title": "ייבוא מקובץ",
+        "text": "מביאים מוצרים, ספקים או לקוחות מקובץ, ובודקים לפני השמירה.",
+        "ownerOnly": true
+      },
+      {
+        "anchor": "fimp-export",
+        "title": "עדכון מחירים בקובץ",
+        "text": "מורידים את רשימת המחירים, מתקנים בה, ומעלים אותה בחזרה.",
+        "side": "bottom",
+        "ownerOnly": true
+      }
+    ]
+  },
+  {
+    "id": "floor-plan",
+    "routes": [
+      "/frontdesk/floor-plan"
+    ],
+    "modules": [
+      "tables"
+    ],
+    "readyAnchor": "floor-map",
+    "steps": [
+      {
+        "anchor": null,
+        "title": "מפת המקום",
+        "text": "כאן משרטטים את החדר, ולפיו המערכת מציעה שולחנות להזמנות."
+      },
+      {
+        "anchor": "floor-tools",
+        "title": "חיבור שולחנות",
+        "text": "בוחרים את הכלי, לוחצים על 2–4 שולחנות באותו אזור ומחברים.",
+        "ownerOnly": true
+      },
+      {
+        "anchor": "floor-map",
+        "title": "שומרים בסוף",
+        "text": "השינויים נשמרים רק בלחיצה על ״שמור״ שלמעלה.",
+        "ownerOnly": true
+      }
+    ]
+  },
+  {
+    "id": "frontdesk-onboarding",
+    "routes": [
+      "/frontdesk/onboarding"
+    ],
+    "modules": [
+      "frontdesk"
+    ],
+    "readyAnchor": "onboarding-type",
+    "steps": [
+      {
+        "anchor": null,
+        "title": "טופס ההקמה",
+        "text": "כאן מספרים פעם אחת על העסק, כדי שהעוזר ידע לענות ללקוחות."
+      },
+      {
+        "anchor": "onboarding-type",
+        "title": "מתחילים בסוג העסק",
+        "text": "אחרי שבוחרים את סוג העסק נפתח שאר הטופס.",
+        "ownerOnly": true
+      },
+      {
+        "anchor": null,
+        "title": "טיוטות לאישור",
+        "text": "אחרי ״שמירת הטופס״ מאשרים את הטיוטות ב״מידע על העסק״.",
+        "ownerOnly": true
+      }
+    ]
+  },
+  {
+    "id": "frontdesk-settings",
+    "routes": [
+      "/frontdesk/settings"
+    ],
+    "modules": [
+      "frontdesk"
+    ],
+    "readyAnchor": "frontdesk-settings-head",
+    "steps": [
+      {
+        "anchor": null,
+        "title": "הגדרות הדלפק",
+        "text": "כאן קובעים מה לקוחות יכולים לבקש, מתי, ואיך העוזר עונה."
+      },
+      {
+        "anchor": "frontdesk-settings-head",
+        "title": "מה נשמר מיד",
+        "text": "המתגים של הדף והעוזר פועלים מיד; את השאר שומרים ב״שמירה״.",
+        "ownerOnly": true
+      },
+      {
+        "anchor": null,
+        "title": "הדף הציבורי",
+        "text": "כשמדליקים ״הדף מקבל בקשות״, כל מי שיש לו את הקישור יכול לשלוח בקשה.",
         "ownerOnly": true
       }
     ]
@@ -228,6 +474,120 @@
     ]
   },
   {
+    "id": "invoices",
+    "routes": [
+      "/inventory/invoices"
+    ],
+    "readyAnchor": "invc-scan",
+    "steps": [
+      {
+        "anchor": null,
+        "title": "החשבוניות שלכם",
+        "text": "כאן נשמרות החשבוניות שנקראו מתמונה או מ-PDF.",
+        "ownerOnly": true
+      },
+      {
+        "anchor": "invc-scan",
+        "title": "סריקת חשבונית",
+        "text": "אחרי בדיקה ושמירה המחירים של המוצרים מתעדכנים.",
+        "side": "bottom",
+        "ownerOnly": true
+      },
+      {
+        "anchor": "invc-export",
+        "title": "לרואה החשבון",
+        "text": "מורידים קובץ אחד עם החשבוניות של התקופה.",
+        "side": "bottom",
+        "ownerOnly": true
+      }
+    ]
+  },
+  {
+    "id": "knowledge",
+    "routes": [
+      "/frontdesk/knowledge"
+    ],
+    "modules": [
+      "frontdesk"
+    ],
+    "readyAnchor": "knowledge-filters",
+    "steps": [
+      {
+        "anchor": null,
+        "title": "מה העוזר יודע",
+        "text": "כאן נמצאות התשובות שהעוזר משתמש בהן מול לקוחות."
+      },
+      {
+        "anchor": "knowledge-filters",
+        "title": "קודם מאשרים",
+        "text": "העוזר משתמש רק בפריטים מאושרים שמסומנים להצגה ללקוחות."
+      },
+      {
+        "anchor": "knowledge-filters",
+        "title": "ייבוא יוצר טיוטות",
+        "text": "״ייבוא מאתר או טקסט״ יוצר טיוטות, ואתם בודקים ומאשרים.",
+        "ownerOnly": true
+      }
+    ]
+  },
+  {
+    "id": "menu-design-editor",
+    "routes": [
+      "/menu-design/new",
+      "/menu-design/:id"
+    ],
+    "modules": [
+      "menu_design"
+    ],
+    "readyAnchor": "menu-design-tune",
+    "steps": [
+      {
+        "anchor": null,
+        "title": "עיצוב תפריט",
+        "text": "בונים מראה לתפריט ורואים אותו מיד על תפריט לדוגמה."
+      },
+      {
+        "anchor": "menu-design-ai",
+        "title": "עיצוב בעזרת AI",
+        "text": "מתארים במילים או מעלים תמונה, ובוחרים אחת מההצעות."
+      },
+      {
+        "anchor": "menu-design-tune",
+        "title": "כוונון",
+        "text": "כאן מסתתרים הגופנים, הצבעים, הלוגו ופרטי הקשר."
+      }
+    ]
+  },
+  {
+    "id": "menu-import",
+    "routes": [
+      "/recipe-book/import"
+    ],
+    "modules": [
+      "ai_create"
+    ],
+    "readyAnchor": "mi-menu",
+    "steps": [
+      {
+        "anchor": null,
+        "title": "מתפריט למתכונים",
+        "text": "כאן הופכים תמונה או טקסט של תפריט לטיוטות מתכונים."
+      },
+      {
+        "anchor": "mi-menu",
+        "title": "קודם קוראים",
+        "text": "״קראו את התפריט״ מציג את רשימת המנות. שום מתכון עוד לא נשמר.",
+        "side": "bottom"
+      },
+      {
+        "anchor": "mi-queue",
+        "title": "טיוטות ואישור",
+        "text": "מסמנים עד 10 מנות, מכינים טיוטות, ורק מה שתאשרו נשמר.",
+        "side": "top"
+      }
+    ]
+  },
+  {
     "id": "menu-library",
     "routes": [
       "/menu-library"
@@ -257,6 +617,93 @@
         "anchor": "menu-library-production",
         "title": "ייצור משותף",
         "text": "מאחדים כמה אירועים לרשימת קניות והכנות אחת."
+      }
+    ]
+  },
+  {
+    "id": "metadata",
+    "routes": [
+      "/dashboard"
+    ],
+    "query": "tab=metadata",
+    "readyAnchor": "metadata-categories",
+    "steps": [
+      {
+        "anchor": null,
+        "title": "הרשימות של העסק",
+        "text": "כאן נקבעות הרשימות שמהן בוחרים בכל האפליקציה."
+      },
+      {
+        "anchor": "metadata-categories",
+        "title": "לחיצה על תגית",
+        "text": "לחיצה על תגית פותחת עריכה ומחיקה; שינוי שם מתעדכן בכל מקום שמשתמש בה."
+      },
+      {
+        "anchor": "metadata-coefficients",
+        "title": "מקדמי כמויות",
+        "text": "המקדם קובע כמה אוכלים בכל סוג אירוע והגשה; שינוי נכנס רק אחרי ״שמור״."
+      },
+      {
+        "anchor": "metadata-staff-stages",
+        "title": "מה הצוות רואה",
+        "text": "הצוות רואה רק אירועים בשלבים המסומנים; כל סימון נשמר מיד.",
+        "ownerOnly": true,
+        "module": "events"
+      }
+    ]
+  },
+  {
+    "id": "monthly-plan",
+    "routes": [
+      "/monthly-plan"
+    ],
+    "modules": [
+      "monthly_plan"
+    ],
+    "readyAnchor": "monthly-plan-header",
+    "steps": [
+      {
+        "anchor": null,
+        "title": "החודש בכסף",
+        "text": "כאן משווים את התחזית לביצוע: הכנסות, קניות, הוצאות וצוות.",
+        "ownerOnly": true
+      },
+      {
+        "anchor": "monthly-plan-header",
+        "title": "סדר העבודה",
+        "text": "פותחים חודש, מזינים תחזית ואז ביצוע; ״סגירת חודש״ נועלת את הסכומים.",
+        "ownerOnly": true
+      },
+      {
+        "anchor": "monthly-plan-first",
+        "title": "חודש ראשון",
+        "text": "היעדים והמע״מ מועתקים מהגדרות העסק ברגע שפותחים את החודש.",
+        "ownerOnly": true
+      }
+    ]
+  },
+  {
+    "id": "par-levels",
+    "routes": [
+      "/inventory/par"
+    ],
+    "readyAnchor": "par-preps",
+    "steps": [
+      {
+        "anchor": null,
+        "title": "כמויות יעד",
+        "text": "כאן קובעים כמה רוצים שיהיה במטבח, ומזה נבנית ההזמנה."
+      },
+      {
+        "anchor": "par-days",
+        "title": "יעד לפי יום",
+        "text": "מספר שמקלידים ב״כל הימים״ מחליף גם מספרים שנקבעו ליום מסוים.",
+        "ownerOnly": true
+      },
+      {
+        "anchor": "par-preps",
+        "title": "מלאי של הכנות",
+        "text": "מה שמקלידים ב״במלאי״ בהכנות משמש לחישוב בלבד ולא נשמר."
       }
     ]
   },
@@ -343,6 +790,29 @@
         "text": "הטקסט שהודבק הופך לטבלה לבדיקה, ועדיין לא נשמר דבר.",
         "side": "top",
         "ownerOnly": true
+      }
+    ]
+  },
+  {
+    "id": "production-units",
+    "routes": [
+      "/production-units",
+      "/production-units/:id"
+    ],
+    "modules": [
+      "events"
+    ],
+    "readyAnchor": "production-dates",
+    "steps": [
+      {
+        "anchor": null,
+        "title": "ייצור משותף",
+        "text": "מאחדים כמה אירועים לרשימת קניות אחת ולרשימת הכנות אחת."
+      },
+      {
+        "anchor": "production-dates",
+        "title": "בחירה לפי תאריכים",
+        "text": "בחירת תאריכים מסמנת את כל האירועים שבטווח, ואפשר להוריד סימון."
       }
     ]
   },
@@ -454,6 +924,109 @@
     ]
   },
   {
+    "id": "restaurant-menu",
+    "routes": [
+      "/restaurant-menu"
+    ],
+    "modules": [
+      "dish_analysis"
+    ],
+    "readyAnchor": "restaurant-menu-add",
+    "steps": [
+      {
+        "anchor": null,
+        "title": "מה כל מנה מרוויחה",
+        "text": "כאן רואים לכל מנה מחיר, עלות ורווח לפי המחירים של היום.",
+        "ownerOnly": true
+      },
+      {
+        "anchor": "restaurant-menu-add",
+        "title": "מקור העלות",
+        "text": "מנה שמקושרת למתכון או למוצר מתעדכנת לבד כשהמחירים משתנים.",
+        "ownerOnly": true
+      }
+    ]
+  },
+  {
+    "id": "sales-import",
+    "routes": [
+      "/restaurant-menu/sales/import"
+    ],
+    "modules": [
+      "dish_analysis"
+    ],
+    "readyAnchor": "sales-import-choose",
+    "steps": [
+      {
+        "anchor": null,
+        "title": "מכירות מהקופה",
+        "text": "כאן טוענים קובץ מהקופה ושומרים את המכירות לפי ימים.",
+        "ownerOnly": true
+      },
+      {
+        "anchor": "sales-import-choose",
+        "title": "קודם המנות",
+        "text": "כל שם בקובץ מקשרים למנה בתפריט, והקישור נזכר לקובץ הבא.",
+        "ownerOnly": true
+      },
+      {
+        "anchor": "sales-import-preview",
+        "title": "אחרי השמירה",
+        "text": "ב״מכירות החודש״ לוחצים ״מילוי מהמכירות היומיות״ ואז ״שמירה״.",
+        "ownerOnly": true
+      }
+    ]
+  },
+  {
+    "id": "settings",
+    "routes": [
+      "/settings"
+    ],
+    "readyAnchor": "settings-tabs",
+    "steps": [
+      {
+        "anchor": null,
+        "title": "הגדרות העסק",
+        "text": "כאן מגדירים את העסק ואת מי שעובדים בו."
+      },
+      {
+        "anchor": "settings-tabs",
+        "title": "מספרים שמשפיעים",
+        "text": "האחוזים וסוג העוסק ב״הגדרות עסק״ משנים את חישובי המחיר והרווח.",
+        "ownerOnly": true
+      },
+      {
+        "anchor": "settings-invite",
+        "title": "צירוף לצוות",
+        "text": "״הזמן באימייל״ שולח קישור, והמוזמנים בוחרים בעצמם שם משתמש וסיסמה.",
+        "ownerOnly": true
+      }
+    ]
+  },
+  {
+    "id": "simulator",
+    "routes": [
+      "/frontdesk/simulator"
+    ],
+    "modules": [
+      "frontdesk"
+    ],
+    "readyAnchor": "sim-guests",
+    "steps": [
+      {
+        "anchor": null,
+        "title": "שיחת ניסיון",
+        "text": "כותבים כמו לקוח ובודקים את העוזר. שום הודעה לא נשלחת החוצה."
+      },
+      {
+        "anchor": "sim-guests",
+        "title": "אורח בדיקה",
+        "text": "פותחים אורח חדש עם טלפון שאינו של לקוח אמיתי.",
+        "ownerOnly": true
+      }
+    ]
+  },
+  {
     "id": "stock-count",
     "routes": [
       "/inventory/count"
@@ -475,6 +1048,52 @@
         "anchor": "stock-count-finalize",
         "title": "סיום ספירה",
         "text": "מעדכנים את המלאי של מה שסומן ״נספר״, ואי אפשר לבטל."
+      }
+    ]
+  },
+  {
+    "id": "stock-variance",
+    "routes": [
+      "/inventory/variance"
+    ],
+    "readyAnchor": "variance-back",
+    "steps": [
+      {
+        "anchor": null,
+        "title": "חוסרים במלאי",
+        "text": "כאן משווים בין מה שאמור היה להישאר לבין מה שנספר בפועל."
+      },
+      {
+        "anchor": "variance-back",
+        "title": "צריך שתי ספירות",
+        "text": "ההשוואה מופיעה אחרי שסוגרים שתי ספירות ב״ספירת מלאי״."
+      }
+    ]
+  },
+  {
+    "id": "supplier-form",
+    "routes": [
+      "/suppliers/add",
+      "/suppliers/edit/:id"
+    ],
+    "readyAnchor": "supplier-days",
+    "steps": [
+      {
+        "anchor": null,
+        "title": "פרטי ספק",
+        "text": "כאן שומרים איך להשיג את הספק ומתי ובכמה אפשר להזמין ממנו."
+      },
+      {
+        "anchor": "supplier-days",
+        "title": "מועד האספקה",
+        "text": "ימי המשלוח, זמן האספקה והשעה האחרונה קובעים את ״אספקה הבאה״ בהזמנה.",
+        "ownerOnly": true
+      },
+      {
+        "anchor": "supplier-minimum",
+        "title": "מינימום הזמנה",
+        "text": "הזמנה לפי המלאי שנמוכה מהסכום הזה תקבל אזהרה.",
+        "ownerOnly": true
       }
     ]
   },

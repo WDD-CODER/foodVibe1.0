@@ -15,6 +15,7 @@
           </span>
         </ng-container>
         <button
+          data-tour="diagnosis-done"
           header-actions
           type="button"
           class="c-btn-ghost diagnosis-workspace__toggle"
@@ -26,7 +27,7 @@
         </button>
       </app-page-header>
 
-      <div class="diagnosis-workspace__tabs" role="tablist">
+      <div data-tour="diagnosis-tabs" class="diagnosis-workspace__tabs" role="tablist">
         <app-scroll-rail>
           @for (tab of tabs; track tab.key) {
             <button

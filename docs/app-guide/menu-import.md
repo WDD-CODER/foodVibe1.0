@@ -8,7 +8,7 @@ modules: ["ai_create"]
 roles: ["owner","consultant","staff"]
 processes: ["P60","P15","P11"]
 priority: 2
-live: false
+live: true
 ---
 # Menu import
 

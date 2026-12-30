@@ -8,7 +8,7 @@ modules: ["frontdesk"]
 roles: ["owner", "consultant", "staff"]
 processes: ["P55"]
 priority: 2
-live: false
+live: true
 ---
 # Front desk settings
 The public booking page, opening hours, what each request asks, table rules and the assistant.

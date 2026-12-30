@@ -8,7 +8,7 @@ modules: ["dish_analysis"]
 roles: ["owner","consultant","staff"]
 processes: ["P63"]
 priority: 2
-live: false
+live: true
 ---
 
 # Restaurant menu

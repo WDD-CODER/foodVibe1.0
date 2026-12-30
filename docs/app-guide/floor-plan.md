@@ -8,7 +8,7 @@ modules: ["tables"]
 roles: ["owner", "consultant", "staff"]
 processes: ["P53", "P52"]
 priority: 2
-live: false
+live: true
 ---
 # Floor plan
 The drawing of the room: areas, tables, seats and joined tables. The booking system offers tables from it.

@@ -26,6 +26,7 @@
           (change)="onFileChosen($event)"
         />
         <button
+          data-tour="sales-import-choose"
           type="button"
           class="c-btn-primary"
           data-testid="sales-import-choose"
@@ -184,7 +185,11 @@
       }
     }
 
-    <section class="sales-import__panel c-glass-panel c-stack" data-testid="sales-import-preview">
+    <section
+      data-tour="sales-import-preview"
+      class="sales-import__panel c-glass-panel c-stack"
+      data-testid="sales-import-preview"
+    >
       <h2 class="sales-import__title">{{ 'sales_import_panel_preview' | translatePipe }}</h2>
       @if (isSaving_()) {
         <app-loader />

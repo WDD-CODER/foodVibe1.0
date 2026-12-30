@@ -8,7 +8,7 @@ modules: ["frontdesk"]
 roles: ["owner", "consultant"]
 processes: ["P55", "P56"]
 priority: 2
-live: false
+live: true
 ---
 # Front desk setup form
 One long form that sets up the front desk: business facts, hours, common questions, policies and tone. The owner fills it once, from the setup card on the dashboard.

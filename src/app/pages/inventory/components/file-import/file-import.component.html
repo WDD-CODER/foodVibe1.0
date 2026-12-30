@@ -61,7 +61,13 @@
           {{ 'file_import_template' | translatePipe }}
         </button>
         @if (kind_() === 'products') {
-          <button type="button" class="c-btn-ghost" data-testid="file-import-export-prices" (click)="downloadPrices()">
+          <button
+            data-tour="fimp-export"
+            type="button"
+            class="c-btn-ghost"
+            data-testid="file-import-export-prices"
+            (click)="downloadPrices()"
+          >
             <lucide-icon name="download" [size]="16" />
             {{ 'file_import_export_prices' | translatePipe }}
           </button>

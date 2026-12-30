@@ -8,7 +8,7 @@ modules: ["events", "frontdesk"]
 roles: ["owner", "consultant", "staff"]
 processes: ["P47", "P49"]
 priority: 2
-live: false
+live: true
 ---
 # Client profile
 One client: contact details, tags and everything that happened with them. People come here before calling, or to fix a duplicate.

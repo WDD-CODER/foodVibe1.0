@@ -8,7 +8,7 @@ modules: ["menu_design"]
 roles: ["owner", "consultant", "staff"]
 processes: ["P57", "P58"]
 priority: 2
-live: false
+live: true
 ---
 
 # Menu designer

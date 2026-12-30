@@ -8,7 +8,7 @@ modules: ["monthly_plan"]
 roles: ["owner","consultant"]
 processes: ["P65"]
 priority: 2
-live: false
+live: true
 ---
 
 # Monthly plan

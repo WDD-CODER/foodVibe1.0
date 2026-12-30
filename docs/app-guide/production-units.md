@@ -8,7 +8,7 @@ modules: ["events"]
 roles: ["owner", "consultant", "staff"]
 processes: ["P42"]
 priority: 3
-live: false
+live: true
 ---
 
 # Shared production

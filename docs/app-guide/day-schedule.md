@@ -8,7 +8,7 @@ modules: ["events"]
 roles: ["owner", "consultant", "staff"]
 processes: ["P39", "P43"]
 priority: 2
-live: false
+live: true
 ---
 
 # Day schedule
