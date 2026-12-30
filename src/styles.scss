@@ -4134,3 +4134,62 @@ app-form-field .c-chip-group:has(> .c-chip--toggle),
     border-inline-start-color: var(--bg-body);
   }
 }
+
+/* ── Anchors of the daily pages' tours (plan 1034) ──
+   A wide list header has cells for three actions; from the fourth on they all lay on the third, so the tour (and a
+   press) reached the wrong button. Each gets the next cell. A header that wraps is a flex row and ignores this. */
+app-page-header .ph.ph--list .ph-end > :not([header-leading]) {
+  ~ :not([header-leading]) ~ :not([header-leading]) ~ :not([header-leading]) {
+    grid-area: 1 / 9;
+  }
+
+  ~ :not([header-leading]) ~ :not([header-leading]) ~ :not([header-leading]) ~ :not([header-leading]) {
+    grid-area: 1 / 10;
+  }
+
+  ~ :not([header-leading])
+    ~ :not([header-leading])
+    ~ :not([header-leading])
+    ~ :not([header-leading])
+    ~ :not([header-leading]) {
+    grid-area: 1 / 11;
+  }
+}
+
+/* Four or more actions in a narrow header: the search takes its own row, as on a tablet, or it shrinks to nothing;
+   the smaller gap leaves the title its room. */
+@container page-header (max-width: 1200px) {
+  app-page-header .ph.ph--list:has(.ph-end > :nth-child(5)) {
+    gap: var(--space-2);
+
+    .ph-search {
+      grid-area: 2 / 1 / auto / 9;
+      max-inline-size: none;
+    }
+  }
+}
+
+/* On a phone the pricing bar gives way to the round coin button. The bar keeps an unseen box of the button's size and
+   place, so the one pricing anchor of the tour points at the button there. Keep in step with .pricing-fab. */
+@media (max-width: $break-phone-max) {
+  .pricing-meter[data-tour] {
+    display: block;
+    visibility: hidden;
+    overflow: hidden;
+    inset-inline: var(--space-3) auto;
+    inset-block-end: calc(var(--tabbar-h) + env(safe-area-inset-bottom, 0px) + var(--space-4));
+
+    inline-size: 3.5rem;
+    block-size: 3.5rem;
+    padding: 0;
+
+    pointer-events: none;
+  }
+}
+
+/* The states of the daily prep sheet keep the page's gap inside the one box the tour points at. */
+.dp-sheet {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}

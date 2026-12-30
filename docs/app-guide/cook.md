@@ -8,7 +8,7 @@ modules: []
 roles: ["owner","consultant","staff"]
 processes: ["P17","P12"]
 priority: 1
-live: false
+live: true
 ---
 # Cook view
 
@@ -51,11 +51,11 @@ The screen to cook from: the quantities for the amount being made, a checklist, 
 ```json
 {
   "routes": ["/cook/:id"],
-  "readyAnchor": "cook-ingredients",
+  "readyAnchor": "cook-scale",
   "steps": [
     {"anchor":null,"title":"מצב בישול","text":"כאן מבשלים לפי המתכון: מסמנים מצרכים, עובדים לפי שלבים ומפעילים שעונים."},
     {"anchor":"cook-scale","on":"src/app/pages/cook-view/cook-view.page.html:338 .cv-scale-bar","title":"כמה מכינים","text":"בוחרים כמות והכול מחושב מחדש. המתכון השמור לא משתנה.","side":"bottom"},
-    {"anchor":"cook-ingredients","on":"src/app/pages/cook-view/cook-view.page.html:316 ingredients pane title","title":"לפי מה שיש","text":"בחץ שליד מצרך מזינים כמה יש ממנו, והמתכון מותאם לכמות הזאת.","side":"bottom"}
+    {"anchor":"cook-ingredients","on":"src/app/pages/cook-view/cook-view.page.html:387 .cv-ing-body","title":"לפי מה שיש","text":"בחץ שליד מצרך מזינים כמה יש ממנו, והמתכון מותאם לכמות הזאת.","side":"top"}
   ]
 }
 ```

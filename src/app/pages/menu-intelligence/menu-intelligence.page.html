@@ -6,12 +6,12 @@
        the hero-FAB "צ'קליסט והדפסות" top sheet (plan 344). -->
   <div class="pill-row no-print">
     <!-- Save pill -->
-    <button type="button" class="pill pill--save" (click)="save()" [disabled]="isSaving_()">
+    <button type="button" class="pill pill--save" data-tour="event-save" (click)="save()" [disabled]="isSaving_()">
       @if (isSaving_()) {
       <app-loader size="small" [inline]="true" />
       } {{ isSaving_() ? ('saving' | translatePipe) : ('menu_save' | translatePipe) }}
     </button>
-    <button type="button" class="pill" (click)="openSupplierOrders()">
+    <button type="button" class="pill" data-tour="event-supplier-orders" (click)="openSupplierOrders()">
       <lucide-icon name="truck" [size]="16"></lucide-icon>
       {{ 'supplier_orders' | translatePipe }}
     </button>
@@ -125,7 +125,7 @@
           <!-- Meta line: guests · date -->
           <div class="event-meta-line">
             <span class="event-meta-chip event-meta-chip--guests">
-              <span class="counter-pill guest-counter-pill" appNumberBox>
+              <span class="counter-pill guest-counter-pill" data-tour="event-guests" appNumberBox>
                 <button
                   type="button"
                   class="counter-pill-btn"

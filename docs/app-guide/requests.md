@@ -8,7 +8,7 @@ modules: ["frontdesk"]
 roles: ["owner", "consultant", "staff"]
 processes: ["P51"]
 priority: 1
-live: false
+live: true
 ---
 # Requests
 The work queue of customer requests (table, event, tasting, consultation). People come here to approve, ask for more, or decline.

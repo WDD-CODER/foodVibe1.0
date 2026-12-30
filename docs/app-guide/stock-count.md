@@ -8,7 +8,7 @@ modules: []
 roles: ["owner","consultant","staff"]
 processes: ["P26","P27"]
 priority: 1
-live: false
+live: true
 ---
 # Stock count
 

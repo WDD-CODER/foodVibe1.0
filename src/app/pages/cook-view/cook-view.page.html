@@ -335,7 +335,7 @@
         <div class="cv-pane-inner">
           <!-- Quantity controls: multiplier chips (view mode) + counter + yield unit; hidden while scaled -->
           @if (!isScaledView_()) {
-          <div class="cv-scale-bar">
+          <div class="cv-scale-bar" data-tour="cook-scale">
             @if (!isEditMode_()) {
             <div class="cv-multiplier-chips">
               @for (chip of multiplierChips; track chip.factor) {
@@ -384,7 +384,7 @@
           </div>
           }
 
-          <div class="cv-ing-body">
+          <div class="cv-ing-body" data-tour="cook-ingredients">
             @if (isEditMode_()) {
             <!-- Edit mode: one row per ingredient — name · − amount + · unit · delete -->
             <div class="cv-ied-list">

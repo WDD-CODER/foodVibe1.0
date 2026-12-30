@@ -8,7 +8,7 @@ modules: ["events"]
 roles: ["owner", "consultant", "staff"]
 processes: ["P30","P31","P32","P33","P34","P35","P36","P37","P38","P39","P59"]
 priority: 1
-live: false
+live: true
 ---
 
 # Event editor
@@ -71,7 +71,7 @@ Controls marked "saved event" exist only after the event was saved and opened ag
   "readyAnchor": "event-save",
   "steps": [
     {"anchor":null,"on":"src/app/pages/menu-intelligence/menu-intelligence.page.html:4 editor shell","title":"תפריט האירוע","text":"כותבים את התפריט, ואחרי שמירה מנהלים מכאן את כל האירוע."},
-    {"anchor":"event-guests","on":"src/app/pages/menu-intelligence/menu-intelligence.page.html:128 guest counter","title":"מספר האורחים","text":"הכמויות, ההזמנות והעלות מחושבות לפי המספר הזה."},
+    {"anchor":"event-guests","on":"src/app/pages/menu-intelligence/menu-intelligence.page.html:128 guest counter","title":"מספר האורחים","text":"הכמויות וההזמנות לספקים מחושבות לפי המספר הזה."},
     {"anchor":"event-save","on":"src/app/pages/menu-intelligence/menu-intelligence.page.html:9 save pill","title":"שמירה","text":"השמירה חוזרת לרשימה; בפתיחה מחדש מופיעים שלבי האירוע וכלים נוספים."},
     {"anchor":"event-supplier-orders","on":"src/app/pages/menu-intelligence/menu-intelligence.page.html:14 supplier orders pill","title":"הזמנות לספקים","text":"רשימה לכל ספק לפי המנות, שאפשר לשמור כהזמנה ולשלוח לו."},
     {"anchor":"event-pricing","on":"src/app/pages/menu-intelligence/components/pricing-meter/pricing-meter.component.html:5 pricing meter","title":"תמחור האירוע","text":"מזינים מחיר לסועד ורואים רווח ומחיר מינימלי ליעד.","ownerOnly":true}

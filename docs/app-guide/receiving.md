@@ -8,7 +8,7 @@ modules: ["events"]
 roles: ["owner","consultant","staff"]
 processes: ["P24","P25"]
 priority: 1
-live: false
+live: true
 ---
 # Receiving goods
 
