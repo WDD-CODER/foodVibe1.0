@@ -132,7 +132,7 @@ async function runOneTurn({
     }
     if (!WRITE_NAMES.has(name)) return runTool(name, args, { api, log, user, policy });
     if (held) return { error: 'undo_pending' };
-    // A send is alone on its card.
+    // A send is alone on its card; a waste entry or a stage move may stand with other steps.
     if (hasSend) return { error: 'send_alone' };
     if (bulk) return { ...defaultPolicy.BULK_TRASH_REFUSAL };
     return runWriteTool(name, args, { api, log, user, policy, stepsMade: proposals.length });

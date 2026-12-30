@@ -583,7 +583,8 @@ describe('OperatorChatService (plan 1007)', () => {
       'send_failed',
       'window_closed',
       'do_not_contact',
-      'not_live'
+      'not_live',
+      'unit_not_convertible'
     ])
     expect(operatorConfirmRequestSchema.safeParse({ proposal: create }).success).toBeTrue()
     expect(operatorConfirmRequestSchema.safeParse({ proposal: create, extra: 1 }).success).toBeFalse()

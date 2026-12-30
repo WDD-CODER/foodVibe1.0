@@ -56,6 +56,8 @@ export interface OperatorResultLine {
   text: string
   /** Plan 1017: the line of a send, which cannot be taken back. */
   isSend?: true
+  /** Plan 1027: a waste entry or a stage move: only its own page takes it back. */
+  isRecord?: true
 }
 
 /** The confirm answer in every shape: done, stopped at a step, or the one-change answer of plan 1007. */
@@ -76,7 +78,9 @@ const KEY_PREFIXES: Readonly<Record<string, string>> = {
   categories: '',
   allergens: '',
   eventType: '',
-  servingType: ''
+  servingType: '',
+  stage: 'event_stage_',
+  notClosedReason: 'not_closed_reason_'
 }
 
 /** What a row inside a list (a menu section, a source of a product) is called. */
@@ -251,10 +255,13 @@ export function toResultLines(
     const name = done[index]?.label || view.name || view.title
     const base = { id: view.id, title: view.number === null ? null : `${view.number}. ${view.title}`, name }
     if (index < doneCount) {
-      const { kind } = plan.steps[index]
-      // The only special steps the confirm runs are sends.
-      if (kind === 'special') {
+      const { kind, preview } = plan.steps[index]
+      // A special step with a message is a send; without one, the app recorded it.
+      if (kind === 'special' && preview) {
         return { ...base, state: 'ok', text: fill(translate, 'op_saved_sent', { name }), isSend: true }
+      }
+      if (kind === 'special') {
+        return { ...base, state: 'ok', text: fill(translate, 'op_saved_action', { name }), isRecord: true }
       }
       return { ...base, state: 'ok', text: fill(translate, `op_saved_${kind}`, { name }) }
     }
@@ -266,10 +273,10 @@ export function toResultLines(
   })
 }
 
-/** The line the undo button stands on: the last done one, or `null`. A send is never undone. */
+/** The line the undo button stands on: the last done one, or `null`. No special step is undone from here. */
 export function undoIndexOf(lines: readonly OperatorResultLine[]): number | null {
   const index = lines.map((line) => line.state).lastIndexOf('ok')
-  return index === -1 || lines[index].isSend ? null : index
+  return index === -1 || lines[index].isSend || lines[index].isRecord ? null : index
 }
 
 /** The one line the conversation gets after the confirm. */

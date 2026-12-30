@@ -1,12 +1,18 @@
 'use strict';
 /**
- * Plan 1017: the four sends of the assistant, one row per action id. Each row says the shape of its `fields`, who may,
- * what the card shows (`prepare`), which one route of the app sends it (`request`) and what the route's answer means.
+ * Plans 1017 and 1027: the actions the app does by a route of their own, one row per action id. Each row says the shape of
+ * its `fields`, who may, what the card shows (`prepare`) and which one route of the app does it (`request`). Two groups:
+ * the four sends, whose card is the exact message (`preview`), and the two records (a waste entry, an event's stage),
+ * whose card shows their fields.
  * No database call and no write caller: `prepare` reads through a caller with `get` only, as the member.
  * The recipient is never chosen by the model. Every path is built here from a checked id.
  */
 const { z } = require('zod');
 const { DECLINE_REASONS } = require('../generated/schemas/entities/request.schema');
+const {
+  EVENT_STAGES, NOT_CLOSED_REASONS, NOT_CLOSED_FROM, NOTE_MAX_LENGTH,
+} = require('../generated/schemas/entities/event-stage');
+const { wasteInputSchema } = require('../generated/schemas/waste/waste-input.schema');
 const { OPERATOR_LABEL_MAX } = require('../generated/schemas/ai-operator.schema');
 const { can } = require('../utils/permissions');
 const { channelFor } = require('../services/channels');
@@ -199,20 +205,88 @@ const reply = {
 
 const SEND_ACTIONS = Object.freeze({ C5: order, 'E6.quote': quote, F5: requestAnswer, F7: reply });
 
+const WASTE_COLLECTION = Object.freeze({ product: 'products', prep: 'recipes', dish: 'dishes' });
+
+const waste = {
+  type: 'wasteEntries',
+  required: ['kind', 'quantity', 'unit', 'reason'],
+  fieldsSchema: wasteInputSchema.pick({ kind: true, quantity: true, unit: true, reason: true, note: true }),
+  allowed: user => can(user, 'create', { type: 'wasteEntries' }).ok,
+  async prepare({ api, args: { targetId, fields }, user }) {
+    if (!waste.allowed(user)) return no('forbidden');
+    const { body: item, failed } = await readDoc(api, `/data/${WASTE_COLLECTION[fields.kind]}/${targetId}`);
+    return failed ?? { ok: true, fields, label: labelOf(item.nameHebrew) };
+  },
+  request: ({ targetId, fields }) => ({ method: 'post', path: '/waste', body: { itemId: targetId, ...fields } }),
+};
+
+/** The stages a move by the server alone is whole in: from "הזמנות" on, the browser adds a planning snapshot. */
+const MOVABLE_STAGES = Object.freeze(['inquiry', 'quote_sent', 'deposit_paid', 'not_closed']);
+
+const stage = {
+  type: 'menuEvents',
+  required: ['stage'],
+  fieldsSchema: z.strictObject({
+    stage: z.enum(EVENT_STAGES),
+    notClosedReason: z.enum(NOT_CLOSED_REASONS).optional(),
+    notClosedText: z.string().trim().max(NOTE_MAX_LENGTH).optional(),
+  }),
+  allowed: (user, doc) => can(user, 'changeStage', withDoc('menuEvents', doc)).ok,
+  async prepare({ api, args: { targetId, fields }, user }) {
+    const { body: event, failed } = await readDoc(api, '/data/menuEvents/' + targetId);
+    if (failed) return failed;
+    if (!stage.allowed(user, event)) return no('forbidden');
+    const from = event.stage ?? 'inquiry';
+    const { stage: to, notClosedReason, notClosedText } = fields;
+    if (![from, to].every(one => MOVABLE_STAGES.includes(one))) return no('use_page', { page: '/menu-library' });
+    if (to === from) return no('already_there');
+    const closed = to === 'not_closed';
+    if (closed && !notClosedReason) return no('missing_fields', { fields: ['notClosedReason'] });
+    if (to === 'deposit_paid' && !event.eventDate) return no('missing_fields', { fields: ['eventDate'] });
+    if (closed && !NOT_CLOSED_FROM.includes(from)) return no('bad_status');
+    return {
+      ok: true,
+      // A reason belongs to "לא נסגר" only: the card never shows one the route would drop.
+      fields: { stage: to, ...(closed && { notClosedReason, ...(notClosedText && { notClosedText }) }) },
+      label: labelOf(event.name),
+      before: { stage: from },
+      baseUpdatedAt: event.updatedAt ?? 0,
+    };
+  },
+  request: ({ targetId, fields: { stage: to, notClosedReason, notClosedText } }) => ({
+    method: 'put',
+    path: `/events/${targetId}/stage`,
+    body: { stage: to, ...(notClosedReason && { reason: notClosedReason }), ...(notClosedText && { reasonText: notClosedText }) },
+  }),
+};
+
+/** Plan 1027: what the app's own route writes; nothing leaves the business. */
+const RECORD_ACTIONS = Object.freeze({ D1: waste, E3: stage });
+const SPECIAL_ACTIONS = Object.freeze({ ...SEND_ACTIONS, ...RECORD_ACTIONS });
+
 /** Is this proposal (or log row) one of the sends? */
 const isSend = ({ kind, action } = {}) => kind === 'special' && Object.hasOwn(SEND_ACTIONS, action ?? '');
+/** Is it a waste entry or a stage move? */
+const isRecord = ({ kind, action } = {}) => kind === 'special' && Object.hasOwn(RECORD_ACTIONS, action ?? '');
 
-/** The fields of a send, checked: `{ ok: true, fields }` or `{ ok: false, error, field?, fields? }`. */
-function checkSendFields(action, fields) {
-  const parsed = SEND_ACTIONS[action].fieldsSchema.safeParse(fields);
+const isMissing = value => value === undefined || value === null || value === '';
+
+/** The fields of a special action, checked: `{ ok: true, fields }` or `{ ok: false, error, field?, fields? }`. */
+function checkSpecialFields(action, fields) {
+  const { fieldsSchema, required = [] } = SPECIAL_ACTIONS[action];
+  const missing = required.filter(key => isMissing(fields[key]));
+  if (missing.length > 0) return no('missing_fields', { fields: missing });
+  const parsed = fieldsSchema.safeParse(fields);
   if (parsed.success) return { ok: true, fields: parsed.data };
   const [issue] = parsed.error.issues;
   if (issue.message === 'missing') return no('missing_fields', { fields: [issue.path[0]] });
   return no('bad_args', { field: String(issue.keys?.[0] ?? issue.path[0] ?? 'fields') });
 }
 
-/** Why a card that was fine can no longer be sent, as an error of the confirm step. */
+/** Why a card that was fine can no longer be done, as an error of the confirm step. */
 const AT_CONFIRM = Object.freeze({
+  already_there: 'changed_since',
+  use_page: 'changed_since',
   already_sent: 'changed_since',
   conversation_closed: 'conflict',
   test_only: 'not_live',
@@ -236,7 +310,18 @@ async function verifySend({ api, proposal, user }) {
   return differs ? no('changed_since') : { ok: true, fresh };
 }
 
+/** A record made again, now, on the item as it is: `{ ok: true, fresh }` or `{ ok: false, error }`. */
+async function verifyRecord({ api, proposal, user }) {
+  const { action, targetId, fields, baseUpdatedAt } = proposal;
+  const fresh = await RECORD_ACTIONS[action].prepare({ api, args: { targetId, fields }, user });
+  if (!fresh.ok) return no(AT_CONFIRM[fresh.error] ?? fresh.error);
+  return fresh.baseUpdatedAt === baseUpdatedAt ? { ok: true, fresh } : no('changed_since');
+}
+
 const BY_CODE = Object.freeze({
+  UNIT_NOT_CONVERTIBLE: 'unit_not_convertible',
+  UNKNOWN_ITEM: 'not_found',
+  STAGE_CHANGED: 'changed_since',
   WINDOW_CLOSED: 'window_closed',
   DO_NOT_CONTACT: 'do_not_contact',
   TEST_ONLY: 'not_live',
@@ -249,12 +334,13 @@ const BY_STATUS = Object.freeze({
   429: 'too_soon', 502: 'send_failed',
 });
 
-/** `null` when the route's answer says the message left, else the error code. */
+/** `null` when the route's answer says it was done (a message left, a record was written), else the error code. */
 function mapAnswer(status, body) {
   if (status === 200 || status === 201) return body?.sent === false ? 'not_sent' : null;
   return BY_CODE[body?.error] ?? BY_STATUS[status] ?? 'unavailable';
 }
 
 module.exports = {
-  SEND_ACTIONS, ID_SHAPE, REQUEST_STATUS_HE, isSend, checkSendFields, verifySend, mapAnswer,
+  SEND_ACTIONS, RECORD_ACTIONS, SPECIAL_ACTIONS, ID_SHAPE, REQUEST_STATUS_HE, isSend, isRecord, checkSpecialFields,
+  verifySend, verifyRecord, mapAnswer,
 };
