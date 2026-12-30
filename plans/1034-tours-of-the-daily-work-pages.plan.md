@@ -117,7 +117,7 @@ per commit: `ok` or `conflict: <what>`. STOP for a go only on a `conflict`.
 ## Functional Requirements
 
 ### Must Have (P0)
-- [ ] Every page below has its tour, exactly as its guide page writes it (texts, order, anchors):
+- [x] Every page below has its tour, exactly as its guide page writes it (texts, order, anchors):
 
 | Guide page | Route | Module | Steps |
 | --- | --- | --- | --- |
@@ -136,7 +136,7 @@ per commit: `ok` or `conflict: <what>`. STOP for a go only on a `conflict`.
 | `bookings` | /bookings | frontdesk | 3 |
 | `daily-prep` | /daily-prep | dish_analysis | 3 |
 
-- [ ] No behaviour of any page changes: the plan adds attributes only.
+- [x] No behaviour of any page changes: the plan adds attributes only.
 
 ## UI/UX Notes
 - Page recipe: recipe-list — products, stock, waste, orders, events and requests lists (no frame change: attributes only)
@@ -149,10 +149,10 @@ per commit: `ok` or `conflict: <what>`. STOP for a go only on a `conflict`.
 
 ## Atomic Sub-tasks
 
-- [ ] A1: Anchors of the first pages — for `product-form`, `product-import`, `stock-count`, `reorder`, `waste`, `receiving`, `cook`: put each step's anchor as `data-tour="…"` on the element its `on` names. The line numbers are from commit 0d8f55ed: find the element by its description. Read the code behind the step: when a text says something the control does not do, correct the text in the guide page and log it as `behaviour:`. An anchor must have a size on a page with no data; where that is impossible on a phone, the step is dropped there by the engine — `src/app/pages/cook-view/cook-view.page.html`, `src/app/pages/inventory/components/product-form/product-form.component.html`, `src/app/pages/inventory/components/product-import/product-import.component.html`, `src/app/pages/inventory/components/reorder/reorder.component.html`, `src/app/pages/inventory/components/stock-count/stock-count.component.html`, `src/app/pages/inventory/components/waste/waste.component.html`, `src/app/pages/receiving/receiving.page.html`, `docs/app-guide/**`
-- [ ] A2: Anchors of the other pages — for `menu-library`, `event-editor`, `prep-day`, `requests`, `inbox`, `bookings`, `daily-prep`: put each step's anchor as `data-tour="…"` on the element its `on` names. The line numbers are from commit 0d8f55ed: find the element by its description. Read the code behind the step: when a text says something the control does not do, correct the text in the guide page and log it as `behaviour:`. An anchor must have a size on a page with no data; where that is impossible on a phone, the step is dropped there by the engine — `src/app/pages/bookings/bookings.page.html`, `src/app/pages/daily-prep/daily-prep.page.html`, `src/app/pages/inbox/inbox.page.html`, `src/app/pages/menu-intelligence/components/pricing-meter/pricing-meter.component.html`, `src/app/pages/menu-intelligence/menu-intelligence.page.html`, `src/app/pages/menu-library/components/menu-library-list/menu-library-list.component.html`, `src/app/pages/prep-day/prep-day.page.html`, `src/app/pages/requests/requests.page.html`, `docs/app-guide/**`
-- [ ] A3: Switch the tours on — set `live: true` in the pages of A1 and A2, run `node scripts/app-guide.mjs --write`, then `--check`. — `docs/app-guide/**`, `public/assets/data/tours.he.json`
-- [ ] A4: The `[ui]` tests — `e2e/ui/1034-1.spec.ts` (/inventory/count), `e2e/ui/1034-2.spec.ts` (/menu-library), `e2e/ui/1034-3.spec.ts` (/requests): sign in with `signInQa` (`e2e/helpers/qa-session.ts`), set `localStorage.fv_tour_force` to `1` with an init script, open the page, expect the quoted text of the Done-when item and save a screenshot. — `e2e/ui/1034-1.spec.ts`, `e2e/ui/1034-2.spec.ts`, `e2e/ui/1034-3.spec.ts`
+- [x] A1: Anchors of the first pages — for `product-form`, `product-import`, `stock-count`, `reorder`, `waste`, `receiving`, `cook`: put each step's anchor as `data-tour="…"` on the element its `on` names. The line numbers are from commit 0d8f55ed: find the element by its description. Read the code behind the step: when a text says something the control does not do, correct the text in the guide page and log it as `behaviour:`. An anchor must have a size on a page with no data; where that is impossible on a phone, the step is dropped there by the engine — `src/app/pages/cook-view/cook-view.page.html`, `src/app/pages/inventory/components/product-form/product-form.component.html`, `src/app/pages/inventory/components/product-import/product-import.component.html`, `src/app/pages/inventory/components/reorder/reorder.component.html`, `src/app/pages/inventory/components/stock-count/stock-count.component.html`, `src/app/pages/inventory/components/waste/waste.component.html`, `src/app/pages/receiving/receiving.page.html`, `docs/app-guide/**`
+- [x] A2: Anchors of the other pages — for `menu-library`, `event-editor`, `prep-day`, `requests`, `inbox`, `bookings`, `daily-prep`: put each step's anchor as `data-tour="…"` on the element its `on` names. The line numbers are from commit 0d8f55ed: find the element by its description. Read the code behind the step: when a text says something the control does not do, correct the text in the guide page and log it as `behaviour:`. An anchor must have a size on a page with no data; where that is impossible on a phone, the step is dropped there by the engine — `src/app/pages/bookings/bookings.page.html`, `src/app/pages/daily-prep/daily-prep.page.html`, `src/app/pages/inbox/inbox.page.html`, `src/app/pages/menu-intelligence/components/pricing-meter/pricing-meter.component.html`, `src/app/pages/menu-intelligence/menu-intelligence.page.html`, `src/app/pages/menu-library/components/menu-library-list/menu-library-list.component.html`, `src/app/pages/prep-day/prep-day.page.html`, `src/app/pages/requests/requests.page.html`, `docs/app-guide/**`
+- [x] A3: Switch the tours on — set `live: true` in the pages of A1 and A2, run `node scripts/app-guide.mjs --write`, then `--check`. — `docs/app-guide/**`, `public/assets/data/tours.he.json`
+- [x] A4: The `[ui]` tests — `e2e/ui/1034-1.spec.ts` (/inventory/count), `e2e/ui/1034-2.spec.ts` (/menu-library), `e2e/ui/1034-3.spec.ts` (/requests): sign in with `signInQa` (`e2e/helpers/qa-session.ts`), set `localStorage.fv_tour_force` to `1` with an init script, open the page, expect the quoted text of the Done-when item and save a screenshot. — `e2e/ui/1034-1.spec.ts`, `e2e/ui/1034-2.spec.ts`, `e2e/ui/1034-3.spec.ts`
 
 ## Technical Considerations
 - Dependencies: the engine and the script of plan 1033; the guide pages on the run branch.
@@ -170,3 +170,15 @@ per commit: `ok` or `conflict: <what>`. STOP for a go only on a `conflict`.
 ## Execution Notes
 - Planner 2026-12-30: `test:server`, `test:ci`, the build and the lint are run by the gate, after the builder. List each one only in checksRun, with status not-run, never in notDone.
 - Planner 2026-12-30: the guide pages in `docs/app-guide` are on the run branch `orch/app-guide`, written before the run. The Human chose: every page opens its tour once, on the first visit; one run branch; no merge to main before his word.
+- Builder 2026-12-30: the 14 pages have their data-tour attributes and `live: true`; tours file rewritten with `app-guide.mjs --write`.
+- behaviour: the product form step «פחת וניצולת» is owner-only, because its text speaks of recipe cost and staff see no money text. Reverse: remove ownerOnly from that step in docs/app-guide/product-form.md and rewrite the tours file.
+- behaviour: the cook tour waits for the quantity bar (cook-scale), not the ingredients title, which is hidden on a phone and would have stopped the whole tour there. On a phone the ingredients step is dropped. Reverse: set readyAnchor back to cook-ingredients in docs/app-guide/cook.md.
+- behaviour: both inbox steps sit on the conversation pane, hidden on the phone list, so on a phone the tour opens when a conversation is opened (/inbox/:id), not on the list. Reverse: move the anchor to .ibx-body.
+- behaviour: without the tables module the bookings page opens no tour (only the opening box is left, and a tour needs 2 steps), as the guide page writes it. Reverse: drop the module key from one bookings step.
+- The pf-waste anchor is on the waste field wrapper, so it keeps a size whether the field is open or closed.
+- Evidence: `node scripts/app-guide.mjs --check` exit 0, `GUIDE: ok (71 routes, 55 pages, 17 live tours)`.
+- Evidence: `pnpm run build` exit 0.
+- Evidence: ng test with --include for the 17 related specs exit 0, `TOTAL: 612 SUCCESS`; 12 scripts/test files and server/test/demo-files.test.js 0 failures.
+- Evidence: scope-check `SCOPE: ok`; kit-checks `ok (9 checks)`; kit-manifest-check ok; override-check ok; lint:icons 0 violations; lint:no-native-select exit 0; plan-ledger-check OK; breadcrumbs clean.
+- Evidence: `log-query.mjs --since=plan-start --level=error` -> `SKIP: no database configured`.
+- The [ui] specs e2e/ui/1034-1..3 are written, not run (no running app in this folder).
