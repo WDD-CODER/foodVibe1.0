@@ -28,7 +28,6 @@ import { UserMsgService } from '@services/user-msg.service'
 import { todayIso } from 'src/app/core/utils/date-input.util'
 import type { Booking } from '@models/booking.model'
 import { TEST_LUCIDE_ICONS } from 'src/testing/test-lucide-icons'
-import type { TourDef } from '../../shared/tour/tour.types'
 
 const booking = (id: string, status: string, startAt: number, date = todayIso()): Booking =>
   ({
@@ -240,13 +239,5 @@ describe('BookingsPage floor view (plan 671)', () => {
   it('?view=day still opens the day view for a business with tables', async () => {
     const el = await open({ view: 'day' }, true)
     expect(el.querySelector('[data-testid="floor-stub"]')).toBeNull()
-  })
-})
-
-describe('BookingsPage tour without table service (plan 1034)', () => {
-  it('keeps at least 2 steps, so the tour opens', async () => {
-    const tours = (await (await fetch('/assets/data/tours.he.json')).json()) as TourDef[]
-    const tour = tours.find((t) => t.id === 'bookings')!
-    expect(tour.steps.filter((s) => !s.module).length).toBeGreaterThanOrEqual(2)
   })
 })

@@ -134,14 +134,6 @@ describe('CookViewPage', () => {
       expect(el.querySelectorAll('.cv-recent-chips .cv-chip').length).toBe(1)
     })
 
-    it('anchors the ingredient tour step on the pane, which a phone shows (plan 1034)', async () => {
-      recent.set([])
-      const recipe = { _id: 'r1', nameHebrew: 'x', ingredients: [], steps: [], yieldAmount: 1 } as unknown as Recipe
-      const fixture = await setup(recipe)
-      const anchor = (fixture.nativeElement as HTMLElement).querySelector('[data-tour="cook-ingredients"]')
-      expect(anchor?.classList).toContain('cv-ing-pane')
-    })
-
     it('a recipe with no steps shows the compact empty state', async () => {
       recent.set([])
       const recipe = { _id: 'r1', nameHebrew: 'x', ingredients: [], steps: [], yieldAmount: 1 } as unknown as Recipe

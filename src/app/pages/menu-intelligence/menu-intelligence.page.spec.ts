@@ -42,7 +42,6 @@ import { MenuAiFlowService } from './services/menu-ai-flow.service'
 import { MenuEventSaveService } from './services/menu-event-save.service'
 import { MenuPickerSearchService } from './services/menu-picker-search.service'
 import { MenuPortionsService } from './services/menu-portions.service'
-import type { TourDef } from '../../shared/tour/tour.types'
 
 /** Stands in for the serving-style dropdown, which only has to accept the form control. */
 @Component({
@@ -613,13 +612,5 @@ describe('MenuIntelligencePage — menu design (plan 769)', () => {
       expect(switcher()).toBeNull()
       expect(subtitleInput()).not.toBeNull()
     })
-  })
-})
-
-describe('event editor tour for staff (plan 1034)', () => {
-  it('has no step that speaks of money', async () => {
-    const tours = (await (await fetch('/assets/data/tours.he.json')).json()) as TourDef[]
-    const steps = tours.find((t) => t.id === 'event-editor')!.steps.filter((s) => !s.ownerOnly)
-    expect(steps.filter((s) => /עלות|מחיר|רווח|₪/.test(s.title + ' ' + s.text))).toEqual([])
   })
 })

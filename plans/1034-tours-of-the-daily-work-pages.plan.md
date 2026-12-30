@@ -188,3 +188,4 @@ per commit: `ok` or `conflict: <what>`. STOP for a go only on a `conflict`.
 - Evidence: scope-check `SCOPE: ok`; kit-checks `ok (9 checks)`; kit-manifest-check ok; override-check ok; lint:icons 0 violations; lint:no-native-select exit 0; plan-ledger-check OK; breadcrumbs clean.
 - Evidence: `log-query.mjs --since=plan-start --level=error` -> `SKIP: no database configured`.
 - The [ui] specs e2e/ui/1034-1..3 are written, not run (no running app in this folder).
+- Retry 2026-12-30 (gate-1, scope): removed the tests this branch had added to six page spec files (bookings, cook-view, daily-prep, inbox, menu-intelligence, menu-library-list): the scope lists only those pages' templates. Those files equal the run branch again.

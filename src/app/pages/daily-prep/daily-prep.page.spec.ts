@@ -341,11 +341,4 @@ describe('DailyPrepPage', () => {
     harness.detectChanges()
     expect(one('[data-testid="dp-delete"]')).toBeNull()
   })
-
-  it('keeps the tour anchor while the sheet still loads (plan 1034)', async () => {
-    sheet.set(null)
-    loading.set(true)
-    await open()
-    expect(one('[data-tour="daily-prep-sheet"] app-loader')).not.toBeNull()
-  })
 })

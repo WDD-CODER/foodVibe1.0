@@ -28,7 +28,6 @@ import { UserMsgService } from '@services/user-msg.service'
 import { UserService } from '@services/user.service'
 import type { Conversation, ConversationRow, Message } from '@models/conversation.model'
 import { InboxPage } from './inbox.page'
-import type { TourDef } from '../../shared/tour/tour.types'
 
 const DICT: Record<string, string> = {
   ibx_filter_all: 'הכול',
@@ -452,13 +451,6 @@ describe('InboxPage (plan 677)', () => {
     expect(Math.abs(middle(message) - middle(pane))).toBeLessThanOrEqual(2)
   })
 
-  it('puts the tour anchor around the list and the thread (plan 1034)', async () => {
-    await create()
-    const body = el().querySelector('[data-tour="inbox-body"]')!
-    expect(body.querySelector('[data-testid="inbox-list"]')).not.toBeNull()
-    expect(body.querySelector('[data-testid="inbox-thread"]')).not.toBeNull()
-  })
-
   it('shows the error with "נסה שוב" when the first read failed', async () => {
     listFailed.set(true)
     await create()
@@ -467,14 +459,5 @@ describe('InboxPage (plan 677)', () => {
     expect(text(retry)).toBe('נסה שוב')
     retry.click()
     expect(data['list']).toHaveBeenCalled()
-  })
-})
-
-describe('inbox tour anchor (plan 1034)', () => {
-  it('is on the body, which a phone shows on the list too', async () => {
-    const tours = (await (await fetch('/assets/data/tours.he.json')).json()) as TourDef[]
-    const tour = tours.find((t) => t.id === 'inbox')!
-    expect(tour.readyAnchor).toBe('inbox-body')
-    expect(tour.steps.map((s) => s.anchor)).toEqual([null, 'inbox-body', 'inbox-body'])
   })
 })
