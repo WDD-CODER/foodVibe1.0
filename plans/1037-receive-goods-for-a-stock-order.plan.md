@@ -76,7 +76,9 @@ append the path to the scope block above and retry.
 
 ## Reuse Check
 
-- none — the new card is built from engine classes the page already uses (`.c-glass-card`, `.c-stack`, `.c-cluster`, `.c-note`, `.c-chip`, `.c-btn-ghost`), the question is the shared `ConfirmModalService`, and the date text is `sentAtLabel`; uses: .c-glass-card, .c-stack, .c-cluster, .c-note, .c-chip, .c-btn-ghost, --space-2, --space-3, --border-row, --fw-semibold
+- `.reorder__way-row` — family: engine-classes — rung: 2 — why: spacing and divider of one order row; layout of the one new card, named by sub-task A1 — uses: .c-cluster
+- `.reorder__way-name` — family: engine-classes — rung: 2 — why: the supplier name takes the free width and wraps; layout of the one new card, named by sub-task A1 — uses: .c-cluster
+- `.reorder__way-meta` — family: engine-classes — rung: 2 — why: spacing between the chip, the date and the button; layout of the one new card, named by sub-task A1 — uses: .c-cluster
 
 ## Adopt Check
 

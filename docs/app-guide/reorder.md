@@ -6,7 +6,7 @@ routes: ["/inventory/reorder"]
 query: null
 modules: []
 roles: ["owner","consultant","staff"]
-processes: ["P22","P23"]
+processes: ["P22","P23","P24"]
 priority: 1
 live: true
 ---
@@ -26,6 +26,7 @@ A ready order suggestion per supplier: what is missing to reach the target level
 | "שמירה כטיוטה" | Saves the order without sending; the supplier's stock draft is updated, not duplicated | all | only after data exists |
 | "שליחה ב-WhatsApp" | Saves and marks the order sent, then opens WhatsApp with the message. Without a usable number: share or copy | all | yes |
 | "העתק" then "סימון כנשלחה" | Copy the message, send it yourself, and mark the order sent | all | only after data exists |
+| "הזמנות בדרך" ("קבלת סחורה") | The sent orders made here that have not fully arrived; the button opens receiving for that order | all | only after data exists |
 | "מכוסה" | Collapsed list of products that need nothing | all | only after data exists |
 | Empty state | Without targets, a button leads to the par screen | all | obvious |
 
@@ -34,14 +35,13 @@ A ready order suggestion per supplier: what is missing to reach the target level
 1. Set targets in the par screen and close a stock count.
 2. Open this screen and check each supplier's card; change quantities if needed.
 3. Press "שליחה ב-WhatsApp" and send the message in WhatsApp.
-4. The sent quantities now count as "בהזמנה" and are not suggested again.
+4. The sent quantities count as "בהזמנה". When the goods arrive, press "קבלת סחורה" on the order under "הזמנות בדרך" (P24).
 
 ## Good to know
 
 - The order is marked sent before the message is really sent in WhatsApp.
 - Typed quantities are not kept when the page is left, unless the order was saved.
 - The message holds product names and quantities, never stock or prices.
-- An order made here cannot be opened for receiving from anywhere in the app. The receiving screen is reached only from an event's supplier orders, so these quantities stay "בהזמנה".
 - Products with no supplier appear in a card without save or send, only "העתק".
 
 ## Tour

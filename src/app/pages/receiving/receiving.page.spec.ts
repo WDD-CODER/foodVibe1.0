@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, input, signal } from '@angular/core'
 import { ComponentFixture, TestBed } from '@angular/core/testing'
+import { By } from '@angular/platform-browser'
 import { ActivatedRoute, Router, convertToParamMap } from '@angular/router'
 import { LucideAngularModule } from 'lucide-angular'
 import { TEST_LUCIDE_ICONS } from 'src/testing/test-lucide-icons'
@@ -9,6 +10,7 @@ import { TranslationService } from '@services/translation.service'
 import { UserMsgService } from '@services/user-msg.service'
 import { KitchenStateService } from '@services/kitchen-state.service'
 import { BusinessService } from '@services/business.service'
+import { ConfirmModalService } from '@services/confirm-modal.service'
 import type { PurchaseOrder } from '@schemas/entities/purchase-order.schema'
 import type { GoodsReceipt } from '@schemas/entities/goods-receipt.schema'
 import { ReceivingPage } from './receiving.page'
@@ -57,6 +59,9 @@ describe('ReceivingPage (plan 846)', () => {
   let owner: boolean
   let data: OrderReceipts
   let saveReceipt: jasmine.Spy
+  let confirmOpen: jasmine.Spy
+  let navigateByUrl: jasmine.Spy
+  const save = () => (fixture.componentInstance as unknown as { save(): Promise<void> }).save()
 
   const el = (): HTMLElement => fixture.nativeElement as HTMLElement
   const input = (id: string): HTMLInputElement => el().querySelector(`[data-testid="${id}"]`) as HTMLInputElement
@@ -71,7 +76,8 @@ describe('ReceivingPage (plan 846)', () => {
       imports: [ReceivingPage, LucideAngularModule.pick(TEST_LUCIDE_ICONS)],
       providers: [
         { provide: ActivatedRoute, useValue: { snapshot: { paramMap: convertToParamMap({ orderId: 'o1' }) } } },
-        { provide: Router, useValue: { navigateByUrl: () => Promise.resolve(true) } },
+        { provide: Router, useValue: { navigateByUrl } },
+        { provide: ConfirmModalService, useValue: { open: confirmOpen } },
         {
           provide: ReceivingService,
           useValue: {
@@ -101,6 +107,8 @@ describe('ReceivingPage (plan 846)', () => {
   }
 
   beforeEach(() => {
+    confirmOpen = jasmine.createSpy('open').and.resolveTo(true)
+    navigateByUrl = jasmine.createSpy('navigateByUrl').and.resolveTo(true)
     owner = true
     data = { order: makeOrder(), receipts: [] }
   })
@@ -343,6 +351,50 @@ describe('ReceivingPage (plan 846)', () => {
       expect(text('rc-line-1')).toContain('receiving_received_full')
       expect(el().querySelectorAll('[data-testid="rc-receipt-line-credit"]').length).toBe(1)
       expect(text('rc-receipt-line-credit')).toContain('₪6.00')
+    })
+  })
+
+  describe('plan 1037: a receipt is asked about, and leads back to where the order came from', () => {
+    const backLink = () =>
+      (fixture.debugElement.query(By.directive(PageHeaderStub)).componentInstance as PageHeaderStub).backLink()
+    const stockOrder = (): PurchaseOrder => ({ ...makeOrder(), source: 'stock', eventIds: [] })
+
+    it('a stock order goes back to the reorder screen, after saving and on cancel', async () => {
+      data = { order: stockOrder(), receipts: [] }
+      await create()
+      expect(backLink()).toBe('/inventory/reorder')
+      await save()
+      expect(navigateByUrl).toHaveBeenCalledOnceWith('/inventory/reorder')
+      ;(fixture.componentInstance as unknown as { cancel(): void }).cancel()
+      expect(navigateByUrl.calls.mostRecent().args).toEqual(['/inventory/reorder'])
+    })
+
+    it('an event order still goes back to its event', async () => {
+      await create()
+      expect(backLink()).toBe('/menu-intelligence/e1')
+      await save()
+      expect(navigateByUrl).toHaveBeenCalledOnceWith('/menu-intelligence/e1')
+    })
+
+    it('asks before saving; a no sends nothing and keeps what was typed', async () => {
+      confirmOpen.and.resolveTo(false)
+      await create()
+      const box = input('rc-received-0')
+      box.value = '7'
+      box.dispatchEvent(new Event('input'))
+      fixture.detectChanges()
+      await save()
+      fixture.detectChanges()
+      expect(confirmOpen).toHaveBeenCalledOnceWith('receiving_save_confirm', { saveLabel: 'receiving_save' })
+      expect(saveReceipt).not.toHaveBeenCalled()
+      expect(navigateByUrl).not.toHaveBeenCalled()
+      expect(input('rc-received-0').value).toBe('7')
+    })
+
+    it('a yes sends the receipt once', async () => {
+      await create()
+      await save()
+      expect(saveReceipt).toHaveBeenCalledTimes(1)
     })
   })
 

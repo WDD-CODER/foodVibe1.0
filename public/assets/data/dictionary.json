@@ -5256,6 +5256,9 @@
     "tour_skip": "דלג על הסיור",
     "tour_never": "אל תציגו לי סיורים",
     "tour_progress": "{{current}} מתוך {{total}}",
-    "tour_open": "סיור בעמוד"
+    "tour_open": "סיור בעמוד",
+    "reorder_way_title": "הזמנות בדרך",
+    "reorder_way_note": "כשהסחורה מגיעה, רושמים כאן מה התקבל והמלאי מתעדכן.",
+    "receiving_save_confirm": "הקבלה תעדכן את המלאי, ואי אפשר לערוך או למחוק אותה אחר כך. לשמור?"
   }
 }

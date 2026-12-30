@@ -9,6 +9,7 @@ import { DisabledWhyDirective } from 'src/app/shared/tooltip/disabled-why.direct
 import { TooltipDirective } from 'src/app/shared/tooltip/tooltip.directive'
 import { PermissionService } from '@services/permission.service'
 import { BusinessService } from '@services/business.service'
+import { ConfirmModalService } from '@services/confirm-modal.service'
 import { KitchenStateService } from '@services/kitchen-state.service'
 import { CreditRequestDialogComponent } from 'src/app/shared/credit-request-dialog/credit-request-dialog.component'
 import {
@@ -106,6 +107,7 @@ export class ReceivingPage {
   private readonly translation_ = inject(TranslationService)
   private readonly userMsg_ = inject(UserMsgService)
   private readonly business_ = inject(BusinessService)
+  private readonly confirmModal_ = inject(ConfirmModalService)
   private readonly kitchenState_ = inject(KitchenStateService)
   private readonly saving = useSavingState()
 
@@ -222,9 +224,12 @@ export class ReceivingPage {
     return Math.round(this.rows_().reduce((sum, r) => sum + r.credit, 0) * 100) / 100
   })
   protected readonly saveWhy_ = computed(() => (this.allValid_() ? null : this.t_('receiving_bad_number')))
+  /** The screen the order came from (plan 1037): its event, or the reorder screen for an order made from stock. */
   protected readonly backLink_ = computed(() => {
-    const eventId = this.order_()?.eventIds[0]
-    return eventId ? `/menu-intelligence/${eventId}` : '/menu-intelligence'
+    const order = this.order_()
+    if (!order) return '/menu-intelligence'
+    const eventId = order.eventIds[0]
+    return order.source === 'stock' || !eventId ? '/inventory/reorder' : `/menu-intelligence/${eventId}`
   })
   protected readonly statusKey_ = computed(() => {
     const status = this.order_()?.status
@@ -365,6 +370,8 @@ export class ReceivingPage {
         ...(this.canMoney_() && r.paidPrice !== null && { paidPrice: r.paidPrice })
       }))
     if (lines.length === 0) return
+    // Plan 1037: a saved receipt changes the stock and cannot be edited or deleted, so it is asked about once.
+    if (!(await this.confirmModal_.open('receiving_save_confirm', { saveLabel: 'receiving_save' }))) return
     const input: ReceivingInput = {
       orderId: order._id,
       lines,
