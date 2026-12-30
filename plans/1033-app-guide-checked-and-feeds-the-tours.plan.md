@@ -186,3 +186,4 @@ per commit: `ok` or `conflict: <what>`. STOP for a go only on a `conflict`.
 - behaviour: a tours file that failed to load is not asked for again until the app is reloaded — reverse: clear `isAsked_` in the error branch of `tour-registry.service.ts`.
 - Builder (retry): `guide-typos-pass` fixed — unknown header and tour keys and unknown module keys now fail the check; `node --test scripts/test/app-guide.test.mjs` -> exit 0, pass 17, fail 0; the tester's script prints OK.
 - Builder (retry): `guide-only-pr-skips-check` open — the fix is a step `run: node scripts/app-guide.mjs --check` in `.github/workflows/rules.yml`, which is outside the scope.
+- Builder (answer 1033-1, approved by the Human): `guide-only-pr-skips-check` fixed — `.github/workflows/rules.yml` has the step `App guide` (`node scripts/app-guide.mjs --check`).
