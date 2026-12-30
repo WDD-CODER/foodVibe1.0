@@ -23,11 +23,11 @@ Found by the capability audit of 2026-12-30.
 
 **Primary:** closing a count asks once and does nothing on cancel; the merge question says the merge cannot be undone.
 
-- [auto] `pnpm exec ng test --watch=false --browsers=ChromeHeadless --include=src/app/pages/inventory/components/stock-count/stock-count.component.spec.ts` passes. New cases: a press on `[data-testid="stk-finalize"]` opens the confirm question with the key `stk_finalize_confirm`; on cancel no finalize request is sent, the sheet keeps its typed amounts and the view stays on the sheet; on confirm the count is closed once, as today; with the area editor open and unsaved, its own leave question still comes first.
-- [auto] `pnpm exec ng test --watch=false --browsers=ChromeHeadless --include=src/app/pages/clients/components/client-profile/client-profile.component.spec.ts` passes. New case: picking a client to merge into opens the confirm question with the key `client_merge_confirm_final`.
-- [auto] `node scripts/app-guide.mjs --check` → exit 0.
-- [auto] `pnpm run build` → exit 0; `pnpm run lint` → exit 0.
-- [auto] `node scripts/log-query.mjs --since=plan-start --level=error` → no entries.
+- [x] [auto] `pnpm exec ng test --watch=false --browsers=ChromeHeadless --include=src/app/pages/inventory/components/stock-count/stock-count.component.spec.ts` passes. New cases: a press on `[data-testid="stk-finalize"]` opens the confirm question with the key `stk_finalize_confirm`; on cancel no finalize request is sent, the sheet keeps its typed amounts and the view stays on the sheet; on confirm the count is closed once, as today; with the area editor open and unsaved, its own leave question still comes first.
+- [x] [auto] `pnpm exec ng test --watch=false --browsers=ChromeHeadless --include=src/app/pages/clients/components/client-profile/client-profile.component.spec.ts` passes. New case: picking a client to merge into opens the confirm question with the key `client_merge_confirm_final`.
+- [x] [auto] `node scripts/app-guide.mjs --check` → exit 0.
+- [x] [auto] `pnpm run build` → exit 0; `pnpm run lint` → exit 0.
+- [x] [auto] `node scripts/log-query.mjs --since=plan-start --level=error` → no entries.
 - [human] `/inventory/count` · mark one product as counted and press "סיום ספירה" · a question says the stock will be updated and that it cannot be undone; "ביטול" leaves the sheet as it was, with the amount still typed.
 - [human] The same question · confirm · "הספירה נסגרה" shows and the screen moves to "מתחת למינימום", as before.
 - [human] A client's page · press "מיזוג לקוח כפול" and pick another client · the question says this client will be deleted and that the merge cannot be undone, with no mention of "סל המחזור"; "ביטול" changes nothing.
@@ -104,10 +104,10 @@ line or file this plan names was removed, renamed or rewritten).
 ## Functional Requirements
 
 ### Must Have (P0)
-- [ ] "סיום ספירה" asks through the shared confirm modal before the finalize request, after the area editor's own leave question.
-- [ ] Cancel sends nothing and keeps every typed amount.
-- [ ] The merge question uses a new text that says the client is deleted and the merge cannot be undone.
-- [ ] The guide pages of both screens say the truth.
+- [x] "סיום ספירה" asks through the shared confirm modal before the finalize request, after the area editor's own leave question.
+- [x] Cancel sends nothing and keeps every typed amount.
+- [x] The merge question uses a new text that says the client is deleted and the merge cannot be undone.
+- [x] The guide pages of both screens say the truth.
 
 ### Should Have (P1)
 - [ ] none
@@ -128,9 +128,9 @@ line or file this plan names was removed, renamed or rewritten).
 
 ## Atomic Sub-tasks
 
-- [ ] A1: Ask once before a stock count is closed, because a closed count cannot be changed — in `stock-count.component.ts` inject `ConfirmModalService` (`src/app/core/services/confirm-modal.service.ts`) and change `finalize()` to: `if (!(await this.leaveEditor_())) return false`, then `if (!(await this.confirmModal_.open('stk_finalize_confirm', { saveLabel: 'stk_finalize' }))) return false`, then `return this.run(true)`. The button's disabled state and its `appDisabledWhy` reason are untouched, so the question never opens for a blocked button. Append the key `stk_finalize_confirm`. Add the spec cases of the first Done-when item — `src/app/pages/inventory/components/stock-count/stock-count.component.ts`, `src/app/pages/inventory/components/stock-count/stock-count.component.spec.ts`, `public/assets/data/dictionary.json`
-- [ ] A2: Tell the truth in the merge question: the client is deleted and cannot be restored — in `client-profile.component.ts` `onMergePicked`, open the confirm with `'client_merge_confirm_final'` in place of `'client_merge_confirm'` (the `saveLabel: 'client_merge'` stays). Append the key `client_merge_confirm_final`; leave `client_merge_confirm` in the dictionary. Add or update the spec case — `src/app/pages/clients/components/client-profile/client-profile.component.ts`, `src/app/pages/clients/components/client-profile/client-profile.component.spec.ts`, `public/assets/data/dictionary.json`
-- [ ] A3: Make the guide pages of both screens match — `docs/app-guide/stock-count.md`: in the "סיום ספירה" row replace "No confirmation window." with "Asks once before closing."; `docs/app-guide/client-profile.md`: in the "מיזוג לקוח כפול" row replace "this client goes to the trash" with "this client is deleted for good, after a question that says so". The tour steps of both screens keep their texts. Then run `node scripts/app-guide.mjs --write` and `node scripts/app-guide.mjs --check` — `docs/app-guide/stock-count.md`, `docs/app-guide/client-profile.md`, `public/assets/data/tours.he.json`
+- [x] A1: Ask once before a stock count is closed, because a closed count cannot be changed — in `stock-count.component.ts` inject `ConfirmModalService` (`src/app/core/services/confirm-modal.service.ts`) and change `finalize()` to: `if (!(await this.leaveEditor_())) return false`, then `if (!(await this.confirmModal_.open('stk_finalize_confirm', { saveLabel: 'stk_finalize' }))) return false`, then `return this.run(true)`. The button's disabled state and its `appDisabledWhy` reason are untouched, so the question never opens for a blocked button. Append the key `stk_finalize_confirm`. Add the spec cases of the first Done-when item — `src/app/pages/inventory/components/stock-count/stock-count.component.ts`, `src/app/pages/inventory/components/stock-count/stock-count.component.spec.ts`, `public/assets/data/dictionary.json`
+- [x] A2: Tell the truth in the merge question: the client is deleted and cannot be restored — in `client-profile.component.ts` `onMergePicked`, open the confirm with `'client_merge_confirm_final'` in place of `'client_merge_confirm'` (the `saveLabel: 'client_merge'` stays). Append the key `client_merge_confirm_final`; leave `client_merge_confirm` in the dictionary. Add or update the spec case — `src/app/pages/clients/components/client-profile/client-profile.component.ts`, `src/app/pages/clients/components/client-profile/client-profile.component.spec.ts`, `public/assets/data/dictionary.json`
+- [x] A3: Make the guide pages of both screens match — `docs/app-guide/stock-count.md`: in the "סיום ספירה" row replace "No confirmation window." with "Asks once before closing."; `docs/app-guide/client-profile.md`: in the "מיזוג לקוח כפול" row replace "this client goes to the trash" with "this client is deleted for good, after a question that says so". The tour steps of both screens keep their texts. Then run `node scripts/app-guide.mjs --write` and `node scripts/app-guide.mjs --check` — `docs/app-guide/stock-count.md`, `docs/app-guide/client-profile.md`, `public/assets/data/tours.he.json`
 
 ## Technical Considerations
 - Dependencies: `ConfirmModalService`; `StockCountComponent.finalize`, `leaveEditor_`, `run`; `ClientProfileComponent.onMergePicked`.
@@ -152,3 +152,5 @@ line or file this plan names was removed, renamed or rewritten).
 - none
 
 ## Execution Notes
+- 2026-12-30, by hand in wt-3, on top of the 1038 branch. The new cases failed on the old code; all 118 tests of the two files pass now; build ok, lint 0 errors, guide ok, kit-checks and scope ok (against the 1038 branch). Tried in the running app: cancel sends nothing and keeps the amount, confirm closes once; the merge question was cancelled, nothing merged.
+- open: `e2e/ui/636-3.spec.ts` presses "סיום ספירה" and expects "הספירה נסגרה" at once; it now needs one more press on the question. The file is outside this scope and does not run in CI: waits for the Human's `approved:`.
