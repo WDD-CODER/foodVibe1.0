@@ -68,6 +68,7 @@ e2e/ui/1032-1.spec.ts
 e2e/ui/1032-2.spec.ts
 e2e/ui/1033-*.spec.ts
 e2e/helpers/qa-session.ts
+src/app/appRoot/app.component.spec.ts
 ```
 
 ## Read Scope
