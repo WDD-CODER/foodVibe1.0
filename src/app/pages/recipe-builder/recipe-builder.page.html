@@ -66,6 +66,7 @@
       >
         <div
           class="rb-section-head"
+          data-tour="rb-ingredients"
           (click)="toggleTableLogic(); $event.stopPropagation()"
           role="button"
           tabindex="0"
@@ -255,7 +256,12 @@
       <p class="blocking-ingredients-error">{{ 'blocking_ingredients_error' | translatePipe }}</p>
       }
       <app-edit-gate [type]="recipeType_() === 'dish' ? 'dishes' : 'recipes'">
-        <button class="c-btn-primary main-submit-btn" [disabled]="isSaving_()" (click)="saveRecipe()">
+        <button
+          class="c-btn-primary main-submit-btn"
+          data-tour="rb-save"
+          [disabled]="isSaving_()"
+          (click)="saveRecipe()"
+        >
           @if (isSaving_()) {
           <app-loader size="small" [inline]="true" />
           } {{ (isSaving_() ? 'saving' : (recipeType_() === 'dish' ? 'save_dish' : 'save_recipe')) | translatePipe }}

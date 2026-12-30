@@ -17,7 +17,7 @@
   </div>
 
   <div class="center-controls">
-    <div class="top-row">
+    <div class="top-row" data-tour="rb-header">
       <button
         type="button"
         (click)="toggleTypeWrapper()"
@@ -187,7 +187,7 @@
   </div>
 
   <div class="metrics-square">
-    <div class="metric-group">
+    <div class="metric-group" data-tour="rb-cost">
       <span class="label">{{ 'cost' | translatePipe }}</span>
       <span class="value">₪{{ currentCost() | number: '1.2-2' }}</span>
       <app-partial-cost-badge
