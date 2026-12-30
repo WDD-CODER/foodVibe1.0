@@ -89,6 +89,7 @@ Thinking outside the box is expected; writing outside it requires explicit conse
 
 - `scripts/app-guide.mjs` — family: none — rung: 4 — why: `scripts/operator-coverage.mjs` checks the assistant's actions, skills and process pages; this one checks screens, routes and templates. Read its header reader and copy the approach — uses: none (a script)
 - tours loaded from a file — family: tour — rung: 2 — why: the `tour` family gets its data from `tours.he.json` in place of the TypeScript files — uses: .c-tour
+- `tour-registry` (`src/app/shared/tour/tour-registry.service.ts`) — family: tour — rung: 2 — why: the family's loader of the tours file, in place of the TypeScript registry — uses: .c-tour
 
 ## Adopt Check
 
