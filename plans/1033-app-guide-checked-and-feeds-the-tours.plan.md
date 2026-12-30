@@ -184,3 +184,5 @@ per commit: `ok` or `conflict: <what>`. STOP for a go only on a `conflict`.
 - behaviour: the dashboard guide page had 6 steps (limit 5); the «משהו לא עובד?» step and its `data-tour="header-support"` are removed (that button has its own hint) — reverse: put the step back in `docs/app-guide/dashboard.md` in place of another one, add the attribute, run `--write`.
 - behaviour: the guide check reads every id segment of a route as `:id` (`/receiving/:orderId` matches the page's `/receiving/:id`) — reverse: drop `sameIds` in `scripts/app-guide.mjs` and write the real names in the pages.
 - behaviour: a tours file that failed to load is not asked for again until the app is reloaded — reverse: clear `isAsked_` in the error branch of `tour-registry.service.ts`.
+- Builder (retry): `guide-typos-pass` fixed — unknown header and tour keys and unknown module keys now fail the check; `node --test scripts/test/app-guide.test.mjs` -> exit 0, pass 17, fail 0; the tester's script prints OK.
+- Builder (retry): `guide-only-pr-skips-check` open — the fix is a step `run: node scripts/app-guide.mjs --check` in `.github/workflows/rules.yml`, which is outside the scope.

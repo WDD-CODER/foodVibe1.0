@@ -55,7 +55,7 @@ const complete = () => ({
   'docs/app-guide/excluded.json': JSON.stringify({ routes: {}, processes: { P02: 'no screen' } }),
   'docs/app-guide/home.md': home(),
   'docs/app-guide/box.md': page('box', { routes: ['/box/list'], modules: ['events'] }),
-  'docs/app-guide/units.md': page('units', { routes: ['/units', '/units/:id'], modules: ['extra'] }),
+  'docs/app-guide/units.md': page('units', { routes: ['/units', '/units/:id'], modules: ['tables'] }),
   'docs/operator/processes/P01-one.md': 'x',
   'docs/operator/processes/P02-two.md': 'x',
 })
@@ -162,6 +162,18 @@ test('more than 5 steps fail', t => {
 
 test('a readyAnchor that is no step fails', t => {
   fails(t, { 'docs/app-guide/home.md': home({}, { readyAnchor: 'other' }) }, /readyAnchor is no step's anchor/)
+})
+
+test('a misspelled header or tour key fails', t => {
+  fails(t, { 'docs/app-guide/home.md': home({ querry: 'tab=x' }) }, /home\.md: unknown key querry/)
+  fails(t, { 'docs/app-guide/home.md': home({}, { notWithQuerry: 'tab' }) }, /unknown tour key notWithQuerry/)
+})
+
+test('a module that is no module key fails', t => {
+  const typo = [steps()[0], { ...steps()[1], module: 'evnts' }]
+  fails(t, { 'docs/app-guide/home.md': home({}, { steps: typo }) }, /step 2: module is not a module key/)
+  fails(t, { 'docs/app-guide/units.md': page('units', { routes: ['/units', '/units/:id'], modules: ['extra'] }) },
+    /units\.md: modules is not a list of/)
 })
 
 test('an outdated tours file fails', t => {

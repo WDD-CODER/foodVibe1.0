@@ -20,7 +20,10 @@ const PROCESS_DIR = 'docs/operator/processes'
 const ROUTES_FILE = 'src/app/app.routes.ts'
 const TEMPLATES_DIR = 'src/app'
 const TOURS_FILE = 'public/assets/data/tours.he.json'
+// The app's own list of modules: read beside this script, also when `--root` points at another tree.
+const MODULES_FILE = new URL('../shared/schemas/modules-pure.ts', import.meta.url)
 const PAGE_KEYS = ['id', 'title', 'area', 'routes', 'query', 'modules', 'roles', 'processes', 'priority', 'live']
+const TOUR_KEYS = ['readyAnchor', 'steps', 'routes', 'notWithQuery']
 const AREAS = ['inventory', 'purchasing', 'recipes', 'events', 'frontdesk', 'restaurant', 'business', 'shell']
 const ROLES = ['owner', 'consultant', 'staff']
 const STEP_KEYS = ['anchor', 'on', 'title', 'text', 'side', 'ownerOnly', 'module']
@@ -35,6 +38,17 @@ const at = file => path.join(root, file)
 const read = file => fs.readFileSync(at(file), 'utf8').replace(/\r\n?/g, '\n')
 const isText = value => typeof value === 'string' && value !== ''
 const isList = value => Array.isArray(value) && value.every(isText)
+function readModuleKeys() {
+  try {
+    const list = /export const MODULE_KEYS\s*=\s*\[([^\]]*)\]/.exec(fs.readFileSync(MODULES_FILE, 'utf8'))[1]
+    return [...list.matchAll(/'([^']*)'/g)].map(found => found[1])
+  } catch (error) {
+    problem(`shared/schemas/modules-pure.ts: MODULE_KEYS cannot be read (${error.code ?? error.message})`)
+    return []
+  }
+}
+const moduleKeys = readModuleKeys()
+
 /** An id segment is `:id` in the guide, whatever the routes file calls it (`:orderId`, `:token`). */
 const sameIds = route => route.replace(/:[^/]+/g, ':id')
 
@@ -177,6 +191,7 @@ function checkHeader(file, name, header) {
     problem(`${file}: missing key ${missing.join(', ')}`)
     return false
   }
+  for (const key of Object.keys(header).filter(key => !PAGE_KEYS.includes(key))) problem(`${file}: unknown key ${key}`)
   const bad = [
     header.id !== name && 'id differs from the file name',
     (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(name) || name.length > MAX_ID) && `id is not lower-case with dashes, at most ${MAX_ID}`,
@@ -184,7 +199,8 @@ function checkHeader(file, name, header) {
     !AREAS.includes(header.area) && `area is not one of ${AREAS.join(', ')}`,
     !isList(header.routes) && 'routes is not a list of texts',
     header.query !== null && !isText(header.query) && 'query is not null or a text',
-    !isList(header.modules) && 'modules is not a list of texts',
+    !(isList(header.modules) && header.modules.every(key => moduleKeys.includes(key))) &&
+      `modules is not a list of ${moduleKeys.join(', ')}`,
     !(isList(header.roles) && header.roles.every(role => ROLES.includes(role))) && `roles is not a list of ${ROLES.join(', ')}`,
     !isList(header.processes) && 'processes is not a list of texts',
     ![1, 2, 3].includes(header.priority) && 'priority is not 1, 2 or 3',
@@ -209,7 +225,7 @@ function checkStep(file, step, index) {
   else if ([...step.text].length > MAX_TEXT) problem(`${where}: the text is over ${MAX_TEXT} characters`)
   if (step.side !== undefined && !['top', 'bottom'].includes(step.side)) problem(`${where}: side is not top or bottom`)
   if (step.ownerOnly !== undefined && typeof step.ownerOnly !== 'boolean') problem(`${where}: ownerOnly is not true or false`)
-  if (step.module !== undefined && !isText(step.module)) problem(`${where}: module is not a module key`)
+  if (step.module !== undefined && !moduleKeys.includes(step.module)) problem(`${where}: module is not a module key`)
 }
 
 /** The tour of a page body: the object of its json block, or null for `No tour: <why>`. */
@@ -236,6 +252,7 @@ function readTour(file, body) {
     problem(`${file}: the tour has no steps`)
     return null
   }
+  for (const key of Object.keys(tour).filter(key => !TOUR_KEYS.includes(key))) problem(`${file}: unknown tour key ${key}`)
   if (tour.steps.length > MAX_STEPS) problem(`${file}: the tour has over ${MAX_STEPS} steps`)
   tour.steps.forEach((step, index) => checkStep(file, step, index))
   if (!isText(tour.readyAnchor) || !tour.steps.some(step => step?.anchor === tour.readyAnchor)) {
