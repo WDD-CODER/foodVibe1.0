@@ -173,5 +173,5 @@ line or file this plan names was removed, renamed or rewritten).
 - `vitest run test/assistant-flow-dictionary.test.js test/fixed-text.test.js` → 11 passed.
 - `node scripts/reuse-lint.mjs --check-registry` → ok; `kit-checks.mjs --base origin/orch/rows-shared` → ok (9 checks); `scope-check --diff` → SCOPE: ok.
 - The diagnoses count uses `.c-note` (muted, `--fs-base`) and keeps only `white-space: nowrap` locally: a local colour and size rule was rejected as a duplicate style block.
-- OPEN: `node --test scripts/test/style-709.test.mjs` fails: it rejects any class ending in `__head` in a dashboard template, and this plan requires `.c-rows__head`. CI runs it (`test:scripts`). Needs `approved: scripts/test/style-709.test.mjs`.
+- Advisor answer 1041-1 (`approved: scripts/test/style-709.test.mjs`): the test ignores the exact shared class `c-rows__head` and still rejects any other `__head` class. `node --test scripts/test/style-709.test.mjs` → exit 0, 5 pass.
 - `scripts/test/style-720.test.mjs` fails above the plan 720 marker; this plan's only `src/styles.scss` hunk is appended after line 4195, below it.
