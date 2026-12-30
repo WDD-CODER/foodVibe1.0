@@ -72,6 +72,8 @@ src/app/pages/platform-dashboard/components/platform-ai-shots/platform-ai-shots.
 public/assets/data/dictionary.json
 docs/brain/component-families.md
 docs/brain/inventory.md
+scripts/test/style-710.test.mjs
+scripts/test/style-711.test.mjs
 ```
 
 ## Read Scope
