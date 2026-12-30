@@ -76,7 +76,7 @@ append the path to the scope block above and retry.
 
 ## Reuse Check
 
-- `.c-rows` engine classes (`.c-rows-card`, `.c-rows`, `.c-rows__head`, `.c-rows__row`, `.c-rows__name`, `.c-rows__values`, `.c-rows__value` with `--muted`, `--danger` and `--boxed`, `.c-rows__label`) — family: engine-classes — rung: 3 — why: no engine draws a name with its values; `.c-list` is a full list (search, selection, column carousel) and `.c-cluster` only wraps, so 26 screens wrote their own row — uses: .c-glass-panel, .c-card-head, .c-num, --space-1, --space-2, --space-3, --space-6, --bg-muted, --radius-sm, --border-row, --color-text-muted, --color-danger, --fs-sm, --fs-xs, --fw-bold
+- `.c-rows` engine classes (`.c-rows-card`, `.c-rows`, `.c-rows__head`, `.c-rows__row`, `.c-rows__name`, `.c-rows__values`, `.c-rows__value`, `.c-rows__value--muted`, `.c-rows__value--danger`, `.c-rows__value--boxed`, `.c-rows__label`) — family: engine-classes — rung: 3 — why: no engine draws a name with its values; `.c-list` is a full list (search, selection, column carousel) and `.c-cluster` only wraps, so 26 screens wrote their own row — uses: .c-glass-panel, .c-card-head, .c-num, --space-1, --space-2, --space-3, --space-6, --bg-muted, --radius-sm, --border-row, --color-text-muted, --color-danger, --fs-sm, --fs-xs, --fw-bold
 
 ## Adopt Check
 

@@ -4,9 +4,8 @@
   }
 
   .diag-card__count {
+    color: var(--color-text-muted);
     font-size: var(--fs-sm);
-
-    opacity: 0.75;
   }
 
   .diag-card__create {
