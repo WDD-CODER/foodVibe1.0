@@ -1,10 +1,10 @@
 {
   "kit": {
-    "version": "3.15.0"
+    "version": "3.16.0"
   },
   "source": "github:WDD-CODER/ai-workflow-kit",
-  "ref": "v3.15.0",
-  "commit": "3ffe19b179289b8ba94aa3ee01d5add2c3329d5f",
+  "ref": "v3.16.0",
+  "commit": "e9ffca2c72160e02969c8107668896dc99231fff",
   "packs": [
     "angular",
     "node-express"
@@ -151,6 +151,11 @@
       "sha256": "94c315eeb7611f7660e7867b8039193439dd63e820506541122baf7243a95db7",
       "kind": "managed",
       "source": "packs/angular/.claude/skills/cssLayer/SKILL.md"
+    },
+    ".claude/skills/design-direction/SKILL.md": {
+      "sha256": "8bbb581893d3b5e8fb9733132e754909de40acadac1bc35f7f9b634efbd7edde",
+      "kind": "managed",
+      "source": "core/.claude/skills/design-direction/SKILL.md"
     },
     ".claude/skills/github-sync/SKILL.md": {
       "sha256": "b883d27d9bf12c6c38b0f1fdc78283efaec568b3eecb65db38e20722e2fad44a",
@@ -523,7 +528,7 @@
       "source": "core/docs/agent/local-ci.md"
     },
     "docs/agent/mockups.md": {
-      "sha256": "c886acf89a14f39e1a4ea05573817373e00612ae0462b0c29682342c0443524a",
+      "sha256": "07847be3d1d2909e03f0dd6ad29e5dca192e6d1eed850ab2aaa71e8c1192b923",
       "kind": "managed",
       "source": "core/docs/agent/mockups.md"
     },
@@ -786,6 +791,11 @@
       "sha256": "ec59bce8959e77c89bb101ec7cc396d8cde65e8032fad31d05bca74804d6fb07",
       "kind": "managed",
       "source": "core/scripts/decision-log.mjs"
+    },
+    "scripts/design-direction.mjs": {
+      "sha256": "684859400759764a78f5cc5ebbce016bc5b512bc585d41f4cf35b4589ab852b4",
+      "kind": "managed",
+      "source": "core/scripts/design-direction.mjs"
     },
     "scripts/free-merged-slots.mjs": {
       "sha256": "1dbe49736768029e926ce1d1ba53da7bd3151ae9263815a15ff1d8cdf20b6dff",
@@ -1188,7 +1198,7 @@
       "source": "core/scripts/local-excludes.mjs"
     },
     "scripts/mockups.mjs": {
-      "sha256": "5df8d830366acbdf445a613243264b9236601d18edb00b6d1ebd46ce0ed4f3a4",
+      "sha256": "91cfeb1eab2e1cc7c29310cb53ede3ef95655abb4c4631b1439fa53143cef2c4",
       "kind": "managed",
       "source": "core/scripts/mockups.mjs"
     },
@@ -1453,14 +1463,19 @@
       "source": "core/scripts/todo-query.mjs"
     },
     "scripts/workflow-map/build.mjs": {
-      "sha256": "d81e8f5d0648d8a24e4fb558f8a8112bd815ee8c9b0c13c843edf419319d9c31",
+      "sha256": "d9602b4d7d9cafd46c1fcd5b6dab62d42fd5ccdfab60635024b220b5828f2398",
       "kind": "managed",
       "source": "core/scripts/workflow-map/build.mjs"
     },
     "scripts/workflow-map/page-template.html": {
-      "sha256": "3cd1e546c11d47124a5af151ab54b094afd1cb39ac7e71f7ab6dd216d5a56d02",
+      "sha256": "20d6a2b23039502fe0f244f5637187ecb60eda78e94001ff32da2197a05c3700",
       "kind": "managed",
       "source": "core/scripts/workflow-map/page-template.html"
+    },
+    "scripts/workflow-map/summaries.json": {
+      "sha256": "58e0fdfba8e5d590a8ca6f499fae5fccbd96ecc396296fb9d5de35901bee657a",
+      "kind": "managed",
+      "source": "core/scripts/workflow-map/summaries.json"
     },
     "scripts/worktree-clean.mjs": {
       "sha256": "3f913e47ecbd72359e79e512842a2f9e3bf6d9297f3193d2a3ccc22e77dcb83f",
@@ -1518,7 +1533,7 @@
     ".mcp.json": "e7c01fbc3d15b719bdbcbd1f4ae26ab38d65340e7e49c0bf53e9d209207eedd5",
     ".nvmrc": "55075b5ec4e8b31936cbbc282b8829116d1fd48f2f2f1856dee592a6650700ce",
     "AGENTS.md": {
-      "sha256": "d69bbc1b0ae5fc65e18774a0053635bc618775abb889be4fe6bc2eb1602f59da",
+      "sha256": "2aee685386d4b5faea8442147c6085491b4508078ffdc30da931f4a5dba44b8a",
       "base": ".kit/base/AGENTS.md.base"
     },
     "CLAUDE.md": {

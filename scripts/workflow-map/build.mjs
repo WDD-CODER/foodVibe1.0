@@ -43,6 +43,29 @@ function scriptHeader(t) {
   return lines.join('\n').trim()
 }
 
+const sentence = (s) => (/^[\s\S]*?[.!?](?=\s|$)/.exec(s.trim())?.[0] ?? s.trim())
+
+/** The written "what it does" / "when it is used" of commands, skills and agents, by node id. */
+function writtenSummaries() {
+  try { return JSON.parse(readFileSync(join(here, 'summaries.json'), 'utf8')) } catch { return {} }
+}
+
+/** Plain words for one part: written text where there is some, else taken from its description and who names it. */
+export function summarize(node, users, written = {}) {
+  const s = written[node.id]
+  if (s) return { what: s.what, when: s.when, ...(s.checks ? { checks: s.checks } : {}) }
+  const desc = String(node.desc ?? '')
+  const names = users.slice(0, 3).join(', ')
+  const when = /\b(Use|Run) when\b[^.]*\./i.exec(desc)?.[0]
+    ?? (node.kind === 'hook' ? `By itself, on the ${node.extra?.Event ?? 'named'} event.`
+      : node.kind === 'rule' ? 'Always: every session reads it before doing anything.'
+        : node.kind === 'trigger' ? desc
+          : node.kind === 'command' ? `When you type ${node.name}.`
+            : names ? `Used by ${names}${users.length > 3 ? ` and ${users.length - 3} more` : ''}.` : 'No scanned file says when.')
+  const loads = node.kind === 'trigger' ? /^Then load \/ run: (.+)$/m.exec(node.text ?? '')?.[1]?.replace(/`/g, '') : ''
+  return { what: loads ? `Loads or runs ${loads}.` : sentence(desc) || 'No description in the file.', when }
+}
+
 /** { project, generated, commit, nodes, edges } for the project at `root`. */
 export function collect(root) {
   const read = (p) => readFileSync(join(root, p), 'utf8').replace(/^\uFEFF/, '').replace(/\r\n/g, '\n')
@@ -98,7 +121,7 @@ export function collect(root) {
   ]
   for (const p of scriptFiles) {
     const t = read(p); const head = scriptHeader(t)
-    add({ id: `script:${p}`, kind: 'script', name: p.replace(/^scripts\//, ''), desc: head.split('\n').find((l) => l.trim()) ?? '', path: p, lines: lineCount(t), text: head, scan: t, textNote: 'Header comment only (the code is not copied into this page).' })
+    add({ id: `script:${p}`, kind: 'script', name: p.replace(/^scripts\//, ''), desc: sentence(head.split(/\n\s*\n/)[0].replace(/\s*\n\s*/g, ' ')), path: p, lines: lineCount(t), text: head, scan: t, textNote: 'Header comment only (the code is not copied into this page).' })
   }
 
   // ---- hooks -------------------------------------------------------------------------------------------------------
@@ -227,6 +250,9 @@ export function collect(root) {
       edges.push({ from: n.id, to, type: verb(n, byId[to], line), why: why.length > 260 ? `${why.slice(0, 257)}…` : why, line: n.kind === 'rule' || n.kind === 'trigger' || n.kind === 'hook' ? 0 : i + 1 })
     }
   }
+
+  const written = writtenSummaries()
+  for (const n of nodes) Object.assign(n, summarize(n, edges.filter((e) => e.to === n.id).map((e) => byId[e.from].name), written))
 
   let commit = ''
   try { commit = execFileSync('git', ['-C', root, 'log', '-1', '--format=%h %ad', '--date=short'], { stdio: ['ignore', 'pipe', 'ignore'], windowsHide: true }).toString().trim() } catch { /* not a git folder */ }
