@@ -6049,6 +6049,24 @@
       "notes": "Plan 1016: tests of the operator coverage check"
     },
     {
+      "path": "scripts/app-guide.mjs",
+      "tier": "project",
+      "action": "stay",
+      "params": [],
+      "refs": [],
+      "notes": "Plan 1033: checks the app guide against routes, processes and templates, and writes the tours file"
+    },
+    {
+      "path": "scripts/test/app-guide.test.mjs",
+      "tier": "project",
+      "action": "stay",
+      "params": [],
+      "refs": [
+        "scripts/app-guide.mjs"
+      ],
+      "notes": "Plan 1033: tests of the app guide check"
+    },
+    {
       "path": "scripts/test/mcp-mongo-local.test.mjs",
       "tier": "project",
       "action": "stay",

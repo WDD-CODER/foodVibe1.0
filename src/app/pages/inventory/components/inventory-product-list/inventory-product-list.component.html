@@ -12,7 +12,7 @@
 
   <ng-container shell-search>
     <label class="visually-hidden" for="product-search">{{ 'search' | translatePipe }}</label>
-    <div class="c-input-wrapper" data-tour="inv-search">
+    <div class="c-input-wrapper">
       <lucide-icon name="search" [size]="18"></lucide-icon>
       <input
         #searchInput
@@ -42,14 +42,19 @@
   </ng-container>
 
   <ng-container shell-actions>
-    <button type="button" class="c-btn-ghost" data-testid="open-data-quality" (click)="onOpenDataQuality()">
+    <button
+      type="button"
+      class="c-btn-ghost"
+      data-testid="open-data-quality"
+      data-tour="inv-quality"
+      (click)="onOpenDataQuality()"
+    >
       <lucide-icon name="clipboard-check" [size]="18"></lucide-icon>
       <span class="btn-label">{{ 'data_quality_title' | translatePipe }}</span>
     </button>
     <button
       type="button"
       class="c-btn-primary"
-      data-tour="inv-add"
       (click)="onAddProduct()"
       [appDisabledWhy]="!isLoggedIn() ? ('sign_in_to_use' | translatePipe) : null"
     >

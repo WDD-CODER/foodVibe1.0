@@ -38,6 +38,8 @@ manages.
   redirect); `node scripts/scope-check.mjs --recipe --plan=<path>` refuses any other `none` (`RECIPE: bad`).
 - A plan that adds a route lists `docs/qa/styleqa-pages.json` in its Read-Write Scope and a step that adds the page to
   it: the run's visual check skips any page the map does not hold.
+- A plan that adds a route lists `docs/app-guide/<id>.md` and `public/assets/data/tours.he.json` in its Read-Write Scope
+  and a step that writes the page (`node scripts/app-guide.mjs --write`, plan 1033).
 - A page no recipe fits is `Page recipe: new — <why>`: the review raises an `open:` line, the Human decides, and a yes
   adds the recipe to `docs/agent/house-style.md` in the same plan.
 - A plan that builds a drag, an inner scroll area or an animation names the behaviour rule it follows
