@@ -329,3 +329,25 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 - [ ] A2: Anchors of the other pages
 - [ ] A3: Switch the tours on
 - [ ] A4: The `[ui]` tests
+
+### Plan 1037 — Receive goods for an order made from stock
+- [ ] A1: Show the stock orders that are on the way, each with a button that opens its receiving screen
+- [ ] A2: Return from receiving to the screen the order came from
+- [ ] A3: Ask once before a receipt is saved, because it cannot be changed afterwards
+- [ ] A4: Make the guide pages of both screens say what the app now does
+
+### Plan 1038 — The dashboard's low stock number is real, and price rises show to every business
+- [ ] A1: Count on the low stock tile only the products that are under their minimum on the shelf
+- [ ] A2: Let a link open the stock count screen straight on the products under their minimum
+- [ ] A3: Remove the list that called every product with a minimum low stock
+- [ ] A4: Show the price rises card to every business, not only to those with the bookings desk
+- [ ] A5: Make the dashboard's guide page say what the tile and the card now do
+
+### Plan 1039 — Ask before a stock count is closed, and say plainly that a client merge is final
+- [ ] A1: Ask once before a stock count is closed, because a closed count cannot be changed
+- [ ] A2: Tell the truth in the merge question: the client is deleted and cannot be restored
+- [ ] A3: Make the guide pages of both screens match
+
+### Plan 1040 — The client quote panel shows only to the owner, who alone may use it
+- [ ] A1: Render the quote panel only for the owner, the one role the server lets use it
+- [ ] A2: Correct the event guide page: the quote panel belongs to the owner alone
