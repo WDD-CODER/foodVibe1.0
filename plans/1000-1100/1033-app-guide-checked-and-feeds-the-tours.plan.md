@@ -1,6 +1,6 @@
 # Plan 1033 — The app guide is checked by script and feeds every page tour
 
-Status: draft
+Status: done
 Track: feature
 Depends-on: none
 Snapshot: 0d8f55edeff7ce94401bc3e5b6b8c9eb03efdd69
@@ -132,11 +132,11 @@ per commit: `ok` or `conflict: <what>`. STOP for a go only on a `conflict`.
 ## Functional Requirements
 
 ### Must Have (P0)
-- [ ] `docs/app-guide` is the only place a tour's text, order and anchors are written.
-- [ ] The app loads the tours file once, after sign-in; it is not in the first bundle, and its texts are not in `dictionary.json`.
-- [ ] A step can depend on a module; a page's tour can depend on its query.
-- [ ] A tour, and the header button, exist for a user only when at least 2 of its steps are his (role and modules).
-- [ ] «אל תציגו לי סיורים» is remembered as one word, `all`, so tours added later stay silent too.
+- [x] `docs/app-guide` is the only place a tour's text, order and anchors are written.
+- [x] The app loads the tours file once, after sign-in; it is not in the first bundle, and its texts are not in `dictionary.json`.
+- [x] A step can depend on a module; a page's tour can depend on its query.
+- [x] A tour, and the header button, exist for a user only when at least 2 of its steps are his (role and modules).
+- [x] «אל תציגו לי סיורים» is remembered as one word, `all`, so tours added later stay silent too.
 
 ## UI/UX Notes
 - Page recipe: recipe-board — dashboard (no frame change: attributes only)
@@ -187,3 +187,5 @@ per commit: `ok` or `conflict: <what>`. STOP for a go only on a `conflict`.
 - Builder (retry): `guide-typos-pass` fixed — unknown header and tour keys and unknown module keys now fail the check; `node --test scripts/test/app-guide.test.mjs` -> exit 0, pass 17, fail 0; the tester's script prints OK.
 - Builder (retry): `guide-only-pr-skips-check` open — the fix is a step `run: node scripts/app-guide.mjs --check` in `.github/workflows/rules.yml`, which is outside the scope.
 - Builder (answer 1033-1, approved by the Human): `guide-only-pr-skips-check` fixed — `.github/workflows/rules.yml` has the step `App guide` (`node scripts/app-guide.mjs --check`).
+
+- Closed 2026-12-30: the Human answered the cards with done; merged to main in #839.

@@ -1,6 +1,6 @@
 # Plan 1034 — First-visit tours of the daily work pages
 
-Status: draft
+Status: done
 Track: feature
 Depends-on: 1033
 Snapshot: 0d8f55edeff7ce94401bc3e5b6b8c9eb03efdd69
@@ -117,7 +117,7 @@ per commit: `ok` or `conflict: <what>`. STOP for a go only on a `conflict`.
 ## Functional Requirements
 
 ### Must Have (P0)
-- [ ] Every page below has its tour, exactly as its guide page writes it (texts, order, anchors):
+- [x] Every page below has its tour, exactly as its guide page writes it (texts, order, anchors):
 
 | Guide page | Route | Module | Steps |
 | --- | --- | --- | --- |
@@ -136,7 +136,7 @@ per commit: `ok` or `conflict: <what>`. STOP for a go only on a `conflict`.
 | `bookings` | /bookings | frontdesk | 3 |
 | `daily-prep` | /daily-prep | dish_analysis | 3 |
 
-- [ ] No behaviour of any page changes: the plan adds attributes only.
+- [x] No behaviour of any page changes: the plan adds attributes only.
 
 ## UI/UX Notes
 - Page recipe: recipe-list — products, stock, waste, orders, events and requests lists (no frame change: attributes only)
@@ -184,3 +184,5 @@ per commit: `ok` or `conflict: <what>`. STOP for a go only on a `conflict`.
 - Evidence: `node scripts/app-guide.mjs --check` exit 0, `GUIDE: ok (71 routes, 55 pages, 17 live tours)`; `pnpm run build` exit 0; 16 related Angular specs `TOTAL: 590 SUCCESS`.
 - seen: scripts/test/style-720.test.mjs:127 fails: the part of src/styles.scss above the plan 720 marker differs from its pinned commit. This branch only adds lines at the end of the file.
 - The [ui] specs e2e/ui/1034-1..3 are written, not run (no running app with a QA login in this folder).
+
+- Closed 2026-12-30: the Human answered the cards with done; merged to main in #839. The last run round failed on a tester script that reads "" for every lit control; the fix was right and was merged by hand.

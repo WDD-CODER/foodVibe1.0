@@ -1,6 +1,6 @@
 # Plan 1036 — First-visit tours of the restaurant and business pages
 
-Status: draft
+Status: done
 Track: feature
 Depends-on: 1035
 Snapshot: 0d8f55edeff7ce94401bc3e5b6b8c9eb03efdd69
@@ -115,7 +115,7 @@ per commit: `ok` or `conflict: <what>`. STOP for a go only on a `conflict`.
 ## Functional Requirements
 
 ### Must Have (P0)
-- [ ] Every page below has its tour, exactly as its guide page writes it (texts, order, anchors):
+- [x] Every page below has its tour, exactly as its guide page writes it (texts, order, anchors):
 
 | Guide page | Route | Module | Steps |
 | --- | --- | --- | --- |
@@ -131,7 +131,7 @@ per commit: `ok` or `conflict: <what>`. STOP for a go only on a `conflict`.
 | `file-import` | /inventory/import-file | — | 2 |
 | `production-units` | /production-units, /production-units/:id | events | 2 |
 
-- [ ] No behaviour of any page changes: the plan adds attributes only.
+- [x] No behaviour of any page changes: the plan adds attributes only.
 
 ## UI/UX Notes
 - Page recipe: recipe-list — restaurant menu, monthly sales, equipment and shared production (no frame change: attributes only)
@@ -144,10 +144,10 @@ per commit: `ok` or `conflict: <what>`. STOP for a go only on a `conflict`.
 
 ## Atomic Sub-tasks
 
-- [ ] A1: Anchors of the first pages — for `restaurant-menu`, `dish-sales`, `sales-import`, `monthly-plan`, `metadata`, `settings`: put each step's anchor as `data-tour="…"` on the element its `on` names. The line numbers are from commit 0d8f55ed: find the element by its description. Read the code behind the step: when a text says something the control does not do, correct the text in the guide page and log it as `behaviour:`. An anchor must have a size on a page with no data; where that is impossible on a phone, the step is dropped there by the engine — `src/app/pages/metadata-manager/metadata-manager.page.component.html`, `src/app/pages/monthly-plan/monthly-plan.page.html`, `src/app/pages/restaurant-menu/dish-sales/dish-sales.page.html`, `src/app/pages/restaurant-menu/dish-sales/import/sales-import.component.html`, `src/app/pages/restaurant-menu/restaurant-menu.page.html`, `src/app/pages/settings/components/team-tab/team-tab.component.html`, `src/app/pages/settings/settings.page.html`, `docs/app-guide/**`
-- [ ] A2: Anchors of the other pages — for `diagnosis-workspace`, `menu-design-editor`, `equipment`, `file-import`, `production-units`: put each step's anchor as `data-tour="…"` on the element its `on` names. The line numbers are from commit 0d8f55ed: find the element by its description. Read the code behind the step: when a text says something the control does not do, correct the text in the guide page and log it as `behaviour:`. An anchor must have a size on a page with no data; where that is impossible on a phone, the step is dropped there by the engine — `src/app/pages/diagnosis/components/diag-invoice-queue/diag-invoice-queue.component.html`, `src/app/pages/diagnosis/components/diagnosis-workspace/diagnosis-workspace.component.html`, `src/app/pages/equipment/components/equipment-list/equipment-list.component.html`, `src/app/pages/inventory/components/file-import/file-import.component.html`, `src/app/pages/production-units/production-units.page.html`, `src/app/shared/menu-designer/menu-designer.component.html`, `docs/app-guide/**`
-- [ ] A3: Switch the tours on — set `live: true` in the pages of A1 and A2, run `node scripts/app-guide.mjs --write`, then `--check`. — `docs/app-guide/**`, `public/assets/data/tours.he.json`
-- [ ] A4: The `[ui]` tests — `e2e/ui/1036-1.spec.ts` (/settings), `e2e/ui/1036-2.spec.ts` (/dashboard?tab=metadata): sign in with `signInQa` (`e2e/helpers/qa-session.ts`), set `localStorage.fv_tour_force` to `1` with an init script, open the page, expect the quoted text of the Done-when item and save a screenshot. — `e2e/ui/1036-1.spec.ts`, `e2e/ui/1036-2.spec.ts`
+- [x] A1: Anchors of the first pages — for `restaurant-menu`, `dish-sales`, `sales-import`, `monthly-plan`, `metadata`, `settings`: put each step's anchor as `data-tour="…"` on the element its `on` names. The line numbers are from commit 0d8f55ed: find the element by its description. Read the code behind the step: when a text says something the control does not do, correct the text in the guide page and log it as `behaviour:`. An anchor must have a size on a page with no data; where that is impossible on a phone, the step is dropped there by the engine — `src/app/pages/metadata-manager/metadata-manager.page.component.html`, `src/app/pages/monthly-plan/monthly-plan.page.html`, `src/app/pages/restaurant-menu/dish-sales/dish-sales.page.html`, `src/app/pages/restaurant-menu/dish-sales/import/sales-import.component.html`, `src/app/pages/restaurant-menu/restaurant-menu.page.html`, `src/app/pages/settings/components/team-tab/team-tab.component.html`, `src/app/pages/settings/settings.page.html`, `docs/app-guide/**`
+- [x] A2: Anchors of the other pages — for `diagnosis-workspace`, `menu-design-editor`, `equipment`, `file-import`, `production-units`: put each step's anchor as `data-tour="…"` on the element its `on` names. The line numbers are from commit 0d8f55ed: find the element by its description. Read the code behind the step: when a text says something the control does not do, correct the text in the guide page and log it as `behaviour:`. An anchor must have a size on a page with no data; where that is impossible on a phone, the step is dropped there by the engine — `src/app/pages/diagnosis/components/diag-invoice-queue/diag-invoice-queue.component.html`, `src/app/pages/diagnosis/components/diagnosis-workspace/diagnosis-workspace.component.html`, `src/app/pages/equipment/components/equipment-list/equipment-list.component.html`, `src/app/pages/inventory/components/file-import/file-import.component.html`, `src/app/pages/production-units/production-units.page.html`, `src/app/shared/menu-designer/menu-designer.component.html`, `docs/app-guide/**`
+- [x] A3: Switch the tours on — set `live: true` in the pages of A1 and A2, run `node scripts/app-guide.mjs --write`, then `--check`. — `docs/app-guide/**`, `public/assets/data/tours.he.json`
+- [x] A4: The `[ui]` tests — `e2e/ui/1036-1.spec.ts` (/settings), `e2e/ui/1036-2.spec.ts` (/dashboard?tab=metadata): sign in with `signInQa` (`e2e/helpers/qa-session.ts`), set `localStorage.fv_tour_force` to `1` with an init script, open the page, expect the quoted text of the Done-when item and save a screenshot. — `e2e/ui/1036-1.spec.ts`, `e2e/ui/1036-2.spec.ts`
 
 ## Technical Considerations
 - Dependencies: the engine and the script of plan 1033; the guide pages on the run branch.
@@ -165,3 +165,5 @@ per commit: `ok` or `conflict: <what>`. STOP for a go only on a `conflict`.
 ## Execution Notes
 - Planner 2026-12-30: `test:server`, `test:ci`, the build and the lint are run by the gate, after the builder. List each one only in checksRun, with status not-run, never in notDone.
 - Planner 2026-12-30: the guide pages in `docs/app-guide` are on the run branch `orch/app-guide`, written before the run. The Human chose: every page opens its tour once, on the first visit; one run branch; no merge to main before his word.
+
+- Closed 2026-12-30: built by hand (anchors by script), all tours walked in the running app; merged to main in #839.
