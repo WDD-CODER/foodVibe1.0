@@ -56,6 +56,7 @@ import {
   unitPicksFor,
   unitPickValue
 } from 'src/app/core/utils/stock-count.util'
+import { ConfirmModalService } from '@services/confirm-modal.service'
 import { KitchenStateService } from '@services/kitchen-state.service'
 import { LoggingService } from '@services/logging.service'
 import { OfflineSyncService, OFFLINE_RETRY_MS } from '@services/offline-sync.service'
@@ -200,6 +201,7 @@ export class StockCountComponent implements OnInit {
   private readonly service_ = inject(StockCountService)
   private readonly units_ = inject(UnitRegistryService)
   private readonly userMsg_ = inject(UserMsgService)
+  private readonly confirmModal_ = inject(ConfirmModalService)
   private readonly translation_ = inject(TranslationService)
   private readonly logging_ = inject(LoggingService)
   private readonly route_ = inject(ActivatedRoute)
@@ -882,6 +884,8 @@ export class StockCountComponent implements OnInit {
   /** Closing the count leaves the sheet and the editor with it (plan 892): unsaved changes ask first. */
   protected async finalize(): Promise<boolean> {
     if (!(await this.leaveEditor_())) return false
+    // Plan 1039: a closed count cannot be edited, deleted or reopened, so it asks once.
+    if (!(await this.confirmModal_.open('stk_finalize_confirm', { saveLabel: 'stk_finalize' }))) return false
     return this.run(true)
   }
 

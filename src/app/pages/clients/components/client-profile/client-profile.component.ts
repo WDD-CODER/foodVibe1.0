@@ -190,7 +190,7 @@ export class ClientProfileComponent {
     const client = this.client_()
     if (!client || this.isBusy_()) return
     this.isMergeOpen_.set(false)
-    const confirmed = await this.confirmModal.open('client_merge_confirm', { saveLabel: 'client_merge' })
+    const confirmed = await this.confirmModal.open('client_merge_confirm_final', { saveLabel: 'client_merge' })
     if (!confirmed) return
     this.isBusy_.set(true)
     try {
