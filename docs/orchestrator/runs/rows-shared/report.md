@@ -1,15 +1,21 @@
 # Orchestrator run rows-shared
 
-Run branch: `orch/rows-shared` (from `origin/main` at dc02fcf) · started 2026-12-30T22:07:22.960Z · finished 2026-12-31T12:01:30.277Z
-Result: 6 merged, 0 parked, skipped or left out, 6 in the run (counted from git and status.json).
-`main` untouched: NO — origin/main is 1d9ec78.
+Run branch: `orch/rows-shared` (from `origin/main` at dc02fcf) · started 2026-12-30T22:07:22.960Z · finished 2026-12-31T13:29:00.970Z
+Result: 7 merged, 0 parked, skipped or left out, 7 in the run (counted from git and status.json).
+`main` untouched: NO — origin/main is 0f14d69.
 NOBODY TRIED THIS WORK: the tester could not do its job (claude timed out after 40 min). Every hand check below is yours.
 
 Final gate: ok (attempt 1)
 
 ## Decided without you
 
-60 decision(s) the run made itself. Read them before `merge it`; each says how to undo it.
+80 decision(s) the run made itself. Read them before `merge it`; each says how to undo it.
+
+### Questions up front (1)
+
+- plan 1047 · advisor · readiness: the question up front (tests and manifest the plan needs) answered: approved: docs/workflow-kit/manifest.json
+  - why: scope: 1 named file(s), none sensitive — the same rule as a scope ask
+  - undo: before merge it: on the run branch, drop those lines from the plan's scope block and git checkout origin/main -- docs/workflow-kit/manifest.json
 
 ### Scope (1)
 
@@ -26,7 +32,7 @@ Final gate: ok (attempt 1)
   - why: the plan was saved after the run branch was cut
   - undo: nothing to undo: the same file as on main
 
-### Other (57)
+### Other (76)
 
 - plan 1041 · design: [design:auth-card] new engine class .c-rows-card (nearest family: auth-card) — picture: (no picture: no catalog page set)
   - why: the plan added a design piece; no ui.catalogRoute is set, so no picture was taken
@@ -179,6 +185,54 @@ Final gate: ok (attempt 1)
 - plan 1046 · design: [no-mockup] src/app/pages/production-units/production-units — changed: src/app/pages/production-units/production-units.page.scss
   - why: the plan says it needs no mockup
   - undo: git checkout origin/main -- src/app/pages/production-units/production-units.page.scss on the run branch
+- plan 1047 · design: [design:list-page] new engine class .c-rows--wide (nearest family: list-page) — picture: (no picture: no catalog page set)
+  - why: the plan added a design piece; no ui.catalogRoute is set, so no picture was taken
+- plan 1047 · design: [design:list-page] new engine class .c-rows__value (nearest family: list-page) — picture: (no picture: no catalog page set)
+  - why: the plan added a design piece; no ui.catalogRoute is set, so no picture was taken
+- plan 1047 · design: [design:list-page] new engine class .c-rows (nearest family: list-page) — picture: (no picture: no catalog page set)
+  - why: the plan added a design piece; no ui.catalogRoute is set, so no picture was taken
+- plan 1047 · design: [design:multi-pick] new engine class .c-rows__values (nearest family: multi-pick) — picture: (no picture: no catalog page set)
+  - why: the plan added a design piece; no ui.catalogRoute is set, so no picture was taken
+- plan 1047 · design: [design:list-page] new engine class .c-rows__value--full (nearest family: list-page) — picture: (no picture: no catalog page set)
+  - why: the plan added a design piece; no ui.catalogRoute is set, so no picture was taken
+- plan 1047 · design: [design:auth-card] new engine class .c-rows-card--fill (nearest family: auth-card) — picture: (no picture: no catalog page set)
+  - why: the plan added a design piece; no ui.catalogRoute is set, so no picture was taken
+- plan 1047 · design: [design:auth-card] new engine class .c-card-head (nearest family: auth-card) — picture: (no picture: no catalog page set)
+  - why: the plan added a design piece; no ui.catalogRoute is set, so no picture was taken
+- plan 1047 · design: [design:event-calendar] new engine class .c-grid-12 (nearest family: event-calendar) — picture: (no picture: no catalog page set)
+  - why: the plan added a design piece; no ui.catalogRoute is set, so no picture was taken
+- plan 1047 · design: [design:booking-dialogs] new engine class .c-phone-pairs (nearest family: booking-dialogs) — picture: (no picture: no catalog page set)
+  - why: the plan added a design piece; no ui.catalogRoute is set, so no picture was taken
+- plan 1047 · design: [no-mockup] src/app/pages/clients/components/client-profile/client-profile — changed: src/app/pages/clients/components/client-profile/client-profile.component.html, src/app/pages/clients/components/client-profile/client-profile.component.scss
+  - why: the plan had no approved mockup when the run started
+  - undo: git checkout origin/main -- src/app/pages/clients/components/client-profile/client-profile.component.html src/app/pages/clients/components/client-profile/client-profile.component.scss on the run branch
+- plan 1047 · design: [no-mockup] src/app/pages/dashboard/components/business-performance/business-performance — changed: src/app/pages/dashboard/components/business-performance/business-performance.component.scss
+  - why: the plan had no approved mockup when the run started
+  - undo: git checkout origin/main -- src/app/pages/dashboard/components/business-performance/business-performance.component.scss on the run branch
+- plan 1047 · design: [no-mockup] src/app/pages/dashboard/components/dashboard-overview/dashboard-overview — changed: src/app/pages/dashboard/components/dashboard-overview/dashboard-overview.component.html, src/app/pages/dashboard/components/dashboard-overview/dashboard-overview.component.scss
+  - why: the plan had no approved mockup when the run started
+  - undo: git checkout origin/main -- src/app/pages/dashboard/components/dashboard-overview/dashboard-overview.component.html src/app/pages/dashboard/components/dashboard-overview/dashboard-overview.component.scss on the run branch
+- plan 1047 · design: [no-mockup] src/app/pages/dashboard/components/front-desk-checklist-card/front-desk-checklist-card — changed: src/app/pages/dashboard/components/front-desk-checklist-card/front-desk-checklist-card.component.scss
+  - why: the plan had no approved mockup when the run started
+  - undo: git checkout origin/main -- src/app/pages/dashboard/components/front-desk-checklist-card/front-desk-checklist-card.component.scss on the run branch
+- plan 1047 · design: [no-mockup] src/app/pages/dashboard/components/frontdesk-week-card/frontdesk-week-card — changed: src/app/pages/dashboard/components/frontdesk-week-card/frontdesk-week-card.component.scss
+  - why: the plan had no approved mockup when the run started
+  - undo: git checkout origin/main -- src/app/pages/dashboard/components/frontdesk-week-card/frontdesk-week-card.component.scss on the run branch
+- plan 1047 · design: [no-mockup] src/app/pages/dashboard/components/setup-checklist-card/setup-checklist-card — changed: src/app/pages/dashboard/components/setup-checklist-card/setup-checklist-card.component.scss
+  - why: the plan had no approved mockup when the run started
+  - undo: git checkout origin/main -- src/app/pages/dashboard/components/setup-checklist-card/setup-checklist-card.component.scss on the run branch
+- plan 1047 · design: [no-mockup] src/app/pages/inventory/components/reorder/reorder — changed: src/app/pages/inventory/components/reorder/reorder.component.html, src/app/pages/inventory/components/reorder/reorder.component.scss
+  - why: the plan had no approved mockup when the run started
+  - undo: git checkout origin/main -- src/app/pages/inventory/components/reorder/reorder.component.html src/app/pages/inventory/components/reorder/reorder.component.scss on the run branch
+- plan 1047 · design: [no-mockup] src/app/pages/inventory/components/stock-count/stock-ai-draft/stock-ai-draft — changed: src/app/pages/inventory/components/stock-count/stock-ai-draft/stock-ai-draft.component.html
+  - why: the plan had no approved mockup when the run started
+  - undo: git checkout origin/main -- src/app/pages/inventory/components/stock-count/stock-ai-draft/stock-ai-draft.component.html on the run branch
+- plan 1047 · design: [no-mockup] src/app/pages/menu-intelligence/components/event-quote-panel/event-quote-panel — changed: src/app/pages/menu-intelligence/components/event-quote-panel/event-quote-panel.component.html
+  - why: the plan had no approved mockup when the run started
+  - undo: git checkout origin/main -- src/app/pages/menu-intelligence/components/event-quote-panel/event-quote-panel.component.html on the run branch
+- plan 1047 · design: [no-mockup] src/styles.scss — changed: src/styles.scss
+  - why: the plan had no approved mockup when the run started
+  - undo: git checkout origin/main -- src/styles.scss on the run branch
 
 ## Plans
 
@@ -190,22 +244,23 @@ Final gate: ok (attempt 1)
 | 1044 Venue, diagnosis, event panels, assistant and inbox: the values and controls sit beside the name | merged | 0 | build | 896f11a |  |
 | 1045 Dashboard cards share lines, phone values are boxed, and the client page follows the detail-page rule | merged | 0 | build | df6b3a2 |  |
 | 1046 Fix the four row layout faults the walk found on the new rows screens | merged | 0 | build | ff889e2 |  |
+| 1047 The dashboard, the client page and the shared rows look right at every screen width | merged | 0 | build | 6a41643 |  |
 
 ## Scorecard
 
-- Wall: 790.4 min · gate passes: 7 · asks raised mid-run: 1
-- Minutes per state (summed over plans): queued 204 · building 200.3 · gate 30 · checking 26.3 · fixing 13.4 · merging 0.9 · asking 0.4 · parked 0
-- Checks left out (cached, skipped, not run, same tree): 9, about 1.3 min saved
+- Wall: 875.7 min · gate passes: 8 · asks raised mid-run: 1
+- Minutes per state (summed over plans): building 218.9 · queued 204 · gate 48.1 · checking 26.4 · fixing 13.4 · merging 1.1 · asking 0.4 · parked 0
+- Checks left out (cached, skipped, not run, same tree): 9, about 1.4 min saved
   - final: node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm — 0.2 s
-  - final: pnpm run build — 42.2 s
+  - final: pnpm run build — 44.9 s
   - final: pnpm run lint — 35.5 s
   - final: node scripts/override-check.mjs — 0.1 s
-  - final: pnpm run lint:icons — 1.2 s
-  - final: pnpm run lint:no-native-select — 1 s
+  - final: pnpm run lint:icons — 1.3 s
+  - final: pnpm run lint:no-native-select — 1.1 s
   - final: node scripts/plan-ledger-check.mjs — 0.2 s
   - final: node scripts/breadcrumbs-check.mjs — 0.2 s
   - final: node scripts/ci-scope-check.mjs --checkout-branch — 0.1 s
-- Tester: 4 call(s), 6.0M tokens, 136.8 min · faults it proved: 2 · faults you found after it: 0
+- Tester: 5 call(s), 6.0M tokens, 176.8 min · faults it proved: 2 · faults you found after it: 0
 - Tester in all 4 run(s) so far: 10 fault(s) proved, 0 found by you — at least one per run: it earns its place
 
 ## The tester
@@ -255,6 +310,9 @@ Exit code: 0
 - D9 · 1041 · behaviour: [design] the name column is at least 8rem wide, and the space between columns is smaller up to tablet width — reverse: remove the .c-rows__head first-title min width and the $break-tablet-max column-gap rule
 - D17 · 1043 · behaviour: [design] a long word in a live prep sheet item name now wraps inside the name column instead of running into the quantity; this also keeps the style block from being a copy of the daily prep one — reverse: remove `overflow-wrap: anywhere` from `.pd-line-name`
 - D24 · 1046 · behaviour: on a reorder line with no price, the supplier picker still shows when the product has more than one supplier; only the label and the price are hidden — reverse: move the picker inside the price condition in reorder.component.html
+- D27 · 1047 · behaviour: [design] the dashboard mockup hides the kind column of 'recent activity' on a phone; I kept it, since the plan does not name that removal — reverse: hide that cell under the phone breakpoint
+- D29 · 1047 · behaviour: [design] on a tablet with no price card, week and diagnoses split the line 1 to 2 as the plan says; the mockup's styles would give equal halves — reverse: remove that tablet rule
+- D30 · 1047 · behaviour: [design] on a phone the quote actions, the AI draft's choice buttons, and a supplier order line's quantity and price (when it has a supplier picker) take a whole line — reverse: remove c-rows__value--full
 
 ### The rest
 
@@ -278,6 +336,9 @@ Exit code: 0
 - D22 · 1045 · behaviour: a history date that is not stored as YYYY-MM-DD is shown as stored — reverse: remove shortDate() from client-profile.component.ts
 - D23 · 1045 · seen: scripts/test/style-720.test.mjs:127 fails on the part of src/styles.scss above the plan 720 marker (line 3387); this plan's style changes are all below line 4300
 - D25 · 1046 · seen: the builder shell guard refuses listed CHECKS (lint:icons, override-check, plan-ledger-check, ci-scope-check) as whole suites, and with the '--' form it suggests ci-scope-check skips itself — steps: run `node scripts/ci-scope-check.mjs --checkout-branch -- <spec>` in a builder worktree
+- D26 · 1047 · behaviour: [design] the call button's number tooltip is bound with appDisabledWhy=null and disabledWhyTip (the same shared tooltip as appTooltip), because client-profile.component.ts is outside the scope — reverse: import TooltipDirective there and bind [appTooltip]
+- D28 · 1047 · behaviour: [design] below desktop width the dashboard's side margin is now the shared page gutter instead of 24 px, as in the mockup — reverse: drop the margin-inline rule in dashboard-overview.component.scss
+- D31 · 1047 · behaviour: [design] added two shared classes, .c-grid-12 and .c-phone-pairs, in place of copied style blocks — reverse: move their rules back into the two pages
 
 ## Run notes
 
@@ -390,6 +451,35 @@ Exit code: 0
 - the folder foodVibe1.0-orch-test-rows-shared-final-1 was installed (root, scripts, server)
 - the tester could not try the work: claude timed out after 40 min
 - builders at once: at most 1
+- 1047: decided without the Human: advisor · readiness: the question up front (tests and manifest the plan needs) answered: approved: docs/workflow-kit/manifest.json
+- 1047: the folder foodVibe1.0-orch-rows-shared-1047 was installed (root, scripts, server)
+- 1047: builder left undone (round 0): A8 (part): the screenshots were not produced or compared with the mockups, because the builder folder has no running app or QA login. The specs, guides, families file and inventory are done; [ui] dashboard at seven widths: written, not run; [ui] client page at seven widths: written, not run; [ui] ca
+- 1047: merge check: skipped — clean merge
+- 1047: decided without the Human: design: [design:list-page] new engine class .c-rows--wide (nearest family: list-page) — picture: (no picture: no catalog page set)
+- 1047: decided without the Human: design: [design:list-page] new engine class .c-rows__value (nearest family: list-page) — picture: (no picture: no catalog page set)
+- 1047: decided without the Human: design: [design:list-page] new engine class .c-rows (nearest family: list-page) — picture: (no picture: no catalog page set)
+- 1047: decided without the Human: design: [design:multi-pick] new engine class .c-rows__values (nearest family: multi-pick) — picture: (no picture: no catalog page set)
+- 1047: decided without the Human: design: [design:list-page] new engine class .c-rows__value--full (nearest family: list-page) — picture: (no picture: no catalog page set)
+- 1047: decided without the Human: design: [design:auth-card] new engine class .c-rows-card--fill (nearest family: auth-card) — picture: (no picture: no catalog page set)
+- 1047: decided without the Human: design: [design:auth-card] new engine class .c-card-head (nearest family: auth-card) — picture: (no picture: no catalog page set)
+- 1047: decided without the Human: design: [design:event-calendar] new engine class .c-grid-12 (nearest family: event-calendar) — picture: (no picture: no catalog page set)
+- 1047: decided without the Human: design: [design:booking-dialogs] new engine class .c-phone-pairs (nearest family: booking-dialogs) — picture: (no picture: no catalog page set)
+- 1047: decided without the Human: design: [no-mockup] src/app/pages/clients/components/client-profile/client-profile — changed: src/app/pages/clients/components/client-profile/client-profile.component.html, src/app/pages/clients/components/client-profile/client-profile.component.scss
+- 1047: decided without the Human: design: [no-mockup] src/app/pages/dashboard/components/business-performance/business-performance — changed: src/app/pages/dashboard/components/business-performance/business-performance.component.scss
+- 1047: decided without the Human: design: [no-mockup] src/app/pages/dashboard/components/dashboard-overview/dashboard-overview — changed: src/app/pages/dashboard/components/dashboard-overview/dashboard-overview.component.html, src/app/pages/dashboard/components/dashboard-overview/dashboard-overview.component.scss
+- 1047: decided without the Human: design: [no-mockup] src/app/pages/dashboard/components/front-desk-checklist-card/front-desk-checklist-card — changed: src/app/pages/dashboard/components/front-desk-checklist-card/front-desk-checklist-card.component.scss
+- 1047: decided without the Human: design: [no-mockup] src/app/pages/dashboard/components/frontdesk-week-card/frontdesk-week-card — changed: src/app/pages/dashboard/components/frontdesk-week-card/frontdesk-week-card.component.scss
+- 1047: decided without the Human: design: [no-mockup] src/app/pages/dashboard/components/setup-checklist-card/setup-checklist-card — changed: src/app/pages/dashboard/components/setup-checklist-card/setup-checklist-card.component.scss
+- 1047: decided without the Human: design: [no-mockup] src/app/pages/inventory/components/reorder/reorder — changed: src/app/pages/inventory/components/reorder/reorder.component.html, src/app/pages/inventory/components/reorder/reorder.component.scss
+- 1047: decided without the Human: design: [no-mockup] src/app/pages/inventory/components/stock-count/stock-ai-draft/stock-ai-draft — changed: src/app/pages/inventory/components/stock-count/stock-ai-draft/stock-ai-draft.component.html
+- 1047: decided without the Human: design: [no-mockup] src/app/pages/menu-intelligence/components/event-quote-panel/event-quote-panel — changed: src/app/pages/menu-intelligence/components/event-quote-panel/event-quote-panel.component.html
+- 1047: decided without the Human: design: [no-mockup] src/styles.scss — changed: src/styles.scss
+- 1047: new design pieces of plan 1047 not shown: no ui.catalogRoute is set and the plan has no page of its own to render them on
+- FINAL: same tree as plan 1047's gate — node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm, pnpm run build, pnpm run lint, pnpm run test:ci, node scripts/override-check.mjs, pnpm run lint:icons, pnpm run lint:no-native-select, node scripts/plan-ledger-check.mjs, node scripts/breadcrumbs-check.mjs, node scripts/ci-scope-check.mjs --checkout-branch
+- the folder foodVibe1.0-orch-test-rows-shared-final-2 was installed (root, scripts, server)
+- the tester could not try the work: claude timed out after 40 min
+- builders at once: at most 1
+- make this a default? [design] on a tablet with no price card, week and diagnoses split the line 1 to 2 as the plan says; the mockup's styles would give equal halves — reverse: remove that tablet rule (trigger: destructive-action) — reply: default yes run-destructive-action
 
 ## Models per agent
 
@@ -402,6 +492,7 @@ Exit code: 0
 - 1044 builder: sonnet
 - 1045 builder: sonnet
 - 1046 builder: sonnet
+- 1047 builder: sonnet
 
 ## What only the Human can do
 
@@ -444,46 +535,62 @@ Exit code: 0
 35. 1046: S58 src/app/pages/inventory/components/stock-count/stock-count — changed: src/app/pages/inventory/components/stock-count/stock-count.component.html — the plan says it needs no mockup
 36. 1046: S59 src/app/pages/platform-dashboard/components/platform-ai-shots/platform-ai-shots — changed: src/app/pages/platform-dashboard/components/platform-ai-shots/platform-ai-shots.component.scss — the plan says it needs no mockup
 37. 1046: S60 src/app/pages/production-units/production-units — changed: src/app/pages/production-units/production-units.page.scss — the plan says it needs no mockup
+38. 1047: S71 src/app/pages/clients/components/client-profile/client-profile — changed: src/app/pages/clients/components/client-profile/client-profile.component.html, src/app/pages/clients/components/client-profile/client-profile.component.scss — the plan had no approved mockup when the run started
+39. 1047: S72 src/app/pages/dashboard/components/business-performance/business-performance — changed: src/app/pages/dashboard/components/business-performance/business-performance.component.scss — the plan had no approved mockup when the run started
+40. 1047: S73 src/app/pages/dashboard/components/dashboard-overview/dashboard-overview — changed: src/app/pages/dashboard/components/dashboard-overview/dashboard-overview.component.html, src/app/pages/dashboard/components/dashboard-overview/dashboard-overview.component.scss — the plan had no approved mockup when the run started
+41. 1047: S74 src/app/pages/dashboard/components/front-desk-checklist-card/front-desk-checklist-card — changed: src/app/pages/dashboard/components/front-desk-checklist-card/front-desk-checklist-card.component.scss — the plan had no approved mockup when the run started
+42. 1047: S75 src/app/pages/dashboard/components/frontdesk-week-card/frontdesk-week-card — changed: src/app/pages/dashboard/components/frontdesk-week-card/frontdesk-week-card.component.scss — the plan had no approved mockup when the run started
+43. 1047: S76 src/app/pages/dashboard/components/setup-checklist-card/setup-checklist-card — changed: src/app/pages/dashboard/components/setup-checklist-card/setup-checklist-card.component.scss — the plan had no approved mockup when the run started
+44. 1047: S77 src/app/pages/inventory/components/reorder/reorder — changed: src/app/pages/inventory/components/reorder/reorder.component.html, src/app/pages/inventory/components/reorder/reorder.component.scss — the plan had no approved mockup when the run started
+45. 1047: S78 src/app/pages/inventory/components/stock-count/stock-ai-draft/stock-ai-draft — changed: src/app/pages/inventory/components/stock-count/stock-ai-draft/stock-ai-draft.component.html — the plan had no approved mockup when the run started
+46. 1047: S79 src/app/pages/menu-intelligence/components/event-quote-panel/event-quote-panel — changed: src/app/pages/menu-intelligence/components/event-quote-panel/event-quote-panel.component.html — the plan had no approved mockup when the run started
+47. 1047: S80 src/styles.scss — changed: src/styles.scss — the plan had no approved mockup when the run started
 
 ### The plans' [human] items (no UI check ran)
 
-38. 1041 One shared rows piece: the values sit beside the name, first on two dashboard cards: `/dashboard` on a big screen, as an owner with price rises · look at "מחירים שעלו ב-60 הימים האחרונים" · the card is only as wide as its content, the values sit right beside each product under the titles "מוצר, ספק, מחיר קודם, מחיר חדש, שינוי, תאריך", and nothing is pushed to the far edge.
-39. 1041 One shared rows piece: the values sit beside the name, first on two dashboard cards: The same two cards on a phone · look at a row · the card is full width, the name is on its own line, each value under it has its small label, and only the previous price with its label sits in a shaded box.
-40. 1042 Values beside the name on the inventory, receiving, import and platform screens: `/inventory/reorder` on a big screen, as an owner · look at a supplier card, then open "מכוסה" · the card is only as wide as its content, each product's numbers, quantity box, price and supplier button sit beside its name under column titles, and typing a quantity and saving a draft work as before. On a tablet and a phone each line stacks and the quantity box still works.
-41. 1042 Values beside the name on the inventory, receiving, import and platform screens: `/inventory/count` · open a finished count under "ספירות קודמות", open an area's product editor, and run a voice or text count that names an already counted product · the numbers, the remove buttons and the replace and keep buttons sit close to their product names.
-42. 1042 Values beside the name on the inventory, receiving, import and platform screens: `/receiving/<order id>` (from "הזמנות בדרך" on `/inventory/reorder`) on a big screen · look at a line · the status chip sits beside the product name, the fields are not stretched across the screen, and saving works as before.
-43. 1042 Values beside the name on the inventory, receiving, import and platform screens: `/restaurant-menu/sales/import` · choose a sales file with an unknown item · the dish list, factor box and buttons sit beside the item name, and confirm and skip work.
-44. 1042 Values beside the name on the inventory, receiving, import and platform screens: `/platform` as the platform admin · look at "דוגמאות AI למתכונים" · each example's button sits right after its text, not at the far edge.
-45. 1043 Values beside the name on the prep, production and cost screens: `/daily-prep` on a big screen, on a day with a sheet · look at the lines · each quantity sits right beside its item, in one column; ticking a line still works.
-46. 1043 Values beside the name on the prep, production and cost screens: `/prep-sheets` on a big screen · look at a card's lines · each quantity sits right beside its item, in one column.
-47. 1043 Values beside the name on the prep, production and cost screens: `/production-units` · look at "אירועים" while making a new unit, and at the saved units · each event's date and guest count, and each unit's details and buttons, sit right beside the name.
-48. 1043 Values beside the name on the prep, production and cost screens: A saved unit's own screen (`/production-units/<id>`) · look at a supplier card and then at the prep tab · quantity and price sit right beside each product under their titles, the split by event is on the line under it.
-49. 1043 Values beside the name on the prep, production and cost screens: `/settings?tab=usage` · look at "לפי חודש" · each month's three numbers sit right beside it under their titles.
-50. 1043 Values beside the name on the prep, production and cost screens: `/inventory/import`, after importing a file that raises a price · look at the price impact panel · before, after and change sit right beside each recipe or dish.
-51. 1043 Values beside the name on the prep, production and cost screens: `/inventory/edit/<id>` of a product with a price · open "לוגיקת פחת ותשואה" · the net cost number sits right beside its label.
-52. 1043 Values beside the name on the prep, production and cost screens: The same screens on a phone · look at one row on each · everything fits the screen, nothing is cut off, and each value is still understood.
-53. 1044 Venue, diagnosis, event panels, assistant and inbox: the values and controls sit beside the name: `/venues/view/:id` on a big screen, a venue with hours, equipment, a linked menu and a video · look at each card · each value sits right beside its name under column titles, and each card with rows is only as wide as its content.
-54. 1044 Venue, diagnosis, event panels, assistant and inbox: the values and controls sit beside the name: `/diagnosis/:id`, the invoices step, after choosing two files · look at the list · each file's state sits right beside its name.
-55. 1044 Venue, diagnosis, event panels, assistant and inbox: the values and controls sit beside the name: `/inventory/import` after choosing two invoices · look at the headings · the state tag and the buttons sit right after each file name.
-56. 1044 Venue, diagnosis, event panels, assistant and inbox: the values and controls sit beside the name: `/menu-intelligence/:id`, a saved event as the owner, with a quote and a dietary need · look at "הצעת מחיר ללקוח" and "צרכים תזונתיים של הסועדים" · the date, sum, state and buttons sit beside each quote; the kind, guests, note and delete button sit beside each need.
-57. 1044 Venue, diagnosis, event panels, assistant and inbox: the values and controls sit beside the name: The same event, "לוגיסטיקה" opened · look at an item · the "needed" tick sits close to the item's name.
-58. 1044 Venue, diagnosis, event panels, assistant and inbox: the values and controls sit beside the name: `/frontdesk/assistant`, a handled message and the tab "איך זה עובד" · look at the steps · the tag, the time and the arrow sit close to each step's name, and a step still opens and closes.
-59. 1044 Venue, diagnosis, event panels, assistant and inbox: the values and controls sit beside the name: `/inbox/:id` of a conversation with a booking · look at the booking strip above the messages · "פתיחה" sits right after the other details.
-60. 1044 Venue, diagnosis, event panels, assistant and inbox: the values and controls sit beside the name: The venue page and the event page on a phone · look at a row · each name is on its own line and each value under it has its small label.
-61. 1044 Venue, diagnosis, event panels, assistant and inbox: the values and controls sit beside the name: a dialog with an explained control · hover the control · its explanation shows as a tooltip and no explanation text sits on the modal
-62. 1044 Venue, diagnosis, event panels, assistant and inbox: the values and controls sit beside the name: any page with a disabled button · hover it, or tap it on a phone · a tooltip says why it cannot be used
-63. 1044 Venue, diagnosis, event panels, assistant and inbox: the values and controls sit beside the name: any page with an icon button or an explained control · hover it with the mouse (near the screen's edges too), then reach it with Tab · the same tooltip box appears beside it both times, fully inside the screen; on a touch screen a tap shows it
-64. 1044 Venue, diagnosis, event panels, assistant and inbox: the values and controls sit beside the name: a page with a blocked button · at phone width tap it, then tap elsewhere or scroll; on a desktop click it, then hover it · phone: the tooltip shows and then hides; desktop: a click shows nothing and hover shows it
-65. 1044 Venue, diagnosis, event panels, assistant and inbox: the values and controls sit beside the name: any list or panel while it loads · watch the loader · it sits in the middle of the loading area, not at its edge or in a small box of its own
-66. 1045 Dashboard cards share lines, phone values are boxed, and the client page follows the detail-page rule: `/dashboard` on a big screen · "השבוע בקבלה" sits on one line beside the price rises card at the same height; a card with nothing beside it is as wide as the others together.
-67. 1045 Dashboard cards share lines, phone values are boxed, and the client page follows the detail-page rule: `/dashboard` with the window narrower than 600px · every label with its value sits in its own shaded box; the product name has no box.
-68. 1045 Dashboard cards share lines, phone values are boxed, and the client page follows the detail-page rule: `/clients/<id>` on a big screen · the client's name is the page title, contact buttons sit in one slim line with merge and "לא ליצור קשר" at the far end, and details sit beside history, each a panel with a heading.
-69. 1045 Dashboard cards share lines, phone values are boxed, and the client page follows the detail-page rule: `/clients/<id>` on a phone · the panels stack in one column and the details panel still opens and closes.
-70. 1045 Dashboard cards share lines, phone values are boxed, and the client page follows the detail-page rule: `/clients/<id>` of a client with no history · open the page · a message in the history panel says there is nothing yet.
-71. 1046 Fix the four row layout faults the walk found on the new rows screens: `/platform` on a big screen · each example's button sits right after its text.
-72. 1046 Fix the four row layout faults the walk found on the new rows screens: `/inventory/reorder` on a phone · a product with no price shows no "מחיר" label.
-73. 1046 Fix the four row layout faults the walk found on the new rows screens: `/inventory/count`, a finished count on a phone · the total row starts in line with the rows above it.
-74. 1046 Fix the four row layout faults the walk found on the new rows screens: `/production-units` · the date and guest count sit right beside the event name, and every event row starts in the same place, on a phone and on a computer.
+48. 1041 One shared rows piece: the values sit beside the name, first on two dashboard cards: `/dashboard` on a big screen, as an owner with price rises · look at "מחירים שעלו ב-60 הימים האחרונים" · the card is only as wide as its content, the values sit right beside each product under the titles "מוצר, ספק, מחיר קודם, מחיר חדש, שינוי, תאריך", and nothing is pushed to the far edge.
+49. 1041 One shared rows piece: the values sit beside the name, first on two dashboard cards: The same two cards on a phone · look at a row · the card is full width, the name is on its own line, each value under it has its small label, and only the previous price with its label sits in a shaded box.
+50. 1042 Values beside the name on the inventory, receiving, import and platform screens: `/inventory/reorder` on a big screen, as an owner · look at a supplier card, then open "מכוסה" · the card is only as wide as its content, each product's numbers, quantity box, price and supplier button sit beside its name under column titles, and typing a quantity and saving a draft work as before. On a tablet and a phone each line stacks and the quantity box still works.
+51. 1042 Values beside the name on the inventory, receiving, import and platform screens: `/inventory/count` · open a finished count under "ספירות קודמות", open an area's product editor, and run a voice or text count that names an already counted product · the numbers, the remove buttons and the replace and keep buttons sit close to their product names.
+52. 1042 Values beside the name on the inventory, receiving, import and platform screens: `/receiving/<order id>` (from "הזמנות בדרך" on `/inventory/reorder`) on a big screen · look at a line · the status chip sits beside the product name, the fields are not stretched across the screen, and saving works as before.
+53. 1042 Values beside the name on the inventory, receiving, import and platform screens: `/restaurant-menu/sales/import` · choose a sales file with an unknown item · the dish list, factor box and buttons sit beside the item name, and confirm and skip work.
+54. 1042 Values beside the name on the inventory, receiving, import and platform screens: `/platform` as the platform admin · look at "דוגמאות AI למתכונים" · each example's button sits right after its text, not at the far edge.
+55. 1043 Values beside the name on the prep, production and cost screens: `/daily-prep` on a big screen, on a day with a sheet · look at the lines · each quantity sits right beside its item, in one column; ticking a line still works.
+56. 1043 Values beside the name on the prep, production and cost screens: `/prep-sheets` on a big screen · look at a card's lines · each quantity sits right beside its item, in one column.
+57. 1043 Values beside the name on the prep, production and cost screens: `/production-units` · look at "אירועים" while making a new unit, and at the saved units · each event's date and guest count, and each unit's details and buttons, sit right beside the name.
+58. 1043 Values beside the name on the prep, production and cost screens: A saved unit's own screen (`/production-units/<id>`) · look at a supplier card and then at the prep tab · quantity and price sit right beside each product under their titles, the split by event is on the line under it.
+59. 1043 Values beside the name on the prep, production and cost screens: `/settings?tab=usage` · look at "לפי חודש" · each month's three numbers sit right beside it under their titles.
+60. 1043 Values beside the name on the prep, production and cost screens: `/inventory/import`, after importing a file that raises a price · look at the price impact panel · before, after and change sit right beside each recipe or dish.
+61. 1043 Values beside the name on the prep, production and cost screens: `/inventory/edit/<id>` of a product with a price · open "לוגיקת פחת ותשואה" · the net cost number sits right beside its label.
+62. 1043 Values beside the name on the prep, production and cost screens: The same screens on a phone · look at one row on each · everything fits the screen, nothing is cut off, and each value is still understood.
+63. 1044 Venue, diagnosis, event panels, assistant and inbox: the values and controls sit beside the name: `/venues/view/:id` on a big screen, a venue with hours, equipment, a linked menu and a video · look at each card · each value sits right beside its name under column titles, and each card with rows is only as wide as its content.
+64. 1044 Venue, diagnosis, event panels, assistant and inbox: the values and controls sit beside the name: `/diagnosis/:id`, the invoices step, after choosing two files · look at the list · each file's state sits right beside its name.
+65. 1044 Venue, diagnosis, event panels, assistant and inbox: the values and controls sit beside the name: `/inventory/import` after choosing two invoices · look at the headings · the state tag and the buttons sit right after each file name.
+66. 1044 Venue, diagnosis, event panels, assistant and inbox: the values and controls sit beside the name: `/menu-intelligence/:id`, a saved event as the owner, with a quote and a dietary need · look at "הצעת מחיר ללקוח" and "צרכים תזונתיים של הסועדים" · the date, sum, state and buttons sit beside each quote; the kind, guests, note and delete button sit beside each need.
+67. 1044 Venue, diagnosis, event panels, assistant and inbox: the values and controls sit beside the name: The same event, "לוגיסטיקה" opened · look at an item · the "needed" tick sits close to the item's name.
+68. 1044 Venue, diagnosis, event panels, assistant and inbox: the values and controls sit beside the name: `/frontdesk/assistant`, a handled message and the tab "איך זה עובד" · look at the steps · the tag, the time and the arrow sit close to each step's name, and a step still opens and closes.
+69. 1044 Venue, diagnosis, event panels, assistant and inbox: the values and controls sit beside the name: `/inbox/:id` of a conversation with a booking · look at the booking strip above the messages · "פתיחה" sits right after the other details.
+70. 1044 Venue, diagnosis, event panels, assistant and inbox: the values and controls sit beside the name: The venue page and the event page on a phone · look at a row · each name is on its own line and each value under it has its small label.
+71. 1044 Venue, diagnosis, event panels, assistant and inbox: the values and controls sit beside the name: a dialog with an explained control · hover the control · its explanation shows as a tooltip and no explanation text sits on the modal
+72. 1044 Venue, diagnosis, event panels, assistant and inbox: the values and controls sit beside the name: any page with a disabled button · hover it, or tap it on a phone · a tooltip says why it cannot be used
+73. 1044 Venue, diagnosis, event panels, assistant and inbox: the values and controls sit beside the name: any page with an icon button or an explained control · hover it with the mouse (near the screen's edges too), then reach it with Tab · the same tooltip box appears beside it both times, fully inside the screen; on a touch screen a tap shows it
+74. 1044 Venue, diagnosis, event panels, assistant and inbox: the values and controls sit beside the name: a page with a blocked button · at phone width tap it, then tap elsewhere or scroll; on a desktop click it, then hover it · phone: the tooltip shows and then hides; desktop: a click shows nothing and hover shows it
+75. 1044 Venue, diagnosis, event panels, assistant and inbox: the values and controls sit beside the name: any list or panel while it loads · watch the loader · it sits in the middle of the loading area, not at its edge or in a small box of its own
+76. 1045 Dashboard cards share lines, phone values are boxed, and the client page follows the detail-page rule: `/dashboard` on a big screen · "השבוע בקבלה" sits on one line beside the price rises card at the same height; a card with nothing beside it is as wide as the others together.
+77. 1045 Dashboard cards share lines, phone values are boxed, and the client page follows the detail-page rule: `/dashboard` with the window narrower than 600px · every label with its value sits in its own shaded box; the product name has no box.
+78. 1045 Dashboard cards share lines, phone values are boxed, and the client page follows the detail-page rule: `/clients/<id>` on a big screen · the client's name is the page title, contact buttons sit in one slim line with merge and "לא ליצור קשר" at the far end, and details sit beside history, each a panel with a heading.
+79. 1045 Dashboard cards share lines, phone values are boxed, and the client page follows the detail-page rule: `/clients/<id>` on a phone · the panels stack in one column and the details panel still opens and closes.
+80. 1045 Dashboard cards share lines, phone values are boxed, and the client page follows the detail-page rule: `/clients/<id>` of a client with no history · open the page · a message in the history panel says there is nothing yet.
+81. 1046 Fix the four row layout faults the walk found on the new rows screens: `/platform` on a big screen · each example's button sits right after its text.
+82. 1046 Fix the four row layout faults the walk found on the new rows screens: `/inventory/reorder` on a phone · a product with no price shows no "מחיר" label.
+83. 1046 Fix the four row layout faults the walk found on the new rows screens: `/inventory/count`, a finished count on a phone · the total row starts in line with the rows above it.
+84. 1046 Fix the four row layout faults the walk found on the new rows screens: `/production-units` · the date and guest count sit right beside the event name, and every event row starts in the same place, on a phone and on a computer.
+85. 1047 The dashboard, the client page and the shared rows look right at every screen width: `/dashboard` · compare with the mockup `dashboard` on a phone, a tablet and a computer width · the cards sit in the same places with the same gaps, and no card is stretched mostly empty.
+86. 1047 The dashboard, the client page and the shared rows look right at every screen width: `/clients/:id` · compare with the mockup `client-page` on a phone, a tablet and a computer width · the same layout, and on a phone the arrow opens and closes the details.
+87. 1047 The dashboard, the client page and the shared rows look right at every screen width: any page with an icon button or an explained control · hover it with the mouse (near the screen's edges too), then reach it with Tab · the same tooltip box appears beside it both times, fully inside the screen; on a touch screen a tap shows it (`/clients/:id`, the call button "התקשרות", which shows the phone number).
+88. 1047 The dashboard, the client page and the shared rows look right at every screen width: the list's page with no items · open the page · a message says the list is empty (`/clients/:id` of a client with no history, the panel "היסטוריה").
+89. 1047 The dashboard, the client page and the shared rows look right at every screen width: `/inventory/reorder` · compare with the mockup `rows-with-fields` on a phone, a tablet and a computer width · the cards are equally wide, and typing a quantity works as before.
+90. 1047 The dashboard, the client page and the shared rows look right at every screen width: another screen with the shared rows, `/production-units/:id` and `/settings?tab=usage`, on a phone · look at one row · the values sit in equal boxes, two a line, and nothing is cut off.
 
 ### Closed by the tester — nothing to do
 
@@ -496,4 +603,4 @@ git fetch origin
 gh pr create --base main --head orch/rows-shared --title "Orchestrator run rows-shared" --body-file .claude\orchestrator-runs\rows-shared.md
 ```
 
-Trend (last 3 runs): ✗ per plan 0 → 0 → - · fix rounds per plan 2 → 2 → 0.33 · parked 0 → 0 → 0
+Trend (last 3 runs): ✗ per plan 0 → 0 → - · fix rounds per plan 2 → 2 → 0.29 · parked 0 → 0 → 0

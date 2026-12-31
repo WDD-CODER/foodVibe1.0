@@ -667,6 +667,79 @@
         }
       ],
       "checkedHead": "0f279c53f72b71f1f433a9f25b55821efe186b45"
+    },
+    "1047": {
+      "nnn": "1047",
+      "title": "The dashboard, the client page and the shared rows look right at every screen width",
+      "branch": "feat/1047-dashboard-client-page-and",
+      "state": "merged",
+      "round": 0,
+      "tier": "build",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-31T12:06:05.984Z"
+        }
+      },
+      "humanItems": [
+        "`/dashboard` · compare with the mockup `dashboard` on a phone, a tablet and a computer width · the cards sit in the same places with the same gaps, and no card is stretched mostly empty.",
+        "`/clients/:id` · compare with the mockup `client-page` on a phone, a tablet and a computer width · the same layout, and on a phone the arrow opens and closes the details.",
+        "any page with an icon button or an explained control · hover it with the mouse (near the screen's edges too), then reach it with Tab · the same tooltip box appears beside it both times, fully inside the screen; on a touch screen a tap shows it (`/clients/:id`, the call button \"התקשרות\", which shows the phone number).",
+        "the list's page with no items · open the page · a message says the list is empty (`/clients/:id` of a client with no history, the panel \"היסטוריה\").",
+        "`/inventory/reorder` · compare with the mockup `rows-with-fields` on a phone, a tablet and a computer width · the cards are equally wide, and typing a quantity works as before.",
+        "another screen with the shared rows, `/production-units/:id` and `/settings?tab=usage`, on a phone · look at one row · the values sit in equal boxes, two a line, and nothing is cut off."
+      ],
+      "history": [
+        {
+          "at": "2026-12-31T12:06:05.592Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-31T12:06:05.985Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-31T12:24:41.621Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-31T12:42:48.192Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-31T12:42:52.589Z",
+          "state": "merging",
+          "round": 0
+        },
+        {
+          "at": "2026-12-31T12:43:05.821Z",
+          "state": "merged",
+          "round": 0
+        }
+      ],
+      "tiers": [
+        "build"
+      ],
+      "freeDiskGb": 5.5,
+      "sha": "6a416434169510e3596ea70cd86cbb0ffb45e875",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 1113,
+          "tokens": {
+            "input": 6093586,
+            "output": 58524
+          },
+          "exit": 0
+        }
+      ],
+      "checkedHead": "7ae10f58c4cc1e2d0493e1152b8fe68cf1f79e60"
     }
   },
   "notes": [
@@ -1199,12 +1272,152 @@
     {
       "at": "2026-12-31T12:01:28.193Z",
       "text": "builders at once: at most 1"
+    },
+    {
+      "at": "2026-12-31T12:03:56.922Z",
+      "plan": "1047",
+      "text": "decided without the Human: advisor · readiness: the question up front (tests and manifest the plan needs) answered: approved: docs/workflow-kit/manifest.json"
+    },
+    {
+      "at": "2026-12-31T12:06:05.428Z",
+      "plan": "1047",
+      "text": "the folder foodVibe1.0-orch-rows-shared-1047 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-31T12:24:39.145Z",
+      "plan": "1047",
+      "text": "builder left undone (round 0): A8 (part): the screenshots were not produced or compared with the mockups, because the builder folder has no running app or QA login. The specs, guides, families file and inventory are done; [ui] dashboard at seven widths: written, not run; [ui] client page at seven widths: written, not run; [ui] ca"
+    },
+    {
+      "at": "2026-12-31T12:43:05.515Z",
+      "plan": "1047",
+      "text": "merge check: skipped — clean merge"
+    },
+    {
+      "at": "2026-12-31T12:43:06.894Z",
+      "plan": "1047",
+      "text": "decided without the Human: design: [design:list-page] new engine class .c-rows--wide (nearest family: list-page) — picture: (no picture: no catalog page set)"
+    },
+    {
+      "at": "2026-12-31T12:43:07.490Z",
+      "plan": "1047",
+      "text": "decided without the Human: design: [design:list-page] new engine class .c-rows__value (nearest family: list-page) — picture: (no picture: no catalog page set)"
+    },
+    {
+      "at": "2026-12-31T12:43:07.993Z",
+      "plan": "1047",
+      "text": "decided without the Human: design: [design:list-page] new engine class .c-rows (nearest family: list-page) — picture: (no picture: no catalog page set)"
+    },
+    {
+      "at": "2026-12-31T12:43:08.627Z",
+      "plan": "1047",
+      "text": "decided without the Human: design: [design:multi-pick] new engine class .c-rows__values (nearest family: multi-pick) — picture: (no picture: no catalog page set)"
+    },
+    {
+      "at": "2026-12-31T12:43:09.162Z",
+      "plan": "1047",
+      "text": "decided without the Human: design: [design:list-page] new engine class .c-rows__value--full (nearest family: list-page) — picture: (no picture: no catalog page set)"
+    },
+    {
+      "at": "2026-12-31T12:43:09.804Z",
+      "plan": "1047",
+      "text": "decided without the Human: design: [design:auth-card] new engine class .c-rows-card--fill (nearest family: auth-card) — picture: (no picture: no catalog page set)"
+    },
+    {
+      "at": "2026-12-31T12:43:10.377Z",
+      "plan": "1047",
+      "text": "decided without the Human: design: [design:auth-card] new engine class .c-card-head (nearest family: auth-card) — picture: (no picture: no catalog page set)"
+    },
+    {
+      "at": "2026-12-31T12:43:10.921Z",
+      "plan": "1047",
+      "text": "decided without the Human: design: [design:event-calendar] new engine class .c-grid-12 (nearest family: event-calendar) — picture: (no picture: no catalog page set)"
+    },
+    {
+      "at": "2026-12-31T12:43:11.394Z",
+      "plan": "1047",
+      "text": "decided without the Human: design: [design:booking-dialogs] new engine class .c-phone-pairs (nearest family: booking-dialogs) — picture: (no picture: no catalog page set)"
+    },
+    {
+      "at": "2026-12-31T12:43:11.975Z",
+      "plan": "1047",
+      "text": "decided without the Human: design: [no-mockup] src/app/pages/clients/components/client-profile/client-profile — changed: src/app/pages/clients/components/client-profile/client-profile.component.html, src/app/pages/clients/components/client-profile/client-profile.component.scss"
+    },
+    {
+      "at": "2026-12-31T12:43:12.459Z",
+      "plan": "1047",
+      "text": "decided without the Human: design: [no-mockup] src/app/pages/dashboard/components/business-performance/business-performance — changed: src/app/pages/dashboard/components/business-performance/business-performance.component.scss"
+    },
+    {
+      "at": "2026-12-31T12:43:12.969Z",
+      "plan": "1047",
+      "text": "decided without the Human: design: [no-mockup] src/app/pages/dashboard/components/dashboard-overview/dashboard-overview — changed: src/app/pages/dashboard/components/dashboard-overview/dashboard-overview.component.html, src/app/pages/dashboard/components/dashboard-overview/dashboard-overview.component.scss"
+    },
+    {
+      "at": "2026-12-31T12:43:13.691Z",
+      "plan": "1047",
+      "text": "decided without the Human: design: [no-mockup] src/app/pages/dashboard/components/front-desk-checklist-card/front-desk-checklist-card — changed: src/app/pages/dashboard/components/front-desk-checklist-card/front-desk-checklist-card.component.scss"
+    },
+    {
+      "at": "2026-12-31T12:43:14.336Z",
+      "plan": "1047",
+      "text": "decided without the Human: design: [no-mockup] src/app/pages/dashboard/components/frontdesk-week-card/frontdesk-week-card — changed: src/app/pages/dashboard/components/frontdesk-week-card/frontdesk-week-card.component.scss"
+    },
+    {
+      "at": "2026-12-31T12:43:14.989Z",
+      "plan": "1047",
+      "text": "decided without the Human: design: [no-mockup] src/app/pages/dashboard/components/setup-checklist-card/setup-checklist-card — changed: src/app/pages/dashboard/components/setup-checklist-card/setup-checklist-card.component.scss"
+    },
+    {
+      "at": "2026-12-31T12:43:15.663Z",
+      "plan": "1047",
+      "text": "decided without the Human: design: [no-mockup] src/app/pages/inventory/components/reorder/reorder — changed: src/app/pages/inventory/components/reorder/reorder.component.html, src/app/pages/inventory/components/reorder/reorder.component.scss"
+    },
+    {
+      "at": "2026-12-31T12:43:16.239Z",
+      "plan": "1047",
+      "text": "decided without the Human: design: [no-mockup] src/app/pages/inventory/components/stock-count/stock-ai-draft/stock-ai-draft — changed: src/app/pages/inventory/components/stock-count/stock-ai-draft/stock-ai-draft.component.html"
+    },
+    {
+      "at": "2026-12-31T12:43:16.835Z",
+      "plan": "1047",
+      "text": "decided without the Human: design: [no-mockup] src/app/pages/menu-intelligence/components/event-quote-panel/event-quote-panel — changed: src/app/pages/menu-intelligence/components/event-quote-panel/event-quote-panel.component.html"
+    },
+    {
+      "at": "2026-12-31T12:43:17.354Z",
+      "plan": "1047",
+      "text": "decided without the Human: design: [no-mockup] src/styles.scss — changed: src/styles.scss"
+    },
+    {
+      "at": "2026-12-31T12:43:17.667Z",
+      "plan": "1047",
+      "text": "new design pieces of plan 1047 not shown: no ui.catalogRoute is set and the plan has no page of its own to render them on"
+    },
+    {
+      "at": "2026-12-31T12:46:26.916Z",
+      "text": "FINAL: same tree as plan 1047's gate — node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm, pnpm run build, pnpm run lint, pnpm run test:ci, node scripts/override-check.mjs, pnpm run lint:icons, pnpm run lint:no-native-select, node scripts/plan-ledger-check.mjs, node scripts/breadcrumbs-check.mjs, node scripts/ci-scope-check.mjs --checkout-branch"
+    },
+    {
+      "at": "2026-12-31T12:48:51.653Z",
+      "text": "the folder foodVibe1.0-orch-test-rows-shared-final-2 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-31T13:28:57.228Z",
+      "text": "the tester could not try the work: claude timed out after 40 min"
+    },
+    {
+      "at": "2026-12-31T13:28:57.663Z",
+      "text": "builders at once: at most 1"
+    },
+    {
+      "at": "2026-12-31T13:28:58.064Z",
+      "text": "make this a default? [design] on a tablet with no price card, week and diagnoses split the line 1 to 2 as the plan says; the mockup's styles would give equal halves — reverse: remove that tablet rule (trigger: destructive-action) — reply: default yes run-destructive-action"
     }
   ],
-  "attempts": 3,
+  "attempts": 4,
   "phase": "finished",
-  "freeDiskGb": 6.1,
-  "updatedAt": "2026-12-31T12:01:30.280Z",
+  "freeDiskGb": 5.5,
+  "updatedAt": "2026-12-31T13:29:00.974Z",
   "selfDecided": [
     {
       "plan": "1041",
@@ -1745,6 +1958,186 @@
       "undo": "git checkout origin/main -- src/app/pages/production-units/production-units.page.scss on the run branch",
       "at": "2026-12-31T11:17:46.325Z",
       "id": "S60"
+    },
+    {
+      "plan": "1047",
+      "kind": "advisor · readiness",
+      "what": "the question up front (tests and manifest the plan needs) answered: approved: docs/workflow-kit/manifest.json",
+      "why": "scope: 1 named file(s), none sensitive — the same rule as a scope ask",
+      "undo": "before merge it: on the run branch, drop those lines from the plan's scope block and git checkout origin/main -- docs/workflow-kit/manifest.json",
+      "at": "2026-12-31T12:03:56.701Z",
+      "id": "S61"
+    },
+    {
+      "plan": "1047",
+      "kind": "design",
+      "what": "[design:list-page] new engine class .c-rows--wide (nearest family: list-page) — picture: (no picture: no catalog page set)",
+      "why": "the plan added a design piece; no ui.catalogRoute is set, so no picture was taken",
+      "undo": "",
+      "at": "2026-12-31T12:43:06.599Z",
+      "id": "S62"
+    },
+    {
+      "plan": "1047",
+      "kind": "design",
+      "what": "[design:list-page] new engine class .c-rows__value (nearest family: list-page) — picture: (no picture: no catalog page set)",
+      "why": "the plan added a design piece; no ui.catalogRoute is set, so no picture was taken",
+      "undo": "",
+      "at": "2026-12-31T12:43:07.191Z",
+      "id": "S63"
+    },
+    {
+      "plan": "1047",
+      "kind": "design",
+      "what": "[design:list-page] new engine class .c-rows (nearest family: list-page) — picture: (no picture: no catalog page set)",
+      "why": "the plan added a design piece; no ui.catalogRoute is set, so no picture was taken",
+      "undo": "",
+      "at": "2026-12-31T12:43:07.742Z",
+      "id": "S64"
+    },
+    {
+      "plan": "1047",
+      "kind": "design",
+      "what": "[design:multi-pick] new engine class .c-rows__values (nearest family: multi-pick) — picture: (no picture: no catalog page set)",
+      "why": "the plan added a design piece; no ui.catalogRoute is set, so no picture was taken",
+      "undo": "",
+      "at": "2026-12-31T12:43:08.246Z",
+      "id": "S65"
+    },
+    {
+      "plan": "1047",
+      "kind": "design",
+      "what": "[design:list-page] new engine class .c-rows__value--full (nearest family: list-page) — picture: (no picture: no catalog page set)",
+      "why": "the plan added a design piece; no ui.catalogRoute is set, so no picture was taken",
+      "undo": "",
+      "at": "2026-12-31T12:43:08.905Z",
+      "id": "S66"
+    },
+    {
+      "plan": "1047",
+      "kind": "design",
+      "what": "[design:auth-card] new engine class .c-rows-card--fill (nearest family: auth-card) — picture: (no picture: no catalog page set)",
+      "why": "the plan added a design piece; no ui.catalogRoute is set, so no picture was taken",
+      "undo": "",
+      "at": "2026-12-31T12:43:09.469Z",
+      "id": "S67"
+    },
+    {
+      "plan": "1047",
+      "kind": "design",
+      "what": "[design:auth-card] new engine class .c-card-head (nearest family: auth-card) — picture: (no picture: no catalog page set)",
+      "why": "the plan added a design piece; no ui.catalogRoute is set, so no picture was taken",
+      "undo": "",
+      "at": "2026-12-31T12:43:10.078Z",
+      "id": "S68"
+    },
+    {
+      "plan": "1047",
+      "kind": "design",
+      "what": "[design:event-calendar] new engine class .c-grid-12 (nearest family: event-calendar) — picture: (no picture: no catalog page set)",
+      "why": "the plan added a design piece; no ui.catalogRoute is set, so no picture was taken",
+      "undo": "",
+      "at": "2026-12-31T12:43:10.630Z",
+      "id": "S69"
+    },
+    {
+      "plan": "1047",
+      "kind": "design",
+      "what": "[design:booking-dialogs] new engine class .c-phone-pairs (nearest family: booking-dialogs) — picture: (no picture: no catalog page set)",
+      "why": "the plan added a design piece; no ui.catalogRoute is set, so no picture was taken",
+      "undo": "",
+      "at": "2026-12-31T12:43:11.131Z",
+      "id": "S70"
+    },
+    {
+      "plan": "1047",
+      "kind": "design",
+      "what": "[no-mockup] src/app/pages/clients/components/client-profile/client-profile — changed: src/app/pages/clients/components/client-profile/client-profile.component.html, src/app/pages/clients/components/client-profile/client-profile.component.scss",
+      "why": "the plan had no approved mockup when the run started",
+      "undo": "git checkout origin/main -- src/app/pages/clients/components/client-profile/client-profile.component.html src/app/pages/clients/components/client-profile/client-profile.component.scss on the run branch",
+      "at": "2026-12-31T12:43:11.723Z",
+      "id": "S71"
+    },
+    {
+      "plan": "1047",
+      "kind": "design",
+      "what": "[no-mockup] src/app/pages/dashboard/components/business-performance/business-performance — changed: src/app/pages/dashboard/components/business-performance/business-performance.component.scss",
+      "why": "the plan had no approved mockup when the run started",
+      "undo": "git checkout origin/main -- src/app/pages/dashboard/components/business-performance/business-performance.component.scss on the run branch",
+      "at": "2026-12-31T12:43:12.219Z",
+      "id": "S72"
+    },
+    {
+      "plan": "1047",
+      "kind": "design",
+      "what": "[no-mockup] src/app/pages/dashboard/components/dashboard-overview/dashboard-overview — changed: src/app/pages/dashboard/components/dashboard-overview/dashboard-overview.component.html, src/app/pages/dashboard/components/dashboard-overview/dashboard-overview.component.scss",
+      "why": "the plan had no approved mockup when the run started",
+      "undo": "git checkout origin/main -- src/app/pages/dashboard/components/dashboard-overview/dashboard-overview.component.html src/app/pages/dashboard/components/dashboard-overview/dashboard-overview.component.scss on the run branch",
+      "at": "2026-12-31T12:43:12.728Z",
+      "id": "S73"
+    },
+    {
+      "plan": "1047",
+      "kind": "design",
+      "what": "[no-mockup] src/app/pages/dashboard/components/front-desk-checklist-card/front-desk-checklist-card — changed: src/app/pages/dashboard/components/front-desk-checklist-card/front-desk-checklist-card.component.scss",
+      "why": "the plan had no approved mockup when the run started",
+      "undo": "git checkout origin/main -- src/app/pages/dashboard/components/front-desk-checklist-card/front-desk-checklist-card.component.scss on the run branch",
+      "at": "2026-12-31T12:43:13.267Z",
+      "id": "S74"
+    },
+    {
+      "plan": "1047",
+      "kind": "design",
+      "what": "[no-mockup] src/app/pages/dashboard/components/frontdesk-week-card/frontdesk-week-card — changed: src/app/pages/dashboard/components/frontdesk-week-card/frontdesk-week-card.component.scss",
+      "why": "the plan had no approved mockup when the run started",
+      "undo": "git checkout origin/main -- src/app/pages/dashboard/components/frontdesk-week-card/frontdesk-week-card.component.scss on the run branch",
+      "at": "2026-12-31T12:43:13.992Z",
+      "id": "S75"
+    },
+    {
+      "plan": "1047",
+      "kind": "design",
+      "what": "[no-mockup] src/app/pages/dashboard/components/setup-checklist-card/setup-checklist-card — changed: src/app/pages/dashboard/components/setup-checklist-card/setup-checklist-card.component.scss",
+      "why": "the plan had no approved mockup when the run started",
+      "undo": "git checkout origin/main -- src/app/pages/dashboard/components/setup-checklist-card/setup-checklist-card.component.scss on the run branch",
+      "at": "2026-12-31T12:43:14.678Z",
+      "id": "S76"
+    },
+    {
+      "plan": "1047",
+      "kind": "design",
+      "what": "[no-mockup] src/app/pages/inventory/components/reorder/reorder — changed: src/app/pages/inventory/components/reorder/reorder.component.html, src/app/pages/inventory/components/reorder/reorder.component.scss",
+      "why": "the plan had no approved mockup when the run started",
+      "undo": "git checkout origin/main -- src/app/pages/inventory/components/reorder/reorder.component.html src/app/pages/inventory/components/reorder/reorder.component.scss on the run branch",
+      "at": "2026-12-31T12:43:15.317Z",
+      "id": "S77"
+    },
+    {
+      "plan": "1047",
+      "kind": "design",
+      "what": "[no-mockup] src/app/pages/inventory/components/stock-count/stock-ai-draft/stock-ai-draft — changed: src/app/pages/inventory/components/stock-count/stock-ai-draft/stock-ai-draft.component.html",
+      "why": "the plan had no approved mockup when the run started",
+      "undo": "git checkout origin/main -- src/app/pages/inventory/components/stock-count/stock-ai-draft/stock-ai-draft.component.html on the run branch",
+      "at": "2026-12-31T12:43:15.965Z",
+      "id": "S78"
+    },
+    {
+      "plan": "1047",
+      "kind": "design",
+      "what": "[no-mockup] src/app/pages/menu-intelligence/components/event-quote-panel/event-quote-panel — changed: src/app/pages/menu-intelligence/components/event-quote-panel/event-quote-panel.component.html",
+      "why": "the plan had no approved mockup when the run started",
+      "undo": "git checkout origin/main -- src/app/pages/menu-intelligence/components/event-quote-panel/event-quote-panel.component.html on the run branch",
+      "at": "2026-12-31T12:43:16.528Z",
+      "id": "S79"
+    },
+    {
+      "plan": "1047",
+      "kind": "design",
+      "what": "[no-mockup] src/styles.scss — changed: src/styles.scss",
+      "why": "the plan had no approved mockup when the run started",
+      "undo": "git checkout origin/main -- src/styles.scss on the run branch",
+      "at": "2026-12-31T12:43:17.117Z",
+      "id": "S80"
     }
   ],
   "tester": {
@@ -1890,15 +2283,16 @@
       }
     },
     "final": {
-      "at": "2026-12-31T11:19:47.034Z",
-      "tree": "cabdd216f2d2d1255e5befaa08533ae785afcea0",
+      "at": "2026-12-31T12:46:31.429Z",
+      "tree": "dec72071fdc4ff0d275b129d0caed059a82c99c0",
       "plans": [
         "1041",
         "1042",
         "1043",
         "1044",
         "1045",
-        "1046"
+        "1046",
+        "1047"
       ],
       "checked": [],
       "found": [],
@@ -2114,13 +2508,61 @@
       "text": "seen: the builder shell guard refuses listed CHECKS (lint:icons, override-check, plan-ledger-check, ci-scope-check) as whole suites, and with the '--' form it suggests ci-scope-check skips itself — steps: run `node scripts/ci-scope-check.mjs --checkout-branch -- <spec>` in a builder worktree",
       "alsoFrom": [],
       "attempt": 3
+    },
+    {
+      "id": "D26",
+      "plan": "1047",
+      "type": "behaviour",
+      "text": "behaviour: [design] the call button's number tooltip is bound with appDisabledWhy=null and disabledWhyTip (the same shared tooltip as appTooltip), because client-profile.component.ts is outside the scope — reverse: import TooltipDirective there and bind [appTooltip]",
+      "alsoFrom": [],
+      "attempt": 4
+    },
+    {
+      "id": "D27",
+      "plan": "1047",
+      "type": "behaviour",
+      "text": "behaviour: [design] the dashboard mockup hides the kind column of 'recent activity' on a phone; I kept it, since the plan does not name that removal — reverse: hide that cell under the phone breakpoint",
+      "alsoFrom": [],
+      "attempt": 4
+    },
+    {
+      "id": "D28",
+      "plan": "1047",
+      "type": "behaviour",
+      "text": "behaviour: [design] below desktop width the dashboard's side margin is now the shared page gutter instead of 24 px, as in the mockup — reverse: drop the margin-inline rule in dashboard-overview.component.scss",
+      "alsoFrom": [],
+      "attempt": 4
+    },
+    {
+      "id": "D29",
+      "plan": "1047",
+      "type": "behaviour",
+      "text": "behaviour: [design] on a tablet with no price card, week and diagnoses split the line 1 to 2 as the plan says; the mockup's styles would give equal halves — reverse: remove that tablet rule",
+      "alsoFrom": [],
+      "attempt": 4
+    },
+    {
+      "id": "D30",
+      "plan": "1047",
+      "type": "behaviour",
+      "text": "behaviour: [design] on a phone the quote actions, the AI draft's choice buttons, and a supplier order line's quantity and price (when it has a supplier picker) take a whole line — reverse: remove c-rows__value--full",
+      "alsoFrom": [],
+      "attempt": 4
+    },
+    {
+      "id": "D31",
+      "plan": "1047",
+      "type": "behaviour",
+      "text": "behaviour: [design] added two shared classes, .c-grid-12 and .c-phone-pairs, in place of copied style blocks — reverse: move their rules back into the two pages",
+      "alsoFrom": [],
+      "attempt": 4
     }
   ],
-  "finishedAt": "2026-12-31T12:01:30.277Z",
+  "finishedAt": "2026-12-31T13:29:00.970Z",
   "finalGate": {
     "ok": true,
     "command": null,
-    "at": "2026-12-31T12:01:30.280Z",
+    "at": "2026-12-31T13:29:00.974Z",
     "attempt": 1,
     "blamed": []
   }
