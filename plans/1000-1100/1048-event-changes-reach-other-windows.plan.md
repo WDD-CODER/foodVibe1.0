@@ -1,6 +1,6 @@
 # Plan 1048 — A change to an event shows in every open window without a reload
 
-Status: active
+Status: done
 Track: fix
 Depends-on: none
 Caused-by: 872
@@ -26,7 +26,7 @@ seconds, without a reload.
 
 - [x] [auto] `pnpm --dir server exec vitest run test/live.test.js` passes. New cases, each failing on the old code: a stage move by the owner reaches a second member's stream as exactly `{ type: 'changed', entity: 'menuEvents', ids: [<event id>], kind: 'update', by: 'other' }`; the tab that made the move gets `by: 'self'`; another business gets nothing; adding a note and deleting a note each send one notice that carries no note text; a refused move (403) sends nothing.
 - [x] [auto] `pnpm --dir server exec vitest run test/event-quotes.test.js` passes. New cases, spying on `publish` of `server/services/live-bus.js`: the first send of a quote for an inquiry publishes `menuEvents` with the event's id; a send for an event in a later stage publishes nothing.
-- [ ] [auto] `pnpm run test:server` → exit 0; `pnpm run test:ci` → exit 0; `pnpm run build` → exit 0; `pnpm run lint` → exit 0.
+- [x] [auto] `pnpm run test:server` → exit 0; `pnpm run test:ci` → exit 0; `pnpm run build` → exit 0; `pnpm run lint` → exit 0.
 - [x] [auto] `node scripts/log-query.mjs --since=plan-start --level=error` → no entries.
 - [x] [ui] `e2e/ui/1048-1.spec.ts`: page `/menu-library` in two signed-in windows · the first window's API moves a throwaway event from "inquiry" to "quote sent" · the second window's row of that event shows the "quote sent" label within 10 seconds, with no reload.
 
@@ -138,3 +138,4 @@ line or file this plan names was removed, renamed or rewritten).
 - 2026-12-31, built in wt-3. The stage, note and quote cases failed on the old code (3 of 40) and pass now; the "refused move sends nothing" case passes on both, as it guards against a new fault. 52 tests of the live channel, the quotes and the events router pass; build exit 0, lint 0 errors, error log empty.
 - `e2e/ui/1048-1.spec.ts` passed twice in slot 3: both open windows showed "הצעת מחיר נשלחה" with no page load.
 - decision: seen: scripts/next-plan-number.mjs, scripts/plan-close.mjs — both read three-digit plan numbers only, so the next number comes out as 1000 and a plan from 1000 on is never closed by the script
+- 2026-12-31, merged as #857 (375981fb), every GitHub check green. On the PC one test of `server/test/scheduler.test.js` failed once in the full run beside a build, then the file passed twice alone and passed on GitHub.
