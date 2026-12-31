@@ -58,6 +58,7 @@ src/app/core/services/operator-chat.service.spec.ts
 public/assets/data/dictionary.json
 docs/brain/decisions/0039-ai-calls-through-the-server-any-provider.md
 docs/workflow-kit/manifest.json
+src/app/core/components/hero-fab/hero-fab.component.spec.ts
 ```
 
 ## Read Scope

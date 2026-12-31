@@ -66,6 +66,7 @@ e2e/ui/1029-1.spec.ts
 e2e/ui/682-3.spec.ts
 server/breadcrumbs.md
 docs/brain/component-families.md
+docs/app-guide/inbox.md
 ```
 
 ## Read Scope

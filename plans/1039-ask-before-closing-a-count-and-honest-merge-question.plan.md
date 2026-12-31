@@ -52,6 +52,7 @@ public/assets/data/dictionary.json
 docs/app-guide/stock-count.md
 docs/app-guide/client-profile.md
 public/assets/data/tours.he.json
+e2e/ui/636-3.spec.ts
 ```
 
 ## Read Scope
