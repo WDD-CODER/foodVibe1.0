@@ -24,11 +24,11 @@ inquiry to "quote sent" without a notice.
 **Primary:** after any saved change to an event, every other open window of the same business shows it within a few
 seconds, without a reload.
 
-- [ ] [auto] `pnpm --dir server exec vitest run test/live.test.js` passes. New cases, each failing on the old code: a stage move by the owner reaches a second member's stream as exactly `{ type: 'changed', entity: 'menuEvents', ids: [<event id>], kind: 'update', by: 'other' }`; the tab that made the move gets `by: 'self'`; another business gets nothing; adding a note and deleting a note each send one notice that carries no note text; a refused move (403) sends nothing.
-- [ ] [auto] `pnpm --dir server exec vitest run test/event-quotes.test.js` passes. New cases, spying on `publish` of `server/services/live-bus.js`: the first send of a quote for an inquiry publishes `menuEvents` with the event's id; a send for an event in a later stage publishes nothing.
+- [x] [auto] `pnpm --dir server exec vitest run test/live.test.js` passes. New cases, each failing on the old code: a stage move by the owner reaches a second member's stream as exactly `{ type: 'changed', entity: 'menuEvents', ids: [<event id>], kind: 'update', by: 'other' }`; the tab that made the move gets `by: 'self'`; another business gets nothing; adding a note and deleting a note each send one notice that carries no note text; a refused move (403) sends nothing.
+- [x] [auto] `pnpm --dir server exec vitest run test/event-quotes.test.js` passes. New cases, spying on `publish` of `server/services/live-bus.js`: the first send of a quote for an inquiry publishes `menuEvents` with the event's id; a send for an event in a later stage publishes nothing.
 - [ ] [auto] `pnpm run test:server` → exit 0; `pnpm run test:ci` → exit 0; `pnpm run build` → exit 0; `pnpm run lint` → exit 0.
-- [ ] [auto] `node scripts/log-query.mjs --since=plan-start --level=error` → no entries.
-- [ ] [ui] `e2e/ui/1048-1.spec.ts`: page `/menu-library` in two signed-in windows · the first window's API moves a throwaway event from "inquiry" to "quote sent" · the second window's row of that event shows the "quote sent" label within 10 seconds, with no reload.
+- [x] [auto] `node scripts/log-query.mjs --since=plan-start --level=error` → no entries.
+- [x] [ui] `e2e/ui/1048-1.spec.ts`: page `/menu-library` in two signed-in windows · the first window's API moves a throwaway event from "inquiry" to "quote sent" · the second window's row of that event shows the "quote sent" label within 10 seconds, with no reload.
 
 ## Execution Mode
 - Parallel: no
@@ -98,9 +98,9 @@ line or file this plan names was removed, renamed or rewritten).
 ## Functional Requirements
 
 ### Must Have (P0)
-- [ ] Every successful write through `/api/v1/events/:id/…` sends one `menuEvents` notice with that event's id.
-- [ ] The stage move made by the first send of a quote sends the same notice; a send that moves nothing sends none.
-- [ ] A refused or failed write sends nothing, and no notice carries a field value.
+- [x] Every successful write through `/api/v1/events/:id/…` sends one `menuEvents` notice with that event's id.
+- [x] The stage move made by the first send of a quote sends the same notice; a send that moves nothing sends none.
+- [x] A refused or failed write sends nothing, and no notice carries a field value.
 
 ## UI/UX Notes
 - Page recipe: none — no screen: only the server's notices change; the lists re-read through plan 872's code
@@ -110,10 +110,10 @@ line or file this plan names was removed, renamed or rewritten).
 
 ## Atomic Sub-tasks
 
-- [ ] A1: Tell every open window when an event changes, so nobody keeps looking at an old stage — import `publishAfterWrite` from `../services/live-bus` and, next to `router.use(dataWriteLimiter)`, add `router.use(publishAfterWrite(path => { const id = path.split('/').filter(Boolean)[0]; return id ? { entity: TYPE, ids: [id], kind: 'update' } : null }))`. The kind is always `update`: a deleted note is still an update of the event. Write the `server/test/live.test.js` cases first and see them fail (seed the event with `menuEventBody` / `stored` from `server/test/helpers/v2-docs.js`, as the events router tests do) — `server/routes/events.js`, `server/test/live.test.js`
-- [ ] A2: Send the same notice when a quote's first send moves the event to "quote sent" — in `moveToQuoteSent` keep the result of `findOneAndUpdate`; when it is not null call `liveBus.publish(req.user.businessId, { entity: 'menuEvents', ids: [event._id], kind: 'update' }, tab)`, with `tab` the `x-tab-id` header cut to 64 characters as in `publishAfterWrite`. Import the module as an object (`const liveBus = require('../services/live-bus')`) so the test can spy on it — `server/routes/event-quotes.js`, `server/test/event-quotes.test.js`
-- [ ] A3: Correct the assistant's note that says the server sends no notice for a stage move — the comment above `refreshEvents_` only: the assistant's writes carry no tab id, so this window now gets the notice too, and the direct call stays for when the live channel is down (both land in one 300 ms re-read). No behaviour change — `src/app/core/services/operator-chat.service.ts`
-- [ ] A4: Prove it with two open windows — two browser contexts signed in with `signInQa`, `createQaEvent` with `{ stage: 'inquiry' }` and a unique name, both on `/menu-library`; wait until the second window's live stream is open (`page.waitForResponse` on `/api/v1/live?ticket=`), move the stage with a `PUT /api/v1/events/:id/stage`, expect the stage chip in the second window's row, take a screenshot, delete the event with `deleteQaEvent` — `e2e/ui/1048-1.spec.ts`
+- [x] A1: Tell every open window when an event changes, so nobody keeps looking at an old stage — import `publishAfterWrite` from `../services/live-bus` and, next to `router.use(dataWriteLimiter)`, add `router.use(publishAfterWrite(path => { const id = path.split('/').filter(Boolean)[0]; return id ? { entity: TYPE, ids: [id], kind: 'update' } : null }))`. The kind is always `update`: a deleted note is still an update of the event. Write the `server/test/live.test.js` cases first and see them fail (seed the event with `menuEventBody` / `stored` from `server/test/helpers/v2-docs.js`, as the events router tests do) — `server/routes/events.js`, `server/test/live.test.js`
+- [x] A2: Send the same notice when a quote's first send moves the event to "quote sent" — in `moveToQuoteSent` keep the result of `findOneAndUpdate`; when it is not null call `liveBus.publish(req.user.businessId, { entity: 'menuEvents', ids: [event._id], kind: 'update' }, tab)`, with `tab` the `x-tab-id` header cut to 64 characters as in `publishAfterWrite`. Import the module as an object (`const liveBus = require('../services/live-bus')`) so the test can spy on it — `server/routes/event-quotes.js`, `server/test/event-quotes.test.js`
+- [x] A3: Correct the assistant's note that says the server sends no notice for a stage move — the comment above `refreshEvents_` only: the assistant's writes carry no tab id, so this window now gets the notice too, and the direct call stays for when the live channel is down (both land in one 300 ms re-read). No behaviour change — `src/app/core/services/operator-chat.service.ts`
+- [x] A4: Prove it with two open windows — two browser contexts signed in with `signInQa`, `createQaEvent` with `{ stage: 'inquiry' }` and a unique name, both on `/menu-library`; wait until the second window's live stream is open (`page.waitForResponse` on `/api/v1/live?ticket=`), move the stage with a `PUT /api/v1/events/:id/stage`, expect the stage chip in the second window's row, take a screenshot, delete the event with `deleteQaEvent` — `e2e/ui/1048-1.spec.ts`
 
 ## Technical Considerations
 - Dependencies: `live-bus` (plan 872) on the server; `routeLiveChange` / `onRemoteChange` in the browser, both unchanged.
@@ -135,3 +135,6 @@ line or file this plan names was removed, renamed or rewritten).
 
 ## Execution Notes
 - Snapshot checked 2026-12-31: `publishAfterWrite` is used by `business`, `generic`, `requests` and `stock` only.
+- 2026-12-31, built in wt-3. The stage, note and quote cases failed on the old code (3 of 40) and pass now; the "refused move sends nothing" case passes on both, as it guards against a new fault. 52 tests of the live channel, the quotes and the events router pass; build exit 0, lint 0 errors, error log empty.
+- `e2e/ui/1048-1.spec.ts` passed twice in slot 3: both open windows showed "הצעת מחיר נשלחה" with no page load.
+- decision: seen: scripts/next-plan-number.mjs, scripts/plan-close.mjs — both read three-digit plan numbers only, so the next number comes out as 1000 and a plan from 1000 on is never closed by the script

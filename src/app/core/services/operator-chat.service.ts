@@ -305,7 +305,10 @@ export class OperatorChatService {
     this.addLine_('assistant', operatorResultSummary(lines, translate))
   }
 
-  /** The server sends no live notice for a stage move, so the event list of this tab is told here. */
+  /**
+   * The event list of this tab is told here, so it also updates while the live channel is down. The server's own
+   * notice (plan 1048) reaches this tab too; both join into one reload.
+   */
   private refreshEvents_(plan: OperatorPlan, lines: readonly OperatorResultLine[]): void {
     const moved = plan.steps.filter((step, index) => lines[index].isRecord && step.type === 'menuEvents')
     const ids = moved.flatMap((step) => step.targetId ?? [])

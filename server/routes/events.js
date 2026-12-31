@@ -15,6 +15,7 @@ const { verifyToken } = require('../middleware/auth')
 const { requireModule } = require('../middleware/require-module')
 const { checkStoredDoc } = require('../middleware/validate')
 const { dataWriteLimiter } = require('../middleware/write-limit')
+const { publishAfterWrite } = require('../services/live-bus')
 const { scopeFilter } = require('../utils/business-scope')
 const { assertCan, can, hideMoneyFromStaff } = require('../utils/permissions')
 const { isEventVisible, visibleStagesFor } = require('../utils/event-visibility')
@@ -33,6 +34,12 @@ const router = Router()
 
 // Same write budget as the data router: the one shared limiter instance (server/middleware/write-limit.js).
 router.use(dataWriteLimiter)
+
+// Plan 1048: a notice after each write (ids only). Always `update`: a deleted note is still a change of the event.
+router.use(publishAfterWrite(path => {
+  const id = path.split('/').filter(Boolean)[0]
+  return id ? { entity: TYPE, ids: [id], kind: 'update' } : null
+}))
 
 const events = () => mongoose.connection.db.collection(TYPE)
 const scopeOf = req => ({ _id: req.params.id, ...scopeFilter(req), ...LIVE })

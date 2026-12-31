@@ -4,7 +4,7 @@
 const http = require('node:http')
 const request = require('supertest')
 const { buildTestApp, teardownTestApp, signTestToken, testDb } = require('./helpers/app')
-const { productBody } = require('./helpers/v2-docs')
+const { productBody, menuEventBody, stored } = require('./helpers/v2-docs')
 const bus = require('../services/live-bus')
 const { resetCutoffCache } = require('../services/sessions')
 
@@ -179,6 +179,51 @@ describe('changed notices', () => {
     expect(b.events).toEqual([])
     a.req.destroy()
     b.req.destroy()
+  })
+})
+
+describe('event notices (plan 1048)', () => {
+  const seedEvent = (id, createdBy) => testDb().collection('menuEvents').insertOne(stored(menuEventBody({ eventDate: '2026-12-01' }), {
+    _id: id, userId: createdBy, businessId: 'bizA', createdBy, _masterId: id, _userModified: false,
+    stage: 'inquiry', stageHistory: [], notes: [],
+  }))
+  const notice = (id, by) => ({ type: 'changed', entity: 'menuEvents', ids: [id], kind: 'update', by })
+
+  it('a stage move reaches the other windows of the business, and only them', async () => {
+    await seedEvent('e1', 'ownA')
+    const mine = await openFor(OWNER_A, 'tab-1')
+    const member = await openFor(STAFF_A)
+    const outsider = await openFor(OWNER_B)
+    const res = await request(app).put('/api/v1/events/e1/stage').set(auth(OWNER_A, { 'X-Tab-Id': 'tab-1' })).send({ stage: 'quote_sent' })
+    expect(res.status).toBe(200)
+    await settle()
+    expect(member.events).toEqual([notice('e1', 'other')])
+    expect(mine.events).toEqual([notice('e1', 'self')])
+    expect(outsider.events).toEqual([])
+    for (const s of [mine, member, outsider]) s.req.destroy()
+  })
+
+  it('adding and deleting a note each send one notice without the text', async () => {
+    await seedEvent('e1', 'ownA')
+    const s = await openFor(STAFF_A)
+    const added = await request(app).post('/api/v1/events/e1/notes').set(auth(OWNER_A)).send({ text: 'סוד קטן' })
+    expect(added.status).toBe(201)
+    const gone = await request(app).delete(`/api/v1/events/e1/notes/${added.body.notes[0]._id}`).set(auth(OWNER_A))
+    expect(gone.status).toBe(200)
+    await settle()
+    expect(s.events).toEqual([notice('e1', 'other'), notice('e1', 'other')])
+    expect(s.raw).not.toContain('סוד קטן')
+    s.req.destroy()
+  })
+
+  it('a refused move sends nothing', async () => {
+    await seedEvent('e1', 'ownA')
+    const s = await openFor(OWNER_A)
+    const res = await request(app).put('/api/v1/events/e1/stage').set(auth(STAFF_A)).send({ stage: 'quote_sent' })
+    expect(res.status).toBe(403)
+    await settle()
+    expect(s.events).toEqual([])
+    s.req.destroy()
   })
 })
 
