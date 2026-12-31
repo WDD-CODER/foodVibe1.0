@@ -11,6 +11,7 @@ import {
   type OperatorTurnResponse
 } from '@schemas/ai-operator.schema'
 import { GeminiService } from './gemini.service'
+import { MenuEventDataService } from './menu-event-data.service'
 import { MetadataRegistryService } from './metadata-registry.service'
 import { OperatorChatService } from './operator-chat.service'
 import { TranslationService } from './translation.service'
@@ -261,6 +262,29 @@ describe('OperatorChatService (plan 1007)', () => {
     )
     await stopped
     expect(chat.links()).toEqual([wastePage])
+  })
+
+  it('a stage move refreshes the event in the list on this screen', async () => {
+    const refresh = spyOn(TestBed.inject(MenuEventDataService), 'onRemoteChange')
+    const move = step('m-1', {
+      action: 'E3',
+      kind: 'special',
+      type: 'menuEvents',
+      targetId: 'e1',
+      label: 'יום הולדת',
+      fields: { stage: 'deposit_paid' }
+    })
+    const plan = { planId: 'plan-0011', steps: [move] }
+    await ask('תעביר', { plan })
+    const refused = chat.confirm()
+    http.expectOne(CONFIRM).flush({ error: 'unavailable', failedStep: 1 }, { status: 502, statusText: 'error' })
+    await refused
+    expect(refresh).not.toHaveBeenCalled()
+
+    const saved = chat.confirm()
+    http.expectOne(CONFIRM).flush({ ok: true, steps: [{ id: 'm-1', label: 'יום הולדת' }] })
+    await saved
+    expect(refresh).toHaveBeenCalledOnceWith(['e1'], 'update')
   })
 
   it('sends the history and shows the reply', async () => {

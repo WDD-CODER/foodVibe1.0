@@ -201,3 +201,5 @@ STOP for a go only on a `conflict`. Merged plans 1019, 1020, 1021 and 1026 are e
 - done for plan 1026: `fallbackProvider` is in `operatorTurnResponseSchema`, and the `ai-neutral` entry of `docs/brain/component-families.md` names the parts of plans 1021 and 1026
 - approved: `server/routes/ai/operator.js` (the Human, 2026-12-31). The table has `unit_not_convertible: 400`; the open line above is closed.
 - approved: `server/operator/registry.js`, `server/services/operator-tools.js`, `server/test/operator-tools.test.js`, `src/app/core/services/operator-chat.service.ts` (the Human, 2026-12-31), after cards 8 and 9: an event is found by the name of its client too, and after a waste entry or a stage move the chat shows a button to the page that holds it
+- fixed after card 11: the stage was saved but an open event list kept the old one; the chat now refreshes the moved event on this screen
+- seen: `server/routes/events.js` sends no live notice (`publishAfterWrite`) after a stage move, so another open window or member sees the new stage only after a reload; outside this plan

@@ -19,6 +19,7 @@ import {
   type OperatorConfirmAnswer,
   type OperatorResultLine
 } from '../utils/operator-card-format.util'
+import { routeLiveChange } from './base-entity-data.service'
 import { GeminiService } from './gemini.service'
 import { TranslationService } from './translation.service'
 import { UserService } from './user.service'
@@ -300,7 +301,15 @@ export class OperatorChatService {
       stoppedAt: failed === -1 ? null : failed + 1
     })
     this.links_.set(this.recordLinks_(plan, lines))
+    this.refreshEvents_(plan, lines)
     this.addLine_('assistant', operatorResultSummary(lines, translate))
+  }
+
+  /** The server sends no live notice for a stage move, so the event list of this tab is told here. */
+  private refreshEvents_(plan: OperatorPlan, lines: readonly OperatorResultLine[]): void {
+    const moved = plan.steps.filter((step, index) => lines[index].isRecord && step.type === 'menuEvents')
+    const ids = moved.flatMap((step) => step.targetId ?? [])
+    if (ids.length) routeLiveChange('menuEvents', ids, 'update')
   }
 
   /** One link per page that now shows something the plan recorded. */
