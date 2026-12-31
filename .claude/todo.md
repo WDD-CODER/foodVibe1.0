@@ -347,3 +347,17 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 - [ ] C3: Make the production unit cards equally wide in one centred column
 - [ ] C4: Show the price rises card to every business, as main does
 - [ ] C5: Let the client page check accept the app's real phone margin
+
+### Plan 1050 — Bookings, supplier orders, receiving, prep sheets and waste update in every open window without a reload
+- [ ] A1: Let a page that holds its own data hear that something changed
+- [ ] A2: Tell every open window when a member changes a booking or the waiting list
+- [ ] A3: Tell every open window when a guest or the server changes a booking
+- [ ] A4: Tell every open window about mailed orders, received goods, prep sheets and waste
+- [ ] B1: Refresh the floor and its waiting list as soon as a booking changes
+- [ ] B2: Give prep sheets a quiet refresh that never undoes a tick
+- [ ] B3: Show a colleague's prep ticks on the open prep page
+- [ ] B4: Show a colleague's waste entry without touching the form
+- [ ] B5: Keep "still on the way" and stock true on the reorder screen
+- [ ] B6: Keep what was typed when someone else receives the same order
+- [ ] B7: Never save a receipt built on old amounts
+- [ ] C1: Prove it with two open windows and update the guide
