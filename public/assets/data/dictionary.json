@@ -5264,6 +5264,9 @@
     "price_rises_col_after": "מחיר חדש",
     "price_rises_col_change": "שינוי",
     "diag_card_col_name": "אבחון",
-    "diag_card_col_created": "נוצר"
+    "diag_card_col_created": "נוצר",
+    "reorder_col_price": "מחיר",
+    "stk_ai_col_choice": "מה לעשות",
+    "stk_col_value": "שווי"
   }
 }

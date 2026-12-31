@@ -226,29 +226,48 @@
                   </span>
                 }
                 @if (c.status !== 'draft' && openFinalId_() === c._id) {
-                  <ul
-                    class="stock-count__past-lines"
-                    role="list"
-                    data-testid="stk-past-lines"
-                    (click)="$event.stopPropagation()"
-                  >
-                    @for (line of finalLines_(c); track line.productId) {
-                      <li class="stock-count__past-line" data-testid="stk-past-line">
-                        <bdi>{{ line.name }}</bdi>
-                        <span dir="ltr">{{ line.qtyText }}</span>
-                        @if (line.value !== null) {
-                          <span dir="ltr" data-testid="stk-past-line-value">{{ money_(line.value) }}</span>
+                  <div class="stock-count__past-lines" data-testid="stk-past-lines" (click)="$event.stopPropagation()">
+                    <ul class="c-rows" [style.--rows-values]="isOwner_() ? 2 : 1">
+                      <li class="c-rows__head" aria-hidden="true">
+                        <span>{{ 'product' | translatePipe }}</span>
+                        <span>{{ 'stk_col_amount' | translatePipe }}</span>
+                        @if (isOwner_()) {
+                          <span>{{ 'stk_col_value' | translatePipe }}</span>
                         }
                       </li>
-                    }
-                    @if (isOwner_() && c.totalValue !== undefined) {
-                      <li class="stock-count__past-line stock-count__past-line--total" data-testid="stk-past-total">
-                        <span>{{ 'shopping_total' | translatePipe }}</span>
-                        <span></span>
-                        <span dir="ltr">{{ money_(c.totalValue) }}</span>
-                      </li>
-                    }
-                  </ul>
+                      @for (line of finalLines_(c); track line.productId) {
+                        <li class="c-rows__row" data-testid="stk-past-line">
+                          <bdi class="c-rows__name">{{ line.name }}</bdi>
+                          <span class="c-rows__values">
+                            <span class="c-rows__value">
+                              <span class="c-rows__label">{{ 'stk_col_amount' | translatePipe }}</span>
+                              <span dir="ltr">{{ line.qtyText }}</span>
+                            </span>
+                            @if (isOwner_()) {
+                              <span class="c-rows__value">
+                                @if (line.value !== null) {
+                                  <span class="c-rows__label">{{ 'stk_col_value' | translatePipe }}</span>
+                                  <span dir="ltr" data-testid="stk-past-line-value">{{ money_(line.value) }}</span>
+                                }
+                              </span>
+                            }
+                          </span>
+                        </li>
+                      }
+                      @if (isOwner_() && c.totalValue !== undefined) {
+                        <li class="c-rows__row stock-count__past-line--total" data-testid="stk-past-total">
+                          <span class="c-rows__name">{{ 'shopping_total' | translatePipe }}</span>
+                          <span class="c-rows__values">
+                            <span class="c-rows__value"></span>
+                            <span class="c-rows__value">
+                              <span class="c-rows__label">{{ 'stk_col_value' | translatePipe }}</span>
+                              <span dir="ltr">{{ money_(c.totalValue) }}</span>
+                            </span>
+                          </span>
+                        </li>
+                      }
+                    </ul>
+                  </div>
                 }
               </li>
             }

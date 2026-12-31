@@ -59,6 +59,7 @@
 }
 
 .rc-line {
+  max-inline-size: min(40rem, 100%);
   gap: 0.5rem;
   padding: 0.75rem;
   border: 1px solid var(--border-default);
@@ -67,7 +68,7 @@
 
 .rc-line-head {
   display: flex;
-  justify-content: space-between;
+  justify-content: flex-start;
   align-items: baseline;
   flex-flow: row wrap;
   column-gap: 0.5rem;

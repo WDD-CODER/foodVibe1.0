@@ -43,23 +43,40 @@
       [attr.aria-label]="'stk_ai_conflict_title' | translatePipe"
     >
       <h4 class="stock-ai__title">{{ 'stk_ai_conflict_title' | translatePipe }}</h4>
-      @for (c of conflicts(); track c.productId) {
-        <div class="stock-ai__row">
-          <span class="stock-ai__name">{{ c.name }}</span>
-          <span class="stock-ai__muted"
-            >{{ 'stk_ai_on_sheet' | translatePipe }}: <bdi>{{ c.onSheet }}</bdi></span
-          >
-          <span class="stock-ai__muted"
-            >{{ 'stk_ai_suggested' | translatePipe }}: <bdi>{{ c.suggested }}</bdi></span
-          >
-          <button type="button" class="c-chip c-chip--tap" (click)="replace.emit(c.productId)">
-            {{ 'stk_ai_replace' | translatePipe }}
-          </button>
-          <button type="button" class="c-chip c-chip--tap" (click)="keep.emit(c.productId)">
-            {{ 'stk_ai_keep' | translatePipe }}
-          </button>
-        </div>
-      }
+      <ul class="c-rows c-rows--wide" [style.--rows-values]="3">
+        <li class="c-rows__head" aria-hidden="true">
+          <span>{{ 'product' | translatePipe }}</span>
+          <span>{{ 'stk_ai_on_sheet' | translatePipe }}</span>
+          <span>{{ 'stk_ai_suggested' | translatePipe }}</span>
+          <span>{{ 'stk_ai_col_choice' | translatePipe }}</span>
+        </li>
+        @for (c of conflicts(); track c.productId) {
+          <li class="c-rows__row">
+            <span class="c-rows__name">{{ c.name }}</span>
+            <span class="c-rows__values">
+              <span class="c-rows__value c-rows__value--muted">
+                <span class="c-rows__label">{{ 'stk_ai_on_sheet' | translatePipe }}</span>
+                <bdi>{{ c.onSheet }}</bdi>
+              </span>
+              <span class="c-rows__value c-rows__value--muted">
+                <span class="c-rows__label">{{ 'stk_ai_suggested' | translatePipe }}</span>
+                <bdi>{{ c.suggested }}</bdi>
+              </span>
+              <span class="c-rows__value">
+                <span class="c-rows__label">{{ 'stk_ai_col_choice' | translatePipe }}</span>
+                <span class="c-cluster">
+                  <button type="button" class="c-chip c-chip--tap" (click)="replace.emit(c.productId)">
+                    {{ 'stk_ai_replace' | translatePipe }}
+                  </button>
+                  <button type="button" class="c-chip c-chip--tap" (click)="keep.emit(c.productId)">
+                    {{ 'stk_ai_keep' | translatePipe }}
+                  </button>
+                </span>
+              </span>
+            </span>
+          </li>
+        }
+      </ul>
     </section>
   }
 
