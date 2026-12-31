@@ -740,6 +740,76 @@
         }
       ],
       "checkedHead": "7ae10f58c4cc1e2d0493e1152b8fe68cf1f79e60"
+    },
+    "1049": {
+      "nnn": "1049",
+      "title": "Supplier order fields, the diagnosis link and the production unit cards look like the rest",
+      "branch": "feat/1049-order-fields-diagnosis-link",
+      "state": "merged",
+      "round": 0,
+      "tier": "build",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-31T13:53:12.716Z"
+        }
+      },
+      "humanItems": [
+        "`/inventory/reorder` on a phone, a tablet and a computer width · look at \"להזמין\" · a white field with a border, its unit right beside it; typing a quantity works as before.",
+        "`/dashboard`, \"אבחונים\" · look at a diagnosis name · it has the app's green, not blue, and it still opens the diagnosis.",
+        "`/production-units/:id` on a computer width · look at the supplier cards · all are equally wide, in one centred column with the title above them."
+      ],
+      "history": [
+        {
+          "at": "2026-12-31T13:53:12.184Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-31T13:53:12.717Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-31T14:09:53.692Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-31T14:23:43.832Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-31T14:23:47.538Z",
+          "state": "merging",
+          "round": 0
+        },
+        {
+          "at": "2026-12-31T14:23:58.543Z",
+          "state": "merged",
+          "round": 0
+        }
+      ],
+      "tiers": [
+        "build"
+      ],
+      "freeDiskGb": 9.3,
+      "sha": "2bb635770bfe01008037d35b54bc3442660dd82e",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 998.4,
+          "tokens": {
+            "input": 3414891,
+            "output": 32437
+          },
+          "exit": 0
+        }
+      ],
+      "checkedHead": "d360fb08f3fd8cca509dc121d724b63d432735a6"
     }
   },
   "notes": [
@@ -1412,12 +1482,83 @@
     {
       "at": "2026-12-31T13:28:58.064Z",
       "text": "make this a default? [design] on a tablet with no price card, week and diagnoses split the line 1 to 2 as the plan says; the mockup's styles would give equal halves — reverse: remove that tablet rule (trigger: destructive-action) — reply: default yes run-destructive-action"
+    },
+    {
+      "at": "2026-12-31T13:51:09.038Z",
+      "plan": "1049",
+      "text": "decided without the Human: plan file copied: plans/design/1049-order-fields-diagnosis-link-and-unit-cards.plan.md was on main but not on orch/rows-shared: the run copied it there (one commit) instead of asking"
+    },
+    {
+      "at": "2026-12-31T13:53:11.950Z",
+      "plan": "1049",
+      "text": "the folder foodVibe1.0-orch-rows-shared-1049 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-31T14:23:58.359Z",
+      "plan": "1049",
+      "text": "merge check: skipped — clean merge"
+    },
+    {
+      "at": "2026-12-31T14:23:59.641Z",
+      "plan": "1049",
+      "text": "decided without the Human: design: [design:list-page] new engine class .c-rows__value (nearest family: list-page) — picture: (no picture: no catalog page set)"
+    },
+    {
+      "at": "2026-12-31T14:24:00.120Z",
+      "plan": "1049",
+      "text": "decided without the Human: design: [design:form-field] new engine class .c-input (nearest family: form-field) — picture: (no picture: no catalog page set)"
+    },
+    {
+      "at": "2026-12-31T14:24:00.566Z",
+      "plan": "1049",
+      "text": "decided without the Human: design: [design:list-page] new engine class .c-rows__name (nearest family: list-page) — picture: (no picture: no catalog page set)"
+    },
+    {
+      "at": "2026-12-31T14:24:01.085Z",
+      "plan": "1049",
+      "text": "decided without the Human: design: [no-mockup] src/app/pages/dashboard/components/dashboard-overview/dashboard-overview — changed: src/app/pages/dashboard/components/dashboard-overview/dashboard-overview.component.html"
+    },
+    {
+      "at": "2026-12-31T14:24:01.444Z",
+      "plan": "1049",
+      "text": "decided without the Human: design: [no-mockup] src/app/pages/inventory/components/reorder/reorder — changed: src/app/pages/inventory/components/reorder/reorder.component.scss"
+    },
+    {
+      "at": "2026-12-31T14:24:01.906Z",
+      "plan": "1049",
+      "text": "decided without the Human: design: [no-mockup] src/app/pages/production-units/production-units — changed: src/app/pages/production-units/production-units.page.html, src/app/pages/production-units/production-units.page.scss"
+    },
+    {
+      "at": "2026-12-31T14:24:02.297Z",
+      "plan": "1049",
+      "text": "decided without the Human: design: [no-mockup] src/styles.scss — changed: src/styles.scss"
+    },
+    {
+      "at": "2026-12-31T14:24:02.555Z",
+      "plan": "1049",
+      "text": "new design pieces of plan 1049 not shown: no ui.catalogRoute is set and the plan has no page of its own to render them on"
+    },
+    {
+      "at": "2026-12-31T14:25:48.177Z",
+      "text": "FINAL: same tree as plan 1049's gate — node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm, pnpm run build, pnpm run lint, pnpm run test:ci, node scripts/override-check.mjs, pnpm run lint:icons, pnpm run lint:no-native-select, node scripts/plan-ledger-check.mjs, node scripts/breadcrumbs-check.mjs, node scripts/ci-scope-check.mjs --checkout-branch"
+    },
+    {
+      "at": "2026-12-31T14:27:41.383Z",
+      "text": "the folder foodVibe1.0-orch-test-rows-shared-final-3 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-31T15:07:52.309Z",
+      "text": "the tester could not try the work: claude timed out after 40 min"
+    },
+    {
+      "at": "2026-12-31T15:07:53.054Z",
+      "text": "builders at once: at most 1"
     }
   ],
-  "attempts": 4,
+  "attempts": 5,
   "phase": "finished",
-  "freeDiskGb": 5.5,
-  "updatedAt": "2026-12-31T13:29:00.974Z",
+  "freeDiskGb": 9.3,
+  "updatedAt": "2026-12-31T15:07:57.196Z",
   "selfDecided": [
     {
       "plan": "1041",
@@ -2138,6 +2279,78 @@
       "undo": "git checkout origin/main -- src/styles.scss on the run branch",
       "at": "2026-12-31T12:43:17.117Z",
       "id": "S80"
+    },
+    {
+      "plan": "1049",
+      "kind": "plan file copied",
+      "what": "plans/design/1049-order-fields-diagnosis-link-and-unit-cards.plan.md was on main but not on orch/rows-shared: the run copied it there (one commit) instead of asking",
+      "why": "the plan was saved after the run branch was cut",
+      "undo": "nothing to undo: the same file as on main",
+      "at": "2026-12-31T13:51:08.881Z",
+      "id": "S81"
+    },
+    {
+      "plan": "1049",
+      "kind": "design",
+      "what": "[design:list-page] new engine class .c-rows__value (nearest family: list-page) — picture: (no picture: no catalog page set)",
+      "why": "the plan added a design piece; no ui.catalogRoute is set, so no picture was taken",
+      "undo": "",
+      "at": "2026-12-31T14:23:59.415Z",
+      "id": "S82"
+    },
+    {
+      "plan": "1049",
+      "kind": "design",
+      "what": "[design:form-field] new engine class .c-input (nearest family: form-field) — picture: (no picture: no catalog page set)",
+      "why": "the plan added a design piece; no ui.catalogRoute is set, so no picture was taken",
+      "undo": "",
+      "at": "2026-12-31T14:23:59.874Z",
+      "id": "S83"
+    },
+    {
+      "plan": "1049",
+      "kind": "design",
+      "what": "[design:list-page] new engine class .c-rows__name (nearest family: list-page) — picture: (no picture: no catalog page set)",
+      "why": "the plan added a design piece; no ui.catalogRoute is set, so no picture was taken",
+      "undo": "",
+      "at": "2026-12-31T14:24:00.352Z",
+      "id": "S84"
+    },
+    {
+      "plan": "1049",
+      "kind": "design",
+      "what": "[no-mockup] src/app/pages/dashboard/components/dashboard-overview/dashboard-overview — changed: src/app/pages/dashboard/components/dashboard-overview/dashboard-overview.component.html",
+      "why": "the plan says it needs no mockup",
+      "undo": "git checkout origin/main -- src/app/pages/dashboard/components/dashboard-overview/dashboard-overview.component.html on the run branch",
+      "at": "2026-12-31T14:24:00.875Z",
+      "id": "S85"
+    },
+    {
+      "plan": "1049",
+      "kind": "design",
+      "what": "[no-mockup] src/app/pages/inventory/components/reorder/reorder — changed: src/app/pages/inventory/components/reorder/reorder.component.scss",
+      "why": "the plan says it needs no mockup",
+      "undo": "git checkout origin/main -- src/app/pages/inventory/components/reorder/reorder.component.scss on the run branch",
+      "at": "2026-12-31T14:24:01.266Z",
+      "id": "S86"
+    },
+    {
+      "plan": "1049",
+      "kind": "design",
+      "what": "[no-mockup] src/app/pages/production-units/production-units — changed: src/app/pages/production-units/production-units.page.html, src/app/pages/production-units/production-units.page.scss",
+      "why": "the plan says it needs no mockup",
+      "undo": "git checkout origin/main -- src/app/pages/production-units/production-units.page.html src/app/pages/production-units/production-units.page.scss on the run branch",
+      "at": "2026-12-31T14:24:01.654Z",
+      "id": "S87"
+    },
+    {
+      "plan": "1049",
+      "kind": "design",
+      "what": "[no-mockup] src/styles.scss — changed: src/styles.scss",
+      "why": "the plan says it needs no mockup",
+      "undo": "git checkout origin/main -- src/styles.scss on the run branch",
+      "at": "2026-12-31T14:24:02.109Z",
+      "id": "S88"
     }
   ],
   "tester": {
@@ -2283,8 +2496,8 @@
       }
     },
     "final": {
-      "at": "2026-12-31T12:46:31.429Z",
-      "tree": "dec72071fdc4ff0d275b129d0caed059a82c99c0",
+      "at": "2026-12-31T14:25:50.958Z",
+      "tree": "889f1eba88698f120f5640ab625534870059d430",
       "plans": [
         "1041",
         "1042",
@@ -2292,7 +2505,8 @@
         "1044",
         "1045",
         "1046",
-        "1047"
+        "1047",
+        "1049"
       ],
       "checked": [],
       "found": [],
@@ -2556,13 +2770,37 @@
       "text": "behaviour: [design] added two shared classes, .c-grid-12 and .c-phone-pairs, in place of copied style blocks — reverse: move their rules back into the two pages",
       "alsoFrom": [],
       "attempt": 4
+    },
+    {
+      "id": "D32",
+      "plan": "1049",
+      "type": "seen",
+      "text": "seen: scripts/test/style-979.test.mjs:32 — three cases fail on origin/orch/rows-shared too (for example, the .dashboard-main > :empty rule is missing)",
+      "alsoFrom": [],
+      "attempt": 5
+    },
+    {
+      "id": "D33",
+      "plan": "1049",
+      "type": "seen",
+      "text": "seen: scripts/test/style-720.test.mjs — the append-only case for src/styles.scss fails from a change above the plan 720 marker that is not from this plan",
+      "alsoFrom": [],
+      "attempt": 5
+    },
+    {
+      "id": "D34",
+      "plan": "1049",
+      "type": "seen",
+      "text": "seen: C:/coding projects/Cursor/foodVibe1.0/scripts/scope-check.mjs:81 — run from a builder worktree, the kit copy checks the main folder's diff instead of the worktree's",
+      "alsoFrom": [],
+      "attempt": 5
     }
   ],
-  "finishedAt": "2026-12-31T13:29:00.970Z",
+  "finishedAt": "2026-12-31T15:07:57.192Z",
   "finalGate": {
     "ok": true,
     "command": null,
-    "at": "2026-12-31T13:29:00.974Z",
+    "at": "2026-12-31T15:07:57.195Z",
     "attempt": 1,
     "blamed": []
   }
