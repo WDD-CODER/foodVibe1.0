@@ -180,6 +180,11 @@ describe('DailyPrepPage', () => {
     expect(all('[data-testid="dp-line"]')[2].classList).toContain('dp-line--idle')
   })
 
+  it('the name does not grow, so the quantity sits beside it (plan 1043)', async () => {
+    await open()
+    expect(getComputedStyle(one('.dp-line-name')!).flexGrow).toBe('0')
+  })
+
   it('station chips: all, each station, general last; one at a time filters the lines', async () => {
     await open()
     const chips = all('[data-testid="dp-station"]')

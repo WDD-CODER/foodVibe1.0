@@ -5267,6 +5267,13 @@
     "diag_card_col_created": "נוצר",
     "reorder_col_price": "מחיר",
     "stk_ai_col_choice": "מה לעשות",
-    "stk_col_value": "שווי"
+    "stk_col_value": "שווי",
+    "pu_col_events_dates": "אירועים ותאריכים",
+    "pu_col_qty": "כמות",
+    "pu_col_price": "מחיר",
+    "pu_col_stock": "מלאי",
+    "usage_col_month": "חודש",
+    "price_impact_col_name": "מתכון או מנה",
+    "price_impact_col_change": "שינוי"
   }
 }

@@ -36,7 +36,6 @@
 }
 
 .pu-events,
-.pu-units,
 .pu-lines,
 .pu-diffs {
   display: grid;
@@ -56,7 +55,7 @@
 }
 
 .pu-event-name {
-  flex: 1 1 auto;
+  flex: 0 1 18rem;
   min-inline-size: 0;
   overflow-wrap: anywhere;
 }
@@ -66,12 +65,6 @@
   color: var(--color-text-muted);
   font-size: var(--fs-sm);
   white-space: nowrap;
-}
-
-.pu-unit-meta {
-  flex: 0 1 auto;
-  color: var(--color-text-muted);
-  font-size: var(--fs-sm);
 }
 
 .pu-line-split {
@@ -104,17 +97,10 @@
   padding-block-start: var(--space-2);
 }
 
-.pu-unit {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: var(--space-2) var(--space-4);
-}
-
-.pu-unit-name {
-  flex: 1 1 10rem;
-  min-inline-size: 0;
-  font-weight: var(--fw-semibold);
+.pu-unit-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
 }
 
 .pu-chips,
@@ -169,12 +155,20 @@
 }
 
 .pu-line-price {
-  margin-inline-start: var(--space-2);
   font-weight: var(--fw-semibold);
 }
 
-.pu-line-covered {
-  justify-self: start;
+/* The split by event sits on its own line under the row; `contain` keeps a long one from widening the columns. */
+.c-rows__row > .pu-line-split {
+  display: block;
+  grid-column: 1 / -1;
+  contain: inline-size;
+}
+
+@media (max-width: $break-phone-max) {
+  .c-rows__value:empty {
+    display: none;
+  }
 }
 
 .pu-grand-total {

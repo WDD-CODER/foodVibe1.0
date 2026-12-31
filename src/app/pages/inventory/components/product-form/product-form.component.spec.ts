@@ -345,6 +345,25 @@ describe('ProductFormComponent', () => {
     })
   })
 
+  describe('plan 1043: the net cost sits beside its label', () => {
+    it('starts the net cost box instead of spreading it', () => {
+      const el = fixture.nativeElement as HTMLElement
+      document.body.appendChild(el)
+      component['productForm_'].patchValue({ buy_price_global_: 12 })
+      component['isExpandedWasteYield_'].set(true)
+      fixture.detectChanges()
+      // A browser may report flex-start under another name, so compare with what it reports for that value.
+      const probe = document.createElement('div')
+      probe.style.justifyContent = 'flex-start'
+      el.appendChild(probe)
+      expect(getComputedStyle(el.querySelector('.cost-impact-alert')!).justifyContent).toBe(
+        getComputedStyle(probe).justifyContent
+      )
+      probe.remove()
+      el.remove()
+    })
+  })
+
   describe('Computed Calculations', () => {
     it('should calculate netUnitCost_ reactively from form values', fakeAsync(() => {
       // Set initial form state

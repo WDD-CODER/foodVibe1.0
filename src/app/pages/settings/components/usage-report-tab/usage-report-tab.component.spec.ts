@@ -99,6 +99,17 @@ describe('UsageReportTabComponent (plan 842)', () => {
     expect(el().querySelectorAll('[data-testid="usage-month-row"]').length).toBe(2)
   })
 
+  it('each month is a row of the shared piece under four titles (plan 1043)', () => {
+    const rows = el().querySelectorAll('li.c-rows__row[data-testid="usage-month-row"]')
+    expect(rows.length).toBe(2)
+    rows.forEach((item) => {
+      expect(item.querySelector('.c-rows__name')).not.toBeNull()
+      expect(item.querySelectorAll('.c-rows__value').length).toBe(3)
+    })
+    expect(el().querySelectorAll('.c-rows__head').length).toBe(1)
+    expect(el().querySelectorAll('.c-rows__head > span').length).toBe(4)
+  })
+
   it('an all-zero period shows the empty line and no monthly list; the download stays on', () => {
     report_.set(EMPTY)
     fixture.detectChanges()

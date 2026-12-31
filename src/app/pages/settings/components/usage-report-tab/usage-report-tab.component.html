@@ -68,15 +68,32 @@
       </div>
 
       @if (report.months.length > 0) {
-        <div class="c-glass-panel" data-testid="usage-months">
+        <div class="c-glass-panel c-rows-card" data-testid="usage-months">
           <h3 class="usage-report-tab__months-title">{{ 'usage_by_month' | translatePipe }}</h3>
-          <ul class="usage-report-tab__months">
+          <ul class="c-rows" [style.--rows-values]="3">
+            <li class="c-rows__head" aria-hidden="true">
+              <span>{{ 'usage_col_month' | translatePipe }}</span>
+              <span>{{ 'usage_ai_calls' | translatePipe }}</span>
+              <span>{{ 'usage_scans' | translatePipe }}</span>
+              <span>{{ 'usage_tokens' | translatePipe }}</span>
+            </li>
             @for (m of report.months; track m.month) {
-              <li class="usage-report-tab__month" data-testid="usage-month-row">
-                <span>{{ monthLabel(m.month) }}</span>
-                <span>{{ 'usage_ai_calls' | translatePipe }}: {{ m.regularCalls | number }}</span>
-                <span>{{ 'usage_scans' | translatePipe }}: {{ m.scans | number }}</span>
-                <span>{{ 'usage_tokens' | translatePipe }}: {{ m.totalTokens | number }}</span>
+              <li class="c-rows__row" data-testid="usage-month-row">
+                <span class="c-rows__name">{{ monthLabel(m.month) }}</span>
+                <span class="c-rows__values">
+                  <span class="c-rows__value">
+                    <span class="c-rows__label">{{ 'usage_ai_calls' | translatePipe }}</span>
+                    <span class="c-num">{{ m.regularCalls | number }}</span>
+                  </span>
+                  <span class="c-rows__value">
+                    <span class="c-rows__label">{{ 'usage_scans' | translatePipe }}</span>
+                    <span class="c-num">{{ m.scans | number }}</span>
+                  </span>
+                  <span class="c-rows__value">
+                    <span class="c-rows__label">{{ 'usage_tokens' | translatePipe }}</span>
+                    <span class="c-num">{{ m.totalTokens | number }}</span>
+                  </span>
+                </span>
               </li>
             }
           </ul>
