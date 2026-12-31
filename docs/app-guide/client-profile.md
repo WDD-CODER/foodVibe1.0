@@ -21,7 +21,7 @@ One client: contact details, tags and everything that happened with them. People
 | התקשרות / וואטסאפ | Opens the phone or a WhatsApp chat outside the app | all | obvious |
 | לא ליצור קשר | Asks for a reason and marks the client; the app then refuses to send them messages | all can set | yes |
 | בטל (beside the mark) | Removes the mark | owner, consultant | rare |
-| מיזוג לקוח כפול | Moves this client's events, requests and bookings to the chosen client; this client goes to the trash | owner, consultant | yes |
+| מיזוג לקוח כפול | Moves this client's events, requests and bookings to the chosen client; this client is deleted for good, after a question that says so | owner, consultant | yes |
 | פרטי לקוח | Collapsed panel: type, company, e-mail, source, notes, first seen, tags, עריכה | owner, consultant | obvious |
 | היסטוריה | Requests, bookings, events and event notes; event lines link to the event | all | only after data exists |
 | Source file button | Opens the file the client was imported from | only for imported clients | rare |
