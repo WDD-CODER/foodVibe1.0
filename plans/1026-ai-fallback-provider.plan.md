@@ -58,6 +58,7 @@ src/app/core/services/operator-chat.service.spec.ts
 public/assets/data/dictionary.json
 docs/brain/decisions/0039-ai-calls-through-the-server-any-provider.md
 docs/workflow-kit/manifest.json
+src/app/core/components/hero-fab/hero-fab.component.spec.ts
 ```
 
 ## Read Scope
@@ -144,3 +145,4 @@ More than one fallback; choosing the fallback per feature by hand; a settings sc
 - behaviour: a Gemini fallback without its own model list reads `GEMINI_MODELS`, as the key does
 - open: `fallbackProvider` of the turn's answer is not in `operatorTurnResponseSchema` (`shared/schemas/ai-operator.schema.ts` is outside this scope); the browser reads it through a local type. Plan 1027 has that file in scope and adds it, with the `ai-neutral` entry of `docs/brain/component-families.md`
 - seen: some providers answer a credit balance that is too low with 400; by this plan's rule a 400 never goes to the fallback
+- approved: `src/app/core/components/hero-fab/hero-fab.component.spec.ts` (the Human, 2026-12-31). Its fake chat lacked `fallbackProvider`, so 4 tests failed in CI.

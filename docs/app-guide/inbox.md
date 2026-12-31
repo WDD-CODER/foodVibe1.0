@@ -26,13 +26,13 @@ The WhatsApp conversations with customers. People come here to see what the assi
 | Reply box, שליחה | Sends a WhatsApp message to the customer | all | yes |
 | Template message | The only option 24 hours after the customer's last message | all | only after data exists |
 | הצעת העוזר: הצע תשובה / שליחה / עריכה | A drafted answer; שליחה sends it as is | all | only after data exists |
-| Fix on an assistant message | Saves the right answer as a draft for the business knowledge | all | only after data exists |
+| Fix on an assistant message (תיקון התשובה) | Saves the right answer to the business knowledge; the assistant uses it at once | all | only after data exists |
 
 ## Flow
 1. Open an unread conversation.
 2. To answer yourself press אני עונה, write, and press שליחה.
 3. When done press החזרה לעוזר or סגירת השיחה.
-4. If the assistant was wrong, fix that answer; approve the draft in `knowledge`.
+4. If the assistant was wrong, press תיקון התשובה and write the right answer; the assistant uses it from the next message.
 
 ## Good to know
 - Enter sends on a computer; Shift+Enter starts a new line.

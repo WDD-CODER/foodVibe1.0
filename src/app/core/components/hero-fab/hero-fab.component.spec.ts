@@ -20,6 +20,7 @@ const CHAT = {
   isConfirming: signal(false),
   errorKey: signal(null),
   isUnavailable: signal(false),
+  fallbackProvider: signal(null),
   pending: signal(null),
   result: signal(null),
   isUndoing: signal(false),
