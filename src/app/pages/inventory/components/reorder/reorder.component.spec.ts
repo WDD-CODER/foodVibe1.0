@@ -174,6 +174,15 @@ describe('ReorderComponent', () => {
     expect(all('reorder-line')[1].querySelector<HTMLInputElement>('[data-testid="reorder-qty"]')?.value).toBe('1')
   })
 
+  it('plan 1049: the field fills its wrapper, so the unit stands right beside it', async () => {
+    twoSuppliers()
+    await setup([counted('p1', 4), counted('p2', 9)])
+    const field = q('reorder-qty')!
+    const wrapper = field.parentElement!
+    expect(wrapper.nextElementSibling?.classList).toContain('c-note')
+    expect(Math.abs(wrapper.getBoundingClientRect().width - field.getBoundingClientRect().width)).toBeLessThanOrEqual(1)
+  })
+
   it('plan 1042: a card is a rows group: one titles line, and each line holds its values, box and price', async () => {
     const two = [
       { supplierId: 's1', price: 5 },

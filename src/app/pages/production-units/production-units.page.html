@@ -200,7 +200,7 @@
 } @if (cardViews_().length === 0 && purchases_().review.length === 0) {
 <app-empty-state messageKey="supplier_orders_nothing" icon="truck" />
 } @for (view of cardViews_(); track view.card.key) {
-<section class="c-glass-panel pu-panel pu-card c-rows-card">
+<section class="c-glass-panel pu-panel pu-card c-rows-card c-rows-card--fill">
   <header class="pu-card-head">
     <h2>{{ view.card.name }}</h2>
     @if (view.changed) {
@@ -295,7 +295,7 @@
 } } @else { @if (stations_().length === 0) {
 <app-empty-state messageKey="production_unit_empty" icon="clipboard-list" />
 } @for (group of stations_(); track group.station) {
-<section class="c-glass-panel pu-panel c-rows-card">
+<section class="c-glass-panel pu-panel c-rows-card c-rows-card--fill">
   <h2>{{ group.station || ('production_unit_tab_prep' | translatePipe) }}</h2>
   <ul class="c-rows" [style.--rows-values]="1">
     <li class="c-rows__head" aria-hidden="true">

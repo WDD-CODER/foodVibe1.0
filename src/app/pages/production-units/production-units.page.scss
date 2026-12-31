@@ -4,6 +4,13 @@
   display: block;
 }
 
+/* One unit reads as one centred column, title included; only its page has a title of its own in the header, so the
+   list page keeps its width (plan 1049). */
+:host:has([header-title]) {
+  max-inline-size: var(--page-max-narrow);
+  margin-inline: auto;
+}
+
 .pu-panel {
   display: flex;
   flex-direction: column;

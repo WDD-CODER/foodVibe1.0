@@ -4452,6 +4452,22 @@ app-page-header .ph.ph--list .ph-end > :not([header-leading]) {
   justify-content: space-between;
 }
 
+/* A field inside a value box keeps a white fill and a border, so it reads as a field on the shaded box (plan 1049). */
+.c-rows__value .c-input:not(:focus) {
+  background: var(--bg-pure);
+  border-color: var(--border-default);
+}
+
+/* A row name that is a link has the app's colour, not the browser's (plan 1049). */
+a.c-rows__name {
+  color: var(--color-primary);
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
 /* ---- Dashboard cards (plan 1047): a card in a narrow column wraps its heading row instead of squeezing it. ---- */
 .dashboard-main .c-card-head {
   flex-wrap: wrap;

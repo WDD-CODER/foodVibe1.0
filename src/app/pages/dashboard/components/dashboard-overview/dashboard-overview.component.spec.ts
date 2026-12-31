@@ -479,6 +479,12 @@ describe('DashboardOverviewComponent', () => {
       expect(has('app-business-performance')).toBeTrue()
     })
 
+    it('shows the price rises card without frontdesk (plan 1049)', () => {
+      modulesOn.set(['events', 'ai_create'])
+      fixture.detectChanges()
+      expect(has('app-price-rises-card.dash-wide')).toBeTrue()
+    })
+
     it('hides the diagnosis card without consultant_diag', () => {
       fixture.detectChanges()
       expect(has('[data-testid="diagnosis-card"]')).toBeFalse()
