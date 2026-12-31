@@ -341,12 +341,9 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 - [ ] A7: Make the supplier order cards equally wide and centred
 - [ ] A8: Prove the layout at seven widths and update the guides
 
-### Plan 1047 — The dashboard, the client page and the shared rows look right at every screen width
-- [ ] A1: Give every dashboard card its place on one grid with one gap
-- [ ] A2: Leave no hole when a dashboard card is missing
-- [ ] A3: Make the numbers and event panels follow the same grid
-- [ ] A4: Fill the checklist and week cards with their content
-- [ ] A5: Spread a rows table over its whole card and even out the phone boxes
-- [ ] A6: Give the client page its side margins and the approved panels
-- [ ] A7: Make the supplier order cards equally wide and centred
-- [ ] A8: Prove the layout at seven widths and update the guides
+### Plan 1049 — Supplier order fields, the diagnosis link and the production unit cards look like the rest
+- [ ] C1: Make the order quantity look like a field, with its unit beside it
+- [ ] C2: Give a row name that is a link the app's colour
+- [ ] C3: Make the production unit cards equally wide in one centred column
+- [ ] C4: Show the price rises card to every business, as main does
+- [ ] C5: Let the client page check accept the app's real phone margin
