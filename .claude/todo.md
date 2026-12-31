@@ -316,10 +316,6 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 - [ ] A3: Switch the tours on
 - [ ] A4: The `[ui]` tests
 
-### Plan 1040 — The client quote panel shows only to the owner, who alone may use it
-- [ ] A1: Render the quote panel only for the owner, the one role the server lets use it
-- [ ] A2: Correct the event guide page: the quote panel belongs to the owner alone
-
 ### Plan 1041 — One shared rows piece: the values sit beside the name, first on two dashboard cards
 - [ ] A1: Add the shared rows classes, so a name and its values are drawn one way everywhere
 - [ ] A2: Move the price rises card onto the shared rows
