@@ -1,6 +1,6 @@
 # Plan 1039 — Ask before a stock count is closed, and say plainly that a client merge is final
 
-Status: draft
+Status: done
 Track: fix
 Depends-on: 1034, 1038
 Caused-by: unknown
@@ -28,9 +28,9 @@ Found by the capability audit of 2026-12-30.
 - [x] [auto] `node scripts/app-guide.mjs --check` → exit 0.
 - [x] [auto] `pnpm run build` → exit 0; `pnpm run lint` → exit 0.
 - [x] [auto] `node scripts/log-query.mjs --since=plan-start --level=error` → no entries.
-- [human] `/inventory/count` · mark one product as counted and press "סיום ספירה" · a question says the stock will be updated and that it cannot be undone; "ביטול" leaves the sheet as it was, with the amount still typed.
-- [human] The same question · confirm · "הספירה נסגרה" shows and the screen moves to "מתחת למינימום", as before.
-- [human] A client's page · press "מיזוג לקוח כפול" and pick another client · the question says this client will be deleted and that the merge cannot be undone, with no mention of "סל המחזור"; "ביטול" changes nothing.
+- [x] [human] `/inventory/count` · mark one product as counted and press "סיום ספירה" · a question says the stock will be updated and that it cannot be undone; "ביטול" leaves the sheet as it was, with the amount still typed.
+- [x] [human] The same question · confirm · "הספירה נסגרה" shows and the screen moves to "מתחת למינימום", as before.
+- [x] [human] A client's page · press "מיזוג לקוח כפול" and pick another client · the question says this client will be deleted and that the merge cannot be undone, with no mention of "סל המחזור"; "ביטול" changes nothing.
 
 ## Execution Mode
 - Parallel: no — it changes `stock-count.component.ts`, as plan 1038 does
