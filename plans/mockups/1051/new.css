@@ -1,0 +1,65 @@
+/* Plan 1051 mockups. app.css is the app's compiled stylesheet, frame.css the frame of the 1047 mockups; here only what is new. */
+.wide { max-inline-size: var(--page-max-content); margin-inline: auto; padding: var(--page-gutter); display: grid; gap: var(--space-4); }
+.wide > * { min-inline-size: 0; }
+.wide h1 { margin: 0; font-size: var(--fs-xl); }
+.bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); block-size: auto; background: none; border-radius: 0; }
+.bar .end { margin-inline-start: auto; }
+.sum { font-size: var(--fs-md); font-weight: var(--fw-semibold); }
+.tab { padding: var(--space-2) var(--space-3); border: 1px solid var(--border-default); border-radius: var(--radius-md); background: var(--bg-glass-strong); font-size: var(--fs-sm); }
+.tab.on { background: var(--color-primary); color: var(--bg-pure); }
+.ib { display: inline-grid; place-content: center; inline-size: 2rem; block-size: 2rem; border: 1px solid var(--border-default); border-radius: var(--radius-sm); background: var(--bg-glass-strong); color: var(--color-primary); }
+.ib.off { opacity: .4; }
+.box { padding: var(--space-3) var(--space-4); }
+.box h2 { margin: 0; font-size: var(--fs-md); font-weight: var(--fw-semibold); }
+.head { display: flex; align-items: center; gap: var(--space-2); margin-block-end: var(--space-2); }
+.head .end { margin-inline-start: auto; display: inline-flex; align-items: center; gap: var(--space-2); }
+table.t { inline-size: 100%; border-collapse: collapse; font-size: var(--fs-sm); }
+.t th { color: var(--color-text-muted); font-size: var(--fs-xs); font-weight: 400; text-align: start; }
+.t th, .t td { padding-block: var(--space-1); padding-inline: 0 var(--space-3); vertical-align: baseline; border-block-end: 1px solid var(--border-row); }
+.t th:last-child, .t td:last-child { padding-inline-end: 0; }
+.t tr:last-child td { border-block-end: 0; }
+.t .n { white-space: nowrap; inline-size: 1%; }
+.t b { font-weight: var(--fw-semibold); }
+.t small { display: block; color: var(--color-text-muted); font-size: var(--fs-xs); }
+.t .grp td { padding: var(--space-1) var(--space-2); background: var(--bg-muted); }
+
+/* Production unit, columns: the supplier cards flow in two columns, three on a large screen */
+.masonry { columns: 1; column-gap: var(--space-4); }
+.masonry > .box { break-inside: avoid; margin-block-end: var(--space-4); }
+@media (min-width: 1024px) { .masonry { columns: 2; } }
+@media (min-width: 1440px) { .masonry { columns: 3; } }
+
+/* Venue */
+.vh { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); padding: var(--space-3) var(--space-4); }
+.pin { display: grid; place-content: center; inline-size: 3rem; block-size: 3rem; border-radius: var(--radius-md); background: var(--bg-muted); color: var(--color-primary); }
+.stats { display: flex; gap: var(--space-5); margin-inline-start: auto; }
+.stats span { display: grid; color: var(--color-text-muted); font-size: var(--fs-xs); }
+.stats b { color: var(--color-text-main); font-size: var(--fs-md); }
+.ok { padding: var(--space-1) var(--space-2); border-radius: var(--radius-full); background: var(--bg-success); color: var(--text-success); font-size: var(--fs-xs); }
+.grid12 { display: grid; gap: var(--space-4); }
+.stack { display: grid; gap: var(--space-4); align-content: start; min-inline-size: 0; }
+.sub { margin: var(--space-3) 0 0; color: var(--color-text-muted); font-size: var(--fs-xs); }
+.sub:first-of-type { margin-block-start: 0; }
+@media (min-width: 1024px) {
+  .grid12 { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+  .s3 { grid-column: span 3; } .s4 { grid-column: span 4; } .s5 { grid-column: span 5; } .s8 { grid-column: span 8; }
+}
+@media (max-width: 599px) { .stats { margin-inline-start: 0; } }
+
+/* Small changes */
+.fld { display: inline-flex; align-items: center; gap: var(--space-2); }
+.fld input { inline-size: 5.5rem; padding: .625rem .75rem; border: 1px solid var(--border-default); border-radius: var(--radius-md); background: var(--bg-pure); font: inherit; text-align: end; }
+.mark { color: var(--color-text-muted); font-size: var(--fs-xs); }
+
+/* Dense grid below 1024px: as many columns as fit, every card dropped into the first free place. From 1024px the columns design. */
+.dense { display: grid; grid-auto-flow: dense; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: var(--space-4); align-items: start; }
+.dense > * { min-inline-size: 0; }
+@media (min-width: 768px) and (max-width: 1023px) { .dense { grid-auto-rows: .286rem; row-gap: 0; } .dense > * { grid-row-end: span var(--rows); } .dense > .w2 { grid-column: span 2; } }
+@media (min-width: 1024px) {
+  .cols { display: block; columns: 2; column-gap: var(--space-4); }
+  .cols > * { break-inside: avoid; margin-block-end: var(--space-4); }
+  .split { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); grid-auto-rows: .286rem; row-gap: 0; }
+  .split > * { grid-column: 2; grid-row-end: span var(--rows); }
+  .split > .side { grid-column: 1; }
+}
+@media (min-width: 1440px) { .cols { columns: 3; } }

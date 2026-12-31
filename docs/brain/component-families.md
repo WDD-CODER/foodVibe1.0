@@ -1807,3 +1807,10 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - Log and undo: Plan 1012: every proposal and step is a row of `assistantActions` (30 days, ids and the changed values of the business's own data, never a message), written by `server/operator/action-log.js` (action-log); undo (`server/services/operator-undo.js`, operator-undo) puts the item back through the data API and never permanently; a tool the model reaches never requires the write caller.
 - When: a model reads business data for a member — add a tool to `operator-tools.js`; what it may do is a row of `actions.json`; never a second turn loop or a database query in a tool. The guest-facing assistant is assistant-turn.
 - Known copies: none.
+
+### dense-grid — cards of different heights that fill a grid (plan 1051)
+
+- Status: stable — plan 1051 built `appDenseGrid`; the production unit's cards and the venue page's cards are on it
+- Use: `src/app/core/directives/dense-grid.directive.ts` · `appDenseGrid` (`DenseGridDirective`) on the grid. The page's CSS sets only `display: grid`, the columns and the `gap`; with two columns or more the directive makes the grid dense and every card spans rows by its own height plus one gap; with one column it changes nothing.
+- When: cards of uneven height beside each other. Not for equal cards or for a list with a set reading order.
+- Known copies: none.

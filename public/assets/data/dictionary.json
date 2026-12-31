@@ -5303,6 +5303,7 @@
     "client_col_stage": "שלב",
     "client_col_event_date": "מועד האירוע",
     "client_col_recorded": "נרשם",
-    "client_source_manual": "הוזן ידנית"
+    "client_source_manual": "הוזן ידנית",
+    "venue_equipment_card": "תשתיות וציוד"
   }
 }

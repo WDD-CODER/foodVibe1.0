@@ -4,11 +4,59 @@
   display: block;
 }
 
-/* One unit reads as one centred column, title included; only its page has a title of its own in the header, so the
-   list page keeps its width (plan 1049). */
+/* One unit is centred, title included; only its page has a title of its own in the header, so the list page keeps its
+   width (plans 1049, 1051). */
 :host:has([header-title]) {
-  max-inline-size: var(--page-max-narrow);
+  inline-size: 100%;
+  max-inline-size: min(var(--page-max-content), 100vw - 2 * var(--page-gutter));
   margin-inline: auto;
+}
+
+/* The tabs and the unit's total on one line. */
+.pu-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-3);
+  margin-block-end: var(--space-3);
+
+  > * {
+    margin-block-end: 0;
+  }
+}
+
+/* The supplier (or station) cards, plan 1051: one column on a phone, a dense grid on a tablet (appDenseGrid), columns
+   from the desktop width. */
+.pu-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: var(--space-4);
+
+  > * {
+    min-inline-size: 0;
+    margin-block-end: 0;
+  }
+
+  h2 {
+    font-size: var(--fs-md);
+    font-weight: var(--fw-semibold);
+  }
+
+  @media (min-width: $break-desktop-min) {
+    display: block;
+    columns: 2;
+    column-gap: var(--space-4);
+
+    > * {
+      break-inside: avoid;
+      margin-block-end: var(--space-4);
+    }
+  }
+
+  @media (min-width: $break-large-min) {
+    columns: 3;
+  }
 }
 
 .pu-panel {
@@ -124,16 +172,21 @@
   margin-block-end: var(--space-3);
 }
 
+/* The total and the two buttons stay on one line; a long supplier name wraps beside them. */
 .pu-card-head {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  column-gap: var(--space-3);
-  row-gap: var(--space-1);
+  column-gap: var(--space-1);
 }
 
-.pu-card-spacer {
-  flex: 1 1 auto;
+.pu-card-name {
+  display: flex;
+  flex: 1 1 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
 }
 
 .pu-line {

@@ -25,8 +25,8 @@ event.
 | Event tick boxes | choose the events; finished and "לא נסגר" events are not offered | everybody | only after data exists |
 | "שמור" | creates the unit and opens it | everybody | obvious |
 | Saved units: open, delete | the list of units | everybody (the server limits staff to their own) | only after data exists |
-| Purchase tab: a card per supplier | joined amounts, split by event | prices: owner, consultant | only after data exists |
-| "שליחה בוואטסאפ" / "העתקה" | sends or copies the order, and records it as sent | everybody | only after data exists |
+| Purchase tab: a card per supplier | joined amounts, with the names of the events under each product | prices: owner, consultant | only after data exists |
+| Card icons "שליחה בוואטסאפ" / "העתקה" (names in a tooltip) | sends or copies the order, and records it as sent | everybody | only after data exists |
 | "סמן כנשלח שוב" | records the new amounts after a change | everybody | only after data exists |
 | Prep tab | joined preparations by station | everybody | only after data exists |
 
