@@ -43,6 +43,16 @@ const WORDS: Record<string, string> = {
   op_result_stopped: 'נעצרתי בשלב {n} מתוך {total}.',
   client_type_business: 'עסקי',
   waste_reason_spoiled: 'התקלקל',
+  op_field_kind: 'סוג',
+  op_field_quantity: 'כמות',
+  op_field_reason: 'סיבה',
+  op_field_stage: 'שלב',
+  op_field_not_closed_reason: 'למה לא נסגר',
+  op_waste_kind_product: 'מוצר',
+  event_stage_quote_sent: 'הצעת מחיר נשלחה',
+  event_stage_not_closed: 'לא נסגר',
+  not_closed_reason_price: 'מחיר',
+  op_saved_action: 'בוצע: {name}',
   op_field_name: 'שם',
   vegetables: 'ירקות',
   kg: 'ק"ג'
@@ -229,5 +239,50 @@ describe('operator card format (plan 1014)', () => {
     expect(undoIndexOf(lines)).toBeNull()
     const update = plan(step({ kind: 'update', targetId: 's1' }))
     expect(undoIndexOf(toResultLines(update, { ok: true }, translate))).toBe(0)
+  })
+
+  const WASTE = step({
+    kind: 'special',
+    action: 'D1',
+    type: 'wasteEntries',
+    targetId: 'p1',
+    label: 'עגבניות',
+    fields: { kind: 'product', quantity: 2, unit: 'kg', reason: 'spoiled' }
+  })
+  const STAGE = step({
+    kind: 'special',
+    action: 'E3',
+    type: 'menuEvents',
+    targetId: 'e1',
+    label: 'חתונה - אבי',
+    fields: { stage: 'not_closed', notClosedReason: 'price' },
+    before: { stage: 'quote_sent' }
+  })
+
+  it('shows a waste entry in words', () => {
+    const [view] = buildStepViews(plan(WASTE), translate)
+    expect(view.rows.map((row) => [row.label, row.after])).toEqual([
+      ['סוג', text('מוצר')],
+      ['כמות', text('2 ק"ג')],
+      ['סיבה', text('התקלקל')]
+    ])
+    expect(view.message).toBeNull()
+  })
+
+  it('shows the old and the new stage of an event', () => {
+    const [view] = buildStepViews(plan(STAGE), translate)
+    expect(view.rows.map((row) => [row.label, row.before, row.after])).toEqual([
+      ['שלב', text('הצעת מחיר נשלחה'), text('לא נסגר')],
+      ['למה לא נסגר', null, text('מחיר')]
+    ])
+  })
+
+  it('never calls a waste entry or a stage move sent, and offers no undo', () => {
+    for (const one of [WASTE, STAGE]) {
+      const lines = toResultLines(plan(step(), one), { ok: true }, translate)
+      expect(lines[1].text).toBe(`בוצע: ${one.label}`)
+      expect(lines[1].isSend).toBeUndefined()
+      expect(undoIndexOf(lines)).toBeNull()
+    }
   })
 })

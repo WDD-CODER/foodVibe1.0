@@ -21,6 +21,8 @@ const staff = { userId: 'u2', businessId: 'b', businessRole: 'staff' };
 const consultant = { userId: 'u3', businessId: 'b', businessRole: 'consultant' };
 const UUID = /^[0-9a-f-]{36}$/;
 const IDS = ['C5', 'E6.quote', 'F5', 'F7'];
+/** Plan 1027: what is no send; `operator-record-actions.test.js` holds their own cases. */
+const RECORDS = ['D1', 'E3'];
 const policyWith = (...off) => createPolicy(ACTIONS.map(row => (off.includes(row.id) ? { ...row, mode: 'off' } : row)));
 const fakeLog = () => ({ info: vi.fn(), warn: vi.fn(), error: vi.fn() });
 
@@ -84,16 +86,16 @@ beforeEach(() => _resetUsedForTests());
 afterEach(() => vi.restoreAllMocks());
 
 describe('plan 1017: the send tools', () => {
-  it('declares propose_action only for the sends that are on for the role', () => {
+  it('declares propose_action only for the actions that are on for the role', () => {
     const named = options => Object.fromEntries(actionDeclarations(options).map(d => [d.name, d]));
     const forOwner = named({ user: owner });
     expect(Object.keys(forOwner)).toEqual(['propose_action', 'find_conversations']);
-    expect(forOwner.propose_action.parameters.properties.action.enum).toEqual(IDS);
+    expect(forOwner.propose_action.parameters.properties.action.enum).toEqual([...IDS, ...RECORDS]);
     expect(forOwner.propose_action.parameters.properties.fields.type).toBe('string');
-    expect(named({ user: staff }).propose_action.parameters.properties.action.enum).toEqual(['C5', 'F5', 'F7']);
+    expect(named({ user: staff }).propose_action.parameters.properties.action.enum).toEqual(['C5', 'F5', 'F7', ...RECORDS]);
     expect(named({ user: owner, policy: policyWith('C5') }).propose_action.parameters.properties.action.enum)
-      .toEqual(['E6.quote', 'F5', 'F7']);
-    expect(actionDeclarations({ user: owner, policy: policyWith(...IDS) })).toEqual([]);
+      .toEqual(['E6.quote', 'F5', 'F7', ...RECORDS]);
+    expect(actionDeclarations({ user: owner, policy: policyWith(...IDS, ...RECORDS) })).toEqual([]);
   });
 
   it('a purchase order send becomes a card with the exact e-mail', async () => {

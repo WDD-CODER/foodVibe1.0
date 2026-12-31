@@ -33,7 +33,7 @@ const router = Router();
 
 /** The HTTP status of each confirm and undo error. */
 const CONFIRM_STATUS = Object.freeze({
-  invalid: 400, missing_fields: 400, unknown_key: 400, unknown_link: 400,
+  invalid: 400, missing_fields: 400, unknown_key: 400, unknown_link: 400, unit_not_convertible: 400,
   forbidden: 403, module_off: 403, action_off: 403, money_forbidden: 403,
   not_found: 404,
   changed_since: 409, already_exists: 409, already_used: 409, in_use: 409, not_restorable: 409, conflict: 409,

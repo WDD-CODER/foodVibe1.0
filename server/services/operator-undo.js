@@ -93,6 +93,8 @@ async function prepareUndo({ api, log, user, policy, now }) {
   const newest = await actionLog.newestStep({ user, log, now });
   if (newest?.unavailable) return { result: { error: 'unavailable' } };
   if (newest && isSend(newest)) return { step: newest, result: { error: 'cannot_undo', reason: 'sent' } };
+  // Plan 1027: nor past a waste entry or a stage move, which only their own pages take back.
+  if (newest?.kind === 'special') return { step: newest, result: { error: 'cannot_undo', reason: 'not_supported' } };
   const step = await actionLog.lastUndoable({ user, log, now });
   if (!step) return { result: { error: 'nothing_to_undo' } };
   if (step.unavailable) return { result: { error: 'unavailable' } };

@@ -11,6 +11,7 @@ import {
   type OperatorTurnResponse
 } from '@schemas/ai-operator.schema'
 import { GeminiService } from './gemini.service'
+import { MenuEventDataService } from './menu-event-data.service'
 import { MetadataRegistryService } from './metadata-registry.service'
 import { OperatorChatService } from './operator-chat.service'
 import { TranslationService } from './translation.service'
@@ -215,6 +216,75 @@ describe('OperatorChatService (plan 1007)', () => {
     await confirmed
     expect(chat.messages().at(-1)?.text).toBe('נשלח: ירקות הגליל')
     expect(chat.result()?.undoIndex).toBeNull()
+  })
+
+  it('links to the page of what it recorded, once per page', async () => {
+    const waste = { action: 'D1', kind: 'special', type: 'wasteEntries', label: 'עגבניות שרי' } as const
+    const steps = [
+      step('w-1', {
+        ...waste,
+        targetId: 'p1',
+        fields: { kind: 'product', quantity: 2, unit: 'kg', reason: 'spoiled' }
+      }),
+      step('w-2', {
+        ...waste,
+        targetId: 'p2',
+        fields: { kind: 'product', quantity: 1, unit: 'kg', reason: 'spoiled' }
+      }),
+      step('w-3', {
+        action: 'E3',
+        kind: 'special',
+        type: 'menuEvents',
+        targetId: 'e1',
+        label: 'יום הולדת',
+        fields: { stage: 'deposit_paid' }
+      })
+    ]
+    const wastePage = { label: 'waste_title', page: '/inventory/waste' }
+    await ask('זרקתי', { plan: { planId: 'plan-0009', steps } })
+    expect(chat.links()).toEqual([])
+    const saved = chat.confirm()
+    http.expectOne(CONFIRM).flush({ ok: true, steps: steps.map((one) => ({ id: one.id, label: one.label })) })
+    await saved
+    expect(chat.links()).toEqual([wastePage, { label: 'menu_library', page: '/menu-library' }])
+
+    // The stage move failed: only the page of what was done.
+    await ask('שוב', { plan: { planId: 'plan-0010', steps } })
+    expect(chat.links()).toEqual([])
+    const stopped = chat.confirm()
+    http.expectOne(CONFIRM).flush(
+      {
+        error: 'changed_since',
+        failedStep: 2,
+        done: steps.slice(0, 2).map((one) => ({ id: one.id, label: one.label }))
+      },
+      { status: 409, statusText: 'error' }
+    )
+    await stopped
+    expect(chat.links()).toEqual([wastePage])
+  })
+
+  it('a stage move refreshes the event in the list on this screen', async () => {
+    const refresh = spyOn(TestBed.inject(MenuEventDataService), 'onRemoteChange')
+    const move = step('m-1', {
+      action: 'E3',
+      kind: 'special',
+      type: 'menuEvents',
+      targetId: 'e1',
+      label: 'יום הולדת',
+      fields: { stage: 'deposit_paid' }
+    })
+    const plan = { planId: 'plan-0011', steps: [move] }
+    await ask('תעביר', { plan })
+    const refused = chat.confirm()
+    http.expectOne(CONFIRM).flush({ error: 'unavailable', failedStep: 1 }, { status: 502, statusText: 'error' })
+    await refused
+    expect(refresh).not.toHaveBeenCalled()
+
+    const saved = chat.confirm()
+    http.expectOne(CONFIRM).flush({ ok: true, steps: [{ id: 'm-1', label: 'יום הולדת' }] })
+    await saved
+    expect(refresh).toHaveBeenCalledOnceWith(['e1'], 'update')
   })
 
   it('sends the history and shows the reply', async () => {
@@ -583,7 +653,8 @@ describe('OperatorChatService (plan 1007)', () => {
       'send_failed',
       'window_closed',
       'do_not_contact',
-      'not_live'
+      'not_live',
+      'unit_not_convertible'
     ])
     expect(operatorConfirmRequestSchema.safeParse({ proposal: create }).success).toBeTrue()
     expect(operatorConfirmRequestSchema.safeParse({ proposal: create, extra: 1 }).success).toBeFalse()
