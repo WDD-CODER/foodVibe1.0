@@ -86,6 +86,7 @@ docs/app-guide/dashboard.md
 docs/app-guide/client-profile.md
 docs/brain/component-families.md
 docs/brain/inventory.md
+docs/workflow-kit/manifest.json
 ```
 
 ## Read Scope
