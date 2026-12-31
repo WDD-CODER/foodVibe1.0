@@ -1,6 +1,6 @@
 # Plan 1050 — Bookings, supplier orders, receiving, prep sheets and waste update in every open window without a reload
 
-Status: draft
+Status: active
 Track: feature
 Depends-on: none
 Snapshot: 0dbcb7c7ae4c834ed68b399d2ad6f9fd1f8f2434
