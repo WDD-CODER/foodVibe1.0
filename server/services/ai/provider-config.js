@@ -8,11 +8,15 @@
 const { logger } = require('../../logger');
 
 /** Every provider that has an adapter in `adapters/`. */
-const PROVIDERS = Object.freeze(['gemini', 'claude']);
+const PROVIDERS = Object.freeze(['gemini', 'claude', 'openai']);
+/** Plan 1021: providers whose adapter is only a placeholder. They count as having no key and are never called. */
+const PLACEHOLDERS = Object.freeze(['openai']);
 const DEFAULT_PROVIDER = 'gemini';
 
 /** The refused AI_PROVIDER value that was already logged, so one bad setting is one log line. */
 let loggedUnknown = null;
+/** True once a call to a placeholder provider was logged: one line, not one for each call. */
+let loggedNotReady = false;
 
 /** The provider's name, or null when AI_PROVIDER names one the server does not know. */
 function provider() {
@@ -24,6 +28,17 @@ function provider() {
     logger.error({ event: 'ai.provider.unknown', known: [...PROVIDERS] });
   }
   return null;
+}
+
+/** The name of the provider in use when it is only a placeholder (logged once), else null. */
+function notReadyProvider() {
+  const name = provider();
+  if (!PLACEHOLDERS.includes(name)) return null;
+  if (!loggedNotReady) {
+    loggedNotReady = true;
+    logger.warn({ event: 'ai.provider.not_ready', provider: name });
+  }
+  return name;
 }
 
 /** A neutral setting, else its older Gemini name when the provider is Gemini, else ''. */
@@ -40,6 +55,7 @@ function setting(name, geminiName) {
  * read here later. The argument is accepted and unused (D5).
  */
 function keyFor(_businessId) {
+  if (PLACEHOLDERS.includes(provider())) return '';
   return setting('AI_API_KEY', 'GEMINI_API_KEY');
 }
 
@@ -56,6 +72,9 @@ function configuredModels() {
 /** Test-only: the next unknown provider is logged again. */
 function resetForTests() {
   loggedUnknown = null;
+  loggedNotReady = false;
 }
 
-module.exports = { PROVIDERS, DEFAULT_PROVIDER, provider, keyFor, hasAiKey, configuredModels, resetForTests };
+module.exports = {
+  PROVIDERS, DEFAULT_PROVIDER, provider, notReadyProvider, keyFor, hasAiKey, configuredModels, resetForTests,
+};

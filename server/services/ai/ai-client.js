@@ -26,7 +26,11 @@ const { capState } = require('../ai-cap');
 const config = require('./provider-config');
 const { reserveAiCall, isRealBusiness, isScanFeature } = require('../ai-allowance');
 
-const ADAPTERS = Object.freeze({ gemini: require('./adapters/gemini'), claude: require('./adapters/claude') });
+const ADAPTERS = Object.freeze({
+  gemini: require('./adapters/gemini'),
+  claude: require('./adapters/claude'),
+  openai: require('./adapters/openai'),
+});
 
 /** Every medium a feature may ask for; an adapter lists the ones its provider takes. */
 const KNOWN_MEDIA = Object.freeze(['image', 'audio', 'pdf']);
@@ -396,6 +400,7 @@ function allExhausted(candidates) {
  * the adapter's picture models instead of the chain. Never throws. Returns:
  *   { kind: 'ok', model, answer }              (the neutral answer)
  *   { kind: 'not_configured' }                 (plan 1019: AI_PROVIDER names a provider the server has no adapter for; no call made)
+ *   { kind: 'provider_not_ready', provider }   (plan 1021: the provider's adapter is only a placeholder; no call)
  *   { kind: 'unsupported' }                    (plan 1020: the provider takes no such medium or makes no pictures; no call)
  *   { kind: 'image_off', code: 'IMAGE_AI_OFF' }  (plan 808: `request.imageOutput` without `imageAllowed`; no call made)
  *   { kind: 'business_cap', model, cap, used }  (plan 617: monthly cap reached; no call made)
@@ -433,6 +438,8 @@ async function callAiInner({
     else log.error({ event: 'ai.media.unknown', eventPrefix });
   }
   if (!config.provider()) return { kind: 'not_configured' };
+  const notReady = config.notReadyProvider();
+  if (notReady) return { kind: 'provider_not_ready', provider: notReady };
   if ((medium && !adapter().capabilities.media.includes(medium)) || (imageOutput && !adapter().capabilities.imageOutput)) {
     log.info({ event: 'ai.feature.unsupported', eventPrefix });
     return { kind: 'unsupported' };
