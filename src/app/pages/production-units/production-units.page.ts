@@ -24,7 +24,7 @@ import {
   toWhatsAppPhone,
   type OrderHeader
 } from 'src/app/core/utils/supplier-orders.util'
-import { cleanFloat, formatMoney, formatQty } from 'src/app/core/engine/rounding'
+import { formatMoney, formatQty } from 'src/app/core/engine/rounding'
 import { useSavingState } from 'src/app/core/utils/saving-state.util'
 import { stockTakenByOthers } from 'src/app/core/utils/stock-offset.util'
 import type { MenuEvent } from '@models/menu-event.model'
@@ -41,6 +41,7 @@ import { PermissionService } from '@services/permission.service'
 import { StockCountService } from 'src/app/pages/inventory/services/stock-count.service'
 import { LoggingService } from '@services/logging.service'
 import type { OnHandRow } from '@schemas/stock/stock-count-input.schema'
+import { DenseGridDirective } from 'src/app/core/directives/dense-grid.directive'
 import { DateFieldComponent } from 'src/app/shared/date-field/date-field.component'
 import { EmptyStateComponent } from 'src/app/shared/empty-state/empty-state.component'
 import { LoaderComponent } from 'src/app/shared/loader/loader.component'
@@ -93,6 +94,7 @@ const NO_STATION = ''
     TranslatePipe,
     TooltipDirective,
     DisabledWhyDirective,
+    DenseGridDirective,
     DateFieldComponent,
     EmptyStateComponent,
     LoaderComponent,
@@ -234,7 +236,7 @@ export class ProductionUnitsPage {
             qty: String(view.qty),
             unit: view.unit,
             purchase: view.purchase,
-            split: this.split_(line.perEvent, line.unit, line.buyQty),
+            split: this.split_(line.perEvent),
             price: money && line.lineCost != null ? formatMoney(line.lineCost) : null,
             covered: line.stock?.covered === true,
             taken: line.stock?.taken
@@ -281,7 +283,7 @@ export class ProductionUnitsPage {
         line,
         qty: String(shown.qty),
         unit: this.unitText_(shown.unit),
-        split: this.split_(line.perEvent, line.unit, line.qty)
+        split: this.split_(line.perEvent)
       })
       groups.set(key, group)
     }
@@ -486,16 +488,9 @@ export class ProductionUnitsPage {
     return `${shown.qty} ${this.unitText_(shown.unit)}`
   }
 
-  /** Each share in the same display unit as the total (a total of 500 g shows its shares in g too). */
-  private split_(shares: EventShare[], unit: string, total: number): string {
-    const factor = total > 0 ? formatQty(total, unit).qty / total : 1
-    return shares
-      .map((s) =>
-        this.t_('production_unit_split_line')
-          .replace('{event}', s.eventName)
-          .replace('{qty}', String(cleanFloat(s.qty * factor, 2)))
-      )
-      .join(' · ')
+  /** The names of the events a line comes from; the amount shows once, in its own column. */
+  private split_(shares: EventShare[]): string {
+    return [...new Set(shares.map((s) => s.eventName))].join(' · ')
   }
 
   protected setTab_(tab: UnitTab): void {

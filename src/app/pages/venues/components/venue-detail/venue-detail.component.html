@@ -21,54 +21,56 @@
         @if (venue.photoUrl) {
           <img [src]="venue.photoUrl" class="detail-hero-photo" alt="" />
         } @else {
-          <lucide-icon name="map-pin" [size]="40"></lucide-icon>
+          <lucide-icon name="map-pin" [size]="24"></lucide-icon>
         }
       </div>
       <div class="detail-hero-info">
-        <div class="detail-hero-title-row">
+        <div class="c-cluster detail-hero-row">
           <h1 class="venue-name">{{ venue.nameHebrew }}</h1>
           <span class="venue-status-badge" [class.venue-status-badge--inactive]="venue.active === false">
             <span class="venue-status-dot"></span>
             {{ (venue.active === false ? 'venue_inactive' : 'venue_active') | translatePipe }}
           </span>
+          <span class="c-chip c-chip--tag c-chip--glass">{{ venue.environmentType | translatePipe }}</span>
         </div>
-        @if (venue.address) {
-          <p class="venue-address">
-            <lucide-icon name="map-pin" [size]="15"></lucide-icon>
-            {{ venue.address }}
-          </p>
-        }
-        @if (navLinks_(); as nav) {
-          <div class="venue-nav" role="group" [attr.aria-label]="'navigate' | translatePipe">
-            <span>{{ 'navigate' | translatePipe }}:</span>
-            <a class="c-btn-ghost--sm" [href]="nav.waze" target="_blank" rel="noopener">{{
-              'nav_waze' | translatePipe
-            }}</a>
-            <a class="c-btn-ghost--sm" [href]="nav.google" target="_blank" rel="noopener">{{
-              'nav_google_maps' | translatePipe
-            }}</a>
-          </div>
-        }
-        <div class="detail-stats">
-          <div class="detail-stat">
-            <span class="detail-stat-label">{{ 'infrastructure_items' | translatePipe }}</span>
-            <span class="detail-stat-value">{{ venue.availableInfrastructure.length }}</span>
-          </div>
-          <div class="detail-stat">
-            <span class="detail-stat-label">{{ 'capacity' | translatePipe }}</span>
-            <span class="detail-stat-value">{{ venue.capacity ?? '—' }}</span>
-          </div>
-          <div class="detail-stat">
-            <span class="detail-stat-label">{{ 'associated_menus' | translatePipe }}</span>
-            <span class="detail-stat-value">{{ associatedMenus_().length }}</span>
-          </div>
+        <div class="c-cluster detail-hero-row">
+          @if (venue.address) {
+            <p class="venue-address">
+              <lucide-icon name="map-pin" [size]="15"></lucide-icon>
+              {{ venue.address }}
+            </p>
+          }
+          @if (navLinks_(); as nav) {
+            <div class="venue-nav" role="group" [attr.aria-label]="'navigate' | translatePipe">
+              <span>{{ 'navigate' | translatePipe }}:</span>
+              <a class="c-btn-ghost--sm" [href]="nav.waze" target="_blank" rel="noopener">{{
+                'nav_waze' | translatePipe
+              }}</a>
+              <a class="c-btn-ghost--sm" [href]="nav.google" target="_blank" rel="noopener">{{
+                'nav_google_maps' | translatePipe
+              }}</a>
+            </div>
+          }
         </div>
-        <span class="detail-env c-chip c-chip--tag c-chip--glass">{{ venue.environmentType | translatePipe }}</span>
+      </div>
+      <div class="detail-stats">
+        <div class="detail-stat">
+          <span class="detail-stat-label">{{ 'infrastructure_items' | translatePipe }}</span>
+          <span class="detail-stat-value">{{ venue.availableInfrastructure.length }}</span>
+        </div>
+        <div class="detail-stat">
+          <span class="detail-stat-label">{{ 'capacity' | translatePipe }}</span>
+          <span class="detail-stat-value">{{ venue.capacity ?? '—' }}</span>
+        </div>
+        <div class="detail-stat">
+          <span class="detail-stat-label">{{ 'associated_menus' | translatePipe }}</span>
+          <span class="detail-stat-value">{{ associatedMenus_().length }}</span>
+        </div>
       </div>
     </div>
 
-    <div class="detail-cards">
-      <section class="detail-card c-glass-panel">
+    <div class="detail-cards" appDenseGrid>
+      <section class="detail-card detail-card--side c-glass-panel">
         <header class="detail-card-header">
           <lucide-icon name="phone" [size]="18"></lucide-icon>
           <h2>{{ 'venue_contacts' | translatePipe }}</h2>
@@ -83,20 +85,20 @@
                   <p class="contact-role">{{ c.role }}</p>
                 }
               </div>
+              @if (c.phone) {
+                <p class="contact-phone">
+                  <lucide-icon name="phone" [size]="14"></lucide-icon>
+                  <a class="contact-phone-link" [href]="'tel:' + c.phone">{{ c.phone }}</a>
+                </p>
+              }
             </div>
-            @if (c.phone) {
-              <p class="contact-phone">
-                <lucide-icon name="phone" [size]="14"></lucide-icon>
-                <a class="contact-phone-link" [href]="'tel:' + c.phone">{{ c.phone }}</a>
-              </p>
-            }
           }
         } @else {
           <p class="detail-empty">—</p>
         }
       </section>
 
-      <section class="detail-card c-glass-panel" [class.c-rows-card]="hasHours_()">
+      <section class="detail-card detail-card--side c-glass-panel c-rows-card--fill" [class.c-rows-card]="hasHours_()">
         <header class="detail-card-header">
           <lucide-icon name="calendar-clock" [size]="18"></lucide-icon>
           <h2>{{ 'operating_hours' | translatePipe }}</h2>
@@ -123,162 +125,161 @@
           <p class="detail-empty">—</p>
         }
       </section>
-    </div>
 
-    <section class="detail-card c-glass-panel" [class.c-rows-card]="infraGroups_().infra.length > 0">
-      <header class="detail-card-header">
-        <h2>{{ 'venue_infrastructure_group' | translatePipe }}</h2>
-      </header>
-      @if (infraGroups_().infra.length) {
-        <ul class="c-rows" [style.--rows-values]="1">
-          <li class="c-rows__head" aria-hidden="true">
-            <span>{{ 'venue_col_item' | translatePipe }}</span>
-            <span>{{ 'venue_col_quantity' | translatePipe }}</span>
-          </li>
-          @for (item of infraGroups_().infra; track $index) {
-            <li class="c-rows__row">
-              <span class="c-rows__name">{{ item.name }}</span>
-              <span class="c-rows__values">
-                <span class="c-rows__value c-rows__value--muted">
-                  <span class="c-rows__label">{{ 'venue_col_quantity' | translatePipe }}</span>
-                  {{ item.quantity }}
-                </span>
-              </span>
-            </li>
-          }
-        </ul>
-      } @else {
-        <p class="detail-empty">{{ 'no_infrastructure_items' | translatePipe }}</p>
-      }
-    </section>
-
-    <section class="detail-card c-glass-panel" [class.c-rows-card]="infraGroups_().other.length > 0">
-      <header class="detail-card-header">
-        <h2>{{ 'venue_other_equipment_group' | translatePipe }}</h2>
-      </header>
-      @if (infraGroups_().other.length) {
-        <ul class="c-rows" [style.--rows-values]="1">
-          <li class="c-rows__head" aria-hidden="true">
-            <span>{{ 'venue_col_item' | translatePipe }}</span>
-            <span>{{ 'venue_col_quantity' | translatePipe }}</span>
-          </li>
-          @for (item of infraGroups_().other; track $index) {
-            <li class="c-rows__row">
-              <span class="c-rows__name">{{ item.name }}</span>
-              <span class="c-rows__values">
-                <span class="c-rows__value c-rows__value--muted">
-                  <span class="c-rows__label">{{ 'venue_col_quantity' | translatePipe }}</span>
-                  {{ item.quantity }}
-                </span>
-              </span>
-            </li>
-          }
-        </ul>
-      } @else {
-        <p class="detail-empty">—</p>
-      }
-    </section>
-
-    <section class="detail-card c-glass-panel" [class.c-rows-card]="associatedMenus_().length > 0">
-      <header class="detail-card-header">
-        <h2>{{ 'associated_menus' | translatePipe }}</h2>
-      </header>
-      @if (associatedMenus_().length) {
-        <ul class="c-rows" [style.--rows-values]="2">
-          <li class="c-rows__head" aria-hidden="true">
-            <span>{{ 'venue_col_menu' | translatePipe }}</span>
-            <span>{{ 'venue_col_event_date' | translatePipe }}</span>
-            <span>{{ 'venue_col_guests' | translatePipe }}</span>
-          </li>
-          @for (m of associatedMenus_(); track m._id) {
-            <li class="c-rows__row">
-              <span class="c-rows__name">{{ m.name }}</span>
-              <span class="c-rows__values">
-                <span class="c-rows__value c-rows__value--muted">
-                  <span class="c-rows__label">{{ 'venue_col_event_date' | translatePipe }}</span>
-                  {{ m.eventDate }}
-                </span>
-                <span class="c-rows__value c-rows__value--muted">
-                  <span class="c-rows__label">{{ 'venue_col_guests' | translatePipe }}</span>
-                  {{ m.guestCount }}
-                </span>
-              </span>
-            </li>
-          }
-        </ul>
-      } @else {
-        <p class="detail-empty">{{ 'no_associated_menus' | translatePipe }}</p>
-      }
-    </section>
-
-    <section class="detail-card c-glass-panel" [class.c-rows-card]="videos_().length > 0">
-      <header class="detail-card-header">
-        <lucide-icon name="play" [size]="18"></lucide-icon>
-        <h2>{{ 'venue_videos' | translatePipe }}</h2>
-        <button
-          type="button"
-          class="c-btn-ghost video-upload-btn"
-          (click)="videoInput.click()"
-          [disabled]="uploading_() !== null"
-          [appDisabledWhy]="!isLoggedIn() ? ('sign_in_to_use' | translatePipe) : null"
-        >
-          <lucide-icon name="upload" [size]="14"></lucide-icon>
-          {{ 'venue_upload_video' | translatePipe }}
-        </button>
-        <input #videoInput type="file" accept="video/*" hidden (change)="onVideoPicked($event)" />
-      </header>
-      @if (uploading_() !== null) {
-        <div class="video-progress">
-          <progress max="100" [value]="uploading_()"></progress>
-          <span>{{ uploadingLabel_() }}</span>
-        </div>
-      }
-      @if (videos_().length) {
-        <ul class="c-rows" [style.--rows-values]="3">
-          <li class="c-rows__head" aria-hidden="true">
-            <span>{{ 'venue_col_visit_date' | translatePipe }}</span>
-            <span>{{ 'venue_col_source' | translatePipe }}</span>
-            <span>{{ 'venue_col_note' | translatePipe }}</span>
-            <span>{{ 'venue_col_video' | translatePipe }}</span>
-          </li>
-          @for (video of videos_(); track $index) {
-            <li class="c-rows__row video-row">
-              <span class="c-rows__name">{{ video.dateLabel || '—' }}</span>
-              <span class="c-rows__values">
-                <span class="c-rows__value">
-                  <span class="c-rows__label">{{ 'venue_col_source' | translatePipe }}</span>
-                  <span class="c-chip c-chip--tag c-chip--sm">{{ video.sourceKey | translatePipe }}</span>
-                </span>
-                <span class="c-rows__value">
-                  @if (video.note) {
-                    <span class="c-rows__label">{{ 'venue_col_note' | translatePipe }}</span>
-                    <span class="venue-video-note">{{ video.note }}</span>
-                  }
-                </span>
-                <span class="c-rows__value">
-                  <span class="c-rows__label">{{ 'venue_col_video' | translatePipe }}</span>
-                  <a class="c-btn-ghost--sm" [href]="video.url" target="_blank" rel="noopener">
-                    <lucide-icon name="play" [size]="14"></lucide-icon>
-                    {{ 'open_video' | translatePipe }}
-                  </a>
-                </span>
-              </span>
-            </li>
-          }
-        </ul>
-      } @else {
-        <p class="detail-empty">{{ 'venue_videos_empty' | translatePipe }}</p>
-      }
-    </section>
-
-    @if (venue.notes) {
-      <section class="detail-card c-glass-panel">
+      <section class="detail-card detail-card--side c-glass-panel c-rows-card c-rows-card--fill">
         <header class="detail-card-header">
-          <h2>{{ 'notes' | translatePipe }}</h2>
+          <h2>{{ 'venue_equipment_card' | translatePipe }}</h2>
         </header>
-        <p class="venue-notes">{{ venue.notes }}</p>
+        <h3 class="detail-card-sub">{{ 'venue_infrastructure_group' | translatePipe }}</h3>
+        @if (infraGroups_().infra.length) {
+          <ul class="c-rows" [style.--rows-values]="1">
+            <li class="c-rows__head" aria-hidden="true">
+              <span>{{ 'venue_col_item' | translatePipe }}</span>
+              <span>{{ 'venue_col_quantity' | translatePipe }}</span>
+            </li>
+            @for (item of infraGroups_().infra; track $index) {
+              <li class="c-rows__row">
+                <span class="c-rows__name">{{ item.name }}</span>
+                <span class="c-rows__values">
+                  <span class="c-rows__value c-rows__value--muted">
+                    <span class="c-rows__label">{{ 'venue_col_quantity' | translatePipe }}</span>
+                    {{ item.quantity }}
+                  </span>
+                </span>
+              </li>
+            }
+          </ul>
+        } @else {
+          <p class="detail-empty">{{ 'no_infrastructure_items' | translatePipe }}</p>
+        }
+        <h3 class="detail-card-sub">{{ 'venue_other_equipment_group' | translatePipe }}</h3>
+        @if (infraGroups_().other.length) {
+          <ul class="c-rows" [style.--rows-values]="1">
+            <li class="c-rows__head" aria-hidden="true">
+              <span>{{ 'venue_col_item' | translatePipe }}</span>
+              <span>{{ 'venue_col_quantity' | translatePipe }}</span>
+            </li>
+            @for (item of infraGroups_().other; track $index) {
+              <li class="c-rows__row">
+                <span class="c-rows__name">{{ item.name }}</span>
+                <span class="c-rows__values">
+                  <span class="c-rows__value c-rows__value--muted">
+                    <span class="c-rows__label">{{ 'venue_col_quantity' | translatePipe }}</span>
+                    {{ item.quantity }}
+                  </span>
+                </span>
+              </li>
+            }
+          </ul>
+        } @else {
+          <p class="detail-empty">—</p>
+        }
       </section>
-    }
+
+      <section class="detail-card c-glass-panel c-rows-card--fill" [class.c-rows-card]="associatedMenus_().length > 0">
+        <header class="detail-card-header">
+          <h2>{{ 'associated_menus' | translatePipe }}</h2>
+        </header>
+        @if (associatedMenus_().length) {
+          <ul class="c-rows" [style.--rows-values]="2">
+            <li class="c-rows__head" aria-hidden="true">
+              <span>{{ 'venue_col_menu' | translatePipe }}</span>
+              <span>{{ 'venue_col_event_date' | translatePipe }}</span>
+              <span>{{ 'venue_col_guests' | translatePipe }}</span>
+            </li>
+            @for (m of associatedMenus_(); track m._id) {
+              <li class="c-rows__row">
+                <span class="c-rows__name">{{ m.name }}</span>
+                <span class="c-rows__values">
+                  <span class="c-rows__value c-rows__value--muted">
+                    <span class="c-rows__label">{{ 'venue_col_event_date' | translatePipe }}</span>
+                    {{ m.eventDate }}
+                  </span>
+                  <span class="c-rows__value c-rows__value--muted">
+                    <span class="c-rows__label">{{ 'venue_col_guests' | translatePipe }}</span>
+                    {{ m.guestCount }}
+                  </span>
+                </span>
+              </li>
+            }
+          </ul>
+        } @else {
+          <p class="detail-empty">{{ 'no_associated_menus' | translatePipe }}</p>
+        }
+      </section>
+
+      <section
+        class="detail-card detail-card--wide c-glass-panel c-rows-card--fill"
+        [class.c-rows-card]="videos_().length > 0"
+      >
+        <header class="detail-card-header">
+          <lucide-icon name="play" [size]="18"></lucide-icon>
+          <h2>{{ 'venue_videos' | translatePipe }}</h2>
+          <button
+            type="button"
+            class="c-btn-ghost video-upload-btn"
+            (click)="videoInput.click()"
+            [disabled]="uploading_() !== null"
+            [appDisabledWhy]="!isLoggedIn() ? ('sign_in_to_use' | translatePipe) : null"
+          >
+            <lucide-icon name="upload" [size]="14"></lucide-icon>
+            {{ 'venue_upload_video' | translatePipe }}
+          </button>
+          <input #videoInput type="file" accept="video/*" hidden (change)="onVideoPicked($event)" />
+        </header>
+        @if (uploading_() !== null) {
+          <div class="video-progress">
+            <progress max="100" [value]="uploading_()"></progress>
+            <span>{{ uploadingLabel_() }}</span>
+          </div>
+        }
+        @if (videos_().length) {
+          <ul class="c-rows" [style.--rows-values]="3">
+            <li class="c-rows__head" aria-hidden="true">
+              <span>{{ 'venue_col_visit_date' | translatePipe }}</span>
+              <span>{{ 'venue_col_source' | translatePipe }}</span>
+              <span>{{ 'venue_col_note' | translatePipe }}</span>
+              <span>{{ 'venue_col_video' | translatePipe }}</span>
+            </li>
+            @for (video of videos_(); track $index) {
+              <li class="c-rows__row video-row">
+                <span class="c-rows__name">{{ video.dateLabel || '—' }}</span>
+                <span class="c-rows__values">
+                  <span class="c-rows__value">
+                    <span class="c-rows__label">{{ 'venue_col_source' | translatePipe }}</span>
+                    <span class="c-chip c-chip--tag c-chip--sm">{{ video.sourceKey | translatePipe }}</span>
+                  </span>
+                  <span class="c-rows__value">
+                    @if (video.note) {
+                      <span class="c-rows__label">{{ 'venue_col_note' | translatePipe }}</span>
+                      <span class="venue-video-note">{{ video.note }}</span>
+                    }
+                  </span>
+                  <span class="c-rows__value">
+                    <span class="c-rows__label">{{ 'venue_col_video' | translatePipe }}</span>
+                    <a class="c-btn-ghost--sm" [href]="video.url" target="_blank" rel="noopener">
+                      <lucide-icon name="play" [size]="14"></lucide-icon>
+                      {{ 'open_video' | translatePipe }}
+                    </a>
+                  </span>
+                </span>
+              </li>
+            }
+          </ul>
+        } @else {
+          <p class="detail-empty">{{ 'venue_videos_empty' | translatePipe }}</p>
+        }
+      </section>
+
+      @if (venue.notes) {
+        <section class="detail-card c-glass-panel">
+          <header class="detail-card-header">
+            <h2>{{ 'notes' | translatePipe }}</h2>
+          </header>
+          <p class="venue-notes">{{ venue.notes }}</p>
+        </section>
+      }
+    </div>
   } @else {
     <app-empty-state messageKey="venue_not_found" icon="map-pin" />
   }

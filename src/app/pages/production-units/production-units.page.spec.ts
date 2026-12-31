@@ -28,7 +28,6 @@ const TEXTS: Record<string, string> = {
   production_unit_missing_events: '{n} missing',
   production_unit_changed: 'changed since sent',
   production_unit_sent_now: 'sent {sent} · now {now}',
-  production_unit_split_line: '{event} {qty}',
   production_unit_msg_name: '{name} ({n})',
   kg: 'kg',
   stock_offset_taken: 'taken {qty}: {events}'
@@ -225,13 +224,13 @@ describe('ProductionUnitsPage', () => {
     expect(row.querySelector('button[aria-label="delete"]')).not.toBeNull()
   })
 
-  it('a purchase line is one row with the quantity, the price and the split (plan 1043)', async () => {
+  it('a purchase line is one row with the quantity, the price and the names of its events (plan 1043)', async () => {
     units.set([unitOf()])
     const { root } = await open('/production-units/u1')
     const row = root.querySelector('li.c-rows__row')!
     expect(row.querySelectorAll('.pu-line-qty').length).toBe(1)
     expect(row.querySelector('[data-testid="line-price"]')).not.toBeNull()
-    expect(row.querySelector('.pu-line-split')?.textContent).toContain('A 5 · B 5')
+    expect(row.querySelector('.pu-line-split')?.textContent?.trim()).toBe('A · B')
   })
 
   it('a purchase row has no line price for staff (plan 1043)', async () => {
@@ -258,11 +257,11 @@ describe('ProductionUnitsPage', () => {
     expect(row.querySelector('.pu-line-qty')).not.toBeNull()
   })
 
-  it('plan 1049: one unit is one narrow column with equally wide cards', async () => {
+  it('plan 1051: one unit is centred, with its cards in the shared card grid', async () => {
     units.set([unitOf()])
     const { root } = await open('/production-units/u1')
     expect(getComputedStyle(root).maxInlineSize).not.toBe('none')
-    expect(root.querySelector('.pu-card.c-rows-card--fill')).not.toBeNull()
+    expect(root.querySelector('.pu-cards[appDenseGrid] > .pu-card.c-rows-card--fill')).not.toBeNull()
   })
 
   it('plan 1049: the list page keeps its width', async () => {
@@ -275,7 +274,7 @@ describe('ProductionUnitsPage', () => {
     units.set([unitOf()])
     const { page, root, redraw } = await open('/production-units/u1')
     expect(root.querySelector('.pu-line-qty')?.textContent).toContain('10')
-    expect(root.querySelector('.pu-line-split')?.textContent).toContain('A 5 · B 5')
+    expect(root.querySelector('.pu-line-split')?.textContent?.trim()).toBe('A · B')
     units.set([unitOf({ eventIds: ['e1'] })])
     await redraw()
     expect(page.cardViews_()[0].rows[0].qty).toBe('5')
@@ -316,14 +315,14 @@ describe('ProductionUnitsPage', () => {
     expect(page.cardViews_()[0].changed).toBeFalse()
   })
 
-  it('a changed line says sent and now with units, and the split has at most 2 decimals', async () => {
+  it('a changed line says sent and now with units, and the line names its events without amounts', async () => {
     units.set([
       unitOf({ sent: { s1: { at: 1, name: 'veg', lines: [{ key: 'p1', name: 'tomato', unit: 'kg', qty: 8.8 }] } } })
     ])
     qtyByEvent.set({ e1: 10.521739, e2: 5, e3: 7 })
     const { root } = await open('/production-units/u1')
     expect(root.querySelector('.pu-diffs li')?.textContent).toContain('tomato: sent 8.8 kg · now 15.52 kg')
-    expect(root.querySelector('.pu-line-split')?.textContent?.trim()).toBe('A 10.52 · B 5')
+    expect(root.querySelector('.pu-line-split')?.textContent?.trim()).toBe('A · B')
   })
 
   it('counts a deleted event as missing', async () => {
