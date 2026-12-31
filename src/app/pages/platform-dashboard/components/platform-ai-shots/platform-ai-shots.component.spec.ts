@@ -73,7 +73,11 @@ describe('PlatformAiShotsComponent (plan 600)', () => {
     const start = getComputedStyle(probe).justifyContent
     probe.remove()
     expect(getComputedStyle(el.querySelector('.ai-shot')!).justifyContent).toBe(start)
-    expect(getComputedStyle(el.querySelector('.ai-shot__body')!).flexGrow).toBe('0')
+    const body = getComputedStyle(el.querySelector('.ai-shot__body')!)
+    expect(body.flexGrow).toBe('0')
+    // Plan 1046: a short text takes only its own width, so no gap is left before the button.
+    expect(body.flexBasis).toBe('auto')
+    expect(body.maxInlineSize).toBe('512px')
   })
 
   it('promote calls the service and reloads both lists', async () => {

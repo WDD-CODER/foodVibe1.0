@@ -193,9 +193,26 @@ describe('ProductionUnitsPage', () => {
     expect(root.querySelectorAll('.pu-event input:checked').length).toBe(2)
   })
 
-  it('an event name does not grow, so its date and guests sit beside it (plan 1043)', async () => {
+  it('plan 1046: event rows share one name column, so dates and guests start in one place beside the names', async () => {
+    events.set([
+      event('e1', 'A', '2030-06-14'),
+      event('e2', 'a much longer event name', '2030-06-15'),
+      event('e3', 'C', '')
+    ])
     const { root } = await open('/production-units')
-    expect(getComputedStyle(root.querySelector('.pu-event-name')!).flexGrow).toBe('0')
+    const rects = (selector: string) => Array.from(root.querySelectorAll(selector), (e) => e.getBoundingClientRect())
+    const names = rects('.pu-event-name')
+    const metas = rects('.pu-event-meta')
+    expect(names.length).toBe(3)
+    // Left or right edge by the writing direction: one of the two is shared by all rows.
+    const shared = (all: DOMRect[]): boolean =>
+      new Set(all.map((r) => Math.round(r.left))).size === 1 || new Set(all.map((r) => Math.round(r.right))).size === 1
+    expect(shared(names)).withContext('names').toBeTrue()
+    expect(shared(metas)).withContext('dates and guests').toBeTrue()
+    // The longest name has its date and guests right after it.
+    const long = names.reduce((a, b) => (b.width > a.width ? b : a))
+    const meta = metas[names.indexOf(long)]
+    expect(Math.max(meta.left - long.right, long.left - meta.right)).toBeLessThan(24)
   })
 
   it('a saved unit is one row with its name, events, open link and delete (plan 1043)', async () => {

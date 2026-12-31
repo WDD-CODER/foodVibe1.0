@@ -258,7 +258,10 @@
                         <li class="c-rows__row stock-count__past-line--total" data-testid="stk-past-total">
                           <span class="c-rows__name">{{ 'shopping_total' | translatePipe }}</span>
                           <span class="c-rows__values">
-                            <span class="c-rows__value"></span>
+                            <!-- Holds the amount column on a wide screen; a phone has no columns. -->
+                            @if (!phone_()) {
+                              <span class="c-rows__value"></span>
+                            }
                             <span class="c-rows__value">
                               <span class="c-rows__label">{{ 'stk_col_value' | translatePipe }}</span>
                               <span dir="ltr">{{ money_(c.totalValue) }}</span>

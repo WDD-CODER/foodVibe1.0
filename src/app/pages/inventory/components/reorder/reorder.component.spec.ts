@@ -202,6 +202,17 @@ describe('ReorderComponent', () => {
     expect(titles).toEqual(['product', 'reorder_par', 'reorder_on_hand', 'reorder_on_order', 'reorder_to_order'])
   })
 
+  it('plan 1046: a line with no price has an empty price value: no label beside nothing', async () => {
+    products.set([product('p1', 'קמח', 's1', { sources: [{ supplierId: 's1', price: 0 }] })])
+    suppliers.set([supplier('s1', 'ירקות כהן')])
+    await setup([counted('p1', 4)])
+    const line = q('reorder-line')!
+    expect(line.querySelector('[data-testid="reorder-line-price"]')).toBeNull()
+    const value = line.querySelector('.c-rows__values > .c-rows__value:last-child')!
+    expect(value.querySelector('.c-rows__label')).toBeNull()
+    expect(value.matches(':empty')).toBeTrue()
+  })
+
   it('warns when the card is under the supplier minimum, and sending still works', async () => {
     products.set([product('p1', 'קמח', 's1')])
     suppliers.set([supplier('s1', 'ירקות כהן', { minOrderMov: 500 })])
