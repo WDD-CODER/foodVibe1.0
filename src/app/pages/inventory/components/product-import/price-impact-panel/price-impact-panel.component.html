@@ -1,25 +1,34 @@
-<section class="price-impact c-glass-panel" data-testid="price-impact" dir="rtl">
+<section class="price-impact c-glass-panel c-rows-card" data-testid="price-impact" dir="rtl">
   <h2 class="price-impact__title">{{ 'price_impact_title' | translatePipe }}</h2>
   @if (rows().length === 0) {
     <p class="price-impact__none" data-testid="price-impact-none">{{ 'price_impact_none' | translatePipe }}</p>
   } @else {
-    <ul class="price-impact__list">
+    <ul class="c-rows" [style.--rows-values]="3">
+      <li class="c-rows__head" aria-hidden="true">
+        <span>{{ 'price_impact_col_name' | translatePipe }}</span>
+        <span>{{ 'price_impact_before' | translatePipe }}</span>
+        <span>{{ 'price_impact_after' | translatePipe }}</span>
+        <span>{{ 'price_impact_col_change' | translatePipe }}</span>
+      </li>
       @for (row of shown_(); track row.id) {
-        <li class="price-impact__row" data-testid="price-impact-row">
-          <span class="price-impact__who">
+        <li class="c-rows__row" data-testid="price-impact-row">
+          <span class="c-rows__name">
             <span class="price-impact__name">{{ row.name }}</span>
             <span class="price-impact__tag">{{ (row.isDish ? 'dish' : 'preparation') | translatePipe }}</span>
           </span>
-          <span class="price-impact__nums">
-            <span>
-              {{ 'price_impact_before' | translatePipe }}
+          <span class="c-rows__values">
+            <span class="c-rows__value">
+              <span class="c-rows__label">{{ 'price_impact_before' | translatePipe }}</span>
               <span class="c-num" dir="ltr">{{ formatMoney(row.before) }}</span>
             </span>
-            <span>
-              {{ 'price_impact_after' | translatePipe }}
+            <span class="c-rows__value">
+              <span class="c-rows__label">{{ 'price_impact_after' | translatePipe }}</span>
               <span class="c-num" dir="ltr">{{ formatMoney(row.after) }}</span>
             </span>
-            <span class="c-num price-impact__pct" dir="ltr">{{ pctText(row.changePct) }}</span>
+            <span class="c-rows__value c-rows__value--danger">
+              <span class="c-rows__label">{{ 'price_impact_col_change' | translatePipe }}</span>
+              <span class="c-num" dir="ltr">{{ pctText(row.changePct) }}</span>
+            </span>
           </span>
           @for (s of row.suggestions ?? []; track s.dishName) {
             <span class="price-impact__nums" data-testid="price-impact-suggestion">

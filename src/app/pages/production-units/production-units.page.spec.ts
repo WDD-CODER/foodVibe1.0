@@ -193,6 +193,54 @@ describe('ProductionUnitsPage', () => {
     expect(root.querySelectorAll('.pu-event input:checked').length).toBe(2)
   })
 
+  it('an event name does not grow, so its date and guests sit beside it (plan 1043)', async () => {
+    const { root } = await open('/production-units')
+    expect(getComputedStyle(root.querySelector('.pu-event-name')!).flexGrow).toBe('0')
+  })
+
+  it('a saved unit is one row with its name, events, open link and delete (plan 1043)', async () => {
+    units.set([unitOf()])
+    const { root } = await open('/production-units')
+    const row = root.querySelector('li.c-rows__row')!
+    expect(row.querySelector('.c-rows__name')?.textContent?.trim()).toBe('weekend')
+    expect(row.textContent).toContain('2 · ')
+    expect(row.querySelector('a[href="/production-units/u1"]')).not.toBeNull()
+    expect(row.querySelector('button[aria-label="delete"]')).not.toBeNull()
+  })
+
+  it('a purchase line is one row with the quantity, the price and the split (plan 1043)', async () => {
+    units.set([unitOf()])
+    const { root } = await open('/production-units/u1')
+    const row = root.querySelector('li.c-rows__row')!
+    expect(row.querySelectorAll('.pu-line-qty').length).toBe(1)
+    expect(row.querySelector('[data-testid="line-price"]')).not.toBeNull()
+    expect(row.querySelector('.pu-line-split')?.textContent).toContain('A 5 · B 5')
+  })
+
+  it('a purchase row has no line price for staff (plan 1043)', async () => {
+    money.set(false)
+    units.set([unitOf()])
+    const { root } = await open('/production-units/u1')
+    expect(root.querySelector('li.c-rows__row .pu-line-qty')).not.toBeNull()
+    expect(root.querySelector('[data-testid="line-price"]')).toBeNull()
+  })
+
+  it('a prep line is one row (plan 1043)', async () => {
+    units.set([unitOf()])
+    const planner = TestBed.inject(EventPlanService)
+    spyOn(planner, 'planFor').and.returnValue({
+      ...planOf(0),
+      rawLines: [],
+      prepLines: [{ prepId: 'r1', name: 'sauce', unit: 'kg', qty: 2, station: 'hot', dishIds: [] }]
+    } as unknown as EventPlan)
+    const { root, redraw } = await open('/production-units/u1')
+    root.querySelector<HTMLButtonElement>('[data-testid="tab-prep"]')!.click()
+    await redraw()
+    const row = root.querySelector('li.c-rows__row')!
+    expect(row.querySelector('.c-rows__name')?.textContent?.trim()).toBe('sauce')
+    expect(row.querySelector('.pu-line-qty')).not.toBeNull()
+  })
+
   it('an unticked event drops out of the merged purchase', async () => {
     units.set([unitOf()])
     const { page, root, redraw } = await open('/production-units/u1')
