@@ -115,7 +115,7 @@ describe('ClientProfileComponent (plan 551)', () => {
 
   it('lists requests, bookings, events and event notes of this client only, newest first', async () => {
     await setup()
-    const rows = Array.from(el().querySelectorAll('[data-testid="client-timeline"] .c-list-row'))
+    const rows = Array.from(el().querySelectorAll('[data-testid="client-timeline"] .c-rows__row'))
     expect(rows.map((r) => r.getAttribute('data-kind'))).toEqual(['note', 'booking', 'event', 'request', 'event'])
     expect(rows[2].textContent).toContain('new event')
     expect(rows[4].textContent).toContain('old event')
@@ -123,9 +123,33 @@ describe('ClientProfileComponent (plan 551)', () => {
     expect(rows[2].querySelector('a')?.getAttribute('href')).toBe('/menu-intelligence/e2')
   })
 
-  it('shows the empty state when the client has no activity', async () => {
+  it('shows the empty state inside the history panel when the client has no activity', async () => {
     await setup({ client: { ...dana, _id: 'c9' }, id: 'c9' })
-    expect(el().querySelector('app-empty-state')).not.toBeNull()
+    expect(el().querySelector('.profile-timeline.c-glass-panel app-empty-state')).not.toBeNull()
+  })
+
+  it('puts the name in the page title and the history on the shared rows (plan 1045)', async () => {
+    await setup()
+    expect(el().querySelector('app-page-header h1 [data-testid="client-name"]')?.textContent?.trim()).toBe('דנה')
+    const panel = el().querySelector('.c-glass-panel[data-testid="client-timeline"]') as HTMLElement
+    expect(panel.querySelector('h2')?.textContent?.trim()).toBe('client_timeline')
+    expect(panel.querySelector('ul.c-rows .c-rows__head')?.children.length).toBe(5)
+  })
+
+  it('writes every date as d.M.yy and leaves a note without a status (plan 1045)', async () => {
+    await setup()
+    const row = (kind: string) => el().querySelector(`li.c-rows__row[data-kind="${kind}"]`) as HTMLElement
+    expect(row('request').textContent).toContain('1.12.26')
+    expect(row('booking').textContent).toContain('2.12.26 19:00 · 4')
+    expect(row('note').querySelectorAll('.c-rows__value')[1].childElementCount).toBe(0)
+  })
+
+  it('shows the stored source word "manual" in Hebrew, any other source as stored (plan 1045)', async () => {
+    await setup({ client: { ...dana, source: 'manual' } })
+    expect(byTestId('client-details')?.textContent).toContain('client_source_manual')
+    clients_.set([{ ...dana, source: 'website' }])
+    harness.detectChanges()
+    expect(byTestId('client-details')?.textContent).toContain('website')
   })
 
   it('builds tel: and wa.me links from the normalized phone, 0 turned into 972', async () => {

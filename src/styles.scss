@@ -4326,15 +4326,19 @@ app-page-header .ph.ph--list .ph-end > :not([header-leading]) {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: var(--space-2) var(--space-3);
+    gap: var(--space-2);
 
     margin-block-start: var(--space-2);
   }
 
-  .c-rows__value--boxed {
+  .c-rows__value {
     padding: var(--space-1) var(--space-2);
     border-radius: var(--radius-sm);
     background: var(--bg-muted);
+  }
+
+  .c-rows__value:empty {
+    display: none;
   }
 
   .c-rows__label {
@@ -4399,4 +4403,13 @@ app-page-header .ph.ph--list .ph-end > :not([header-leading]) {
 
     clip: auto;
   }
+}
+
+/* ---- Engine: Rows, fill (plan 1045): a rows card that shares a line takes the height and width of its place. ---- */
+.c-rows-card--fill {
+  align-self: stretch;
+  justify-self: stretch;
+  align-content: start;
+
+  inline-size: auto;
 }

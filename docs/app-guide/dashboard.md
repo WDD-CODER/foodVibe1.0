@@ -42,6 +42,7 @@ The opening screen: how the business is doing, what is still to set up, and the 
 - "מלאי נמוך" only counts products that were given a minimum quantity.
 - "פעילות אחרונה" is kept in the browser, so another computer shows another list.
 - "הסתר" on the setup card hides it on this device for good.
+- Cards share a line when they fit, at one height; a card with nothing beside it takes the full width.
 
 ## Tour
 

@@ -71,6 +71,11 @@ describe('DiagnosisCardComponent', () => {
     expect(list).toHaveBeenCalledTimes(1)
   })
 
+  it('fills its place in a shared line (plan 1045)', async () => {
+    await render()
+    expect(q('diagnosis-card').nativeElement.classList).toContain('c-rows-card--fill')
+  })
+
   it('while acting, the home modules decide', async () => {
     modulesOn.set([])
     acting.set('consultant')

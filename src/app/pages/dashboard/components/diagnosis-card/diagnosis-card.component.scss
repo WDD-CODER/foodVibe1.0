@@ -1,6 +1,6 @@
 @layer components.diagnosis-card {
   :host {
-    display: block;
+    display: grid;
   }
 
   .diag-card__count {

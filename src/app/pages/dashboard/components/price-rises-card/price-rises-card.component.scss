@@ -1,6 +1,6 @@
 @layer components.price-rises-card {
   :host {
-    display: block;
+    display: grid;
   }
 
   .pr-card__more {
