@@ -66,6 +66,7 @@ e2e/ui/1029-1.spec.ts
 e2e/ui/682-3.spec.ts
 server/breadcrumbs.md
 docs/brain/component-families.md
+docs/app-guide/inbox.md
 ```
 
 ## Read Scope
@@ -191,3 +192,4 @@ Mockups-approved: Human 2026-12-29 — f62df2fc7a9709c7
 - behaviour: of two conversation list reads that overlap, the newest wins (`conversation-data.service.ts`), or the badge's read could replace the test chats.
 - seen: `e2e/ui/677-2.spec.ts` and `677-3.spec.ts` fail: they click the middle of an inbox row, but only the name is a link there; this plan did not change that.
 - open: `docs/app-guide/inbox.md` still says that a fix is saved as a draft (outside this scope).
+- approved: `docs/app-guide/inbox.md` (the Human, 2026-12-31). The guide no longer speaks of a draft; the open line above is closed.
