@@ -1,6 +1,6 @@
 @if (visible()) {
   <section
-    class="diag-card c-glass-panel"
+    class="c-glass-panel c-rows-card"
     data-testid="diagnosis-card"
     dir="rtl"
     [attr.aria-label]="'diag_card_title' | translatePipe"
@@ -9,18 +9,29 @@
       <span class="c-card-head__icon"><lucide-icon name="stethoscope" [size]="18" /></span>
       <h3 class="c-card-head__title">{{ 'diag_card_title' | translatePipe }}</h3>
       @if (rows().length) {
-        <span class="c-card-head__end diag-card__count" data-testid="diagnosis-card-count">{{ openText() }}</span>
+        <span class="c-card-head__end c-note diag-card__count" data-testid="diagnosis-card-count">{{
+          openText()
+        }}</span>
       }
       <a class="c-btn-ghost--sm" data-testid="diagnosis-card-all" routerLink="/diagnosis">{{
         'diag_card_all' | translatePipe
       }}</a>
     </header>
     @if (rows().length) {
-      <ul class="diag-card__list">
+      <ul class="c-rows" [style.--rows-values]="1">
+        <li class="c-rows__head" aria-hidden="true">
+          <span>{{ 'diag_card_col_name' | translatePipe }}</span>
+          <span>{{ 'diag_card_col_created' | translatePipe }}</span>
+        </li>
         @for (row of rows(); track row._id) {
-          <li class="diag-card__row" data-testid="diagnosis-card-row">
-            <a class="diag-card__name" [routerLink]="['/diagnosis', row._id]" dir="auto">{{ row.name }}</a>
-            <span class="c-num diag-card__date" dir="ltr">{{ row.createdAt | date: 'dd/MM/yyyy' }}</span>
+          <li class="c-rows__row" data-testid="diagnosis-card-row">
+            <a class="c-rows__name" [routerLink]="['/diagnosis', row._id]" dir="auto">{{ row.name }}</a>
+            <span class="c-rows__values">
+              <span class="c-rows__value c-rows__value--muted">
+                <span class="c-rows__label">{{ 'diag_card_col_created' | translatePipe }}</span>
+                <span class="c-num" dir="ltr">{{ row.createdAt | date: 'dd/MM/yyyy' }}</span>
+              </span>
+            </span>
           </li>
         }
       </ul>
