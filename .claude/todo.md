@@ -316,11 +316,6 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 - [ ] A3: Switch the tours on
 - [ ] A4: The `[ui]` tests
 
-### Plan 1039 — Ask before a stock count is closed, and say plainly that a client merge is final
-- [ ] A1: Ask once before a stock count is closed, because a closed count cannot be changed
-- [ ] A2: Tell the truth in the merge question: the client is deleted and cannot be restored
-- [ ] A3: Make the guide pages of both screens match
-
 ### Plan 1040 — The client quote panel shows only to the owner, who alone may use it
 - [ ] A1: Render the quote panel only for the owner, the one role the server lets use it
 - [ ] A2: Correct the event guide page: the quote panel belongs to the owner alone
