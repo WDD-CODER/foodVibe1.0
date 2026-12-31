@@ -316,13 +316,6 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 - [ ] A3: Switch the tours on
 - [ ] A4: The `[ui]` tests
 
-### Plan 1038 — The dashboard's low stock number is real, and price rises show to every business
-- [ ] A1: Count on the low stock tile only the products that are under their minimum on the shelf
-- [ ] A2: Let a link open the stock count screen straight on the products under their minimum
-- [ ] A3: Remove the list that called every product with a minimum low stock
-- [ ] A4: Show the price rises card to every business, not only to those with the bookings desk
-- [ ] A5: Make the dashboard's guide page say what the tile and the card now do
-
 ### Plan 1039 — Ask before a stock count is closed, and say plainly that a client merge is final
 - [ ] A1: Ask once before a stock count is closed, because a closed count cannot be changed
 - [ ] A2: Tell the truth in the merge question: the client is deleted and cannot be restored
