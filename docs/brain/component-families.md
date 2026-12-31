@@ -1555,6 +1555,7 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - Plan 756: the step row's classes (`.asr-steps`, `.asr-step`, `.asr-step-panel`, `.asr-fields`, `.asr-field`) live in `_asr-step.scss`; the tabs' own layout classes are `.asr-flow__top` and `.asr-set__table` with their siblings, page-local.
 - Plan 755: three rows of STEP_FIELDS in assistant-run-view.util.ts show how many facts were left out, their titles and how they were picked.
 - Pieces: startRun, NO_RUN, listRuns, loadRun, markAdminView, assistantRunSchema, AssistantRunDataService, AssistantPage, RunDetailComponent, verdictOf, stepRows, STEP_FIELDS, outcomeTone, tryResultKey.
+- Plan 1029: a handover the AI asked for reads `asr_verdict_ai_handover` with the sentence of its kind; isInfoMissing in assistant-run-view.util.ts says when the page links to the business information.
 - Plan 754: tryResultKey and the field kind tries in assistant-run-view.util.ts show each AI try with its time.
 - Plan 760: the platform admin changes an engine number in its row of `app-assistant-settings-table` (family assistant-engine-settings).
 - Classes: page-local `.asr-*` only. The step row that opens and closes is a `button.asr-step` with `aria-expanded` and `aria-controls` over `.asr-step-panel`.

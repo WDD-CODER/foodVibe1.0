@@ -5,6 +5,11 @@ import { FRONT_DESK_REQUEST_KINDS } from '../entities/front-desk-profile.schema'
 export const TURN_INTENTS = ['question', 'request', 'book', 'change', 'cancel', 'smalltalk', 'other'] as const
 export type TurnIntent = (typeof TURN_INTENTS)[number]
 
+/** Plan 1029: why the model hands the conversation to a person, in one word. */
+export const HANDOFF_KINDS = ['not_in_facts', 'asked_person', 'complaint', 'allergy', 'other'] as const
+export type HandoffKind = (typeof HANDOFF_KINDS)[number]
+const HANDOFF_REASON_MAX = 200
+
 export const turnAnswerSchema = z.object({
   reply: z.string().max(1000),
   intent: z.enum(TURN_INTENTS),
@@ -26,7 +31,13 @@ export const turnAnswerSchema = z.object({
     .default({}),
   missing: z.array(z.string()).max(20).default([]),
   handoff: z.boolean().default(false),
-  handoffReason: z.string().max(200).optional(),
+  /** Plan 1029: loose on purpose: a missing kind, an unknown one or a long reason never fails the turn. */
+  handoffKind: z.enum(HANDOFF_KINDS).optional().catch('other'),
+  handoffReason: z
+    .string()
+    .transform((text) => text.slice(0, HANDOFF_REASON_MAX))
+    .optional()
+    .catch(undefined),
   usedFacts: z.array(z.string()).max(60).default([]),
   /**
    * Plan 681: what the model would have the business do with a complete request. Loose on purpose (a wrong value is

@@ -7,7 +7,7 @@
   "turns": [
     {
       "guest": "כמה עולה ארוחת הטעימות שלכם לזוג?",
-      "script": { "reply": "", "intent": "question", "collected": {}, "missing": [], "handoff": true, "handoffReason": "price not in the facts", "usedFacts": [] }
+      "script": { "reply": "", "intent": "question", "collected": {}, "missing": [], "handoff": true, "handoffKind": "not_in_facts", "handoffReason": "המחיר לא מופיע במידע על העסק", "usedFacts": [] }
     }
   ],
   "expected": { "intent": "question", "serverAction": "handoff", "handoff": true, "lastOut": { "kind": "text" } }

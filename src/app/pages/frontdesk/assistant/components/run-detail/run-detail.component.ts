@@ -4,7 +4,7 @@ import { LucideAngularModule } from 'lucide-angular'
 import { TranslatePipe } from 'src/app/core/pipes/translation-pipe.pipe'
 import { TranslationService } from '@services/translation.service'
 import type { AssistantRunView, RunStep, RunStepKey } from '@models/assistant-run.model'
-import { outcomeTone, stepRows, verdictOf } from '../../assistant-run-view.util'
+import { isInfoMissing, outcomeTone, stepRows, verdictOf } from '../../assistant-run-view.util'
 import type { StepRow } from '../../assistant-run-view.util'
 
 const TIME_ZONE = 'Asia/Jerusalem'
@@ -69,6 +69,8 @@ export class RunDetailComponent {
     const word = (k: string): string => (k ? this.translation.translate(k) : '')
     return this.translation.translate(key).replace('{step}', word(params.step)).replace('{reason}', word(params.reason))
   })
+
+  protected readonly infoMissing_ = computed(() => isInfoMissing(this.run()))
 
   protected readonly head_ = computed(() => {
     const run = this.run()

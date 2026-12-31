@@ -1,5 +1,8 @@
 'use strict';
-/** Plan 682: POST /api/v1/ai/frontdesk/fix — a wrong assistant answer becomes a draft knowledge item; model faked. */
+/**
+ * Plan 682: POST /api/v1/ai/frontdesk/fix — a wrong assistant answer becomes a knowledge item; model faked.
+ * Plan 1029: live at once for whoever may write business information, a draft for staff; always in the typed words.
+ */
 const request = require('supertest');
 
 process.env.GEMINI_API_KEY = 'test-key';
@@ -9,6 +12,7 @@ const { captureLogs } = require('./helpers/log-capture');
 const { resetForTests } = require('../services/ai/ai-client');
 const { _waitForUsageWritesForTests } = require('../services/ai-usage');
 const { clearModuleCache } = require('../middleware/require-module');
+const { publicFacts } = require('../services/knowledge');
 
 let app;
 let fetchMock;
@@ -18,6 +22,9 @@ afterAll(async () => { await teardownTestApp(); });
 
 const as = user => ({ Authorization: `Bearer ${signTestToken(user)}` });
 const STAFF = { userId: 'st1', name: 's', businessId: 'b1', businessRole: 'staff' };
+const OWNER = { userId: 'own6', name: 'o', businessId: 'b6', businessRole: 'owner' };
+const CONSULTANT = { userId: 'con6', name: 'c', businessId: 'b6', businessRole: 'consultant' };
+const STAFF6 = { userId: 'st6', name: 's', businessId: 'b6', businessRole: 'staff' };
 const OTHER = { userId: 'own2', name: 'o2', businessId: 'b2', businessRole: 'owner' };
 const OFF = { userId: 'own3', name: 'o3', businessId: 'b3', businessRole: 'owner' };
 const LIM = { userId: 'own4', name: 'o4', businessId: 'b4', businessRole: 'owner' };
@@ -136,7 +143,7 @@ describe('POST /ai/frontdesk/fix', () => {
     const lines = logs.records.slice(start);
     const fix = lines.filter(r => r.event === 'frontdesk.fix');
     expect(fix).toHaveLength(1);
-    expect(fix[0]).toEqual(expect.objectContaining({ issue: 'wrong_info', drafted: true, conversationId, messageId: 'a1' }));
+    expect(fix[0]).toEqual(expect.objectContaining({ issue: 'wrong_info', drafted: true, status: 'draft', conversationId, messageId: 'a1' }));
     const text = JSON.stringify(lines);
     expect(text).not.toContain('סוד-של-חברים-123');
     expect(text).not.toContain('יש לכם חניה');
@@ -153,5 +160,59 @@ describe('POST /ai/frontdesk/fix', () => {
     );
     expect(res.status).toBe(200);
     expect((await db('knowledgeItems').findOne({})).test).toBeUndefined();
+  });
+});
+
+describe('plan 1029: a correction is used at once', () => {
+  let own;
+  beforeEach(async () => {
+    await seedBusiness(testDb(), { businessId: 'b6' });
+    const { conversation } = await seedConversation(testDb(), { businessId: 'b6', waId: '972527777777', at: Date.now() });
+    await db('messages').insertMany([
+      msg('g6', conversation._id, 1000, { businessId: 'b6', text: 'יש לכם חניה?' }),
+      msg('a6', conversation._id, 2000, { businessId: 'b6', direction: 'out', author: 'ai', text: 'כן, יש חניה' }),
+    ]);
+    own = { conversationId: conversation._id, messageId: 'a6', answer: 'אין חניה במקום', issue: 'wrong_info' };
+  });
+
+  const TYPED = 'פתוחים עד 23:00,\nגם בחג!';
+  const REWORDED = { topic: 'hours', question: 'עד מתי פתוח?', answer: 'המסעדה פתוחה עד 23:00' };
+
+  for (const who of [OWNER, CONSULTANT]) {
+    it(`an owner's correction is live at once (${who.businessRole})`, async () => {
+      fetchMock.mockResolvedValue(modelAnswer(REWORDED));
+      const res = await post({ ...own, answer: TYPED }, who);
+      expect(res.status).toBe(200);
+      const item = await db('knowledgeItems').findOne({});
+      expect(item).toMatchObject({ status: 'approved', source: 'correction', topic: 'hours', question: 'עד מתי פתוח?' });
+      expect(item.answer).toBe(TYPED);
+      expect(res.body.item.status).toBe('approved');
+      expect((await publicFacts(testDb(), 'b6')).factIds).toContain(item._id);
+    });
+  }
+
+  it('a staff correction waits for the owner', async () => {
+    fetchMock.mockResolvedValue(modelAnswer(REWORDED));
+    const res = await post({ ...own, answer: TYPED }, STAFF6);
+    const item = await db('knowledgeItems').findOne({});
+    expect(item).toMatchObject({ status: 'draft', source: 'correction', answer: TYPED });
+    expect(res.body.item.status).toBe('draft');
+    expect((await publicFacts(testDb(), 'b6')).factIds).not.toContain(item._id);
+  });
+
+  it('a correction without the AI is live too', async () => {
+    fetchMock.mockResolvedValue(jsonResponse(400, {}));
+    const res = await post(own, OWNER);
+    expect(res.body.drafted).toBe(false);
+    expect(await db('knowledgeItems').findOne({})).toMatchObject({
+      status: 'approved', question: 'יש לכם חניה?', answer: 'אין חניה במקום',
+    });
+  });
+
+  it('the model is not asked to word the answer, and an answer without one is good', async () => {
+    fetchMock.mockResolvedValue(modelAnswer({ topic: 'hours', question: 'עד מתי פתוח?' }));
+    expect((await post(own, OWNER)).body.drafted).toBe(true);
+    const sent = JSON.parse(fetchMock.mock.calls[0][1].body);
+    expect(JSON.stringify(sent.system_instruction)).not.toContain('\\"answer\\"');
   });
 });

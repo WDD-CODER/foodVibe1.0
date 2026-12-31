@@ -17,6 +17,8 @@
  * first model is recorded per HTTP call.
  * Plan 755 (R-32): the facts are picked for the guest's current message (`factQueryOf`, `publicFacts`); the rules
  * judge the reply against the lines that were sent.
+ * Plan 1029: a handover the model asked for is its own step's stop, with the kind and the reason it wrote; the reason
+ * stays in the record and never goes to a log.
  * Plan 760: the daily quota, the history window, the limits, the facts budget, the waits and the model times are the
  * engine settings in force (`assistant-engine-settings.js`).
  */
@@ -402,6 +404,12 @@ function recordModelCall(run, asked, feature) {
   });
 }
 
+/** Plan 1029: the model asked for a person. No check ran: the AI step holds the stop, the kind and the written reason. */
+function recordModelHandoff(run, { handoffKind = 'other', handoffReason }) {
+  run.step('ai', { status: 'stopped', out: { handoffKind, ...(handoffReason && { handoffReason }) } });
+  run.step('guardrails', { status: 'skipped' });
+}
+
 /** Plan 755 (R-32): what the pick sent and left out, as counts: no id, title or text of a fact. */
 function logFacts(log, conversation, stats) {
   const { pick, sent, leftOut, core, chars, coreChars, budget, coreOver } = stats;
@@ -596,13 +604,17 @@ async function runTurnInner(db, conversation, opts = {}) {
   });
   const low = !!(verdict.ok && verdict.answer.low);
   const changed = verdict.ok && verdict.answer.intent !== asked.answer.intent;
-  run.step('guardrails', {
-    status: !verdict.ok ? 'stopped' : low || changed ? 'note' : 'ok',
-    in: { replyWillBeSent },
-    out: verdict.ok
-      ? { ok: true, ...(low && { low: true }), usedFacts: verdict.answer.usedFacts, intentAfter: verdict.answer.intent }
-      : { ok: false, reason: verdict.reason },
-  });
+  if (!verdict.ok && verdict.reason === 'model') {
+    recordModelHandoff(run, asked.answer);
+  } else {
+    run.step('guardrails', {
+      status: !verdict.ok ? 'stopped' : low || changed ? 'note' : 'ok',
+      in: { replyWillBeSent },
+      out: verdict.ok
+        ? { ok: true, ...(low && { low: true }), usedFacts: verdict.answer.usedFacts, intentAfter: verdict.answer.intent }
+        : { ok: false, reason: verdict.reason },
+    });
+  }
   if (!verdict.ok && verdict.reason !== 'model') {
     return blockTurn(db, conversation, base, { reason: verdict.reason, stage: 'post', detail: verdict.detail });
   }

@@ -9,6 +9,11 @@
     <span>{{ 'back' | translatePipe }}</span>
   </a>
   <p class="asr-verdict" role="status" data-testid="asr-verdict">{{ verdict_() }}</p>
+  @if (infoMissing_()) {
+    <a class="c-btn-ghost--sm" routerLink="/frontdesk/knowledge" data-testid="asr-add-info">{{
+      'asr_add_info' | translatePipe
+    }}</a>
+  }
   <p class="c-chip-group asr-facts">
     <span class="c-chip c-chip--tag c-chip--sm" [class]="head_().tone">{{
       'asr_outcome_' + run().outcome | translatePipe
