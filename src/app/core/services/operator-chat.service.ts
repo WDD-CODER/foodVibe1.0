@@ -69,6 +69,12 @@ const ATTACH_ERROR_KEYS: Readonly<Record<string, string>> = {
   image_too_large: 'op_attach_err_size'
 }
 
+/** Plan 1027: the page that shows what the app recorded, by the type of the step. */
+const RECORD_PAGES: Readonly<Record<string, { labelKey: string; page: string }>> = {
+  wasteEntries: { labelKey: 'waste_title', page: '/inventory/waste' },
+  menuEvents: { labelKey: 'menu_library', page: '/menu-library' }
+}
+
 /** The plan of an answer; one proposal alone is a plan of one step. */
 function planOf({ plan, proposal }: OperatorTurnResponse): OperatorPlan | null {
   return plan ?? (proposal ? { planId: proposal.id, steps: [proposal] } : null)
@@ -104,7 +110,7 @@ export class OperatorChatService {
   private readonly isUndoing_ = signal(false)
   readonly isUndoing = this.isUndoing_.asReadonly()
   private readonly links_ = signal<OperatorTurnLink[]>([])
-  /** Where the member does by hand what the last answer said is switched off. */
+  /** Where the member does by hand what the last answer said is switched off, or sees what was just recorded. */
   readonly links = this.links_.asReadonly()
 
   private readonly fallbackProvider_ = signal<string | null>(null)
@@ -293,7 +299,19 @@ export class OperatorChatService {
       undone: false,
       stoppedAt: failed === -1 ? null : failed + 1
     })
+    this.links_.set(this.recordLinks_(plan, lines))
     this.addLine_('assistant', operatorResultSummary(lines, translate))
+  }
+
+  /** One link per page that now shows something the plan recorded. */
+  private recordLinks_(plan: OperatorPlan, lines: readonly OperatorResultLine[]): OperatorTurnLink[] {
+    const types = plan.steps.filter((_, index) => lines[index].isRecord).map((step) => step.type)
+    return [...new Set(types)]
+      .filter((type) => Object.hasOwn(RECORD_PAGES, type))
+      .map((type) => ({
+        label: this.translation_.translate(RECORD_PAGES[type].labelKey),
+        page: RECORD_PAGES[type].page
+      }))
   }
 
   /** A plan that stopped on the way shows its lines; one change that was refused keeps its card, with the reason. */

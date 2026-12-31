@@ -37,8 +37,11 @@ const SUMMARY_FIELDS = Object.freeze({
   equipment: ['_id', 'nameHebrew'],
   venues: ['_id', 'nameHebrew'],
   clients: ['_id', 'name', 'phone', 'tags', 'kinds'],
-  menuEvents: ['_id', 'name', 'eventDate', 'eventType', 'guestCount'],
+  menuEvents: ['_id', 'name', 'clientName', 'eventDate', 'eventType', 'guestCount'],
 });
+
+/** What `find_items` searches beyond the name: members call an event by its client. */
+const SEARCH_FIELDS = Object.freeze({ menuEvents: ['clientName'] });
 
 /** Fields the server or a dedicated route owns, on every type. */
 const SERVER_FIELDS = new Set([
@@ -210,6 +213,12 @@ function summaryFields(type) {
   return SUMMARY_FIELDS[type] ?? (name ? ['_id', name] : ['_id']);
 }
 
+/** The fields `find_items` looks for the text in, the name first. */
+function searchFields(type) {
+  const name = entityInfo(type)?.nameField;
+  return [...(name ? [name] : []), ...(SEARCH_FIELDS[type] ?? [])];
+}
+
 /** The fields the assistant may write on `type` for a member of this role. */
 function writableFields(type, role) {
   const fields = entityInfo(type)?.fields ?? {};
@@ -331,6 +340,6 @@ function describeForPrompt(types, role) {
 }
 
 module.exports = {
-  readableTypes, entityInfo, summaryFields, writableFields, checkFields, weekdays, keyRefs, linkRefs, createDefaults,
+  readableTypes, entityInfo, summaryFields, searchFields, writableFields, checkFields, weekdays, keyRefs, linkRefs, createDefaults,
   describeForPrompt,
 };

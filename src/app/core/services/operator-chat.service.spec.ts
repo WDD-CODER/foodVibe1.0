@@ -217,6 +217,52 @@ describe('OperatorChatService (plan 1007)', () => {
     expect(chat.result()?.undoIndex).toBeNull()
   })
 
+  it('links to the page of what it recorded, once per page', async () => {
+    const waste = { action: 'D1', kind: 'special', type: 'wasteEntries', label: 'עגבניות שרי' } as const
+    const steps = [
+      step('w-1', {
+        ...waste,
+        targetId: 'p1',
+        fields: { kind: 'product', quantity: 2, unit: 'kg', reason: 'spoiled' }
+      }),
+      step('w-2', {
+        ...waste,
+        targetId: 'p2',
+        fields: { kind: 'product', quantity: 1, unit: 'kg', reason: 'spoiled' }
+      }),
+      step('w-3', {
+        action: 'E3',
+        kind: 'special',
+        type: 'menuEvents',
+        targetId: 'e1',
+        label: 'יום הולדת',
+        fields: { stage: 'deposit_paid' }
+      })
+    ]
+    const wastePage = { label: 'waste_title', page: '/inventory/waste' }
+    await ask('זרקתי', { plan: { planId: 'plan-0009', steps } })
+    expect(chat.links()).toEqual([])
+    const saved = chat.confirm()
+    http.expectOne(CONFIRM).flush({ ok: true, steps: steps.map((one) => ({ id: one.id, label: one.label })) })
+    await saved
+    expect(chat.links()).toEqual([wastePage, { label: 'menu_library', page: '/menu-library' }])
+
+    // The stage move failed: only the page of what was done.
+    await ask('שוב', { plan: { planId: 'plan-0010', steps } })
+    expect(chat.links()).toEqual([])
+    const stopped = chat.confirm()
+    http.expectOne(CONFIRM).flush(
+      {
+        error: 'changed_since',
+        failedStep: 2,
+        done: steps.slice(0, 2).map((one) => ({ id: one.id, label: one.label }))
+      },
+      { status: 409, statusText: 'error' }
+    )
+    await stopped
+    expect(chat.links()).toEqual([wastePage])
+  })
+
   it('sends the history and shows the reply', async () => {
     const sent = chat.send('יש לי עגבניות?')
     const req = http.expectOne(TURN)
