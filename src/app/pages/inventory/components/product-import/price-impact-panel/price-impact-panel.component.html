@@ -31,7 +31,7 @@
             </span>
           </span>
           @for (s of row.suggestions ?? []; track s.dishName) {
-            <span class="price-impact__suggestion" data-testid="price-impact-suggestion">
+            <span class="price-impact__nums" data-testid="price-impact-suggestion">
               <span>{{ s.dishName }}</span>
               <span>
                 {{ 'price_impact_suggested' | translatePipe }}

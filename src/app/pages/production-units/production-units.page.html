@@ -132,19 +132,21 @@
           <span class="c-rows__label">{{ 'pu_col_events_dates' | translatePipe }}</span>
           {{ eventCount_(saved) }} · {{ rangeText_(saved) }}
         </span>
-        <span class="c-rows__value pu-unit-actions">
-          <a class="c-btn-ghost c-btn-ghost--sm" [routerLink]="['/production-units', saved._id]"
-            >{{ 'production_unit_open' | translatePipe }}</a
-          >
-          <button
-            type="button"
-            class="c-icon-btn"
-            [attr.aria-label]="'delete' | translatePipe"
-            [appTooltip]="'delete' | translatePipe"
-            (click)="delete_(saved)"
-          >
-            <lucide-icon name="trash-2" [size]="18"></lucide-icon>
-          </button>
+        <span class="c-rows__value">
+          <span class="c-cluster">
+            <a class="c-btn-ghost c-btn-ghost--sm" [routerLink]="['/production-units', saved._id]"
+              >{{ 'production_unit_open' | translatePipe }}</a
+            >
+            <button
+              type="button"
+              class="c-icon-btn"
+              [attr.aria-label]="'delete' | translatePipe"
+              [appTooltip]="'delete' | translatePipe"
+              (click)="delete_(saved)"
+            >
+              <lucide-icon name="trash-2" [size]="18"></lucide-icon>
+            </button>
+          </span>
         </span>
       </span>
     </li>

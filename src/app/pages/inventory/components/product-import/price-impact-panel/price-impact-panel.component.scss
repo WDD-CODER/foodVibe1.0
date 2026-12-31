@@ -10,6 +10,16 @@
     font-weight: var(--fw-semibold);
   }
 
+  .price-impact__nums {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-1) var(--space-3);
+
+    grid-column: 1 / -1;
+    contain: inline-size;
+  }
+
   .price-impact__tag,
   .price-impact__none,
   .price-impact__more {
@@ -23,15 +33,5 @@
     margin-inline-start: var(--space-2);
 
     font-weight: normal;
-  }
-
-  .price-impact__suggestion {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: var(--space-1) var(--space-3);
-
-    grid-column: 1 / -1;
-    contain: inline-size;
   }
 }

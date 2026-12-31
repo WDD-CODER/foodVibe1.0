@@ -43,7 +43,7 @@
   accent-color: var(--color-primary);
 }
 
-.pd-line-main .c-num {
+.pd-line-name + span {
   white-space: nowrap;
 }
 
@@ -53,4 +53,5 @@
   min-inline-size: 0;
 
   font-weight: var(--fw-semibold);
+  overflow-wrap: anywhere;
 }

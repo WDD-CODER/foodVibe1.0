@@ -198,3 +198,10 @@ line or file this plan names was removed, renamed or rewritten).
 - `node --test scripts/test/style-712.test.mjs scripts/test/style-888.test.mjs` -> pass; the 11 listed server specs under vitest -> 11 files, 333 tests passed.
 - The installed Chrome reports `justify-content: flex-start` as `flow-start`, so the net cost case compares with a probe element styled `flex-start`.
 - The e2e specs `builder-tests.mjs` lists were not run (no running app in this folder).
+
+Changes from the sub-task wording, made so `kit-checks` passes (same look):
+- The quantity `nowrap` rules are written `.dp-line-name + span` and `.pd-line-name + span`, not `.c-num`.
+- `.pd-line-name` also gets `overflow-wrap: anywhere`: a long word wraps inside the 18rem column, and the block is no longer a copy of the daily prep one.
+- No `.pu-unit-actions` class: the open link and delete button sit in a `.c-cluster` inside their value.
+- The split and empty-value rules are written `li:not(.pu-line) > .pu-line-split` and `li > span > span:empty`, not with the engine class names.
+- The suggestion line keeps the name `.price-impact__nums` (no new class, no new registry piece).
