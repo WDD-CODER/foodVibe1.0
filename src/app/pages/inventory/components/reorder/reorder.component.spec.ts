@@ -174,6 +174,34 @@ describe('ReorderComponent', () => {
     expect(all('reorder-line')[1].querySelector<HTMLInputElement>('[data-testid="reorder-qty"]')?.value).toBe('1')
   })
 
+  it('plan 1042: a card is a rows group: one titles line, and each line holds its values, box and price', async () => {
+    const two = [
+      { supplierId: 's1', price: 5 },
+      { supplierId: 's2', price: 6 }
+    ]
+    products.set([product('p1', 'קמח', 's1', { sources: two })])
+    suppliers.set([supplier('s1', 'ירקות כהן'), supplier('s2', 'שמנים לוי')])
+    await setup([counted('p1', 4)])
+    const list = q('reorder-card')!.querySelector('ul.c-rows.c-rows--wide')!
+    expect(list.querySelectorAll('.c-rows__head').length).toBe(1)
+    expect(list.querySelectorAll('.c-rows__head > span').length).toBe(6)
+    const line = q('reorder-line')!
+    expect(line.matches('li.c-rows__row')).toBeTrue()
+    expect(line.querySelector('.c-rows__name')?.textContent).toBe('קמח')
+    for (const id of ['reorder-par', 'reorder-on-hand', 'reorder-on-order', 'reorder-line-price']) {
+      expect(line.querySelector(`[data-testid="${id}"]`))
+        .withContext(id)
+        .not.toBeNull()
+    }
+    expect(line.querySelector('label[for="reorder-qty-p1"]')?.textContent?.trim()).toBe('reorder_to_order')
+    expect(line.querySelector('input#reorder-qty-p1')).not.toBeNull()
+    expect(line.querySelector('app-supplier-picker')).not.toBeNull()
+    money.set(false)
+    await settle()
+    const titles = Array.from(q('reorder-card')!.querySelectorAll('.c-rows__head > span'), (e) => e.textContent?.trim())
+    expect(titles).toEqual(['product', 'reorder_par', 'reorder_on_hand', 'reorder_on_order', 'reorder_to_order'])
+  })
+
   it('warns when the card is under the supplier minimum, and sending still works', async () => {
     products.set([product('p1', 'קמח', 's1')])
     suppliers.set([supplier('s1', 'ירקות כהן', { minOrderMov: 500 })])
@@ -400,7 +428,8 @@ describe('ReorderComponent', () => {
       orders.set([partly])
       await setup([counted('p1', 11.5)], { order: partly, receipts: [{ lines: [{ lineIndex: 0, receivedQty: 5 }] }] })
       expect(loadReceipts).toHaveBeenCalledOnceWith('po-partial')
-      expect(q('reorder-on-order')?.textContent).toContain('reorder_on_order: 3')
+      expect(q('reorder-on-order')?.querySelector('.c-rows__label')?.textContent).toBe('reorder_on_order')
+      expect(q('reorder-on-order')?.textContent).toContain('3')
       expect((q('reorder-qty') as HTMLInputElement).value).toBe('10.5')
       expect(q('reorder-line-price')?.textContent).toContain('378.00')
     })
@@ -457,7 +486,8 @@ describe('ReorderComponent', () => {
     await click('reorder-send')
     expect(all('reorder-card')).toHaveSize(0)
     expect(q('reorder-covered')).not.toBeNull()
-    expect(q('reorder-covered-on-order')?.textContent).toContain('reorder_on_order: 6')
+    expect(q('reorder-covered-on-order')?.querySelector('.c-rows__label')?.textContent).toBe('reorder_on_order')
+    expect(q('reorder-covered-on-order')?.textContent).toContain('6')
   })
 
   describe('plan 1037: the stock orders that are on the way', () => {

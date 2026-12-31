@@ -121,6 +121,18 @@ describe('ReceivingPage (plan 846)', () => {
     expect(el().querySelector('[data-testid="rc-summary"]')?.textContent?.trim()).toBe('3 תקין · 0 חסר · 0 פגום')
   })
 
+  it('plan 1042: the status chip sits beside the name and a line has a maximum width', async () => {
+    await create()
+    const el = fixture.nativeElement as HTMLElement
+    // Chrome may report flex-start under another name, so compare with what it says for a flex-start element.
+    const probe = document.body.appendChild(document.createElement('div'))
+    probe.style.justifyContent = 'flex-start'
+    const start = getComputedStyle(probe).justifyContent
+    probe.remove()
+    expect(getComputedStyle(el.querySelector('.rc-line-head')!).justifyContent).toBe(start)
+    expect(getComputedStyle(el.querySelector('.rc-line')!).maxInlineSize).not.toBe('none')
+  })
+
   it('earlier receipts lower what is still expected and a finished line shows no field', async () => {
     data = {
       order: makeOrder('partially_received'),

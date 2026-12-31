@@ -76,26 +76,6 @@
     align-items: center;
   }
 
-  .reorder__line {
-    --cluster-gap: var(--space-1) var(--space-3);
-
-    justify-content: space-between;
-  }
-
-  .reorder__line-name {
-    flex: 1 1 8rem;
-
-    overflow-wrap: anywhere;
-  }
-
-  .reorder__values {
-    --cluster-gap: var(--space-2) var(--space-3);
-  }
-
-  .reorder__num {
-    font-size: var(--fs-sm);
-  }
-
   .reorder__mark {
     cursor: help;
   }
@@ -148,4 +128,12 @@
   inline-size: calc(5.5rem + var(--space-12));
 
   padding-inline-start: var(--space-12);
+}
+
+// The order value: the box, its unit and the pack note stay together and wrap. Outside the layer: .c-rows__value
+// is unlayered and would beat these.
+.reorder__order {
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
 }

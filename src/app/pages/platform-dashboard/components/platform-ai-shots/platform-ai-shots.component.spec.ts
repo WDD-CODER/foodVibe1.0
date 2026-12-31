@@ -64,6 +64,18 @@ describe('PlatformAiShotsComponent (plan 600)', () => {
     expect(candidates.textContent).toContain('Biz One')
   })
 
+  it('plan 1042: the button sits right after the text', async () => {
+    await setup({ shared: [row('s1')], candidates: [] })
+    const el = fixture.nativeElement as HTMLElement
+    // Chrome may report flex-start under another name, so compare with what it says for a flex-start element.
+    const probe = document.body.appendChild(document.createElement('div'))
+    probe.style.justifyContent = 'flex-start'
+    const start = getComputedStyle(probe).justifyContent
+    probe.remove()
+    expect(getComputedStyle(el.querySelector('.ai-shot')!).justifyContent).toBe(start)
+    expect(getComputedStyle(el.querySelector('.ai-shot__body')!).flexGrow).toBe('0')
+  })
+
   it('promote calls the service and reloads both lists', async () => {
     await setup({ shared: [], candidates: [row('c1', { businessName: 'Biz One' })] })
     buttons()
