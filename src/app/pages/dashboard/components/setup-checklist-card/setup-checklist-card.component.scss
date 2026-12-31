@@ -57,8 +57,20 @@
   }
 
   @media (max-width: $break-phone-max) {
+    .setup-card {
+      padding: var(--space-4);
+    }
+
     .setup-step__link {
       min-block-size: 44px;
     }
   }
+}
+
+// One column when the card shares a line, two when the dashboard gives it the whole line. Outside the layer: the
+// list carries .c-stack, which is unlayered and would beat this.
+.setup-card__steps {
+  display: grid;
+  grid-template-columns: repeat(var(--checklist-columns, 1), minmax(0, 1fr));
+  column-gap: var(--space-5);
 }

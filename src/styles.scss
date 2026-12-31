@@ -4307,6 +4307,7 @@ app-page-header .ph.ph--list .ph-end > :not([header-leading]) {
     justify-self: stretch;
 
     inline-size: auto;
+    padding: var(--space-4);
   }
 
   .c-rows,
@@ -4323,15 +4324,14 @@ app-page-header .ph.ph--list .ph-end > :not([header-leading]) {
   }
 
   .c-rows__values {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-2);
-
     margin-block-start: var(--space-2);
   }
 
   .c-rows__value {
+    flex-wrap: wrap;
+    align-content: start;
+    row-gap: 0;
+
     padding: var(--space-1) var(--space-2);
     border-radius: var(--radius-sm);
     background: var(--bg-muted);
@@ -4351,6 +4351,7 @@ app-page-header .ph.ph--list .ph-end > :not([header-leading]) {
     color: var(--color-text-muted);
     font-size: var(--fs-xs);
 
+    flex: 0 0 100%;
     margin: 0;
 
     clip: auto;
@@ -4381,12 +4382,26 @@ app-page-header .ph.ph--list .ph-end > :not([header-leading]) {
   }
 
   .c-rows--wide .c-rows__values {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-2) var(--space-3);
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(6rem, 1fr));
+    align-items: stretch;
+    gap: var(--space-2);
 
     margin-block-start: var(--space-2);
+  }
+
+  .c-rows--wide .c-rows__value {
+    flex-wrap: wrap;
+    align-content: start;
+    row-gap: 0;
+
+    padding: var(--space-1) var(--space-2);
+    border-radius: var(--radius-sm);
+    background: var(--bg-muted);
+  }
+
+  .c-rows--wide .c-rows__value:empty {
+    display: none;
   }
 
   .c-rows--wide .c-rows__label {
@@ -4399,9 +4414,27 @@ app-page-header .ph.ph--list .ph-end > :not([header-leading]) {
     color: var(--color-text-muted);
     font-size: var(--fs-xs);
 
+    flex: 0 0 100%;
     margin: 0;
 
     clip: auto;
+  }
+}
+
+/* ---- Engine: Rows on a phone (plan 1047): values sit in two equal boxes a line, each label above its value. An odd
+   first visible value, and one marked --full (a field with buttons), takes the whole line. After the wide block, so
+   these two columns win over its tablet columns. ---- */
+@media (max-width: $break-phone-max) {
+  .c-rows .c-rows__values {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+    gap: var(--space-2);
+  }
+
+  .c-rows .c-rows__value:nth-child(1 of :not(:empty)):nth-last-child(odd of :not(:empty)),
+  .c-rows .c-rows__value--full {
+    grid-column: 1 / -1;
   }
 }
 
@@ -4412,4 +4445,14 @@ app-page-header .ph.ph--list .ph-end > :not([header-leading]) {
   align-content: start;
 
   inline-size: auto;
+}
+
+/* The columns of a table that fills its card share the whole width: no empty side (plan 1047). */
+.c-rows-card--fill .c-rows {
+  justify-content: space-between;
+}
+
+/* ---- Dashboard cards (plan 1047): a card in a narrow column wraps its heading row instead of squeezing it. ---- */
+.dashboard-main .c-card-head {
+  flex-wrap: wrap;
 }

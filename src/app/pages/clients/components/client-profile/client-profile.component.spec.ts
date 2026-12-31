@@ -6,6 +6,7 @@ import { RouterTestingHarness } from '@angular/router/testing'
 import { LucideAngularModule } from 'lucide-angular'
 import { ClientProfileComponent } from './client-profile.component'
 import { clientDialDigits } from './client-profile.util'
+import { TOOLTIP_HOVER_DELAY_MS } from 'src/app/shared/tooltip/tooltip.directive'
 import { ClientDataService } from '@services/client-data.service'
 import { MenuEventDataService } from '@services/menu-event-data.service'
 import { RequestDataService } from '@services/request-data.service'
@@ -150,6 +151,21 @@ describe('ClientProfileComponent (plan 551)', () => {
     clients_.set([{ ...dana, source: 'website' }])
     harness.detectChanges()
     expect(byTestId('client-details')?.textContent).toContain('website')
+  })
+
+  it('shows the phone number in the call button tooltip only, and keeps the tel: link (plan 1047)', async () => {
+    await setup()
+    const call = byTestId('client-call')!
+
+    expect(el().textContent).not.toContain('050-123-4567')
+    expect(call.getAttribute('href')).toBe('tel:+972501234567')
+
+    call.dispatchEvent(new PointerEvent('pointerenter', { pointerType: 'mouse' }))
+    await new Promise((resolve) => setTimeout(resolve, TOOLTIP_HOVER_DELAY_MS + 50))
+
+    const tip = document.getElementById(call.getAttribute('aria-describedby') ?? '')
+    expect(tip?.querySelector('[dir="ltr"]')?.textContent).toBe('050-123-4567')
+    call.dispatchEvent(new PointerEvent('pointerleave', { pointerType: 'mouse' }))
   })
 
   it('builds tel: and wa.me links from the normalized phone, 0 turned into 972', async () => {

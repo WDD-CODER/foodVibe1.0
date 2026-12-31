@@ -162,8 +162,8 @@ describe('DashboardOverviewComponent', () => {
     fixture.detectChanges()
     const host = fixture.nativeElement as HTMLElement
     for (const selector of [
-      'app-frontdesk-week-card.dash-small',
-      'app-diagnosis-card.dash-small',
+      '.dash-side > app-frontdesk-week-card',
+      '.dash-side > app-diagnosis-card',
       'app-price-rises-card.dash-wide',
       'app-setup-checklist-card.dash-half',
       'app-front-desk-checklist-card.dash-half'
@@ -175,6 +175,19 @@ describe('DashboardOverviewComponent', () => {
   })
 
   // --- Lifecycle ---
+
+  it('holds the week card and then the diagnoses in one side column, before the prices (plan 1047)', () => {
+    fixture.detectChanges()
+    const host: HTMLElement = fixture.nativeElement
+
+    const side = host.querySelector('.dashboard-main > .dash-side')!
+
+    expect(Array.from(side.children, (el) => el.tagName.toLowerCase())).toEqual([
+      'app-frontdesk-week-card',
+      'app-diagnosis-card'
+    ])
+    expect(side.nextElementSibling?.tagName.toLowerCase()).toBe('app-price-rises-card')
+  })
 
   it('should create', () => {
     fixture.detectChanges()
