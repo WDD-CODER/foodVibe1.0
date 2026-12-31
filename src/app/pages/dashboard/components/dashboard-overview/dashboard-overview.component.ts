@@ -11,6 +11,11 @@ import { UserService } from '@services/user.service'
 import { BusinessService } from '@services/business.service'
 import { ModuleService } from '@services/module.service'
 import { PermissionService } from '@services/permission.service'
+import { LoggingService } from '@services/logging.service'
+import { TranslationService } from '@services/translation.service'
+import { belowMinimum } from 'src/app/core/utils/stock-count.util'
+import { StockCountService } from 'src/app/pages/inventory/services/stock-count.service'
+import type { OnHandRow } from '@schemas/stock/stock-count-input.schema'
 import { TranslatePipe } from 'src/app/core/pipes/translation-pipe.pipe'
 import { DisabledWhyDirective } from 'src/app/shared/tooltip/disabled-why.directive'
 import {
@@ -88,6 +93,9 @@ export class DashboardOverviewComponent {
   private readonly activityLog = inject(ActivityLogService)
   private readonly businessService = inject(BusinessService)
   private readonly permission = inject(PermissionService)
+  private readonly stockCount = inject(StockCountService)
+  private readonly translation = inject(TranslationService)
+  private readonly logging = inject(LoggingService)
   /** Plan 620: the events and front desk cards belong to modules the business may not have. */
   protected readonly modules = inject(ModuleService)
   protected readonly isLoggedIn = inject(UserService).isLoggedIn
@@ -100,6 +108,10 @@ export class DashboardOverviewComponent {
   protected readonly totalRecipes_ = signal(0)
   protected readonly unapprovedCount_ = signal(0)
 
+  /** Plan 1038: the stock on hand by the last closed counts; null until it is known. */
+  private readonly onHand_ = signal<OnHandRow[] | null>(null)
+  private readonly onHandFailed_ = signal(false)
+
   constructor() {
     // Sync in-memory signal when dashboard opens (e.g. after navigating here)
     this.activityLog.syncFromStorage()
@@ -110,6 +122,20 @@ export class DashboardOverviewComponent {
     void Promise.all([this.recipeData.getCount('unapproved'), this.dishData.getCount('unapproved')]).then(
       ([recipes, dishes]) => this.unapprovedCount_.set(recipes + dishes)
     )
+    void this.loadOnHand()
+  }
+
+  private async loadOnHand(): Promise<void> {
+    try {
+      this.onHand_.set(await this.stockCount.loadOnHand())
+    } catch (err) {
+      this.onHandFailed_.set(true)
+      this.logging.warn({
+        event: 'dashboard.on_hand_failed',
+        message: 'Stock on hand could not be loaded',
+        context: { status: String((err as { status?: number }).status) }
+      })
+    }
   }
 
   /** Owner whose opening details were never answered (`undefined`; `{}` = skipped): a banner stands where the performance area would be. */
@@ -122,7 +148,24 @@ export class DashboardOverviewComponent {
 
   protected readonly totalProducts_ = computed(() => this.kitchenState.products_().length)
 
-  protected readonly lowStockCount_ = computed(() => this.kitchenState.lowStockProducts_().length)
+  /** Plan 1038: the products whose stock on hand is under their minimum, and how many were never counted. */
+  protected readonly below_ = computed(() => {
+    const rows = this.onHand_()
+    return rows ? belowMinimum(this.kitchenState.products_(), rows) : null
+  })
+
+  protected readonly lowStockText_ = computed(() => {
+    const below = this.below_()
+    return below ? String(below.rows.length) : '—'
+  })
+
+  protected readonly lowStockNote_ = computed(() => {
+    if (this.onHandFailed_()) return this.translation.translate('kpi_low_stock_unknown')
+    const uncounted = this.below_()?.uncounted ?? 0
+    return uncounted > 0
+      ? this.translation.translate('kpi_low_stock_below_uncounted').replace('{n}', String(uncounted))
+      : this.translation.translate('kpi_low_stock_below')
+  })
 
   /** Recent activity: read directly from localStorage so the list always reflects current storage (not in-memory cache). */
   protected getRecentActivity(): ActivityEntry[] {
@@ -179,10 +222,7 @@ export class DashboardOverviewComponent {
     })
   }
 
-  protected goToInventoryLowStock(): void {
-    void this.router.navigate(['/inventory'], {
-      queryParams: { lowStock: '1' },
-      queryParamsHandling: 'merge'
-    })
+  protected goToBelowMinimum(): void {
+    void this.router.navigate(['/inventory/count'], { queryParams: { view: 'below' } })
   }
 }

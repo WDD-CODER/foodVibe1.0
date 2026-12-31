@@ -23,6 +23,9 @@ import { PermissionService } from '@services/permission.service'
 import type { Business } from '@schemas/entities'
 import { Product } from '@models/product.model'
 import { Recipe } from '@models/recipe.model'
+import { LoggingService } from '@services/logging.service'
+import type { OnHandRow } from '@schemas/stock/stock-count-input.schema'
+import { StockCountService } from 'src/app/pages/inventory/services/stock-count.service'
 
 /** Plan 620: every module on by default; a case sets `modulesOn` to turn some off. */
 const ALL_MODULES: ModuleKey[] = ['events', 'event_logistics', 'frontdesk', 'ai_create']
@@ -40,7 +43,8 @@ describe('DashboardOverviewComponent', () => {
   let mockActivityLog: jasmine.SpyObj<ActivityLogService>
   let mockProducts: WritableSignal<Product[]>
   let mockRecipes: WritableSignal<Recipe[]>
-  let mockLowStock: WritableSignal<Product[]>
+  let loadOnHand: jasmine.Spy<() => Promise<OnHandRow[]>>
+  let logWarn: jasmine.Spy
   let mockIsLoggedIn: WritableSignal<boolean>
   let mockIsOwner: WritableSignal<boolean>
   let mockBusiness: WritableSignal<Business | null>
@@ -63,7 +67,8 @@ describe('DashboardOverviewComponent', () => {
     modulesOn.set(ALL_MODULES)
     mockProducts = signal<Product[]>([])
     mockRecipes = signal<Recipe[]>([])
-    mockLowStock = signal<Product[]>([])
+    loadOnHand = jasmine.createSpy('loadOnHand').and.resolveTo([])
+    logWarn = jasmine.createSpy('warn')
     mockIsLoggedIn = signal<boolean>(true)
     mockIsOwner = signal(false)
     mockBusiness = signal<Business | null>(null)
@@ -80,7 +85,6 @@ describe('DashboardOverviewComponent', () => {
     const mockKitchenState = {
       products_: mockProducts.asReadonly(),
       recipes_: mockRecipes.asReadonly(),
-      lowStockProducts_: mockLowStock.asReadonly(),
       suppliersById_: signal(new Map([['s1', { _id: 's1', nameHebrew: 'ירקות כהן' }]])),
       productsById_: signal(new Map()),
       suppliers_: signal([])
@@ -113,6 +117,11 @@ describe('DashboardOverviewComponent', () => {
         { provide: RecipeDataService, useValue: mockRecipeData },
         { provide: DishDataService, useValue: mockDishData },
         { provide: ActivityLogService, useValue: mockActivityLog },
+        { provide: StockCountService, useValue: { loadOnHand } },
+        {
+          provide: LoggingService,
+          useValue: { warn: logWarn, error: jasmine.createSpy('error'), info: jasmine.createSpy('info') }
+        },
         {
           provide: UserService,
           // user_/isOwner_: the setup card (plan 431) reads them through PermissionService and BusinessService.
@@ -194,12 +203,61 @@ describe('DashboardOverviewComponent', () => {
     expect(kpiVal.nativeElement.textContent.trim()).toBe('2')
   })
 
-  it('should reflect lowStockCount_ from signal', () => {
-    fixture.detectChanges()
-    mockLowStock.set([{} as Product])
-    fixture.detectChanges()
-    const kpiVal = fixture.debugElement.query(By.css('[data-testid="kpi-low-stock"] .c-stat-tile__value'))
-    expect(kpiVal.nativeElement.textContent.trim()).toBe('1')
+  // --- Low stock tile (plan 1038) ---
+
+  describe('low stock tile', () => {
+    const withMin = (id: string): Product => ({ _id: id, minStockLevel: 10 }) as Product
+    const onHand = (productId: string, baseQuantity: number): OnHandRow => ({ productId, baseQuantity, countedAt: 1 })
+    const text = (part: string) =>
+      fixture.debugElement.query(By.css(`[data-testid="kpi-low-stock"] ${part}`)).nativeElement.textContent.trim()
+
+    async function render(): Promise<void> {
+      fixture = TestBed.createComponent(DashboardOverviewComponent)
+      fixture.componentRef.setInput('activeTab', 'overview')
+      fixture.detectChanges()
+      await fixture.whenStable()
+      fixture.detectChanges()
+    }
+
+    beforeEach(() => {
+      mockProducts.set([
+        withMin('low'),
+        withMin('full'),
+        withMin('never'),
+        { _id: 'no-min', minStockLevel: 0 } as Product
+      ])
+      const translate = TestBed.inject(TranslationService).translate as jasmine.Spy
+      translate.and.callFake((k: string) => (k === 'kpi_low_stock_below_uncounted' ? `${k} {n}` : k))
+    })
+
+    it('counts only the products under their minimum and names the ones never counted', async () => {
+      loadOnHand.and.resolveTo([onHand('low', 4), onHand('full', 12), onHand('no-min', 0)])
+      await render()
+      expect(text('.c-stat-tile__value')).toBe('1')
+      expect(text('.c-stat-tile__note')).toBe('kpi_low_stock_below_uncounted 1')
+    })
+
+    it('has the plain note when every such product was counted', async () => {
+      loadOnHand.and.resolveTo([onHand('low', 4), onHand('full', 12), onHand('never', 10)])
+      await render()
+      expect(text('.c-stat-tile__value')).toBe('1')
+      expect(text('.c-stat-tile__note')).toBe('kpi_low_stock_below')
+    })
+
+    it('shows no number before the stock on hand is known', async () => {
+      loadOnHand.and.returnValue(new Promise<OnHandRow[]>(() => undefined))
+      await render()
+      expect(text('.c-stat-tile__value')).toBe('—')
+      expect(text('.c-stat-tile__note')).toBe('kpi_low_stock_below')
+    })
+
+    it('shows no number and says so when the stock on hand cannot be read', async () => {
+      loadOnHand.and.rejectWith(new Error('down'))
+      await render()
+      expect(text('.c-stat-tile__value')).toBe('—')
+      expect(text('.c-stat-tile__note')).toBe('kpi_low_stock_unknown')
+      expect(logWarn).toHaveBeenCalledTimes(1)
+    })
   })
 
   it('should count unapproved recipes via the /count endpoint', async () => {
@@ -214,14 +272,7 @@ describe('DashboardOverviewComponent', () => {
     expect(kpiVal.nativeElement.textContent.trim()).toBe('2')
   })
 
-  it('says what the low stock tile counts (plan 945)', () => {
-    fixture.detectChanges()
-    const line = fixture.debugElement.query(By.css('[data-testid="kpi-low-stock"] .c-stat-tile__note'))
-    expect(line.nativeElement.textContent.trim()).toBe('kpi_low_stock_what')
-  })
-
   it('ends the four tiles on one footer line, with the low stock note (plan 972)', () => {
-    mockLowStock.set([{} as Product])
     const host = fixture.nativeElement as HTMLElement
     host.style.display = 'block'
     host.style.inlineSize = '1200px'
@@ -320,13 +371,12 @@ describe('DashboardOverviewComponent', () => {
     )
   })
 
-  it('should navigate with lowStock param on goToInventoryLowStock', () => {
+  it('opens the stock count screen on its below-minimum view from the low stock tile (plan 1038)', () => {
     fixture.detectChanges()
-    fixture.debugElement.query(By.css('[data-testid="btn-view-low-stock"]')).nativeElement.click()
-    expect(mockRouter.navigate).toHaveBeenCalledWith(
-      ['/inventory'],
-      jasmine.objectContaining({ queryParams: { lowStock: '1' } })
-    )
+    const button = fixture.debugElement.query(By.css('[data-testid="btn-view-low-stock"]')).nativeElement as HTMLElement
+    expect(button.textContent?.trim()).toBe('kpi_low_stock_open')
+    button.click()
+    expect(mockRouter.navigate).toHaveBeenCalledWith(['/inventory/count'], { queryParams: { view: 'below' } })
   })
 
   // --- Change chips ---
@@ -448,6 +498,13 @@ describe('DashboardOverviewComponent', () => {
       expect(has('app-frontdesk-week-card')).toBeFalse()
       expect(has('app-front-desk-checklist-card')).toBeFalse()
       expect(has('app-business-performance')).toBeTrue()
+    })
+
+    it('keeps the price rises card without frontdesk (plan 1038)', () => {
+      modulesOn.set(['ai_create'])
+      fixture.detectChanges()
+      expect(has('app-price-rises-card')).toBeTrue()
+      expect(has('app-frontdesk-week-card')).toBeFalse()
     })
 
     it('hides the diagnosis card without consultant_diag', () => {

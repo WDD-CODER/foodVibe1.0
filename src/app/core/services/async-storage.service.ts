@@ -110,8 +110,7 @@ export class StorageService {
    * Lightweight count (plan 301 M3 / 304 M2) — avoids loading the full collection just
    * to show a dashboard badge. filter mirrors the server's generic.js semantics exactly:
    * 'lowStock' (products, minStockLevel > 0) or 'unapproved' (recipes/dishes,
-   * isApproved !== true) — see kitchen-state.service.ts's lowStockProducts_ and
-   * dashboard-overview.component.ts's prior unapprovedCount_ computed for the source of truth.
+   * isApproved !== true). 'lowStock' means "products with a minimum", not products that run low.
    */
   async count(entityType: string, filter?: 'lowStock' | 'unapproved'): Promise<number> {
     return this.httpAdapter.count(entityType, filter)

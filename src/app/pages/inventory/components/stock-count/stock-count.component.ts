@@ -623,6 +623,8 @@ export class StockCountComponent implements OnInit {
     // Plan 863: `?area=<id>` opens the page on that area.
     const area = this.route_.snapshot?.queryParamMap?.get('area')
     if (area && this.areas_().some((a) => a._id === area)) this.chooseArea(area)
+    // Plan 1038: `?view=below` opens the page on the products under their minimum.
+    if (this.route_.snapshot?.queryParamMap?.get('view') === 'below') this.view_.set('below')
     this.finishAddedProduct_()
   }
 
