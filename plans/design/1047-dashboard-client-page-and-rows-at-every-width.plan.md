@@ -165,6 +165,8 @@ Runs only when `scope-check.mjs --drift` reports `REALITY: drift`.
 - client-page-new — page: client page with no history — change — file: plans/mockups/1047/client-page-new.html — covers: src/app/pages/clients/components/client-profile/** — does: the history panel says that it is empty; every button does what it does today
 - rows-with-fields — page: supplier orders, the sample of the shared rows — change — file: plans/mockups/1047/rows-with-fields.html — covers: src/styles.scss, src/app/pages/inventory/components/reorder/** — does: typing a quantity, saving a draft and sending work as today
 
+Mockups-approved: Human 2026-12-31 — 8f5fdc964363b910
+
 ## Atomic Sub-tasks
 
 - [ ] A1: Give every dashboard card its place on one grid with one gap — `.dashboard-main` becomes a grid of 12 columns (`repeat(12, minmax(0, 1fr))`, gap `--space-4`, `--space-3` on a phone); children take the full line unless named; `.dash-wide` (prices) spans 8 and `.dash-half` (checklists) spans 6 from desktop up, everything takes the full line on tablet and phone. A new `div.dash-side` holds `app-frontdesk-week-card` then `app-diagnosis-card` and stands before `app-price-rises-card`: a 4-column stack on desktop where the last visible card grows, side by side on tablet, stacked on a phone. Keep every `data-tour`, `data-testid` and module condition — dashboard-overview files in scope
