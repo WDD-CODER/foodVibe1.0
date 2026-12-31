@@ -38,7 +38,7 @@ Controls marked "saved event" exist only after the event was saved and opened ag
 | Client link, "היסטוריית שלבים" (saved event) | link or change the client; who moved what and when | client change: owner, consultant | only after data exists |
 | "מקדמה" and "תשלומים" (saved event) | deposit, payment rows, balance | not staff | only after data exists |
 | "סגירת אירוע" (saved event, from "ביצוע") | actual purchases, costs and revenue; "סיים אירוע" locks, "פתח מחדש" unlocks | money and finish: owner, consultant | only after data exists |
-| "הצעת מחיר ללקוח" (saved event) | creates numbered quote versions; copy, WhatsApp, email, download, withdraw | owner, consultant | only after data exists |
+| "הצעת מחיר ללקוח" (saved event) | creates numbered quote versions; copy, WhatsApp, email, download, withdraw | owner | only after data exists |
 | "הערות" (saved event) | dated notes with the writer's name | everybody | only after data exists |
 | "לוגיסטיקה" (saved event, module `event_logistics`) | intake and site-visit checklists, summary for the client | everybody; editing needs logistics rights | only after data exists |
 | "רשימת העמסה" (inside logistics) | what to load, then "החזרה" for what came back | everybody; costs for owner | inside a panel |
