@@ -78,6 +78,11 @@ server/breadcrumbs.md
 docs/brain/component-families.md
 docs/brain/inventory.md
 docs/workflow-kit/manifest.json
+server/routes/ai/operator.js
+server/operator/registry.js
+server/services/operator-tools.js
+server/test/operator-tools.test.js
+src/app/core/services/operator-chat.service.ts
 ```
 
 ## Read Scope
