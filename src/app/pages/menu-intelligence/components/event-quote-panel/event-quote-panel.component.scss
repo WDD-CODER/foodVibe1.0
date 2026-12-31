@@ -67,7 +67,7 @@
   // Plan 1044: on a tablet the six buttons wrap into two lines instead of widening the list.
   @media (min-width: $break-tablet-min) and (max-width: $break-tablet-max) {
     .quote-row-actions {
-      max-inline-size: 8rem;
+      max-inline-size: min(8rem, 100vw);
     }
   }
 

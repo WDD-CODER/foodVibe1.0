@@ -82,7 +82,7 @@
 
   .dietary-note {
     display: inline-block;
-    max-inline-size: 16rem;
+    max-inline-size: min(16rem, 70vw);
     white-space: normal;
     color: var(--color-text-muted);
     font-size: var(--fs-xs);

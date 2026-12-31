@@ -274,13 +274,13 @@
   }
 
   // Plan 1044: a card with rows is a grid with its own gap; a long video note wraps inside its column.
-  .c-rows-card > .detail-card-header {
+  .detail-card:has(> ul) > .detail-card-header {
     margin-block-end: 0;
   }
 
   .venue-video-note {
     display: inline-block;
-    max-inline-size: 16rem;
+    max-inline-size: min(16rem, 70vw);
     white-space: normal;
     overflow-wrap: anywhere;
   }

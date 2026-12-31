@@ -97,6 +97,7 @@ append the path to the scope block above and retry.
 ## Reuse Check
 
 - none — why: the plan adds no component, util, pipe, service or `.c-*` class; it uses the rows piece plan 1041 adds (`.c-rows-card`, `.c-rows`, `.c-rows__*`) and `.c-glass-panel`, `.c-cluster`, `.c-chip`, `.c-num`
+- `.venue-video-note` (the wrap and width rule for a video note, venue page only) — family: list-page — rung: 2 — why: not a voice note; it only wraps the text of one value inside the rows piece — uses: .c-rows__value, .c-rows-card
 
 ## Adopt Check
 
