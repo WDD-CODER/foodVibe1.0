@@ -294,16 +294,6 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 - [ ] A7: Test the rules, the card and the Hebrew requests
 - [ ] A8: Record what the assistant can do now
 
-### Plan 1029 — A corrected assistant answer is used at once, and a handover says why
-- [ ] A1: Make an owner's correction live at once, in the owner's own words
-- [ ] A2: Let a correction win over an older fact that says otherwise
-- [ ] A3: Have the AI say in one word and one sentence why it hands over
-- [ ] A4: Record a handover the AI asked for as the AI's own step
-- [ ] A5: Tell the owner in one sentence why, with a link when information is missing
-- [ ] A6: Tell the person who corrected whether the assistant already uses it
-- [ ] A7: Keep the inbox filter when a chat is opened
-- [ ] A8: Prove it on the page and in the maps
-
 ### Plan 1035 — First-visit tours of the weekly and set-up pages
 - [ ] A1: Anchors of the first pages
 - [ ] A2: Anchors of the other pages
