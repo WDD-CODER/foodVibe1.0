@@ -78,6 +78,7 @@ server/breadcrumbs.md
 docs/brain/component-families.md
 docs/brain/inventory.md
 docs/workflow-kit/manifest.json
+server/routes/ai/operator.js
 ```
 
 ## Read Scope
@@ -194,3 +195,4 @@ STOP for a go only on a `conflict`. Merged plans 1019, 1020, 1021 and 1026 are e
 - behaviour: a reason given with a stage other than "לא נסגר" is left out of the card, as the route drops it. Reverse: `prepare` of E3 in `special-actions.js`
 - behaviour: `checkSendFields` is now `checkSpecialFields`, because it checks both groups
 - done for plan 1026: `fallbackProvider` is in `operatorTurnResponseSchema`, and the `ai-neutral` entry of `docs/brain/component-families.md` names the parts of plans 1021 and 1026
+- approved: `server/routes/ai/operator.js` (the Human, 2026-12-31). The table has `unit_not_convertible: 400`; the open line above is closed.
