@@ -1,6 +1,6 @@
 # Plan 1048 — A change to an event shows in every open window without a reload
 
-Status: draft
+Status: active
 Track: fix
 Depends-on: none
 Caused-by: 872
