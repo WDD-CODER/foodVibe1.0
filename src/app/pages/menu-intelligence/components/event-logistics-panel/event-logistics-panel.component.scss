@@ -98,7 +98,8 @@
 
     @media (min-width: $break-tablet-min) {
       display: grid;
-      grid-template-columns: minmax(10rem, 1fr) auto;
+      grid-template-columns: minmax(10rem, 18rem) max-content;
+      justify-content: start;
       align-items: center;
       column-gap: var(--space-3);
 
@@ -109,7 +110,11 @@
       }
 
       .logistics-status {
-        justify-self: end;
+        justify-self: start;
+      }
+
+      .logistics-row-head {
+        justify-content: flex-start;
       }
     }
   }

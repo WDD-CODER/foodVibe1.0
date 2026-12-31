@@ -29,19 +29,30 @@
     </section>
 
     @if (files_().length > 0) {
-      <ul class="diag-queue__list" data-testid="diag-queue-list">
-        @for (item of files_(); track item.id) {
-          <li class="diag-queue__item" data-testid="diag-queue-item">
-            <span class="diag-queue__name" dir="auto">{{ item.file.name }}</span>
-            <span
-              class="c-chip c-chip--tag"
-              [class.c-chip--green]="item.status === 'done'"
-              [class.c-chip--amber]="item.status === 'skipped'"
-              >{{ statusKey(item.status) | translatePipe }}</span
-            >
+      <div class="c-glass-panel c-rows-card">
+        <ul class="c-rows" [style.--rows-values]="1" data-testid="diag-queue-list">
+          <li class="c-rows__head" aria-hidden="true">
+            <span>{{ 'diag_queue_col_file' | translatePipe }}</span>
+            <span>{{ 'diag_queue_col_status' | translatePipe }}</span>
           </li>
-        }
-      </ul>
+          @for (item of files_(); track item.id) {
+            <li class="c-rows__row" data-testid="diag-queue-item">
+              <span class="c-rows__name" dir="auto">{{ item.file.name }}</span>
+              <span class="c-rows__values">
+                <span class="c-rows__value">
+                  <span class="c-rows__label">{{ 'diag_queue_col_status' | translatePipe }}</span>
+                  <span
+                    class="c-chip c-chip--tag"
+                    [class.c-chip--green]="item.status === 'done'"
+                    [class.c-chip--amber]="item.status === 'skipped'"
+                    >{{ statusKey(item.status) | translatePipe }}</span
+                  >
+                </span>
+              </span>
+            </li>
+          }
+        </ul>
+      </div>
     }
 
     @if (current_(); as current) {

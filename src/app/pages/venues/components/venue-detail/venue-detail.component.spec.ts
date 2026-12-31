@@ -164,6 +164,28 @@ describe('VenueDetailComponent (plan 373: videos and navigation)', () => {
     expect(el.querySelector('.venue-nav')).toBeNull()
   })
 
+  it('draws hours, equipment and videos as rows and sizes only a card that has rows', async () => {
+    const el = await setup({
+      ...BASE,
+      operatingHours: [
+        { days: 'א-ה', time: '09:00-17:00' },
+        { days: 'ו', time: '09:00-13:00' }
+      ],
+      availableInfrastructure: [{ equipmentId: 'במה', availableQuantity: 2 }],
+      videos: [{ url: 'https://youtu.be/one' }]
+    })
+    const rows = Array.from(el.querySelectorAll('ul.c-rows > li.c-rows__row'))
+    const names = rows.map((r) => r.querySelector('.c-rows__name')?.textContent?.trim())
+    expect(rows.length).toBe(4)
+    expect(names).toEqual(jasmine.arrayContaining(['א-ה', 'ו']))
+    expect(el.querySelector('.detail-cards .detail-card:nth-child(2)')?.classList).toContain('c-rows-card')
+  })
+
+  it('keeps the hours card full size when the venue has no hours', async () => {
+    const el = await setup(BASE)
+    expect(el.querySelector('.detail-cards .detail-card:nth-child(2)')?.classList).not.toContain('c-rows-card')
+  })
+
   it('shows Waze and Google Maps links for a saved location', async () => {
     const el = await setup({ ...BASE, location: { lat: 32.0853, lng: 34.7818, accuracy: 15 } })
     const hrefs = Array.from(el.querySelectorAll<HTMLAnchorElement>('.venue-nav a')).map((a) => a.href)
