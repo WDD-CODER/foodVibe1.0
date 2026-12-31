@@ -1,3 +1,5 @@
+@use '../../../../core/styles/breakpoints' as *;
+
 @layer components.reorder {
   :host {
     display: block;
@@ -111,8 +113,20 @@
 
 // The box's field look is .c-input's; here only the width, the alignment, the suggested text and the room for the
 // mark. Outside the layer: .c-input is unlayered and would beat these.
-.reorder__box {
+// Plan 1049: the wrapper carries the width, so the unit sits right beside the field; it gives way in a narrow box.
+.reorder__qty {
   inline-size: min(5.5rem, 100%);
+  min-inline-size: 0;
+}
+
+// The field is wider only while the mark shows.
+.reorder__qty:has(.reorder__box--typed) {
+  inline-size: min(calc(5.5rem + var(--space-12)), 100%);
+}
+
+.reorder__box {
+  inline-size: 100%;
+  min-inline-size: 0;
 
   text-align: end;
 }
@@ -122,15 +136,20 @@
   font-style: italic;
 }
 
-// The box is wider only while the mark shows. The box is LTR inside the RTL page, so its
-// inline start is the side the mark sits on (the page's inline end).
+// The box is LTR inside the RTL page, so its inline start is the side the mark sits on (the page's inline end).
 .reorder__box--typed {
-  inline-size: min(calc(5.5rem + var(--space-12)), 100%);
-
   padding-inline-start: var(--space-12);
 }
 
-// Plan 1047: the field gives way in a narrow box.
-.reorder__qty {
-  min-inline-size: 0;
+// Plan 1049: on a computer the field, the unit and the pack text stay on one line; a long product name wraps.
+@media (min-width: $break-desktop-min) {
+  .reorder__qty-line {
+    flex-wrap: nowrap;
+
+    white-space: nowrap;
+  }
+
+  .reorder__qty {
+    flex-shrink: 0;
+  }
 }

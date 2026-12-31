@@ -9,7 +9,6 @@
     @if (modules.has('events')) {
       <app-business-performance />
     }
-    @if (modules.has('frontdesk')) {}
     <!-- The two short cards share one column beside the prices (plan 1047). -->
     <div class="dash-side c-stack">
       @if (modules.has('frontdesk')) {
@@ -17,9 +16,7 @@
       }
       <app-diagnosis-card />
     </div>
-    @if (modules.has('frontdesk')) {
-      <app-price-rises-card class="dash-wide" />
-    }
+    <app-price-rises-card class="dash-wide" />
     <app-setup-checklist-card class="dash-half" data-tour="dash-setup" />
     @if (modules.has('frontdesk')) {
       <app-front-desk-checklist-card class="dash-half" />

@@ -258,6 +258,20 @@ describe('ProductionUnitsPage', () => {
     expect(row.querySelector('.pu-line-qty')).not.toBeNull()
   })
 
+  it('plan 1049: one unit is one narrow column with equally wide cards', async () => {
+    units.set([unitOf()])
+    const { root } = await open('/production-units/u1')
+    const column = root.querySelector('.pu-column')!
+    expect(column.querySelector('app-page-header')).not.toBeNull()
+    expect(column.querySelector('.pu-card.c-rows-card--fill')).not.toBeNull()
+  })
+
+  it('plan 1049: the list page keeps its width', async () => {
+    units.set([unitOf()])
+    const { root } = await open('/production-units')
+    expect(root.querySelector('.pu-column')).toBeNull()
+  })
+
   it('an unticked event drops out of the merged purchase', async () => {
     units.set([unitOf()])
     const { page, root, redraw } = await open('/production-units/u1')

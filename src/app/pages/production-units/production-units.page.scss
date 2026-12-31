@@ -4,6 +4,11 @@
   display: block;
 }
 
+.pu-column {
+  max-inline-size: var(--page-max-narrow);
+  margin-inline: auto;
+}
+
 .pu-panel {
   display: flex;
   flex-direction: column;

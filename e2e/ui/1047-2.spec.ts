@@ -20,8 +20,9 @@ test('1047-2: the client page keeps its side space and shows the number on hover
     const viewWidth = await page.evaluate(() => document.documentElement.clientWidth)
     for (const panel of await page.locator('.profile-contact, .profile-panels > *').all()) {
       const box = (await panel.boundingBox())!
-      expect(box.x, `left edge at ${width}`).toBeGreaterThanOrEqual(12)
-      expect(viewWidth - box.x - box.width, `right edge at ${width}`).toBeGreaterThanOrEqual(12)
+      // The shared phone gutter is 0.75rem: 11.25px at the app's 15px root size.
+      expect(box.x, `left edge at ${width}`).toBeGreaterThanOrEqual(11)
+      expect(viewWidth - box.x - box.width, `right edge at ${width}`).toBeGreaterThanOrEqual(11)
     }
 
     await page.screenshot({ path: `screens/1047-2-${width}.png`, fullPage: true })
