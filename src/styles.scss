@@ -4383,7 +4383,7 @@ app-page-header .ph.ph--list .ph-end > :not([header-leading]) {
 
   .c-rows--wide .c-rows__values {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(6rem, 1fr));
+    grid-template-columns: var(--rows-wide-cols, repeat(auto-fit, minmax(6rem, 1fr)));
     align-items: stretch;
     gap: var(--space-2);
 
@@ -4455,4 +4455,30 @@ app-page-header .ph.ph--list .ph-end > :not([header-leading]) {
 /* ---- Dashboard cards (plan 1047): a card in a narrow column wraps its heading row instead of squeezing it. ---- */
 .dashboard-main .c-card-head {
   flex-wrap: wrap;
+}
+
+/* ---- Engine: Twelve-column panel grid (plan 1047): every child takes the whole line until its owner gives it a
+   span at a wider width. ---- */
+.c-grid-12 {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+.c-grid-12 > * {
+  grid-column: 1 / -1;
+
+  min-inline-size: 0;
+}
+
+/* ---- Engine: Phone pairs (plan 1047): on a phone, buttons sit two equal ones a line. ---- */
+@media (max-width: $break-phone-max) {
+  .c-phone-pairs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .c-phone-pairs:empty {
+    display: none;
+  }
 }

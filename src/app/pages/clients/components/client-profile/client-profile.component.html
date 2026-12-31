@@ -49,7 +49,7 @@
         </ng-container>
       </app-page-header>
 
-      <section data-tour="client-actions" class="profile-contact c-glass-panel c-cluster">
+      <section data-tour="client-actions" class="profile-contact c-glass-panel c-cluster c-phone-pairs">
         <!-- The number is not written on the page: the shared tooltip shows it. Nothing is ever blocked here. -->
         <a
           class="c-btn-ghost--sm profile-act"
@@ -79,7 +79,7 @@
             <span class="profile-dnc-note">{{ dnc.reason }} · {{ dnc.at | date: 'd.M.yy' }}</span>
           }
         }
-        <span class="profile-contact__end c-cluster">
+        <span class="profile-contact__end c-cluster c-phone-pairs">
           @if (isOwner_()) {
             <button
               data-tour="client-merge"
@@ -117,7 +117,7 @@
         </span>
       </section>
 
-      <div class="profile-panels">
+      <div class="profile-panels c-grid-12">
         @if (isOwner_()) {
           <section class="profile-details c-glass-panel" data-testid="client-details">
             <header class="c-card-head">

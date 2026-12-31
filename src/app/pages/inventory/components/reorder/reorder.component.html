@@ -94,7 +94,11 @@
 
             <ul
               class="c-rows c-rows--wide"
-              [class.reorder__rows--money]="canMoney_()"
+              [style.--rows-wide-cols]="
+                canMoney_()
+                  ? 'repeat(3, minmax(0, 1fr)) minmax(0, 2fr) minmax(0, 1fr)'
+                  : 'repeat(3, minmax(0, 1fr)) minmax(0, 2fr)'
+              "
               [style.--rows-values]="canMoney_() ? 5 : 4"
             >
               <li class="c-rows__head" aria-hidden="true">
@@ -144,7 +148,7 @@
                     </span>
                     <!-- With a supplier picker beside the price, both take a whole line on a phone. -->
                     <span
-                      class="c-rows__value reorder__qty-value"
+                      class="c-rows__value"
                       [class.c-rows__value--full]="canMoney_() && item.line.sources.length > 1"
                     >
                       <label class="c-rows__label" [for]="'reorder-qty-' + item.line.productId">{{

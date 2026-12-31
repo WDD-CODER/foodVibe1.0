@@ -32,18 +32,6 @@
     font-size: var(--fs-xs);
   }
 
-  .profile-panels {
-    display: grid;
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-    gap: var(--space-4);
-  }
-
-  .profile-panels > * {
-    grid-column: 1 / -1;
-
-    min-inline-size: 0;
-  }
-
   .profile-details {
     padding: var(--space-4) var(--space-5);
   }
@@ -74,17 +62,6 @@
 
   .profile-details__tags {
     inline-size: min(16rem, 100%);
-  }
-
-  // With no details panel the history keeps the whole line.
-  @media (min-width: $break-desktop-min) {
-    .profile-panels > .profile-details {
-      grid-column: span 4;
-    }
-
-    .profile-panels > .profile-details ~ .profile-timeline {
-      grid-column: span 8;
-    }
   }
 
   @media (min-width: $break-tablet-min) and (max-width: $break-tablet-max) {
@@ -131,31 +108,32 @@
     }
 
     // A closed panel keeps no space under its heading.
-    .profile-details:not(:has(.profile-details__body--open)) .c-card-head {
+    .profile-details:not(:has(.profile-details__body--open)) > header {
       margin-block-end: 0;
     }
   }
 }
 
-// Phone: call and WhatsApp as two equal buttons, then a line and the two others. Outside the layer: .c-cluster is
-// unlayered and would beat these.
-@media (max-width: $break-phone-max) {
-  .profile-contact,
-  .profile-contact__end {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+// Outside the layer: the grid and cluster engines are unlayered and would beat these.
+// With no details panel the history keeps the whole line.
+@media (min-width: $break-desktop-min) {
+  .profile-panels > .profile-details {
+    grid-column: span 4;
   }
 
+  .profile-panels > .profile-details ~ .profile-timeline {
+    grid-column: span 8;
+  }
+}
+
+// Phone: call and WhatsApp as two equal buttons, then a line and the two others (.c-phone-pairs).
+@media (max-width: $break-phone-max) {
   .profile-contact__end {
     grid-column: 1 / -1;
 
     margin: 0;
     padding-block-start: var(--space-2);
     border-block-start: 1px solid var(--border-row);
-  }
-
-  .profile-contact__end:empty {
-    display: none;
   }
 
   .profile-contact__end > :only-child,

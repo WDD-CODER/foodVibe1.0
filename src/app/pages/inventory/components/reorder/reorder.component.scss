@@ -1,4 +1,3 @@
-@use '../../../../core/styles/breakpoints' as *;
 @layer components.reorder {
   :host {
     display: block;
@@ -131,7 +130,7 @@
   padding-inline-start: var(--space-12);
 }
 
-// Plan 1047: the field gives way in a narrow box, and on a tablet the quantity box is twice as wide as the others.
+// Plan 1047: the field gives way in a narrow box.
 .reorder__qty {
   min-inline-size: 0;
   max-inline-size: 100%;
@@ -140,14 +139,4 @@
 .reorder__box,
 .reorder__box--typed {
   max-inline-size: 100%;
-}
-
-@media (min-width: $break-tablet-min) and (max-width: $break-tablet-max) {
-  .reorder__card .c-rows__values {
-    grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 2fr);
-  }
-
-  .reorder__card .reorder__rows--money .c-rows__values {
-    grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 2fr) minmax(0, 1fr);
-  }
 }

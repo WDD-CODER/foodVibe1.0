@@ -11,27 +11,13 @@
 
 // Plan 1047: every card has its place on one grid of 12 columns with one gap. A card takes the whole line unless it
 // is named here; an empty card host (Angular comments do not count) keeps no place.
-.dashboard-main {
-  display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  gap: var(--space-4);
-}
-
-.dashboard-main > * {
-  grid-column: 1 / -1;
-
-  min-inline-size: 0;
-}
-
 .dashboard-main > :empty,
 .dash-side > :empty {
   display: none;
 }
 
 .dash-side {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
+  --stack-gap: var(--space-4);
 }
 
 .dash-side > * {
@@ -384,9 +370,12 @@
 @media (max-width: $break-phone-max) {
   .dashboard-overview,
   .dashboard-main,
-  .dash-side,
   .kpi-grid {
     gap: var(--space-3);
+  }
+
+  .dash-side {
+    --stack-gap: var(--space-3);
   }
 
   .activity-section {

@@ -1,7 +1,7 @@
 <div class="dashboard-overview" dir="rtl">
   <h1 class="visually-hidden">{{ 'dashboard' | translatePipe }}</h1>
 
-  <main class="dashboard-main">
+  <main class="dashboard-main c-grid-12">
     <app-front-desk-status-banner />
     @if (needsOpeningDetails_()) {
       <app-opening-details-banner />
@@ -11,7 +11,7 @@
     }
     @if (modules.has('frontdesk')) {}
     <!-- The two short cards share one column beside the prices (plan 1047). -->
-    <div class="dash-side">
+    <div class="dash-side c-stack">
       @if (modules.has('frontdesk')) {
         <app-frontdesk-week-card />
       }
