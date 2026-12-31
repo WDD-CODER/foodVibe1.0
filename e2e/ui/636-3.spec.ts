@@ -29,6 +29,8 @@ test('636-3: with one counted row, "סיום ספירה" shows "הספירה נ�
     await row.locator('app-counter input').fill('2')
     await row.locator('app-counter input').press('Enter')
     await page.getByTestId('stk-finalize').click()
+    // Plan 1039: finishing asks once before it closes the count.
+    await page.locator('app-confirm-modal').getByRole('button', { name: 'סיום ספירה' }).click()
     await expect(page.getByText('הספירה נסגרה')).toBeVisible()
     await page.screenshot({ path: 'screens/636-3.png' })
   } finally {
