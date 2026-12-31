@@ -128,4 +128,5 @@ Runs only when `scope-check.mjs --drift` reports `REALITY: drift`.
 - Plan's `ng test` command (4 specs) → exit 0, `TOTAL: 153 SUCCESS`; `platform-dashboard.page.spec.ts` → `TOTAL: 32 SUCCESS`; `node --test scripts/test/style-711.test.mjs` → pass 3, fail 0.
 - `pnpm run build` → exit 0 (budget warnings only). `pnpm run lint` and `test:ci` are left to the gate.
 - B3: before the change, a temporary spec (removed again) drew the finished count at 390px: every row name and first value box ended at 367px and the empty total-row element computed to `display: none`. The offset the walk saw did not reproduce there; the empty element is now not rendered on a phone, which changes nothing in that measurement. The Human card checks it.
+- B1: the cap is written `max-inline-size: min(32rem, 100%)`, as the sibling `.ai-shot` rule does (the kit check refuses a new fixed page width).
 - B2: only the label and price depend on there being a price; the supplier picker stays.

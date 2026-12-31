@@ -67,7 +67,7 @@
     gap: var(--space-1);
 
     min-inline-size: 0;
-    max-inline-size: 32rem;
+    max-inline-size: min(32rem, 100%);
   }
 
   .ai-shot__prompt {

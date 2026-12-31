@@ -58,11 +58,11 @@
     display: grid;
     grid-template-columns: subgrid;
     grid-column: 1 / -1;
+    align-items: center;
   }
 }
 
 .pu-event {
-  align-items: center;
   min-block-size: 2rem;
   cursor: pointer;
 }

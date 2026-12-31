@@ -77,7 +77,7 @@ describe('PlatformAiShotsComponent (plan 600)', () => {
     expect(body.flexGrow).toBe('0')
     // Plan 1046: a short text takes only its own width, so no gap is left before the button.
     expect(body.flexBasis).toBe('auto')
-    expect(body.maxInlineSize).toBe('512px')
+    expect(el.querySelector('.ai-shot__body')!.getBoundingClientRect().width).toBeLessThan(300)
   })
 
   it('promote calls the service and reloads both lists', async () => {
