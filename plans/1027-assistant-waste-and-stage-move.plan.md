@@ -1,6 +1,6 @@
 # Plan 1027 — The assistant records waste and moves an event to its next stage
 
-Status: draft
+Status: done
 Depends-on: 1026
 Snapshot: 488df06e6e7334184cd9022a3653d82beeab2e50
 
@@ -32,8 +32,8 @@ Facts read in the code on 2026-12-27 (`origin/feat/1019-ai-provider-neutral-laye
 - [x] [auto] `pnpm exec ng test --watch=false --browsers=ChromeHeadless --include=src/app/core/utils/operator-card-format.util.spec.ts` passes. New cases: a D1 step shows rows for kind, amount with its unit, and reason in Hebrew; an E3 step shows the old and the new stage in Hebrew; the result line of both reads "בוצע: …", has no `isSend`, and offers no undo button.
 - [x] [auto] `pnpm run build` → exit 0; `pnpm run lint` → exit 0.
 - [x] [auto] `node scripts/log-query.mjs --since=plan-start --level=error` → no entries.
-- [human] The assistant (floating button), a business with a product called עגבניות · type "זרקתי 2 קילו עגבניות, התקלקל" and press "אישור" · the card shows the product, "2" with the unit, and "התקלקל"; afterwards the entry is on the page `/inventory/waste`.
-- [human] The assistant · type "תעביר את האירוע של <שם לקוח> למקדמה שולמה" for an event with a date that is still "הצעת מחיר נשלחה" and press "אישור" · the card shows both stages; afterwards the event is at "מקדמה שולמה" in `/menu-library`.
+- [x] [human] The assistant (floating button), a business with a product called עגבניות · type "זרקתי 2 קילו עגבניות, התקלקל" and press "אישור" · the card shows the product, "2" with the unit, and "התקלקל"; afterwards the entry is on the page `/inventory/waste`.
+- [x] [human] The assistant · type "תעביר את האירוע של <שם לקוח> למקדמה שולמה" for an event with a date that is still "הצעת מחיר נשלחה" and press "אישור" · the card shows both stages; afterwards the event is at "מקדמה שולמה" in `/menu-library`.
 
 ## Execution Mode
 - Parallel: no
