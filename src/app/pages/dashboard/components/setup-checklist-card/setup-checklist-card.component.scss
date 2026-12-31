@@ -3,7 +3,7 @@
 
 @layer components.setup-checklist-card {
   :host {
-    display: block;
+    display: grid;
   }
 
   .setup-card {

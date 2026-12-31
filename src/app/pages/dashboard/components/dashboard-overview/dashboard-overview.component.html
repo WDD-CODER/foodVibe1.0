@@ -10,13 +10,13 @@
       <app-business-performance />
     }
     @if (modules.has('frontdesk')) {
-      <app-frontdesk-week-card />
-      <app-price-rises-card />
+      <app-frontdesk-week-card class="dash-small" />
+      <app-price-rises-card class="dash-wide" />
     }
-    <app-diagnosis-card />
-    <app-setup-checklist-card data-tour="dash-setup" />
+    <app-diagnosis-card class="dash-small" />
+    <app-setup-checklist-card class="dash-half" data-tour="dash-setup" />
     @if (modules.has('frontdesk')) {
-      <app-front-desk-checklist-card />
+      <app-front-desk-checklist-card class="dash-half" />
     }
     <section class="kpi-grid">
       <!-- Total Products -->

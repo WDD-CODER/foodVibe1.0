@@ -4,25 +4,32 @@
     display: block;
   }
 
-  .profile-head,
-  .profile-details {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-3);
-
-    margin-block-end: var(--space-4);
-    padding: var(--space-4);
+  // Under the name, on its own line inside the title, so a long list of tags wraps instead of being cut.
+  .profile-chips {
+    white-space: normal;
   }
 
-  .profile-name {
-    margin: 0;
-    font-size: var(--fs-lg);
+  .profile-contact {
+    margin-block: var(--space-3) var(--space-4);
+    padding: var(--space-2) var(--space-4);
+  }
+
+  .profile-contact__end {
+    margin-inline-start: auto;
+  }
+
+  // A small button or link with an icon beside its words.
+  .profile-act {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-1);
+
+    text-decoration: none;
   }
 
   .profile-phone {
     color: var(--color-text-muted);
-    text-align: end;
-    align-self: flex-start;
   }
 
   .profile-dnc-note {
@@ -30,9 +37,32 @@
     font-size: var(--fs-xs);
   }
 
+  .profile-panels {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: stretch;
+    gap: var(--space-4);
+  }
+
+  .profile-details {
+    flex: 1 1 18rem;
+    max-inline-size: 100%;
+
+    padding: var(--space-4) var(--space-5);
+  }
+
+  // Phone only: the toggle that opens and closes the body.
+  .profile-details .profile-details__toggle {
+    display: none;
+  }
+
+  .profile-timeline {
+    flex: 2 1 30rem;
+  }
+
   .profile-details__list {
     display: grid;
-    grid-template-columns: minmax(6rem, max-content) 1fr;
+    grid-template-columns: minmax(6rem, max-content) minmax(0, 1fr);
     gap: var(--space-2) var(--space-4);
     margin: 0;
 
@@ -49,39 +79,12 @@
     white-space: pre-wrap;
   }
 
-  .profile-details__toggle {
-    display: none;
-    align-self: flex-start;
-  }
-
-  .profile-details__body {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-3);
-  }
-
-  .profile-timeline__title {
-    margin-block: 0 var(--space-2);
-  }
-
-  .timeline-list {
-    --list-cols: auto minmax(0, 1fr) auto;
-  }
-
-  .timeline-main {
-    flex-wrap: wrap;
-    gap: var(--space-2);
+  .profile-details__tags {
+    max-inline-size: 16rem;
   }
 
   .timeline-note {
     white-space: pre-wrap;
-  }
-
-  .timeline-meta {
-    white-space: nowrap;
-    font-variant-numeric: tabular-nums;
-    color: var(--color-text-muted);
-    font-size: var(--fs-xs);
   }
 
   .profile-state {
@@ -99,8 +102,14 @@
   }
 
   @media (max-width: $break-phone-max) {
-    .profile-details__toggle {
+    .profile-act {
+      min-block-size: var(--tap);
+    }
+
+    .profile-details .profile-details__toggle {
       display: inline-flex;
+
+      min-inline-size: var(--tap);
     }
 
     .profile-details__body:not(.profile-details__body--open) {

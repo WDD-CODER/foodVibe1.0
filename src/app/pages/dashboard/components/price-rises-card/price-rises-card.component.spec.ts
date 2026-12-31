@@ -87,6 +87,12 @@ describe('PriceRisesCardComponent', () => {
     expect(row.textContent).not.toContain('←')
   })
 
+  it('fills its place and boxes no single value (plan 1045)', async () => {
+    await setup(Promise.resolve([rise('p1')]))
+    expect(card()?.classList).toContain('c-rows-card--fill')
+    expect(el().querySelector('.c-rows__value--boxed')).toBeNull()
+  })
+
   it('heads the list with one line of six column titles (plan 1041)', async () => {
     await setup(Promise.resolve([rise('p1'), rise('p2')]))
     const heads = el().querySelectorAll('ul.c-rows .c-rows__head')

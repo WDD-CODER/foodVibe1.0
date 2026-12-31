@@ -5297,6 +5297,12 @@
     "event_dietary_col_kind": "סוג",
     "event_dietary_col_guests": "אורחים",
     "event_dietary_col_note": "הערה",
-    "event_dietary_col_actions": "פעולות"
+    "event_dietary_col_actions": "פעולות",
+    "client_col_name": "שם",
+    "client_col_kind": "סוג",
+    "client_col_stage": "שלב",
+    "client_col_event_date": "מועד האירוע",
+    "client_col_recorded": "נרשם",
+    "client_source_manual": "הוזן ידנית"
   }
 }

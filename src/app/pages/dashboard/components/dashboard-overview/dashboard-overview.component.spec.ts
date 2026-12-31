@@ -158,6 +158,22 @@ describe('DashboardOverviewComponent', () => {
     expect(headings[0].textContent?.trim()).toBe('dashboard')
   })
 
+  it('sets the width class on every card, so the cards share lines (plan 1045)', () => {
+    fixture.detectChanges()
+    const host = fixture.nativeElement as HTMLElement
+    for (const selector of [
+      'app-frontdesk-week-card.dash-small',
+      'app-diagnosis-card.dash-small',
+      'app-price-rises-card.dash-wide',
+      'app-setup-checklist-card.dash-half',
+      'app-front-desk-checklist-card.dash-half'
+    ]) {
+      expect(host.querySelector(`.dashboard-main > ${selector}`))
+        .withContext(selector)
+        .not.toBeNull()
+    }
+  })
+
   // --- Lifecycle ---
 
   it('should create', () => {

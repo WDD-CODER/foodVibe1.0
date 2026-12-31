@@ -2,7 +2,7 @@
 
 @layer components.front-desk-checklist-card {
   :host {
-    display: block;
+    display: grid;
   }
 
   .fd-card {
