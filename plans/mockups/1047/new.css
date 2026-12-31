@@ -1,0 +1,143 @@
+/* Mockups for the breakpoint fix (next plan). app.css is the app's own compiled stylesheet; this file holds the local
+   styles of the cards as they are today, then what the plan changes (from "NEW" on). */
+body { margin: 0; background: var(--bg-body); color: var(--color-text-main); font-family: var(--font-sans); }
+svg.i { inline-size: 18px; block-size: 18px; flex-shrink: 0; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+svg.i--s { inline-size: 16px; block-size: 16px; }
+.defs { display: none; }
+
+/* The app's frame, simplified: it does not change. */
+.mk-top { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-2) var(--space-4); background: var(--bg-glass-strong); border-block-end: 1px solid var(--border-default); font-size: var(--fs-sm); }
+.mk-nav { display: flex; align-items: center; gap: var(--space-4); color: var(--color-text-muted); }
+.mk-nav b { padding: var(--space-1) var(--space-3); border-radius: var(--radius-md); background: var(--color-primary); color: #fff; }
+.mk-bottom { display: none; }
+
+/* As today */
+.act { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-1); text-decoration: none; }
+.muted { color: var(--color-text-muted); font-size: var(--fs-sm); }
+.perf__bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.perf__title { margin: 0; margin-inline-end: auto; font-size: var(--fs-lg); font-weight: var(--fw-semibold); }
+.perf__cards { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.perf__lead { grid-column: span 2; align-content: space-between; }
+.panel { padding: var(--space-4) var(--space-5); min-inline-size: 0; }
+.funnel { --list-cols: minmax(5.5rem, 9rem) minmax(0, 1fr) 2rem; }
+.upcoming { --list-cols: auto minmax(0, 1fr) auto; }
+.track { display: block; inline-size: 100%; block-size: 0.5rem; background: var(--border-default); border-radius: var(--radius-full); }
+.bar { display: block; block-size: 100%; background: var(--color-primary); border-radius: var(--radius-full); }
+.is-on { background: var(--color-primary); color: #fff; }
+.activity b { font-size: var(--fs-base); font-weight: var(--fw-medium); }
+.guests { display: inline-flex; align-items: center; gap: var(--space-1); }
+.meta { flex-wrap: wrap; gap: var(--space-1) var(--space-2); }
+.kpi > article { grid-template-rows: auto auto 1fr auto; }
+.kpi-foot { grid-row: 4; display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-2); margin-block-start: var(--space-2); padding-block-start: var(--space-3); border-block-start: 1px dashed var(--border-default); }
+.activity { --list-cols: auto auto minmax(0, 1fr) auto; }
+.check { display: flex; align-items: center; gap: var(--space-2); font-size: var(--fs-sm); font-weight: var(--fw-semibold); min-block-size: 1.75rem; }
+.check svg { color: var(--border-strong); }
+.check--done { color: var(--color-text-muted); font-weight: inherit; }
+.check--done svg { color: var(--color-success); }
+.checks { display: grid; gap: var(--space-2) var(--space-5); margin: 0; padding: 0; list-style: none; }
+.ph { display: flex; align-items: center; gap: var(--space-2); }
+.ph h1 { margin: 0; font-size: var(--fs-xl); line-height: var(--lh-normal); }
+.ph .c-btn-primary { margin-inline-start: auto; white-space: nowrap; }
+.back { display: grid; place-content: center; flex-shrink: 0; inline-size: 2.25rem; block-size: 2.25rem; color: var(--color-primary); background: var(--bg-glass); border: 1px solid color-mix(in srgb, var(--color-primary) 30%, transparent); border-radius: var(--radius-full); }
+.dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: var(--space-2) var(--space-4); margin: 0; font-size: var(--fs-base); align-items: center; }
+.dl dt { color: var(--color-text-muted); }
+.dl dd { margin: 0; overflow-wrap: anywhere; }
+.tags { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); max-inline-size: 16rem; padding: var(--space-2) var(--space-3); border: 1px solid var(--border-default); border-radius: var(--radius-md); background: var(--bg-glass-strong); }
+.empty { display: grid; justify-items: center; gap: var(--space-2); padding: var(--space-5); color: var(--color-text-muted); font-size: var(--fs-sm); }
+.qty { inline-size: 4.5rem; padding: var(--space-1) var(--space-2); border: 1px solid var(--border-default); border-radius: var(--radius-sm); background: var(--bg-glass-strong); text-align: center; }
+
+/* ==== NEW ==== */
+
+/* Dashboard: one grid of 12 columns and one gap for every card, the numbers on top included. */
+.dash { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--space-4); max-inline-size: 75rem; margin-inline: auto; padding: var(--page-gutter); }
+.dash > * { grid-column: 1 / -1; min-inline-size: 0; }
+.dash .c-card-head { flex-wrap: wrap; }
+.perf__cards, .kpi { gap: var(--space-4); }
+.dash > .d-half { grid-column: span 6; }
+.dash > .d-wide { grid-column: span 8; }
+/* The two short cards share one column beside the prices, so neither is stretched empty. */
+.dash > .d-side { grid-column: span 4; display: flex; flex-direction: column; gap: var(--space-4); }
+.d-side > * { flex: 0 0 auto; }
+.d-side > :last-child { flex: 1 1 auto; }
+/* No prices card: the two short cards share the whole line. */
+.dash > .d-side--alone { grid-column: 1 / -1; flex-direction: row; align-items: stretch; }
+.d-side--alone > * { flex: 1 1 0; min-inline-size: 0; }
+.d-side--alone > :last-child { flex: 2 1 0; min-inline-size: 0; }
+.kpi { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.checks--two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+/* Rows inside a card that fills its place: the columns share the whole width evenly, no empty side. */
+.c-rows-card--fill .c-rows { justify-content: space-between; }
+.c-rows__name { text-decoration: none; color: inherit; }
+a.c-rows__name { color: var(--color-primary); }
+
+/* Cards of rows one under another: the page is the narrow frame (c-page--narrow), and every card fills it. */
+.rows-group { display: grid; gap: var(--space-4); }
+.rows-group > .c-rows-card { justify-self: stretch; inline-size: auto; }
+.rows-group .c-rows { justify-content: space-between; }
+
+/* Client page: the shared page frame (c-page) gives it the side space it lacks today. */
+.contact { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); padding: var(--space-2) var(--space-4); }
+.contact__end { display: flex; gap: var(--space-2); margin-inline-start: auto; }
+/* The phone number is not on the page: the app's shared tooltip shows it on hover or keyboard focus of the call button. */
+.contact { position: relative; z-index: 1; }
+.has-tip { position: relative; }
+.tip { display: none; position: absolute; bottom: calc(100% + 0.5rem); left: 50%; transform: translateX(-50%); inline-size: max-content; padding: 0.375rem 0.625rem; color: var(--color-text-main); font-size: var(--fs-xs); line-height: 1.4; background: var(--bg-glass-dense); border: 1px solid var(--border-default); border-radius: var(--radius-sm); box-shadow: var(--shadow-card); pointer-events: none; }
+.tip::after { content: ''; position: absolute; top: 100%; left: 50%; transform: translateX(-50%); border: 5px solid transparent; border-top-color: var(--border-default); }
+.has-tip:hover > .tip, .has-tip:focus-visible > .tip { display: block; }
+.client-panels { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--space-4); }
+.client-panels > :first-child { grid-column: span 4; }
+.client-panels > :last-child { grid-column: span 8; }
+.toggle { display: none; }
+
+@media (max-width: 1023px) {
+  .mk-nav span { display: none; }
+  .perf__cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .dash > .d-half, .dash > .d-wide, .dash > .d-side, .dash > .d-list { grid-column: 1 / -1; }
+  .dash > .d-side { flex-direction: row; align-items: stretch; }
+  .d-side > *, .d-side > :last-child { flex: 1 1 0; min-inline-size: 0; }
+  .d-list .checks { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .kpi { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .client-panels > :first-child, .client-panels > :last-child { grid-column: 1 / -1; }
+  .dl--pairs { grid-template-columns: max-content minmax(0, 1fr) max-content minmax(0, 1fr); }
+}
+
+/* Tablet: shared rows with fields keep the stacked form, five equal boxes a line. */
+@media (min-width: 600px) and (max-width: 1023px) {
+  .c-rows--wide .c-rows__values { display: grid; align-items: stretch; grid-template-columns: 1fr 1fr 1fr 2fr 1fr; gap: var(--space-2); }
+  .c-rows--wide .c-rows__value { flex-wrap: wrap; align-content: start; row-gap: 0; padding: var(--space-1) var(--space-2); border-radius: var(--radius-sm); background: var(--bg-muted); }
+  .c-rows--wide .c-rows__value:empty { display: none; }
+  .c-rows--wide .c-rows__value > .c-rows__label { flex: 0 0 100%; }
+}
+
+@media (max-width: 599px) {
+  .mk-nav { display: none; }
+  .mk-bottom { display: flex; justify-content: space-around; position: sticky; inset-block-end: 0; padding: var(--space-3) var(--space-2); background: var(--bg-glass-strong); border-block-start: 1px solid var(--border-default); color: var(--color-text-muted); font-size: var(--fs-xs); }
+  .mk-bottom b { color: var(--color-primary); }
+  .dash { gap: var(--space-3); }
+  .perf__cards, .kpi { gap: var(--space-3); grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dash > .d-half, .dash > .d-list { grid-column: 1 / -1; }
+  .dash > .d-side { flex-direction: column; gap: var(--space-3); }
+  .d-side > *, .d-side > :last-child { flex: 0 0 auto; }
+  .panel, .c-rows-card { padding: var(--space-4); }
+  .d-list .checks { grid-template-columns: minmax(0, 1fr); }
+  .kpi-foot > * { flex: 1 1 100%; white-space: normal; min-block-size: var(--tap); }
+  .activity { --list-cols: auto minmax(0, 1fr) auto; }
+  .activity .kind { display: none; }
+
+  /* Values: two equal boxes a line, the label above its value. An odd first value takes the whole line. */
+  .c-rows .c-rows__values { display: grid; align-items: stretch; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); }
+  .c-rows__value { flex-wrap: wrap; align-content: start; column-gap: var(--space-1); row-gap: 0; }
+  .c-rows__value > .c-rows__label { flex: 0 0 100%; }
+  .c-rows__value:first-child:nth-last-child(odd) { grid-column: 1 / -1; }
+
+  .ph { flex-wrap: wrap; }
+  .contact { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); padding: var(--space-3) var(--space-4); }
+  .contact .act { min-block-size: var(--tap); }
+  .contact__end { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 0; padding-block-start: var(--space-2); border-block-start: 1px solid var(--border-row); }
+  .toggle { display: inline-flex; min-inline-size: var(--tap); }
+  .dl--pairs { grid-template-columns: max-content minmax(0, 1fr); }
+  .dl-closed { display: none; }
+  .details .c-card-head { margin-block-end: 0; }
+  .details .act { min-block-size: var(--tap); }
+}
