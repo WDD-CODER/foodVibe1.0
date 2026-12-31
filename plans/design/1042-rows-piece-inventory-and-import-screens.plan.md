@@ -231,3 +231,8 @@ Plan 1041 lands first; its `.c-rows*` block in `src/styles.scss` is expected and
 - This Chrome reports `flex-start` as `flow-start`, so the two `justify-content` specs compare with a probe element styled `flex-start`.
 - A2 value 4 and A4 value 3 wrap their controls in a `.c-cluster` span instead of the new classes `.reorder__order` / `.stock-ai__choice`: kit-checks rejects both (not in Reuse Check, and equal to each other), and a layered rule loses to `.c-rows__value` anyway.
 - The three new maximum widths are written `min(N, 100%)` (the form `table-sheet` and `waitlist-drawer` use): they bound one box, not a page, and the bare number counts as `page-local-width` debt.
+
+### Retry (orch-builder, 2026-12-31, finding undone-1)
+- `pnpm run build` → exit 0.
+- `pnpm exec eslint` on the branch's 10 changed `.ts` / `.html` files under `src/app/` → exit 0.
+- The whole `pnpm run lint` and `pnpm run test:ci` are gate suites: a builder does not run them; the gate does.
