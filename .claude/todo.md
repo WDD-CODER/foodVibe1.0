@@ -316,15 +316,6 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 - [ ] A3: Switch the tours on
 - [ ] A4: The `[ui]` tests
 
-### Plan 1039 — Ask before a stock count is closed, and say plainly that a client merge is final
-- [ ] A1: Ask once before a stock count is closed, because a closed count cannot be changed
-- [ ] A2: Tell the truth in the merge question: the client is deleted and cannot be restored
-- [ ] A3: Make the guide pages of both screens match
-
-### Plan 1040 — The client quote panel shows only to the owner, who alone may use it
-- [ ] A1: Render the quote panel only for the owner, the one role the server lets use it
-- [ ] A2: Correct the event guide page: the quote panel belongs to the owner alone
-
 ### Plan 1041 — One shared rows piece: the values sit beside the name, first on two dashboard cards
 - [ ] A1: Add the shared rows classes, so a name and its values are drawn one way everywhere
 - [ ] A2: Move the price rises card onto the shared rows
@@ -371,3 +362,13 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 - [ ] B2: Hide the price label when a reorder line has no price
 - [ ] B3: Line up the stock count total row on a phone
 - [ ] B4: Keep each event's date and guest count beside its name
+
+### Plan 1047 — The dashboard, the client page and the shared rows look right at every screen width
+- [ ] A1: Give every dashboard card its place on one grid with one gap
+- [ ] A2: Leave no hole when a dashboard card is missing
+- [ ] A3: Make the numbers and event panels follow the same grid
+- [ ] A4: Fill the checklist and week cards with their content
+- [ ] A5: Spread a rows table over its whole card and even out the phone boxes
+- [ ] A6: Give the client page its side margins and the approved panels
+- [ ] A7: Make the supplier order cards equally wide and centred
+- [ ] A8: Prove the layout at seven widths and update the guides
