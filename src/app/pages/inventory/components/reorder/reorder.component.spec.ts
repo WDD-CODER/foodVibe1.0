@@ -179,7 +179,7 @@ describe('ReorderComponent', () => {
     await setup([counted('p1', 4), counted('p2', 9)])
     const field = q('reorder-qty')!
     const wrapper = field.parentElement!
-    expect(wrapper.parentElement!.classList).toContain('reorder__qty-line')
+    expect(wrapper.nextElementSibling?.classList).toContain('c-note')
     expect(Math.abs(wrapper.getBoundingClientRect().width - field.getBoundingClientRect().width)).toBeLessThanOrEqual(1)
   })
 
