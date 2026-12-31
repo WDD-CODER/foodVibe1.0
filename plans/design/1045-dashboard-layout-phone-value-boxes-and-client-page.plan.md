@@ -83,6 +83,9 @@ Writing outside the scope requires explicit consent: STOP, name the file and the
 ## Reuse Check
 
 - `.c-rows-card--fill` (modifier of the plan 1041 rows card) — family: engine-classes — rung: 3 — why: a rows card that shares a line must take the height and width of its place instead of shrinking to its content — uses: .c-rows-card
+- `.dash-small`, `.dash-wide`, `.dash-half` (dashboard page only: the width a card asks for in a shared line) — family: list-page — rung: 2 — why: they only place existing cards on one page — uses: .c-glass-panel
+- `.profile-chips`, `.profile-contact`, `.profile-contact__end`, `.profile-panels`, `.profile-timeline`, `.profile-details__tags` (client page only: where the existing pieces sit) — family: list-page — rung: 2 — why: page layout around the shared header, panels and rows — uses: .c-glass-panel, .c-cluster, .c-rows-card
+- `.profile-act` (client page only: icon beside the words on a small button, with the phone touch height) — family: engine-classes — rung: 2 — why: the small ghost button sets no icon gap or touch height — uses: .c-btn-ghost--sm
 
 ## Adopt Check
 

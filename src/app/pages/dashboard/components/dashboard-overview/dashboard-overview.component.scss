@@ -15,7 +15,8 @@
 }
 
 // Plan 1045: cards share a line when they fit; a card with no partner grows to the full width. No
-// `min-inline-size: 0` on the items, so a card wraps rather than being squeezed.
+// `min-inline-size: 0` on the items, so a card wraps rather than being squeezed. `inline-size` only caps how far an
+// item's own content may force it wide (no sideways scroll); the flex basis sets the width.
 .dashboard-main {
   display: flex;
   flex-direction: row;
@@ -27,7 +28,7 @@
 
 .dashboard-main > * {
   flex: 1 1 100%;
-  max-inline-size: 100%;
+  inline-size: 100%;
 }
 
 .dashboard-main > .dash-small {

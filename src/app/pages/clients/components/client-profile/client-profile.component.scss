@@ -46,7 +46,6 @@
 
   .profile-details {
     flex: 1 1 18rem;
-    max-inline-size: 100%;
 
     padding: var(--space-4) var(--space-5);
   }
@@ -80,7 +79,7 @@
   }
 
   .profile-details__tags {
-    max-inline-size: 16rem;
+    inline-size: min(16rem, 100%);
   }
 
   .timeline-note {
