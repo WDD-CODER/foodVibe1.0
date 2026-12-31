@@ -366,3 +366,9 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 - [ ] A6: Keep the invoice batch controls beside their headings
 - [ ] A7: Keep the assistant steps from spreading across the screen
 - [ ] A8: Keep the inbox booking details beside the client
+
+### Plan 1045 — Dashboard cards share lines, phone values are boxed, and the client page follows the detail-page rule
+- [ ] A1: Box every value of a row on a phone
+- [ ] A2: Let a rows card fill its place
+- [ ] A3: Make dashboard cards share lines and stretch the lonely one
+- [ ] A4: Rebuild the client page on the detail-page rule
