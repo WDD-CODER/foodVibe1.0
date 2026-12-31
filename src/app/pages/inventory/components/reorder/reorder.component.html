@@ -174,9 +174,9 @@
                     </span>
                     @if (canMoney_()) {
                       <span class="c-rows__value">
-                        <span class="c-rows__label">{{ 'reorder_col_price' | translatePipe }}</span>
                         <!-- Plan 935 (F-039): each line's own price, to a money role only. -->
                         @if (canMoney_() && item.cost !== null && item.qty > 0) {
+                          <span class="c-rows__label">{{ 'reorder_col_price' | translatePipe }}</span>
                           <span class="c-note" dir="ltr" data-testid="reorder-line-price">{{ money(item.cost) }}</span>
                         }
                         <!-- The picker lists each supplier's price, so only a money role gets it. -->
