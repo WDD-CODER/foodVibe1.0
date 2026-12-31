@@ -112,11 +112,11 @@ Runs only when `scope-check.mjs --drift` reports `REALITY: drift`.
 
 ## Atomic Sub-tasks
 
-- [ ] C1: Make the order quantity look like a field, with its unit beside it — append after the plan 1047 rows rules in `src/styles.scss`: `.c-rows__value .c-input:not(:focus)` gets `background: var(--bg-pure)` and `border-color: var(--border-default)`. In reorder's stylesheet give the wrapper `.reorder__qty` the width (`5.5rem`, or `calc(5.5rem + var(--space-12))` when it holds `.reorder__box--typed`, never wider than its box) and let the field fill it; from desktop width up the field, the unit and the pack text stay on one line and a long product name wraps instead — `src/styles.scss`, reorder files in scope
-- [ ] C2: Give a row name that is a link the app's colour — append in `src/styles.scss` `a.c-rows__name { color: var(--color-primary); text-decoration: none; }` with an underline on hover — `src/styles.scss`
-- [ ] C3: Make the production unit cards equally wide in one centred column — on `/production-units/:id` the title, event chips, tabs, cards, total and "לבדיקה" share one column of `--page-max-narrow`, centred; the supplier cards and the preparation cards get `c-rows-card--fill`. The list page `/production-units` keeps its width — production-units files in scope
-- [ ] C4: Show the price rises card to every business, as main does — remove the front desk condition around `app-price-rises-card` (keep `class="dash-wide"`) and the empty `@if (modules.has('frontdesk')) {}` block; the week card and the front desk checklist keep their condition; add the spec case — dashboard-overview files in scope
-- [ ] C5: Let the client page check accept the app's real phone margin — in `e2e/ui/1047-2.spec.ts` the two edge checks use 11 instead of 12: the shared gutter is 0.75rem, 11.25 px at the app's 15 px root size; then run `node scripts/inventory.mjs` and update the rows line in `docs/brain/component-families.md` — the e2e and docs files in scope
+- [x] C1: Make the order quantity look like a field, with its unit beside it — append after the plan 1047 rows rules in `src/styles.scss`: `.c-rows__value .c-input:not(:focus)` gets `background: var(--bg-pure)` and `border-color: var(--border-default)`. In reorder's stylesheet give the wrapper `.reorder__qty` the width (`5.5rem`, or `calc(5.5rem + var(--space-12))` when it holds `.reorder__box--typed`, never wider than its box) and let the field fill it; from desktop width up the field, the unit and the pack text stay on one line and a long product name wraps instead — `src/styles.scss`, reorder files in scope
+- [x] C2: Give a row name that is a link the app's colour — append in `src/styles.scss` `a.c-rows__name { color: var(--color-primary); text-decoration: none; }` with an underline on hover — `src/styles.scss`
+- [x] C3: Make the production unit cards equally wide in one centred column — on `/production-units/:id` the title, event chips, tabs, cards, total and "לבדיקה" share one column of `--page-max-narrow`, centred; the supplier cards and the preparation cards get `c-rows-card--fill`. The list page `/production-units` keeps its width — production-units files in scope
+- [x] C4: Show the price rises card to every business, as main does — remove the front desk condition around `app-price-rises-card` (keep `class="dash-wide"`) and the empty `@if (modules.has('frontdesk')) {}` block; the week card and the front desk checklist keep their condition; add the spec case — dashboard-overview files in scope
+- [x] C5: Let the client page check accept the app's real phone margin — in `e2e/ui/1047-2.spec.ts` the two edge checks use 11 instead of 12: the shared gutter is 0.75rem, 11.25 px at the app's 15 px root size; then run `node scripts/inventory.mjs` and update the rows line in `docs/brain/component-families.md` — the e2e and docs files in scope
 
 ## Technical Considerations
 - New files needed: none.
@@ -132,3 +132,7 @@ Runs only when `scope-check.mjs --drift` reports `REALITY: drift`.
 
 ## Execution Notes
 - The Human's words on 2026-12-31, after being shown the three differences: `no mockup needed`.
+- Builder, 2026-12-31: `pnpm exec ng test` with the plan's three `--include` specs → exit 0, `TOTAL: 87 SUCCESS`; `pnpm run build` → exit 0. `pnpm run lint` is left to the gate.
+- The unit column is `:host:has([header-title])` in the production units stylesheet (no wrapper element, no new class); the quantity line is `.c-cluster:has(> .reorder__qty)`.
+- Already failing on `origin/orch/rows-shared`, not from this plan: the append-only case of `scripts/test/style-720.test.mjs` and three cases of `scripts/test/style-979.test.mjs`.
+- `e2e/ui/1047-2.spec.ts` changed, not run (no running app in the builder folder).
