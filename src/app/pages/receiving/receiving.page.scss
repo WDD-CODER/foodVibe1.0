@@ -59,7 +59,7 @@
 }
 
 .rc-line {
-  max-inline-size: 40rem;
+  max-inline-size: min(40rem, 100%);
   gap: 0.5rem;
   padding: 0.75rem;
   border: 1px solid var(--border-default);

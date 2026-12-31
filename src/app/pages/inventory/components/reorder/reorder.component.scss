@@ -129,11 +129,3 @@
 
   padding-inline-start: var(--space-12);
 }
-
-// The order value: the box, its unit and the pack note stay together and wrap. Outside the layer: .c-rows__value
-// is unlayered and would beat these.
-.reorder__order {
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2);
-}

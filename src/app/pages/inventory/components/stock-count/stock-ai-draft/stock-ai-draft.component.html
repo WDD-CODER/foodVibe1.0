@@ -62,14 +62,16 @@
                 <span class="c-rows__label">{{ 'stk_ai_suggested' | translatePipe }}</span>
                 <bdi>{{ c.suggested }}</bdi>
               </span>
-              <span class="c-rows__value stock-ai__choice">
+              <span class="c-rows__value">
                 <span class="c-rows__label">{{ 'stk_ai_col_choice' | translatePipe }}</span>
-                <button type="button" class="c-chip c-chip--tap" (click)="replace.emit(c.productId)">
-                  {{ 'stk_ai_replace' | translatePipe }}
-                </button>
-                <button type="button" class="c-chip c-chip--tap" (click)="keep.emit(c.productId)">
-                  {{ 'stk_ai_keep' | translatePipe }}
-                </button>
+                <span class="c-cluster">
+                  <button type="button" class="c-chip c-chip--tap" (click)="replace.emit(c.productId)">
+                    {{ 'stk_ai_replace' | translatePipe }}
+                  </button>
+                  <button type="button" class="c-chip c-chip--tap" (click)="keep.emit(c.productId)">
+                    {{ 'stk_ai_keep' | translatePipe }}
+                  </button>
+                </span>
               </span>
             </span>
           </li>

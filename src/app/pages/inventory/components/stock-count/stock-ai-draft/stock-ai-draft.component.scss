@@ -90,10 +90,3 @@
     overflow-wrap: anywhere;
   }
 }
-
-// The replace and keep buttons of a conflict. Outside the layer: .c-rows__value is unlayered and would beat these.
-.stock-ai__choice {
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2);
-}

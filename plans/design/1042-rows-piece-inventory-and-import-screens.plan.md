@@ -229,4 +229,5 @@ Plan 1041 lands first; its `.c-rows*` block in `src/styles.scss` is expected and
 - `node scripts/reuse-lint.mjs --check-registry` → exit 0 (after `orch-state.mjs prepare` built `server/generated/schemas`).
 - `node --test` debt-981/982/983, style-709/710/711/720, breakpoints → 39 pass, 1 fail: style-720 "above the plan 720 marker", a part of `src/styles.scss` this branch does not change (the diff against `origin/orch/rows-shared` only appends at the end).
 - This Chrome reports `flex-start` as `flow-start`, so the two `justify-content` specs compare with a probe element styled `flex-start`.
-- `.reorder__order` and `.stock-ai__choice` sit outside their layer and carry no `display`: the unlayered `.c-rows__value` would beat a layered rule, and two equal 4-line rules fail debt-983.
+- A2 value 4 and A4 value 3 wrap their controls in a `.c-cluster` span instead of the new classes `.reorder__order` / `.stock-ai__choice`: kit-checks rejects both (not in Reuse Check, and equal to each other), and a layered rule loses to `.c-rows__value` anyway.
+- The three new maximum widths are written `min(N, 100%)` (the form `table-sheet` and `waitlist-drawer` use): they bound one box, not a page, and the bare number counts as `page-local-width` debt.
