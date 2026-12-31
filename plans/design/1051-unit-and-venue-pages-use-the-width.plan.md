@@ -51,6 +51,7 @@ public/assets/data/dictionary.json
 e2e/ui/1051-1.spec.ts
 docs/app-guide/production-units.md
 docs/app-guide/venue-detail.md
+docs/app-guide/dashboard.md
 docs/brain/component-families.md
 docs/brain/inventory.md
 docs/workflow-kit/manifest.json
@@ -148,5 +149,5 @@ Mockups-approved: Human 2026-12-31 — 15824e494e93f2f9
 - decision: behaviour: on a phone the rows inside a card keep the shared boxed look (plan 1047); the mockup drew them as a table. Reverse: a local layout for the rows on these two pages.
 - decision: behaviour: the event chips stay on their own line under the title. Reverse: give the page header a slot beside the title.
 - decision: behaviour: on a tablet the videos card takes the whole line. Reverse: span 2 in `venue-detail.component.scss`.
-- decision: seen: `docs/app-guide/dashboard.md` still names the removed title "ביצועים"; the file is outside the scope.
+- approved: docs/app-guide/dashboard.md (Human, 2026-12-31) - the guide row no longer names the removed title.
 - `.worktree-plan` was written by hand: take-plan needs the plan on main, and this branch grows from the run branch.
