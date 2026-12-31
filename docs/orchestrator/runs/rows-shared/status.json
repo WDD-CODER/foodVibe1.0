@@ -596,6 +596,77 @@
         }
       ],
       "checkedHead": "133b0cc8d7d7e4721a5318689aa8a5b211031d89"
+    },
+    "1046": {
+      "nnn": "1046",
+      "title": "Fix the four row layout faults the walk found on the new rows screens",
+      "branch": "feat/1046-four-row-faults-found",
+      "state": "merged",
+      "round": 0,
+      "tier": "build",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-31T10:44:58.373Z"
+        }
+      },
+      "humanItems": [
+        "`/platform` on a big screen · each example's button sits right after its text.",
+        "`/inventory/reorder` on a phone · a product with no price shows no \"מחיר\" label.",
+        "`/inventory/count`, a finished count on a phone · the total row starts in line with the rows above it.",
+        "`/production-units` · the date and guest count sit right beside the event name, and every event row starts in the same place, on a phone and on a computer."
+      ],
+      "history": [
+        {
+          "at": "2026-12-31T10:44:57.898Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-31T10:44:58.375Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-31T11:05:31.513Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-31T11:17:31.290Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-31T11:17:34.309Z",
+          "state": "merging",
+          "round": 0
+        },
+        {
+          "at": "2026-12-31T11:17:44.598Z",
+          "state": "merged",
+          "round": 0
+        }
+      ],
+      "tiers": [
+        "build"
+      ],
+      "freeDiskGb": 6.1,
+      "sha": "ff889e22e5a59170822b6dd78fc783a4b6767f6f",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 1229.3,
+          "tokens": {
+            "input": 2677590,
+            "output": 34406
+          },
+          "exit": 0
+        }
+      ],
+      "checkedHead": "0f279c53f72b71f1f433a9f25b55821efe186b45"
     }
   },
   "notes": [
@@ -1077,12 +1148,63 @@
     {
       "at": "2026-12-31T10:12:12.497Z",
       "text": "builders at once: at most 1"
+    },
+    {
+      "at": "2026-12-31T10:43:23.230Z",
+      "plan": "1046",
+      "text": "decided without the Human: plan file copied: plans/design/1046-four-row-faults-found-by-the-walk.plan.md was on main but not on orch/rows-shared: the run copied it there (one commit) instead of asking"
+    },
+    {
+      "at": "2026-12-31T10:44:57.736Z",
+      "plan": "1046",
+      "text": "the folder foodVibe1.0-orch-rows-shared-1046 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-31T11:17:44.448Z",
+      "plan": "1046",
+      "text": "merge check: skipped — clean merge"
+    },
+    {
+      "at": "2026-12-31T11:17:45.416Z",
+      "plan": "1046",
+      "text": "decided without the Human: design: [no-mockup] src/app/pages/inventory/components/reorder/reorder — changed: src/app/pages/inventory/components/reorder/reorder.component.html"
+    },
+    {
+      "at": "2026-12-31T11:17:45.730Z",
+      "plan": "1046",
+      "text": "decided without the Human: design: [no-mockup] src/app/pages/inventory/components/stock-count/stock-count — changed: src/app/pages/inventory/components/stock-count/stock-count.component.html"
+    },
+    {
+      "at": "2026-12-31T11:17:46.105Z",
+      "plan": "1046",
+      "text": "decided without the Human: design: [no-mockup] src/app/pages/platform-dashboard/components/platform-ai-shots/platform-ai-shots — changed: src/app/pages/platform-dashboard/components/platform-ai-shots/platform-ai-shots.component.scss"
+    },
+    {
+      "at": "2026-12-31T11:17:46.522Z",
+      "plan": "1046",
+      "text": "decided without the Human: design: [no-mockup] src/app/pages/production-units/production-units — changed: src/app/pages/production-units/production-units.page.scss"
+    },
+    {
+      "at": "2026-12-31T11:19:44.249Z",
+      "text": "FINAL: same tree as plan 1046's gate — node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm, pnpm run build, pnpm run lint, pnpm run test:ci, node scripts/override-check.mjs, pnpm run lint:icons, pnpm run lint:no-native-select, node scripts/plan-ledger-check.mjs, node scripts/breadcrumbs-check.mjs, node scripts/ci-scope-check.mjs --checkout-branch"
+    },
+    {
+      "at": "2026-12-31T11:21:21.182Z",
+      "text": "the folder foodVibe1.0-orch-test-rows-shared-final-1 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-31T12:01:27.713Z",
+      "text": "the tester could not try the work: claude timed out after 40 min"
+    },
+    {
+      "at": "2026-12-31T12:01:28.193Z",
+      "text": "builders at once: at most 1"
     }
   ],
-  "attempts": 2,
+  "attempts": 3,
   "phase": "finished",
-  "freeDiskGb": 7.9,
-  "updatedAt": "2026-12-31T10:12:14.434Z",
+  "freeDiskGb": 6.1,
+  "updatedAt": "2026-12-31T12:01:30.280Z",
   "selfDecided": [
     {
       "plan": "1041",
@@ -1578,6 +1700,51 @@
       "undo": "git checkout origin/main -- src/styles.scss on the run branch",
       "at": "2026-12-31T09:28:42.080Z",
       "id": "S55"
+    },
+    {
+      "plan": "1046",
+      "kind": "plan file copied",
+      "what": "plans/design/1046-four-row-faults-found-by-the-walk.plan.md was on main but not on orch/rows-shared: the run copied it there (one commit) instead of asking",
+      "why": "the plan was saved after the run branch was cut",
+      "undo": "nothing to undo: the same file as on main",
+      "at": "2026-12-31T10:43:22.904Z",
+      "id": "S56"
+    },
+    {
+      "plan": "1046",
+      "kind": "design",
+      "what": "[no-mockup] src/app/pages/inventory/components/reorder/reorder — changed: src/app/pages/inventory/components/reorder/reorder.component.html",
+      "why": "the plan says it needs no mockup",
+      "undo": "git checkout origin/main -- src/app/pages/inventory/components/reorder/reorder.component.html on the run branch",
+      "at": "2026-12-31T11:17:45.264Z",
+      "id": "S57"
+    },
+    {
+      "plan": "1046",
+      "kind": "design",
+      "what": "[no-mockup] src/app/pages/inventory/components/stock-count/stock-count — changed: src/app/pages/inventory/components/stock-count/stock-count.component.html",
+      "why": "the plan says it needs no mockup",
+      "undo": "git checkout origin/main -- src/app/pages/inventory/components/stock-count/stock-count.component.html on the run branch",
+      "at": "2026-12-31T11:17:45.573Z",
+      "id": "S58"
+    },
+    {
+      "plan": "1046",
+      "kind": "design",
+      "what": "[no-mockup] src/app/pages/platform-dashboard/components/platform-ai-shots/platform-ai-shots — changed: src/app/pages/platform-dashboard/components/platform-ai-shots/platform-ai-shots.component.scss",
+      "why": "the plan says it needs no mockup",
+      "undo": "git checkout origin/main -- src/app/pages/platform-dashboard/components/platform-ai-shots/platform-ai-shots.component.scss on the run branch",
+      "at": "2026-12-31T11:17:45.909Z",
+      "id": "S59"
+    },
+    {
+      "plan": "1046",
+      "kind": "design",
+      "what": "[no-mockup] src/app/pages/production-units/production-units — changed: src/app/pages/production-units/production-units.page.scss",
+      "why": "the plan says it needs no mockup",
+      "undo": "git checkout origin/main -- src/app/pages/production-units/production-units.page.scss on the run branch",
+      "at": "2026-12-31T11:17:46.325Z",
+      "id": "S60"
     }
   ],
   "tester": {
@@ -1723,14 +1890,15 @@
       }
     },
     "final": {
-      "at": "2026-12-31T09:30:10.997Z",
-      "tree": "0b05e169c4cb4b6aebd5f14adaafcc9523219a59",
+      "at": "2026-12-31T11:19:47.034Z",
+      "tree": "cabdd216f2d2d1255e5befaa08533ae785afcea0",
       "plans": [
         "1041",
         "1042",
         "1043",
         "1044",
-        "1045"
+        "1045",
+        "1046"
       ],
       "checked": [],
       "found": [],
@@ -1930,13 +2098,29 @@
       "text": "seen: scripts/test/style-720.test.mjs:127 fails on the part of src/styles.scss above the plan 720 marker (line 3387); this plan's style changes are all below line 4300",
       "alsoFrom": [],
       "attempt": 2
+    },
+    {
+      "id": "D24",
+      "plan": "1046",
+      "type": "behaviour",
+      "text": "behaviour: on a reorder line with no price, the supplier picker still shows when the product has more than one supplier; only the label and the price are hidden — reverse: move the picker inside the price condition in reorder.component.html",
+      "alsoFrom": [],
+      "attempt": 3
+    },
+    {
+      "id": "D25",
+      "plan": "1046",
+      "type": "seen",
+      "text": "seen: the builder shell guard refuses listed CHECKS (lint:icons, override-check, plan-ledger-check, ci-scope-check) as whole suites, and with the '--' form it suggests ci-scope-check skips itself — steps: run `node scripts/ci-scope-check.mjs --checkout-branch -- <spec>` in a builder worktree",
+      "alsoFrom": [],
+      "attempt": 3
     }
   ],
-  "finishedAt": "2026-12-31T10:12:14.432Z",
+  "finishedAt": "2026-12-31T12:01:30.277Z",
   "finalGate": {
     "ok": true,
     "command": null,
-    "at": "2026-12-31T10:12:14.434Z",
+    "at": "2026-12-31T12:01:30.280Z",
     "attempt": 1,
     "blamed": []
   }

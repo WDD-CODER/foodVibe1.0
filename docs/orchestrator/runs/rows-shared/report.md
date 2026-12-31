@@ -1,15 +1,15 @@
 # Orchestrator run rows-shared
 
-Run branch: `orch/rows-shared` (from `origin/main` at dc02fcf) · started 2026-12-30T22:07:22.960Z · finished 2026-12-31T10:12:14.432Z
-Result: 5 merged, 0 parked, skipped or left out, 5 in the run (counted from git and status.json).
-`main` untouched: yes (3 plan/todo file(s) changed on main) — origin/main is b142010.
+Run branch: `orch/rows-shared` (from `origin/main` at dc02fcf) · started 2026-12-30T22:07:22.960Z · finished 2026-12-31T12:01:30.277Z
+Result: 6 merged, 0 parked, skipped or left out, 6 in the run (counted from git and status.json).
+`main` untouched: NO — origin/main is 1d9ec78.
 NOBODY TRIED THIS WORK: the tester could not do its job (claude timed out after 40 min). Every hand check below is yours.
 
 Final gate: ok (attempt 1)
 
 ## Decided without you
 
-55 decision(s) the run made itself. Read them before `merge it`; each says how to undo it.
+60 decision(s) the run made itself. Read them before `merge it`; each says how to undo it.
 
 ### Scope (1)
 
@@ -17,13 +17,16 @@ Final gate: ok (attempt 1)
   - why: scope: 1 path(s) inside the repo, none sensitive (1 of 5 for this plan)
   - undo: before merge it: on the run branch, git checkout origin/main -- scripts/test/style-709.test.mjs (drops the plan's change to that file), commit, push
 
-### Written a different way (1)
+### Written a different way (2)
 
 - plan 1045 · plan file copied: plans/design/1045-dashboard-layout-phone-value-boxes-and-client-page.plan.md was on main but not on orch/rows-shared: the run copied it there (one commit) instead of asking
   - why: the plan was saved after the run branch was cut
   - undo: nothing to undo: the same file as on main
+- plan 1046 · plan file copied: plans/design/1046-four-row-faults-found-by-the-walk.plan.md was on main but not on orch/rows-shared: the run copied it there (one commit) instead of asking
+  - why: the plan was saved after the run branch was cut
+  - undo: nothing to undo: the same file as on main
 
-### Other (53)
+### Other (57)
 
 - plan 1041 · design: [design:auth-card] new engine class .c-rows-card (nearest family: auth-card) — picture: (no picture: no catalog page set)
   - why: the plan added a design piece; no ui.catalogRoute is set, so no picture was taken
@@ -164,6 +167,18 @@ Final gate: ok (attempt 1)
 - plan 1045 · design: [no-mockup] src/styles.scss — changed: src/styles.scss
   - why: the plan says it needs no mockup
   - undo: git checkout origin/main -- src/styles.scss on the run branch
+- plan 1046 · design: [no-mockup] src/app/pages/inventory/components/reorder/reorder — changed: src/app/pages/inventory/components/reorder/reorder.component.html
+  - why: the plan says it needs no mockup
+  - undo: git checkout origin/main -- src/app/pages/inventory/components/reorder/reorder.component.html on the run branch
+- plan 1046 · design: [no-mockup] src/app/pages/inventory/components/stock-count/stock-count — changed: src/app/pages/inventory/components/stock-count/stock-count.component.html
+  - why: the plan says it needs no mockup
+  - undo: git checkout origin/main -- src/app/pages/inventory/components/stock-count/stock-count.component.html on the run branch
+- plan 1046 · design: [no-mockup] src/app/pages/platform-dashboard/components/platform-ai-shots/platform-ai-shots — changed: src/app/pages/platform-dashboard/components/platform-ai-shots/platform-ai-shots.component.scss
+  - why: the plan says it needs no mockup
+  - undo: git checkout origin/main -- src/app/pages/platform-dashboard/components/platform-ai-shots/platform-ai-shots.component.scss on the run branch
+- plan 1046 · design: [no-mockup] src/app/pages/production-units/production-units — changed: src/app/pages/production-units/production-units.page.scss
+  - why: the plan says it needs no mockup
+  - undo: git checkout origin/main -- src/app/pages/production-units/production-units.page.scss on the run branch
 
 ## Plans
 
@@ -174,22 +189,23 @@ Final gate: ok (attempt 1)
 | 1043 Values beside the name on the prep, production and cost screens | merged | 0 | build | 7923f71 |  |
 | 1044 Venue, diagnosis, event panels, assistant and inbox: the values and controls sit beside the name | merged | 0 | build | 896f11a |  |
 | 1045 Dashboard cards share lines, phone values are boxed, and the client page follows the detail-page rule | merged | 0 | build | df6b3a2 |  |
+| 1046 Fix the four row layout faults the walk found on the new rows screens | merged | 0 | build | ff889e2 |  |
 
 ## Scorecard
 
-- Wall: 681.3 min · gate passes: 6 · asks raised mid-run: 1
-- Minutes per state (summed over plans): queued 204 · building 179.7 · checking 26.3 · gate 18 · fixing 13.4 · merging 0.7 · asking 0.4 · parked 0
+- Wall: 790.4 min · gate passes: 7 · asks raised mid-run: 1
+- Minutes per state (summed over plans): queued 204 · building 200.3 · gate 30 · checking 26.3 · fixing 13.4 · merging 0.9 · asking 0.4 · parked 0
 - Checks left out (cached, skipped, not run, same tree): 9, about 1.3 min saved
   - final: node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm — 0.2 s
-  - final: pnpm run build — 42.1 s
-  - final: pnpm run lint — 35.2 s
+  - final: pnpm run build — 42.2 s
+  - final: pnpm run lint — 35.5 s
   - final: node scripts/override-check.mjs — 0.1 s
   - final: pnpm run lint:icons — 1.2 s
   - final: pnpm run lint:no-native-select — 1 s
   - final: node scripts/plan-ledger-check.mjs — 0.2 s
   - final: node scripts/breadcrumbs-check.mjs — 0.2 s
   - final: node scripts/ci-scope-check.mjs --checkout-branch — 0.1 s
-- Tester: 3 call(s), 6.0M tokens, 96.8 min · faults it proved: 2 · faults you found after it: 0
+- Tester: 4 call(s), 6.0M tokens, 136.8 min · faults it proved: 2 · faults you found after it: 0
 - Tester in all 4 run(s) so far: 10 fault(s) proved, 0 found by you — at least one per run: it earns its place
 
 ## The tester
@@ -219,6 +235,8 @@ Command (from the main folder): `node scripts/log-query.mjs --since=2026-12-30T2
 Exit code: 0
 
 ```text
+2026-12-31T10:56:47.408Z error client error.unhandled - - [object Object]
+2026-12-31T10:56:47.396Z error client error.unhandled - - [object Object]
 2026-12-31T08:58:53.417Z error server frontdesk.turn.gemini_failed dev-guest 9f76cb1c-47f6-41bc-8e1c-2d65b4bcfb14 frontdesk.turn.gemini_failed {"model":"gemini-3.8-flash","status":503,"geminiMessage":"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later."}
 2026-12-31T08:58:33.015Z error server frontdesk.turn.gemini_failed dev-guest 9f76cb1c-47f6-41bc-8e1c-2d65b4bcfb14 frontdesk.turn.gemini_failed {"model":"gemini-3.5-flash-lite","status":503,"geminiMessage":"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later."}
 2026-12-31T08:58:31.556Z error server frontdesk.turn.gemini_failed dev-guest 9f76cb1c-47f6-41bc-8e1c-2d65b4bcfb14 frontdesk.turn.gemini_failed {"model":"gemini-3.1-flash-lite","status":503,"geminiMessage":"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later."}
@@ -236,6 +254,7 @@ Exit code: 0
 - D8 · 1041 · behaviour: [design] a long supplier name or column title now wraps onto a second line instead of staying on one — reverse: restore white-space: nowrap on .c-rows__value
 - D9 · 1041 · behaviour: [design] the name column is at least 8rem wide, and the space between columns is smaller up to tablet width — reverse: remove the .c-rows__head first-title min width and the $break-tablet-max column-gap rule
 - D17 · 1043 · behaviour: [design] a long word in a live prep sheet item name now wraps inside the name column instead of running into the quantity; this also keeps the style block from being a copy of the daily prep one — reverse: remove `overflow-wrap: anywhere` from `.pd-line-name`
+- D24 · 1046 · behaviour: on a reorder line with no price, the supplier picker still shows when the product has more than one supplier; only the label and the price are hidden — reverse: move the picker inside the price condition in reorder.component.html
 
 ### The rest
 
@@ -258,6 +277,7 @@ Exit code: 0
 - D21 · 1045 · behaviour: [design] the phone-only details toggle is an arrow button in the panel's title line, because the title already says פרטי לקוח — reverse: put the client_details text back in the button
 - D22 · 1045 · behaviour: a history date that is not stored as YYYY-MM-DD is shown as stored — reverse: remove shortDate() from client-profile.component.ts
 - D23 · 1045 · seen: scripts/test/style-720.test.mjs:127 fails on the part of src/styles.scss above the plan 720 marker (line 3387); this plan's style changes are all below line 4300
+- D25 · 1046 · seen: the builder shell guard refuses listed CHECKS (lint:icons, override-check, plan-ledger-check, ci-scope-check) as whole suites, and with the '--' form it suggests ci-scope-check skips itself — steps: run `node scripts/ci-scope-check.mjs --checkout-branch -- <spec>` in a builder worktree
 
 ## Run notes
 
@@ -359,6 +379,17 @@ Exit code: 0
 - the folder foodVibe1.0-orch-test-rows-shared-final was installed (root, scripts, server)
 - the tester could not try the work: claude timed out after 40 min
 - builders at once: at most 1
+- 1046: decided without the Human: plan file copied: plans/design/1046-four-row-faults-found-by-the-walk.plan.md was on main but not on orch/rows-shared: the run copied it there (one commit) instead of asking
+- 1046: the folder foodVibe1.0-orch-rows-shared-1046 was installed (root, scripts, server)
+- 1046: merge check: skipped — clean merge
+- 1046: decided without the Human: design: [no-mockup] src/app/pages/inventory/components/reorder/reorder — changed: src/app/pages/inventory/components/reorder/reorder.component.html
+- 1046: decided without the Human: design: [no-mockup] src/app/pages/inventory/components/stock-count/stock-count — changed: src/app/pages/inventory/components/stock-count/stock-count.component.html
+- 1046: decided without the Human: design: [no-mockup] src/app/pages/platform-dashboard/components/platform-ai-shots/platform-ai-shots — changed: src/app/pages/platform-dashboard/components/platform-ai-shots/platform-ai-shots.component.scss
+- 1046: decided without the Human: design: [no-mockup] src/app/pages/production-units/production-units — changed: src/app/pages/production-units/production-units.page.scss
+- FINAL: same tree as plan 1046's gate — node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm, pnpm run build, pnpm run lint, pnpm run test:ci, node scripts/override-check.mjs, pnpm run lint:icons, pnpm run lint:no-native-select, node scripts/plan-ledger-check.mjs, node scripts/breadcrumbs-check.mjs, node scripts/ci-scope-check.mjs --checkout-branch
+- the folder foodVibe1.0-orch-test-rows-shared-final-1 was installed (root, scripts, server)
+- the tester could not try the work: claude timed out after 40 min
+- builders at once: at most 1
 
 ## Models per agent
 
@@ -370,6 +401,7 @@ Exit code: 0
 - 1043 builder: sonnet
 - 1044 builder: sonnet
 - 1045 builder: sonnet
+- 1046 builder: sonnet
 
 ## What only the Human can do
 
@@ -408,42 +440,50 @@ Exit code: 0
 31. 1045: S53 src/app/pages/dashboard/components/price-rises-card/price-rises-card — changed: src/app/pages/dashboard/components/price-rises-card/price-rises-card.component.html, src/app/pages/dashboard/components/price-rises-card/price-rises-card.component.scss — the plan says it needs no mockup
 32. 1045: S54 src/app/pages/dashboard/components/setup-checklist-card/setup-checklist-card — changed: src/app/pages/dashboard/components/setup-checklist-card/setup-checklist-card.component.scss — the plan says it needs no mockup
 33. 1045: S55 src/styles.scss — changed: src/styles.scss — the plan says it needs no mockup
+34. 1046: S57 src/app/pages/inventory/components/reorder/reorder — changed: src/app/pages/inventory/components/reorder/reorder.component.html — the plan says it needs no mockup
+35. 1046: S58 src/app/pages/inventory/components/stock-count/stock-count — changed: src/app/pages/inventory/components/stock-count/stock-count.component.html — the plan says it needs no mockup
+36. 1046: S59 src/app/pages/platform-dashboard/components/platform-ai-shots/platform-ai-shots — changed: src/app/pages/platform-dashboard/components/platform-ai-shots/platform-ai-shots.component.scss — the plan says it needs no mockup
+37. 1046: S60 src/app/pages/production-units/production-units — changed: src/app/pages/production-units/production-units.page.scss — the plan says it needs no mockup
 
 ### The plans' [human] items (no UI check ran)
 
-34. 1041 One shared rows piece: the values sit beside the name, first on two dashboard cards: `/dashboard` on a big screen, as an owner with price rises · look at "מחירים שעלו ב-60 הימים האחרונים" · the card is only as wide as its content, the values sit right beside each product under the titles "מוצר, ספק, מחיר קודם, מחיר חדש, שינוי, תאריך", and nothing is pushed to the far edge.
-35. 1041 One shared rows piece: the values sit beside the name, first on two dashboard cards: The same two cards on a phone · look at a row · the card is full width, the name is on its own line, each value under it has its small label, and only the previous price with its label sits in a shaded box.
-36. 1042 Values beside the name on the inventory, receiving, import and platform screens: `/inventory/reorder` on a big screen, as an owner · look at a supplier card, then open "מכוסה" · the card is only as wide as its content, each product's numbers, quantity box, price and supplier button sit beside its name under column titles, and typing a quantity and saving a draft work as before. On a tablet and a phone each line stacks and the quantity box still works.
-37. 1042 Values beside the name on the inventory, receiving, import and platform screens: `/inventory/count` · open a finished count under "ספירות קודמות", open an area's product editor, and run a voice or text count that names an already counted product · the numbers, the remove buttons and the replace and keep buttons sit close to their product names.
-38. 1042 Values beside the name on the inventory, receiving, import and platform screens: `/receiving/<order id>` (from "הזמנות בדרך" on `/inventory/reorder`) on a big screen · look at a line · the status chip sits beside the product name, the fields are not stretched across the screen, and saving works as before.
-39. 1042 Values beside the name on the inventory, receiving, import and platform screens: `/restaurant-menu/sales/import` · choose a sales file with an unknown item · the dish list, factor box and buttons sit beside the item name, and confirm and skip work.
-40. 1042 Values beside the name on the inventory, receiving, import and platform screens: `/platform` as the platform admin · look at "דוגמאות AI למתכונים" · each example's button sits right after its text, not at the far edge.
-41. 1043 Values beside the name on the prep, production and cost screens: `/daily-prep` on a big screen, on a day with a sheet · look at the lines · each quantity sits right beside its item, in one column; ticking a line still works.
-42. 1043 Values beside the name on the prep, production and cost screens: `/prep-sheets` on a big screen · look at a card's lines · each quantity sits right beside its item, in one column.
-43. 1043 Values beside the name on the prep, production and cost screens: `/production-units` · look at "אירועים" while making a new unit, and at the saved units · each event's date and guest count, and each unit's details and buttons, sit right beside the name.
-44. 1043 Values beside the name on the prep, production and cost screens: A saved unit's own screen (`/production-units/<id>`) · look at a supplier card and then at the prep tab · quantity and price sit right beside each product under their titles, the split by event is on the line under it.
-45. 1043 Values beside the name on the prep, production and cost screens: `/settings?tab=usage` · look at "לפי חודש" · each month's three numbers sit right beside it under their titles.
-46. 1043 Values beside the name on the prep, production and cost screens: `/inventory/import`, after importing a file that raises a price · look at the price impact panel · before, after and change sit right beside each recipe or dish.
-47. 1043 Values beside the name on the prep, production and cost screens: `/inventory/edit/<id>` of a product with a price · open "לוגיקת פחת ותשואה" · the net cost number sits right beside its label.
-48. 1043 Values beside the name on the prep, production and cost screens: The same screens on a phone · look at one row on each · everything fits the screen, nothing is cut off, and each value is still understood.
-49. 1044 Venue, diagnosis, event panels, assistant and inbox: the values and controls sit beside the name: `/venues/view/:id` on a big screen, a venue with hours, equipment, a linked menu and a video · look at each card · each value sits right beside its name under column titles, and each card with rows is only as wide as its content.
-50. 1044 Venue, diagnosis, event panels, assistant and inbox: the values and controls sit beside the name: `/diagnosis/:id`, the invoices step, after choosing two files · look at the list · each file's state sits right beside its name.
-51. 1044 Venue, diagnosis, event panels, assistant and inbox: the values and controls sit beside the name: `/inventory/import` after choosing two invoices · look at the headings · the state tag and the buttons sit right after each file name.
-52. 1044 Venue, diagnosis, event panels, assistant and inbox: the values and controls sit beside the name: `/menu-intelligence/:id`, a saved event as the owner, with a quote and a dietary need · look at "הצעת מחיר ללקוח" and "צרכים תזונתיים של הסועדים" · the date, sum, state and buttons sit beside each quote; the kind, guests, note and delete button sit beside each need.
-53. 1044 Venue, diagnosis, event panels, assistant and inbox: the values and controls sit beside the name: The same event, "לוגיסטיקה" opened · look at an item · the "needed" tick sits close to the item's name.
-54. 1044 Venue, diagnosis, event panels, assistant and inbox: the values and controls sit beside the name: `/frontdesk/assistant`, a handled message and the tab "איך זה עובד" · look at the steps · the tag, the time and the arrow sit close to each step's name, and a step still opens and closes.
-55. 1044 Venue, diagnosis, event panels, assistant and inbox: the values and controls sit beside the name: `/inbox/:id` of a conversation with a booking · look at the booking strip above the messages · "פתיחה" sits right after the other details.
-56. 1044 Venue, diagnosis, event panels, assistant and inbox: the values and controls sit beside the name: The venue page and the event page on a phone · look at a row · each name is on its own line and each value under it has its small label.
-57. 1044 Venue, diagnosis, event panels, assistant and inbox: the values and controls sit beside the name: a dialog with an explained control · hover the control · its explanation shows as a tooltip and no explanation text sits on the modal
-58. 1044 Venue, diagnosis, event panels, assistant and inbox: the values and controls sit beside the name: any page with a disabled button · hover it, or tap it on a phone · a tooltip says why it cannot be used
-59. 1044 Venue, diagnosis, event panels, assistant and inbox: the values and controls sit beside the name: any page with an icon button or an explained control · hover it with the mouse (near the screen's edges too), then reach it with Tab · the same tooltip box appears beside it both times, fully inside the screen; on a touch screen a tap shows it
-60. 1044 Venue, diagnosis, event panels, assistant and inbox: the values and controls sit beside the name: a page with a blocked button · at phone width tap it, then tap elsewhere or scroll; on a desktop click it, then hover it · phone: the tooltip shows and then hides; desktop: a click shows nothing and hover shows it
-61. 1044 Venue, diagnosis, event panels, assistant and inbox: the values and controls sit beside the name: any list or panel while it loads · watch the loader · it sits in the middle of the loading area, not at its edge or in a small box of its own
-62. 1045 Dashboard cards share lines, phone values are boxed, and the client page follows the detail-page rule: `/dashboard` on a big screen · "השבוע בקבלה" sits on one line beside the price rises card at the same height; a card with nothing beside it is as wide as the others together.
-63. 1045 Dashboard cards share lines, phone values are boxed, and the client page follows the detail-page rule: `/dashboard` with the window narrower than 600px · every label with its value sits in its own shaded box; the product name has no box.
-64. 1045 Dashboard cards share lines, phone values are boxed, and the client page follows the detail-page rule: `/clients/<id>` on a big screen · the client's name is the page title, contact buttons sit in one slim line with merge and "לא ליצור קשר" at the far end, and details sit beside history, each a panel with a heading.
-65. 1045 Dashboard cards share lines, phone values are boxed, and the client page follows the detail-page rule: `/clients/<id>` on a phone · the panels stack in one column and the details panel still opens and closes.
-66. 1045 Dashboard cards share lines, phone values are boxed, and the client page follows the detail-page rule: `/clients/<id>` of a client with no history · open the page · a message in the history panel says there is nothing yet.
+38. 1041 One shared rows piece: the values sit beside the name, first on two dashboard cards: `/dashboard` on a big screen, as an owner with price rises · look at "מחירים שעלו ב-60 הימים האחרונים" · the card is only as wide as its content, the values sit right beside each product under the titles "מוצר, ספק, מחיר קודם, מחיר חדש, שינוי, תאריך", and nothing is pushed to the far edge.
+39. 1041 One shared rows piece: the values sit beside the name, first on two dashboard cards: The same two cards on a phone · look at a row · the card is full width, the name is on its own line, each value under it has its small label, and only the previous price with its label sits in a shaded box.
+40. 1042 Values beside the name on the inventory, receiving, import and platform screens: `/inventory/reorder` on a big screen, as an owner · look at a supplier card, then open "מכוסה" · the card is only as wide as its content, each product's numbers, quantity box, price and supplier button sit beside its name under column titles, and typing a quantity and saving a draft work as before. On a tablet and a phone each line stacks and the quantity box still works.
+41. 1042 Values beside the name on the inventory, receiving, import and platform screens: `/inventory/count` · open a finished count under "ספירות קודמות", open an area's product editor, and run a voice or text count that names an already counted product · the numbers, the remove buttons and the replace and keep buttons sit close to their product names.
+42. 1042 Values beside the name on the inventory, receiving, import and platform screens: `/receiving/<order id>` (from "הזמנות בדרך" on `/inventory/reorder`) on a big screen · look at a line · the status chip sits beside the product name, the fields are not stretched across the screen, and saving works as before.
+43. 1042 Values beside the name on the inventory, receiving, import and platform screens: `/restaurant-menu/sales/import` · choose a sales file with an unknown item · the dish list, factor box and buttons sit beside the item name, and confirm and skip work.
+44. 1042 Values beside the name on the inventory, receiving, import and platform screens: `/platform` as the platform admin · look at "דוגמאות AI למתכונים" · each example's button sits right after its text, not at the far edge.
+45. 1043 Values beside the name on the prep, production and cost screens: `/daily-prep` on a big screen, on a day with a sheet · look at the lines · each quantity sits right beside its item, in one column; ticking a line still works.
+46. 1043 Values beside the name on the prep, production and cost screens: `/prep-sheets` on a big screen · look at a card's lines · each quantity sits right beside its item, in one column.
+47. 1043 Values beside the name on the prep, production and cost screens: `/production-units` · look at "אירועים" while making a new unit, and at the saved units · each event's date and guest count, and each unit's details and buttons, sit right beside the name.
+48. 1043 Values beside the name on the prep, production and cost screens: A saved unit's own screen (`/production-units/<id>`) · look at a supplier card and then at the prep tab · quantity and price sit right beside each product under their titles, the split by event is on the line under it.
+49. 1043 Values beside the name on the prep, production and cost screens: `/settings?tab=usage` · look at "לפי חודש" · each month's three numbers sit right beside it under their titles.
+50. 1043 Values beside the name on the prep, production and cost screens: `/inventory/import`, after importing a file that raises a price · look at the price impact panel · before, after and change sit right beside each recipe or dish.
+51. 1043 Values beside the name on the prep, production and cost screens: `/inventory/edit/<id>` of a product with a price · open "לוגיקת פחת ותשואה" · the net cost number sits right beside its label.
+52. 1043 Values beside the name on the prep, production and cost screens: The same screens on a phone · look at one row on each · everything fits the screen, nothing is cut off, and each value is still understood.
+53. 1044 Venue, diagnosis, event panels, assistant and inbox: the values and controls sit beside the name: `/venues/view/:id` on a big screen, a venue with hours, equipment, a linked menu and a video · look at each card · each value sits right beside its name under column titles, and each card with rows is only as wide as its content.
+54. 1044 Venue, diagnosis, event panels, assistant and inbox: the values and controls sit beside the name: `/diagnosis/:id`, the invoices step, after choosing two files · look at the list · each file's state sits right beside its name.
+55. 1044 Venue, diagnosis, event panels, assistant and inbox: the values and controls sit beside the name: `/inventory/import` after choosing two invoices · look at the headings · the state tag and the buttons sit right after each file name.
+56. 1044 Venue, diagnosis, event panels, assistant and inbox: the values and controls sit beside the name: `/menu-intelligence/:id`, a saved event as the owner, with a quote and a dietary need · look at "הצעת מחיר ללקוח" and "צרכים תזונתיים של הסועדים" · the date, sum, state and buttons sit beside each quote; the kind, guests, note and delete button sit beside each need.
+57. 1044 Venue, diagnosis, event panels, assistant and inbox: the values and controls sit beside the name: The same event, "לוגיסטיקה" opened · look at an item · the "needed" tick sits close to the item's name.
+58. 1044 Venue, diagnosis, event panels, assistant and inbox: the values and controls sit beside the name: `/frontdesk/assistant`, a handled message and the tab "איך זה עובד" · look at the steps · the tag, the time and the arrow sit close to each step's name, and a step still opens and closes.
+59. 1044 Venue, diagnosis, event panels, assistant and inbox: the values and controls sit beside the name: `/inbox/:id` of a conversation with a booking · look at the booking strip above the messages · "פתיחה" sits right after the other details.
+60. 1044 Venue, diagnosis, event panels, assistant and inbox: the values and controls sit beside the name: The venue page and the event page on a phone · look at a row · each name is on its own line and each value under it has its small label.
+61. 1044 Venue, diagnosis, event panels, assistant and inbox: the values and controls sit beside the name: a dialog with an explained control · hover the control · its explanation shows as a tooltip and no explanation text sits on the modal
+62. 1044 Venue, diagnosis, event panels, assistant and inbox: the values and controls sit beside the name: any page with a disabled button · hover it, or tap it on a phone · a tooltip says why it cannot be used
+63. 1044 Venue, diagnosis, event panels, assistant and inbox: the values and controls sit beside the name: any page with an icon button or an explained control · hover it with the mouse (near the screen's edges too), then reach it with Tab · the same tooltip box appears beside it both times, fully inside the screen; on a touch screen a tap shows it
+64. 1044 Venue, diagnosis, event panels, assistant and inbox: the values and controls sit beside the name: a page with a blocked button · at phone width tap it, then tap elsewhere or scroll; on a desktop click it, then hover it · phone: the tooltip shows and then hides; desktop: a click shows nothing and hover shows it
+65. 1044 Venue, diagnosis, event panels, assistant and inbox: the values and controls sit beside the name: any list or panel while it loads · watch the loader · it sits in the middle of the loading area, not at its edge or in a small box of its own
+66. 1045 Dashboard cards share lines, phone values are boxed, and the client page follows the detail-page rule: `/dashboard` on a big screen · "השבוע בקבלה" sits on one line beside the price rises card at the same height; a card with nothing beside it is as wide as the others together.
+67. 1045 Dashboard cards share lines, phone values are boxed, and the client page follows the detail-page rule: `/dashboard` with the window narrower than 600px · every label with its value sits in its own shaded box; the product name has no box.
+68. 1045 Dashboard cards share lines, phone values are boxed, and the client page follows the detail-page rule: `/clients/<id>` on a big screen · the client's name is the page title, contact buttons sit in one slim line with merge and "לא ליצור קשר" at the far end, and details sit beside history, each a panel with a heading.
+69. 1045 Dashboard cards share lines, phone values are boxed, and the client page follows the detail-page rule: `/clients/<id>` on a phone · the panels stack in one column and the details panel still opens and closes.
+70. 1045 Dashboard cards share lines, phone values are boxed, and the client page follows the detail-page rule: `/clients/<id>` of a client with no history · open the page · a message in the history panel says there is nothing yet.
+71. 1046 Fix the four row layout faults the walk found on the new rows screens: `/platform` on a big screen · each example's button sits right after its text.
+72. 1046 Fix the four row layout faults the walk found on the new rows screens: `/inventory/reorder` on a phone · a product with no price shows no "מחיר" label.
+73. 1046 Fix the four row layout faults the walk found on the new rows screens: `/inventory/count`, a finished count on a phone · the total row starts in line with the rows above it.
+74. 1046 Fix the four row layout faults the walk found on the new rows screens: `/production-units` · the date and guest count sit right beside the event name, and every event row starts in the same place, on a phone and on a computer.
 
 ### Closed by the tester — nothing to do
 
@@ -456,4 +496,4 @@ git fetch origin
 gh pr create --base main --head orch/rows-shared --title "Orchestrator run rows-shared" --body-file .claude\orchestrator-runs\rows-shared.md
 ```
 
-Trend (last 3 runs): ✗ per plan 0 → 0 → - · fix rounds per plan 2 → 2 → 0.4 · parked 0 → 0 → 0
+Trend (last 3 runs): ✗ per plan 0 → 0 → - · fix rounds per plan 2 → 2 → 0.33 · parked 0 → 0 → 0
