@@ -372,3 +372,9 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 - [ ] A2: Let a rows card fill its place
 - [ ] A3: Make dashboard cards share lines and stretch the lonely one
 - [ ] A4: Rebuild the client page on the detail-page rule
+
+### Plan 1046 — Fix the four row layout faults the walk found on the new rows screens
+- [ ] B1: Put each AI example's button right after its text
+- [ ] B2: Hide the price label when a reorder line has no price
+- [ ] B3: Line up the stock count total row on a phone
+- [ ] B4: Keep each event's date and guest count beside its name
