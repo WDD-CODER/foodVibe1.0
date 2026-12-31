@@ -272,16 +272,6 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 - [ ] Uptime: start a missed nightly backup by itself when the newest one is older than 26 h (the one piece of closed #767 not on main; code on branch fix/uptime-quiet-hours-backup-selfheal)
 - [ ] Stop wt-1's servers (served orch/style-fixes-1) and remove ../foodVibe1.0-orch-merge-style-fixes-1 once the grade above is done
 
-### Plan 1027 — The assistant records waste and moves an event to its next stage
-- [ ] A1: Teach the server the two new actions: what each needs, who may, and which route does it
-- [ ] A2: Let the assistant prepare them, alone or several on one card
-- [ ] A3: Write them after the confirm, checked again from the start
-- [ ] A4: Stop "undo that" from undoing an older change after one of these
-- [ ] A5: Show both on the card in Hebrew and never call them sent
-- [ ] A6: Change the two skills from "I cannot yet" to doing it
-- [ ] A7: Test the rules, the card and the Hebrew requests
-- [ ] A8: Record what the assistant can do now
-
 ### Plan 1035 — First-visit tours of the weekly and set-up pages
 - [ ] A1: Anchors of the first pages
 - [ ] A2: Anchors of the other pages
