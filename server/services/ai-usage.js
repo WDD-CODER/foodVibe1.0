@@ -32,7 +32,7 @@ function estimateCostUsd(model, inputTokens, outputTokens, log) {
   return round6((inputTokens * price.inputPerMTok + outputTokens * price.outputPerMTok) / 1e6);
 }
 
-function buildRow({ usage, model, ok, errorCode, tokens, request, latencyMs, log }) {
+function buildRow({ usage, model, provider, ok, errorCode, tokens, request, latencyMs, log }) {
   const { inputTokens = 0, outputTokens = 0, totalTokens = inputTokens + outputTokens } = tokens ?? {};
   const estCostUsd = estimateCostUsd(model, inputTokens, outputTokens, log);
   const at = Date.now();
@@ -53,6 +53,8 @@ function buildRow({ usage, model, ok, errorCode, tokens, request, latencyMs, log
   // Plan 796: an invoice scan is told apart from a regular call (plan 803 splits on it).
   if (isScanFeature(usage.feature)) row.kind = 'scan';
   if (ok) row.outcome = 'accepted';
+  // Plan 1026: the AI provider that was called; given only while a fallback provider is set.
+  if (provider) row.provider = provider;
   if (usage.userId) row.userId = usage.userId;
   if (errorCode) row.errorCode = errorCode;
   const images = countParts(request, ['image']);

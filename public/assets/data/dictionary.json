@@ -2828,6 +2828,7 @@
     "logistics_draft_saved": "התשובות נשמרו",
     "voice_note_record": "הקלט הודעה",
     "ai_unavailable_provider": "ספק ה-AI הנוכחי לא תומך בפעולה הזו",
+    "ai_answered_by_fallback": "ענה ספק הגיבוי ({{provider}})",
     "voice_note_stop": "עצור",
     "voice_note_transcribe": "תמלל",
     "voice_note_discard": "מחק הקלטה",

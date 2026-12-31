@@ -206,6 +206,12 @@ export class OperatorWidgetComponent {
     return this.translate_('op_link').replace('{label}', () => label)
   }
 
+  /** Says who answered when it was not the main AI provider: `gemini` is shown as "Gemini". */
+  protected fallbackText(provider: string): string {
+    const name = provider.charAt(0).toUpperCase() + provider.slice(1)
+    return this.translate_('ai_answered_by_fallback').replace('{{provider}}', () => name)
+  }
+
   protected undoneText(name: string): string {
     return this.translate_('op_undone').replace('{name}', () => name)
   }

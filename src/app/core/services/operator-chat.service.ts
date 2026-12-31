@@ -30,6 +30,11 @@ export interface OperatorChatLine {
   at: number
 }
 
+/** Plan 1026: the server names the fallback AI provider when it answered in place of the main one. */
+interface OperatorAnswer extends OperatorTurnResponse {
+  fallbackProvider?: string
+}
+
 /** The photo that waits to be sent, as the widget shows it. */
 export interface OperatorAttachment {
   name: string
@@ -101,6 +106,10 @@ export class OperatorChatService {
   private readonly links_ = signal<OperatorTurnLink[]>([])
   /** Where the member does by hand what the last answer said is switched off. */
   readonly links = this.links_.asReadonly()
+
+  private readonly fallbackProvider_ = signal<string | null>(null)
+  /** The fallback AI provider, when it gave the newest line of the conversation. */
+  readonly fallbackProvider = this.fallbackProvider_.asReadonly()
 
   private readonly draft_ = signal('')
   /** The typed line that was not sent yet. */
@@ -236,6 +245,7 @@ export class OperatorChatService {
     this.pending_.set(null)
     this.result_.set(null)
     this.links_.set([])
+    this.fallbackProvider_.set(null)
     this.errorKey_.set(null)
     this.isSending_.set(false)
     this.isConfirming_.set(false)
@@ -255,10 +265,13 @@ export class OperatorChatService {
     // A failed turn keeps the photo, so the retry sends it again.
     const photo = this.photo_
     try {
-      const answer = await (photo ? this.gemini_.operatorTurn(history, photo) : this.gemini_.operatorTurn(history))
+      const answer: OperatorAnswer = await (photo
+        ? this.gemini_.operatorTurn(history, photo)
+        : this.gemini_.operatorTurn(history))
       if (generation !== this.generation_) return
       if (photo && photo === this.photo_) this.detach()
       this.addLine_('assistant', answer.reply)
+      this.fallbackProvider_.set(answer.fallbackProvider ?? null)
       this.pending_.set(planOf(answer))
       this.links_.set(answer.links ?? [])
     } catch (err) {
@@ -302,6 +315,7 @@ export class OperatorChatService {
   private addLine_(role: 'user' | 'assistant', text: string): void {
     const line: OperatorChatLine = { id: `op-${++this.lineCount_}`, role, text, at: Date.now() }
     this.messages_.update((list) => [...list, line])
+    this.fallbackProvider_.set(null)
   }
 
   private operatorErrorKey_(err: unknown): string {
