@@ -10,269 +10,285 @@
       </div>
     </div>
   } @else {
-    <app-page-header backLink="/clients">
-      <span header-title data-testid="client-name">{{ client.name }}</span>
-      <span header-title class="profile-chips c-cluster">
-        @for (kind of client.kinds ?? []; track kind) {
-          <span class="c-chip--tag c-chip--sm">{{ 'client_kind_' + kind | translatePipe }}</span>
-        }
-        @for (tag of client.tags ?? []; track tag) {
-          <span
-            class="c-chip--tag c-chip--sm"
-            [class.c-chip--amber]="tagTone(tag) === 'amber'"
-            [class.c-chip--red]="tagTone(tag) === 'red'"
-            >{{ tagLabel(tag) }}</span
-          >
-        }
-        @if (client.doNotContact) {
-          <span class="c-chip--tag c-chip--sm c-chip--red" data-testid="client-dnc">{{
-            'client_do_not_contact' | translatePipe
-          }}</span>
-        }
-      </span>
-      <ng-container header-actions>
-        @if (sourceFileId_(); as fileId) {
-          <app-source-file-button [fileId]="fileId" [money]="true" />
-        }
-        @if (canCreateEvent_()) {
-          <button
-            type="button"
-            class="c-btn-primary"
-            data-testid="client-new-inquiry"
-            (click)="isInquiryOpen_.set(true)"
-          >
-            <lucide-icon name="plus" [size]="18"></lucide-icon>
-            <span class="btn-label">{{ 'new_inquiry' | translatePipe }}</span>
-          </button>
-        }
-      </ng-container>
-    </app-page-header>
-
-    <section data-tour="client-actions" class="profile-contact c-glass-panel c-cluster">
-      <span class="profile-phone" dir="ltr">{{ client.phone }}</span>
-      <a class="c-btn-ghost--sm profile-act" data-testid="client-call" [href]="telHref_()">
-        <lucide-icon name="phone" [size]="16"></lucide-icon>
-        <span class="btn-label">{{ 'client_call' | translatePipe }}</span>
-      </a>
-      <a
-        class="c-btn-ghost--sm profile-act"
-        data-testid="client-whatsapp"
-        [href]="waHref_()"
-        target="_blank"
-        rel="noopener noreferrer"
-      >
-        <lucide-icon name="message-circle" [size]="16"></lucide-icon>
-        <span class="btn-label">{{ 'client_whatsapp' | translatePipe }}</span>
-      </a>
-      @if (client.doNotContact; as dnc) {
-        @if (isOwner_()) {
-          <span class="profile-dnc-note">{{ dnc.reason }} · {{ dnc.at | date: 'd.M.yy' }}</span>
-        }
-      }
-      <span class="profile-contact__end c-cluster">
-        @if (isOwner_()) {
-          <button
-            data-tour="client-merge"
-            type="button"
-            class="c-btn-ghost--sm profile-act"
-            data-testid="client-merge"
-            (click)="isMergeOpen_.set(true)"
-          >
-            <lucide-icon name="git-merge" [size]="16"></lucide-icon>
-            <span class="btn-label">{{ 'client_merge' | translatePipe }}</span>
-          </button>
-        }
-        @if (!client.doNotContact) {
-          <button type="button" class="c-btn-ghost--sm profile-act" data-testid="client-dnc-set" (click)="openReason()">
-            <lucide-icon name="ban" [size]="16"></lucide-icon>
-            <span class="btn-label">{{ 'client_do_not_contact' | translatePipe }}</span>
-          </button>
-        } @else if (isOwner_()) {
-          <button
-            type="button"
-            class="c-btn-ghost--sm profile-act"
-            data-testid="client-dnc-clear"
-            [disabled]="isBusy_()"
-            (click)="clearDoNotContact()"
-          >
-            <lucide-icon name="ban" [size]="16"></lucide-icon>
-            <span class="btn-label">{{ 'client_do_not_contact_clear' | translatePipe }}</span>
-          </button>
-        }
-      </span>
-    </section>
-
-    <div class="profile-panels">
-      @if (isOwner_()) {
-        <section class="profile-details c-glass-panel" data-testid="client-details">
-          <header class="c-card-head">
-            <h2 class="c-card-head__title">{{ 'client_details' | translatePipe }}</h2>
+    <div class="c-page">
+      <app-page-header backLink="/clients">
+        <span header-title data-testid="client-name">{{ client.name }}</span>
+        <span header-title class="profile-chips c-cluster">
+          @for (kind of client.kinds ?? []; track kind) {
+            <span class="c-chip--tag c-chip--sm">{{ 'client_kind_' + kind | translatePipe }}</span>
+          }
+          @for (tag of client.tags ?? []; track tag) {
+            <span
+              class="c-chip--tag c-chip--sm"
+              [class.c-chip--amber]="tagTone(tag) === 'amber'"
+              [class.c-chip--red]="tagTone(tag) === 'red'"
+              >{{ tagLabel(tag) }}</span
+            >
+          }
+          @if (client.doNotContact) {
+            <span class="c-chip--tag c-chip--sm c-chip--red" data-testid="client-dnc">{{
+              'client_do_not_contact' | translatePipe
+            }}</span>
+          }
+        </span>
+        <ng-container header-actions>
+          @if (sourceFileId_(); as fileId) {
+            <app-source-file-button [fileId]="fileId" [money]="true" />
+          }
+          @if (canCreateEvent_()) {
             <button
               type="button"
-              class="c-btn-ghost--sm c-card-head__end profile-act"
-              data-testid="client-edit"
-              (click)="isEditOpen_.set(true)"
+              class="c-btn-primary"
+              data-testid="client-new-inquiry"
+              (click)="isInquiryOpen_.set(true)"
             >
-              <lucide-icon name="pencil" [size]="16"></lucide-icon>
-              <span class="btn-label">{{ 'client_edit' | translatePipe }}</span>
+              <lucide-icon name="plus" [size]="18"></lucide-icon>
+              <span class="btn-label">{{ 'new_inquiry' | translatePipe }}</span>
             </button>
+          }
+        </ng-container>
+      </app-page-header>
+
+      <section data-tour="client-actions" class="profile-contact c-glass-panel c-cluster c-phone-pairs">
+        <!-- The number is not written on the page: the shared tooltip shows it. Nothing is ever blocked here. -->
+        <a
+          class="c-btn-ghost--sm profile-act"
+          data-testid="client-call"
+          [href]="telHref_()"
+          [appDisabledWhy]="null"
+          [disabledWhyTip]="phoneTip"
+        >
+          <lucide-icon name="phone" [size]="16"></lucide-icon>
+          <span class="btn-label">{{ 'client_call' | translatePipe }}</span>
+        </a>
+        <ng-template #phoneTip
+          ><span dir="ltr">{{ client.phone }}</span></ng-template
+        >
+        <a
+          class="c-btn-ghost--sm profile-act"
+          data-testid="client-whatsapp"
+          [href]="waHref_()"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <lucide-icon name="message-circle" [size]="16"></lucide-icon>
+          <span class="btn-label">{{ 'client_whatsapp' | translatePipe }}</span>
+        </a>
+        @if (client.doNotContact; as dnc) {
+          @if (isOwner_()) {
+            <span class="profile-dnc-note">{{ dnc.reason }} · {{ dnc.at | date: 'd.M.yy' }}</span>
+          }
+        }
+        <span class="profile-contact__end c-cluster c-phone-pairs">
+          @if (isOwner_()) {
+            <button
+              data-tour="client-merge"
+              type="button"
+              class="c-btn-ghost--sm profile-act"
+              data-testid="client-merge"
+              (click)="isMergeOpen_.set(true)"
+            >
+              <lucide-icon name="git-merge" [size]="16"></lucide-icon>
+              <span class="btn-label">{{ 'client_merge' | translatePipe }}</span>
+            </button>
+          }
+          @if (!client.doNotContact) {
             <button
               type="button"
-              class="c-btn-ghost--sm profile-act profile-details__toggle"
-              [attr.aria-label]="'client_details' | translatePipe"
-              [attr.aria-expanded]="isDetailsOpen_()"
-              (click)="isDetailsOpen_.set(!isDetailsOpen_())"
+              class="c-btn-ghost--sm profile-act"
+              data-testid="client-dnc-set"
+              (click)="openReason()"
             >
-              <lucide-icon [name]="isDetailsOpen_() ? 'chevron-up' : 'chevron-down'" [size]="16"></lucide-icon>
+              <lucide-icon name="ban" [size]="16"></lucide-icon>
+              <span class="btn-label">{{ 'client_do_not_contact' | translatePipe }}</span>
             </button>
-          </header>
-          <div class="profile-details__body" [class.profile-details__body--open]="isDetailsOpen_()">
-            <dl class="profile-details__list">
-              <dt>{{ 'client_type' | translatePipe }}</dt>
-              <dd>{{ 'client_type_' + (client.clientType ?? 'private') | translatePipe }}</dd>
-              @if (client.companyName) {
-                <dt>{{ 'client_company_name' | translatePipe }}</dt>
-                <dd>{{ client.companyName }}</dd>
-              }
-              @if (client.email) {
-                <dt>{{ 'client_email' | translatePipe }}</dt>
-                <dd dir="ltr">{{ client.email }}</dd>
-              }
-              @if (client.source) {
-                <dt>{{ 'client_source' | translatePipe }}</dt>
-                <dd>{{ client.source === 'manual' ? ('client_source_manual' | translatePipe) : client.source }}</dd>
-              }
-              @if (client.notes) {
-                <dt>{{ 'client_notes' | translatePipe }}</dt>
-                <dd class="profile-details__notes">{{ client.notes }}</dd>
-              }
-              @if (client.firstSeenAt) {
-                <dt>{{ 'client_first_seen' | translatePipe }}</dt>
-                <dd>{{ client.firstSeenAt | date: 'd.M.yy' }}</dd>
-              }
-              <dt>{{ 'client_tags' | translatePipe }}</dt>
-              <dd class="profile-details__tags">
-                <app-custom-multi-select
-                  triggerId="client-tags"
-                  [options]="tagOptions_()"
-                  [ngModel]="client.tags ?? []"
-                  [addNewValue]="addTagValue"
-                  [allowTypedAdd]="true"
-                  [searchable]="true"
-                  placeholder="client_tags"
-                  (valueChange)="onTagsChange($event)"
-                  (addNewChosen)="onTagAdded($event)"
-                />
-              </dd>
-            </dl>
-          </div>
-        </section>
-      }
+          } @else if (isOwner_()) {
+            <button
+              type="button"
+              class="c-btn-ghost--sm profile-act"
+              data-testid="client-dnc-clear"
+              [disabled]="isBusy_()"
+              (click)="clearDoNotContact()"
+            >
+              <lucide-icon name="ban" [size]="16"></lucide-icon>
+              <span class="btn-label">{{ 'client_do_not_contact_clear' | translatePipe }}</span>
+            </button>
+          }
+        </span>
+      </section>
 
-      <section class="profile-timeline c-glass-panel c-rows-card c-rows-card--fill" data-testid="client-timeline">
-        <header class="c-card-head">
-          <h2 class="c-card-head__title">{{ 'client_timeline' | translatePipe }}</h2>
-        </header>
-        @if (timeline_().length === 0) {
-          <app-empty-state messageKey="client_timeline_empty" icon="clock" />
-        } @else {
-          <ul class="c-rows" [style.--rows-values]="4">
-            <li class="c-rows__head" aria-hidden="true">
-              <span>{{ 'client_col_name' | translatePipe }}</span>
-              <span>{{ 'client_col_kind' | translatePipe }}</span>
-              <span>{{ 'client_col_stage' | translatePipe }}</span>
-              <span>{{ 'client_col_event_date' | translatePipe }}</span>
-              <span>{{ 'client_col_recorded' | translatePipe }}</span>
-            </li>
-            @for (item of timeline_(); track item.kind + item.id) {
-              <li class="c-rows__row" [attr.data-kind]="item.kind">
-                @switch (item.kind) {
-                  @case ('request') {
-                    <span class="c-rows__name">{{ 'client_tl_kind_' + item.request.kind | translatePipe }}</span>
-                  }
-                  @case ('booking') {
-                    <span class="c-rows__name">{{ 'client_tl_kind_' + item.booking.kind | translatePipe }}</span>
-                  }
-                  @case ('event') {
-                    <a class="c-rows__name" dir="auto" [routerLink]="['/menu-intelligence', item.event._id]">{{
-                      item.event.name
-                    }}</a>
-                  }
-                  @case ('note') {
-                    <span class="c-rows__name timeline-note" dir="auto">{{ item.text }}</span>
-                  }
+      <div class="profile-panels c-grid-12">
+        @if (isOwner_()) {
+          <section class="profile-details c-glass-panel" data-testid="client-details">
+            <header class="c-card-head">
+              <h2 class="c-card-head__title">{{ 'client_details' | translatePipe }}</h2>
+              <button
+                type="button"
+                class="c-btn-ghost--sm c-card-head__end profile-act"
+                data-testid="client-edit"
+                (click)="isEditOpen_.set(true)"
+              >
+                <lucide-icon name="pencil" [size]="16"></lucide-icon>
+                <span class="btn-label">{{ 'client_edit' | translatePipe }}</span>
+              </button>
+              <button
+                type="button"
+                class="c-btn-ghost--sm profile-act profile-details__toggle"
+                [attr.aria-label]="'client_details' | translatePipe"
+                [attr.aria-expanded]="isDetailsOpen_()"
+                (click)="isDetailsOpen_.set(!isDetailsOpen_())"
+              >
+                <lucide-icon [name]="isDetailsOpen_() ? 'chevron-up' : 'chevron-down'" [size]="16"></lucide-icon>
+              </button>
+            </header>
+            <div class="profile-details__body" [class.profile-details__body--open]="isDetailsOpen_()">
+              <dl class="profile-details__list">
+                <dt>{{ 'client_type' | translatePipe }}</dt>
+                <dd>{{ 'client_type_' + (client.clientType ?? 'private') | translatePipe }}</dd>
+                @if (client.companyName) {
+                  <dt>{{ 'client_company_name' | translatePipe }}</dt>
+                  <dd>{{ client.companyName }}</dd>
                 }
-                <span class="c-rows__values">
-                  <span class="c-rows__value">
-                    <span class="c-rows__label">{{ 'client_col_kind' | translatePipe }}</span>
-                    <span>{{ 'client_timeline_' + item.kind | translatePipe }}</span>
-                  </span>
-                  <span class="c-rows__value">
-                    @switch (item.kind) {
-                      @case ('request') {
-                        <span class="c-rows__label">{{ 'client_col_stage' | translatePipe }}</span>
-                        <span class="c-chip--tag c-chip--sm">{{
-                          'client_tl_status_' + item.request.status | translatePipe
-                        }}</span>
-                      }
-                      @case ('booking') {
-                        <span class="c-rows__label">{{ 'client_col_stage' | translatePipe }}</span>
-                        <span class="c-chip--tag c-chip--sm">{{
-                          'client_tl_status_' + item.booking.status | translatePipe
-                        }}</span>
-                      }
-                      @case ('event') {
-                        @if (item.event.stage) {
+                @if (client.email) {
+                  <dt>{{ 'client_email' | translatePipe }}</dt>
+                  <dd dir="ltr">{{ client.email }}</dd>
+                }
+                @if (client.source) {
+                  <dt>{{ 'client_source' | translatePipe }}</dt>
+                  <dd>{{ client.source === 'manual' ? ('client_source_manual' | translatePipe) : client.source }}</dd>
+                }
+                @if (client.notes) {
+                  <dt>{{ 'client_notes' | translatePipe }}</dt>
+                  <dd class="profile-details__notes">{{ client.notes }}</dd>
+                }
+                @if (client.firstSeenAt) {
+                  <dt>{{ 'client_first_seen' | translatePipe }}</dt>
+                  <dd>{{ client.firstSeenAt | date: 'd.M.yy' }}</dd>
+                }
+                <dt>{{ 'client_tags' | translatePipe }}</dt>
+                <dd class="profile-details__tags">
+                  <app-custom-multi-select
+                    triggerId="client-tags"
+                    [options]="tagOptions_()"
+                    [ngModel]="client.tags ?? []"
+                    [addNewValue]="addTagValue"
+                    [allowTypedAdd]="true"
+                    [searchable]="true"
+                    placeholder="client_tags"
+                    (valueChange)="onTagsChange($event)"
+                    (addNewChosen)="onTagAdded($event)"
+                  />
+                </dd>
+              </dl>
+            </div>
+          </section>
+        }
+
+        <section class="profile-timeline c-glass-panel c-rows-card c-rows-card--fill" data-testid="client-timeline">
+          <header class="c-card-head">
+            <h2 class="c-card-head__title">{{ 'client_timeline' | translatePipe }}</h2>
+          </header>
+          @if (timeline_().length === 0) {
+            <app-empty-state messageKey="client_timeline_empty" icon="clock" />
+          } @else {
+            <ul class="c-rows" [style.--rows-values]="4">
+              <li class="c-rows__head" aria-hidden="true">
+                <span>{{ 'client_col_name' | translatePipe }}</span>
+                <span>{{ 'client_col_kind' | translatePipe }}</span>
+                <span>{{ 'client_col_stage' | translatePipe }}</span>
+                <span>{{ 'client_col_event_date' | translatePipe }}</span>
+                <span>{{ 'client_col_recorded' | translatePipe }}</span>
+              </li>
+              @for (item of timeline_(); track item.kind + item.id) {
+                <li class="c-rows__row" [attr.data-kind]="item.kind">
+                  @switch (item.kind) {
+                    @case ('request') {
+                      <span class="c-rows__name">{{ 'client_tl_kind_' + item.request.kind | translatePipe }}</span>
+                    }
+                    @case ('booking') {
+                      <span class="c-rows__name">{{ 'client_tl_kind_' + item.booking.kind | translatePipe }}</span>
+                    }
+                    @case ('event') {
+                      <a class="c-rows__name" dir="auto" [routerLink]="['/menu-intelligence', item.event._id]">{{
+                        item.event.name
+                      }}</a>
+                    }
+                    @case ('note') {
+                      <span class="c-rows__name timeline-note" dir="auto">{{ item.text }}</span>
+                    }
+                  }
+                  <span class="c-rows__values">
+                    <span class="c-rows__value">
+                      <span class="c-rows__label">{{ 'client_col_kind' | translatePipe }}</span>
+                      <span>{{ 'client_timeline_' + item.kind | translatePipe }}</span>
+                    </span>
+                    <span class="c-rows__value">
+                      @switch (item.kind) {
+                        @case ('request') {
                           <span class="c-rows__label">{{ 'client_col_stage' | translatePipe }}</span>
                           <span class="c-chip--tag c-chip--sm">{{
-                            stageLabelKey(item.event.stage) | translatePipe
+                            'client_tl_status_' + item.request.status | translatePipe
                           }}</span>
                         }
+                        @case ('booking') {
+                          <span class="c-rows__label">{{ 'client_col_stage' | translatePipe }}</span>
+                          <span class="c-chip--tag c-chip--sm">{{
+                            'client_tl_status_' + item.booking.status | translatePipe
+                          }}</span>
+                        }
+                        @case ('event') {
+                          @if (item.event.stage) {
+                            <span class="c-rows__label">{{ 'client_col_stage' | translatePipe }}</span>
+                            <span class="c-chip--tag c-chip--sm">{{
+                              stageLabelKey(item.event.stage) | translatePipe
+                            }}</span>
+                          }
+                        }
                       }
-                    }
-                  </span>
-                  <span class="c-rows__value">
-                    @switch (item.kind) {
-                      @case ('request') {
-                        @if (item.request.wanted.date) {
+                    </span>
+                    <span class="c-rows__value">
+                      @switch (item.kind) {
+                        @case ('request') {
+                          @if (item.request.wanted.date) {
+                            <span class="c-rows__label">{{ 'client_col_event_date' | translatePipe }}</span>
+                            <span class="c-num" dir="ltr">{{ shortDate(item.request.wanted.date) }}</span>
+                          }
+                        }
+                        @case ('booking') {
                           <span class="c-rows__label">{{ 'client_col_event_date' | translatePipe }}</span>
-                          <span class="c-num" dir="ltr">{{ shortDate(item.request.wanted.date) }}</span>
+                          <span class="c-num" dir="ltr"
+                            >{{ shortDate(item.booking.date) }} {{ item.booking.time }} ·
+                            {{ item.booking.partySize }}</span
+                          >
                         }
-                      }
-                      @case ('booking') {
-                        <span class="c-rows__label">{{ 'client_col_event_date' | translatePipe }}</span>
-                        <span class="c-num" dir="ltr"
-                          >{{ shortDate(item.booking.date) }} {{ item.booking.time }} ·
-                          {{ item.booking.partySize }}</span
-                        >
-                      }
-                      @case ('event') {
-                        @if (item.event.eventDate) {
+                        @case ('event') {
+                          @if (item.event.eventDate) {
+                            <span class="c-rows__label">{{ 'client_col_event_date' | translatePipe }}</span>
+                            <span class="c-num" dir="ltr">{{ shortDate(item.event.eventDate) }}</span>
+                          }
+                        }
+                        @case ('note') {
                           <span class="c-rows__label">{{ 'client_col_event_date' | translatePipe }}</span>
-                          <span class="c-num" dir="ltr">{{ shortDate(item.event.eventDate) }}</span>
+                          @if (item.byName) {
+                            <span>{{ item.byName }} ·</span>
+                          }
+                          <a class="c-row-link" dir="auto" [routerLink]="['/menu-intelligence', item.event._id]">{{
+                            item.event.name
+                          }}</a>
                         }
                       }
-                      @case ('note') {
-                        <span class="c-rows__label">{{ 'client_col_event_date' | translatePipe }}</span>
-                        @if (item.byName) {
-                          <span>{{ item.byName }} ·</span>
-                        }
-                        <a class="c-row-link" dir="auto" [routerLink]="['/menu-intelligence', item.event._id]">{{
-                          item.event.name
-                        }}</a>
-                      }
-                    }
+                    </span>
+                    <span class="c-rows__value c-rows__value--muted">
+                      <span class="c-rows__label">{{ 'client_col_recorded' | translatePipe }}</span>
+                      <span class="c-num" dir="ltr">{{ item.at | date: 'd.M.yy' }}</span>
+                    </span>
                   </span>
-                  <span class="c-rows__value c-rows__value--muted">
-                    <span class="c-rows__label">{{ 'client_col_recorded' | translatePipe }}</span>
-                    <span class="c-num" dir="ltr">{{ item.at | date: 'd.M.yy' }}</span>
-                  </span>
-                </span>
-              </li>
-            }
-          </ul>
-        }
-      </section>
+                </li>
+              }
+            </ul>
+          }
+        </section>
+      </div>
     </div>
   }
 } @else {

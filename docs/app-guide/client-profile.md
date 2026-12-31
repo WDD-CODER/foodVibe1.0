@@ -18,11 +18,11 @@ One client: contact details, tags and everything that happened with them. People
 | --- | --- | --- | --- |
 | פנייה חדשה | Opens a new inquiry dialog with this client filled in (creates an event) | whoever may create events | inside a window |
 | Name, kind and tag chips | The page title | all | obvious |
-| Contact line | The phone, התקשרות / וואטסאפ (opens the phone or a WhatsApp chat outside the app); merge and לא ליצור קשר at its far end | all | obvious |
+| Contact line | התקשרות / וואטסאפ (opens the phone or a WhatsApp chat outside the app); merge and לא ליצור קשר at its far end (on a phone: two lines of two equal buttons). The phone number is not written: it shows in the tooltip of התקשרות | all | obvious |
 | לא ליצור קשר | Asks for a reason and marks the client; the app then refuses to send them messages | all can set | yes |
 | בטל (beside the mark) | Removes the mark | owner, consultant | rare |
 | מיזוג לקוח כפול | Moves this client's events, requests and bookings to the chosen client; this client goes to the trash | owner, consultant | yes |
-| פרטי לקוח | Panel beside the history (on a phone it is collapsed and opens with an arrow): type, company, e-mail, source, notes, first seen, tags; עריכה in its title line | owner, consultant | obvious |
+| פרטי לקוח | Panel beside the history on a computer, above it on a tablet and a phone (on a phone it is collapsed and opens with an arrow): type, company, e-mail, source, notes, first seen, tags; עריכה in its title line | owner, consultant | obvious |
 | היסטוריה | Panel of rows for requests, bookings, events and event notes: name, type, stage, event date, recorded date; event rows link to the event | all | only after data exists |
 | Source file button | Opens the file the client was imported from | only for imported clients | rare |
 

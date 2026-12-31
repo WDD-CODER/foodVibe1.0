@@ -1,4 +1,4 @@
-<section class="c-page c-stack reorder">
+<section class="c-page c-page--narrow c-stack reorder">
   <app-page-header titleKey="reorder_title" data-tour="reorder-header" />
 
   @if (ordersState_() === 'loading') {
@@ -78,7 +78,10 @@
 
       <div class="c-stack reorder__list">
         @for (card of cards_(); track card.supplierId) {
-          <article class="c-glass-card c-rows-card c-rows-card--wide reorder__card" data-testid="reorder-card">
+          <article
+            class="c-glass-card c-rows-card c-rows-card--wide c-rows-card--fill reorder__card"
+            data-testid="reorder-card"
+          >
             <header class="c-cluster reorder__head">
               <h2 class="reorder__name" data-testid="reorder-card-name">{{ card.name }}</h2>
               @if (card.nextText) {
@@ -89,7 +92,15 @@
               }
             </header>
 
-            <ul class="c-rows c-rows--wide" [style.--rows-values]="canMoney_() ? 5 : 4">
+            <ul
+              class="c-rows c-rows--wide"
+              [style.--rows-wide-cols]="
+                canMoney_()
+                  ? 'repeat(3, minmax(0, 1fr)) minmax(0, 2fr) minmax(0, 1fr)'
+                  : 'repeat(3, minmax(0, 1fr)) minmax(0, 2fr)'
+              "
+              [style.--rows-values]="canMoney_() ? 5 : 4"
+            >
               <li class="c-rows__head" aria-hidden="true">
                 <span>{{ 'product' | translatePipe }}</span>
                 <span>{{ 'reorder_par' | translatePipe }}</span>
@@ -135,7 +146,11 @@
                       <span class="c-rows__label">{{ 'reorder_on_order' | translatePipe }}</span>
                       {{ qtyText(item.line.onOrder, item.line.unit) }}
                     </span>
-                    <span class="c-rows__value">
+                    <!-- With a supplier picker beside the price, both take a whole line on a phone. -->
+                    <span
+                      class="c-rows__value"
+                      [class.c-rows__value--full]="canMoney_() && item.line.sources.length > 1"
+                    >
                       <label class="c-rows__label" [for]="'reorder-qty-' + item.line.productId">{{
                         'reorder_to_order' | translatePipe
                       }}</label>
@@ -173,7 +188,7 @@
                       </span>
                     </span>
                     @if (canMoney_()) {
-                      <span class="c-rows__value">
+                      <span class="c-rows__value" [class.c-rows__value--full]="item.line.sources.length > 1">
                         <!-- Plan 935 (F-039): each line's own price, to a money role only. -->
                         @if (canMoney_() && item.cost !== null && item.qty > 0) {
                           <span class="c-rows__label">{{ 'reorder_col_price' | translatePipe }}</span>

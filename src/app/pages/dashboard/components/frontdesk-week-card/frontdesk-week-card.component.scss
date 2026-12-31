@@ -1,3 +1,5 @@
+@use '../../../../core/styles/breakpoints' as *;
+
 @layer components.frontdesk-week-card {
   :host {
     display: grid;
@@ -6,20 +8,20 @@
   .fd-week {
     display: flex;
     flex-direction: column;
-    gap: var(--space-2);
-
     padding-block: var(--space-4);
     padding-inline: var(--space-5);
   }
 
   .fd-week__sentence {
-    flex: 1;
-    display: grid;
-    place-content: center;
-
     margin: 0;
 
     color: var(--color-text-main);
     font-size: var(--fs-sm);
+  }
+
+  @media (max-width: $break-phone-max) {
+    .fd-week {
+      padding: var(--space-4);
+    }
   }
 }
