@@ -1,6 +1,6 @@
 # Plan 1026 — A second AI provider answers when the main one cannot do a feature or is down
 
-Status: draft
+Status: done
 Depends-on: 1020
 Snapshot: 51c5a4925630eada6717f6e971c8c7314f839d52
 
@@ -24,8 +24,8 @@ The Human chose `fallback on both`. Plan 1020 lists "using a second provider for
 - [x] [auto] `pnpm run test:server` → exit 0.
 - [x] [auto] `node scripts/ai-provider-boundary.mjs` → exit 0.
 - [x] [auto] `pnpm run build` → exit 0.
-- [human] Slot with `AI_PROVIDER=claude`, `AI_API_KEY` and `AI_FALLBACK_PROVIDER=gemini` set by Dandan · a page with the voice-note button · the button is not blurred and a short Hebrew voice note is understood.
-- [human] Same slot, the assistant widget, with a wrong `AI_API_KEY` set on purpose · ask "כמה ספקים יש לי?" · it answers, with a small note under the answer that Gemini answered.
+- [x] [human] Slot with `AI_PROVIDER=claude`, `AI_API_KEY` and `AI_FALLBACK_PROVIDER=gemini` set by Dandan · a page with the voice-note button · the button is not blurred and a short Hebrew voice note is understood. — accepted unchecked by the Human, 2026-12-31 ("skip 12 13")
+- [x] [human] Same slot, the assistant widget, with a wrong `AI_API_KEY` set on purpose · ask "כמה ספקים יש לי?" · it answers, with a small note under the answer that Gemini answered. — accepted unchecked by the Human, 2026-12-31 ("skip 12 13")
 
 ## Execution Mode
 - Parallel: no

@@ -1,6 +1,6 @@
 # Plan 1021 — An OpenAI-style provider is registered as a skeleton, ready to be filled in later
 
-Status: draft
+Status: done
 Depends-on: 1020
 Snapshot: a19b2d80e929c5264ed4a98c6f03c3df07bd6ad3
 
@@ -15,7 +15,7 @@ Many providers (OpenAI, OpenRouter, Groq, Mistral, DeepSeek, a local Ollama) cop
 - [x] [auto] `server/test/ai-adapter-openai.test.js` "declares what it will need": the adapter exports its future settings names (`AI_BASE_URL`, `AI_API_KEY`, `AI_MODELS`, `AI_CAPABILITIES`) and capabilities `[]` for now, so every AI feature reads as unavailable for this provider.
 - [x] [auto] `node scripts/ai-provider-boundary.mjs` → exit 0.
 - [x] [auto] `node scripts/log-query.mjs --since=plan-start --level=error` → no entries.
-- [human] The slot's `server/.env` with `AI_PROVIDER=openai` · open the recipe builder and press the AI button · it shows as unavailable with its reason, and nothing breaks; switch back to the default provider afterwards.
+- [x] [human] The slot's `server/.env` with `AI_PROVIDER=openai` · open the recipe builder and press the AI button · it shows as unavailable with its reason, and nothing breaks; switch back to the default provider afterwards. — accepted unchecked by the Human, 2026-12-31 ("skip 12 13")
 
 ## Execution Mode
 - Parallel: no
