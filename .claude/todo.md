@@ -272,14 +272,6 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 - [ ] Uptime: start a missed nightly backup by itself when the newest one is older than 26 h (the one piece of closed #767 not on main; code on branch fix/uptime-quiet-hours-backup-selfheal)
 - [ ] Stop wt-1's servers (served orch/style-fixes-1) and remove ../foodVibe1.0-orch-merge-style-fixes-1 once the grade above is done
 
-### Plan 1026 — A second AI provider answers when the main one cannot do a feature or is down
-- [ ] A1: Let a business name a second AI provider and its key
-- [ ] A2: Send a feature the main provider cannot do to the fallback, and report the union of what both can do
-- [ ] A3: Answer from the fallback once when the main provider errors, times out or hits its own limit
-- [ ] A4: Restart a whole assistant turn on the fallback so providers never mix inside one turn
-- [ ] A5: Record which provider answered, count both under one monthly cap, and show a small note in the widget
-- [ ] A6: Tests with fake providers for every rule above, and the written settings
-
 ### Plan 1027 — The assistant records waste and moves an event to its next stage
 - [ ] A1: Teach the server the two new actions: what each needs, who may, and which route does it
 - [ ] A2: Let the assistant prepare them, alone or several on one card
