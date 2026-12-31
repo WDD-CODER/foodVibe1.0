@@ -1,3 +1,5 @@
+@use '../../../../core/styles/breakpoints' as *;
+
 @layer components.event-quote-panel {
   // Plan 980: as wide as the other event panels (a host without a width shrank to its content on a phone).
   :host {
@@ -54,39 +56,25 @@
     color: var(--color-danger);
   }
 
-  .quote-list {
-    display: grid;
-    gap: var(--space-3);
-
-    margin-block: 0;
-    padding-inline: 0;
-
-    list-style: none;
-  }
-
-  .quote-row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-2) var(--space-3);
-    align-items: center;
-    justify-content: space-between;
-
-    &.is-withdrawn {
-      opacity: 0.55;
-    }
-  }
-
-  .quote-row-text {
-    flex: 1 1 14rem;
+  .quote-row.is-withdrawn {
+    opacity: 0.55;
   }
 
   .quote-row-actions {
     --cluster-gap: var(--space-1) var(--space-2);
   }
 
+  // Plan 1044: on a tablet the six buttons wrap into two lines instead of widening the list.
+  @media (min-width: $break-tablet-min) and (max-width: $break-tablet-max) {
+    .quote-row-actions {
+      max-inline-size: min(8rem, 100vw);
+    }
+  }
+
   .quote-email {
     display: flex;
-    flex: 1 0 100%;
     gap: var(--space-2);
+    grid-column: 1 / -1;
+    contain: inline-size;
   }
 }

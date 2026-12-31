@@ -77,6 +77,11 @@ describe('FlowMapComponent (plan 756)', () => {
     expect(el().querySelector('.asr-flow__intro')!.textContent).toContain('13')
   })
 
+  it('keeps a step name from spreading across the row', async () => {
+    await create()
+    expect(getComputedStyle(el().querySelector('.asr-step-name')!).flexGrow).toBe('0')
+  })
+
   it('opens one step at a time and closes it on a second press', async () => {
     await create()
     press('flow-step-precheck')

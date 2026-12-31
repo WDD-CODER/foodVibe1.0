@@ -22,26 +22,51 @@
   @if (draft_().length === 0) {
     <app-empty-state messageKey="event_dietary_empty" [compact]="true" />
   } @else {
-    <ul class="dietary-rows">
+    <ul class="c-rows" [style.--rows-values]="editable_() ? 4 : 3">
+      <li class="c-rows__head" aria-hidden="true">
+        <span>{{ 'event_dietary_col_need' | translatePipe }}</span>
+        <span>{{ 'event_dietary_col_kind' | translatePipe }}</span>
+        <span>{{ 'event_dietary_col_guests' | translatePipe }}</span>
+        <span>{{ 'event_dietary_col_note' | translatePipe }}</span>
+        @if (editable_()) {
+          <span>{{ 'event_dietary_col_actions' | translatePipe }}</span>
+        }
+      </li>
       @for (n of draft_(); track n._id) {
-        <li class="dietary-row">
-          <span class="dietary-chip" [class.is-allergy]="n.kind === 'allergy'">{{ kindName(n) | translatePipe }}</span>
-          <span class="dietary-name">{{ n.label }}</span>
-          <span class="dietary-count">× {{ n.guests }} {{ 'event_dietary_guests' | translatePipe }}</span>
-          @if (n.note) {
-            <span class="dietary-note">{{ n.note }}</span>
-          }
-          @if (editable_()) {
-            <button
-              type="button"
-              class="c-icon-btn dietary-remove"
-              [appTooltip]="'event_dietary_remove_hint' | translatePipe"
-              [attr.aria-label]="'delete' | translatePipe"
-              (click)="remove(n._id)"
-            >
-              <lucide-icon name="trash-2" [size]="16"></lucide-icon>
-            </button>
-          }
+        <li class="c-rows__row dietary-row">
+          <span class="c-rows__name">{{ n.label }}</span>
+          <span class="c-rows__values">
+            <span class="c-rows__value">
+              <span class="c-rows__label">{{ 'event_dietary_col_kind' | translatePipe }}</span>
+              <span class="dietary-chip" [class.is-allergy]="n.kind === 'allergy'">{{
+                kindName(n) | translatePipe
+              }}</span>
+            </span>
+            <span class="c-rows__value">
+              <span class="c-rows__label">{{ 'event_dietary_col_guests' | translatePipe }}</span>
+              × {{ n.guests }}
+            </span>
+            <span class="c-rows__value">
+              @if (n.note) {
+                <span class="c-rows__label">{{ 'event_dietary_col_note' | translatePipe }}</span>
+                <span class="dietary-note">{{ n.note }}</span>
+              }
+            </span>
+            @if (editable_()) {
+              <span class="c-rows__value">
+                <span class="c-rows__label">{{ 'event_dietary_col_actions' | translatePipe }}</span>
+                <button
+                  type="button"
+                  class="c-icon-btn dietary-remove"
+                  [appTooltip]="'event_dietary_remove_hint' | translatePipe"
+                  [attr.aria-label]="'delete' | translatePipe"
+                  (click)="remove(n._id)"
+                >
+                  <lucide-icon name="trash-2" [size]="16"></lucide-icon>
+                </button>
+              </span>
+            }
+          </span>
         </li>
       }
     </ul>

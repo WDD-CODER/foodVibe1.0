@@ -1,3 +1,5 @@
+@use '../../../core/styles/breakpoints' as *;
+
 // One look for the step row that opens in place and for its field list: the run detail (plan 752) and the flow map
 // (plan 756) both `@use` this partial.
 
@@ -42,9 +44,15 @@
 }
 
 .asr-step-name {
-  flex: 1;
+  flex: 0 1 18rem;
   min-inline-size: 0;
   overflow-wrap: anywhere;
+}
+
+@media (max-width: $break-phone-max) {
+  .asr-step-name {
+    flex: 1 1 0;
+  }
 }
 
 .asr-step-time {
