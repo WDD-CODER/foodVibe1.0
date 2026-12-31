@@ -52,6 +52,7 @@ public/assets/data/dictionary.json
 docs/app-guide/stock-count.md
 docs/app-guide/client-profile.md
 public/assets/data/tours.he.json
+e2e/ui/636-3.spec.ts
 ```
 
 ## Read Scope
@@ -154,3 +155,4 @@ line or file this plan names was removed, renamed or rewritten).
 ## Execution Notes
 - 2026-12-30, by hand in wt-3, on top of the 1038 branch. The new cases failed on the old code; all 118 tests of the two files pass now; build ok, lint 0 errors, guide ok, kit-checks and scope ok (against the 1038 branch). Tried in the running app: cancel sends nothing and keeps the amount, confirm closes once; the merge question was cancelled, nothing merged.
 - open: `e2e/ui/636-3.spec.ts` presses "סיום ספירה" and expects "הספירה נסגרה" at once; it now needs one more press on the question. The file is outside this scope and does not run in CI: waits for the Human's `approved:`.
+- approved: `e2e/ui/636-3.spec.ts` (the Human, 2026-12-31). It presses the new question once more; the open line above is closed.
