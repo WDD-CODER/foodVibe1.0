@@ -362,3 +362,13 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 - [ ] B2: Hide the price label when a reorder line has no price
 - [ ] B3: Line up the stock count total row on a phone
 - [ ] B4: Keep each event's date and guest count beside its name
+
+### Plan 1047 — The dashboard, the client page and the shared rows look right at every screen width
+- [ ] A1: Give every dashboard card its place on one grid with one gap
+- [ ] A2: Leave no hole when a dashboard card is missing
+- [ ] A3: Make the numbers and event panels follow the same grid
+- [ ] A4: Fill the checklist and week cards with their content
+- [ ] A5: Spread a rows table over its whole card and even out the phone boxes
+- [ ] A6: Give the client page its side margins and the approved panels
+- [ ] A7: Make the supplier order cards equally wide and centred
+- [ ] A8: Prove the layout at seven widths and update the guides
