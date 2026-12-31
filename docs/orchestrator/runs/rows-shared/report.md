@@ -1,0 +1,382 @@
+# Orchestrator run rows-shared
+
+Run branch: `orch/rows-shared` (from `origin/main` at dc02fcf) · started 2026-12-30T22:07:22.960Z · finished 2026-12-31T02:39:31.768Z
+Result: 4 merged, 0 parked, skipped or left out, 4 in the run (counted from git and status.json).
+`main` untouched: yes (1 plan/todo file(s) changed on main) — origin/main is c57a655.
+NOBODY TRIED THIS WORK: the tester could not do its job (claude timed out after 40 min). Every hand check below is yours.
+
+Final gate: ok (attempt 1)
+
+## Decided without you
+
+44 decision(s) the run made itself. Read them before `merge it`; each says how to undo it.
+
+### Scope (1)
+
+- plan 1041 · advisor · scope: ask 1041-1 ("May the builder edit scripts/test/style-709.test.mjs so it ignores the shared engine class c-rows__head and still rejects local __head classes?") answered: approved: scripts/test/style-709.test.mjs
+  - why: scope: 1 path(s) inside the repo, none sensitive (1 of 5 for this plan)
+  - undo: before merge it: on the run branch, git checkout origin/main -- scripts/test/style-709.test.mjs (drops the plan's change to that file), commit, push
+
+### Other (43)
+
+- plan 1041 · design: [design:auth-card] new engine class .c-rows-card (nearest family: auth-card) — picture: (no picture: no catalog page set)
+  - why: the plan added a design piece; no ui.catalogRoute is set, so no picture was taken
+- plan 1041 · design: [design:list-page] new engine class .c-rows (nearest family: list-page) — picture: (no picture: no catalog page set)
+  - why: the plan added a design piece; no ui.catalogRoute is set, so no picture was taken
+- plan 1041 · design: [design:list-page] new engine class .c-rows__head (nearest family: list-page) — picture: (no picture: no catalog page set)
+  - why: the plan added a design piece; no ui.catalogRoute is set, so no picture was taken
+- plan 1041 · design: [design:sideways-row] new engine class .c-rows__row (nearest family: sideways-row) — picture: (no picture: no catalog page set)
+  - why: the plan added a design piece; no ui.catalogRoute is set, so no picture was taken
+- plan 1041 · design: [design:list-page] new engine class .c-rows__name (nearest family: list-page) — picture: (no picture: no catalog page set)
+  - why: the plan added a design piece; no ui.catalogRoute is set, so no picture was taken
+- plan 1041 · design: [design:multi-pick] new engine class .c-rows__values (nearest family: multi-pick) — picture: (no picture: no catalog page set)
+  - why: the plan added a design piece; no ui.catalogRoute is set, so no picture was taken
+- plan 1041 · design: [design:list-page] new engine class .c-rows__value (nearest family: list-page) — picture: (no picture: no catalog page set)
+  - why: the plan added a design piece; no ui.catalogRoute is set, so no picture was taken
+- plan 1041 · design: [design:list-page] new engine class .c-rows__value--muted (nearest family: list-page) — picture: (no picture: no catalog page set)
+  - why: the plan added a design piece; no ui.catalogRoute is set, so no picture was taken
+- plan 1041 · design: [design:list-page] new engine class .c-rows__value--danger (nearest family: list-page) — picture: (no picture: no catalog page set)
+  - why: the plan added a design piece; no ui.catalogRoute is set, so no picture was taken
+- plan 1041 · design: [design:list-page] new engine class .c-rows__label (nearest family: list-page) — picture: (no picture: no catalog page set)
+  - why: the plan added a design piece; no ui.catalogRoute is set, so no picture was taken
+- plan 1041 · design: [design:list-page] new engine class .c-rows__value--boxed (nearest family: list-page) — picture: (no picture: no catalog page set)
+  - why: the plan added a design piece; no ui.catalogRoute is set, so no picture was taken
+- plan 1041 · design: [no-mockup] src/app/pages/dashboard/components/diagnosis-card/diagnosis-card — changed: src/app/pages/dashboard/components/diagnosis-card/diagnosis-card.component.html, src/app/pages/dashboard/components/diagnosis-card/diagnosis-card.component.scss
+  - why: the plan says it needs no mockup
+  - undo: git checkout origin/main -- src/app/pages/dashboard/components/diagnosis-card/diagnosis-card.component.html src/app/pages/dashboard/components/diagnosis-card/diagnosis-card.component.scss on the run branch
+- plan 1041 · design: [no-mockup] src/app/pages/dashboard/components/price-rises-card/price-rises-card — changed: src/app/pages/dashboard/components/price-rises-card/price-rises-card.component.html, src/app/pages/dashboard/components/price-rises-card/price-rises-card.component.scss
+  - why: the plan says it needs no mockup
+  - undo: git checkout origin/main -- src/app/pages/dashboard/components/price-rises-card/price-rises-card.component.html src/app/pages/dashboard/components/price-rises-card/price-rises-card.component.scss on the run branch
+- plan 1041 · design: [no-mockup] src/styles.scss — changed: src/styles.scss
+  - why: the plan says it needs no mockup
+  - undo: git checkout origin/main -- src/styles.scss on the run branch
+- plan 1042 · design: [design:auth-card] new engine class .c-rows-card--wide (nearest family: auth-card) — picture: (no picture: no catalog page set)
+  - why: the plan added a design piece; no ui.catalogRoute is set, so no picture was taken
+- plan 1042 · design: [design:list-page] new engine class .c-rows--wide (nearest family: list-page) — picture: (no picture: no catalog page set)
+  - why: the plan added a design piece; no ui.catalogRoute is set, so no picture was taken
+- plan 1042 · design: [design:sideways-row] new engine class .c-rows__row (nearest family: sideways-row) — picture: (no picture: no catalog page set)
+  - why: the plan added a design piece; no ui.catalogRoute is set, so no picture was taken
+- plan 1042 · design: [design:list-page] new engine class .c-rows__head (nearest family: list-page) — picture: (no picture: no catalog page set)
+  - why: the plan added a design piece; no ui.catalogRoute is set, so no picture was taken
+- plan 1042 · design: [design:list-page] new engine class .c-rows__name (nearest family: list-page) — picture: (no picture: no catalog page set)
+  - why: the plan added a design piece; no ui.catalogRoute is set, so no picture was taken
+- plan 1042 · design: [design:multi-pick] new engine class .c-rows__values (nearest family: multi-pick) — picture: (no picture: no catalog page set)
+  - why: the plan added a design piece; no ui.catalogRoute is set, so no picture was taken
+- plan 1042 · design: [design:list-page] new engine class .c-rows__label (nearest family: list-page) — picture: (no picture: no catalog page set)
+  - why: the plan added a design piece; no ui.catalogRoute is set, so no picture was taken
+- plan 1042 · design: [no-mockup] src/app/pages/inventory/components/reorder/reorder — changed: src/app/pages/inventory/components/reorder/reorder.component.html, src/app/pages/inventory/components/reorder/reorder.component.scss
+  - why: the plan says it needs no mockup
+  - undo: git checkout origin/main -- src/app/pages/inventory/components/reorder/reorder.component.html src/app/pages/inventory/components/reorder/reorder.component.scss on the run branch
+- plan 1042 · design: [no-mockup] src/app/pages/inventory/components/stock-count/stock-ai-draft/stock-ai-draft — changed: src/app/pages/inventory/components/stock-count/stock-ai-draft/stock-ai-draft.component.html, src/app/pages/inventory/components/stock-count/stock-ai-draft/stock-ai-draft.component.scss
+  - why: the plan says it needs no mockup
+  - undo: git checkout origin/main -- src/app/pages/inventory/components/stock-count/stock-ai-draft/stock-ai-draft.component.html src/app/pages/inventory/components/stock-count/stock-ai-draft/stock-ai-draft.component.scss on the run branch
+- plan 1042 · design: [no-mockup] src/app/pages/inventory/components/stock-count/stock-area-editor/stock-area-editor — changed: src/app/pages/inventory/components/stock-count/stock-area-editor/stock-area-editor.component.scss
+  - why: the plan says it needs no mockup
+  - undo: git checkout origin/main -- src/app/pages/inventory/components/stock-count/stock-area-editor/stock-area-editor.component.scss on the run branch
+- plan 1042 · design: [no-mockup] src/app/pages/inventory/components/stock-count/stock-count — changed: src/app/pages/inventory/components/stock-count/stock-count.component.html, src/app/pages/inventory/components/stock-count/stock-count.component.scss
+  - why: the plan says it needs no mockup
+  - undo: git checkout origin/main -- src/app/pages/inventory/components/stock-count/stock-count.component.html src/app/pages/inventory/components/stock-count/stock-count.component.scss on the run branch
+- plan 1042 · design: [no-mockup] src/app/pages/platform-dashboard/components/platform-ai-shots/platform-ai-shots — changed: src/app/pages/platform-dashboard/components/platform-ai-shots/platform-ai-shots.component.scss
+  - why: the plan says it needs no mockup
+  - undo: git checkout origin/main -- src/app/pages/platform-dashboard/components/platform-ai-shots/platform-ai-shots.component.scss on the run branch
+- plan 1042 · design: [no-mockup] src/app/pages/receiving/receiving — changed: src/app/pages/receiving/receiving.page.scss
+  - why: the plan says it needs no mockup
+  - undo: git checkout origin/main -- src/app/pages/receiving/receiving.page.scss on the run branch
+- plan 1042 · design: [no-mockup] src/app/pages/restaurant-menu/dish-sales/import/sales-import — changed: src/app/pages/restaurant-menu/dish-sales/import/sales-import.component.scss
+  - why: the plan says it needs no mockup
+  - undo: git checkout origin/main -- src/app/pages/restaurant-menu/dish-sales/import/sales-import.component.scss on the run branch
+- plan 1042 · design: [no-mockup] src/styles.scss — changed: src/styles.scss
+  - why: the plan says it needs no mockup
+  - undo: git checkout origin/main -- src/styles.scss on the run branch
+- plan 1043 · design: [no-mockup] src/app/pages/daily-prep/daily-prep — changed: src/app/pages/daily-prep/daily-prep.page.scss
+  - why: the plan says it needs no mockup
+  - undo: git checkout origin/main -- src/app/pages/daily-prep/daily-prep.page.scss on the run branch
+- plan 1043 · design: [no-mockup] src/app/pages/inventory/components/product-form/product-form — changed: src/app/pages/inventory/components/product-form/product-form.component.scss
+  - why: the plan says it needs no mockup
+  - undo: git checkout origin/main -- src/app/pages/inventory/components/product-form/product-form.component.scss on the run branch
+- plan 1043 · design: [no-mockup] src/app/pages/inventory/components/product-import/price-impact-panel/price-impact-panel — changed: src/app/pages/inventory/components/product-import/price-impact-panel/price-impact-panel.component.html, src/app/pages/inventory/components/product-import/price-impact-panel/price-impact-panel.component.scss
+  - why: the plan says it needs no mockup
+  - undo: git checkout origin/main -- src/app/pages/inventory/components/product-import/price-impact-panel/price-impact-panel.component.html src/app/pages/inventory/components/product-import/price-impact-panel/price-impact-panel.component.scss on the run branch
+- plan 1043 · design: [no-mockup] src/app/pages/prep-day/prep-day — changed: src/app/pages/prep-day/prep-day.page.scss
+  - why: the plan says it needs no mockup
+  - undo: git checkout origin/main -- src/app/pages/prep-day/prep-day.page.scss on the run branch
+- plan 1043 · design: [no-mockup] src/app/pages/production-units/production-units — changed: src/app/pages/production-units/production-units.page.html, src/app/pages/production-units/production-units.page.scss
+  - why: the plan says it needs no mockup
+  - undo: git checkout origin/main -- src/app/pages/production-units/production-units.page.html src/app/pages/production-units/production-units.page.scss on the run branch
+- plan 1043 · design: [no-mockup] src/app/pages/settings/components/usage-report-tab/usage-report-tab — changed: src/app/pages/settings/components/usage-report-tab/usage-report-tab.component.html, src/app/pages/settings/components/usage-report-tab/usage-report-tab.component.scss
+  - why: the plan says it needs no mockup
+  - undo: git checkout origin/main -- src/app/pages/settings/components/usage-report-tab/usage-report-tab.component.html src/app/pages/settings/components/usage-report-tab/usage-report-tab.component.scss on the run branch
+- plan 1044 · design: [no-mockup] src/app/pages/diagnosis/components/diag-invoice-queue/diag-invoice-queue — changed: src/app/pages/diagnosis/components/diag-invoice-queue/diag-invoice-queue.component.html, src/app/pages/diagnosis/components/diag-invoice-queue/diag-invoice-queue.component.scss
+  - why: the plan says it needs no mockup
+  - undo: git checkout origin/main -- src/app/pages/diagnosis/components/diag-invoice-queue/diag-invoice-queue.component.html src/app/pages/diagnosis/components/diag-invoice-queue/diag-invoice-queue.component.scss on the run branch
+- plan 1044 · design: [no-mockup] src/app/pages/frontdesk/assistant/_asr-step — changed: src/app/pages/frontdesk/assistant/_asr-step.scss
+  - why: the plan says it needs no mockup
+  - undo: git checkout origin/main -- src/app/pages/frontdesk/assistant/_asr-step.scss on the run branch
+- plan 1044 · design: [no-mockup] src/app/pages/inbox/inbox — changed: src/app/pages/inbox/inbox.page.scss
+  - why: the plan says it needs no mockup
+  - undo: git checkout origin/main -- src/app/pages/inbox/inbox.page.scss on the run branch
+- plan 1044 · design: [no-mockup] src/app/pages/inventory/components/product-import/invoice-batch/invoice-batch — changed: src/app/pages/inventory/components/product-import/invoice-batch/invoice-batch.component.scss
+  - why: the plan says it needs no mockup
+  - undo: git checkout origin/main -- src/app/pages/inventory/components/product-import/invoice-batch/invoice-batch.component.scss on the run branch
+- plan 1044 · design: [no-mockup] src/app/pages/menu-intelligence/components/event-dietary-panel/event-dietary-panel — changed: src/app/pages/menu-intelligence/components/event-dietary-panel/event-dietary-panel.component.html, src/app/pages/menu-intelligence/components/event-dietary-panel/event-dietary-panel.component.scss
+  - why: the plan says it needs no mockup
+  - undo: git checkout origin/main -- src/app/pages/menu-intelligence/components/event-dietary-panel/event-dietary-panel.component.html src/app/pages/menu-intelligence/components/event-dietary-panel/event-dietary-panel.component.scss on the run branch
+- plan 1044 · design: [no-mockup] src/app/pages/menu-intelligence/components/event-logistics-panel/event-logistics-panel — changed: src/app/pages/menu-intelligence/components/event-logistics-panel/event-logistics-panel.component.scss
+  - why: the plan says it needs no mockup
+  - undo: git checkout origin/main -- src/app/pages/menu-intelligence/components/event-logistics-panel/event-logistics-panel.component.scss on the run branch
+- plan 1044 · design: [no-mockup] src/app/pages/menu-intelligence/components/event-quote-panel/event-quote-panel — changed: src/app/pages/menu-intelligence/components/event-quote-panel/event-quote-panel.component.html, src/app/pages/menu-intelligence/components/event-quote-panel/event-quote-panel.component.scss
+  - why: the plan says it needs no mockup
+  - undo: git checkout origin/main -- src/app/pages/menu-intelligence/components/event-quote-panel/event-quote-panel.component.html src/app/pages/menu-intelligence/components/event-quote-panel/event-quote-panel.component.scss on the run branch
+- plan 1044 · design: [no-mockup] src/app/pages/venues/components/venue-detail/venue-detail — changed: src/app/pages/venues/components/venue-detail/venue-detail.component.html, src/app/pages/venues/components/venue-detail/venue-detail.component.scss
+  - why: the plan says it needs no mockup
+  - undo: git checkout origin/main -- src/app/pages/venues/components/venue-detail/venue-detail.component.html src/app/pages/venues/components/venue-detail/venue-detail.component.scss on the run branch
+
+## Plans
+
+| Plan | State | Rounds | Builder tier | Merge | Why |
+| --- | --- | --- | --- | --- | --- |
+| 1041 One shared rows piece: the values sit beside the name, first on two dashboard cards | merged | 1 | build | 3c1aa5e |  |
+| 1042 Values beside the name on the inventory, receiving, import and platform screens | merged | 1 | build | 471d73c |  |
+| 1043 Values beside the name on the prep, production and cost screens | merged | 0 | build | 7923f71 |  |
+| 1044 Venue, diagnosis, event panels, assistant and inbox: the values and controls sit beside the name | merged | 0 | build | 896f11a |  |
+
+## Scorecard
+
+- Wall: 220.1 min · gate passes: 5 · asks raised mid-run: 1
+- Minutes per state (summed over plans): queued 204 · building 162.9 · checking 26.2 · fixing 13.4 · gate 7.6 · merging 0.6 · asking 0.4 · parked 0
+- Checks left out (cached, skipped, not run, same tree): 9, about 1.3 min saved
+  - final: node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm — 0.2 s
+  - final: pnpm run build — 42 s
+  - final: pnpm run lint — 34.8 s
+  - final: node scripts/override-check.mjs — 0.1 s
+  - final: pnpm run lint:icons — 1.2 s
+  - final: pnpm run lint:no-native-select — 1 s
+  - final: node scripts/plan-ledger-check.mjs — 0.2 s
+  - final: node scripts/breadcrumbs-check.mjs — 0.2 s
+  - final: node scripts/ci-scope-check.mjs --checkout-branch — 0.1 s
+- Tester: 2 call(s), 6.0M tokens, 56.8 min · faults it proved: 2 · faults you found after it: 0
+- Tester in all 4 run(s) so far: 10 fault(s) proved, 0 found by you — at least one per run: it earns its place
+
+## The tester
+
+- What the tester cost: 2 call(s), 5977306 tokens
+- Tried: 9
+  - 1041: Price rises card on a big screen. At 1440 and 1024 the card is only as wide as its content, at the right, with the six titles in order and each value under its title. The new price is glued to its unit (₪6.40לק"ג).
+  - 1041: Diagnoses card: each date sits beside its name in one column under 'אבחון, נוצר', the open count is right, and clicking a name opened /diagnosis/<id>. Seen as an owner account with the consultant_diag module added, not a separate consultant
+  - 1041: Both cards at 390 and 360 (emulated, not a real phone): full width, name on its own line, labels under it, only the previous price shaded. The new price is still glued to its unit.
+  - 1041: Card never wider than its container and names readable with long supplier and product names
+  - 1041: Diagnosis names in English line up with Hebrew names
+  - … and 4 more (status.json)
+- Faults found and fixed: 3
+  - 1041: On the price rises card the new price is stuck to its unit (₪6.40לק"ג), on computer and phone.
+  - 1041: With a long supplier name the price rises card breaks: the product name is squeezed to a few letters a line, and on narrower screens the text runs off the card and the page scrolls sideways.
+  - 1041: A diagnosis with an English name jumps to the left, out of line with the Hebrew names; on a phone it sits at the far edge of the card.
+- Faults left: 0
+- Could not try: 3
+  - 1041: The two component specs, build and lint — not tried: left to the gate
+  - 1041: No error log entries since plan start — not tried: the command answered 'SKIP: no database configured'
+  - 1041: Dark mode, and a note on network use: my first browser runs let the app load its Google Fonts before I blocked outside requests — not tried: dark mode was not looked at
+- Small things noticed: 0
+
+## App errors since the run started
+
+Command (from the main folder): `node scripts/log-query.mjs --since=2026-12-30T22:07:22.960Z --level=error`
+Exit code: 0
+
+```text
+no entries
+```
+
+## Decisions
+
+### Look at these first
+
+- D2 · 1041 · behaviour: [design] kept the plan's columns at tablet widths, where a long product name wraps into a narrow column (65px at a 620px window in a static render, no sideways scroll) — reverse: give the name column a minimum width, or raise the width at which the rows stack
+- D8 · 1041 · behaviour: [design] a long supplier name or column title now wraps onto a second line instead of staying on one — reverse: restore white-space: nowrap on .c-rows__value
+- D9 · 1041 · behaviour: [design] the name column is at least 8rem wide, and the space between columns is smaller up to tablet width — reverse: remove the .c-rows__head first-title min width and the $break-tablet-max column-gap rule
+- D17 · 1043 · behaviour: [design] a long word in a live prep sheet item name now wraps inside the name column instead of running into the quantity; this also keeps the style block from being a copy of the daily prep one — reverse: remove `overflow-wrap: anywhere` from `.pd-line-name`
+
+### The rest
+
+- D1 · 1041 · behaviour: [design] the diagnoses open count now uses the shared `.c-note` look (muted colour, 14px instead of 13px faded) and does not wrap, because a local colour and size rule failed the duplicate-style check — reverse: remove `c-note` from the span and restore `font-size: var(--fs-sm); opacity: 0.75` on `.diag-card__count`
+- D3 · 1041 · seen: scripts/test/style-720.test.mjs:106 fails on its comparison of `src/styles.scss` above the plan 720 marker; this plan only appends after line 4195, below that marker
+- D4 · 1041 · behaviour: [design] the diagnoses open count uses the shared .c-note look (muted, --fs-base) and keeps only no-wrap locally, because a local colour and size rule was rejected as a duplicate style block — reverse: restore a local rule on .diag-card__count
+- D5 · 1041 · seen: scripts/test/style-720.test.mjs:106 fails its append-only check above the plan 720 marker; this plan only appends to src/styles.scss below that marker
+- D6 · 1041 · seen: C:/coding projects/Cursor/foodVibe1.0/scripts/scope-check.mjs:81 takes its repo root from the script's folder, so the kit-copy check reads the main checkout and reports its files (plans/mockups/1041/*, server/assets/menu-fonts/Untitled) as out of scope for this branch
+- D7 · 1041 · seen: the BUILDER_SHELL shell hook refuses small required CHECKS (override-check, lint:icons, plan-ledger-check, breadcrumbs-check, ci-scope-check) as whole suites and suggests appending test files to them
+- D10 · 1041 · seen: scripts/test/style-720.test.mjs:106 fails on this branch (styles.scss above the plan 720 marker differs from its base file)
+- D11 · 1042 · seen: scripts/test/style-720.test.mjs:106 fails on a part of src/styles.scss above the plan 720 marker, which this branch does not change
+- D12 · 1042 · seen: C:/coding projects/Cursor/foodVibe1.0/scripts/scope-check.mjs:129 runs git in its own repo root, so the kit copy run from a worktree reports the main folder's files as out of scope
+- D13 · 1042 · seen: the BUILDER_SHELL hook refuses several CHECKS entries (override-check, lint:icons, lint:no-native-select, breadcrumbs-check, ci-scope-check) as whole suites when run from the builder
+- D14 · 1042 · seen: C:/coding projects/Cursor/foodVibe1.0/scripts/scope-check.mjs:81 takes the repo root from the script's own folder, so the 'kit copy' CHECKS command run from a worktree checks the main checkout instead. It printed SCOPE: out, exit 1, for files that are not in this branch; the worktree copy passes. The kit-checks.mjs command in CHECKS also points at the main folder, so I ra
+- D15 · 1042 · seen: the builder shell hook refuses small read-only checkers (scripts/override-check.mjs, plan-ledger-check.mjs, ci-scope-check.mjs, lint:icons) as 'a whole suite', although CHECKS requires them.
+- D16 · 1042 · seen: scripts/test/style-720 'above the plan 720 marker' failed in the first build's run, on a part of src/styles.scss that this branch does not change.
+- D18 · 1043 · seen: scripts/ci-scope-check.mjs run with --checkout-branch in this worktree reads an empty branch name and skips its check
+- D19 · 1044 · seen: C:/coding projects/Cursor/foodVibe1.0/scripts/scope-check.mjs, run by its main-folder path from this worktree, reported 'SCOPE: out' for files this branch does not change (plan 1041, its mockups, server/assets/menu-fonts/Untitled). The worktree's own scripts/scope-check.mjs reported 'SCOPE: ok', and that is the result recorded here.
+
+## Run notes
+
+- 1041: the folder foodVibe1.0-orch-rows-shared-1041 was installed (root, scripts, server)
+- 1041: builder left undone (round 0): scripts/test/style-709.test.mjs still fails: it needs the scope approval above; The three [human] Done-when items: not checked in the running app; override-check, lint:icons, lint:no-native-select, breadcrumbs-check and ci-scope-check: the shell hook refused them as whole suites; The e2e and e2e-qa
+- 1041: ask 1041-1 (scope, the Human or the advisor answers): May the builder edit scripts/test/style-709.test.mjs so it ignores the shared engine class c-rows__head and still rejects local __head classes?
+- 1041: decided without the Human: advisor · scope: ask 1041-1 ("May the builder edit scripts/test/style-709.test.mjs so it ignores the shared engine class c-rows__head and still rejects local __head classes?") answered: approved: scripts/test/style-709.test.mjs
+- plan 1041 asks 1041-1 — 1042, 1043, 1044 wait on the answer; the rest go on
+- 1041: ask 1041-1 answered by the advisor: approved: scripts/test/style-709.test.mjs
+- 1041: scope of plan 1041 extended on orch/rows-shared by the answer to 1041-1: scripts/test/style-709.test.mjs
+- 1041: scope of plan 1041 extended on main too: scripts/test/style-709.test.mjs
+- 1041: builder left undone (round 0): The three [human] items on /dashboard (big screen price rises, diagnoses, phone) are for the Human to check
+- 1041: GATE: whole suites — left to the final gate (4 plans in this run)
+- 1041: tested before its merge: plan 1042 builds on it
+- 1041: the folder foodVibe1.0-orch-test-rows-shared-1041 was installed (root, scripts, server)
+- 1041: the tester tried 12 thing(s): 2 fault(s) proved
+- 1041: builder left undone (round 1): e2e/ui/821-2.spec.ts, listed by FOCUSED_TESTS: not run, this worktree has no running app; CHECKS and GATE_SUITES were left to the gate, as the fix round asks
+- 1041: GATE: whole suites — left to the final gate (4 plans in this run)
+- 1041: the folder foodVibe1.0-orch-test-rows-shared-1041 was installed (root, scripts, server)
+- 1041: the tester's 2 fault script(s) run again: 2 fixed
+- 1041: merge check: skipped — clean merge
+- 1041: decided without the Human: design: [design:auth-card] new engine class .c-rows-card (nearest family: auth-card) — picture: (no picture: no catalog page set)
+- 1041: decided without the Human: design: [design:list-page] new engine class .c-rows (nearest family: list-page) — picture: (no picture: no catalog page set)
+- 1041: decided without the Human: design: [design:list-page] new engine class .c-rows__head (nearest family: list-page) — picture: (no picture: no catalog page set)
+- 1041: decided without the Human: design: [design:sideways-row] new engine class .c-rows__row (nearest family: sideways-row) — picture: (no picture: no catalog page set)
+- 1041: decided without the Human: design: [design:list-page] new engine class .c-rows__name (nearest family: list-page) — picture: (no picture: no catalog page set)
+- 1041: decided without the Human: design: [design:multi-pick] new engine class .c-rows__values (nearest family: multi-pick) — picture: (no picture: no catalog page set)
+- 1041: decided without the Human: design: [design:list-page] new engine class .c-rows__value (nearest family: list-page) — picture: (no picture: no catalog page set)
+- 1041: decided without the Human: design: [design:list-page] new engine class .c-rows__value--muted (nearest family: list-page) — picture: (no picture: no catalog page set)
+- 1041: decided without the Human: design: [design:list-page] new engine class .c-rows__value--danger (nearest family: list-page) — picture: (no picture: no catalog page set)
+- 1041: decided without the Human: design: [design:list-page] new engine class .c-rows__label (nearest family: list-page) — picture: (no picture: no catalog page set)
+- 1041: decided without the Human: design: [design:list-page] new engine class .c-rows__value--boxed (nearest family: list-page) — picture: (no picture: no catalog page set)
+- 1041: decided without the Human: design: [no-mockup] src/app/pages/dashboard/components/diagnosis-card/diagnosis-card — changed: src/app/pages/dashboard/components/diagnosis-card/diagnosis-card.component.html, src/app/pages/dashboard/components/diagnosis-card/diagnosis-card.component.scss
+- 1041: decided without the Human: design: [no-mockup] src/app/pages/dashboard/components/price-rises-card/price-rises-card — changed: src/app/pages/dashboard/components/price-rises-card/price-rises-card.component.html, src/app/pages/dashboard/components/price-rises-card/price-rises-card.component.scss
+- 1041: decided without the Human: design: [no-mockup] src/styles.scss — changed: src/styles.scss
+- 1041: new design pieces of plan 1041 not shown: no ui.catalogRoute is set and the plan has no page of its own to render them on
+- 1042: the folder foodVibe1.0-orch-rows-shared-1042 was installed (root, scripts, server)
+- 1042: builder left undone (round 0): [human] items: not checked, no running app in this folder; pnpm run lint and pnpm run test:ci: left to the gate; override-check, lint:icons, lint:no-native-select, breadcrumbs-check, ci-scope-check: refused by the shell hook (BUILDER_SHELL), left to the gate; e2e and e2e-qa files listed by builder-t
+- 1042: GATE: whole suites — left to the final gate (4 plans in this run)
+- 1042: merge check: skipped — clean merge
+- 1042: decided without the Human: design: [design:auth-card] new engine class .c-rows-card--wide (nearest family: auth-card) — picture: (no picture: no catalog page set)
+- 1042: decided without the Human: design: [design:list-page] new engine class .c-rows--wide (nearest family: list-page) — picture: (no picture: no catalog page set)
+- 1042: decided without the Human: design: [design:sideways-row] new engine class .c-rows__row (nearest family: sideways-row) — picture: (no picture: no catalog page set)
+- 1042: decided without the Human: design: [design:list-page] new engine class .c-rows__head (nearest family: list-page) — picture: (no picture: no catalog page set)
+- 1042: decided without the Human: design: [design:list-page] new engine class .c-rows__name (nearest family: list-page) — picture: (no picture: no catalog page set)
+- 1042: decided without the Human: design: [design:multi-pick] new engine class .c-rows__values (nearest family: multi-pick) — picture: (no picture: no catalog page set)
+- 1042: decided without the Human: design: [design:list-page] new engine class .c-rows__label (nearest family: list-page) — picture: (no picture: no catalog page set)
+- 1042: decided without the Human: design: [no-mockup] src/app/pages/inventory/components/reorder/reorder — changed: src/app/pages/inventory/components/reorder/reorder.component.html, src/app/pages/inventory/components/reorder/reorder.component.scss
+- 1042: decided without the Human: design: [no-mockup] src/app/pages/inventory/components/stock-count/stock-ai-draft/stock-ai-draft — changed: src/app/pages/inventory/components/stock-count/stock-ai-draft/stock-ai-draft.component.html, src/app/pages/inventory/components/stock-count/stock-ai-draft/stock-ai-draft.component.scss
+- 1042: decided without the Human: design: [no-mockup] src/app/pages/inventory/components/stock-count/stock-area-editor/stock-area-editor — changed: src/app/pages/inventory/components/stock-count/stock-area-editor/stock-area-editor.component.scss
+- 1042: decided without the Human: design: [no-mockup] src/app/pages/inventory/components/stock-count/stock-count — changed: src/app/pages/inventory/components/stock-count/stock-count.component.html, src/app/pages/inventory/components/stock-count/stock-count.component.scss
+- 1042: decided without the Human: design: [no-mockup] src/app/pages/platform-dashboard/components/platform-ai-shots/platform-ai-shots — changed: src/app/pages/platform-dashboard/components/platform-ai-shots/platform-ai-shots.component.scss
+- 1042: decided without the Human: design: [no-mockup] src/app/pages/receiving/receiving — changed: src/app/pages/receiving/receiving.page.scss
+- 1042: decided without the Human: design: [no-mockup] src/app/pages/restaurant-menu/dish-sales/import/sales-import — changed: src/app/pages/restaurant-menu/dish-sales/import/sales-import.component.scss
+- 1042: decided without the Human: design: [no-mockup] src/styles.scss — changed: src/styles.scss
+- 1042: new design pieces of plan 1042 not shown: no ui.catalogRoute is set and the plan has no page of its own to render them on
+- 1043: the folder foodVibe1.0-orch-rows-shared-1043 was installed (root, scripts, server)
+- 1043: builder left undone (round 0): The [human] items: not checked, since this folder has no running app; The e2e specs listed by builder-tests.mjs (e2e-qa/sweep.spec.ts, e2e/ui/751-4.spec.ts, e2e/ui/896-1.spec.ts): not run, same reason
+- 1043: GATE: whole suites — left to the final gate (4 plans in this run)
+- 1043: merge check: skipped — clean merge
+- 1043: decided without the Human: design: [no-mockup] src/app/pages/daily-prep/daily-prep — changed: src/app/pages/daily-prep/daily-prep.page.scss
+- 1043: decided without the Human: design: [no-mockup] src/app/pages/inventory/components/product-form/product-form — changed: src/app/pages/inventory/components/product-form/product-form.component.scss
+- 1043: decided without the Human: design: [no-mockup] src/app/pages/inventory/components/product-import/price-impact-panel/price-impact-panel — changed: src/app/pages/inventory/components/product-import/price-impact-panel/price-impact-panel.component.html, src/app/pages/inventory/components/product-import/price-impact-panel/price-impact-panel.component.scss
+- 1043: decided without the Human: design: [no-mockup] src/app/pages/prep-day/prep-day — changed: src/app/pages/prep-day/prep-day.page.scss
+- 1043: decided without the Human: design: [no-mockup] src/app/pages/production-units/production-units — changed: src/app/pages/production-units/production-units.page.html, src/app/pages/production-units/production-units.page.scss
+- 1043: decided without the Human: design: [no-mockup] src/app/pages/settings/components/usage-report-tab/usage-report-tab — changed: src/app/pages/settings/components/usage-report-tab/usage-report-tab.component.html, src/app/pages/settings/components/usage-report-tab/usage-report-tab.component.scss
+- 1044: the folder foodVibe1.0-orch-rows-shared-1044 was installed (root, scripts, server)
+- 1044: GATE: whole suites — left to the final gate (4 plans in this run)
+- 1044: merge check: skipped — clean merge
+- 1044: decided without the Human: design: [no-mockup] src/app/pages/diagnosis/components/diag-invoice-queue/diag-invoice-queue — changed: src/app/pages/diagnosis/components/diag-invoice-queue/diag-invoice-queue.component.html, src/app/pages/diagnosis/components/diag-invoice-queue/diag-invoice-queue.component.scss
+- 1044: decided without the Human: design: [no-mockup] src/app/pages/frontdesk/assistant/_asr-step — changed: src/app/pages/frontdesk/assistant/_asr-step.scss
+- 1044: decided without the Human: design: [no-mockup] src/app/pages/inbox/inbox — changed: src/app/pages/inbox/inbox.page.scss
+- 1044: decided without the Human: design: [no-mockup] src/app/pages/inventory/components/product-import/invoice-batch/invoice-batch — changed: src/app/pages/inventory/components/product-import/invoice-batch/invoice-batch.component.scss
+- 1044: decided without the Human: design: [no-mockup] src/app/pages/menu-intelligence/components/event-dietary-panel/event-dietary-panel — changed: src/app/pages/menu-intelligence/components/event-dietary-panel/event-dietary-panel.component.html, src/app/pages/menu-intelligence/components/event-dietary-panel/event-dietary-panel.component.scss
+- 1044: decided without the Human: design: [no-mockup] src/app/pages/menu-intelligence/components/event-logistics-panel/event-logistics-panel — changed: src/app/pages/menu-intelligence/components/event-logistics-panel/event-logistics-panel.component.scss
+- 1044: decided without the Human: design: [no-mockup] src/app/pages/menu-intelligence/components/event-quote-panel/event-quote-panel — changed: src/app/pages/menu-intelligence/components/event-quote-panel/event-quote-panel.component.html, src/app/pages/menu-intelligence/components/event-quote-panel/event-quote-panel.component.scss
+- 1044: decided without the Human: design: [no-mockup] src/app/pages/venues/components/venue-detail/venue-detail — changed: src/app/pages/venues/components/venue-detail/venue-detail.component.html, src/app/pages/venues/components/venue-detail/venue-detail.component.scss
+- the folder foodVibe1.0-orch-merge-rows-shared was installed (root, scripts, server)
+- FINAL: same tree as plan 1044's gate — node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm, pnpm run build, pnpm run lint, node scripts/override-check.mjs, pnpm run lint:icons, pnpm run lint:no-native-select, node scripts/plan-ledger-check.mjs, node scripts/breadcrumbs-check.mjs, node scripts/ci-scope-check.mjs --checkout-branch skipped
+- the folder foodVibe1.0-orch-test-rows-shared-final was installed (root, scripts, server)
+- the tester could not try the work: claude timed out after 40 min
+- builders at once: at most 1
+- make this a default? [design] the diagnoses open count now uses the shared `.c-note` look (muted colour, 14px instead of 13px faded) and does not wrap, because a local colour and size rule failed the duplicate-style check (trigger: destructive-action) — reply: default yes run-destructive-action
+
+## Models per agent
+
+- 1041 builder: sonnet
+- 1041 tester: sonnet
+- 1041 builder fix: sonnet
+- 1042 builder: sonnet
+- 1042 builder fix: sonnet
+- 1043 builder: sonnet
+- 1044 builder: sonnet
+
+## What only the Human can do
+
+### New, not seen before — no approved mockup; the merge waits for your answer
+
+1. 1041: S13 src/app/pages/dashboard/components/diagnosis-card/diagnosis-card — changed: src/app/pages/dashboard/components/diagnosis-card/diagnosis-card.component.html, src/app/pages/dashboard/components/diagnosis-card/diagnosis-card.component.scss — the plan says it needs no mockup
+2. 1041: S14 src/app/pages/dashboard/components/price-rises-card/price-rises-card — changed: src/app/pages/dashboard/components/price-rises-card/price-rises-card.component.html, src/app/pages/dashboard/components/price-rises-card/price-rises-card.component.scss — the plan says it needs no mockup
+3. 1041: S15 src/styles.scss — changed: src/styles.scss — the plan says it needs no mockup
+4. 1042: S23 src/app/pages/inventory/components/reorder/reorder — changed: src/app/pages/inventory/components/reorder/reorder.component.html, src/app/pages/inventory/components/reorder/reorder.component.scss — the plan says it needs no mockup
+5. 1042: S24 src/app/pages/inventory/components/stock-count/stock-ai-draft/stock-ai-draft — changed: src/app/pages/inventory/components/stock-count/stock-ai-draft/stock-ai-draft.component.html, src/app/pages/inventory/components/stock-count/stock-ai-draft/stock-ai-draft.component.scss — the plan says it needs no mockup
+6. 1042: S25 src/app/pages/inventory/components/stock-count/stock-area-editor/stock-area-editor — changed: src/app/pages/inventory/components/stock-count/stock-area-editor/stock-area-editor.component.scss — the plan says it needs no mockup
+7. 1042: S26 src/app/pages/inventory/components/stock-count/stock-count — changed: src/app/pages/inventory/components/stock-count/stock-count.component.html, src/app/pages/inventory/components/stock-count/stock-count.component.scss — the plan says it needs no mockup
+8. 1042: S27 src/app/pages/platform-dashboard/components/platform-ai-shots/platform-ai-shots — changed: src/app/pages/platform-dashboard/components/platform-ai-shots/platform-ai-shots.component.scss — the plan says it needs no mockup
+9. 1042: S28 src/app/pages/receiving/receiving — changed: src/app/pages/receiving/receiving.page.scss — the plan says it needs no mockup
+10. 1042: S29 src/app/pages/restaurant-menu/dish-sales/import/sales-import — changed: src/app/pages/restaurant-menu/dish-sales/import/sales-import.component.scss — the plan says it needs no mockup
+11. 1042: S30 src/styles.scss — changed: src/styles.scss — the plan says it needs no mockup
+12. 1043: S31 src/app/pages/daily-prep/daily-prep — changed: src/app/pages/daily-prep/daily-prep.page.scss — the plan says it needs no mockup
+13. 1043: S32 src/app/pages/inventory/components/product-form/product-form — changed: src/app/pages/inventory/components/product-form/product-form.component.scss — the plan says it needs no mockup
+14. 1043: S33 src/app/pages/inventory/components/product-import/price-impact-panel/price-impact-panel — changed: src/app/pages/inventory/components/product-import/price-impact-panel/price-impact-panel.component.html, src/app/pages/inventory/components/product-import/price-impact-panel/price-impact-panel.component.scss — the plan says it needs no mockup
+15. 1043: S34 src/app/pages/prep-day/prep-day — changed: src/app/pages/prep-day/prep-day.page.scss — the plan says it needs no mockup
+16. 1043: S35 src/app/pages/production-units/production-units — changed: src/app/pages/production-units/production-units.page.html, src/app/pages/production-units/production-units.page.scss — the plan says it needs no mockup
+17. 1043: S36 src/app/pages/settings/components/usage-report-tab/usage-report-tab — changed: src/app/pages/settings/components/usage-report-tab/usage-report-tab.component.html, src/app/pages/settings/components/usage-report-tab/usage-report-tab.component.scss — the plan says it needs no mockup
+18. 1044: S37 src/app/pages/diagnosis/components/diag-invoice-queue/diag-invoice-queue — changed: src/app/pages/diagnosis/components/diag-invoice-queue/diag-invoice-queue.component.html, src/app/pages/diagnosis/components/diag-invoice-queue/diag-invoice-queue.component.scss — the plan says it needs no mockup
+19. 1044: S38 src/app/pages/frontdesk/assistant/_asr-step — changed: src/app/pages/frontdesk/assistant/_asr-step.scss — the plan says it needs no mockup
+20. 1044: S39 src/app/pages/inbox/inbox — changed: src/app/pages/inbox/inbox.page.scss — the plan says it needs no mockup
+21. 1044: S40 src/app/pages/inventory/components/product-import/invoice-batch/invoice-batch — changed: src/app/pages/inventory/components/product-import/invoice-batch/invoice-batch.component.scss — the plan says it needs no mockup
+22. 1044: S41 src/app/pages/menu-intelligence/components/event-dietary-panel/event-dietary-panel — changed: src/app/pages/menu-intelligence/components/event-dietary-panel/event-dietary-panel.component.html, src/app/pages/menu-intelligence/components/event-dietary-panel/event-dietary-panel.component.scss — the plan says it needs no mockup
+23. 1044: S42 src/app/pages/menu-intelligence/components/event-logistics-panel/event-logistics-panel — changed: src/app/pages/menu-intelligence/components/event-logistics-panel/event-logistics-panel.component.scss — the plan says it needs no mockup
+24. 1044: S43 src/app/pages/menu-intelligence/components/event-quote-panel/event-quote-panel — changed: src/app/pages/menu-intelligence/components/event-quote-panel/event-quote-panel.component.html, src/app/pages/menu-intelligence/components/event-quote-panel/event-quote-panel.component.scss — the plan says it needs no mockup
+25. 1044: S44 src/app/pages/venues/components/venue-detail/venue-detail — changed: src/app/pages/venues/components/venue-detail/venue-detail.component.html, src/app/pages/venues/components/venue-detail/venue-detail.component.scss — the plan says it needs no mockup
+
+### The plans' [human] items (no UI check ran)
+
+26. 1041 One shared rows piece: the values sit beside the name, first on two dashboard cards: `/dashboard` on a big screen, as an owner with price rises · look at "מחירים שעלו ב-60 הימים האחרונים" · the card is only as wide as its content, the values sit right beside each product under the titles "מוצר, ספק, מחיר קודם, מחיר חדש, שינוי, תאריך", and nothing is pushed to the far edge.
+27. 1041 One shared rows piece: the values sit beside the name, first on two dashboard cards: The same two cards on a phone · look at a row · the card is full width, the name is on its own line, each value under it has its small label, and only the previous price with its label sits in a shaded box.
+28. 1042 Values beside the name on the inventory, receiving, import and platform screens: `/inventory/reorder` on a big screen, as an owner · look at a supplier card, then open "מכוסה" · the card is only as wide as its content, each product's numbers, quantity box, price and supplier button sit beside its name under column titles, and typing a quantity and saving a draft work as before. On a tablet and a phone each line stacks and the quantity box still works.
+29. 1042 Values beside the name on the inventory, receiving, import and platform screens: `/inventory/count` · open a finished count under "ספירות קודמות", open an area's product editor, and run a voice or text count that names an already counted product · the numbers, the remove buttons and the replace and keep buttons sit close to their product names.
+30. 1042 Values beside the name on the inventory, receiving, import and platform screens: `/receiving/<order id>` (from "הזמנות בדרך" on `/inventory/reorder`) on a big screen · look at a line · the status chip sits beside the product name, the fields are not stretched across the screen, and saving works as before.
+31. 1042 Values beside the name on the inventory, receiving, import and platform screens: `/restaurant-menu/sales/import` · choose a sales file with an unknown item · the dish list, factor box and buttons sit beside the item name, and confirm and skip work.
+32. 1042 Values beside the name on the inventory, receiving, import and platform screens: `/platform` as the platform admin · look at "דוגמאות AI למתכונים" · each example's button sits right after its text, not at the far edge.
+33. 1043 Values beside the name on the prep, production and cost screens: `/daily-prep` on a big screen, on a day with a sheet · look at the lines · each quantity sits right beside its item, in one column; ticking a line still works.
+34. 1043 Values beside the name on the prep, production and cost screens: `/prep-sheets` on a big screen · look at a card's lines · each quantity sits right beside its item, in one column.
+35. 1043 Values beside the name on the prep, production and cost screens: `/production-units` · look at "אירועים" while making a new unit, and at the saved units · each event's date and guest count, and each unit's details and buttons, sit right beside the name.
+36. 1043 Values beside the name on the prep, production and cost screens: A saved unit's own screen (`/production-units/<id>`) · look at a supplier card and then at the prep tab · quantity and price sit right beside each product under their titles, the split by event is on the line under it.
+37. 1043 Values beside the name on the prep, production and cost screens: `/settings?tab=usage` · look at "לפי חודש" · each month's three numbers sit right beside it under their titles.
+38. 1043 Values beside the name on the prep, production and cost screens: `/inventory/import`, after importing a file that raises a price · look at the price impact panel · before, after and change sit right beside each recipe or dish.
+39. 1043 Values beside the name on the prep, production and cost screens: `/inventory/edit/<id>` of a product with a price · open "לוגיקת פחת ותשואה" · the net cost number sits right beside its label.
+40. 1043 Values beside the name on the prep, production and cost screens: The same screens on a phone · look at one row on each · everything fits the screen, nothing is cut off, and each value is still understood.
+41. 1044 Venue, diagnosis, event panels, assistant and inbox: the values and controls sit beside the name: `/venues/view/:id` on a big screen, a venue with hours, equipment, a linked menu and a video · look at each card · each value sits right beside its name under column titles, and each card with rows is only as wide as its content.
+42. 1044 Venue, diagnosis, event panels, assistant and inbox: the values and controls sit beside the name: `/diagnosis/:id`, the invoices step, after choosing two files · look at the list · each file's state sits right beside its name.
+43. 1044 Venue, diagnosis, event panels, assistant and inbox: the values and controls sit beside the name: `/inventory/import` after choosing two invoices · look at the headings · the state tag and the buttons sit right after each file name.
+44. 1044 Venue, diagnosis, event panels, assistant and inbox: the values and controls sit beside the name: `/menu-intelligence/:id`, a saved event as the owner, with a quote and a dietary need · look at "הצעת מחיר ללקוח" and "צרכים תזונתיים של הסועדים" · the date, sum, state and buttons sit beside each quote; the kind, guests, note and delete button sit beside each need.
+45. 1044 Venue, diagnosis, event panels, assistant and inbox: the values and controls sit beside the name: The same event, "לוגיסטיקה" opened · look at an item · the "needed" tick sits close to the item's name.
+46. 1044 Venue, diagnosis, event panels, assistant and inbox: the values and controls sit beside the name: `/frontdesk/assistant`, a handled message and the tab "איך זה עובד" · look at the steps · the tag, the time and the arrow sit close to each step's name, and a step still opens and closes.
+47. 1044 Venue, diagnosis, event panels, assistant and inbox: the values and controls sit beside the name: `/inbox/:id` of a conversation with a booking · look at the booking strip above the messages · "פתיחה" sits right after the other details.
+48. 1044 Venue, diagnosis, event panels, assistant and inbox: the values and controls sit beside the name: The venue page and the event page on a phone · look at a row · each name is on its own line and each value under it has its small label.
+49. 1044 Venue, diagnosis, event panels, assistant and inbox: the values and controls sit beside the name: a dialog with an explained control · hover the control · its explanation shows as a tooltip and no explanation text sits on the modal
+50. 1044 Venue, diagnosis, event panels, assistant and inbox: the values and controls sit beside the name: any page with a disabled button · hover it, or tap it on a phone · a tooltip says why it cannot be used
+51. 1044 Venue, diagnosis, event panels, assistant and inbox: the values and controls sit beside the name: any page with an icon button or an explained control · hover it with the mouse (near the screen's edges too), then reach it with Tab · the same tooltip box appears beside it both times, fully inside the screen; on a touch screen a tap shows it
+52. 1044 Venue, diagnosis, event panels, assistant and inbox: the values and controls sit beside the name: a page with a blocked button · at phone width tap it, then tap elsewhere or scroll; on a desktop click it, then hover it · phone: the tooltip shows and then hides; desktop: a click shows nothing and hover shows it
+53. 1044 Venue, diagnosis, event panels, assistant and inbox: the values and controls sit beside the name: any list or panel while it loads · watch the loader · it sits in the middle of the loading area, not at its edge or in a small box of its own
+
+### Closed by the tester — nothing to do
+
+- 1041: The same screen as a consultant with diagnoses · look at "אבחונים" · each diagnosis has its date right beside its name; the name still opens the diagnosis. — Diagnoses card: each date sits beside its name in one column under 'אבחון, נוצר', the open count is right, and clicking a name opened /diagnosis/<id>. Seen as an owner account with the consultant_diag module added, not a separate consultant account. (ran: Same app with 4 diagnoses created through the API; screenshots at 1440, 768 and 390; clicked the first name)
+
+- Review and merge the run branch (PowerShell, one line each):
+
+```powershell
+git fetch origin
+gh pr create --base main --head orch/rows-shared --title "Orchestrator run rows-shared" --body-file .claude\orchestrator-runs\rows-shared.md
+```
+
+Trend (last 3 runs): ✗ per plan 0 → 0 → - · fix rounds per plan 2 → 2 → 0.5 · parked 0 → 0 → 0
