@@ -316,19 +316,6 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 - [ ] A3: Switch the tours on
 - [ ] A4: The `[ui]` tests
 
-### Plan 1037 — Receive goods for an order made from stock
-- [ ] A1: Show the stock orders that are on the way, each with a button that opens its receiving screen
-- [ ] A2: Return from receiving to the screen the order came from
-- [ ] A3: Ask once before a receipt is saved, because it cannot be changed afterwards
-- [ ] A4: Make the guide pages of both screens say what the app now does
-
-### Plan 1038 — The dashboard's low stock number is real, and price rises show to every business
-- [ ] A1: Count on the low stock tile only the products that are under their minimum on the shelf
-- [ ] A2: Let a link open the stock count screen straight on the products under their minimum
-- [ ] A3: Remove the list that called every product with a minimum low stock
-- [ ] A4: Show the price rises card to every business, not only to those with the bookings desk
-- [ ] A5: Make the dashboard's guide page say what the tile and the card now do
-
 ### Plan 1039 — Ask before a stock count is closed, and say plainly that a client merge is final
 - [ ] A1: Ask once before a stock count is closed, because a closed count cannot be changed
 - [ ] A2: Tell the truth in the merge question: the client is deleted and cannot be restored
@@ -337,3 +324,50 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 ### Plan 1040 — The client quote panel shows only to the owner, who alone may use it
 - [ ] A1: Render the quote panel only for the owner, the one role the server lets use it
 - [ ] A2: Correct the event guide page: the quote panel belongs to the owner alone
+
+### Plan 1041 — One shared rows piece: the values sit beside the name, first on two dashboard cards
+- [ ] A1: Add the shared rows classes, so a name and its values are drawn one way everywhere
+- [ ] A2: Move the price rises card onto the shared rows
+- [ ] A3: Move the diagnoses card onto the shared rows
+- [ ] A4: Register the piece and write its rule, so the next screen uses it and nobody builds a spread row again
+
+### Plan 1042 — Values beside the name on the inventory, receiving, import and platform screens
+- [ ] A1: Let a rows group stack on a tablet too
+- [ ] A2: Move the order-by-stock lines onto the rows piece
+- [ ] A3: Keep the receiving chip beside the name and stop the fields stretching
+- [ ] A4: Move the count conflicts onto the rows piece and keep a not-recognised line's controls beside its words
+- [ ] A5: Move the finished-count lines onto the rows piece
+- [ ] A6: Keep the area editor's remove buttons close to the names
+- [ ] A7: Keep a sales import link's controls beside the item name
+- [ ] A8: Keep an AI example's button right after its text
+- [ ] A9: Register the two modifiers
+
+### Plan 1043 — Values beside the name on the prep, production and cost screens
+- [ ] A1: Put the prep quantities beside their items
+- [ ] A2: Put the event ticks' details and the saved units' details beside their names
+- [ ] A3: Move the purchase and prep lines onto the shared rows
+- [ ] A4: Move the usage months onto the shared rows
+- [ ] A5: Move the price impact panel onto the shared rows
+- [ ] A6: Put the net cost beside its label
+
+### Plan 1044 — Venue, diagnosis, event panels, assistant and inbox: the values and controls sit beside the name
+- [ ] A1: Show the venue page rows with their values beside the name
+- [ ] A2: Keep each waiting invoice file beside its details
+- [ ] A3: Show each quote version with its values beside it
+- [ ] A4: Keep each dietary need beside its count
+- [ ] A5: Stop the event logistics fields stretching across the screen
+- [ ] A6: Keep the invoice batch controls beside their headings
+- [ ] A7: Keep the assistant steps from spreading across the screen
+- [ ] A8: Keep the inbox booking details beside the client
+
+### Plan 1045 — Dashboard cards share lines, phone values are boxed, and the client page follows the detail-page rule
+- [ ] A1: Box every value of a row on a phone
+- [ ] A2: Let a rows card fill its place
+- [ ] A3: Make dashboard cards share lines and stretch the lonely one
+- [ ] A4: Rebuild the client page on the detail-page rule
+
+### Plan 1046 — Fix the four row layout faults the walk found on the new rows screens
+- [ ] B1: Put each AI example's button right after its text
+- [ ] B2: Hide the price label when a reorder line has no price
+- [ ] B3: Line up the stock count total row on a phone
+- [ ] B4: Keep each event's date and guest count beside its name

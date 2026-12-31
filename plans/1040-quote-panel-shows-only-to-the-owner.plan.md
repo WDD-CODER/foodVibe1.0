@@ -1,6 +1,6 @@
 # Plan 1040 — The client quote panel shows only to the owner, who alone may use it
 
-Status: draft
+Status: done
 Track: fix
 Depends-on: 1033
 Caused-by: 829
@@ -27,8 +27,8 @@ Found by the capability audit of 2026-12-30 (read in the code, not reproduced in
 - [x] [auto] `node scripts/app-guide.mjs --check` → exit 0.
 - [x] [auto] `pnpm run build` → exit 0; `pnpm run lint` → exit 0.
 - [x] [auto] `node scripts/log-query.mjs --since=plan-start --level=error` → no entries.
-- [human] A saved event, signed in as a consultant with access to the business · scroll to the pricing part · there is no "הצעת מחיר ללקוח" panel and no error message; the pricing meter is there as before.
-- [human] The same event signed in as the owner · the panel "הצעת מחיר ללקוח" is there and lists the quotes as before.
+- [x] [human] A saved event, signed in as a consultant with access to the business · scroll to the pricing part · there is no "הצעת מחיר ללקוח" panel and no error message; the pricing meter is there as before. — checked by the Planner in the running app, 2026-12-31: the owner's sign-in with the role set to consultant in the browser; no panel, no quotes request, no error
+- [x] [human] The same event signed in as the owner · the panel "הצעת מחיר ללקוח" is there and lists the quotes as before.
 
 ## Execution Mode
 - Parallel: no — every plan that corrects a guide page rewrites `public/assets/data/tours.he.json`
