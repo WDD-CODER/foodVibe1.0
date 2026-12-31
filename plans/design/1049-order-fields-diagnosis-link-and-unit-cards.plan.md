@@ -133,6 +133,6 @@ Runs only when `scope-check.mjs --drift` reports `REALITY: drift`.
 ## Execution Notes
 - The Human's words on 2026-12-31, after being shown the three differences: `no mockup needed`.
 - Builder, 2026-12-31: `pnpm exec ng test` with the plan's three `--include` specs → exit 0, `TOTAL: 87 SUCCESS`; `pnpm run build` → exit 0. `pnpm run lint` is left to the gate.
-- The unit column is `:host:has([header-title])` in the production units stylesheet (no wrapper element, no new class); the quantity line is `.c-cluster:has(> .reorder__qty)`.
+- The unit column is `:host:has([header-title])` in the production units stylesheet (no wrapper element, no new class); the quantity line is `span:has(> .reorder__qty)`.
 - Already failing on `origin/orch/rows-shared`, not from this plan: the append-only case of `scripts/test/style-720.test.mjs` and three cases of `scripts/test/style-979.test.mjs`.
 - `e2e/ui/1047-2.spec.ts` changed, not run (no running app in the builder folder).

@@ -143,7 +143,7 @@
 
 // Plan 1049: on a computer the field, the unit and the pack text stay on one line; a long product name wraps.
 @media (min-width: $break-desktop-min) {
-  .c-cluster:has(> .reorder__qty) {
+  span:has(> .reorder__qty) {
     flex-wrap: nowrap;
 
     white-space: nowrap;
