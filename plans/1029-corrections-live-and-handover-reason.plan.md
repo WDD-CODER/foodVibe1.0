@@ -1,6 +1,6 @@
 # Plan 1029 — A corrected assistant answer is used at once, and a handover says why
 
-Status: draft
+Status: done
 Track: fix
 Depends-on: 1020
 Caused-by: 682, 752
@@ -29,8 +29,8 @@ The Human tested the guest assistant on 2026-12-27 and met three problems:
 - [x] [auto] `pnpm run build` → exit 0; `pnpm run lint` → exit 0.
 - [x] [auto] `node scripts/log-query.mjs --since=plan-start --level=error` → no entries.
 - [x] [ui] `e2e/ui/1029-1.spec.ts` (the conversations API answered by the spec): signed in, open `/inbox`, choose "בדיקה", open the chat of "אורח בדיקה" → the filter "בדיקה" is still chosen and `[data-testid="thread-name"]` reads "אורח בדיקה". Screenshot `screens/1029-1.png`.
-- [human] The simulator, as the owner · ask "עד מתי אתם פתוחים?", and in the inbox correct the answer to "פתוחים עד 23:00"; then hand the chat back to the assistant and ask again · the assistant itself answers with 23:00.
-- [human] "מה העוזר עשה", tab "שיחות בדיקה" · open the first of those two messages · the top sentence says that the information is missing, with a link to add it, and does not mention safety.
+- [x] [human] The simulator, as the owner · ask "עד מתי אתם פתוחים?", and in the inbox correct the answer to "פתוחים עד 23:00"; then hand the chat back to the assistant and ask again · the assistant itself answers with 23:00.
+- [x] [human] "מה העוזר עשה", tab "שיחות בדיקה" · open the first of those two messages · the top sentence says that the information is missing, with a link to add it, and does not mention safety.
 
 ## Execution Mode
 - Parallel: yes
