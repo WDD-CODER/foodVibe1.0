@@ -25,6 +25,8 @@ test('636-3: with one counted row, "סיום ספירה" shows "הספירה נ�
   const productId = ((await res.json()) as { _id: string })._id
   try {
     await page.goto('/inventory/count')
+    // The page draws the first rows only, so a long product list needs the search.
+    await page.locator('#stock-count-search').fill(NAME)
     const row = page.locator('[data-testid="stk-row"]', { hasText: NAME })
     await row.locator('app-counter input').fill('2')
     await row.locator('app-counter input').press('Enter')
