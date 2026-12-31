@@ -104,8 +104,8 @@ Writing outside the scope requires explicit consent: STOP, name the file and the
 
 ## Reuse Check
 
-- `.c-grid-12` — family: engine-classes — rung: 4 — why: the dashboard and the client page share the 12-column panel grid — uses: none
-- `.c-phone-pairs` — family: engine-classes — rung: 4 — why: two equal buttons a line on a phone, on the client contact line — uses: .c-cluster
+- `.c-grid-12` — family: engine-classes — rung: 3 — why: the dashboard and the client page share the 12-column panel grid — uses: none
+- `.c-phone-pairs` — family: engine-classes — rung: 3 — why: two equal buttons a line on a phone, on the client contact line — uses: .c-cluster
 - `.dash-side` — family: engine-classes — rung: 3 — why: the side column that holds the week and diagnosis cards — uses: .c-stack
 - `.c-rows__value--full` (modifier of the plan 1041 rows piece) — family: engine-classes — rung: 3 — why: on a phone a value with a field and a button needs the whole line, while the others sit two a line — uses: .c-rows__value
 
