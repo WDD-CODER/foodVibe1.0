@@ -78,6 +78,7 @@ src/app/pages/settings/components/usage-report-tab/usage-report-tab.component.ht
 src/app/pages/venues/components/venue-detail/venue-detail.component.html
 e2e/ui/1047-1.spec.ts
 e2e/ui/1047-2.spec.ts
+scripts/test/breakpoints-no-literals.test.mjs
 scripts/test/style-709.test.mjs
 docs/app-guide/dashboard.md
 docs/app-guide/client-profile.md
