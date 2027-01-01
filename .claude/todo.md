@@ -351,3 +351,15 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 ### Plan 1052 — Every number field selects its whole number on the first click
 - [ ] D1: Select the whole number on the first click into every number field in the app
 - [ ] D2: Change the mark on a changed order quantity to the word the Human chose
+
+### Plan 1054 — The assistant's tests count dangerous cards, hidden cases, repeats and leftovers, and give a first baseline
+- [ ] A1: Count a wrong or unwanted card apart from a question too many
+- [ ] A2: Let a case be hidden so a score cannot come from tuning on it
+- [ ] A3: Play each sentence several times to see how steady the answer is
+- [ ] A4: Put finished, unrelated jobs before a sentence to prove whether leftovers confuse it
+- [ ] A5: Record what each sentence costs in calls, tokens and seconds
+- [ ] A6: Give the command one clear verdict and stop when the stand-in itself is failing
+- [ ] A7: Correct the price of the AI model so cost reports stop showing a quarter of it
+- [ ] A8: Keep made-up answers and reports out of the repository, and explain the new measurements
+- [ ] A9: Save the program in the repository with the Human's answers
+- [ ] A10: Measure all 135 sentences with a model, clean and with leftovers, and write the scoreboard
