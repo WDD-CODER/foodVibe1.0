@@ -56,6 +56,7 @@ src/app/pages/suppliers/components/supplier-form/**
 src/app/pages/equipment/components/equipment-form/**
 public/assets/data/dictionary.json
 e2e/ui/1053-1.spec.ts
+e2e/ui/602-4.spec.ts
 docs/app-guide/**
 docs/brain/component-families.md
 docs/brain/inventory.md
@@ -156,4 +157,4 @@ Mockups-approved: Human 2027-01-01 — bbbe072e42b6b35f
 - The Human answered the seven cards with "done" on 2027-01-01 and asked for D6 in the same message.
 - behaviour: under 1024 px, and where a page has many actions (menu library; stock count at 1024), the search keeps its own full-width line. Reverse: the `own-line` rules in page-header.
 - seen: e2e 602-2 (page width), 603-2 (a gap measured inside the header), 765-1 (module switch) and 900-1 (networkidle with live updates on) fail; none of them reads what this plan changed.
-- seen: e2e 602-4 compares the title's edge with the tab below it; in the bar the title is inset, so the check must read the header's edge. The file is outside the scope.
+- seen: e2e 602-4 compares the title's edge with the tab below it; in the bar the title is inset, so the check now reads the bar's edge. The file was outside the scope; the Human replied `approved: e2e/ui/602-4.spec.ts` on 2027-01-01.
