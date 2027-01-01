@@ -150,6 +150,7 @@ Mockups-approved: Human 2027-01-01 — bbbe072e42b6b35f
 - behaviour: the report's print button keeps its word beside the icon, as plan 980's check asks; the drawing had the icon only.
 - behaviour: when a person came from another page, the back button names that page; an address with no known name shows none.
 - behaviour: with three or more actions the search takes its own line at 1024 px too, or it has no room.
+- behaviour: a list keeps at least 30rem of height, so in a short window (a phone on its side) the page scrolls and the rows keep their room. Reverse: `min-block-size` in list-shell.
 - behaviour: the empty text of the order page says "יש מספיק מהכול" in place of "הכול מכוסה", since "מכוסה" was not understood.
 - seen: e2e 602-2 (page width), 603-2 (a gap measured inside the header), 765-1 (module switch) and 900-1 (networkidle with live updates on) fail; none of them reads what this plan changed.
 - seen: e2e 602-4 compares the title's edge with the tab below it; in the bar the title is inset, so the check must read the header's edge. The file is outside the scope.

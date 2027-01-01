@@ -49,6 +49,10 @@
   gap: var(--space-3);
 
   min-inline-size: 0;
+
+  @media (max-width: $break-phone-max) {
+    flex-basis: 9rem;
+  }
 }
 
 .ph-heading {
