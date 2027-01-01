@@ -51,6 +51,9 @@
       } @else {
         <app-chat-thread perspective="guest" [messages]="thread()" [typing]="chat.isSending()" [now]="now()" />
       }
+      @if (chat.fallbackProvider(); as provider) {
+        <p class="op-step__note" data-testid="op-fallback-note">{{ fallbackText(provider) }}</p>
+      }
       @if (chat.links().length > 0) {
         <div class="c-chip-group">
           @for (link of chat.links(); track $index) {

@@ -6,6 +6,7 @@ const { clearModuleCache } = require('../middleware/require-module')
 const { menuEventBody, stored } = require('./helpers/v2-docs')
 const mail = require('../services/mail')
 const menuPdf = require('../services/menu-pdf')
+const liveBus = require('../services/live-bus')
 const { deleteBusinessServerData } = require('../services/business')
 
 let app
@@ -250,6 +251,17 @@ describe('sending', () => {
     await request(app).post(url(`/${made._id}/sent`)).set(as(OWNER)).send({ via: 'whatsapp' }).expect(200)
     expect((await db('menuEvents').findOne({ _id: EVENT })).stage).toBe('deposit_paid')
     expect((await db('eventQuotes').findOne({ _id: made._id })).sentVia).toBe('whatsapp')
+  })
+
+  it('tells the open windows about the event only when the send moved it (plan 1048)', async () => {
+    const publish = vi.spyOn(liveBus, 'publish')
+    const made = (await create()).body
+    const send = () => request(app).post(url(`/${made._id}/sent`)).set({ ...as(OWNER), 'X-Tab-Id': 'tab-1' }).send({ via: 'link' }).expect(200)
+    await send()
+    expect(publish.mock.calls).toEqual([[OWNER.businessId, { entity: 'menuEvents', ids: [EVENT], kind: 'update' }, 'tab-1']])
+    publish.mockClear()
+    await send()
+    expect(publish).not.toHaveBeenCalled()
   })
 
   it('refuses a bad address and a bad "via"', async () => {

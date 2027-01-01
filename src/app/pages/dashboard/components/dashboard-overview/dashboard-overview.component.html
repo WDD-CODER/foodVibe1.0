@@ -83,16 +83,16 @@
           </span>
           <h2 class="c-stat-tile__label">{{ 'low_stock' | translatePipe }}</h2>
         </div>
-        <p class="c-stat-tile__value">{{ lowStockCount_() }}</p>
-        <p class="c-stat-tile__note">{{ 'kpi_low_stock_what' | translatePipe }}</p>
+        <p class="c-stat-tile__value">{{ lowStockText_() }}</p>
+        <p class="c-stat-tile__note">{{ lowStockNote_() }}</p>
         <div class="kpi-foot">
           <button
             type="button"
             class="c-btn-ghost--sm kpi-link"
             data-testid="btn-view-low-stock"
-            (click)="goToInventoryLowStock()"
+            (click)="goToBelowMinimum()"
           >
-            {{ 'view_inventory' | translatePipe }}
+            {{ 'kpi_low_stock_open' | translatePipe }}
             <lucide-icon name="chevron-left" [size]="16"></lucide-icon>
           </button>
         </div>

@@ -6,8 +6,10 @@
  * Plan 1012: a turn holds either a plan or one undo card, never both.
  * Plan 1013: two stages. The model first sees the skill index and reading tools; after `load_skill` it gets the tools of
  * that skill only, and a call to a tool it was not offered runs nothing.
+ * Plan 1026: a turn never mixes two AI providers. When the main one fails, the whole turn starts again on the fallback.
  */
 const { assistantMessage, toolResultPart } = require('./ai/neutral');
+const { isUnserved, mayFallBack } = require('./ai/failover');
 const { OPERATOR_TOOL_ROUNDS } = require('../generated/schemas/ai-operator.schema');
 const {
   OPERATOR_MAX_SKILLS_PER_TURN, loadSkillArgsSchema,
@@ -78,8 +80,8 @@ function loadForTurn(args, { loads, role, actions }) {
   return { result: loaded, loaded };
 }
 
-/** @returns `{ ok: true, reply, steps, model, plan?, proposal?, undo?, undoTargetStepId? }` or `{ ok: false, failure }`. */
-async function runOperatorTurn({
+/** One provider's turn. @returns `{ ok: true, reply, steps, model, plan?, proposal?, undo?, undoTargetStepId? }` or `{ ok: false, failure }`. */
+async function runOneTurn({
   messages, ask, api, log, now = new Date(), user, policy = defaultPolicy, image,
 }) {
   const role = user?.businessRole;
@@ -130,7 +132,7 @@ async function runOperatorTurn({
     }
     if (!WRITE_NAMES.has(name)) return runTool(name, args, { api, log, user, policy });
     if (held) return { error: 'undo_pending' };
-    // A send is alone on its card.
+    // A send is alone on its card; a waste entry or a stage move may stand with other steps.
     if (hasSend) return { error: 'send_alone' };
     if (bulk) return { ...defaultPolicy.BULK_TRASH_REFUSAL };
     return runWriteTool(name, args, { api, log, user, policy, stepsMade: proposals.length });
@@ -192,6 +194,21 @@ async function runOperatorTurn({
   const call = await ask({ ...requestOf(false), messages: [...conversation] });
   if (call.kind !== 'ok') return { ok: false, failure: call };
   return answer(call);
+}
+
+/**
+ * The turn on the main provider (`ask`). When that provider fails and there is a fallback (`askFallback`), the turn starts
+ * again from the member's message: nothing the first provider said or was told is passed on, its proposals are dropped,
+ * and nothing was written, since only a confirm writes. A turn the fallback answered says `byFallback`.
+ * @returns what `runOneTurn` returns; the main provider's failure when both fail, unless it was never asked.
+ */
+async function runOperatorTurn({ ask, askFallback, ...turn }) {
+  const first = await runOneTurn({ ...turn, ask });
+  if (first.ok || !askFallback || !mayFallBack(first.failure)) return first;
+  turn.log.warn({ event: 'operator.turn.fallback', kind: first.failure.kind, status: first.failure.status });
+  const second = await runOneTurn({ ...turn, ask: askFallback });
+  if (second.ok) return { ...second, byFallback: true };
+  return isUnserved(first.failure) ? second : first;
 }
 
 module.exports = { runOperatorTurn };

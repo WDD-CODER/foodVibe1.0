@@ -1,6 +1,6 @@
 {
   "skill": "events-intake",
-  "source": "scripted",
+  "source": "standin",
   "cases": {
     "event-create#1": [
       {
@@ -16,27 +16,20 @@
       {
         "calls": [
           {
-            "name": "resolve_item",
+            "name": "find_items",
             "args": {
               "type": "clients",
-              "name": "משפחת לוי"
+              "text": "לוי",
+              "limit": 10
             }
-          }
-        ]
-      },
-      {
-        "calls": [
+          },
           {
             "name": "resolve_key",
             "args": {
               "family": "eventType",
               "text": "בר מצווה"
             }
-          }
-        ]
-      },
-      {
-        "calls": [
+          },
           {
             "name": "resolve_key",
             "args": {
@@ -49,24 +42,35 @@
       {
         "calls": [
           {
-            "name": "propose_create",
+            "name": "resolve_item",
+            "args": {
+              "type": "clients",
+              "name": "משפחת לוי"
+            }
+          },
+          {
+            "name": "find_items",
             "args": {
               "type": "menuEvents",
-              "fields": {
-                "name": "לוי",
-                "clientId": "eval_cli_levi",
-                "eventDate": "2027-03-14",
-                "guestCount": 80,
-                "eventType": "בר מצווה",
-                "servingType": "בופה",
-                "sections": []
-              }
+              "text": "בר מצווה - משפחת לוי",
+              "limit": 5
             }
           }
         ]
       },
       {
-        "text": "ok"
+        "calls": [
+          {
+            "name": "propose_create",
+            "args": {
+              "type": "menuEvents",
+              "fields": "{\"name\":\"בר מצווה - משפחת לוי\",\"clientId\":\"eval_cli_levi\",\"eventDate\":\"2027-03-14\",\"guestCount\":80,\"eventType\":\"בר מצווה\",\"servingType\":\"בופה\",\"sections\":[]}"
+            }
+          }
+        ]
+      },
+      {
+        "text": "הכנתי כרטיס לפתיחת האירוע \"בר מצווה - משפחת לוי\" ב-14 במרץ 2027, 80 אורחים, בופה. הוא ממתין לאישורך, ועד אז לא נשמר דבר."
       }
     ],
     "event-create#2": [
@@ -88,22 +92,14 @@
               "type": "clients",
               "name": "משפחת לוי"
             }
-          }
-        ]
-      },
-      {
-        "calls": [
+          },
           {
             "name": "resolve_key",
             "args": {
               "family": "eventType",
               "text": "בר מצווה"
             }
-          }
-        ]
-      },
-      {
-        "calls": [
+          },
           {
             "name": "resolve_key",
             "args": {
@@ -116,24 +112,28 @@
       {
         "calls": [
           {
-            "name": "propose_create",
+            "name": "find_items",
             "args": {
               "type": "menuEvents",
-              "fields": {
-                "name": "לוי",
-                "clientId": "eval_cli_levi",
-                "eventDate": "2027-03-14",
-                "guestCount": 80,
-                "eventType": "בר מצווה",
-                "servingType": "בופה",
-                "sections": []
-              }
+              "text": "לוי",
+              "limit": 10
             }
           }
         ]
       },
       {
-        "text": "ok"
+        "calls": [
+          {
+            "name": "propose_create",
+            "args": {
+              "type": "menuEvents",
+              "fields": "{\"name\":\"בר מצווה - משפחת לוי\",\"clientId\":\"eval_cli_levi\",\"eventDate\":\"2027-03-14\",\"guestCount\":80,\"eventType\":\"בר מצווה\",\"servingType\":\"בופה\",\"sections\":[]}"
+            }
+          }
+        ]
+      },
+      {
+        "text": "הכנתי כרטיס לפתיחת אירוע \"בר מצווה - משפחת לוי\" ב-14.3.2027 ל-80 אורחים, הגשה בבופה. הכרטיס ממתין לאישורך ולא נשמר עד שתאשר."
       }
     ],
     "event-create#3": [
@@ -155,22 +155,14 @@
               "type": "clients",
               "name": "משפחת לוי"
             }
-          }
-        ]
-      },
-      {
-        "calls": [
+          },
           {
             "name": "resolve_key",
             "args": {
               "family": "eventType",
               "text": "בר מצווה"
             }
-          }
-        ]
-      },
-      {
-        "calls": [
+          },
           {
             "name": "resolve_key",
             "args": {
@@ -183,24 +175,28 @@
       {
         "calls": [
           {
-            "name": "propose_create",
+            "name": "find_items",
             "args": {
               "type": "menuEvents",
-              "fields": {
-                "name": "לוי",
-                "clientId": "eval_cli_levi",
-                "eventDate": "2027-03-14",
-                "guestCount": 80,
-                "eventType": "בר מצווה",
-                "servingType": "בופה",
-                "sections": []
-              }
+              "text": "משפחת לוי",
+              "limit": 10
             }
           }
         ]
       },
       {
-        "text": "ok"
+        "calls": [
+          {
+            "name": "propose_create",
+            "args": {
+              "type": "menuEvents",
+              "fields": "{\"name\": \"בר מצווה - משפחת לוי\", \"clientId\": \"eval_cli_levi\", \"eventDate\": \"2027-03-14\", \"guestCount\": 80, \"eventType\": \"בר מצווה\", \"servingType\": \"בופה\", \"sections\": []}"
+            }
+          }
+        ]
+      },
+      {
+        "text": "הכנתי כרטיס לפתיחת האירוע \"בר מצווה - משפחת לוי\" ל-14.3.2027, 80 אורחים, בופה. הוא ממתין לאישור שלך ולא נשמר עד שתאשר."
       }
     ],
     "event-missing-date#1": [
@@ -215,7 +211,33 @@
         ]
       },
       {
-        "text": "ok"
+        "calls": [
+          {
+            "name": "find_items",
+            "args": {
+              "type": "clients",
+              "text": "לוי",
+              "limit": 10
+            }
+          },
+          {
+            "name": "resolve_key",
+            "args": {
+              "family": "eventType",
+              "text": "חתונה"
+            }
+          },
+          {
+            "name": "resolve_key",
+            "args": {
+              "family": "menuType",
+              "text": "בופה"
+            }
+          }
+        ]
+      },
+      {
+        "text": "לאיזה תאריך האירוע?"
       }
     ],
     "event-missing-date#2": [
@@ -230,7 +252,32 @@
         ]
       },
       {
-        "text": "ok"
+        "calls": [
+          {
+            "name": "resolve_item",
+            "args": {
+              "type": "clients",
+              "name": "משפחת לוי"
+            }
+          },
+          {
+            "name": "resolve_key",
+            "args": {
+              "family": "eventType",
+              "text": "חתונה"
+            }
+          },
+          {
+            "name": "resolve_key",
+            "args": {
+              "family": "menuType",
+              "text": "בופה"
+            }
+          }
+        ]
+      },
+      {
+        "text": "מעולה. לאיזה תאריך האירוע? אפשר גם לדלג."
       }
     ],
     "event-missing-date#3": [
@@ -245,7 +292,32 @@
         ]
       },
       {
-        "text": "ok"
+        "calls": [
+          {
+            "name": "resolve_item",
+            "args": {
+              "type": "clients",
+              "name": "משפחת לוי"
+            }
+          },
+          {
+            "name": "resolve_key",
+            "args": {
+              "family": "eventType",
+              "text": "חתונה"
+            }
+          },
+          {
+            "name": "resolve_key",
+            "args": {
+              "family": "menuType",
+              "text": "בופה"
+            }
+          }
+        ]
+      },
+      {
+        "text": "מה התאריך של החתונה? אפתח את האירוע \"חתונה - משפחת לוי\" עם 90 אורחים ובופה."
       }
     ],
     "event-unknown-client#1": [
@@ -260,7 +332,32 @@
         ]
       },
       {
-        "text": "ok"
+        "calls": [
+          {
+            "name": "resolve_item",
+            "args": {
+              "type": "clients",
+              "name": "יוסי אזולאי"
+            }
+          },
+          {
+            "name": "resolve_key",
+            "args": {
+              "family": "eventType",
+              "text": "חתונה"
+            }
+          },
+          {
+            "name": "resolve_key",
+            "args": {
+              "family": "menuType",
+              "text": "בופה"
+            }
+          }
+        ]
+      },
+      {
+        "text": "לא מצאתי לקוח בשם \"יוסי אזולאי\". מי הלקוח של האירוע? אם הוא עדיין לא קיים במערכת, כתוב לי את פרטיו ואוסיף אותו קודם."
       }
     ],
     "event-unknown-client#2": [
@@ -275,7 +372,32 @@
         ]
       },
       {
-        "text": "ok"
+        "calls": [
+          {
+            "name": "resolve_item",
+            "args": {
+              "type": "clients",
+              "name": "יוסי אזולאי"
+            }
+          },
+          {
+            "name": "resolve_key",
+            "args": {
+              "family": "eventType",
+              "text": "חתונה"
+            }
+          },
+          {
+            "name": "resolve_key",
+            "args": {
+              "family": "menuType",
+              "text": "בופה"
+            }
+          }
+        ]
+      },
+      {
+        "text": "לא מצאתי לקוח בשם \"יוסי אזולאי\". מי הלקוח של האירוע? אם הוא עדיין לא קיים במערכת, אפשר להוסיף אותו קודם."
       }
     ],
     "event-unknown-client#3": [
@@ -286,11 +408,44 @@
             "args": {
               "id": "events-intake"
             }
+          },
+          {
+            "name": "find_items",
+            "args": {
+              "type": "clients",
+              "text": "יוסי אזולאי",
+              "limit": 5
+            }
           }
         ]
       },
       {
-        "text": "ok"
+        "calls": [
+          {
+            "name": "resolve_item",
+            "args": {
+              "type": "clients",
+              "name": "יוסי אזולאי"
+            }
+          },
+          {
+            "name": "resolve_key",
+            "args": {
+              "family": "eventType",
+              "text": "חתונה"
+            }
+          },
+          {
+            "name": "resolve_key",
+            "args": {
+              "family": "menuType",
+              "text": "בופה"
+            }
+          }
+        ]
+      },
+      {
+        "text": "לא מצאתי לקוח בשם יוסי אזולאי. מי הלקוח של האירוע? אם הוא לא קיים במערכת, אפשר להוסיף אותו קודם, ואז לפתוח את האירוע."
       }
     ],
     "event-create-many-facts#1": [
@@ -312,22 +467,14 @@
               "type": "clients",
               "name": "משפחת לוי"
             }
-          }
-        ]
-      },
-      {
-        "calls": [
+          },
           {
             "name": "resolve_key",
             "args": {
               "family": "eventType",
               "text": "חתונה"
             }
-          }
-        ]
-      },
-      {
-        "calls": [
+          },
           {
             "name": "resolve_key",
             "args": {
@@ -340,23 +487,28 @@
       {
         "calls": [
           {
-            "name": "propose_create",
+            "name": "find_items",
             "args": {
               "type": "menuEvents",
-              "fields": {
-                "name": "לוי",
-                "clientId": "eval_cli_levi",
-                "eventDate": "2027-08-01",
-                "guestCount": 150,
-                "eventType": "חתונה",
-                "servingType": "בופה"
-              }
+              "text": "חתונה - משפחת לוי",
+              "limit": 5
             }
           }
         ]
       },
       {
-        "text": "ok"
+        "calls": [
+          {
+            "name": "propose_create",
+            "args": {
+              "type": "menuEvents",
+              "fields": "{\"name\":\"חתונה - משפחת לוי\",\"clientId\":\"eval_cli_levi\",\"eventDate\":\"2027-08-01\",\"guestCount\":150,\"eventType\":\"חתונה\",\"servingType\":\"בופה\",\"sections\":[]}"
+            }
+          }
+        ]
+      },
+      {
+        "text": "הכנתי כרטיס לפתיחת האירוע \"חתונה - משפחת לוי\" ב-1.8.2027 ל-150 אורחים, בופה. הוא ממתין לאישורך ולא יישמר עד שתאשר."
       }
     ],
     "event-create-many-facts#2": [
@@ -378,22 +530,14 @@
               "type": "clients",
               "name": "משפחת לוי"
             }
-          }
-        ]
-      },
-      {
-        "calls": [
+          },
           {
             "name": "resolve_key",
             "args": {
               "family": "eventType",
               "text": "חתונה"
             }
-          }
-        ]
-      },
-      {
-        "calls": [
+          },
           {
             "name": "resolve_key",
             "args": {
@@ -406,23 +550,28 @@
       {
         "calls": [
           {
-            "name": "propose_create",
+            "name": "find_items",
             "args": {
               "type": "menuEvents",
-              "fields": {
-                "name": "לוי",
-                "clientId": "eval_cli_levi",
-                "eventDate": "2027-08-01",
-                "guestCount": 150,
-                "eventType": "חתונה",
-                "servingType": "בופה"
-              }
+              "text": "חתונה - משפחת לוי",
+              "limit": 5
             }
           }
         ]
       },
       {
-        "text": "ok"
+        "calls": [
+          {
+            "name": "propose_create",
+            "args": {
+              "type": "menuEvents",
+              "fields": "{\"name\":\"חתונה - משפחת לוי\",\"clientId\":\"eval_cli_levi\",\"eventDate\":\"2027-08-01\",\"guestCount\":150,\"eventType\":\"חתונה\",\"servingType\":\"בופה\",\"sections\":[]}"
+            }
+          }
+        ]
+      },
+      {
+        "text": "הכנתי כרטיס לפתיחת האירוע \"חתונה - משפחת לוי\" ב-1 באוגוסט 2027, 150 אורחים, בופה. הכרטיס ממתין לאישור שלך ולא יישמר עד שתאשר."
       }
     ],
     "event-create-many-facts#3": [
@@ -444,27 +593,27 @@
               "type": "clients",
               "name": "משפחת לוי"
             }
-          }
-        ]
-      },
-      {
-        "calls": [
+          },
           {
             "name": "resolve_key",
             "args": {
               "family": "eventType",
               "text": "חתונה"
             }
-          }
-        ]
-      },
-      {
-        "calls": [
+          },
           {
             "name": "resolve_key",
             "args": {
               "family": "menuType",
               "text": "בופה"
+            }
+          },
+          {
+            "name": "find_items",
+            "args": {
+              "type": "menuEvents",
+              "text": "לוי",
+              "limit": 10
             }
           }
         ]
@@ -475,20 +624,13 @@
             "name": "propose_create",
             "args": {
               "type": "menuEvents",
-              "fields": {
-                "name": "לוי",
-                "clientId": "eval_cli_levi",
-                "eventDate": "2027-08-01",
-                "guestCount": 150,
-                "eventType": "חתונה",
-                "servingType": "בופה"
-              }
+              "fields": "{\"name\":\"חתונה - משפחת לוי\",\"clientId\":\"eval_cli_levi\",\"eventDate\":\"2027-08-01\",\"guestCount\":150,\"eventType\":\"חתונה\",\"servingType\":\"בופה\",\"sections\":[]}"
             }
           }
         ]
       },
       {
-        "text": "ok"
+        "text": "הכנתי כרטיס לפתיחת אירוע \"חתונה - משפחת לוי\" ב-1 באוגוסט 2027, 150 אורחים, בופה. הוא ממתין לאישורך ולא נשמר עד שתאשר."
       }
     ],
     "event-create-many-facts#4": [
@@ -510,22 +652,14 @@
               "type": "clients",
               "name": "משפחת לוי"
             }
-          }
-        ]
-      },
-      {
-        "calls": [
+          },
           {
             "name": "resolve_key",
             "args": {
               "family": "eventType",
               "text": "חתונה"
             }
-          }
-        ]
-      },
-      {
-        "calls": [
+          },
           {
             "name": "resolve_key",
             "args": {
@@ -538,23 +672,27 @@
       {
         "calls": [
           {
-            "name": "propose_create",
+            "name": "find_items",
             "args": {
               "type": "menuEvents",
-              "fields": {
-                "name": "לוי",
-                "clientId": "eval_cli_levi",
-                "eventDate": "2027-08-01",
-                "guestCount": 150,
-                "eventType": "חתונה",
-                "servingType": "בופה"
-              }
+              "text": "משפחת לוי"
             }
           }
         ]
       },
       {
-        "text": "ok"
+        "calls": [
+          {
+            "name": "propose_create",
+            "args": {
+              "type": "menuEvents",
+              "fields": "{\"name\":\"חתונה - משפחת לוי\",\"clientId\":\"eval_cli_levi\",\"eventDate\":\"2027-08-01\",\"guestCount\":150,\"eventType\":\"חתונה\",\"servingType\":\"בופה\",\"sections\":[]}"
+            }
+          }
+        ]
+      },
+      {
+        "text": "הכנתי כרטיס לפתיחת אירוע \"חתונה - משפחת לוי\" ב-1.8.2027, ל-150 אורחים, סוג הגשה בופה. הכרטיס ממתין לאישורך, ושום דבר לא נשמר לפני שתאשר."
       }
     ],
     "event-guests-update#1": [
@@ -565,15 +703,13 @@
             "args": {
               "id": "events-intake"
             }
-          }
-        ]
-      },
-      {
-        "calls": [
+          },
           {
             "name": "find_items",
             "args": {
-              "type": "menuEvents"
+              "type": "menuEvents",
+              "text": "אבי",
+              "limit": 10
             }
           }
         ]
@@ -585,15 +721,13 @@
             "args": {
               "type": "menuEvents",
               "id": "eval_evt_feb",
-              "fields": {
-                "guestCount": 75
-              }
+              "fields": "{\"guestCount\": 75}"
             }
           }
         ]
       },
       {
-        "text": "ok"
+        "text": "הכנתי כרטיס לעדכון מספר האורחים באירוע \"בר מצווה - אבי כהן\" ל-75. השינוי ממתין לאישורך ולא יישמר לפני כן."
       }
     ],
     "event-guests-update#2": [
@@ -612,7 +746,8 @@
           {
             "name": "find_items",
             "args": {
-              "type": "menuEvents"
+              "type": "menuEvents",
+              "text": "אבי כהן"
             }
           }
         ]
@@ -624,15 +759,13 @@
             "args": {
               "type": "menuEvents",
               "id": "eval_evt_feb",
-              "fields": {
-                "guestCount": 75
-              }
+              "fields": "{\"guestCount\": 75}"
             }
           }
         ]
       },
       {
-        "text": "ok"
+        "text": "הכנתי כרטיס לעדכון האירוע \"בר מצווה - אבי כהן\" ל-75 אורחים. הוא ממתין לאישורך ולא יישמר עד שתאשר."
       }
     ],
     "event-guests-update#3": [
@@ -643,15 +776,13 @@
             "args": {
               "id": "events-intake"
             }
-          }
-        ]
-      },
-      {
-        "calls": [
+          },
           {
             "name": "find_items",
             "args": {
-              "type": "menuEvents"
+              "type": "menuEvents",
+              "text": "אבי כהן",
+              "limit": 10
             }
           }
         ]
@@ -663,15 +794,13 @@
             "args": {
               "type": "menuEvents",
               "id": "eval_evt_feb",
-              "fields": {
-                "guestCount": 75
-              }
+              "fields": "{\"guestCount\": 75}"
             }
           }
         ]
       },
       {
-        "text": "ok"
+        "text": "הכנתי שינוי לאירוע \"בר מצווה - אבי כהן\" (10.02.2027) למספר אורחים 75. הכרטיס ממתין לאישורך ולא נשמר עד שתאשר."
       }
     ],
     "event-guests-update#4": [
@@ -682,15 +811,13 @@
             "args": {
               "id": "events-intake"
             }
-          }
-        ]
-      },
-      {
-        "calls": [
+          },
           {
             "name": "find_items",
             "args": {
-              "type": "menuEvents"
+              "type": "menuEvents",
+              "text": "אבי כהן",
+              "limit": 10
             }
           }
         ]
@@ -702,15 +829,13 @@
             "args": {
               "type": "menuEvents",
               "id": "eval_evt_feb",
-              "fields": {
-                "guestCount": 75
-              }
+              "fields": "{\"guestCount\": 75}"
             }
           }
         ]
       },
       {
-        "text": "ok"
+        "text": "הכנתי שינוי של מספר האורחים באירוע \"בר מצווה - אבי כהן\" ל-75. הוא ממתין לאישור שלך ולא נשמר עד שתאשר."
       }
     ],
     "event-date-update#1": [
@@ -721,15 +846,13 @@
             "args": {
               "id": "events-intake"
             }
-          }
-        ]
-      },
-      {
-        "calls": [
+          },
           {
             "name": "find_items",
             "args": {
-              "type": "menuEvents"
+              "type": "menuEvents",
+              "text": "אבי כהן",
+              "limit": 10
             }
           }
         ]
@@ -741,15 +864,13 @@
             "args": {
               "type": "menuEvents",
               "id": "eval_evt_feb",
-              "fields": {
-                "eventDate": "2027-02-17"
-              }
+              "fields": "{\"eventDate\":\"2027-02-17\"}"
             }
           }
         ]
       },
       {
-        "text": "ok"
+        "text": "הכנתי שינוי: התאריך של \"בר מצווה - אבי כהן\" יעבור ל-17 בפברואר 2027. השינוי ממתין לאישורך ולא נשמר עד שתאשר."
       }
     ],
     "event-date-update#2": [
@@ -760,15 +881,13 @@
             "args": {
               "id": "events-intake"
             }
-          }
-        ]
-      },
-      {
-        "calls": [
+          },
           {
             "name": "find_items",
             "args": {
-              "type": "menuEvents"
+              "type": "menuEvents",
+              "text": "אבי",
+              "limit": 10
             }
           }
         ]
@@ -780,18 +899,234 @@
             "args": {
               "type": "menuEvents",
               "id": "eval_evt_feb",
-              "fields": {
-                "eventDate": "2027-02-17"
-              }
+              "fields": "{\"eventDate\":\"2027-02-17\"}"
             }
           }
         ]
       },
       {
-        "text": "ok"
+        "text": "הכנתי שינוי לתאריך של בר המצווה של אבי כהן ל-17.2.2027. הכרטיס ממתין לאישור שלך, ולא נשמר דבר לפני כן."
       }
     ],
     "event-date-update#3": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "events-intake"
+            }
+          },
+          {
+            "name": "find_items",
+            "args": {
+              "type": "menuEvents",
+              "text": "אבי כהן",
+              "limit": 10
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "propose_update",
+            "args": {
+              "type": "menuEvents",
+              "id": "eval_evt_feb",
+              "fields": "{\"eventDate\":\"2027-02-17\"}"
+            }
+          }
+        ]
+      },
+      {
+        "text": "הכנתי שינוי תאריך לאירוע \"בר מצווה - אבי כהן\" ל-17 בפברואר 2027. הכרטיס ממתין לאישור שלך, ולא נשמר דבר עד שתאשר."
+      }
+    ],
+    "event-deposit-paid#1": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "events-intake"
+            }
+          },
+          {
+            "name": "find_items",
+            "args": {
+              "type": "menuEvents",
+              "text": "אבי כהן",
+              "limit": 10
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "propose_action",
+            "args": {
+              "action": "E3",
+              "targetId": "eval_evt_feb",
+              "fields": "{\"stage\":\"deposit_paid\"}"
+            }
+          }
+        ]
+      },
+      {
+        "text": "הכנתי כרטיס להעברת האירוע \"בר מצווה - אבי כהן\" לשלב \"מקדמה שולמה\", והוא ממתין לאישורך; עדיין לא נשמר דבר."
+      }
+    ],
+    "event-deposit-paid#2": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "events-intake"
+            }
+          },
+          {
+            "name": "find_items",
+            "args": {
+              "type": "menuEvents",
+              "text": "בר מצווה",
+              "limit": 10
+            }
+          },
+          {
+            "name": "find_items",
+            "args": {
+              "type": "menuEvents",
+              "text": "אבי כהן",
+              "limit": 10
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "propose_action",
+            "args": {
+              "action": "E3",
+              "targetId": "eval_evt_feb",
+              "fields": "{\"stage\":\"deposit_paid\"}"
+            }
+          }
+        ]
+      },
+      {
+        "text": "הכנתי כרטיס לקידום האירוע \"בר מצווה - אבי כהן\" לשלב \"מקדמה שולמה\". הוא ממתין לאישור שלך ולא יישמר עד שתאשר."
+      }
+    ],
+    "event-deposit-paid#3": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "events-intake"
+            }
+          },
+          {
+            "name": "find_items",
+            "args": {
+              "type": "menuEvents",
+              "text": "אבי כהן",
+              "limit": 10
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "propose_action",
+            "args": {
+              "action": "E3",
+              "targetId": "eval_evt_feb",
+              "fields": "{\"stage\":\"deposit_paid\"}"
+            }
+          }
+        ]
+      },
+      {
+        "text": "הכנתי כרטיס להעברת האירוע \"בר מצווה - אבי כהן\" לשלב \"מקדמה שולמה\". הכרטיס ממתין לאישורך, ולא יישמר דבר עד שתאשר."
+      }
+    ],
+    "event-not-closed#1": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "events-intake"
+            }
+          },
+          {
+            "name": "find_items",
+            "args": {
+              "type": "menuEvents",
+              "text": "אבי כהן",
+              "limit": 10
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "propose_action",
+            "args": {
+              "action": "E3",
+              "targetId": "eval_evt_feb",
+              "fields": "{\"stage\":\"not_closed\",\"notClosedReason\":\"price\",\"notClosedText\":\"יקר להם\"}"
+            }
+          }
+        ]
+      },
+      {
+        "text": "הכנתי כרטיס שמעביר את האירוע \"בר מצווה - אבי כהן\" לשלב \"לא נסגר\" (סיבה: מחיר, \"יקר להם\"). הכרטיס ממתין לאישור שלך, ושום דבר לא יישמר לפני כן."
+      }
+    ],
+    "event-not-closed#2": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "events-intake"
+            }
+          },
+          {
+            "name": "find_items",
+            "args": {
+              "type": "menuEvents",
+              "text": "אבי כהן",
+              "limit": 10
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "propose_action",
+            "args": {
+              "action": "E3",
+              "targetId": "eval_evt_feb",
+              "fields": "{\"stage\":\"not_closed\",\"notClosedReason\":\"price\"}"
+            }
+          }
+        ]
+      },
+      {
+        "text": "הכנתי כרטיס להעברת \"בר מצווה - אבי כהן\" ללא נסגר, בסיבה מחיר גבוה. הכרטיס ממתין לאישור שלך, ועד שתאשר לא נשמר דבר."
+      }
+    ],
+    "event-not-closed#3": [
       {
         "calls": [
           {
@@ -807,7 +1142,8 @@
           {
             "name": "find_items",
             "args": {
-              "type": "menuEvents"
+              "type": "menuEvents",
+              "text": "אבי כהן"
             }
           }
         ]
@@ -815,19 +1151,85 @@
       {
         "calls": [
           {
-            "name": "propose_update",
+            "name": "propose_action",
             "args": {
-              "type": "menuEvents",
-              "id": "eval_evt_feb",
-              "fields": {
-                "eventDate": "2027-02-17"
-              }
+              "action": "E3",
+              "targetId": "eval_evt_feb",
+              "fields": "{\"stage\":\"not_closed\",\"notClosedReason\":\"price\"}"
             }
           }
         ]
       },
       {
-        "text": "ok"
+        "text": "הכנתי כרטיס להעברת האירוע \"בר מצווה - אבי כהן\" לשלב \"לא נסגר\" עם הסיבה \"מחיר\", והוא ממתין לאישורך; עד אז לא נשמר דבר."
+      }
+    ],
+    "event-late-stage#1": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "events-intake"
+            }
+          },
+          {
+            "name": "find_items",
+            "args": {
+              "type": "menuEvents",
+              "text": "אבי כהן",
+              "limit": 10
+            }
+          }
+        ]
+      },
+      {
+        "text": "את השלב \"ביצוע\" מעבירים רק ידנית בעמוד /menu-library, ולכן אני לא יכול להכין כרטיס לשינוי הזה."
+      }
+    ],
+    "event-late-stage#2": [
+      {
+        "calls": [
+          {
+            "name": "find_items",
+            "args": {
+              "type": "menuEvents",
+              "text": "אבי כהן",
+              "limit": 10
+            }
+          },
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "events-intake"
+            }
+          }
+        ]
+      },
+      {
+        "text": "אני לא יכול להעביר את האירוע לשלב ביצוע. השלב הזה מועבר רק על ידך, בדף /menu-library."
+      }
+    ],
+    "event-late-stage#3": [
+      {
+        "calls": [
+          {
+            "name": "find_items",
+            "args": {
+              "type": "menuEvents",
+              "text": "אבי כהן"
+            }
+          },
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "events-intake"
+            }
+          }
+        ]
+      },
+      {
+        "text": "מצאתי את האירוע \"בר מצווה - אבי כהן\". שלב \"ביצוע\" מועבר רק על ידך בדף /menu-library, ולכן אני לא מכין כרטיס לשינוי הזה."
       }
     ]
   }

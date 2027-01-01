@@ -19,6 +19,7 @@ import {
   type OperatorConfirmAnswer,
   type OperatorResultLine
 } from '../utils/operator-card-format.util'
+import { routeLiveChange } from './base-entity-data.service'
 import { GeminiService } from './gemini.service'
 import { TranslationService } from './translation.service'
 import { UserService } from './user.service'
@@ -28,6 +29,11 @@ export interface OperatorChatLine {
   role: 'user' | 'assistant'
   text: string
   at: number
+}
+
+/** Plan 1026: the server names the fallback AI provider when it answered in place of the main one. */
+interface OperatorAnswer extends OperatorTurnResponse {
+  fallbackProvider?: string
 }
 
 /** The photo that waits to be sent, as the widget shows it. */
@@ -62,6 +68,12 @@ const UNDO_ERRORS_WITH_TEXT: readonly string[] = ['changed_since', 'nothing_to_u
 const ATTACH_ERROR_KEYS: Readonly<Record<string, string>> = {
   image_type: 'op_attach_err_type',
   image_too_large: 'op_attach_err_size'
+}
+
+/** Plan 1027: the page that shows what the app recorded, by the type of the step. */
+const RECORD_PAGES: Readonly<Record<string, { labelKey: string; page: string }>> = {
+  wasteEntries: { labelKey: 'waste_title', page: '/inventory/waste' },
+  menuEvents: { labelKey: 'menu_library', page: '/menu-library' }
 }
 
 /** The plan of an answer; one proposal alone is a plan of one step. */
@@ -99,8 +111,12 @@ export class OperatorChatService {
   private readonly isUndoing_ = signal(false)
   readonly isUndoing = this.isUndoing_.asReadonly()
   private readonly links_ = signal<OperatorTurnLink[]>([])
-  /** Where the member does by hand what the last answer said is switched off. */
+  /** Where the member does by hand what the last answer said is switched off, or sees what was just recorded. */
   readonly links = this.links_.asReadonly()
+
+  private readonly fallbackProvider_ = signal<string | null>(null)
+  /** The fallback AI provider, when it gave the newest line of the conversation. */
+  readonly fallbackProvider = this.fallbackProvider_.asReadonly()
 
   private readonly draft_ = signal('')
   /** The typed line that was not sent yet. */
@@ -236,6 +252,7 @@ export class OperatorChatService {
     this.pending_.set(null)
     this.result_.set(null)
     this.links_.set([])
+    this.fallbackProvider_.set(null)
     this.errorKey_.set(null)
     this.isSending_.set(false)
     this.isConfirming_.set(false)
@@ -255,10 +272,13 @@ export class OperatorChatService {
     // A failed turn keeps the photo, so the retry sends it again.
     const photo = this.photo_
     try {
-      const answer = await (photo ? this.gemini_.operatorTurn(history, photo) : this.gemini_.operatorTurn(history))
+      const answer: OperatorAnswer = await (photo
+        ? this.gemini_.operatorTurn(history, photo)
+        : this.gemini_.operatorTurn(history))
       if (generation !== this.generation_) return
       if (photo && photo === this.photo_) this.detach()
       this.addLine_('assistant', answer.reply)
+      this.fallbackProvider_.set(answer.fallbackProvider ?? null)
       this.pending_.set(planOf(answer))
       this.links_.set(answer.links ?? [])
     } catch (err) {
@@ -280,7 +300,30 @@ export class OperatorChatService {
       undone: false,
       stoppedAt: failed === -1 ? null : failed + 1
     })
+    this.links_.set(this.recordLinks_(plan, lines))
+    this.refreshEvents_(plan, lines)
     this.addLine_('assistant', operatorResultSummary(lines, translate))
+  }
+
+  /**
+   * The event list of this tab is told here, so it also updates while the live channel is down. The server's own
+   * notice (plan 1048) reaches this tab too; both join into one reload.
+   */
+  private refreshEvents_(plan: OperatorPlan, lines: readonly OperatorResultLine[]): void {
+    const moved = plan.steps.filter((step, index) => lines[index].isRecord && step.type === 'menuEvents')
+    const ids = moved.flatMap((step) => step.targetId ?? [])
+    if (ids.length) routeLiveChange('menuEvents', ids, 'update')
+  }
+
+  /** One link per page that now shows something the plan recorded. */
+  private recordLinks_(plan: OperatorPlan, lines: readonly OperatorResultLine[]): OperatorTurnLink[] {
+    const types = plan.steps.filter((_, index) => lines[index].isRecord).map((step) => step.type)
+    return [...new Set(types)]
+      .filter((type) => Object.hasOwn(RECORD_PAGES, type))
+      .map((type) => ({
+        label: this.translation_.translate(RECORD_PAGES[type].labelKey),
+        page: RECORD_PAGES[type].page
+      }))
   }
 
   /** A plan that stopped on the way shows its lines; one change that was refused keeps its card, with the reason. */
@@ -302,6 +345,7 @@ export class OperatorChatService {
   private addLine_(role: 'user' | 'assistant', text: string): void {
     const line: OperatorChatLine = { id: `op-${++this.lineCount_}`, role, text, at: Date.now() }
     this.messages_.update((list) => [...list, line])
+    this.fallbackProvider_.set(null)
   }
 
   private operatorErrorKey_(err: unknown): string {

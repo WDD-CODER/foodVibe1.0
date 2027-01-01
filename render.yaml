@@ -43,6 +43,12 @@ services:
         sync: false
       - key: AI_MODELS
         sync: false
+      - key: AI_FALLBACK_PROVIDER
+        sync: false
+      - key: AI_FALLBACK_API_KEY
+        sync: false
+      - key: AI_FALLBACK_MODELS
+        sync: false
       # Front desk (plans 558, 560). Set in the Render dashboard by hand - never commit a value.
       # The service's public https address; used for links the server builds.
       - key: PUBLIC_BASE_URL

@@ -18,6 +18,7 @@ const { registerButton } = require('./inbound');
 const { loadConversation } = require('./conversations');
 const holds = require('./table-holds');
 const tb = require('./table-bookings');
+const liveBus = require('./live-bus');
 const { assign, alternatives } = require('../generated/schemas/front-desk/table-engine');
 const { jerusalemEpoch } = require('../generated/schemas/front-desk/local-time');
 const { templateMessage } = require('../generated/schemas/front-desk/message-templates');
@@ -165,6 +166,8 @@ async function act(db, kind, booking, tableRaw, tables, { now, log }) {
   if (kind === 'cancel') {
     const moved = await tb.cancelByGuest(db, booking, { now });
     if (!moved.ok) return handoffRes();
+    liveBus.publish(booking.businessId, { entity: 'bookings', ids: [booking._id], kind: 'update' }, '');
+    if (booking.requestId) liveBus.publish(booking.businessId, { entity: 'requests', ids: [], kind: 'update' }, '');
     log.info({ event: 'frontdesk.table.cancelled' });
     return { outbound: text('fd_ai_cancelled'), clear: true };
   }
@@ -188,6 +191,7 @@ async function act(db, kind, booking, tableRaw, tables, { now, log }) {
     if (r.code !== 'NO_TABLE') return handoffRes();
     return { outbound: text('fd_ai_change_full'), clear: true };
   }
+  liveBus.publish(booking.businessId, { entity: 'bookings', ids: [booking._id], kind: 'update' }, '');
   log.info({ event: 'frontdesk.table.changed' });
   return {
     outbound: text('fd_ai_changed', { date: ddmm(r.set.date), time: r.set.time, party: r.set.partySize }),
@@ -257,6 +261,7 @@ async function confirm(db, conversation, data, tables, { now, log }) {
       return handoffRes();
     }
     if (!r.ok) return offer(db, conversation, withSuggested(dataOf(data), data.suggested), tables, { now, log });
+    liveBus.publish(businessId, { entity: 'bookings', ids: [doc._id], kind: 'create' }, '');
     if (!conversation.test) await tb.countBooking(db, businessId, conversation.clientId, now);
     log.info({ event: 'frontdesk.table.booked', partySize });
     return {

@@ -6,6 +6,7 @@
 const { LIVE } = require('./purge-deleted')
 const { businessModules } = require('../middleware/require-module')
 const { moveBookingStatus } = require('../services/table-bookings')
+const liveBus = require('../services/live-bus')
 const { tableServiceOf } = require('../generated/schemas/front-desk/table-service')
 
 const BATCH = 200
@@ -17,6 +18,7 @@ async function markOne(db, booking, now) {
   const r = await moveBookingStatus(db, {
     businessId: booking.businessId, id: booking._id, status: 'no_show', by: 'server', byName: '', via: 'server', now,
   })
+  if (r.ok) liveBus.publish(booking.businessId, { entity: 'bookings', ids: [booking._id], kind: 'update' }, '')
   return r.ok
 }
 

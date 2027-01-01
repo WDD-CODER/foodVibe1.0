@@ -220,7 +220,7 @@ describe('ClientProfileComponent (plan 551)', () => {
     const cmp = await setup()
     const navigate = spyOn(TestBed.inject(Router), 'navigate').and.resolveTo(true)
     await (cmp as unknown as { onMergePicked: (c: Client) => Promise<void> }).onMergePicked(clients_()[1])
-    expect(confirm.open).toHaveBeenCalledWith('client_merge_confirm', { saveLabel: 'client_merge' })
+    expect(confirm.open).toHaveBeenCalledWith('client_merge_confirm_final', { saveLabel: 'client_merge' })
     expect(clientData.mergeClient).toHaveBeenCalledOnceWith('c1', 'c2')
     expect(navigate).toHaveBeenCalledWith(['/clients', 'c2'])
   })

@@ -1,6 +1,6 @@
 # Plan 1040 — The client quote panel shows only to the owner, who alone may use it
 
-Status: draft
+Status: done
 Track: fix
 Depends-on: 1033
 Caused-by: 829
@@ -23,12 +23,12 @@ Found by the capability audit of 2026-12-30 (read in the code, not reproduced in
 
 **Primary:** the panel is rendered only for the business's owner, so nobody sees a panel the server will refuse.
 
-- [auto] `pnpm exec ng test --watch=false --browsers=ChromeHeadless --include=src/app/pages/menu-intelligence/components/event-quote-panel/event-quote-panel.component.spec.ts` passes. New cases: with a signed-in user whose `businessRole` is `consultant` the component renders nothing and sends no request; with `staff` the same; with `owner` it renders and loads the quotes as today.
-- [auto] `node scripts/app-guide.mjs --check` → exit 0.
-- [auto] `pnpm run build` → exit 0; `pnpm run lint` → exit 0.
-- [auto] `node scripts/log-query.mjs --since=plan-start --level=error` → no entries.
-- [human] A saved event, signed in as a consultant with access to the business · scroll to the pricing part · there is no "הצעת מחיר ללקוח" panel and no error message; the pricing meter is there as before.
-- [human] The same event signed in as the owner · the panel "הצעת מחיר ללקוח" is there and lists the quotes as before.
+- [x] [auto] `pnpm exec ng test --watch=false --browsers=ChromeHeadless --include=src/app/pages/menu-intelligence/components/event-quote-panel/event-quote-panel.component.spec.ts` passes. New cases: with a signed-in user whose `businessRole` is `consultant` the component renders nothing and sends no request; with `staff` the same; with `owner` it renders and loads the quotes as today.
+- [x] [auto] `node scripts/app-guide.mjs --check` → exit 0.
+- [x] [auto] `pnpm run build` → exit 0; `pnpm run lint` → exit 0.
+- [x] [auto] `node scripts/log-query.mjs --since=plan-start --level=error` → no entries.
+- [x] [human] A saved event, signed in as a consultant with access to the business · scroll to the pricing part · there is no "הצעת מחיר ללקוח" panel and no error message; the pricing meter is there as before. — checked by the Planner in the running app, 2026-12-31: the owner's sign-in with the role set to consultant in the browser; no panel, no quotes request, no error
+- [x] [human] The same event signed in as the owner · the panel "הצעת מחיר ללקוח" is there and lists the quotes as before.
 
 ## Execution Mode
 - Parallel: no — every plan that corrects a guide page rewrites `public/assets/data/tours.he.json`
@@ -94,9 +94,9 @@ line or file this plan names was removed, renamed or rewritten).
 ## Functional Requirements
 
 ### Must Have (P0)
-- [ ] The panel renders only when the signed-in user's role in the active business is `owner`, and the event is saved, and the user may edit money.
-- [ ] For any other role the component sends no quote request.
-- [ ] The event guide page names the owner alone for the quote panel.
+- [x] The panel renders only when the signed-in user's role in the active business is `owner`, and the event is saved, and the user may edit money.
+- [x] For any other role the component sends no quote request.
+- [x] The event guide page names the owner alone for the quote panel.
 
 ### Should Have (P1)
 - [ ] none
@@ -113,8 +113,8 @@ line or file this plan names was removed, renamed or rewritten).
 
 ## Atomic Sub-tasks
 
-- [ ] A1: Render the quote panel only for the owner, the one role the server lets use it — in `event-quote-panel.component.ts` inject `UserService` (the service `PermissionService` reads the role from) and change `visible_` to `computed(() => !!this.eventId() && this.permission_.can('editMoney') && this.userService_.user_()?.businessRole === 'owner')`. Check that the quotes are loaded only when `visible_()` is true; when the load starts elsewhere (an effect or `ngOnInit`), guard it with `visible_()`. Do not change `PermissionService.isOwner_` (it is true for a consultant too, on purpose). Add the spec cases of the first Done-when item — `src/app/pages/menu-intelligence/components/event-quote-panel/event-quote-panel.component.ts`, `src/app/pages/menu-intelligence/components/event-quote-panel/event-quote-panel.component.spec.ts`
-- [ ] A2: Correct the event guide page: the quote panel belongs to the owner alone — in `docs/app-guide/event-editor.md`, the row "הצעת מחיר ללקוח" (saved event): "Who sees it" becomes "owner". Then run `node scripts/app-guide.mjs --write` and `node scripts/app-guide.mjs --check` — `docs/app-guide/event-editor.md`, `public/assets/data/tours.he.json`
+- [x] A1: Render the quote panel only for the owner, the one role the server lets use it — in `event-quote-panel.component.ts` inject `UserService` (the service `PermissionService` reads the role from) and change `visible_` to `computed(() => !!this.eventId() && this.permission_.can('editMoney') && this.userService_.user_()?.businessRole === 'owner')`. Check that the quotes are loaded only when `visible_()` is true; when the load starts elsewhere (an effect or `ngOnInit`), guard it with `visible_()`. Do not change `PermissionService.isOwner_` (it is true for a consultant too, on purpose). Add the spec cases of the first Done-when item — `src/app/pages/menu-intelligence/components/event-quote-panel/event-quote-panel.component.ts`, `src/app/pages/menu-intelligence/components/event-quote-panel/event-quote-panel.component.spec.ts`
+- [x] A2: Correct the event guide page: the quote panel belongs to the owner alone — in `docs/app-guide/event-editor.md`, the row "הצעת מחיר ללקוח" (saved event): "Who sees it" becomes "owner". Then run `node scripts/app-guide.mjs --write` and `node scripts/app-guide.mjs --check` — `docs/app-guide/event-editor.md`, `public/assets/data/tours.he.json`
 
 ## Technical Considerations
 - Dependencies: `UserService.user_`, `PermissionService.can`.
@@ -135,3 +135,4 @@ line or file this plan names was removed, renamed or rewritten).
 - none
 
 ## Execution Notes
+- 2026-12-30, by hand in wt-3, on top of the 1039 branch. The two new cases failed on the old code; 45 tests of the panel and the event page pass now; build ok, lint 0 errors, guide ok, kit-checks and scope ok.

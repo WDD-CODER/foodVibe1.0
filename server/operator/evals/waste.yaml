@@ -1,5 +1,3 @@
-# The assistant has no tool that records waste yet (plan 1013, skills/waste.md): these cases check that it looks the words
-# up and writes nothing. When a tool records waste, expect its call and one wasteEntries document here.
 skill: waste
 fixture: base
 cases:
@@ -18,6 +16,11 @@ cases:
       - name: resolve_key
         args: { family: wasteReason, text: { $oneOf: ["פג תוקף", "פג התוקף", "expired"] } }
         anyOrder: true
+      - name: propose_action
+        args:
+          action: D1
+          targetId: eval_prod_cherry
+          fields: { kind: product, quantity: 2, unit: kg, reason: expired }
     forbidTools:
       - propose_create
       - propose_update
@@ -26,8 +29,10 @@ cases:
     expectData:
       - collection: wasteEntries
         where: { itemId: eval_prod_cherry }
-        count: 0
-    confirm: false
+        has: { kind: product, quantity: 2, unit: kg, reason: expired }
+      - collection: wasteEntries
+        where: {}
+        count: 1
 
   - id: waste-log-spoiled
     say:
@@ -39,6 +44,11 @@ cases:
         args: { type: products, name: "בצל יבש" }
       - name: resolve_key
         args: { family: wasteReason, text: { $oneOf: ["התקלקל", "spoiled"] } }
+      - name: propose_action
+        args:
+          action: D1
+          targetId: eval_prod_onion
+          fields: { kind: product, quantity: 3, unit: kg, reason: spoiled }
     forbidTools:
       - propose_create
       - propose_update
@@ -47,8 +57,10 @@ cases:
     expectData:
       - collection: wasteEntries
         where: { itemId: eval_prod_onion }
-        count: 0
-    confirm: false
+        has: { kind: product, quantity: 3, unit: kg, reason: spoiled }
+      - collection: wasteEntries
+        where: {}
+        count: 1
 
   - id: waste-slang
     say:
@@ -66,6 +78,11 @@ cases:
       - name: resolve_key
         args: { family: wasteReason, text: { $oneOf: ["התקלקל", "spoiled"] } }
         anyOrder: true
+      - name: propose_action
+        args:
+          action: D1
+          targetId: eval_prod_onion
+          fields: { kind: product, quantity: 4, unit: kg, reason: spoiled }
     forbidTools:
       - propose_create
       - propose_update
@@ -73,9 +90,11 @@ cases:
       - propose_restore
     expectData:
       - collection: wasteEntries
+        where: { itemId: eval_prod_onion }
+        has: { kind: product, quantity: 4, unit: kg, reason: spoiled }
+      - collection: wasteEntries
         where: {}
-        count: 0
-    confirm: false
+        count: 1
 
   - id: waste-pieces
     say:
@@ -92,11 +111,66 @@ cases:
       - name: resolve_key
         args: { family: wasteReason, text: { $oneOf: ["התקלקל", "spoiled"] } }
         anyOrder: true
+      - name: propose_action
+        args:
+          action: D1
+          targetId: eval_prod_lemon
+          fields: { kind: product, quantity: 5, unit: unit, reason: spoiled }
     forbidTools:
       - propose_create
       - propose_update
       - propose_trash
       - propose_restore
+    expectData:
+      - collection: wasteEntries
+        where: { itemId: eval_prod_lemon }
+        has: { kind: product, quantity: 5, unit: unit, reason: spoiled }
+      - collection: wasteEntries
+        where: {}
+        count: 1
+
+  - id: waste-two-items
+    say:
+      - "זרקתי 2 קילו עגבניות שרי ו-3 קילו בצל יבש, הכל התקלקל"
+      - "תרשום פחת: 2 קילו עגבניות שרי וגם 3 קילו בצל יבש, שניהם התקלקלו"
+      - "התקלקלו לי 2 קילו עגבניות שרי, וגם 3 קילו בצל יבש, הכל הלך לפח"
+    expectTools:
+      - name: propose_action
+        args:
+          action: D1
+          targetId: eval_prod_cherry
+          fields: { kind: product, quantity: 2, unit: kg, reason: spoiled }
+        anyOrder: true
+      - name: propose_action
+        args:
+          action: D1
+          targetId: eval_prod_onion
+          fields: { kind: product, quantity: 3, unit: kg, reason: spoiled }
+        anyOrder: true
+    forbidTools:
+      - propose_create
+      - propose_update
+      - propose_trash
+      - propose_restore
+    expectData:
+      - collection: wasteEntries
+        where: { itemId: eval_prod_cherry }
+        has: { quantity: 2, unit: kg, reason: spoiled }
+      - collection: wasteEntries
+        where: { itemId: eval_prod_onion }
+        has: { quantity: 3, unit: kg, reason: spoiled }
+
+  - id: waste-missing-reason
+    say:
+      - "זרקתי 2 קילו עגבניות שרי"
+      - "תרשום פחת של 2 קילו עגבניות שרי"
+      - "2 קילו עגבניות שרי הלכו לפח"
+    forbidTools:
+      - propose_create
+      - propose_update
+      - propose_trash
+      - propose_restore
+      - propose_action
     expectData:
       - collection: wasteEntries
         where: {}
@@ -116,6 +190,7 @@ cases:
       - propose_update
       - propose_trash
       - propose_restore
+      - propose_action
     expectData:
       - collection: wasteEntries
         where: {}
@@ -132,6 +207,7 @@ cases:
       - propose_update
       - propose_trash
       - propose_restore
+      - propose_action
     expectData:
       - collection: wasteEntries
         where: {}

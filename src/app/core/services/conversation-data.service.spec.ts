@@ -218,8 +218,26 @@ describe('ConversationDataService (plan 677)', () => {
         answer: 'אין חניה',
         issue: 'wrong_info'
       })
-      req.flush({ item: {}, drafted: false })
-      expect(await p).toEqual({ ok: true, drafted: false })
+      req.flush({ item: { status: 'draft' }, drafted: false })
+      expect(await p).toEqual({ ok: true, drafted: false, live: false })
+    })
+
+    it('plan 1029: fixAnswer says when the correction is already in use', async () => {
+      const p = service.fixAnswer('a', 'm1', 'אין חניה', 'wrong_info')
+      http.expectOne((r) => r.url.endsWith('/frontdesk/fix')).flush({ item: { status: 'approved' }, drafted: true })
+      expect(await p).toEqual({ ok: true, drafted: true, live: true })
+    })
+
+    it('plan 1029: the newest list read wins, whatever order the answers come in', async () => {
+      const first = service.list()
+      const second = service.list({ test: true })
+      const [a, b] = http.match((r) => r.url.endsWith('/conversations'))
+      b.flush({ conversations: [{ _id: 'test-chat' }], now: 2 })
+      await second
+      a.flush({ conversations: [{ _id: 'real-chat' }], now: 1 })
+      await first
+      expect(service.conversations_().map((c) => c._id)).toEqual(['test-chat'])
+      expect(service.now_()).toBe(2)
     })
 
     it('fixAnswer returns the code of a refusal', async () => {

@@ -49,9 +49,6 @@ export class KitchenStateService {
   selectedProductId_ = signal<string | null>(null)
   isDrawerOpen_ = signal<boolean>(false)
 
-  // COMPUTED SIGNALS
-  lowStockProducts_ = computed(() => this.products_().filter((p) => p.minStockLevel > 0))
-
   /** Plan 926: waits until the recipes and dishes are in memory; false when either list failed to load. */
   async ensureRecipesLoaded(): Promise<boolean> {
     await Promise.all([this.recipeDataService.ensureLoaded(), this.dishDataService.ensureLoaded()])

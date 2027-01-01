@@ -5,6 +5,7 @@ import { ActivatedRoute, Router, convertToParamMap } from '@angular/router'
 import { LucideAngularModule } from 'lucide-angular'
 import { TEST_LUCIDE_ICONS } from 'src/testing/test-lucide-icons'
 import { PageHeaderComponent } from 'src/app/shared/page-header/page-header.component'
+import { LIVE_DEBOUNCE_MS, routeLiveChange } from '@services/base-entity-data.service'
 import { PermissionService } from '@services/permission.service'
 import { TranslationService } from '@services/translation.service'
 import { UserMsgService } from '@services/user-msg.service'
@@ -59,6 +60,8 @@ describe('ReceivingPage (plan 846)', () => {
   let owner: boolean
   let data: OrderReceipts
   let saveReceipt: jasmine.Spy
+  let loadReceipts: jasmine.Spy
+  let warn: jasmine.Spy
   let confirmOpen: jasmine.Spy
   let navigateByUrl: jasmine.Spy
   const save = () => (fixture.componentInstance as unknown as { save(): Promise<void> }).save()
@@ -70,6 +73,8 @@ describe('ReceivingPage (plan 846)', () => {
     saveReceipt = jasmine
       .createSpy('saveReceipt')
       .and.resolveTo({ receipt: {} as GoodsReceipt, status: 'partially_received' })
+    loadReceipts = jasmine.createSpy('loadReceipts').and.callFake(() => Promise.resolve(data))
+    warn = jasmine.createSpy('onSetWarningMsg')
     const translation = jasmine.createSpyObj<TranslationService>('TranslationService', ['translate'])
     translation.translate.and.callFake((k: string | undefined) => TEXTS[k ?? ''] ?? k ?? '')
     TestBed.configureTestingModule({
@@ -81,7 +86,7 @@ describe('ReceivingPage (plan 846)', () => {
         {
           provide: ReceivingService,
           useValue: {
-            loadReceipts: () => Promise.resolve(data),
+            loadReceipts,
             saveReceipt,
             markCreditReceived: () => Promise.resolve({})
           }
@@ -92,7 +97,10 @@ describe('ReceivingPage (plan 846)', () => {
         { provide: TranslationService, useValue: translation },
         {
           provide: UserMsgService,
-          useValue: jasmine.createSpyObj('UserMsgService', ['onSetSuccessMsg', 'onSetErrorMsg'])
+          useValue: {
+            ...jasmine.createSpyObj('UserMsgService', ['onSetSuccessMsg', 'onSetErrorMsg']),
+            onSetWarningMsg: warn
+          }
         }
       ]
     })
@@ -415,5 +423,191 @@ describe('ReceivingPage (plan 846)', () => {
     await create()
     expect(input('rc-received-0')).toBeNull()
     expect(el().querySelector('[data-testid="rc-save"]')).toBeNull()
+  })
+
+  describe('the same order changes in another window (plan 1050)', () => {
+    const page = () =>
+      fixture.componentInstance as unknown as {
+        hasRealChanges(): boolean
+        note_: { (): string; set(v: string): void }
+        toggleProblem(i: number): void
+        markCredit(r: GoodsReceipt): Promise<void>
+        loadState_(): string
+        load(): Promise<void>
+      }
+    const got = (id: string, lineIndex: number, receivedQty: number, over: object = {}): GoodsReceipt =>
+      ({
+        _id: id,
+        receivedAt: 1,
+        receivedBy: 'x',
+        lines: [{ lineIndex, receivedQty, rejectedQty: 0 }],
+        ...over
+      }) as never
+    const moved = (over: Partial<PurchaseOrder> = {}, receipts = [got('r1', 2, 10)]): OrderReceipts => ({
+      order: { ...makeOrder('partially_received'), updatedAt: 3, ...over },
+      receipts
+    })
+    const settle = async () => {
+      await fixture.whenStable()
+      fixture.detectChanges()
+    }
+    async function notice(ids = ['o1'], entity = 'purchaseOrders'): Promise<void> {
+      routeLiveChange(entity, ids, 'update')
+      await new Promise((r) => setTimeout(r, LIVE_DEBOUNCE_MS + 50))
+      await settle()
+    }
+    function type(id: string, value: string): void {
+      input(id).value = value
+      input(id).dispatchEvent(new Event('input'))
+      fixture.detectChanges()
+    }
+
+    it('nothing typed: the new amounts come in with no message', async () => {
+      await create()
+      data = moved()
+      await notice()
+      expect(input('rc-received-2').value).toBe('20')
+      expect(warn).not.toHaveBeenCalled()
+      expect(page().hasRealChanges()).toBeFalse()
+    })
+
+    it('something typed: it stays, the other lines follow, and a message says so', async () => {
+      await create()
+      type('rc-received-0', '3')
+      page().note_.set('הערה')
+      data = moved({}, [got('r1', 0, 2), got('r2', 2, 10)])
+      await notice()
+      expect(input('rc-received-0').value).toBe('3')
+      expect(input('rc-received-2').value).toBe('20')
+      expect(page().note_()).toBe('הערה')
+      expect(warn).toHaveBeenCalledOnceWith('receiving_changed_elsewhere')
+      expect(page().hasRealChanges()).toBeTrue()
+      type('rc-received-0', '8')
+      page().note_.set('')
+      expect(page().hasRealChanges()).toBeFalse()
+    })
+
+    it('an open problem panel alone stays open and is not typing', async () => {
+      await create()
+      page().toggleProblem(2)
+      fixture.detectChanges()
+      data = moved()
+      await notice()
+      expect(input('rc-received-2').value).toBe('20')
+      expect(input('rc-rejected-2')).not.toBeNull()
+      expect(warn).not.toHaveBeenCalled()
+    })
+
+    it('a line that became another product starts fresh', async () => {
+      await create()
+      type('rc-received-0', '3')
+      const lines = makeOrder().lines.map((l, i) => (i === 0 ? { ...l, productId: 'p9', name: 'בצל', buyQty: 5 } : l))
+      data = moved({ lines }, [])
+      await notice()
+      expect(input('rc-received-0').value).toBe('5')
+      expect(warn).toHaveBeenCalledOnceWith('receiving_changed_elsewhere')
+    })
+
+    it('an order closed elsewhere clears the form and says so', async () => {
+      await create()
+      type('rc-received-0', '3')
+      data = moved({ status: 'received' })
+      await notice()
+      expect(input('rc-received-0')).toBeNull()
+      expect(page().hasRealChanges()).toBeFalse()
+      expect(warn).toHaveBeenCalledOnceWith('receiving_closed_elsewhere')
+    })
+
+    it('other orders are not read; a credit mark of an own receipt is silent', async () => {
+      data = { order: makeOrder(), receipts: [got('r1', 2, 10)] }
+      await create()
+      type('rc-received-0', '3')
+      loadReceipts.calls.reset()
+      await notice(['o2'])
+      await notice(['r9'], 'goodsReceipts')
+      expect(loadReceipts).not.toHaveBeenCalled()
+      data = { order: makeOrder(), receipts: [got('r1', 2, 10, { creditStatus: 'received' })] }
+      await notice(['r1'], 'goodsReceipts')
+      expect(loadReceipts).toHaveBeenCalledTimes(1)
+      expect(warn).not.toHaveBeenCalled()
+      expect(input('rc-received-0').value).toBe('3')
+    })
+
+    it('a failed read keeps the page as it is', async () => {
+      await create()
+      type('rc-received-0', '3')
+      loadReceipts.and.rejectWith(new Error('down'))
+      await notice()
+      expect(input('rc-received-0').value).toBe('3')
+      expect(page().loadState_()).toBe('ready')
+    })
+
+    it('a notice that arrives while the page still loads is read once the page is ready', async () => {
+      await create()
+      let answer: (d: OrderReceipts) => void = () => undefined
+      loadReceipts.and.callFake(() => new Promise<OrderReceipts>((resolve) => (answer = resolve)))
+      loadReceipts.calls.reset()
+      const loading = page().load()
+      await notice(['r1'], 'goodsReceipts')
+      expect(loadReceipts).toHaveBeenCalledTimes(1)
+      loadReceipts.and.resolveTo(moved())
+      answer(data)
+      await loading
+      await settle()
+      expect(loadReceipts).toHaveBeenCalledTimes(2)
+      expect(input('rc-received-2').value).toBe('20')
+    })
+
+    it('a notice during a save that fails is handled after it', async () => {
+      await create()
+      type('rc-received-0', '3')
+      let refuse: (e: Error) => void = () => undefined
+      saveReceipt.and.callFake(() => new Promise((_, reject) => (refuse = reject)))
+      const saving = save()
+      await new Promise((r) => setTimeout(r))
+      data = moved()
+      loadReceipts.calls.reset()
+      routeLiveChange('purchaseOrders', ['o1'], 'update')
+      await new Promise((r) => setTimeout(r, LIVE_DEBOUNCE_MS + 50))
+      expect(loadReceipts).not.toHaveBeenCalled()
+      refuse(new Error('409'))
+      await saving
+      await settle()
+      expect(loadReceipts).toHaveBeenCalledTimes(1)
+      expect(input('rc-received-2').value).toBe('20')
+      expect(input('rc-received-0').value).toBe('3')
+    })
+
+    it('an order that changed just before the save, with no notice yet, is not sent', async () => {
+      await create()
+      type('rc-received-0', '3')
+      data = moved()
+      await save()
+      await settle()
+      expect(saveReceipt).not.toHaveBeenCalled()
+      expect(navigateByUrl).not.toHaveBeenCalled()
+      expect(warn).toHaveBeenCalledOnceWith('receiving_changed_elsewhere')
+      expect(input('rc-received-0').value).toBe('3')
+      expect(input('rc-received-2').value).toBe('20')
+      await save()
+      expect(saveReceipt).toHaveBeenCalledTimes(1)
+    })
+
+    it('an order that changed while the save question was open is not sent', async () => {
+      await create()
+      let answer: (yes: boolean) => void = () => undefined
+      confirmOpen.and.callFake(() => new Promise<boolean>((resolve) => (answer = resolve)))
+      const saving = save()
+      data = moved()
+      await notice()
+      answer(true)
+      await saving
+      expect(saveReceipt).not.toHaveBeenCalled()
+      expect(navigateByUrl).not.toHaveBeenCalled()
+      expect(warn).toHaveBeenCalledOnceWith('receiving_changed_elsewhere')
+      confirmOpen.and.resolveTo(true)
+      await save()
+      expect(saveReceipt.calls.mostRecent().args[0].lines[2]).toEqual({ lineIndex: 2, receivedQty: 20 })
+    })
   })
 })

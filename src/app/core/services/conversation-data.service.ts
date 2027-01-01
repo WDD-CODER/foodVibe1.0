@@ -29,6 +29,7 @@ export class ConversationDataService {
   private readonly listFailedSig = signal(false)
   private readonly listLoadedSig = signal(false)
   private readonly threadSig = signal<Thread | null>(null)
+  private listRead = 0
   private readonly threadNowSig = signal(0)
   private readonly threadFailedSig = signal<'not_found' | 'failed' | null>(null)
 
@@ -42,20 +43,23 @@ export class ConversationDataService {
   readonly threadNow_ = this.threadNowSig.asReadonly()
   readonly threadFailed_ = this.threadFailedSig.asReadonly()
 
+  /** The newest read wins (plan 1029): the badge and the inbox may read real and test conversations at the same time. */
   async list(opts: { test?: boolean } = {}): Promise<void> {
+    const read = ++this.listRead
     try {
       const params: Record<string, string> = opts.test ? { test: '1' } : {}
       const res = await firstValueFrom(
         this.http.get<{ conversations: ConversationRow[]; now: number }>(conversationsUrl(), { params })
       )
+      if (read !== this.listRead) return
       this.conversationsSig.set(res.conversations ?? [])
       this.nowSig.set(res.now ?? Date.now())
       this.listFailedSig.set(false)
     } catch (err) {
-      this.listFailedSig.set(true)
+      if (read === this.listRead) this.listFailedSig.set(true)
       this.logFailure('list', err)
     } finally {
-      this.listLoadedSig.set(true)
+      if (read === this.listRead) this.listLoadedSig.set(true)
     }
   }
 
@@ -115,18 +119,23 @@ export class ConversationDataService {
     }
   }
 
-  /** Plan 682: turns a wrong assistant message and the right answer into a draft knowledge item. */
+  /** Plan 682: turns a wrong assistant message and the right answer into a knowledge item. `live` (plan 1029): already used. */
   async fixAnswer(
     conversationId: string,
     messageId: string,
     answer: string,
     issue: string
-  ): Promise<{ ok: true; drafted: boolean } | { ok: false; code?: string }> {
+  ): Promise<{ ok: true; drafted: boolean; live: boolean } | { ok: false; code?: string }> {
     try {
       const res = await firstValueFrom(
-        this.http.post<{ drafted: boolean }>(`${aiFrontdeskUrl()}/fix`, { conversationId, messageId, answer, issue })
+        this.http.post<{ drafted: boolean; item?: { status?: string } }>(`${aiFrontdeskUrl()}/fix`, {
+          conversationId,
+          messageId,
+          answer,
+          issue
+        })
       )
-      return { ok: true, drafted: res.drafted === true }
+      return { ok: true, drafted: res.drafted === true, live: res.item?.status === 'approved' }
     } catch (err) {
       this.logFailure('fix', err)
       const code = (err as { error?: { error?: string } }).error?.error

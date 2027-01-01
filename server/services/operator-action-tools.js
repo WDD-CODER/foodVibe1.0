@@ -3,14 +3,17 @@
  * Plan 1017: the tools that PREPARE a send (`propose_action`) and find the conversation to answer. They send nothing:
  * they get a caller with `get` only. Logs carry the tool name, the action id, the status and the duration only.
  * Plan 1018: `show_link` answers the link of an import page; it calls nothing.
+ * Plan 1027: `propose_action` also prepares a waste entry (D1) and a stage move (E3), which may share a card.
  */
 const {
-  proposeActionArgsSchema, findConversationsArgsSchema, showLinkArgsSchema,
+  proposeActionArgsSchema, findConversationsArgsSchema, showLinkArgsSchema, OPERATOR_PLAN_MAX_STEPS,
 } = require('../generated/schemas/ai-operator.schema');
 const { newId } = require('../utils/id');
 const defaultPolicy = require('../operator/policy');
 const { linksOf } = require('../operator/proposal-view');
-const { SEND_ACTIONS, ID_SHAPE, checkSendFields } = require('../operator/special-actions');
+const {
+  SEND_ACTIONS, SPECIAL_ACTIONS, ID_SHAPE, checkSpecialFields,
+} = require('../operator/special-actions');
 const { apiError } = require('./operator-tools');
 
 const FIND_MAX = 20;
@@ -40,28 +43,32 @@ function parseFields(fields = {}) {
 const toResult = ({ ok: _ok, ...result }) => result;
 
 async function proposeAction(args, { api, user, policy, stepsMade, hasSend }) {
-  if (hasSend || stepsMade > 0) return { result: { error: 'send_alone' } };
+  if (hasSend) return { result: { error: 'send_alone' } };
   const parsed = proposeActionArgsSchema.safeParse(args ?? {});
   if (!parsed.success) return { result: { error: 'bad_args' } };
   const { action, targetId } = parsed.data;
   // The action comes from the model: only a known one reaches the log.
-  if (!Object.hasOwn(SEND_ACTIONS, action)) return { result: { error: 'bad_args', field: 'action' } };
+  if (!Object.hasOwn(SPECIAL_ACTIONS, action)) return { result: { error: 'bad_args', field: 'action' } };
   const refuse = result => ({ action, result });
+  if (Object.hasOwn(SEND_ACTIONS, action) && stepsMade > 0) return refuse({ error: 'send_alone' });
+  if (stepsMade >= OPERATOR_PLAN_MAX_STEPS) return refuse({ error: 'plan_full' });
   if (!user) return refuse({ error: 'forbidden' });
   const allowed = policy.decideAction(action, user.businessRole);
   if (!allowed.ok) return refuse(toResult(allowed));
   if (!ID_SHAPE.test(targetId)) return refuse({ error: 'not_found' });
   const values = parseFields(parsed.data.fields);
   if (!values) return refuse({ error: 'bad_args', field: 'fields' });
-  const checked = checkSendFields(action, values);
+  const checked = checkSpecialFields(action, values);
   if (!checked.ok) return refuse(toResult(checked));
 
-  const send = SEND_ACTIONS[action];
-  const prepared = await send.prepare({ api, args: { targetId, fields: checked.fields }, user });
+  const special = SPECIAL_ACTIONS[action];
+  const prepared = await special.prepare({ api, args: { targetId, fields: checked.fields }, user });
   if (!prepared.ok) return refuse(toResult(prepared));
-  const { label, fields, preview, baseUpdatedAt } = prepared;
+  const { label, fields, preview, before, baseUpdatedAt } = prepared;
   const proposal = {
-    id: newId(), action, kind: 'special', type: send.type, targetId, label, fields, preview,
+    id: newId(), action, kind: 'special', type: special.type, targetId, label, fields,
+    ...(preview && { preview }),
+    ...(before && { before }),
     ...(baseUpdatedAt !== undefined && { baseUpdatedAt }),
   };
   return { action, result: { proposal } };
@@ -96,8 +103,10 @@ const textParameter = description => ({ type: 'string', description });
 const ACTION_TOOLS = Object.freeze([
   {
     name: 'propose_action',
-    description: 'Prepares sending something and shows the member a card with the recipient and the exact message; '
-      + 'nothing is sent until the member confirms. C5 sends a purchase order to its supplier (targetId: the order), '
+    description: 'Prepares a waste entry, a stage move of an event or a send and shows the member a card; nothing is '
+      + 'written or sent until the member confirms. D1 records waste (targetId: the product, recipe or dish thrown away), '
+      + 'E3 moves an event to another stage (targetId: the event). The sends show the recipient and the exact message: '
+      + 'C5 sends a purchase order to its supplier (targetId: the order), '
       + 'E6.quote the price quote of an event to its client (targetId: the event), F5 answers a customer request '
       + '(targetId: the request), F7 replies to a guest on WhatsApp (targetId: the conversation).',
     argsSchema: proposeActionArgsSchema,
@@ -121,9 +130,9 @@ const ACTION_TOOLS = Object.freeze([
 
 const ACTION_NAMES = new Set(ACTION_TOOLS.map(tool => tool.name));
 
-/** The tool declarations: only the sends that are on for this role. */
+/** The tool declarations: only the special actions that are on for this role. */
 function actionDeclarations({ policy = defaultPolicy, user } = {}) {
-  const on = Object.keys(SEND_ACTIONS).filter(id => policy.decideAction(id, user?.businessRole).ok);
+  const on = Object.keys(SPECIAL_ACTIONS).filter(id => policy.decideAction(id, user?.businessRole).ok);
   if (on.length === 0) return [];
   const [propose, find] = ACTION_TOOLS;
   const declarations = [{
@@ -132,9 +141,13 @@ function actionDeclarations({ policy = defaultPolicy, user } = {}) {
     parameters: {
       type: 'object',
       properties: {
-        action: { type: 'string', enum: on, description: 'Which send.' },
-        targetId: textParameter('The _id of the order, event, request or conversation, as a tool returned it.'),
-        fields: textParameter('The text of a JSON object. C5 and E6.quote: {}. F5: {"status": "qualified", '
+        action: { type: 'string', enum: on, description: 'Which action.' },
+        targetId: textParameter('The _id of the item, event, order, request or conversation, as a tool returned it.'),
+        fields: textParameter('The text of a JSON object. D1: {"kind": "product", "prep" or "dish", "quantity": 2, '
+          + '"unit": "kg", "reason": "spoiled"} and maybe "note"; unit and reason are keys of resolve_key. '
+          + 'E3: {"stage": "inquiry", "quote_sent", "deposit_paid" or "not_closed"}; not_closed needs '
+          + '"notClosedReason" (price, date_taken, no_reply, other) and may have "notClosedText". '
+          + 'C5 and E6.quote: {}. F5: {"status": "qualified", '
           + '"needs_info", "cancelled" or "declined", "note": "…"}; a decline needs "reason" (full, out_of_area, '
           + 'below_minimum, date_taken, other) and may have "text". F7: {"text": "the member\'s words"}.'),
       },
@@ -161,7 +174,7 @@ function linkDeclarations() {
   }];
 }
 
-/** Runs one send tool call of the model. A bad call or a refusal does not throw: the answer says `error`. */
+/** Runs one of these tool calls of the model. A bad call or a refusal does not throw: the answer says `error`. */
 async function runActionTool(name, args, {
   api, log, user, policy = defaultPolicy, stepsMade = 0, hasSend = false,
 }) {

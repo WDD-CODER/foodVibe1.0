@@ -56,6 +56,7 @@ import {
   unitPicksFor,
   unitPickValue
 } from 'src/app/core/utils/stock-count.util'
+import { ConfirmModalService } from '@services/confirm-modal.service'
 import { KitchenStateService } from '@services/kitchen-state.service'
 import { LoggingService } from '@services/logging.service'
 import { OfflineSyncService, OFFLINE_RETRY_MS } from '@services/offline-sync.service'
@@ -200,6 +201,7 @@ export class StockCountComponent implements OnInit {
   private readonly service_ = inject(StockCountService)
   private readonly units_ = inject(UnitRegistryService)
   private readonly userMsg_ = inject(UserMsgService)
+  private readonly confirmModal_ = inject(ConfirmModalService)
   private readonly translation_ = inject(TranslationService)
   private readonly logging_ = inject(LoggingService)
   private readonly route_ = inject(ActivatedRoute)
@@ -623,6 +625,8 @@ export class StockCountComponent implements OnInit {
     // Plan 863: `?area=<id>` opens the page on that area.
     const area = this.route_.snapshot?.queryParamMap?.get('area')
     if (area && this.areas_().some((a) => a._id === area)) this.chooseArea(area)
+    // Plan 1038: `?view=below` opens the page on the products under their minimum.
+    if (this.route_.snapshot?.queryParamMap?.get('view') === 'below') this.view_.set('below')
     this.finishAddedProduct_()
   }
 
@@ -880,6 +884,8 @@ export class StockCountComponent implements OnInit {
   /** Closing the count leaves the sheet and the editor with it (plan 892): unsaved changes ask first. */
   protected async finalize(): Promise<boolean> {
     if (!(await this.leaveEditor_())) return false
+    // Plan 1039: a closed count cannot be edited, deleted or reopened, so it asks once.
+    if (!(await this.confirmModal_.open('stk_finalize_confirm', { saveLabel: 'stk_finalize' }))) return false
     return this.run(true)
   }
 

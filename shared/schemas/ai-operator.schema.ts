@@ -176,6 +176,8 @@ export const operatorTurnResponseSchema = z.strictObject({
   links: z.array(z.strictObject({ label: z.string().min(1).max(60), page: z.string().regex(/^\/(?!\/)/).max(200) }))
     .max(3)
     .optional(),
+  /** Plan 1026: the fallback AI provider, only when it answered in place of the main one. */
+  fallbackProvider: z.string().max(40).optional(),
 });
 
 export const operatorUndoRequestSchema = z.strictObject({ proposal: operatorProposalSchema });
@@ -199,6 +201,8 @@ export const OPERATOR_CONFIRM_ERRORS = [
   'not_restorable', 'conflict',
   // Plan 1017: why a send did not happen.
   'not_sent', 'no_recipient', 'too_soon', 'send_failed', 'window_closed', 'do_not_contact', 'not_live',
+  // Plan 1027: the item of a waste entry cannot be measured in that unit.
+  'unit_not_convertible',
 ] as const;
 
 /** Plan 1012: what `/undo` may answer. The two codes of its own never come from `/confirm`. */

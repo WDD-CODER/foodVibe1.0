@@ -450,6 +450,7 @@ function respondFromAiFailure(res, result) {
         contactEmail: aiBudgetContactEmail(),
       });
     case 'not_configured':
+    case 'provider_not_ready':
       return res.status(503).json({ error: 'AI generation is not configured on this server', code: 'not_configured' });
     case 'unsupported':
       return res.status(422).json({ error: 'AI_FEATURE_UNSUPPORTED', code: 'AI_FEATURE_UNSUPPORTED' });

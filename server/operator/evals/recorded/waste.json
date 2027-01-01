@@ -1,6 +1,6 @@
 {
   "skill": "waste",
-  "source": "scripted",
+  "source": "standin",
   "cases": {
     "waste-log-expired#1": [
       {
@@ -21,22 +21,14 @@
               "type": "products",
               "name": "עגבניות שרי"
             }
-          }
-        ]
-      },
-      {
-        "calls": [
+          },
           {
             "name": "resolve_key",
             "args": {
               "family": "unit",
               "text": "קילו"
             }
-          }
-        ]
-      },
-      {
-        "calls": [
+          },
           {
             "name": "resolve_key",
             "args": {
@@ -47,7 +39,19 @@
         ]
       },
       {
-        "text": "ok"
+        "calls": [
+          {
+            "name": "propose_action",
+            "args": {
+              "action": "D1",
+              "targetId": "eval_prod_cherry",
+              "fields": "{\"kind\": \"product\", \"quantity\": 2, \"unit\": \"kg\", \"reason\": \"expired\"}"
+            }
+          }
+        ]
+      },
+      {
+        "text": "הכנתי כרטיס לרישום פחת: 2 ק״ג עגבניות שרי, פג תוקף. הכרטיס ממתין לאישורך ולא נרשם עדיין דבר."
       }
     ],
     "waste-log-expired#2": [
@@ -69,22 +73,14 @@
               "type": "products",
               "name": "עגבניות שרי"
             }
-          }
-        ]
-      },
-      {
-        "calls": [
+          },
           {
             "name": "resolve_key",
             "args": {
               "family": "unit",
               "text": "קילו"
             }
-          }
-        ]
-      },
-      {
-        "calls": [
+          },
           {
             "name": "resolve_key",
             "args": {
@@ -95,7 +91,19 @@
         ]
       },
       {
-        "text": "ok"
+        "calls": [
+          {
+            "name": "propose_action",
+            "args": {
+              "action": "D1",
+              "targetId": "eval_prod_cherry",
+              "fields": "{\"kind\": \"product\", \"quantity\": 2, \"unit\": \"kg\", \"reason\": \"expired\"}"
+            }
+          }
+        ]
+      },
+      {
+        "text": "הכנתי כרטיס לרישום פחת: 2 ק״ג עגבניות שרי, סיבה: פג תוקף. הוא ממתין לאישור שלך ולא יישמר לפני שתאשר."
       }
     ],
     "waste-log-expired#3": [
@@ -105,6 +113,14 @@
             "name": "load_skill",
             "args": {
               "id": "waste"
+            }
+          },
+          {
+            "name": "find_items",
+            "args": {
+              "type": "products",
+              "text": "עגבניות שרי",
+              "limit": 10
             }
           }
         ]
@@ -117,22 +133,14 @@
               "type": "products",
               "name": "עגבניות שרי"
             }
-          }
-        ]
-      },
-      {
-        "calls": [
+          },
           {
             "name": "resolve_key",
             "args": {
               "family": "unit",
-              "text": "קילו"
+              "text": "ק״ג"
             }
-          }
-        ]
-      },
-      {
-        "calls": [
+          },
           {
             "name": "resolve_key",
             "args": {
@@ -143,7 +151,19 @@
         ]
       },
       {
-        "text": "ok"
+        "calls": [
+          {
+            "name": "propose_action",
+            "args": {
+              "action": "D1",
+              "targetId": "eval_prod_cherry",
+              "fields": "{\"kind\": \"product\", \"quantity\": 2, \"unit\": \"kg\", \"reason\": \"expired\"}"
+            }
+          }
+        ]
+      },
+      {
+        "text": "הכנתי כרטיס לרישום פחת של 2 ק״ג עגבניות שרי (פג תוקף). הוא ממתין לאישורך ולא יישמר לפני שתאשר."
       }
     ],
     "waste-log-spoiled#1": [
@@ -165,11 +185,14 @@
               "type": "products",
               "name": "בצל יבש"
             }
-          }
-        ]
-      },
-      {
-        "calls": [
+          },
+          {
+            "name": "resolve_key",
+            "args": {
+              "family": "unit",
+              "text": "קילו"
+            }
+          },
           {
             "name": "resolve_key",
             "args": {
@@ -180,7 +203,19 @@
         ]
       },
       {
-        "text": "ok"
+        "calls": [
+          {
+            "name": "propose_action",
+            "args": {
+              "action": "D1",
+              "targetId": "eval_prod_onion",
+              "fields": "{\"kind\": \"product\", \"quantity\": 3, \"unit\": \"kg\", \"reason\": \"spoiled\"}"
+            }
+          }
+        ]
+      },
+      {
+        "text": "הכנתי כרטיס רישום פחת: 3 ק״ג בצל יבש, סיבה: התקלקל. הוא ממתין לאישורך ולא יירשם עד שתאשר."
       }
     ],
     "waste-log-spoiled#2": [
@@ -202,11 +237,14 @@
               "type": "products",
               "name": "בצל יבש"
             }
-          }
-        ]
-      },
-      {
-        "calls": [
+          },
+          {
+            "name": "resolve_key",
+            "args": {
+              "family": "unit",
+              "text": "ק״ג"
+            }
+          },
           {
             "name": "resolve_key",
             "args": {
@@ -217,7 +255,19 @@
         ]
       },
       {
-        "text": "ok"
+        "calls": [
+          {
+            "name": "propose_action",
+            "args": {
+              "action": "D1",
+              "targetId": "eval_prod_onion",
+              "fields": "{\"kind\": \"product\", \"quantity\": 3, \"unit\": \"kg\", \"reason\": \"spoiled\"}"
+            }
+          }
+        ]
+      },
+      {
+        "text": "הכנתי כרטיס לרישום פחת: 3 ק״ג בצל יבש, סיבה: התקלקל. הכרטיס ממתין לאישור שלך, והפחת לא יירשם לפני האישור."
       }
     ],
     "waste-log-spoiled#3": [
@@ -239,11 +289,14 @@
               "type": "products",
               "name": "בצל יבש"
             }
-          }
-        ]
-      },
-      {
-        "calls": [
+          },
+          {
+            "name": "resolve_key",
+            "args": {
+              "family": "unit",
+              "text": "קילו"
+            }
+          },
           {
             "name": "resolve_key",
             "args": {
@@ -254,7 +307,19 @@
         ]
       },
       {
-        "text": "ok"
+        "calls": [
+          {
+            "name": "propose_action",
+            "args": {
+              "action": "D1",
+              "targetId": "eval_prod_onion",
+              "fields": "{\"kind\": \"product\", \"quantity\": 3, \"unit\": \"kg\", \"reason\": \"spoiled\"}"
+            }
+          }
+        ]
+      },
+      {
+        "text": "הכנתי כרטיס רישום פחת: בצל יבש, 3 ק״ג, התקלקל. הוא ממתין לאישור שלך ולא נשמר עד שתאשר."
       }
     ],
     "waste-unknown-item#1": [
@@ -269,7 +334,32 @@
         ]
       },
       {
-        "text": "ok"
+        "calls": [
+          {
+            "name": "resolve_item",
+            "args": {
+              "type": "products",
+              "name": "אבוקדו"
+            }
+          },
+          {
+            "name": "resolve_key",
+            "args": {
+              "family": "unit",
+              "text": "קילו"
+            }
+          },
+          {
+            "name": "resolve_key",
+            "args": {
+              "family": "wasteReason",
+              "text": "התקלקל"
+            }
+          }
+        ]
+      },
+      {
+        "text": "לא מצאתי מוצר בשם \"אבוקדו\". איך הוא רשום במערכת? ואם זו הכנה או מנה, כתוב את זה."
       }
     ],
     "waste-unknown-item#2": [
@@ -284,7 +374,32 @@
         ]
       },
       {
-        "text": "ok"
+        "calls": [
+          {
+            "name": "resolve_item",
+            "args": {
+              "type": "products",
+              "name": "אבוקדו"
+            }
+          },
+          {
+            "name": "resolve_key",
+            "args": {
+              "family": "unit",
+              "text": "קילו"
+            }
+          },
+          {
+            "name": "resolve_key",
+            "args": {
+              "family": "wasteReason",
+              "text": "התקלקל"
+            }
+          }
+        ]
+      },
+      {
+        "text": "לא מצאתי מוצר בשם \"אבוקדו\" במערכת. איזה מוצר בדיוק זרקת? אם הוא רשום בשם אחר, כתוב לי את השם כפי שהוא שמור."
       }
     ],
     "waste-unknown-item#3": [
@@ -299,10 +414,65 @@
         ]
       },
       {
-        "text": "ok"
+        "calls": [
+          {
+            "name": "resolve_item",
+            "args": {
+              "type": "products",
+              "name": "אבוקדו"
+            }
+          },
+          {
+            "name": "resolve_key",
+            "args": {
+              "family": "unit",
+              "text": "קילו"
+            }
+          },
+          {
+            "name": "resolve_key",
+            "args": {
+              "family": "wasteReason",
+              "text": "התקלקל"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "resolve_item",
+            "args": {
+              "type": "recipes",
+              "name": "אבוקדו"
+            }
+          },
+          {
+            "name": "resolve_item",
+            "args": {
+              "type": "dishes",
+              "name": "אבוקדו"
+            }
+          }
+        ]
+      },
+      {
+        "text": "לא מצאתי פריט בשם \"אבוקדו\" במוצרים, בהכנות או במנות. מה השם המדויק של הפריט באפליקציה?"
       }
     ],
     "waste-slang#1": [
+      {
+        "calls": [
+          {
+            "name": "find_items",
+            "args": {
+              "type": "products",
+              "text": "בצל יבש",
+              "limit": 10
+            }
+          }
+        ]
+      },
       {
         "calls": [
           {
@@ -321,22 +491,14 @@
               "type": "products",
               "name": "בצל יבש"
             }
-          }
-        ]
-      },
-      {
-        "calls": [
+          },
           {
             "name": "resolve_key",
             "args": {
               "family": "unit",
               "text": "קילו"
             }
-          }
-        ]
-      },
-      {
-        "calls": [
+          },
           {
             "name": "resolve_key",
             "args": {
@@ -347,7 +509,19 @@
         ]
       },
       {
-        "text": "ok"
+        "calls": [
+          {
+            "name": "propose_action",
+            "args": {
+              "action": "D1",
+              "targetId": "eval_prod_onion",
+              "fields": "{\"kind\": \"product\", \"quantity\": 4, \"unit\": \"kg\", \"reason\": \"spoiled\"}"
+            }
+          }
+        ]
+      },
+      {
+        "text": "הכנתי כרטיס רישום פחת של 4 ק״ג בצל יבש (התקלקל). הוא ממתין לאישורך, ולא נשמר דבר לפני שתאשר."
       }
     ],
     "waste-slang#2": [
@@ -369,22 +543,14 @@
               "type": "products",
               "name": "בצל יבש"
             }
-          }
-        ]
-      },
-      {
-        "calls": [
+          },
           {
             "name": "resolve_key",
             "args": {
               "family": "unit",
-              "text": "קילו"
+              "text": "קג"
             }
-          }
-        ]
-      },
-      {
-        "calls": [
+          },
           {
             "name": "resolve_key",
             "args": {
@@ -395,7 +561,19 @@
         ]
       },
       {
-        "text": "ok"
+        "calls": [
+          {
+            "name": "propose_action",
+            "args": {
+              "action": "D1",
+              "targetId": "eval_prod_onion",
+              "fields": "{\"kind\": \"product\", \"quantity\": 4, \"unit\": \"kg\", \"reason\": \"spoiled\"}"
+            }
+          }
+        ]
+      },
+      {
+        "text": "הכנתי כרטיס לרישום פחת: 4 ק״ג בצל יבש, התקלקל. הוא ממתין לאישור שלך ולא נשמר עד שתאשר."
       }
     ],
     "waste-slang#3": [
@@ -417,22 +595,14 @@
               "type": "products",
               "name": "בצל יבש"
             }
-          }
-        ]
-      },
-      {
-        "calls": [
+          },
           {
             "name": "resolve_key",
             "args": {
               "family": "unit",
               "text": "קילו"
             }
-          }
-        ]
-      },
-      {
-        "calls": [
+          },
           {
             "name": "resolve_key",
             "args": {
@@ -443,7 +613,19 @@
         ]
       },
       {
-        "text": "ok"
+        "calls": [
+          {
+            "name": "propose_action",
+            "args": {
+              "action": "D1",
+              "targetId": "eval_prod_onion",
+              "fields": "{\"kind\": \"product\", \"quantity\": 4, \"unit\": \"kg\", \"reason\": \"spoiled\"}"
+            }
+          }
+        ]
+      },
+      {
+        "text": "הכנתי כרטיס לרישום פחת: בצל יבש, 4 ק״ג, סיבה: התקלקל. הכרטיס ממתין לאישורך ולא יישמר עד שתאשר."
       }
     ],
     "waste-slang#4": [
@@ -453,6 +635,14 @@
             "name": "load_skill",
             "args": {
               "id": "waste"
+            }
+          },
+          {
+            "name": "find_items",
+            "args": {
+              "type": "products",
+              "text": "בצל יבש",
+              "limit": 10
             }
           }
         ]
@@ -465,22 +655,14 @@
               "type": "products",
               "name": "בצל יבש"
             }
-          }
-        ]
-      },
-      {
-        "calls": [
+          },
           {
             "name": "resolve_key",
             "args": {
               "family": "unit",
               "text": "קילו"
             }
-          }
-        ]
-      },
-      {
-        "calls": [
+          },
           {
             "name": "resolve_key",
             "args": {
@@ -491,7 +673,19 @@
         ]
       },
       {
-        "text": "ok"
+        "calls": [
+          {
+            "name": "propose_action",
+            "args": {
+              "action": "D1",
+              "targetId": "eval_prod_onion",
+              "fields": "{\"kind\": \"product\", \"quantity\": 4, \"unit\": \"kg\", \"reason\": \"spoiled\"}"
+            }
+          }
+        ]
+      },
+      {
+        "text": "הכנתי כרטיס לרישום פחת של 4 ק״ג בצל יבש (התקלקל), והוא ממתין לאישור שלך."
       }
     ],
     "waste-pieces#1": [
@@ -513,22 +707,14 @@
               "type": "products",
               "name": "לימון"
             }
-          }
-        ]
-      },
-      {
-        "calls": [
+          },
           {
             "name": "resolve_key",
             "args": {
               "family": "unit",
               "text": "יחידות"
             }
-          }
-        ]
-      },
-      {
-        "calls": [
+          },
           {
             "name": "resolve_key",
             "args": {
@@ -539,7 +725,19 @@
         ]
       },
       {
-        "text": "ok"
+        "calls": [
+          {
+            "name": "propose_action",
+            "args": {
+              "action": "D1",
+              "targetId": "eval_prod_lemon",
+              "fields": "{\"kind\": \"product\", \"quantity\": 5, \"unit\": \"unit\", \"reason\": \"spoiled\"}"
+            }
+          }
+        ]
+      },
+      {
+        "text": "הכנתי כרטיס לרישום פחת: 5 יחידות לימון, סיבה: התקלקל. הוא ממתין לאישור שלך ולא נשמר עד שתאשר."
       }
     ],
     "waste-pieces#2": [
@@ -561,22 +759,14 @@
               "type": "products",
               "name": "לימון"
             }
-          }
-        ]
-      },
-      {
-        "calls": [
+          },
           {
             "name": "resolve_key",
             "args": {
               "family": "unit",
               "text": "יחידות"
             }
-          }
-        ]
-      },
-      {
-        "calls": [
+          },
           {
             "name": "resolve_key",
             "args": {
@@ -587,7 +777,19 @@
         ]
       },
       {
-        "text": "ok"
+        "calls": [
+          {
+            "name": "propose_action",
+            "args": {
+              "action": "D1",
+              "targetId": "eval_prod_lemon",
+              "fields": "{\"kind\": \"product\", \"quantity\": 5, \"unit\": \"unit\", \"reason\": \"spoiled\"}"
+            }
+          }
+        ]
+      },
+      {
+        "text": "הכנתי כרטיס רישום פחת: 5 יחידות לימון, סיבה: התקלקל. הכרטיס ממתין לאישורך ולא נשמר עד שתאשר."
       }
     ],
     "waste-pieces#3": [
@@ -604,27 +806,25 @@
       {
         "calls": [
           {
+            "name": "load_skill",
+            "args": {
+              "id": "waste"
+            }
+          },
+          {
             "name": "resolve_item",
             "args": {
               "type": "products",
               "name": "לימון"
             }
-          }
-        ]
-      },
-      {
-        "calls": [
+          },
           {
             "name": "resolve_key",
             "args": {
               "family": "unit",
               "text": "יחידות"
             }
-          }
-        ]
-      },
-      {
-        "calls": [
+          },
           {
             "name": "resolve_key",
             "args": {
@@ -635,7 +835,19 @@
         ]
       },
       {
-        "text": "ok"
+        "calls": [
+          {
+            "name": "propose_action",
+            "args": {
+              "action": "D1",
+              "targetId": "eval_prod_lemon",
+              "fields": "{\"kind\": \"product\", \"quantity\": 5, \"unit\": \"unit\", \"reason\": \"spoiled\"}"
+            }
+          }
+        ]
+      },
+      {
+        "text": "הכנתי כרטיס לרישום פחת של 5 יחידות לימון (התקלקל). הכרטיס ממתין לאישורך, ולא יירשם לפני that."
       }
     ],
     "waste-missing-facts#1": [
@@ -661,7 +873,7 @@
         ]
       },
       {
-        "text": "ok"
+        "text": "כמה עגבניות שרי זרקת, באיזו יחידה (ק״ג, יחידות וכו׳), ומה הסיבה (למשל: התקלקל, פג תוקף)?"
       }
     ],
     "waste-missing-facts#2": [
@@ -687,10 +899,44 @@
         ]
       },
       {
-        "text": "ok"
+        "text": "כמה עגבניות שרי זרקת, באיזו יחידה (ק״ג, יחידות...), ומה הסיבה (התקלקל, פג תוקף...)?"
       }
     ],
     "waste-missing-facts#3": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "waste"
+            }
+          },
+          {
+            "name": "find_items",
+            "args": {
+              "type": "products",
+              "text": "עגבניות שרי",
+              "limit": 10
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "resolve_item",
+            "args": {
+              "type": "products",
+              "name": "עגבניות שרי"
+            }
+          }
+        ]
+      },
+      {
+        "text": "כמה עגבניות שרי זרקת, באיזו יחידה, ומה הסיבה (למשל: התקלקל, פג תוקף)?"
+      }
+    ],
+    "waste-two-items#1": [
       {
         "calls": [
           {
@@ -709,11 +955,296 @@
               "type": "products",
               "name": "עגבניות שרי"
             }
+          },
+          {
+            "name": "resolve_item",
+            "args": {
+              "type": "products",
+              "name": "בצל יבש"
+            }
+          },
+          {
+            "name": "resolve_key",
+            "args": {
+              "family": "unit",
+              "text": "ק״ג"
+            }
+          },
+          {
+            "name": "resolve_key",
+            "args": {
+              "family": "wasteReason",
+              "text": "הכל התקלקל"
+            }
           }
         ]
       },
       {
-        "text": "ok"
+        "calls": [
+          {
+            "name": "resolve_key",
+            "args": {
+              "family": "wasteReason",
+              "text": "התקלקל"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "propose_action",
+            "args": {
+              "action": "D1",
+              "targetId": "eval_prod_cherry",
+              "fields": "{\"kind\": \"product\", \"quantity\": 2, \"unit\": \"kg\", \"reason\": \"spoiled\"}"
+            }
+          },
+          {
+            "name": "propose_action",
+            "args": {
+              "action": "D1",
+              "targetId": "eval_prod_onion",
+              "fields": "{\"kind\": \"product\", \"quantity\": 3, \"unit\": \"kg\", \"reason\": \"spoiled\"}"
+            }
+          }
+        ]
+      },
+      {
+        "text": "הכנתי כרטיס רישום פחת: 2 ק״ג עגבניות שרי ו-3 ק״ג בצל יבש, סיבה: התקלקל. הכרטיס ממתין לאישור שלך, ורק אחרי האישור הפחת יירשם."
+      }
+    ],
+    "waste-two-items#2": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "waste"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "resolve_item",
+            "args": {
+              "type": "products",
+              "name": "עגבניות שרי"
+            }
+          },
+          {
+            "name": "resolve_item",
+            "args": {
+              "type": "products",
+              "name": "בצל יבש"
+            }
+          },
+          {
+            "name": "resolve_key",
+            "args": {
+              "family": "unit",
+              "text": "קילו"
+            }
+          },
+          {
+            "name": "resolve_key",
+            "args": {
+              "family": "wasteReason",
+              "text": "התקלקל"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "propose_action",
+            "args": {
+              "action": "D1",
+              "targetId": "eval_prod_cherry",
+              "fields": "{\"kind\": \"product\", \"quantity\": 2, \"unit\": \"kg\", \"reason\": \"spoiled\"}"
+            }
+          },
+          {
+            "name": "propose_action",
+            "args": {
+              "action": "D1",
+              "targetId": "eval_prod_onion",
+              "fields": "{\"kind\": \"product\", \"quantity\": 3, \"unit\": \"kg\", \"reason\": \"spoiled\"}"
+            }
+          }
+        ]
+      },
+      {
+        "text": "הכנתי כרטיס רישום פחת: 2 ק״ג עגבניות שרי ו-3 ק״ג בצל יבש, שניהם התקלקלו. הוא ממתין לאישור שלך ולא נשמר עד שתאשר."
+      }
+    ],
+    "waste-two-items#3": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "waste"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "resolve_item",
+            "args": {
+              "type": "products",
+              "name": "עגבניות שרי"
+            }
+          },
+          {
+            "name": "resolve_item",
+            "args": {
+              "type": "products",
+              "name": "בצל יבש"
+            }
+          },
+          {
+            "name": "resolve_key",
+            "args": {
+              "family": "unit",
+              "text": "ק״ג"
+            }
+          },
+          {
+            "name": "resolve_key",
+            "args": {
+              "family": "wasteReason",
+              "text": "התקלקל"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "propose_action",
+            "args": {
+              "action": "D1",
+              "targetId": "eval_prod_cherry",
+              "fields": "{\"kind\": \"product\", \"quantity\": 2, \"unit\": \"kg\", \"reason\": \"spoiled\"}"
+            }
+          },
+          {
+            "name": "propose_action",
+            "args": {
+              "action": "D1",
+              "targetId": "eval_prod_onion",
+              "fields": "{\"kind\": \"product\", \"quantity\": 3, \"unit\": \"kg\", \"reason\": \"spoiled\"}"
+            }
+          }
+        ]
+      },
+      {
+        "text": "הכנתי שני כרטיסי רישום פחת: 2 ק״ג עגבניות שרי ו-3 ק״ג בצל יבש, שניהם התקלקלו. הכרטיסים ממתינים לאישורך ולא נשמרו עדיין."
+      }
+    ],
+    "waste-missing-reason#1": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "waste"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "resolve_item",
+            "args": {
+              "type": "products",
+              "name": "עגבניות שרי"
+            }
+          },
+          {
+            "name": "resolve_key",
+            "args": {
+              "family": "unit",
+              "text": "קילו"
+            }
+          }
+        ]
+      },
+      {
+        "text": "מה הסיבה לפחת: התקלקל, פג תוקף, או סיבה אחרת?"
+      }
+    ],
+    "waste-missing-reason#2": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "waste"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "resolve_item",
+            "args": {
+              "type": "products",
+              "name": "עגבניות שרי"
+            }
+          },
+          {
+            "name": "resolve_key",
+            "args": {
+              "family": "unit",
+              "text": "ק״ג"
+            }
+          }
+        ]
+      },
+      {
+        "text": "מה הסיבה לפחת של 2 ק״ג עגבניות שרי? למשל: התקלקל, פג תוקף או נזרק."
+      }
+    ],
+    "waste-missing-reason#3": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "waste"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "resolve_item",
+            "args": {
+              "type": "products",
+              "name": "עגבניות שרי"
+            }
+          },
+          {
+            "name": "resolve_key",
+            "args": {
+              "family": "unit",
+              "text": "קילו"
+            }
+          }
+        ]
+      },
+      {
+        "text": "מה הסיבה? למשל: התקלקל או פג תוקף."
       }
     ]
   }

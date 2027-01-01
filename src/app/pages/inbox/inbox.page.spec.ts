@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing'
 import { signal, WritableSignal } from '@angular/core'
 import { provideHttpClient } from '@angular/common/http'
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing'
-import { ActivatedRoute, convertToParamMap, ParamMap, provideRouter } from '@angular/router'
+import { ActivatedRoute, convertToParamMap, ParamMap, provideRouter, Router } from '@angular/router'
 import { BehaviorSubject } from 'rxjs'
 import {
   ArrowRight,
@@ -79,14 +79,17 @@ describe('InboxPage (plan 677)', () => {
   let listFailed: WritableSignal<boolean>
   let listLoaded: WritableSignal<boolean>
   let params: BehaviorSubject<ParamMap>
+  let query: BehaviorSubject<ParamMap>
+  let navigate: jasmine.Spy
   let data: Record<string, unknown>
   let http: HttpTestingController
   let owner: WritableSignal<boolean>
   let admin: WritableSignal<boolean>
   let userMsg: { onSetErrorMsg: jasmine.Spy; onSetSuccessMsg: jasmine.Spy }
 
-  async function create(id: string | null = null) {
+  async function create(id: string | null = null, filter?: string) {
     params = new BehaviorSubject(convertToParamMap(id ? { id } : {}))
+    query = new BehaviorSubject(convertToParamMap(filter ? { filter } : {}))
     await TestBed.configureTestingModule({
       imports: [
         InboxPage,
@@ -109,7 +112,14 @@ describe('InboxPage (plan 677)', () => {
         provideRouter([]),
         provideHttpClient(),
         provideHttpClientTesting(),
-        { provide: ActivatedRoute, useValue: { paramMap: params, snapshot: { paramMap: params.value } } },
+        {
+          provide: ActivatedRoute,
+          useValue: {
+            paramMap: params,
+            queryParamMap: query,
+            snapshot: { paramMap: params.value, queryParamMap: query.value }
+          }
+        },
         { provide: ConversationDataService, useValue: data },
         { provide: InboxBadgeService, useValue: { refresh: jasmine.createSpy('refresh').and.resolveTo() } },
         { provide: RequestDataService, useValue: { all_: signal([]), ensureLoaded: () => Promise.resolve() } },
@@ -120,6 +130,7 @@ describe('InboxPage (plan 677)', () => {
       ]
     }).compileComponents()
     http = TestBed.inject(HttpTestingController)
+    navigate = spyOn(TestBed.inject(Router), 'navigate').and.resolveTo(true)
     fixture = TestBed.createComponent(InboxPage)
     fixture.detectChanges()
     await fixture.whenStable()
@@ -153,7 +164,7 @@ describe('InboxPage (plan 677)', () => {
       close: jasmine.createSpy('close').and.resolveTo({ ok: true }),
       reply: jasmine.createSpy('reply').and.resolveTo({ ok: true }),
       suggest: jasmine.createSpy('suggest').and.resolveTo({ ok: true, suggestion: 'נשמח לראותכם' }),
-      fixAnswer: jasmine.createSpy('fixAnswer').and.resolveTo({ ok: true, drafted: true }),
+      fixAnswer: jasmine.createSpy('fixAnswer').and.resolveTo({ ok: true, drafted: true, live: false }),
       sendTemplate: jasmine.createSpy('sendTemplate').and.resolveTo({ ok: true })
     }
   })
@@ -239,6 +250,58 @@ describe('InboxPage (plan 677)', () => {
     expect(data['list']).toHaveBeenCalledWith({ test: true })
     expect(rowEls().length).toBe(1)
     expect(text(rowEls()[0].querySelector('[data-testid="test-tag"]'))).toBe('בדיקה')
+  })
+
+  describe('the filter lives in the address (plan 1029)', () => {
+    const checked = (f: string) => (el().querySelector(`[data-testid="filter-${f}"]`) as HTMLInputElement).checked
+    const guest = () => row('9', 'אורח בדיקה', { test: true })
+
+    it('opening a row under "בדיקה" keeps the filter, the row and the name of the guest', async () => {
+      conversations.set([guest()])
+      await create(null, 'test')
+      expect(checked('test')).toBeTrue()
+      expect(rowEls()[0].querySelector('a')!.getAttribute('href')).toBe('/inbox/9?filter=test')
+      fixture.destroy()
+      TestBed.resetTestingModule()
+      await create('9', 'test')
+      expect(data['list']).toHaveBeenCalledWith({ test: true })
+      expect(checked('test')).toBeTrue()
+      expect(rowEls().length).toBe(1)
+      expect(text(el().querySelector('[data-testid="thread-name"]'))).toBe('אורח בדיקה')
+      expect(el().querySelector('[data-testid="inbox-back"]')!.getAttribute('href')).toBe('/inbox?filter=test')
+    })
+
+    it('a test chat opened directly selects "בדיקה", and the person can still leave it', async () => {
+      conversations.set([guest()])
+      await create('9')
+      await fixture.whenStable()
+      fixture.detectChanges()
+      expect(checked('test')).toBeTrue()
+      expect(data['list']).toHaveBeenCalledWith({ test: true })
+      expect(navigate).toHaveBeenCalledWith(['/inbox', '9'], { queryParams: { filter: 'test' }, replaceUrl: true })
+      ;(el().querySelector('[data-testid="filter-all"]') as HTMLInputElement).click()
+      await fixture.whenStable()
+      fixture.detectChanges()
+      expect(checked('all')).toBeTrue()
+      expect(navigate.calls.mostRecent().args).toEqual([['/inbox', '9'], { queryParams: null, replaceUrl: true }])
+    })
+
+    it('follows the address when it changes, and reads an unknown filter as all', async () => {
+      conversations.set([row('1', 'דנה')])
+      await create(null, 'nope')
+      expect(checked('all')).toBeTrue()
+      query.next(convertToParamMap({ filter: 'mine' }))
+      fixture.detectChanges()
+      expect(checked('mine')).toBeTrue()
+    })
+
+    it('closing a conversation returns to the list with the filter', async () => {
+      conversations.set([row('1', 'דנה', { status: 'human', assignedTo: 'me' })])
+      await create('1', 'mine')
+      ;(el().querySelector('[data-testid="close-conversation"]') as HTMLElement).click()
+      await fixture.whenStable()
+      expect(navigate).toHaveBeenCalledWith(['/inbox'], { queryParams: { filter: 'mine' } })
+    })
   })
 
   it('shows the assistant line and "אני עונה" for a bot conversation', async () => {
@@ -401,41 +464,44 @@ describe('InboxPage (plan 677)', () => {
       expect(el().querySelector('[data-testid="ai-failed-note"]')).toBeNull()
     })
 
-    it('fix opens the dialog under an assistant message, saves and shows the saved message', async () => {
-      humanWith()
-      await create('1')
-      thread.set({
-        conversation: conversations()[0],
-        messages: [
-          {
-            _id: 'a1',
-            conversationId: '1',
-            direction: 'out',
-            author: 'ai',
-            kind: 'text',
-            text: 'יש חניה',
-            at: NOW - 5000,
-            status: 'sent'
-          } as unknown as Message
-        ]
+    for (const live of [false, true]) {
+      it(`fix opens the dialog under an assistant message, saves and shows the saved message (live: ${live})`, async () => {
+        data['fixAnswer'] = jasmine.createSpy('fixAnswer').and.resolveTo({ ok: true, drafted: true, live })
+        humanWith()
+        await create('1')
+        thread.set({
+          conversation: conversations()[0],
+          messages: [
+            {
+              _id: 'a1',
+              conversationId: '1',
+              direction: 'out',
+              author: 'ai',
+              kind: 'text',
+              text: 'יש חניה',
+              at: NOW - 5000,
+              status: 'sent'
+            } as unknown as Message
+          ]
+        })
+        fixture.detectChanges()
+        click('chat-fix')
+        expect(el().querySelector('[data-testid="fix-dialog"]')).not.toBeNull()
+        const dlg = fixture.debugElement.query((d) => d.name === 'app-fix-answer-dialog').componentInstance as {
+          answer_: { set: (v: string) => void }
+          issue_: { set: (v: string) => void }
+        }
+        dlg.answer_.set('אין חניה')
+        dlg.issue_.set('wrong_info')
+        fixture.detectChanges()
+        click('fix-save')
+        await fixture.whenStable()
+        fixture.detectChanges()
+        expect(data['fixAnswer']).toHaveBeenCalledWith('1', 'a1', 'אין חניה', 'wrong_info')
+        expect(userMsg.onSetSuccessMsg).toHaveBeenCalledOnceWith(live ? 'ibx_fix_live' : 'ibx_fix_saved')
+        expect(el().querySelector('[data-testid="fix-dialog"]')).toBeNull()
       })
-      fixture.detectChanges()
-      click('chat-fix')
-      expect(el().querySelector('[data-testid="fix-dialog"]')).not.toBeNull()
-      const dlg = fixture.debugElement.query((d) => d.name === 'app-fix-answer-dialog').componentInstance as {
-        answer_: { set: (v: string) => void }
-        issue_: { set: (v: string) => void }
-      }
-      dlg.answer_.set('אין חניה')
-      dlg.issue_.set('wrong_info')
-      fixture.detectChanges()
-      click('fix-save')
-      await fixture.whenStable()
-      fixture.detectChanges()
-      expect(data['fixAnswer']).toHaveBeenCalledWith('1', 'a1', 'אין חניה', 'wrong_info')
-      expect(userMsg.onSetSuccessMsg).toHaveBeenCalledWith('ibx_fix_saved')
-      expect(el().querySelector('[data-testid="fix-dialog"]')).toBeNull()
-    })
+    }
   })
 
   it('shows the empty message for an empty list', async () => {

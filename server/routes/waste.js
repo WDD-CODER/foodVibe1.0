@@ -15,6 +15,7 @@ const { newId } = require('../utils/id')
 const { loadUnitRates } = require('../utils/unit-rates')
 const { recordMovements } = require('../utils/stock-ledger')
 const { LIVE } = require('../jobs/purge-deleted')
+const { publishAfterWrite } = require('../services/live-bus')
 const { toBase } = require('../generated/schemas/units/to-base')
 const { wasteInputSchema } = require('../generated/schemas/waste/waste-input.schema')
 
@@ -29,6 +30,12 @@ const MAX_MOVEMENT = 1_000_000
 
 const router = express.Router()
 router.use(dataWriteLimiter)
+
+// Plan 1050: a notice after a new entry and after a cancel.
+router.use(publishAfterWrite((path, req, body) => {
+  const id = path.split('/').filter(Boolean)[0]
+  return { entity: TYPE, ids: [id ?? body?._id], kind: id ? 'update' : 'create' }
+}))
 
 const db = () => mongoose.connection.db
 
