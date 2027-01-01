@@ -361,3 +361,7 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 - [ ] B6: Keep what was typed when someone else receives the same order
 - [ ] B7: Never save a receipt built on old amounts
 - [ ] C1: Prove it with two open windows and update the guide
+
+### Plan 1052 — Every number field selects its whole number on the first click
+- [ ] D1: Select the whole number on the first click into every number field in the app
+- [ ] D2: Change the mark on a changed order quantity to the word the Human chose
