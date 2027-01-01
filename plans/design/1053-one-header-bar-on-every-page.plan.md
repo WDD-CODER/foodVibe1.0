@@ -130,6 +130,7 @@ Mockups-approved: Human 2027-01-01 — bbbe072e42b6b35f
 - [x] D3: Move the pages that draw their own header onto the shared bar: target levels, waste, the business report and the venue page — their files in scope
 - [x] D4: Turn the unclear "covered" line into a card that says which products need no order and why — reorder files, dictionary.json, docs/app-guide/reorder.md
 - [x] D5: Prove the headers at seven widths — e2e 1053-1
+- [x] D6: The search grows into all the room between the title and the actions (the Human, 2027-01-01) — page-header, e2e 1053-1
 
 ## Technical Considerations
 - New files needed: one e2e spec.
@@ -152,5 +153,7 @@ Mockups-approved: Human 2027-01-01 — bbbe072e42b6b35f
 - behaviour: with three or more actions the search takes its own line at 1024 px too, or it has no room.
 - behaviour: a list keeps at least 30rem of height, so in a short window (a phone on its side) the page scrolls and the rows keep their room. Reverse: `min-block-size` in list-shell.
 - behaviour: the empty text of the order page says "יש מספיק מהכול" in place of "הכול מכוסה", since "מכוסה" was not understood.
+- The Human answered the seven cards with "done" on 2027-01-01 and asked for D6 in the same message.
+- behaviour: under 1024 px, and where a page has many actions (menu library; stock count at 1024), the search keeps its own full-width line. Reverse: the `own-line` rules in page-header.
 - seen: e2e 602-2 (page width), 603-2 (a gap measured inside the header), 765-1 (module switch) and 900-1 (networkidle with live updates on) fail; none of them reads what this plan changed.
 - seen: e2e 602-4 compares the title's edge with the tab below it; in the bar the title is inset, so the check must read the header's edge. The file is outside the scope.

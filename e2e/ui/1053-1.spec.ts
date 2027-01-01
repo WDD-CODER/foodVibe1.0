@@ -84,6 +84,28 @@ for (const [path, back] of PAGES) {
   })
 }
 
+for (const path of ['/inventory/list', '/suppliers/list', '/trash']) {
+  test(`1053-1: ${path} gives the search all the room between the title and the actions`, async ({ page }) => {
+    await page.goto(path)
+    await expect(page.locator('.ph-search input')).toBeVisible({ timeout: 30_000 })
+    for (const width of [1024, 1440, 1920]) {
+      await page.setViewportSize({ width, height: 900 })
+      const unused = () =>
+        page.evaluate(() => {
+          const box = (part: string) => document.querySelector(part)!.getBoundingClientRect()
+          const [title, search, field, end] = [
+            '.ph-heading',
+            '.ph-search',
+            '.ph-search .c-input-wrapper',
+            '.ph-end'
+          ].map(box)
+          return Math.round(Math.max(title.left - search.right, search.left - end.right, search.width - field.width))
+        })
+      await expect.poll(unused, { message: `${path} at ${width}px` }).toBeLessThanOrEqual(17)
+    }
+  })
+}
+
 test('1053-1: a venue page has one bar with the way back, its facts and the edit button', async ({ page }) => {
   await page.route(/\/api\/v1\/data\/[^/?]*venue[^/?]*(\/[^?]*)?(\?.*)?$/i, (route) => {
     if (route.request().method() !== 'GET') return route.fallback()

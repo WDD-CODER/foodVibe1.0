@@ -55,6 +55,13 @@
   }
 }
 
+// Beside a search the title takes only its own width, and the search grows into all the rest.
+@media (min-width: $break-desktop-min) {
+  .ph:has(.ph-search:not(:empty)) .ph-start {
+    flex: 0 1 auto;
+  }
+}
+
 .ph-heading {
   min-inline-size: 0;
 }
@@ -166,7 +173,7 @@
 }
 
 .ph-search {
-  flex: 0 1 20rem;
+  flex: 1;
 
   min-inline-size: 0;
 }
