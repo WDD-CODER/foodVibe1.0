@@ -1,8 +1,14 @@
 import { fakeAsync, flushMicrotasks, TestBed, tick } from '@angular/core/testing'
-import { Injectable } from '@angular/core'
+import { createEnvironmentInjector, EnvironmentInjector, Injectable, runInInjectionContext } from '@angular/core'
 import { Location } from '@angular/common'
 import { HttpErrorResponse } from '@angular/common/http'
-import { BaseEntityDataService } from './base-entity-data.service'
+import {
+  BaseEntityDataService,
+  LIVE_DEBOUNCE_MS,
+  onLiveChange,
+  reloadAllLive,
+  routeLiveChange
+} from './base-entity-data.service'
 import { StorageService } from './async-storage.service'
 import { LoggingService } from './logging.service'
 
@@ -236,4 +242,62 @@ describe('BaseEntityDataService on the guest booking page (plan 952)', () => {
     const { storage } = setup('/dashboard')
     expect(storage.query).toHaveBeenCalledTimes(1)
   })
+})
+
+describe('onLiveChange (plan 1050)', () => {
+  let owner: EnvironmentInjector
+  let run: jasmine.Spy
+  let ended: boolean
+  const end = (): void => {
+    if (!ended) owner.destroy()
+    ended = true
+  }
+
+  beforeEach(() => {
+    ended = false
+    owner = createEnvironmentInjector([], TestBed.inject(EnvironmentInjector))
+    run = jasmine.createSpy('run')
+    runInInjectionContext(owner, () => onLiveChange(['alpha', 'beta'], run))
+  })
+  afterEach(end)
+
+  it('joins the ids of notices within the window into one call', fakeAsync(() => {
+    routeLiveChange('alpha', ['1'], 'update')
+    tick(LIVE_DEBOUNCE_MS - 100)
+    routeLiveChange('beta', ['2', '1'], 'create')
+    tick(LIVE_DEBOUNCE_MS)
+    expect(run).toHaveBeenCalledOnceWith(['1', '2'])
+    routeLiveChange('alpha', ['3'], 'delete')
+    tick(LIVE_DEBOUNCE_MS)
+    expect(run.calls.mostRecent().args).toEqual([['3']])
+  }))
+
+  it('one notice without ids makes the whole call empty, and only that call', fakeAsync(() => {
+    routeLiveChange('alpha', ['1'], 'update')
+    routeLiveChange('alpha', [], 'update')
+    routeLiveChange('alpha', ['2'], 'update')
+    tick(LIVE_DEBOUNCE_MS)
+    expect(run).toHaveBeenCalledOnceWith([])
+    routeLiveChange('alpha', ['3'], 'update')
+    tick(LIVE_DEBOUNCE_MS)
+    expect(run.calls.mostRecent().args).toEqual([['3']])
+  }))
+
+  it('ignores other entities and hears a reconnect once', fakeAsync(() => {
+    routeLiveChange('gamma', ['1'], 'update')
+    tick(LIVE_DEBOUNCE_MS)
+    expect(run).not.toHaveBeenCalled()
+    reloadAllLive()
+    tick(LIVE_DEBOUNCE_MS)
+    expect(run).toHaveBeenCalledOnceWith([])
+  }))
+
+  it('is silent after its owner is destroyed, also for a waiting notice', fakeAsync(() => {
+    routeLiveChange('alpha', ['1'], 'update')
+    end()
+    routeLiveChange('alpha', ['2'], 'update')
+    reloadAllLive()
+    tick(LIVE_DEBOUNCE_MS)
+    expect(run).not.toHaveBeenCalled()
+  }))
 })

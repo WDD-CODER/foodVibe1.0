@@ -22,12 +22,26 @@ const { newPublicToken } = require('../utils/public-token')
 const { upsertClientByPhone } = require('../utils/client-upsert')
 const holds = require('../services/table-holds')
 const tb = require('../services/table-bookings')
+const { publishAfterWrite } = require('../services/live-bus')
 
 const TYPE = 'bookings'
 const router = Router()
 const NOT_FOUND = { error: 'Booking not found' }
 
 router.use(dataWriteLimiter)
+
+// Plan 1050: a notice after each write; a new guest is a new client, and cancelling also cancels the request it came from.
+router.use(publishAfterWrite((path, req, body) => {
+  const id = path === '/walk-in' ? undefined : path.split('/').filter(Boolean)[0]
+  if (!id) {
+    const made = { entity: TYPE, ids: [body?._id], kind: 'create' }
+    return req.body?.guest ? [made, { entity: 'clients', ids: [], kind: 'update' }] : [made]
+  }
+  const own = { entity: TYPE, ids: [id], kind: 'update' }
+  return path.endsWith('/status') && body?.status === 'cancelled' && body.requestId
+    ? [own, { entity: 'requests', ids: [], kind: 'update' }]
+    : [own]
+}))
 
 const db = () => mongoose.connection.db
 const scopeOf = req => ({ _id: req.params.id, ...scopeFilter(req), ...LIVE })

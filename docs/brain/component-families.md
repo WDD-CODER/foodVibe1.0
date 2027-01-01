@@ -800,6 +800,7 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 
 ### live-service — the app's one live stream (plan 872)
 - Use: LiveService (opens and keeps the stream, routes notices) (`src/app/core/services/live.service.ts`) opens and keeps the stream, routes notices to the data services' `onRemoteChange`, and routes `session-ended` to sign-out. A screen never opens its own `EventSource`.
+- Use: onLiveChange(entities, run) (`src/app/core/services/base-entity-data.service.ts`, plan 1050) for a page that holds its own data outside `BaseEntityDataService`: it calls `run` with the joined ids (an empty list = anything may have changed) and ends with its owner. The page then re-reads quietly: no loader, no lost typing.
 - When: the app must listen to the server instead of asking it.
 
 ### mail — send an email from the server

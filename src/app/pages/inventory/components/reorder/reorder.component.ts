@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core'
+import { ChangeDetectionStrategy, Component, OnInit, computed, effect, inject, signal, untracked } from '@angular/core'
 import { Router, RouterLink } from '@angular/router'
 import { TranslatePipe } from 'src/app/core/pipes/translation-pipe.pipe'
 import { EmptyStateComponent } from 'src/app/shared/empty-state/empty-state.component'
@@ -30,6 +30,7 @@ import {
   type MinimumCheck,
   type PlanSchedule
 } from 'src/app/core/utils/supplier-schedule.util'
+import { onLiveChange } from '@services/base-entity-data.service'
 import { KitchenStateService } from '@services/kitchen-state.service'
 import { ProductDataService } from '@services/product-data.service'
 import { RecipeDataService } from '@services/recipe-data.service'
@@ -118,6 +119,19 @@ export class ReorderComponent implements OnInit {
   private readonly onHand_ = signal<OnHandRow[]>([])
   /** What each partly received order still expects, per line, from its saved receipts. */
   private readonly remaining_ = signal<ReadonlyMap<string, readonly number[]>>(new Map())
+  /** Plan 1050: the partly received orders as text; it changes when one of them moves. */
+  private readonly partlyKey_ = computed(() =>
+    this.partly_()
+      .map((o) => `${o._id}:${o.updatedAt}`)
+      .sort()
+      .join('|')
+  )
+  /** The `partlyKey_` that `remaining_` was read for; null after a failed read. */
+  private remainingFor_: string | null = null
+  private remainingAsk_ = 0
+  private stockAsk_ = 0
+  /** The stock changed while it was still loading: read it once more when it is ready. */
+  private stockLater_ = false
   /** The chef's own quantities by product (base unit); kept only while the screen is open. */
   private readonly edits_ = signal<Readonly<Record<string, number>>>({})
   /** The chef's own supplier pick by product; lasts for this visit only. */
@@ -217,6 +231,18 @@ export class ReorderComponent implements OnInit {
       }))
   })
 
+  constructor() {
+    // An effect, so it runs after the live order list itself was read again.
+    effect(() => {
+      this.partlyKey_()
+      if (this.ordersState_() === 'ready') untracked(() => void this.refreshRemaining_())
+    })
+    onLiveChange(['goodsReceipts', 'stockCounts', 'wasteEntries'], () => {
+      void this.refreshStock_()
+      if (this.ordersState_() === 'ready') void this.refreshRemaining_()
+    })
+  }
+
   ngOnInit(): void {
     void this.load()
   }
@@ -235,12 +261,24 @@ export class ReorderComponent implements OnInit {
     this.ordersState_.set(this.orders_.loadFailed_() || !catalogOk || !receiptsOk ? 'orders-failed' : 'ready')
   }
 
+  private partly_(): PurchaseOrder[] {
+    return this.orders_.allOrders_().filter((o) => o.status === 'partially_received')
+  }
+
+  /** Plan 1050: reads the receipts again only when a partly received order moved since they were read. */
+  private async refreshRemaining_(): Promise<void> {
+    if (this.partlyKey_() !== this.remainingFor_) await this.loadRemaining_(true)
+  }
+
   /**
    * Plan 935 (F-072, R-D21): the part of a half-delivered order that has already arrived is stock, so it is not
-   * on order. Reads the receipts of each partly received order once per load; false when any read fails.
+   * on order. Reads the receipts of each partly received order once per load; false when any read fails. A `quiet` read
+   * (plan 1050) keeps the last amounts when it fails; only the newest answer is used.
    */
-  private async loadRemaining_(): Promise<boolean> {
-    const partly = this.orders_.allOrders_().filter((o) => o.status === 'partially_received')
+  private async loadRemaining_(quiet = false): Promise<boolean> {
+    const partly = this.partly_()
+    const ask = ++this.remainingAsk_
+    this.remainingFor_ = this.partlyKey_()
     try {
       const rows = await Promise.all(
         partly.map(async (o) => {
@@ -248,10 +286,13 @@ export class ReorderComponent implements OnInit {
           return [o._id, remainingByLine(o.lines, receipts)] as const
         })
       )
-      this.remaining_.set(new Map(rows))
+      if (ask === this.remainingAsk_) this.remaining_.set(new Map(rows))
       return true
     } catch (err) {
-      this.remaining_.set(new Map())
+      if (ask === this.remainingAsk_) {
+        this.remainingFor_ = null
+        if (!quiet) this.remaining_.set(new Map())
+      }
       this.logging_.warn('reorder: receipts did not load', { error: String(err) })
       return false
     }
@@ -266,14 +307,33 @@ export class ReorderComponent implements OnInit {
 
   /** A refused (403) or failed read leaves the cards without suggestions and a retry. */
   protected async loadStock(): Promise<void> {
+    const ask = ++this.stockAsk_
+    this.stockLater_ = false
     this.stockState_.set('loading')
     try {
-      this.onHand_.set(await this.stock_.loadOnHand())
+      const rows = await this.stock_.loadOnHand()
+      if (ask !== this.stockAsk_) return
+      this.onHand_.set(rows)
       this.stockState_.set('ready')
+      if (this.stockLater_) void this.refreshStock_()
     } catch (err) {
+      if (ask !== this.stockAsk_) return
       this.onHand_.set([])
       this.stockState_.set('failed')
       this.logging_.warn('reorder: stock counts did not load', { error: String(err) })
+    }
+  }
+
+  /** Plan 1050: another window changed the stock: read it again with no loader; a failure keeps the last amounts. */
+  private async refreshStock_(): Promise<void> {
+    if (this.stockState_() === 'loading') this.stockLater_ = true
+    if (this.stockState_() !== 'ready') return
+    const ask = ++this.stockAsk_
+    try {
+      const rows = await this.stock_.loadOnHand()
+      if (ask === this.stockAsk_) this.onHand_.set(rows)
+    } catch (err) {
+      this.logging_.warn('reorder: stock counts did not refresh', { error: String(err) })
     }
   }
 

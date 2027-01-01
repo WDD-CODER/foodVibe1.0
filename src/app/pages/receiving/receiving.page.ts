@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core'
+import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, signal } from '@angular/core'
 import { ActivatedRoute, Router } from '@angular/router'
 import { LucideAngularModule } from 'lucide-angular'
 import { TranslatePipe } from 'src/app/core/pipes/translation-pipe.pipe'
@@ -7,6 +7,7 @@ import { LoaderComponent } from 'src/app/shared/loader/loader.component'
 import { EmptyStateComponent } from 'src/app/shared/empty-state/empty-state.component'
 import { DisabledWhyDirective } from 'src/app/shared/tooltip/disabled-why.directive'
 import { TooltipDirective } from 'src/app/shared/tooltip/tooltip.directive'
+import { onLiveChange } from '@services/base-entity-data.service'
 import { PermissionService } from '@services/permission.service'
 import { BusinessService } from '@services/business.service'
 import { ConfirmModalService } from '@services/confirm-modal.service'
@@ -32,7 +33,7 @@ import {
   remainingByLine,
   type ReceivingInput
 } from '@schemas/receiving/receiving-input.schema'
-import { ReceivingService } from './receiving.service'
+import { ReceivingService, type OrderReceipts } from './receiving.service'
 
 const MAX_AMOUNT = 100_000
 
@@ -130,6 +131,11 @@ export class ReceivingPage {
     extra: () => !this.submitted_() && this.snapshot_() !== this.savedSnapshot_(),
     isSubmitted: () => this.submitted_()
   })
+
+  /** Plan 1050: the newest quiet read, whether it still runs, and a notice that waits for a save to end. */
+  private reads_ = 0
+  private reading_ = false
+  private readLater_ = false
 
   // 3. COMPUTED
   /** Owner and consultant see and type prices; staff never. */
@@ -244,6 +250,12 @@ export class ReceivingPage {
   })
 
   constructor() {
+    onLiveChange(['purchaseOrders', 'goodsReceipts'], (ids) => {
+      const mine = (id: string): boolean => id === this.orderId_() || this.receipts_().some((r) => r._id === id)
+      // While the page loads its receipts are not known yet, so any notice may be about one of them.
+      if (this.loadState_() === 'loading' || ids.length === 0 || ids.some(mine)) void this.refresh_()
+    })
+    inject(DestroyRef).onDestroy(() => this.reads_++)
     void this.load()
   }
 
@@ -254,6 +266,8 @@ export class ReceivingPage {
   }
 
   protected async load(): Promise<void> {
+    this.reads_++
+    this.readLater_ = false
     this.loadState_.set('loading')
     try {
       const { order, receipts } = await this.service_.loadReceipts(this.orderId_())
@@ -266,9 +280,93 @@ export class ReceivingPage {
       this.savedSnapshot_.set(this.snapshot_())
       this.unsaved_.markSaved()
       this.loadState_.set('ready')
+      this.resumeReads_()
     } catch {
       this.loadState_.set('error')
     }
+  }
+
+  /** Plan 1050: another window changed this order. Reads it again with no loader; a failure keeps the page as it is. */
+  private async refresh_(): Promise<void> {
+    if (this.loadState_() === 'loading') this.readLater_ = true
+    if (this.loadState_() !== 'ready' || this.submitted_()) return
+    if (this.isSaving_()) {
+      this.readLater_ = true
+      return
+    }
+    const mine = ++this.reads_
+    this.reading_ = true
+    let fresh: OrderReceipts | null = null
+    try {
+      fresh = await this.service_.loadReceipts(this.orderId_())
+    } catch {
+      /* the next notice reads it again */
+    }
+    if (mine !== this.reads_) return
+    this.reading_ = false
+    if (fresh) this.takeRemote_(fresh)
+  }
+
+  /** A save or a credit mark begins: a quiet read still on its way is dropped and done again after it. */
+  private holdReads_(): void {
+    this.reads_++
+    if (this.reading_) this.readLater_ = true
+    this.reading_ = false
+  }
+
+  private resumeReads_(): void {
+    if (!this.readLater_) return
+    this.readLater_ = false
+    void this.refresh_()
+  }
+
+  /**
+   * Plan 1050 (option A): what was typed stays, everything else follows the changed order, and a message says so. An
+   * order that takes no more goods clears the form. True when the message was shown.
+   */
+  private takeRemote_({ order, receipts }: OrderReceipts): boolean {
+    const old = this.order_()
+    if (!old) return false
+    const orderMoved = old.updatedAt !== order.updatedAt
+    if (!orderMoved && JSON.stringify(receipts) === JSON.stringify(this.receipts_())) return false
+    const before = this.remaining_()
+    const states = this.states_()
+    const after = remainingByLine(order.lines, receipts)
+    const isTyped = (i: number): boolean =>
+      JSON.stringify({ ...states[i], problemOpen: false }) !== JSON.stringify(this.blankState(before[i] ?? 0))
+    const sameLine = (i: number): boolean => {
+      const [a, b] = [old.lines[i], order.lines[i]]
+      return (
+        !!a && a.productId === b.productId && a.name === b.name && receivingUnitOf(a).unit === receivingUnitOf(b).unit
+      )
+    }
+    const typed = this.closeOrder_() || this.note_() !== '' || states.some((_, i) => isTyped(i))
+    const clean = after.map((left) => this.blankState(left))
+
+    this.order_.set(order)
+    this.receipts_.set(receipts)
+    if (this.readOnly_()) {
+      this.states_.set(clean)
+      this.closeOrder_.set(false)
+      this.note_.set('')
+    } else {
+      this.states_.set(
+        clean.map((blank, i) => {
+          if (!states[i] || !sameLine(i)) return blank
+          return isTyped(i) ? states[i] : { ...blank, problemOpen: states[i].problemOpen }
+        })
+      )
+    }
+    this.savedSnapshot_.set(JSON.stringify([clean, false, '']))
+    const say = typed && (orderMoved || JSON.stringify(before) !== JSON.stringify(after))
+    if (say) this.sayChanged_()
+    return say
+  }
+
+  private sayChanged_(): void {
+    this.userMsg_.onSetWarningMsg(
+      this.t_(this.readOnly_() ? 'receiving_closed_elsewhere' : 'receiving_changed_elsewhere')
+    )
   }
 
   private blankState(left: number): RowState {
@@ -372,16 +470,34 @@ export class ReceivingPage {
     if (lines.length === 0) return
     // Plan 1037: a saved receipt changes the stock and cannot be edited or deleted, so it is asked about once.
     if (!(await this.confirmModal_.open('receiving_save_confirm', { saveLabel: 'receiving_save' }))) return
+    // Plan 1050: the lines were collected before the question; an order that changed meanwhile is checked again first.
+    if (this.order_()?.updatedAt !== order.updatedAt) {
+      this.sayChanged_()
+      return
+    }
     const input: ReceivingInput = {
       orderId: order._id,
       lines,
       ...(this.note_().trim() && { note: this.note_().trim() }),
       ...(this.closeOrder_() && { closeOrder: true })
     }
+    this.holdReads_()
+    let changed: OrderReceipts | null = null
     try {
-      await this.saving.withSaving(() => this.service_.saveReceipt(input))
+      await this.saving.withSaving(async () => {
+        // The notice of a change may still be on its way, and old amounts would count the goods twice: ask the server.
+        const now = await this.service_.loadReceipts(order._id)
+        if (now.order.updatedAt !== order.updatedAt) changed = now
+        else await this.service_.saveReceipt(input)
+      })
     } catch {
       this.userMsg_.onSetErrorMsg(this.t_('save_failed'))
+      this.resumeReads_()
+      return
+    }
+    if (changed) {
+      if (!this.takeRemote_(changed)) this.sayChanged_()
+      this.resumeReads_()
       return
     }
     this.submitted_.set(true)
@@ -411,12 +527,14 @@ export class ReceivingPage {
 
   protected async markCredit(receipt: GoodsReceipt): Promise<void> {
     if (!this.canMoney_() || this.isSaving_()) return
+    this.holdReads_()
     try {
       const updated = await this.saving.withSaving(() => this.service_.markCreditReceived(receipt._id))
       this.receipts_.update((list) => list.map((r) => (r._id === updated._id ? updated : r)))
     } catch {
       this.userMsg_.onSetErrorMsg(this.t_('save_failed'))
     }
+    this.resumeReads_()
   }
 
   protected cancel(): void {

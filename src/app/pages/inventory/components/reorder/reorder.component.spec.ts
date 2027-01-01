@@ -7,6 +7,7 @@ import { TEST_LUCIDE_ICONS } from 'src/testing/test-lucide-icons'
 import type { Product } from '@models/product.model'
 import type { Supplier } from '@models/supplier.model'
 import type { NewPurchaseOrder, PurchaseOrder } from '@models/purchase-order.model'
+import { LIVE_DEBOUNCE_MS, routeLiveChange } from '@services/base-entity-data.service'
 import { KitchenStateService } from '@services/kitchen-state.service'
 import { LoggingService } from '@services/logging.service'
 import { PermissionService } from '@services/permission.service'
@@ -527,6 +528,91 @@ describe('ReorderComponent', () => {
       await settle()
       expect(q('reorder-empty')).not.toBeNull()
       expect(q('reorder-way')).not.toBeNull()
+    })
+  })
+
+  describe('a change in another window (plan 1050)', () => {
+    const partly = (updatedAt: number): PurchaseOrder =>
+      ({
+        _id: 'o1',
+        supplierId: 's1',
+        source: 'stock',
+        status: 'partially_received',
+        updatedAt,
+        lines: [{ productId: 'p1', name: 'קמח', unit: 'kg', buyQty: 6 }]
+      }) as unknown as PurchaseOrder
+    const receipt = (receivedQty: number) => ({ order: {}, receipts: [{ lines: [{ lineIndex: 0, receivedQty }] }] })
+    const page = () =>
+      fixture.componentInstance as unknown as {
+        remaining_(): ReadonlyMap<string, readonly number[]>
+        onHand_(): { baseQuantity: number }[]
+        stockState_(): string
+        loadStock(): Promise<void>
+        ordersState_(): string
+        edits_(): Record<string, number>
+        editQty(line: { productId: string }, raw: string): void
+      }
+    /** The first settle runs the effect, the second waits for its read. */
+    async function moveTo(updatedAt: number): Promise<void> {
+      orders.set([partly(updatedAt)])
+      await settle()
+      await settle()
+    }
+    async function notice(entity: string): Promise<void> {
+      routeLiveChange(entity, ['x'], 'update')
+      await new Promise((r) => setTimeout(r, LIVE_DEBOUNCE_MS + 50))
+      await settle()
+    }
+
+    it('reads the receipts again when a partly received order moves, once, and keeps the last ones on a failure', async () => {
+      twoSuppliers()
+      orders.set([partly(1)])
+      await setup([counted('p1', 1)], receipt(2))
+      expect(loadReceipts).toHaveBeenCalledTimes(1)
+      expect(page().remaining_().get('o1')).toEqual([4])
+      page().editQty({ productId: 'p1' }, '7')
+      loadReceipts.and.resolveTo(receipt(5))
+      await moveTo(2)
+      expect(loadReceipts).toHaveBeenCalledTimes(2)
+      expect(page().remaining_().get('o1')).toEqual([1])
+      expect(page().edits_()).toEqual({ p1: 7 })
+      loadReceipts.and.rejectWith(new Error('down'))
+      await moveTo(3)
+      expect(page().remaining_().get('o1')).toEqual([1])
+      expect(page().ordersState_()).toBe('ready')
+      loadReceipts.and.resolveTo(receipt(6))
+      await notice('goodsReceipts')
+      expect(page().remaining_().get('o1')).toEqual([0])
+    })
+
+    it('a notice that arrives while the stock still loads is read once it is ready', async () => {
+      twoSuppliers()
+      await setup([counted('p1', 1)])
+      let answer: (rows: unknown[]) => void = () => undefined
+      loadOnHand.and.callFake(() => new Promise((resolve) => (answer = resolve)))
+      loadOnHand.calls.reset()
+      const loading = page().loadStock()
+      await notice('stockCounts')
+      expect(loadOnHand).toHaveBeenCalledTimes(1)
+      loadOnHand.and.resolveTo([counted('p1', 5)])
+      answer([counted('p1', 1)])
+      await loading
+      await settle()
+      expect(loadOnHand).toHaveBeenCalledTimes(2)
+      expect(page().onHand_()[0].baseQuantity).toBe(5)
+    })
+
+    it('reads the stock again quietly and keeps the last amounts on a failure', async () => {
+      twoSuppliers()
+      await setup([counted('p1', 1)])
+      loadOnHand.and.resolveTo([counted('p1', 5)])
+      await notice('stockCounts')
+      expect(page().onHand_()[0].baseQuantity).toBe(5)
+      loadOnHand.and.rejectWith(new Error('down'))
+      await notice('wasteEntries')
+      expect(page().onHand_()[0].baseQuantity).toBe(5)
+      expect(page().stockState_()).toBe('ready')
+      expect(q('reorder-card')).not.toBeNull()
     })
   })
 })
