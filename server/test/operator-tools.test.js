@@ -73,6 +73,21 @@ describe('operator tools', () => {
     expect(ctx.api.get).toHaveBeenCalledWith('/data/products');
   });
 
+  it('finds an event by the name of its client', async () => {
+    const events = [
+      { _id: 'e1', name: 'מסיבת יום הולדת 40', clientId: 'c2', clientName: 'מיכל אברהמי', clientPhone: '050', stage: 'quote_sent' },
+      { _id: 'e2', name: 'חתונה', clientName: 'דנה לוי' },
+      { _id: 'e3', name: 'השקת מוצר' },
+    ];
+    const find = text => runTool('find_items', { type: 'menuEvents', text }, setup({ status: 200, body: events }));
+    expect(await find('מיכל אברהמי'))
+      .toEqual({ items: [{ _id: 'e1', name: 'מסיבת יום הולדת 40', clientName: 'מיכל אברהמי' }], matched: 1 });
+    expect((await find('השקת')).items).toEqual([{ _id: 'e3', name: 'השקת מוצר' }]);
+    // Any other type is still found by its own name only.
+    const quotes = setup({ status: 200, body: [{ _id: 'p1', nameHebrew: 'מלח', clientName: 'מיכל' }] });
+    expect((await runTool('find_items', { type: 'products', text: 'מיכל' }, quotes)).matched).toBe(0);
+  });
+
   it('gets one item without the tenant fields, with the id encoded', async () => {
     const ctx = setup({ status: 200, body: { _id: 'a/b', name: 'x', businessId: 'b', userId: 'u', schemaVersion: 2 } });
     expect(await runTool('get_item', { type: 'clients', id: 'a/b' }, ctx)).toEqual({ item: { _id: 'a/b', name: 'x' } });

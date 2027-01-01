@@ -94,6 +94,24 @@ describe('level 1', () => {
   });
 });
 
+describe('plan 1029: corrections', () => {
+  it('a correction wins over an older fact', async () => {
+    const { conversation } = await setup();
+    const fact = { businessId: 'b1', topic: 'hours', question: 'עד מתי פתוח?', status: 'approved', visibility: 'public' };
+    await db().collection('knowledgeItems').insertMany([
+      { ...fact, _id: 'k1', createdAt: 1, answer: 'עד 22:00', source: 'manual' },
+      { ...fact, _id: 'k2', createdAt: 2, answer: 'עד 23:00', source: 'correction' },
+    ]);
+    fetchMock.mockResolvedValue(modelAnswer(SMALL));
+    await turn(conversation);
+    const body = JSON.parse(fetchMock.mock.calls[0][1].body);
+    const lead = JSON.stringify(body.contents);
+    expect(lead).toContain('A: עד 23:00 (corrected by the business)');
+    expect(lead).not.toContain('עד 22:00 (corrected');
+    expect(JSON.stringify(body.system_instruction)).toContain('When two facts disagree, the one marked (corrected by the business) wins');
+  });
+});
+
 describe('plan 753: the lease of a turn', () => {
   it('after a turn the stored conversation has no run field and passes its schema', async () => {
     const { conversationSchema } = require('../generated/schemas/entities/conversation.schema');
@@ -976,7 +994,40 @@ describe('plan 752: every turn leaves a run record', () => {
     await turn(conversation);
     const run = await oneRun();
     expect(run).toMatchObject({ outcome: 'handover', reason: 'model' });
-    expect(stepOf(run, 'guardrails').status).toBe('stopped');
+    expect(statusOf(run, 'ai', 'guardrails')).toEqual(['stopped', 'skipped']);
+  });
+
+  it('a handover keeps its reason', async () => {
+    const { conversation } = await setup();
+    const handoffReason = 'שעת הסגירה לא מופיעה במידע שיש לי';
+    fetchMock.mockResolvedValue(modelAnswer({ ...SMALL, handoff: true, handoffKind: 'not_in_facts', handoffReason }));
+    await turn(conversation);
+    const run = await oneRun();
+    expect(run).toMatchObject({ outcome: 'handover', reason: 'model' });
+    expect(stepOf(run, 'ai')).toMatchObject({ status: 'stopped', out: { handoffKind: 'not_in_facts', handoffReason } });
+    expect(stepOf(run, 'guardrails').status).toBe('skipped');
+    expect(JSON.stringify(logs.records)).not.toContain(handoffReason);
+  });
+
+  for (const handoffKind of [undefined, 'brand_new', 7]) {
+    it(`an unknown or missing kind is no error (${handoffKind})`, async () => {
+      const { conversation } = await setup();
+      fetchMock.mockResolvedValue(modelAnswer({ ...SMALL, handoff: true, handoffKind }));
+      await turn(conversation);
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+      const run = await oneRun();
+      expect(run).toMatchObject({ outcome: 'handover', reason: 'model' });
+      expect(stepOf(run, 'ai').out.handoffKind).toBe('other');
+      expect((await conv(conversation._id)).status).toBe('human');
+    });
+  }
+
+  it('a handover reason that is too long is cut, and the turn still hands over', async () => {
+    const { conversation } = await setup();
+    fetchMock.mockResolvedValue(modelAnswer({ ...SMALL, handoff: true, handoffReason: 'א'.repeat(300) }));
+    await turn(conversation);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(stepOf(await oneRun(), 'ai').out.handoffReason).toBe('א'.repeat(200));
   });
 
   it('a 503 answer on every call: failed, busy, the AI step stopped and a holding message', async () => {

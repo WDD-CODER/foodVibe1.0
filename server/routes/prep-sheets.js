@@ -16,6 +16,7 @@ const { assertCan } = require('../utils/permissions')
 const { actorOf } = require('../utils/actor')
 const { newId } = require('../utils/id')
 const { LIVE } = require('../jobs/purge-deleted')
+const { publishAfterWrite } = require('../services/live-bus')
 const {
   PREP_SHEET_LIST_MAX,
   PREP_SHEET_RANGE_DAYS_MAX,
@@ -33,6 +34,13 @@ const TICK_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000
 const router = Router()
 
 router.use(verifyToken, requireModule('events'))
+
+// Plan 1050: a notice after each save, tick and delete (a save names the sheet, not the event in its path).
+router.use(publishAfterWrite((path, req, body) => ({
+  entity: TYPE,
+  ids: [path.startsWith('/event/') ? body?._id : path.split('/').filter(Boolean)[0]],
+  kind: req.method === 'DELETE' ? 'delete' : 'update',
+})))
 
 const col = () => mongoose.connection.db.collection(TYPE)
 

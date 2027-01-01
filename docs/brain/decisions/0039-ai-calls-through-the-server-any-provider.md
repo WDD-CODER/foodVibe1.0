@@ -23,6 +23,11 @@ never holds an AI key.
 - Three settings choose the provider: `AI_PROVIDER` (default `gemini`), `AI_API_KEY`, `AI_MODELS`. Only
   `server/services/ai/provider-config.js` reads them. For `gemini` the older `GEMINI_API_KEY` and `GEMINI_MODELS` still
   count, so the live server needs no change. An unknown provider turns AI off: no call is made.
+- A second provider is optional: `AI_FALLBACK_PROVIDER`, `AI_FALLBACK_API_KEY`, `AI_FALLBACK_MODELS` (plan 1026). It answers
+  what the main provider cannot do, and answers once when the main one is unreachable, too slow, over its own limit,
+  failing (5xx) or refusing the server's key or credit. Never after a bad request, a refusal of the content or the
+  business's own cap. An operator turn moves whole: two providers never answer inside one turn. The capabilities the
+  browser gets are what either of them can do.
 - Routes and services speak the neutral request and answer of `server/services/ai/neutral.js`.
 - One caller, `callAi` in `server/services/ai/ai-client.js`, keeps the model chain, quotas, retries, fallback, caps,
   allowance and ledger for every provider.

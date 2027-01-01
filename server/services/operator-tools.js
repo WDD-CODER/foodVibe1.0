@@ -9,7 +9,7 @@ const {
   OPERATOR_READ_TYPES, OPERATOR_FIND_MAX, OPERATOR_RESULT_MAX_CHARS,
   findItemsArgsSchema, getItemArgsSchema, countItemsArgsSchema,
 } = require('../generated/schemas/ai-operator.schema');
-const { entityInfo, summaryFields } = require('../operator/registry');
+const { entityInfo, summaryFields, searchFields } = require('../operator/registry');
 const defaultPolicy = require('../operator/policy');
 
 const FIND_DEFAULT = 10;
@@ -48,7 +48,7 @@ async function findItems({ type, text, limit = FIND_DEFAULT }, api) {
   const nameOf = doc => String((field && doc[field]) ?? '');
   const wanted = (text ?? '').toLowerCase();
   const matched = docs
-    .filter(doc => !wanted || nameOf(doc).toLowerCase().includes(wanted))
+    .filter(doc => !wanted || searchFields(type).some(one => String(doc[one] ?? '').toLowerCase().includes(wanted)))
     .sort((a, b) => nameOf(a).localeCompare(nameOf(b), 'he'));
   return { status, result: { items: matched.slice(0, limit).map(doc => rowOf(type, doc)), matched: matched.length } };
 }
@@ -80,13 +80,13 @@ const typeParameter = {
 const TOOLS = Object.freeze([
   {
     name: 'find_items',
-    description: 'Returns short rows (id, name and a few fields) of the items of one type whose name contains the text, and how many matched. '
+    description: 'Returns short rows (id, name and a few fields) of the items of one type whose name contains the text, and how many matched; an event is found by the name of its client too. '
       + 'Use it to find out whether an item exists or to get its id.',
     parameters: {
       type: 'object',
       properties: {
         type: typeParameter,
-        text: { type: 'string', description: 'Part of the name of the item, as it would be stored. Leave out to list all.' },
+        text: { type: 'string', description: 'Part of the name of the item, as it would be stored; for an event, or of its client. Leave out to list all.' },
         limit: { type: 'integer', description: 'How many rows to return, 1 to ' + OPERATOR_FIND_MAX + '. ' + FIND_DEFAULT + ' when left out.' },
       },
       required: ['type'],

@@ -39,6 +39,8 @@ describe('StockCountComponent', () => {
   let onSetWarningMsg: jasmine.Spy
   let logError: jasmine.Spy
   let navigate: jasmine.Spy
+  /** Plan 1039: the shared question; every test answers yes unless it says otherwise. */
+  let confirmOpen: jasmine.Spy
   let past: jasmine.SpyObj<PastCountsService>
   let saveProduct: jasmine.Spy
   let openUnitCreator: jasmine.Spy
@@ -108,6 +110,7 @@ describe('StockCountComponent', () => {
       ]
     })
     TestBed.inject(Router).navigate = navigate
+    confirmOpen = spyOn(TestBed.inject(ConfirmModalService), 'open').and.resolveTo(true)
     fixture = TestBed.createComponent(StockCountComponent)
     // Plan 655: the width is the test's choice, not the test browser's window: desktop unless a case asks for narrow.
     ;(fixture.componentInstance as unknown as { narrow_: { set(v: boolean): void } }).narrow_.set(narrowMode)
@@ -652,6 +655,27 @@ describe('StockCountComponent', () => {
     expect(btn('stk-finalize').getAttribute('aria-disabled')).toBeNull()
   })
 
+  describe('?view= (plan 1038)', () => {
+    afterEach(() => (query = {}))
+
+    it('opens on the below-minimum view', async () => {
+      query = { view: 'below' }
+      await setup()
+      expect(btn('stk-tab-below').classList).toContain('active')
+    })
+
+    for (const [name, value] of [
+      ['no view', {}],
+      ['another value', { view: 'other' }]
+    ] as [string, Record<string, string>][]) {
+      it(`opens on the sheet with ${name}`, async () => {
+        query = value
+        await setup()
+        expect(btn('stk-tab-below').classList).not.toContain('active')
+      })
+    }
+  })
+
   it('finalises: saves, closes, empties the sheet and switches to below minimum', async () => {
     await setup()
     comp().setAmount(product('a', 'אורז'), 1)
@@ -662,6 +686,31 @@ describe('StockCountComponent', () => {
     expect(onSetSuccessMsg).toHaveBeenCalledWith('stk_finalized')
     expect(service.loadOnHand).toHaveBeenCalledTimes(2)
     expect(btn('stk-tab-below').classList).toContain('active')
+  })
+
+  it('plan 1039: finishing asks once, and a yes closes the count once', async () => {
+    await setup()
+    comp().setAmount(product('a', 'אורז'), 1)
+    await settle()
+    btn('stk-finalize').click()
+    await settle()
+    expect(confirmOpen).toHaveBeenCalledOnceWith('stk_finalize_confirm', { saveLabel: 'stk_finalize' })
+    expect(service.finalize).toHaveBeenCalledOnceWith('c1')
+  })
+
+  it('plan 1039: a no sends nothing and keeps the sheet with its typed amounts', async () => {
+    await setup()
+    confirmOpen.and.resolveTo(false)
+    comp().setAmount(product('a', 'אורז'), 7)
+    await settle()
+    btn('stk-finalize').click()
+    await settle()
+    expect(confirmOpen).toHaveBeenCalledTimes(1)
+    expect(service.saveDraft).not.toHaveBeenCalled()
+    expect(service.finalize).not.toHaveBeenCalled()
+    expect(btn('stk-tab-sheet').classList).toContain('active')
+    expect(chipOf(rows()[0]).checked).toBeTrue()
+    expect(rows()[0].querySelector<HTMLInputElement>('app-counter input')!.value).toBe('7')
   })
 
   it('continues the open draft: its lines fill the rows and the next save is a PUT', async () => {
@@ -1852,7 +1901,7 @@ describe('StockCountComponent', () => {
         role = 'owner'
         areas = [fridge]
         await setup()
-        const open = spyOn(TestBed.inject(ConfirmModalService), 'open').and.resolveTo(leave)
+        confirmOpen.and.callFake((key: string) => Promise.resolve(key === 'stk_finalize_confirm' || leave))
         await chooseFridge()
         comp().setAmount(product('a', 'אורז'), 3)
         btn('stk-area-edit').click()
@@ -1861,7 +1910,9 @@ describe('StockCountComponent', () => {
         await settle()
         btn('stk-finalize').click()
         await settle()
-        expect(open).toHaveBeenCalledTimes(1)
+        expect(confirmOpen.calls.argsFor(0)[0]).not.toBe('stk_finalize_confirm')
+        expect(confirmOpen.calls.allArgs().filter(([key]) => key === 'stk_finalize_confirm').length).toBe(leave ? 1 : 0)
+        expect(confirmOpen).toHaveBeenCalledTimes(leave ? 2 : 1)
         expect(service.finalize).toHaveBeenCalledTimes(leave ? 1 : 0)
         expect(editor() === null).toBe(leave)
       })

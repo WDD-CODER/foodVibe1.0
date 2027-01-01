@@ -18,7 +18,7 @@ Where the kitchen counts what is really on the shelves. A person comes here at t
 
 | Feature | What it does | Who sees it | In the tour |
 | --- | --- | --- | --- |
-| "סיום ספירה" | Closes the count: the stock of the counted products is set to the typed amounts. No confirmation window. Blocked while nothing is counted, a row waits for a unit, the date is invalid or changes were not sent yet | all | yes |
+| "סיום ספירה" | Closes the count: the stock of the counted products is set to the typed amounts. Asks once before closing. Blocked while nothing is counted, a row waits for a unit, the date is invalid or changes were not sent yet | all | yes |
 | "מלאי תיאורטי מול בפועל" | Opens the variance screen | all | obvious |
 | Date field | The day of the count; a future date is pulled back to today | all | obvious |
 | "דף ספירה" tab | The products with an amount, unit and "נספר" mark per row | all | obvious |

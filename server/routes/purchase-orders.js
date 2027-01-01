@@ -16,12 +16,17 @@ const { orderQtyText } = require('../utils/order-text')
 const { hasRealEmail } = require('../utils/user-email')
 const { LIVE } = require('../jobs/purge-deleted')
 const mail = require('../services/mail')
+const { publishAfterWrite } = require('../services/live-bus')
 const User = require('../models/user.model')
 
 const TYPE = 'purchaseOrders'
 const EMAIL_SHAPE = /^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/
 const SAME_ORDER_GAP_MS = 60 * 1000
 const router = Router()
+
+// Plan 1050: a notice only when the mail went out and the order changed (an unsent mail answers 200 with no order).
+router.use(publishAfterWrite((path, req, body) =>
+  body?.order ? { entity: TYPE, ids: [path.split('/').filter(Boolean)[0]], kind: 'update' } : null))
 
 /** Hebrew texts of the mail. */
 const TEXT = {

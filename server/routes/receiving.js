@@ -15,6 +15,7 @@ const { actorOf } = require('../utils/actor')
 const { newId } = require('../utils/id')
 const { loadUnitRates } = require('../utils/unit-rates')
 const { recordMovements, movementsFromReceipt } = require('../utils/stock-ledger')
+const { publishAfterWrite } = require('../services/live-bus')
 const { toBase } =require('../generated/schemas/units/to-base')
 const {
   receivingInputSchema, deriveLineOutcome, remainingByLine, receivingUnitOf,
@@ -25,6 +26,14 @@ const ORDERS = 'purchaseOrders'
 const RECEIVABLE = ['sent', 'partially_received']
 const router = Router()
 router.use(dataWriteLimiter)
+
+// Plan 1050: a notice after each write; a new receipt also moves its order's status.
+router.use(publishAfterWrite((path, req, body) => {
+  const id = path.split('/').filter(Boolean)[0]
+  return id
+    ? { entity: TYPE, ids: [id], kind: 'update' }
+    : [{ entity: TYPE, ids: [body?.receipt?._id], kind: 'create' }, { entity: ORDERS, ids: [req.body?.orderId], kind: 'update' }]
+}))
 
 const db = () => mongoose.connection.db
 const round = (n, digits = 6) => Math.round(n * 10 ** digits) / 10 ** digits

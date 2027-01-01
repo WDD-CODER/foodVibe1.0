@@ -10,6 +10,7 @@ import { TEST_LUCIDE_ICONS } from 'src/testing/test-lucide-icons'
 import type { Product } from '@models/product.model'
 import type { Recipe } from '@models/recipe.model'
 import type { WasteEntry } from '@schemas/entities/waste-entry.schema'
+import { LIVE_DEBOUNCE_MS, routeLiveChange } from '@services/base-entity-data.service'
 import { ConfirmModalService } from '@services/confirm-modal.service'
 import { KitchenStateService } from '@services/kitchen-state.service'
 import { LoggingService } from '@services/logging.service'
@@ -438,5 +439,89 @@ describe('WasteComponent', () => {
     const chipGap = chip.getBoundingClientRect().top - labelBottom(group)
     const noteGap = note.getBoundingClientRect().top - labelBottom(note)
     expect(Math.abs(chipGap - noteGap)).toBeLessThanOrEqual(1)
+  })
+
+  describe('a change in another window (plan 1050)', () => {
+    const page = () =>
+      fixture.componentInstance as unknown as {
+        note_: { (): string; set(v: string): void }
+        entries_(): WasteEntry[]
+        loadState_(): string
+        load(): Promise<void>
+        save(): Promise<void>
+        cancel(e: WasteEntry): Promise<void>
+      }
+    const ids = (): string[] =>
+      page()
+        .entries_()
+        .map((e) => e._id)
+    async function notice(): Promise<void> {
+      routeLiveChange('wasteEntries', ['x'], 'create')
+      await new Promise((r) => setTimeout(r, LIVE_DEBOUNCE_MS + 50))
+      await settle()
+    }
+
+    it('lists the new entry with no loader and keeps the typed form; a failed read keeps the list', async () => {
+      await setup('owner', [stored('a')])
+      await fill('p1')
+      page().note_.set('מגש')
+      service.load.and.resolveTo([stored('b'), stored('a')])
+      await notice()
+      expect(ids()).toEqual(['b', 'a'])
+      expect(page().note_()).toBe('מגש')
+      expect(amount().value()).toBe(2)
+      service.load.and.rejectWith(new Error('down'))
+      await notice()
+      expect(ids()).toEqual(['b', 'a'])
+      expect(page().loadState_()).toBe('ready')
+    })
+
+    it('a notice that arrives while the page still loads is read once the page is ready', async () => {
+      await setup('owner', [])
+      let answer: (list: WasteEntry[]) => void = () => undefined
+      service.load.and.callFake(() => new Promise<WasteEntry[]>((resolve) => (answer = resolve)))
+      service.load.calls.reset()
+      const loading = page().load()
+      await notice()
+      expect(service.load).toHaveBeenCalledTimes(1)
+      service.load.and.resolveTo([stored('b')])
+      answer([])
+      await loading
+      await settle()
+      expect(service.load).toHaveBeenCalledTimes(2)
+      expect(ids()).toEqual(['b'])
+    })
+
+    it('an own save is listed once, also when the refresh brought it first', async () => {
+      await setup('owner', [])
+      await fill('p1')
+      let saved: (e: WasteEntry) => void = () => undefined
+      service.create.and.callFake(() => new Promise<WasteEntry>((resolve) => (saved = resolve)))
+      const saving = page().save()
+      service.load.calls.reset()
+      service.load.and.resolveTo([stored('new')])
+      await notice()
+      expect(service.load).not.toHaveBeenCalled()
+      saved(stored('new'))
+      await saving
+      await settle()
+      expect(service.load).toHaveBeenCalledTimes(1)
+      expect(ids()).toEqual(['new'])
+    })
+
+    it('a read that began before an own cancel does not bring the entry back', async () => {
+      await setup('owner', [stored('a')])
+      const answers: ((list: WasteEntry[]) => void)[] = []
+      service.load.and.callFake(() => new Promise<WasteEntry[]>((resolve) => answers.push(resolve)))
+      routeLiveChange('wasteEntries', ['x'], 'create')
+      await new Promise((r) => setTimeout(r, LIVE_DEBOUNCE_MS + 50))
+      await page().cancel(stored('a'))
+      answers[0]([stored('a')])
+      await new Promise((r) => setTimeout(r))
+      expect(ids()).toEqual([])
+      answers[1]([])
+      await settle()
+      expect(ids()).toEqual([])
+    })
   })
 })

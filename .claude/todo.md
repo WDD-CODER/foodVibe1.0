@@ -272,38 +272,6 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 - [ ] Uptime: start a missed nightly backup by itself when the newest one is older than 26 h (the one piece of closed #767 not on main; code on branch fix/uptime-quiet-hours-backup-selfheal)
 - [ ] Stop wt-1's servers (served orch/style-fixes-1) and remove ../foodVibe1.0-orch-merge-style-fixes-1 once the grade above is done
 
-### Plan 1021 — An OpenAI-style provider is registered as a skeleton, ready to be filled in later
-- [ ] A1: Register an OpenAI-style provider as a skeleton that refuses honestly
-- [ ] A2: Test the skeleton and note it
-
-### Plan 1026 — A second AI provider answers when the main one cannot do a feature or is down
-- [ ] A1: Let a business name a second AI provider and its key
-- [ ] A2: Send a feature the main provider cannot do to the fallback, and report the union of what both can do
-- [ ] A3: Answer from the fallback once when the main provider errors, times out or hits its own limit
-- [ ] A4: Restart a whole assistant turn on the fallback so providers never mix inside one turn
-- [ ] A5: Record which provider answered, count both under one monthly cap, and show a small note in the widget
-- [ ] A6: Tests with fake providers for every rule above, and the written settings
-
-### Plan 1027 — The assistant records waste and moves an event to its next stage
-- [ ] A1: Teach the server the two new actions: what each needs, who may, and which route does it
-- [ ] A2: Let the assistant prepare them, alone or several on one card
-- [ ] A3: Write them after the confirm, checked again from the start
-- [ ] A4: Stop "undo that" from undoing an older change after one of these
-- [ ] A5: Show both on the card in Hebrew and never call them sent
-- [ ] A6: Change the two skills from "I cannot yet" to doing it
-- [ ] A7: Test the rules, the card and the Hebrew requests
-- [ ] A8: Record what the assistant can do now
-
-### Plan 1029 — A corrected assistant answer is used at once, and a handover says why
-- [ ] A1: Make an owner's correction live at once, in the owner's own words
-- [ ] A2: Let a correction win over an older fact that says otherwise
-- [ ] A3: Have the AI say in one word and one sentence why it hands over
-- [ ] A4: Record a handover the AI asked for as the AI's own step
-- [ ] A5: Tell the owner in one sentence why, with a link when information is missing
-- [ ] A6: Tell the person who corrected whether the assistant already uses it
-- [ ] A7: Keep the inbox filter when a chat is opened
-- [ ] A8: Prove it on the page and in the maps
-
 ### Plan 1035 — First-visit tours of the weekly and set-up pages
 - [ ] A1: Anchors of the first pages
 - [ ] A2: Anchors of the other pages
@@ -315,22 +283,6 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 - [ ] A2: Anchors of the other pages
 - [ ] A3: Switch the tours on
 - [ ] A4: The `[ui]` tests
-
-### Plan 1038 — The dashboard's low stock number is real, and price rises show to every business
-- [ ] A1: Count on the low stock tile only the products that are under their minimum on the shelf
-- [ ] A2: Let a link open the stock count screen straight on the products under their minimum
-- [ ] A3: Remove the list that called every product with a minimum low stock
-- [ ] A4: Show the price rises card to every business, not only to those with the bookings desk
-- [ ] A5: Make the dashboard's guide page say what the tile and the card now do
-
-### Plan 1039 — Ask before a stock count is closed, and say plainly that a client merge is final
-- [ ] A1: Ask once before a stock count is closed, because a closed count cannot be changed
-- [ ] A2: Tell the truth in the merge question: the client is deleted and cannot be restored
-- [ ] A3: Make the guide pages of both screens match
-
-### Plan 1040 — The client quote panel shows only to the owner, who alone may use it
-- [ ] A1: Render the quote panel only for the owner, the one role the server lets use it
-- [ ] A2: Correct the event guide page: the quote panel belongs to the owner alone
 
 ### Plan 1041 — One shared rows piece: the values sit beside the name, first on two dashboard cards
 - [ ] A1: Add the shared rows classes, so a name and its values are drawn one way everywhere
@@ -366,3 +318,36 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 - [ ] A6: Keep the invoice batch controls beside their headings
 - [ ] A7: Keep the assistant steps from spreading across the screen
 - [ ] A8: Keep the inbox booking details beside the client
+
+### Plan 1045 — Dashboard cards share lines, phone values are boxed, and the client page follows the detail-page rule
+- [ ] A1: Box every value of a row on a phone
+- [ ] A2: Let a rows card fill its place
+- [ ] A3: Make dashboard cards share lines and stretch the lonely one
+- [ ] A4: Rebuild the client page on the detail-page rule
+
+### Plan 1046 — Fix the four row layout faults the walk found on the new rows screens
+- [ ] B1: Put each AI example's button right after its text
+- [ ] B2: Hide the price label when a reorder line has no price
+- [ ] B3: Line up the stock count total row on a phone
+- [ ] B4: Keep each event's date and guest count beside its name
+
+### Plan 1047 — The dashboard, the client page and the shared rows look right at every screen width
+- [ ] A1: Give every dashboard card its place on one grid with one gap
+- [ ] A2: Leave no hole when a dashboard card is missing
+- [ ] A3: Make the numbers and event panels follow the same grid
+- [ ] A4: Fill the checklist and week cards with their content
+- [ ] A5: Spread a rows table over its whole card and even out the phone boxes
+- [ ] A6: Give the client page its side margins and the approved panels
+- [ ] A7: Make the supplier order cards equally wide and centred
+- [ ] A8: Prove the layout at seven widths and update the guides
+
+### Plan 1049 — Supplier order fields, the diagnosis link and the production unit cards look like the rest
+- [ ] C1: Make the order quantity look like a field, with its unit beside it
+- [ ] C2: Give a row name that is a link the app's colour
+- [ ] C3: Make the production unit cards equally wide in one centred column
+- [ ] C4: Show the price rises card to every business, as main does
+- [ ] C5: Let the client page check accept the app's real phone margin
+
+### Plan 1052 — Every number field selects its whole number on the first click
+- [ ] D1: Select the whole number on the first click into every number field in the app
+- [ ] D2: Change the mark on a changed order quantity to the word the Human chose

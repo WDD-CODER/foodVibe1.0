@@ -17,7 +17,7 @@ const { RAW_MAX } = require('../../services/frontdesk-runs');
 const { performance } = require('node:perf_hooks');
 const { extractJsonPayload } = require('../../services/ai-recipe-helpers');
 const { scopeFilter } = require('../../utils/business-scope');
-const { assertCan } = require('../../utils/permissions');
+const { assertCan, can } = require('../../utils/permissions');
 const { turnAnswerSchema } = require('../../generated/schemas/front-desk/turn-answer.schema');
 const { runTurn } = require('../../services/frontdesk-turn');
 const { knowledgeImportItemSchema } = require('../../generated/schemas/entities');
@@ -121,6 +121,8 @@ router.post('/suggest', verifyToken, requireModule('frontdesk'), suggestLimiter,
 
 const FIX_ISSUES = ['wrong_info', 'missing_info', 'outdated', 'misunderstood', 'other'];
 const FIX_ANSWER_MAX = 1200;
+/** What the model gives for a correction; an answer it writes anyway is dropped (plan 1029). */
+const correctionDraftSchema = knowledgeImportItemSchema.omit({ answer: true }).strip();
 const nonEmpty = v => typeof v === 'string' && v.length > 0;
 
 const fixLimiter = createRateLimiter({
@@ -130,7 +132,10 @@ const fixLimiter = createRateLimiter({
   message: 'Too many corrections, please try again later',
 });
 
-/** Plan 682 (R-14): a member's correction of a wrong assistant message becomes one draft knowledge item. */
+/**
+ * Plan 682 (R-14): a member's correction of a wrong assistant message becomes one knowledge item. Plan 1029: in the
+ * typed words, and live at once when the member may write business information; a staff correction waits as a draft.
+ */
 router.post('/fix', verifyToken, requireModule('frontdesk'), fixLimiter, async (req, res) => {
   const { conversationId, messageId, issue } = req.body || {};
   const answer = typeof req.body?.answer === 'string' ? req.body.answer.trim() : '';
@@ -163,25 +168,26 @@ router.post('/fix', verifyToken, requireModule('frontdesk'), fixLimiter, async (
       });
       if (call.kind === 'ok') {
         const payload = extractJsonPayload(call.answer.text);
-        const parsed = payload.error ? null : knowledgeImportItemSchema.safeParse(payload.value);
+        const parsed = payload.error ? null : correctionDraftSchema.safeParse(payload.value);
         if (parsed && parsed.success) fields = parsed.data;
       }
     }
     const drafted = !!fields;
-    if (!fields) fields = { topic: 'faq', question: (guestText || answer).slice(0, 200), answer };
+    if (!fields) fields = { topic: 'faq', question: (guestText || answer).slice(0, 200) };
+    const status = can(req.user, 'create', { type: 'knowledgeItems' }).ok ? 'approved' : 'draft';
 
     const now = Date.now();
     const item = {
       _id: newId(), schemaVersion: 2, businessId: req.user.businessId, createdBy: req.user.userId,
       createdAt: now, updatedAt: now,
-      topic: fields.topic, question: fields.question, answer: fields.answer,
+      topic: fields.topic, question: fields.question, answer,
       ...(fields.variations && fields.variations.length ? { variations: fields.variations } : {}),
-      status: 'draft', source: 'correction', visibility: 'public',
+      status, source: 'correction', visibility: 'public',
     };
     if (!checkStoredDoc('knowledgeItems', item).ok) return badRequest(res, 'Validation failed');
     await db.collection('knowledgeItems').insertOne(item);
     req.log.info({
-      event: 'frontdesk.fix', issue, drafted, conversationId, messageId,
+      event: 'frontdesk.fix', issue, drafted, status, conversationId, messageId,
       answerLength: answer.length, questionLength: item.question.length,
     });
     return res.json({ item, drafted });

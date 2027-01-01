@@ -6,6 +6,7 @@
 const { LIVE } = require('../jobs/purge-deleted')
 const { sendOut } = require('./outbound')
 const { moveBookingStatus } = require('./table-bookings')
+const liveBus = require('./live-bus')
 const { tableServiceOf } = require('../generated/schemas/front-desk/table-service')
 const { templateMessage } = require('../generated/schemas/front-desk/message-templates')
 
@@ -38,6 +39,7 @@ async function confirm(db, { conversation, token, at }) {
     { $set: { guestConfirmedAt: at, updatedAt: at } },
   )
   if (!r.modifiedCount) return
+  liveBus.publish(booking.businessId, { entity: 'bookings', ids: [booking._id], kind: 'update' }, '')
   await sendOut(db, conversation, template('booking_confirmed', {
     name: booking.guestName, date: booking.date, time: booking.time, partySize: booking.partySize,
   }), 'server', { now: at })
@@ -53,6 +55,8 @@ async function cancel(db, { conversation, token, at }) {
     businessId: booking.businessId, id: booking._id, status: 'cancelled', by: 'guest', byName: '', via: 'guest', now: at,
   })
   if (!moved.ok) return toHuman(db, conversation, at)
+  liveBus.publish(booking.businessId, { entity: 'bookings', ids: [booking._id], kind: 'update' }, '')
+  if (booking.requestId) liveBus.publish(booking.businessId, { entity: 'requests', ids: [], kind: 'update' }, '')
   await sendOut(db, conversation, template('booking_cancelled', {
     name: booking.guestName, date: booking.date, time: booking.time,
   }), 'server', { now: at })

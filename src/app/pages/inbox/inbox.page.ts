@@ -12,7 +12,7 @@ import {
 } from '@angular/core'
 import { HttpClient } from '@angular/common/http'
 import { toSignal } from '@angular/core/rxjs-interop'
-import { ActivatedRoute, Router, RouterLink } from '@angular/router'
+import { ActivatedRoute, ParamMap, Router, RouterLink } from '@angular/router'
 import { LucideAngularModule } from 'lucide-angular'
 import { firstValueFrom } from 'rxjs'
 import { environment } from '../../../environments/environment'
@@ -41,6 +41,8 @@ import { ScrollAreaComponent } from 'src/app/shared/scroll-area/scroll-area.comp
 
 export type InboxFilter = 'all' | 'mine' | 'bot' | 'test'
 const FILTERS: readonly InboxFilter[] = ['all', 'mine', 'bot', 'test']
+/** Plan 1029: the filter in the address (`?filter=test`); anything unknown is "all". */
+const filterOf = (query: ParamMap): InboxFilter => FILTERS.find((f) => f === query.get('filter')) ?? 'all'
 const LIST_REFRESH_MS = 30_000
 const THREAD_REFRESH_MS = 10_000
 const TIME_ZONE = 'Asia/Jerusalem'
@@ -94,7 +96,10 @@ export class InboxPage {
   private readonly zone = inject(NgZone)
 
   protected readonly filters = FILTERS
-  protected readonly filter_ = signal<InboxFilter>('all')
+  private readonly query_ = toSignal(this.route.queryParamMap, { initialValue: this.route.snapshot.queryParamMap })
+  protected readonly filter_ = signal<InboxFilter>(filterOf(this.query_()))
+  /** What every link inside the inbox carries, so that the filter survives opening a chat and going back. */
+  protected readonly filterQuery_ = computed(() => (this.filter_() === 'all' ? null : { filter: this.filter_() }))
   private readonly params_ = toSignal(this.route.paramMap, { initialValue: this.route.snapshot.paramMap })
   protected readonly id_ = computed(() => this.params_().get('id'))
   protected readonly thread_ = this.data.thread_
@@ -211,7 +216,13 @@ export class InboxPage {
 
   constructor() {
     void this.badge.refresh(true)
+    if (this.filter_() === 'test') this.reloadList()
     void this.requests.ensureLoaded()
+
+    effect(() => {
+      const filter = filterOf(this.query_())
+      untracked(() => this.applyFilter(filter))
+    })
 
     effect(() => {
       const id = this.id_()
@@ -221,7 +232,7 @@ export class InboxPage {
         this.sgState_.set('idle')
         this.sgError_.set(null)
         this.fixing_.set(null)
-        if (id) void this.openThread(id)
+        if (id) void this.openThread(id).then(() => this.showTestFilter(id))
         else this.data.closeThread()
       })
     })
@@ -242,6 +253,19 @@ export class InboxPage {
   }
 
   protected setFilter(filter: InboxFilter): void {
+    if (this.filter_() === filter) return
+    this.applyFilter(filter)
+    const id = this.id_()
+    void this.router.navigate(id ? ['/inbox', id] : ['/inbox'], { queryParams: this.filterQuery_(), replaceUrl: true })
+  }
+
+  /** A test chat is hidden under every other filter: opened without one (from the simulator) it selects "בדיקה". */
+  private showTestFilter(id: string): void {
+    const open = this.current_()?.conversation
+    if (open?._id === id && open.test) this.setFilter('test')
+  }
+
+  private applyFilter(filter: InboxFilter): void {
     if (this.filter_() === filter) return
     const wasTest = this.filter_() === 'test'
     this.filter_.set(filter)
@@ -344,9 +368,10 @@ export class InboxPage {
     this.fixing_.set(null)
   }
 
-  protected fixSaved(drafted: boolean): void {
+  protected fixSaved(saved: { drafted: boolean; live: boolean }): void {
     this.fixing_.set(null)
-    this.userMsg.onSetSuccessMsg(this.translation.translate(drafted ? 'ibx_fix_saved' : 'ibx_fix_saved_plain'))
+    const draftKey = saved.drafted ? 'ibx_fix_saved' : 'ibx_fix_saved_plain'
+    this.userMsg.onSetSuccessMsg(this.translation.translate(saved.live ? 'ibx_fix_live' : draftKey))
   }
 
   private hideSuggestion(id = this.id_(), text = this.sgText_()): void {
@@ -365,7 +390,7 @@ export class InboxPage {
 
   protected async closeConversation(): Promise<void> {
     const res = await this.runAction(this.data.close(this.id_() ?? ''))
-    if (res) await this.router.navigate(['/inbox'])
+    if (res) await this.router.navigate(['/inbox'], { queryParams: this.filterQuery_() })
   }
 
   protected actionFailed(): void {
@@ -375,7 +400,7 @@ export class InboxPage {
 
   protected closedMeanwhile(): void {
     this.userMsg.onSetErrorMsg(this.translation.translate('ibx_closed_meanwhile'))
-    void this.router.navigate(['/inbox'])
+    void this.router.navigate(['/inbox'], { queryParams: this.filterQuery_() })
     this.reloadList()
   }
 

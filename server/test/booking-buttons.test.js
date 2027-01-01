@@ -4,6 +4,7 @@
 const { buildTestApp, teardownTestApp, testDb } = require('./helpers/app')
 const { seedBusiness, NOW } = require('./helpers/conversation-fixtures')
 const { handleInbound, setTurnHandler, setWaitForTest, resetInboundForTest } = require('../services/inbound')
+const liveBus = require('../services/live-bus')
 
 beforeAll(async () => { await buildTestApp() }, 60000)
 afterAll(async () => { await teardownTestApp() })
@@ -20,6 +21,8 @@ const say = (waId = WA) => handleInbound(db(), { businessId: 'b1', channel: 'sim
 const templates = name => col('messages').find({ 'template.name': name }).toArray()
 const token = id => id.padEnd(32, 'T')
 let turn
+let publish
+const bookingNotice = id => ['b1', { entity: 'bookings', ids: [id], kind: 'update' }, '']
 
 async function seedBooking(id, clientId, startAt) {
   await col('bookings').insertOne({
@@ -38,6 +41,7 @@ beforeEach(async () => {
   await seedBusiness(db())
   resetInboundForTest()
   setWaitForTest(async () => {})
+  publish = vi.spyOn(liveBus, 'publish').mockClear()
   turn = vi.fn(async () => {})
   setTurnHandler(turn)
 })
@@ -63,6 +67,7 @@ describe('Confirm', () => {
     expect((await col('bookings').findOne({ _id: 'bk1' })).guestConfirmedAt).toBe(first)
     expect(await templates('booking_confirmed')).toHaveLength(1)
     expect(turn).not.toHaveBeenCalled()
+    expect(publish.mock.calls).toEqual([bookingNotice('bk1')])
   })
 })
 
@@ -77,6 +82,7 @@ describe('Cancel', () => {
     expect(await col('tableHolds').countDocuments({ bookingId: 'bk1' })).toBe(0)
     expect(await templates('booking_cancelled')).toHaveLength(1)
     expect(turn).not.toHaveBeenCalled()
+    expect(publish.mock.calls).toEqual([bookingNotice('bk1')])
   })
 
   it('two hours before the start: nothing changes and the conversation is human', async () => {
@@ -88,6 +94,15 @@ describe('Cancel', () => {
     expect(await templates('booking_cancelled')).toHaveLength(0)
     expect((await conversationOf()).status).toBe('human')
     expect(turn).not.toHaveBeenCalled()
+    expect(publish).not.toHaveBeenCalled()
+  })
+
+  it('plan 1050: cancelling a booking made from a request also names the requests', async () => {
+    const clientId = await guest()
+    await seedBooking('bk1', clientId, NOW + 5 * 3600000)
+    await col('bookings').updateOne({ _id: 'bk1' }, { $set: { requestId: 'rq1' } })
+    await (await tap('CANCEL:' + token('bk1'))).settled
+    expect(publish.mock.calls).toEqual([bookingNotice('bk1'), ['b1', { entity: 'requests', ids: [], kind: 'update' }, '']])
   })
 
   it('a token of another client\'s booking changes nothing and hands over to a person', async () => {

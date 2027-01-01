@@ -1,6 +1,7 @@
 'use strict';
 /**
- * Plan 1020: what the active AI provider can do, and the refusal of what it cannot. The route guard runs before the
+ * Plan 1020: what the active AI provider can do, and the refusal of what it cannot. Plan 1026: with a fallback provider,
+ * what either of them can do. The route guard runs before the
  * handler, so a refused request calls no provider and takes nothing from any allowance.
  */
 const config = require('./provider-config');
@@ -8,14 +9,15 @@ const { adapter } = require('./ai-client');
 
 /** The flags of GET /api/v1/ai/capabilities. */
 function aiCapabilities() {
-  const { media, tools, imageOutput } = adapter().capabilities;
+  const all = config.providersInUse().map(name => adapter(name).capabilities);
+  const takes = medium => all.some(({ media }) => media.includes(medium));
   return {
     provider: config.provider(),
-    images: media.includes('image'),
-    pdf: media.includes('pdf'),
-    tools,
-    audio: media.includes('audio'),
-    imageOutput,
+    images: takes('image'),
+    pdf: takes('pdf'),
+    tools: all.some(({ tools }) => tools),
+    audio: takes('audio'),
+    imageOutput: all.some(({ imageOutput }) => imageOutput),
   };
 }
 

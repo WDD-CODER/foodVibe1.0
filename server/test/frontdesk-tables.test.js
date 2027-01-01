@@ -15,6 +15,7 @@ const { handleInbound, resetInboundForTest } = require('../services/inbound');
 const { registerTableButtons } = require('../services/frontdesk-tables');
 const holds = require('../services/table-holds');
 const tb = require('../services/table-bookings');
+const liveBus = require('../services/live-bus');
 const { runTurn } = require('../services/frontdesk-turn');
 const { ROOM, ALL_WEEK_HOURS, tableKind, tableKeyOf } = require('../generated/schemas/testing/table-engine-fixtures');
 const { jerusalemEpoch } = require('../generated/schemas/front-desk/local-time');
@@ -22,6 +23,8 @@ const { jerusalemEpoch } = require('../generated/schemas/front-desk/local-time')
 process.env.GEMINI_API_KEY = 'test-key';
 let logs;
 let fetchMock;
+let publish;
+const noticeOf = (entity, ids, kind) => ['b1', { entity, ids, kind }, ''];
 beforeAll(async () => { await buildTestApp(); logs = captureLogs(); }, 60000);
 afterAll(async () => { await teardownTestApp(); });
 
@@ -56,6 +59,7 @@ beforeEach(async () => {
   for (const c of ['messages', 'conversations', 'clients', 'aiUsage', 'GEMINI_USAGE', 'requests', 'businesses', 'frontDeskProfiles',
     'knowledgeItems', 'floorPlans', 'bookings', 'tableHolds', 'assistantRuns']) await col(c).deleteMany({});
   logs.records.length = 0;
+  publish = vi.spyOn(liveBus, 'publish').mockClear();
   fetchMock = vi.fn();
   vi.stubGlobal('fetch', fetchMock);
 });
@@ -117,6 +121,7 @@ describe('book, auto', () => {
     expect(fetchMock).not.toHaveBeenCalled();
     const made = await bookings();
     expect(made).toHaveLength(1);
+    expect(publish.mock.calls).toEqual([noticeOf('bookings', [made[0]._id], 'create')]);
     expect(made[0]).toMatchObject({ source: 'ai', status: 'confirmed', kind: 'table', clientId, date: TOMORROW, time: '20:00', partySize: 4 });
     const online = new Set(ROOM.tables.filter(t => t.online).map(t => t.key));
     expect(made[0].tableKeys.every(k => online.has(k))).toBe(true);
@@ -489,6 +494,7 @@ describe('cancel', () => {
     expect(after.statusHistory.at(-1)).toMatchObject({ status: 'cancelled', via: 'guest' });
     expect(await holdRows()).toHaveLength(0);
     expect((await col('requests').findOne({ _id: 'rq1' })).status).toBe('cancelled');
+    expect(publish.mock.calls).toEqual([noticeOf('bookings', ['bk1'], 'update'), noticeOf('requests', [], 'update')]);
     expect((await lastOut()).text).toBe(fixedText('fd_ai_cancelled'));
   });
 
@@ -499,6 +505,7 @@ describe('cancel', () => {
     expect((await col('bookings').findOne({ _id: b._id })).status).toBe('confirmed');
     expect((await holdRows()).length).toBeGreaterThan(0);
     expect((await conv(conversation._id)).status).toBe('human');
+    expect(publish).not.toHaveBeenCalled();
   });
 
   it('no booking → handoff', async () => {
@@ -536,6 +543,7 @@ describe('change', () => {
     await say(conversation, { reply: 'x', intent: 'change', collected: { table: { time: '21:00' } } });
     const after = await col('bookings').findOne({ _id: b._id });
     expect(after.time).toBe('21:00');
+    expect(publish.mock.calls).toEqual([noticeOf('bookings', ['bk1'], 'update')]);
     expect(after.startAt).toBe(jerusalemEpoch(after.date, '21:00'));
     const rows = await holdRows();
     expect(rows.every(r => r.cell >= after.startAt - 15 * 60000)).toBe(true);
@@ -552,6 +560,7 @@ describe('change', () => {
     const after = await col('bookings').findOne({ _id: b._id });
     expect(after).toEqual(before);
     expect((await lastOut()).text).toBe(fixedText('fd_ai_change_full'));
+    expect(publish).not.toHaveBeenCalled();
   });
 
   it('nothing in collected.table → fd_ai_ask_change', async () => {

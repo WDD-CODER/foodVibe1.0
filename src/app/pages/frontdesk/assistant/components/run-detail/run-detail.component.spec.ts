@@ -10,6 +10,8 @@ import { RunDetailComponent } from './run-detail.component'
 const DICT: Record<string, string> = {
   asr_verdict_handover: 'העוזר העביר את השיחה לצוות. נעצר בשלב "{step}": {reason}.',
   asr_verdict_answered: 'העוזר ענה לאורח.',
+  asr_verdict_ai_handover: 'העוזר העביר את השיחה לצוות: {reason}.',
+  asr_handoff_not_in_facts: 'התשובה לא נמצאת במידע על העסק',
   asr_step_guardrails: 'בדיקות בטיחות',
   asr_reason_invented_link: 'קישור לא מוכר',
   asr_admin_viewed: 'צוות FoodVibe צפה ברשומה הזו ב-{date}',
@@ -104,6 +106,24 @@ describe('RunDetailComponent (plan 752)', () => {
     expect(byId('asr-verdict')!.textContent!.trim()).toBe(
       'העוזר העביר את השיחה לצוות. נעצר בשלב "בדיקות בטיחות": קישור לא מוכר.'
     )
+  })
+
+  it('plan 1029: missing information reads as one sentence with a link to add it', async () => {
+    const asked = (handoffKind: string) =>
+      run({
+        reason: 'model',
+        steps: steps().map((s) => {
+          if (s.key === 'ai') return { ...s, status: 'stopped', out: { handoffKind } }
+          return s.key === 'guardrails' ? { key: s.key, status: 'skipped', ms: 0 } : s
+        })
+      })
+    await create(asked('not_in_facts'))
+    expect(byId('asr-verdict')!.textContent!.trim()).toBe('העוזר העביר את השיחה לצוות: התשובה לא נמצאת במידע על העסק.')
+    expect(byId('asr-add-info')!.getAttribute('href')).toBe('/frontdesk/knowledge')
+    expect(expanded().map((b) => b.getAttribute('data-testid'))).toEqual(['asr-step-ai'])
+    fixture.componentRef.setInput('run', asked('complaint'))
+    fixture.detectChanges()
+    expect(byId('asr-add-info')).toBeNull()
   })
 
   it('shows the raw answer only inside the open AI step', async () => {

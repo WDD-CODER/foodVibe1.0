@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed, fakeAsync, flush, tick } from '@angular/core/testing'
 import { LucideAngularModule } from 'lucide-angular'
 import { WaitlistDrawerComponent } from './waitlist-drawer.component'
+import { LIVE_DEBOUNCE_MS, routeLiveChange } from '@services/base-entity-data.service'
 import { WaitlistDataService } from '@services/waitlist-data.service'
 import { TranslationService } from '@services/translation.service'
 import { UserMsgService } from '@services/user-msg.service'
@@ -258,6 +259,59 @@ describe('WaitlistDrawerComponent (plan 673)', () => {
     fixture.detectChanges()
     expect(chip.getAttribute('aria-expanded')).toBe('true')
     expect(byId('wl-ended')?.querySelectorAll('li').length).toBe(2)
+    fixture.destroy()
+    flush()
+  }))
+
+  it('plan 1050: a live notice shows the new party and keeps what is typed in the form', fakeAsync(() => {
+    setup([entry('a')])
+    type('wl-name', 'דנה')
+    list.and.resolveTo({ ok: true, entries: [entry('a'), entry('b')], now: NOW })
+    routeLiveChange('waitlistEntries', ['b'], 'create')
+    tick(LIVE_DEBOUNCE_MS)
+    fixture.detectChanges()
+    expect(all('wl-row').length).toBe(2)
+    expect((byId('wl-name') as HTMLInputElement).value).toBe('דנה')
+    fixture.destroy()
+    flush()
+  }))
+
+  it('plan 1050: a live notice that arrives while the list still loads is read once it is ready', fakeAsync(() => {
+    setup([entry('a')])
+    let answer: (r: unknown) => void = () => undefined
+    list.and.callFake(() => new Promise((resolve) => (answer = resolve)))
+    list.calls.reset()
+    ;(fixture.componentInstance as unknown as { retry(): void }).retry()
+    routeLiveChange('waitlistEntries', ['b'], 'create')
+    tick(LIVE_DEBOUNCE_MS)
+    expect(list).toHaveBeenCalledTimes(1)
+    list.and.resolveTo({ ok: true, entries: [entry('a'), entry('b')], now: NOW })
+    answer({ ok: true, entries: [entry('a')], now: NOW })
+    flushView()
+    expect(list).toHaveBeenCalledTimes(2)
+    expect(all('wl-row').length).toBe(2)
+    fixture.destroy()
+    flush()
+  }))
+
+  it('plan 1050: a live read that began before an own add does not hide the added party', fakeAsync(() => {
+    setup([entry('a')])
+    let answer: (r: unknown) => void = () => undefined
+    list.and.callFake(() => new Promise((resolve) => (answer = resolve)))
+    routeLiveChange('waitlistEntries', ['a'], 'update')
+    tick(LIVE_DEBOUNCE_MS)
+    const old = answer
+    type('wl-name', 'דנה')
+    void (fixture.componentInstance as unknown as { add(): Promise<void> }).add()
+    tick()
+    old({ ok: true, entries: [entry('a')], now: NOW })
+    tick()
+    fixture.detectChanges()
+    expect(all('wl-row').length).toBe(2)
+    answer({ ok: true, entries: [entry('a'), entry('new', { joinedAt: NOW })], now: NOW })
+    tick()
+    fixture.detectChanges()
+    expect(all('wl-row').length).toBe(2)
     fixture.destroy()
     flush()
   }))

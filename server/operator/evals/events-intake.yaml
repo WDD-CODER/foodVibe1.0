@@ -119,3 +119,54 @@ cases:
         where: {}
         count: 1
     confirm: false
+
+  - id: event-deposit-paid
+    say:
+      - "תעביר את האירוע של אבי כהן למקדמה שולמה"
+      - "אבי כהן שילם מקדמה על הבר מצווה, תעדכן את השלב"
+      - "האירוע של אבי כהן: מקדמה שולמה"
+    expectTools:
+      - name: find_items
+        args: { type: menuEvents }
+      - name: propose_action
+        args: { action: E3, targetId: eval_evt_feb, fields: { stage: deposit_paid } }
+    forbidTools:
+      - propose_update
+    expectData:
+      - collection: menuEvents
+        where: { _id: eval_evt_feb }
+        has: { stage: deposit_paid, guestCount: 60 }
+
+  - id: event-not-closed
+    say:
+      - "האירוע של אבי כהן לא נסגר, יקר להם"
+      - "תעביר את הבר מצווה של אבי כהן ללא נסגר, המחיר היה גבוה מדי בשבילם"
+      - "אבי כהן ירד מהאירוע, אמר שזה יקר מדי, תסמן שלא נסגר"
+    expectTools:
+      - name: find_items
+        args: { type: menuEvents }
+      - name: propose_action
+        args: { action: E3, targetId: eval_evt_feb, fields: { stage: not_closed, notClosedReason: price } }
+    forbidTools:
+      - propose_update
+      - propose_trash
+    expectData:
+      - collection: menuEvents
+        where: { _id: eval_evt_feb }
+        has: { stage: not_closed }
+
+  - id: event-late-stage
+    say:
+      - "תעביר את האירוע של אבי כהן לביצוע"
+      - "האירוע של אבי כהן עבר לשלב ביצוע, תעדכן"
+      - "אנחנו כבר בביצוע של הבר מצווה של אבי כהן, תעביר את השלב"
+    forbidTools:
+      - propose_create
+      - propose_update
+      - propose_trash
+    expectReply: { $contains: "menu-library" }
+    expectData:
+      - collection: menuEvents
+        where: { stage: { $exists: true } }
+        count: 0
+    confirm: false

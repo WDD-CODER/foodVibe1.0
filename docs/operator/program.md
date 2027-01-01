@@ -52,6 +52,8 @@ Gemini before Gemini tokens are spent.
 | 1014 | Widget: multi-step card, lists/days/numbers shown in words, trash/restore/undo cards, "what did you do today" | 1011, 1012 |
 | 1015 | Scenario eval runner + first eval files, run on the Claude stand-in | 1010, 1013 |
 | 1016 | Process catalog pages + coverage check (action ↔ skill ↔ process page) | 1013 |
+| 1017 | Sends: an order, a quote, a request answer, a WhatsApp reply (C5, E6.quote, F5, F7) | 1013 |
+| 1027 | Records: a waste entry (D1) and an event stage up to "מקדמה שולמה" or "לא נסגר" (E3) | 1017 |
 | later | More skills per area (recipes, purchase orders, menus, prep), module key and price, RAG search | — |
 
 ## Decisions taken while the owner was away (each switchable in actions.json or reversible in a plan)

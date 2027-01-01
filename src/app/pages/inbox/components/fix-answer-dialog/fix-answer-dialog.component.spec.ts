@@ -14,7 +14,7 @@ describe('FixAnswerDialogComponent (plan 682)', () => {
     fixture.nativeElement.querySelector(`[data-testid="${id}"]`) as T | null
 
   beforeEach(async () => {
-    data = { fixAnswer: jasmine.createSpy('fixAnswer').and.resolveTo({ ok: true, drafted: true }) }
+    data = { fixAnswer: jasmine.createSpy('fixAnswer').and.resolveTo({ ok: true, drafted: true, live: true }) }
     await TestBed.configureTestingModule({
       imports: [FixAnswerDialogComponent, LucideAngularModule.pick(TEST_LUCIDE_ICONS)],
       providers: [
@@ -78,15 +78,15 @@ describe('FixAnswerDialogComponent (plan 682)', () => {
     expect(q('fix-counter')?.textContent).toContain('1000/1200')
   })
 
-  it('saves through the service and emits drafted', async () => {
-    let saved: boolean | null = null
-    fixture.componentInstance.saved.subscribe((d) => (saved = d))
+  it('saves through the service and emits whether it was worded and is live', async () => {
+    const saved: unknown[] = []
+    fixture.componentInstance.saved.subscribe((d) => saved.push(d))
     type('  אין חניה  ')
     pick('outdated')
     q<HTMLButtonElement>('fix-save')!.click()
     await fixture.whenStable()
     expect(data.fixAnswer).toHaveBeenCalledWith('c1', 'm1', 'אין חניה', 'outdated')
-    expect(saved as boolean | null).toBeTrue()
+    expect(saved).toEqual([{ drafted: true, live: true }])
   })
 
   it('on failure stays open, keeps the text and shows the error', async () => {

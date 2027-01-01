@@ -26,6 +26,7 @@ import { PermissionService } from '@services/permission.service'
 import { waLink } from 'src/app/core/utils/wa-link.util'
 import { TranslationService } from '@services/translation.service'
 import { UserMsgService } from '@services/user-msg.service'
+import { UserService } from '@services/user.service'
 import type { MenuEvent } from '@models/menu-event.model'
 import type { Recipe } from '@models/recipe.model'
 import type { EventQuoteInput } from '@schemas/entities/event-quote.schema'
@@ -76,6 +77,7 @@ export class EventQuotePanelComponent {
   private readonly confirm_ = inject(ConfirmModalService)
   private readonly translation_ = inject(TranslationService)
   private readonly userMsg_ = inject(UserMsgService)
+  private readonly userService_ = inject(UserService)
   private readonly eventData_ = inject(MenuEventDataService)
 
   readonly eventId = input<string | null>(null)
@@ -106,7 +108,10 @@ export class EventQuotePanelComponent {
     () => this.eventData_.allMenuEvents_().find((e) => e._id === this.eventId()) ?? null
   )
 
-  protected readonly visible_ = computed(() => !!this.eventId() && this.permission_.can('editMoney'))
+  /** Plan 1040: the server refuses every role but the owner; a consultant may edit money but not send quotes. */
+  protected readonly visible_ = computed(
+    () => !!this.eventId() && this.permission_.can('editMoney') && this.userService_.user_()?.businessRole === 'owner'
+  )
 
   /** The price per guest the client pays (including VAT): the stored price when there is one, else the computed one. */
   protected readonly price_ = computed(() => {

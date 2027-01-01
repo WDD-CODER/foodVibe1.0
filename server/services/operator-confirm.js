@@ -12,7 +12,7 @@ const defaultPolicy = require('../operator/policy');
 const actionLog = require('../operator/action-log');
 const { checkFields, createDefaults } = require('../operator/registry');
 const {
-  SEND_ACTIONS, ID_SHAPE, isSend, checkSendFields, verifySend, mapAnswer,
+  SEND_ACTIONS, RECORD_ACTIONS, ID_SHAPE, isSend, isRecord, checkSpecialFields, verifySend, verifyRecord, mapAnswer,
 } = require('../operator/special-actions');
 const {
   findDuplicate, checkRefs, readItem, readTrash, labelOf, mayWrite, decideKind, isStored,
@@ -113,23 +113,33 @@ async function readTarget(api, { kind, type, targetId }) {
 }
 
 /**
+ * The checks every special action passes again before its route is called: its fields, the policy, the proposal id (used
+ * once from here on) and `verify`, which prepares it anew. @returns `{ refused }` or `{ action, token, fresh }`.
+ */
+async function checkAgain(proposal, index, { api, user, policy, reserve, row, verify }) {
+  const { action, targetId } = proposal;
+  if (!user) return { refused: { error: 'forbidden' } };
+  const checked = checkSpecialFields(action, proposal.fields);
+  if (!checked.ok || proposal.type !== row.type || !ID_SHAPE.test(targetId ?? '')) return { refused: { error: 'invalid' } };
+  const allowed = policy.decideAction(action, user.businessRole);
+  if (!allowed.ok) return { refused: { action, error: allowed.error } };
+  const { ok, token } = await reserve(proposal, index);
+  if (!ok) return { refused: { action, error: 'already_used' } };
+  const verified = await verify({ api, proposal: { ...proposal, fields: checked.fields }, user });
+  if (!verified.ok) return { refused: { action, token, targetId, error: verified.error } };
+  return { action, token, fresh: verified.fresh };
+}
+
+/**
  * Plan 1017: one send, checked again from scratch, then the one call of the app's own route. The card's `preview` is
  * only compared with a fresh one. @returns `{ error }` or `{ targetId, label, … }`, with `action`.
  */
-async function runSend(proposal, index, { api, writeApi, user, policy, reserve }) {
-  const { action, targetId } = proposal;
-  if (!user) return { error: 'forbidden' };
-  const send = SEND_ACTIONS[action];
-  const checked = checkSendFields(action, proposal.fields);
-  if (!checked.ok || proposal.type !== send.type || !ID_SHAPE.test(targetId ?? '')) return { error: 'invalid' };
-  const allowed = policy.decideAction(action, user.businessRole);
-  if (!allowed.ok) return { action, error: allowed.error };
-  const { ok, token } = await reserve(proposal, index);
-  if (!ok) return { action, error: 'already_used' };
-  const verified = await verifySend({ api, proposal: { ...proposal, fields: checked.fields }, user });
-  if (!verified.ok) return { action, token, targetId, error: verified.error };
-
-  const { fresh } = verified;
+async function runSend(proposal, index, ctx) {
+  const { targetId } = proposal;
+  const send = SEND_ACTIONS[proposal.action];
+  const { refused, action, token, fresh } = await checkAgain(proposal, index, { ...ctx, row: send, verify: verifySend });
+  if (refused) return refused;
+  const { writeApi } = ctx;
   const { method, path, body } = send.request({ targetId, fields: fresh.fields, preview: fresh.preview });
   const answer = method === 'put'
     ? await writeApi.put(path, body)
@@ -139,12 +149,39 @@ async function runSend(proposal, index, { api, writeApi, user, policy, reserve }
   return error ? { ...done, error } : { ...done, before: {}, after: { sent: true } };
 }
 
+/**
+ * Plan 1027: a waste entry or a stage move, checked again from scratch, then the one call of the app's own route. The log
+ * gets the id and the `updatedAt` of what the route wrote. @returns `{ error }` or `{ targetId, label, … }`, with `action`.
+ */
+async function runRecord(proposal, index, ctx) {
+  const { targetId } = proposal;
+  const record = RECORD_ACTIONS[proposal.action];
+  const { refused, action, token, fresh } = await checkAgain(proposal, index, { ...ctx, row: record, verify: verifyRecord });
+  if (refused) return refused;
+  const { method, path, body } = record.request({ targetId, fields: fresh.fields });
+  const answer = await ctx.writeApi[method](path, body);
+  const done = { action, token, targetId, label: fresh.label, status: answer.status };
+  const mapped = mapAnswer(answer.status, answer.body);
+  // The words of these two are about a message.
+  const error = ['too_soon', 'send_failed'].includes(mapped) ? 'unavailable' : mapped;
+  if (error) return { ...done, error };
+  return {
+    ...done,
+    targetId: answer.body?._id ?? targetId,
+    before: fresh.before ?? {},
+    after: answer.body,
+    updatedAtBefore: fresh.baseUpdatedAt,
+    updatedAtAfter: answer.body?.updatedAt,
+  };
+}
+
 /** One step, checked again from scratch and written. @returns `{ error }` or `{ targetId, label, … }`, with `action`. */
 async function runStep(proposal, index, ctx) {
   const { api, user, policy, reserve } = ctx;
   const { kind, type, targetId, baseUpdatedAt } = proposal;
   const role = user?.businessRole;
   if (isSend(proposal)) return runSend(proposal, index, ctx);
+  if (isRecord(proposal)) return runRecord(proposal, index, ctx);
   if (!WRITERS[kind]) return { error: 'invalid' };
   if (!user) return { error: 'forbidden' };
   const mayAtAll = decideKind({ policy, type, kind, role });

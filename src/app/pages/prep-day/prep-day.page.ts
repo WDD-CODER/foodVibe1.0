@@ -8,6 +8,7 @@ import { LoaderComponent } from 'src/app/shared/loader/loader.component'
 import { EmptyStateComponent } from 'src/app/shared/empty-state/empty-state.component'
 import { TooltipDirective } from 'src/app/shared/tooltip/tooltip.directive'
 import { DisabledWhyDirective } from 'src/app/shared/tooltip/disabled-why.directive'
+import { onLiveChange } from '@services/base-entity-data.service'
 import { PrepSheetService } from '@services/prep-sheet.service'
 import { MenuEventDataService } from '@services/menu-event-data.service'
 import { OfflineSyncService } from '@services/offline-sync.service'
@@ -163,6 +164,7 @@ export class PrepDayPage {
   })
 
   constructor() {
+    onLiveChange(['prepSheets'], () => void this.prepSheets_.refresh())
     effect(() => {
       const { from, to } = this.range_()
       untracked(() => void this.prepSheets_.load(from, to))

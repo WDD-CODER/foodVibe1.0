@@ -3,6 +3,7 @@ import { signal } from '@angular/core'
 import { provideRouter } from '@angular/router'
 import { Ban, LucideAngularModule, Phone } from 'lucide-angular'
 import { FloorViewComponent } from './floor-view.component'
+import { LIVE_DEBOUNCE_MS, routeLiveChange } from '@services/base-entity-data.service'
 import { BookingDataService, type DayBoard } from '@services/booking-data.service'
 import { FloorPlanDataService } from '@services/floor-plan-data.service'
 import { FrontDeskProfileDataService } from '@services/front-desk-profile-data.service'
@@ -163,6 +164,31 @@ describe('FloorViewComponent (plan 671)', () => {
     window.dispatchEvent(new Event('focus'))
     tick()
     expect(dayBoard).toHaveBeenCalledTimes(3)
+  }))
+
+  it('plan 1050: a live notice reloads quietly, and one that comes during a load is not lost', fakeAsync(() => {
+    setup()
+    routeLiveChange('bookings', ['b1'], 'update')
+    routeLiveChange('waitlistEntries', ['w1'], 'update')
+    tick(LIVE_DEBOUNCE_MS)
+    expect(dayBoard).toHaveBeenCalledTimes(2)
+    expect(el().querySelector('app-loader')).toBeNull()
+
+    let answer: (b: DayBoard) => void = () => undefined
+    dayBoard.and.callFake(() => new Promise<DayBoard>((resolve) => (answer = resolve)))
+    routeLiveChange('bookings', ['b1'], 'update')
+    tick(LIVE_DEBOUNCE_MS)
+    expect(dayBoard).toHaveBeenCalledTimes(3)
+    routeLiveChange('bookings', ['b2'], 'update')
+    routeLiveChange('bookings', ['b3'], 'update')
+    tick(LIVE_DEBOUNCE_MS)
+    expect(dayBoard).toHaveBeenCalledTimes(3)
+    dayBoard.and.callFake(() => Promise.resolve(board()))
+    answer(board())
+    tick()
+    expect(dayBoard).toHaveBeenCalledTimes(4)
+    fixture.destroy()
+    flush()
   }))
 
   it('a failed background reload keeps the room and warns once per streak', fakeAsync(() => {

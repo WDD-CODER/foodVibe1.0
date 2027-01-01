@@ -20,6 +20,7 @@ const { LIVE } = require('../jobs/purge-deleted')
 const { buildQuote, renderQuoteHtml, quoteEmail, quoteFileName } = require('../services/event-quote')
 const mail = require('../services/mail')
 const menuPdf = require('../services/menu-pdf')
+const liveBus = require('../services/live-bus')
 
 const ownerRouter = Router({ mergeParams: true })
 const pageRouter = Router()
@@ -68,16 +69,22 @@ function baseUrl() {
   return (process.env.ALLOWED_ORIGIN || 'http://localhost:4200').split(',')[0].trim().replace(/\/+$/, '')
 }
 
-/** The first send moves an inquiry (or an event with no stage) to "quote sent"; a later stage is left alone. */
+/**
+ * The first send moves an inquiry (or an event with no stage) to "quote sent"; a later stage is left alone.
+ * Plan 1048: a move tells the business's open windows (the event id only).
+ */
 async function moveToQuoteSent(req, event, now) {
   const stage = event.stage ?? 'inquiry'
   if (stage !== 'inquiry') return
   const change = applyStageChange(event, { stage: 'quote_sent' }, actorOf(req), now)
   if (!change.ok || !change.push) return
-  await events().findOneAndUpdate(
+  const moved = await events().findOneAndUpdate(
     { _id: event._id, ...scopeFilter(req), ...LIVE, stage: event.stage ?? { $exists: false } },
     { $set: { ...change.set, updatedAt: now }, $push: { stageHistory: change.push } },
   )
+  if (!moved) return
+  const tab = typeof req.headers['x-tab-id'] === 'string' ? req.headers['x-tab-id'].slice(0, 64) : ''
+  liveBus.publish(req.user.businessId, { entity: 'menuEvents', ids: [event._id], kind: 'update' }, tab)
 }
 
 async function markSent(req, event, quote, via, to, now) {

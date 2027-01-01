@@ -21,6 +21,7 @@ const PAGE_OF = Object.freeze({
   eventTemplates: '/menu-library',
   purchaseOrders: '/inventory/reorder',
   stockAreas: '/inventory/count',
+  wasteEntries: '/inventory/waste',
   requests: '/requests',
   conversations: '/inbox',
   eventQuotes: '/menu-library',

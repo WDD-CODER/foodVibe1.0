@@ -4,6 +4,7 @@ import { provideRouter, Router } from '@angular/router'
 import { RouterTestingHarness } from '@angular/router/testing'
 import { ListChecks, Link, LucideAngularModule } from 'lucide-angular'
 import { TEST_LUCIDE_ICONS } from 'src/testing/test-lucide-icons'
+import { LIVE_DEBOUNCE_MS, routeLiveChange } from '@services/base-entity-data.service'
 import { PrepSheetService } from '@services/prep-sheet.service'
 import { MenuEventDataService } from '@services/menu-event-data.service'
 import { OfflineSyncService } from '@services/offline-sync.service'
@@ -77,6 +78,7 @@ describe('PrepDayPage', () => {
     cachedAt_: typeof cachedAt
     sendNow: jasmine.Spy
     load: jasmine.Spy
+    refresh: jasmine.Spy
     tick: jasmine.Spy
     remove: jasmine.Spy
   }
@@ -112,6 +114,7 @@ describe('PrepDayPage', () => {
       cachedAt_: cachedAt,
       sendNow: jasmine.createSpy('sendNow').and.resolveTo(true),
       load: jasmine.createSpy('load').and.resolveTo(true),
+      refresh: jasmine.createSpy('refresh').and.resolveTo(),
       tick: jasmine.createSpy('tick').and.resolveTo(true),
       remove: jasmine.createSpy('remove').and.resolveTo()
     }
@@ -326,5 +329,24 @@ describe('PrepDayPage', () => {
     sheets.set([makeSheet()])
     harness.detectChanges()
     expect(el().querySelector('[data-testid="pd-delete"]')).toBeNull()
+  })
+
+  it('plan 1050: a change in another window refreshes quietly and keeps the picked station; not after leaving', async () => {
+    await open()
+    const hot = all('[data-testid^="pd-station"]').find((c) => c.textContent?.includes('hot'))
+    hot?.click()
+    harness.detectChanges()
+    const before = text()
+    service.load.calls.reset()
+    routeLiveChange('prepSheets', ['s1'], 'update')
+    await new Promise((r) => setTimeout(r, LIVE_DEBOUNCE_MS + 50))
+    harness.detectChanges()
+    expect(service.refresh).toHaveBeenCalledTimes(1)
+    expect(service.load).not.toHaveBeenCalled()
+    expect(text()).toBe(before)
+    harness.fixture.destroy()
+    routeLiveChange('prepSheets', ['s1'], 'update')
+    await new Promise((r) => setTimeout(r, LIVE_DEBOUNCE_MS + 50))
+    expect(service.refresh).toHaveBeenCalledTimes(1)
   })
 })
