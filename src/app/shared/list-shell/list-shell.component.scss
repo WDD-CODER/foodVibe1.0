@@ -132,13 +132,6 @@
       background-color: var(--bg-glass-hover);
       color: var(--color-text-main);
     }
-
-    // 44px tap-target floor at phone width only — same touch-ergonomics
-    // rule the design source itself applies globally on phones.
-    @media (max-width: $break-phone-max) {
-      min-block-size: var(--tap);
-      min-inline-size: var(--tap);
-    }
   }
 
   .table-area {

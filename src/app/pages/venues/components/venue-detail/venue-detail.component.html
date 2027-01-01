@@ -1,59 +1,32 @@
 <div class="venue-detail" dir="rtl">
   @if (venue_(); as venue) {
-    <div class="detail-topbar">
-      <button type="button" class="c-btn-ghost" (click)="backToList()">
-        <lucide-icon name="arrow-right" [size]="18"></lucide-icon>
-        {{ 'venue_list' | translatePipe }}
-      </button>
-      <button
-        type="button"
-        class="c-btn-primary"
-        (click)="onEdit()"
-        [appDisabledWhy]="!isLoggedIn() ? ('sign_in_to_use' | translatePipe) : null"
-      >
-        <lucide-icon name="pencil" [size]="16"></lucide-icon>
-        {{ 'edit' | translatePipe }}
-      </button>
-    </div>
-
-    <div class="detail-hero c-glass-panel">
-      <div class="detail-hero-media">
+    <app-page-header phoneActions="icons" [showBack]="true" backLabelKey="venue_list" (back)="backToList()">
+      <ng-container header-title>{{ venue.nameHebrew }}</ng-container>
+      <ng-container header-back>
         @if (venue.photoUrl) {
-          <img [src]="venue.photoUrl" class="detail-hero-photo" alt="" />
-        } @else {
-          <lucide-icon name="map-pin" [size]="24"></lucide-icon>
+          <img [src]="venue.photoUrl" class="detail-photo" alt="" />
         }
-      </div>
-      <div class="detail-hero-info">
-        <div class="c-cluster detail-hero-row">
-          <h1 class="venue-name">{{ venue.nameHebrew }}</h1>
-          <span class="venue-status-badge" [class.venue-status-badge--inactive]="venue.active === false">
-            <span class="venue-status-dot"></span>
-            {{ (venue.active === false ? 'venue_inactive' : 'venue_active') | translatePipe }}
+      </ng-container>
+      <ng-container header-meta>
+        <span class="venue-status-badge" [class.venue-status-badge--inactive]="venue.active === false">
+          <span class="venue-status-dot"></span>
+          {{ (venue.active === false ? 'venue_inactive' : 'venue_active') | translatePipe }}
+        </span>
+        <span class="c-chip c-chip--tag c-chip--glass">{{ venue.environmentType | translatePipe }}</span>
+        @if (venue.address) {
+          <span class="venue-address">
+            <lucide-icon name="map-pin" [size]="15"></lucide-icon>
+            {{ venue.address }}
           </span>
-          <span class="c-chip c-chip--tag c-chip--glass">{{ venue.environmentType | translatePipe }}</span>
-        </div>
-        <div class="c-cluster detail-hero-row">
-          @if (venue.address) {
-            <p class="venue-address">
-              <lucide-icon name="map-pin" [size]="15"></lucide-icon>
-              {{ venue.address }}
-            </p>
-          }
-          @if (navLinks_(); as nav) {
-            <div class="venue-nav" role="group" [attr.aria-label]="'navigate' | translatePipe">
-              <span>{{ 'navigate' | translatePipe }}:</span>
-              <a class="c-btn-ghost--sm" [href]="nav.waze" target="_blank" rel="noopener">{{
-                'nav_waze' | translatePipe
-              }}</a>
-              <a class="c-btn-ghost--sm" [href]="nav.google" target="_blank" rel="noopener">{{
-                'nav_google_maps' | translatePipe
-              }}</a>
-            </div>
-          }
-        </div>
-      </div>
-      <div class="detail-stats">
+        }
+        @if (navLinks_(); as nav) {
+          <span class="venue-nav" role="group" [attr.aria-label]="'navigate' | translatePipe">
+            <a [href]="nav.waze" target="_blank" rel="noopener">{{ 'nav_waze' | translatePipe }}</a>
+            <a [href]="nav.google" target="_blank" rel="noopener">{{ 'nav_google_maps' | translatePipe }}</a>
+          </span>
+        }
+      </ng-container>
+      <div header-stats class="detail-stats">
         <div class="detail-stat">
           <span class="detail-stat-label">{{ 'infrastructure_items' | translatePipe }}</span>
           <span class="detail-stat-value">{{ venue.availableInfrastructure.length }}</span>
@@ -67,7 +40,18 @@
           <span class="detail-stat-value">{{ associatedMenus_().length }}</span>
         </div>
       </div>
-    </div>
+      <button
+        header-actions
+        type="button"
+        class="c-btn-primary"
+        data-testid="venue-edit"
+        (click)="onEdit()"
+        [appDisabledWhy]="!isLoggedIn() ? ('sign_in_to_use' | translatePipe) : null"
+      >
+        <lucide-icon name="pencil" [size]="16"></lucide-icon>
+        <span class="btn-label">{{ 'edit' | translatePipe }}</span>
+      </button>
+    </app-page-header>
 
     <div class="detail-cards" appDenseGrid>
       <section class="detail-card detail-card--side c-glass-panel">

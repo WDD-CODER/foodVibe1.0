@@ -27,7 +27,7 @@ A ready order suggestion per supplier: what is missing to reach the target level
 | "שליחה ב-WhatsApp" | Saves and marks the order sent, then opens WhatsApp with the message. Without a usable number: share or copy | all | yes |
 | "העתק" then "סימון כנשלחה" | Copy the message, send it yourself, and mark the order sent | all | only after data exists |
 | "הזמנות בדרך" ("קבלת סחורה") | The sent orders made here that have not fully arrived; the button opens receiving for that order | all | only after data exists |
-| "מכוסה" | Collapsed list of products that need nothing | all | only after data exists |
+| "מוצרים שלא צריך להזמין" | Card at the end: how many products need no order, because there is enough or it is already ordered; a click opens the list | all | only after data exists |
 | Empty state | Without targets, a button leads to the par screen | all | obvious |
 
 ## Flow

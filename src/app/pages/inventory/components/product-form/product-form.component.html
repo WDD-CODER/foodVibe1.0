@@ -1,7 +1,7 @@
 <div class="c-form-page product-form-container" [class.edit-mode]="isEditMode_()">
   <form [formGroup]="productForm_" (ngSubmit)="onSubmit()" class="form-container" dir="rtl">
     @if (isEditMode_()) {
-      <app-page-header>
+      <app-page-header [flat]="true">
         <ng-container header-title>
           {{ 'edit_product_title' | translatePipe }}:
           {{ productForm_.get('productName')?.value ?? initialProduct()?.nameHebrew ?? '' }}
@@ -13,7 +13,7 @@
         </ng-container>
       </app-page-header>
     } @else {
-      <app-page-header subtitleKey="add_product_subtitle">
+      <app-page-header [flat]="true" subtitleKey="add_product_subtitle">
         <ng-container header-title>{{ 'add_product_inventory_title' | translatePipe }}</ng-container>
       </app-page-header>
     }

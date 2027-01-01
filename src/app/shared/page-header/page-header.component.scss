@@ -1,5 +1,6 @@
 @use '../../core/styles/breakpoints' as *;
-// Plan 352 — shared page header. Container queries on the header itself (not the viewport).
+// Plans 352 and 1053: the shared page header, one white bar. It is a wrapping row, so what does not fit moves to a next
+// line instead of pushing the page sideways.
 :host {
   display: block;
   container-type: inline-size;
@@ -7,35 +8,81 @@
 }
 
 .ph {
-  display: grid;
-  grid-template-columns: minmax(0, auto) minmax(0, 1fr) auto;
-  grid-template-areas: 'start search end';
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 0.5rem 1rem;
+  gap: var(--space-2) var(--space-4);
+
+  box-sizing: border-box;
+  min-block-size: 4rem;
+
+  padding: var(--space-2) var(--space-4);
+
+  background: var(--bg-card-solid);
+  border-radius: var(--radius-md);
+
+  box-shadow: var(--shadow-card);
+
+  @media (max-width: $break-phone-max) {
+    column-gap: var(--space-2);
+
+    padding-inline: var(--space-3);
+  }
 }
 
+// Inside a card that is white itself: no second box.
+.ph--flat {
+  min-block-size: 0;
+  padding: 0 0 var(--space-2);
+
+  background: none;
+  border-radius: 0;
+
+  box-shadow: none;
+}
+
+// The title side takes the room the rest leaves; its basis is the width it may not be squeezed under.
 .ph-start {
-  grid-area: start;
+  display: flex;
+  flex: 1 1 11rem;
+  align-items: center;
+  gap: var(--space-3);
+
+  min-inline-size: 0;
+}
+
+.ph-heading {
+  min-inline-size: 0;
+}
+
+.ph-from {
+  display: block;
+
+  color: var(--color-text-muted);
+  font-size: var(--fs-xs);
+  line-height: 1.4;
+}
+
+.ph-line {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
-
-  min-width: 0;
+  column-gap: var(--space-2);
 }
 
 .ph-title {
-  min-width: 0;
+  min-inline-size: 0;
   margin: 0;
 
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-
+  color: var(--color-text-main);
   font-size: var(--fs-xl);
   font-weight: 700;
   line-height: var(--lh-normal); // Hebrew letters were cut at the top at 1.2 (plan 900)
   letter-spacing: var(--tracking-tight);
-  color: var(--color-text-main);
+  overflow-wrap: anywhere;
+
+  @media (max-width: $break-phone-max) {
+    font-size: var(--fs-lg);
+  }
 }
 
 @keyframes ph-count-pop {
@@ -72,27 +119,25 @@
   place-content: center;
   flex-shrink: 0;
 
-  inline-size: 2.25rem;
-  block-size: 2.25rem;
+  inline-size: var(--tap);
+  block-size: var(--tap);
   padding: 0;
 
   color: var(--color-primary);
-  background: var(--bg-glass);
-  border: 1px solid color-mix(in srgb, var(--color-primary) 30%, transparent);
-  border-radius: var(--radius-full);
+
+  background: var(--color-primary-soft);
+  border: 0;
+  border-radius: var(--radius-md);
   cursor: pointer;
 
   &:hover {
     color: var(--color-primary-hover);
-    border-color: var(--color-primary);
+
+    background: color-mix(in srgb, var(--color-primary) 22%, transparent);
   }
 }
 
-// Own row under the title row; spans the header so it never squeezes search or actions.
 .ph-subtitle {
-  grid-column: 1 / -1;
-  grid-row: 2;
-
   margin: 0;
 
   font-size: var(--fs-sm);
@@ -103,181 +148,137 @@
   }
 }
 
+// Chips, or a muted line, under the title.
+.ph-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+
+  color: var(--color-text-muted);
+  font-size: var(--fs-sm);
+
+  margin-block-start: var(--space-1);
+}
+
 .ph-search {
-  grid-area: search;
-  justify-self: center;
+  flex: 0 1 20rem;
 
-  inline-size: 100%;
-  max-inline-size: 24rem;
-  min-width: 0;
+  min-inline-size: 0;
+}
 
-  &:empty {
-    display: none;
-  }
+.ph-meta:empty,
+.ph-search:empty,
+.ph-stats:empty,
+.ph-end:empty {
+  display: none;
 }
 
 .ph-end {
-  grid-area: end;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: flex-end;
-  gap: 0.5rem;
+  gap: var(--space-2);
+
+  min-inline-size: 0;
+
+  margin-inline-start: auto;
 }
 
-// Narrow: title row + (if present) full-width search row. At most 2 rows.
-@container page-header (max-width: 640px) {
-  .ph {
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-areas:
-      'start end'
-      'search search';
-  }
+.ph-end ::ng-deep > * {
+  min-inline-size: var(--tap);
+  min-block-size: var(--tap);
+}
 
+.ph-end ::ng-deep > :is(button, a) {
+  border-radius: var(--radius-md);
+}
+
+// A lone icon, and the filter toggle, is a white square with a border.
+.ph-end ::ng-deep > [header-leading],
+.ph-end ::ng-deep .c-icon-btn {
+  min-inline-size: var(--tap);
+  min-block-size: var(--tap);
+
+  color: var(--color-primary);
+
+  background: var(--bg-card-solid);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+
+  opacity: 1;
+}
+
+@mixin own-line {
+  order: 5;
+  flex: 1 0 100%;
+}
+
+@media (max-width: $break-tablet-max) {
   .ph-search {
-    max-inline-size: none;
+    @include own-line;
   }
 
-  // Row 2 belongs to search here.
-  .ph-subtitle {
-    display: none;
+  .ph-stats {
+    @include own-line;
+
+    padding-block-start: var(--space-2);
+    border-block-start: 1px solid var(--border-row);
+  }
+}
+
+// Three actions, and then four or more, beside the filter toggle leave the search no room on a smaller desktop either.
+@container page-header (max-width: 1000px) {
+  .ph:has(.ph-end > :nth-child(4)) .ph-search {
+    @include own-line;
+  }
+}
+
+@container page-header (max-width: 1200px) {
+  .ph:has(.ph-end > :nth-child(5)) .ph-search {
+    @include own-line;
+  }
+}
+
+@media (max-width: $break-phone-max) {
+  // Icon-only actions: the label stays for screen readers.
+  .ph--icons .ph-end ::ng-deep :has(> lucide-icon):has(> .btn-label) {
+    display: grid;
+    place-content: center;
+
+    inline-size: var(--tap);
+    padding: 0;
+  }
+
+  .ph--icons .ph-end ::ng-deep :has(> lucide-icon) > .btn-label {
+    position: absolute;
+
+    inline-size: 1px;
+    block-size: 1px;
+
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .ph--row .ph-end {
+    flex: 1 0 100%;
+    justify-content: space-between;
+  }
+}
+
+@media print {
+  .ph {
+    min-block-size: 0;
+    padding: 0;
+
+    box-shadow: none;
   }
 
   .ph-back,
-  .ph-end ::ng-deep > * {
-    min-block-size: 44px;
-  }
-
-  .ph-end ::ng-deep > * {
-    min-inline-size: var(--tap);
-  }
-
-  .ph-back {
-    inline-size: 44px;
-  }
-}
-
-// List layout (opt-in). Items are placed by column so the order is the same in RTL and LTR.
-// Wide, right to left: back, title, filter, search, count, add.
-.ph--list {
-  grid-template-columns: auto auto auto minmax(0, 1fr) auto auto;
-  grid-template-areas: none;
-
-  .ph-start,
-  .ph-end {
-    display: contents;
-  }
-
-  .ph-back {
-    grid-area: 1 / 1;
-  }
-
-  .ph-title {
-    grid-area: 1 / 2;
-  }
-
-  .ph-end ::ng-deep > [header-leading] {
-    grid-area: 1 / 3;
-  }
-
-  .ph-search {
-    grid-area: 1 / 4;
-  }
-
-  .ph-count {
-    grid-area: 1 / 5;
-  }
-
-  .ph-end ::ng-deep > :not([header-leading]) {
-    grid-area: 1 / 6;
-  }
-
-  // A second and a third action take the next cells instead of lying on the first (the menu library's designs entry).
-  .ph-end ::ng-deep > :not([header-leading]) ~ :not([header-leading]) {
-    grid-area: 1 / 7;
-  }
-
-  .ph-end ::ng-deep > :not([header-leading]) ~ :not([header-leading]) ~ :not([header-leading]) {
-    grid-area: 1 / 8;
-  }
-}
-
-// Narrow list header (plan 900): one wrapping row, so actions that do not fit move to a next line instead of
-// pushing the page sideways. Right to left: back, filter, title, count, (space), actions; search on its own line.
-@mixin list-header-wraps {
-  display: flex;
-  flex-wrap: wrap;
-
-  // The space between the title side and the actions.
-  &::after {
-    content: '';
-    order: 5;
-    flex: 1 1 0;
-  }
-
-  .ph-back {
-    order: 1;
-  }
-
-  .ph-end ::ng-deep > [header-leading] {
-    order: 2;
-  }
-
-  .ph-title {
-    order: 3;
-  }
-
-  .ph-count {
-    order: 4;
-  }
-
-  .ph-end ::ng-deep > :not([header-leading]) {
-    order: 6;
-  }
-
-  .ph-search {
-    order: 7;
-    flex: 1 0 100%;
-    max-inline-size: none;
-  }
-}
-
-// Phone: the add button is a round +.
-@container page-header (max-width: 640px) {
-  .ph--list {
-    @include list-header-wraps;
-
-    // Icon-only add: the label stays for screen readers.
-    .ph-end ::ng-deep > .c-btn-primary {
-      display: grid;
-      place-content: center;
-
-      inline-size: 44px;
-      padding: 0;
-
-      border-radius: var(--radius-full);
-    }
-
-    .ph-end ::ng-deep > .c-btn-primary .btn-label {
-      position: absolute;
-
-      inline-size: 1px;
-      block-size: 1px;
-
-      overflow: hidden;
-      clip-path: inset(50%);
-      white-space: nowrap;
-    }
-  }
-
-  .ph:not(.ph--list) .ph-end {
-    flex-wrap: wrap;
-  }
-}
-
-// Tablet with three or more actions: on one row they squeezed the title down to two letters (plan 900).
-@media (max-width: $break-tablet-max) {
-  .ph--list:has(.ph-end > :nth-child(4)) {
-    @include list-header-wraps;
+  .ph-from {
+    display: none;
   }
 }
 

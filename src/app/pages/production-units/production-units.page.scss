@@ -12,6 +12,10 @@
   margin-inline: auto;
 }
 
+.pu-header {
+  margin-block: var(--space-3);
+}
+
 /* The tabs and the unit's total on one line. */
 .pu-bar {
   display: flex;
@@ -162,14 +166,6 @@
   flex-wrap: wrap;
   gap: var(--space-3);
   padding-block-start: var(--space-2);
-}
-
-.pu-chips,
-.pu-tabs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-  margin-block-end: var(--space-3);
 }
 
 /* The total and the two buttons stay on one line; a long supplier name wraps beside them. */

@@ -1,12 +1,9 @@
 <section class="report c-stack" data-testid="report-page" dir="rtl">
-  <header class="report__head">
-    <div>
-      <h1 class="report__title">{{ 'report_title' | translatePipe }}</h1>
-      @if (report(); as r) {
-      <p class="report__business" data-testid="report-business">{{ r.businessName }}</p>
-      }
-    </div>
-    <div class="report__controls">
+  <app-page-header titleKey="report_title" phoneActions="row">
+    @if (report(); as r) {
+    <span header-meta data-testid="report-business">{{ r.businessName }}</span>
+    }
+    <div header-actions class="report__controls">
       <div
         class="c-chip-group report__months"
         role="radiogroup"
@@ -30,7 +27,7 @@
         {{ 'report_print' | translatePipe }}
       </button>
     </div>
-  </header>
+  </app-page-header>
 
   @if (loading() && !report()) {
   <app-loader />

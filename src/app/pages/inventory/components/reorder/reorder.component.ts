@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, OnInit, computed, effect, inject, signal, untracked } from '@angular/core'
 import { Router, RouterLink } from '@angular/router'
+import { LucideAngularModule } from 'lucide-angular'
 import { TranslatePipe } from 'src/app/core/pipes/translation-pipe.pipe'
 import { EmptyStateComponent } from 'src/app/shared/empty-state/empty-state.component'
 import { LoaderComponent } from 'src/app/shared/loader/loader.component'
@@ -83,6 +84,7 @@ interface OnTheWayRow {
   standalone: true,
   imports: [
     RouterLink,
+    LucideAngularModule,
     TranslatePipe,
     EmptyStateComponent,
     LoaderComponent,
@@ -395,7 +397,8 @@ export class ReorderComponent implements OnInit {
   }
 
   protected coveredText(): string {
-    return this.t_('reorder_covered').replace('{n}', String(this.coveredCount_()))
+    const n = this.coveredCount_()
+    return n === 1 ? this.t_('reorder_covered_one') : this.t_('reorder_covered').replace('{n}', String(n))
   }
 
   protected money(n: number): string {

@@ -1,7 +1,7 @@
 @if (!embedded()) {
   <app-page-header titleKey="price_history_title" [backLink]="backLink_()">
     @if (product_(); as product) {
-      <span header-title class="price-history__product" data-testid="price-history-product">{{
+      <span header-meta class="price-history__product" data-testid="price-history-product">{{
         product.nameHebrew
       }}</span>
     }

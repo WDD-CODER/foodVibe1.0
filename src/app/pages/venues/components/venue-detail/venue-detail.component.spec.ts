@@ -84,6 +84,19 @@ describe('VenueDetailComponent (plan 373: videos and navigation)', () => {
     expect(rows[2].textContent).toContain('video_source_link')
   })
 
+  it('has one header bar with the way back, the venue facts and the edit button (plan 1053)', async () => {
+    const el = await setup({ ...BASE, address: 'הרצל 1', capacity: 80 })
+    const bar = el.querySelector('app-page-header')!
+    expect(el.querySelectorAll('h1').length).toBe(1)
+    expect(bar.querySelector('h1')?.textContent?.trim()).toBe('אולם')
+    expect(bar.querySelector('.ph-from')?.textContent?.trim()).toBe('venue_list')
+    expect(bar.querySelector('.ph-meta')?.textContent).toContain('הרצל 1')
+    expect(bar.querySelector('.ph-stats')?.textContent).toContain('80')
+    expect(bar.querySelector('.ph-end [data-testid="venue-edit"] .btn-label')?.textContent).toBe('edit')
+    bar.querySelector<HTMLButtonElement>('.ph-back')!.click()
+    expect(TestBed.inject(Router).navigate).toHaveBeenCalledWith(['/venues/list'])
+  })
+
   it('shows an empty videos card and no navigate links when the venue has neither', async () => {
     const el = await setup(BASE)
     expect(el.querySelector('.video-row')).toBeNull()

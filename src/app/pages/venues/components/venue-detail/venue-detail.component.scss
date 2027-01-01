@@ -22,55 +22,18 @@
     }
   }
 
-  .detail-topbar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-
-    gap: 1rem;
-  }
-
-  .detail-hero {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-
-    gap: var(--space-3) var(--space-4);
-    padding: var(--space-3) var(--space-4);
-  }
-
-  .detail-hero-media {
-    display: grid;
-    place-content: center;
+  // A saved photo sits beside the name, big enough to recognise the place.
+  .detail-photo {
     flex-shrink: 0;
 
-    inline-size: 3rem;
-    block-size: 3rem;
-
-    color: var(--color-primary);
-
-    background: var(--bg-glass-strong);
-    border-radius: var(--radius-md);
-    overflow: hidden;
-
-    // A saved photo stays big enough to recognise the place.
-    &:has(.detail-hero-photo) {
-      inline-size: 6rem;
-      block-size: 6rem;
-    }
-  }
-
-  .detail-hero-photo {
-    inline-size: 100%;
-    block-size: 100%;
+    inline-size: 4rem;
+    block-size: 4rem;
     object-fit: cover;
+
+    border-radius: var(--radius-md);
   }
 
-  .detail-hero-row {
-    --cluster-gap: var(--space-1) var(--space-3);
-  }
-
-  // Matches VenueDetail.dc.html:87-90 — inline pill next to the name.
+  // An inline pill under the name.
   .venue-status-badge {
     display: inline-flex;
     align-items: center;
@@ -96,33 +59,11 @@
     @include venue-status-dot;
   }
 
-  .detail-hero-info {
-    display: flex;
-    flex-direction: column;
-    flex: 1;
-
-    gap: 0.5rem;
-    min-width: 12rem;
-  }
-
-  .venue-name {
-    margin: 0;
-
-    color: var(--color-text-main);
-    font-size: var(--fs-2xl);
-    font-weight: var(--fw-bold);
-    letter-spacing: var(--tracking-tight);
-  }
-
   .venue-address {
-    display: flex;
+    display: inline-flex;
     align-items: center;
 
     gap: 0.375rem;
-    margin: 0;
-
-    color: var(--color-text-muted);
-    font-size: var(--fs-sm);
   }
 
   .detail-stats {
@@ -317,14 +258,18 @@
     overflow-wrap: anywhere;
   }
 
-  // Plan 373: Waze / Google Maps links under the address.
+  // Plan 373: Waze / Google Maps links after the address.
   .venue-nav {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: var(--space-2);
+    display: inline-flex;
+    gap: var(--space-3);
 
-    color: var(--color-text-muted);
-    font-size: var(--fs-sm);
+    a {
+      color: var(--color-primary);
+      text-decoration: underline;
+
+      // A fingertip-tall target; the line itself stays as low as the text.
+      padding-block: var(--space-2);
+      margin-block: calc(-1 * var(--space-2));
+    }
   }
 }

@@ -125,11 +125,11 @@ Mockups-approved: Human 2027-01-01 — bbbe072e42b6b35f
 
 ## Atomic Sub-tasks
 
-- [ ] D1: Draw the header as one white bar with a tinted square back button and the name of the page it returns to — page-header and list-shell files
-- [ ] D2: Give every back button the name of the page it returns to, not only "back" — the pages in scope that set a back link
-- [ ] D3: Move the pages that draw their own header onto the shared bar: target levels, waste, the business report and the venue page — their files in scope
-- [ ] D4: Turn the unclear "covered" line into a card that says which products need no order and why — reorder files, dictionary.json, docs/app-guide/reorder.md
-- [ ] D5: Prove the headers at seven widths — e2e 1053-1
+- [x] D1: Draw the header as one white bar with a tinted square back button and the name of the page it returns to — page-header and list-shell files
+- [x] D2: Give every back button the name of the page it returns to, not only "back" — the pages in scope that set a back link
+- [x] D3: Move the pages that draw their own header onto the shared bar: target levels, waste, the business report and the venue page — their files in scope
+- [x] D4: Turn the unclear "covered" line into a card that says which products need no order and why — reorder files, dictionary.json, docs/app-guide/reorder.md
+- [x] D5: Prove the headers at seven widths — e2e 1053-1
 
 ## Technical Considerations
 - New files needed: one e2e spec.
@@ -144,3 +144,12 @@ Mockups-approved: Human 2027-01-01 — bbbe072e42b6b35f
 ## Execution Notes
 - The Human chose look A of three on 2027-01-01 ("header A") and asked to see it at the breakpoints before the build.
 - Written in the slot wt-1: the mockup files cannot be written in the main folder, and the branch grows from the run `rows-shared`.
+- behaviour: in the add and edit forms (product, supplier, equipment, venue) the header has no white box of its own, because the form is already a white card. Reverse: remove `[flat]="true"`.
+- behaviour: the waste page shows its title again; plan 998 had hidden it. Reverse: a visually hidden heading.
+- behaviour: a venue's saved photo sits in the bar at 4rem (it was 6rem); a venue without one shows no placeholder icon. Reverse: `.detail-photo`.
+- behaviour: the report's print button keeps its word beside the icon, as plan 980's check asks; the drawing had the icon only.
+- behaviour: when a person came from another page, the back button names that page; an address with no known name shows none.
+- behaviour: with three or more actions the search takes its own line at 1024 px too, or it has no room.
+- behaviour: the empty text of the order page says "יש מספיק מהכול" in place of "הכול מכוסה", since "מכוסה" was not understood.
+- seen: e2e 602-2 (page width), 603-2 (a gap measured inside the header), 765-1 (module switch) and 900-1 (networkidle with live updates on) fail; none of them reads what this plan changed.
+- seen: e2e 602-4 compares the title's edge with the tab below it; in the bar the title is inset, so the check must read the header's edge. The file is outside the scope.

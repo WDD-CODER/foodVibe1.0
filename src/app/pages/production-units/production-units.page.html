@@ -1,9 +1,16 @@
 <app-page-header
+  class="pu-header"
   [titleKey]="isUnitRoute_() ? null : 'production_units'"
   [backLink]="isUnitRoute_() ? '/production-units' : '/menu-library'"
 >
   @if (isUnitRoute_()) {
   <span header-title>{{ pageTitle_() }}</span>
+  } @if (unit_() && !editing_()) {
+  <ng-container header-meta>
+    @for (entry of entries_(); track entry.eventId) {
+    <span class="c-chip c-chip--tag c-chip--sm">{{ entry.eventName }}</span>
+    }
+  </ng-container>
   } @if (unit_(); as unit) {
   <ng-container header-actions>
     <button
@@ -157,18 +164,12 @@
 }
 
 <!-- one unit -->
-@if (unit_(); as unit) { @if (!editing_()) {
-<div class="pu-chips">
-  @for (entry of entries_(); track entry.eventId) {
-  <span class="c-chip c-chip--tag">{{ entry.eventName }}</span>
-  }
-</div>
-@if (missingCount_() > 0) {
+@if (unit_(); as unit) { @if (!editing_()) { @if (missingCount_() > 0) {
 <p class="pu-missing" data-testid="unit-missing">{{ missingText_() }}</p>
 }
 
 <div class="pu-bar">
-  <div class="pu-tabs" role="tablist">
+  <div class="c-chip-group" role="tablist">
     <button
       type="button"
       role="tab"
