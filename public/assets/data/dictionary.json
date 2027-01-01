@@ -5279,6 +5279,8 @@
     "asr_handoff_allergy": "עניין של אלרגיה שדורש אדם",
     "asr_handoff_other": "ה-AI ביקש שאדם יענה",
     "asr_f_handoff_reason": "מה ה-AI כתב",
-    "asr_add_info": "הוספת המידע"
+    "asr_add_info": "הוספת המידע",
+    "receiving_changed_elsewhere": "ההזמנה התעדכנה בחלון אחר. מה שהקלדת נשאר, כדאי לבדוק מה עוד צפוי.",
+    "receiving_closed_elsewhere": "ההזמנה נסגרה בחלון אחר, ואי אפשר לקלוט אליה עוד סחורה."
   }
 }

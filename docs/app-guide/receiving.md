@@ -39,6 +39,7 @@ Check a delivery against one purchase order: what arrived, what is missing or da
 ## Good to know
 
 - A saved receipt cannot be edited or deleted (P24).
+- When someone else receives or changes the same order while it is open here, the amounts still expected update by themselves, what was typed stays, and a message says so.
 - A received or cancelled order is read only; a draft or cancelled one shows no form.
 
 ## Tour

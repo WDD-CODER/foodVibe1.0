@@ -21,6 +21,7 @@ import { CustomSelectComponent } from 'src/app/shared/custom-select/custom-selec
 import { EmptyStateComponent } from 'src/app/shared/empty-state/empty-state.component'
 import { LoaderComponent } from 'src/app/shared/loader/loader.component'
 import type { FloorMapPlan } from 'src/app/shared/floor-map/floor-map.component'
+import { onLiveChange } from '@services/base-entity-data.service'
 import { WaitlistDataService, type WaitlistResult } from '@services/waitlist-data.service'
 import { TranslationService } from '@services/translation.service'
 import { UserMsgService } from '@services/user-msg.service'
@@ -101,6 +102,9 @@ export class WaitlistDrawerComponent implements OnInit {
   private readonly clockTick_ = signal(0)
   private readonly nameInput_ = viewChild<ElementRef<HTMLInputElement>>('nameInput')
   private loadSeq = 0
+  private reading = false
+  /** The list changed while it was still loading: read it once more when it is ready. */
+  private readLater = false
 
   protected readonly areaOptions_ = computed(() => [
     { value: '', label: this.translation.translate('wl_area_any') },
@@ -140,6 +144,10 @@ export class WaitlistDrawerComponent implements OnInit {
   )
 
   constructor() {
+    onLiveChange(['waitlistEntries'], () => {
+      if (this.status_() === 'ready') void this.load(false)
+      else if (this.status_() === 'loading') this.readLater = true
+    })
     const clock = setInterval(() => this.clockTick_.update((n) => n + 1), CLOCK_MS)
     inject(DestroyRef).onDestroy(() => {
       clearInterval(clock)
@@ -186,7 +194,8 @@ export class WaitlistDrawerComponent implements OnInit {
         this.userMsg.onSetErrorMsg(this.translation.translate('wl_add_failed'))
         return
       }
-      this.entries_.update((list) => [...list, res.entry])
+      this.entries_.update((list) => [...list.filter((e) => e._id !== res.entry._id), res.entry])
+      this.rereadAfterWrite()
       this.name_.set('')
       this.phone_.set('')
       this.party_.set(2)
@@ -227,6 +236,7 @@ export class WaitlistDrawerComponent implements OnInit {
       const res = await call()
       if (res.ok) {
         this.entries_.update((list) => list.map((e) => (e._id === entry._id ? res.entry : e)))
+        this.rereadAfterWrite()
         this.changed.emit()
       } else if (res.code === 'BAD_STATUS' || res.code === 'STATUS_CHANGED') {
         this.userMsg.onSetErrorMsg(this.translation.translate('bk_bad_status'))
@@ -241,16 +251,30 @@ export class WaitlistDrawerComponent implements OnInit {
     }
   }
 
+  /** Plan 1050: a live read that began before a write made here could bring the old list back, so it is read again. */
+  private rereadAfterWrite(): void {
+    if (this.reading) void this.load(false)
+  }
+
   private async load(first: boolean): Promise<void> {
     const seq = ++this.loadSeq
-    if (first) this.status_.set('loading')
+    this.reading = true
+    if (first) {
+      this.readLater = false
+      this.status_.set('loading')
+    }
     const res = await this.waitlist.list(this.date())
     if (seq !== this.loadSeq) return
+    this.reading = false
     if (res.ok) {
       this.entries_.set(res.entries)
       this.serverNow_.set(res.now)
       this.receivedAt_.set(performance.now())
       this.status_.set('ready')
+      if (this.readLater) {
+        this.readLater = false
+        void this.load(false)
+      }
     } else if (first) {
       this.status_.set('error')
     }

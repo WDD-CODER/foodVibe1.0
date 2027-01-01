@@ -227,6 +227,164 @@ describe('event notices (plan 1048)', () => {
   })
 })
 
+describe('notices of bookings, orders, receiving, prep and waste (plan 1050)', () => {
+  const { clearModuleCache } = require('../middleware/require-module')
+  const { MODULE_KEYS } = require('../generated/schemas/modules')
+  const { ROOM, profileWith, tableKeyOf } = require('../generated/schemas/testing/table-engine-fixtures')
+  const { wallOf } = require('../services/table-bookings')
+  const { israelDayOf } = require('../generated/schemas/entities')
+  const mail = require('../services/mail')
+
+  const GUEST = 'Zzyzx Qwerty'
+  const PHONE = '0587654321'
+  const DATE = wallOf(Date.now() + 2 * 86400000).date
+  const col = name => testDb().collection(name)
+  const note = (entity, ids, kind, by = 'other') => ({ type: 'changed', entity, ids, kind, by })
+  const call = (method, url, body, user = OWNER_A, extra = {}) => request(app)[method]('/api/v1' + url).set(auth(user, extra)).send(body)
+  const base = (_id, extra) => ({ _id, businessId: 'bizA', schemaVersion: 2, createdBy: 'ownA', createdAt: 1, updatedAt: 1, ...extra })
+  let open3
+
+  beforeEach(async () => {
+    await col('businesses').updateMany({}, { $set: { modules: [...MODULE_KEYS] } })
+    clearModuleCache()
+    await col('frontDeskProfiles').insertOne({ ...profileWith(), _id: 'p1', businessId: 'bizA' })
+    await col('floorPlans').insertOne({ ...ROOM, _id: 'fp1', businessId: 'bizA' })
+    open3 = async () => ({ mine: await openFor(OWNER_A, 'tab-1'), member: await openFor(STAFF_A), outsider: await openFor(OWNER_B) })
+  })
+  afterEach(() => { vi.restoreAllMocks() })
+
+  const seedBooking = (id, extra = {}) => col('bookings').insertOne(base(id, {
+    kind: 'table', status: 'confirmed', source: 'phone', date: DATE, time: '20:00', startAt: Date.now() + 2 * 86400000,
+    endAt: Date.now() + 2 * 86400000 + 5400000, durationMinutes: 90, partySize: 2, clientId: 'c1', guestName: GUEST, guestPhone: PHONE,
+    statusHistory: [{ status: 'confirmed', at: 1, by: 'ownA', byName: 'O', via: 'member' }], publicToken: id.padEnd(32, 'T'), ...extra,
+  }))
+  const seedOrder = (id, extra = {}) => col('purchaseOrders').insertOne(base(id, {
+    supplierId: 's1', supplierName: 'ספק סודי', eventIds: [], source: 'stock', status: 'sent', sendCount: 1,
+    lines: [
+      { productId: 'tom', name: 'עגבניות', unit: 'kg', buyQty: 10, expectedPrice: 7531 },
+      { productId: null, name: 'שונות', unit: 'יח', buyQty: 4 },
+    ],
+    ...extra,
+  }))
+
+  it('a booking status move reaches the other windows once, marked self for the mover, with no guest name or phone', async () => {
+    await seedBooking('bk1')
+    const s = await open3()
+    const res = await call('put', '/bookings/bk1/status', { status: 'seated' }, OWNER_A, { 'X-Tab-Id': 'tab-1' })
+    expect(res.status).toBe(200)
+    await settle()
+    expect(s.member.events).toEqual([note('bookings', ['bk1'], 'update')])
+    expect(s.mine.events).toEqual([note('bookings', ['bk1'], 'update', 'self')])
+    expect(s.outsider.events).toEqual([])
+    expect(s.member.raw).not.toContain(GUEST)
+    expect(s.member.raw).not.toContain(PHONE)
+  })
+
+  it('cancelling a booking made from a request also names the requests; a refused move sends nothing', async () => {
+    await seedBooking('bk1', { requestId: 'rq1' })
+    const s = await openFor(STAFF_A)
+    expect((await call('put', '/bookings/bk1/status', { status: 'cancelled' })).status).toBe(200)
+    expect((await call('put', '/bookings/bk1/status', { status: 'seated' })).status).toBe(409)
+    expect((await call('put', '/bookings/nope/status', { status: 'seated' })).status).toBe(404)
+    await settle()
+    expect(s.events).toEqual([note('bookings', ['bk1'], 'update'), note('requests', [], 'update')])
+  })
+
+  it('a phone booking for a new guest and a walk-in are sent as created', async () => {
+    const s = await openFor(STAFF_A)
+    const phone = await call('post', '/bookings', { guest: { name: GUEST, phone: PHONE }, date: DATE, time: '20:00', partySize: 2 })
+    expect(phone.status).toBe(201)
+    const walkIn = await call('post', '/bookings/walk-in', { partySize: 2, tableKeys: [tableKeyOf(2)] })
+    expect(walkIn.status).toBe(201)
+    await settle()
+    expect(s.events).toEqual([
+      note('bookings', [phone.body._id], 'create'), note('clients', [], 'update'), note('bookings', [walkIn.body._id], 'create'),
+    ])
+    expect(s.raw).not.toContain(GUEST)
+    expect(s.raw).not.toContain(PHONE)
+  })
+
+  it('the waiting list: add, left and seat (which also names the new booking); a refusal is silent', async () => {
+    const s = await openFor(STAFF_A)
+    const party = { date: wallOf(Date.now()).date, guestName: GUEST, guestPhone: PHONE, partySize: 2 }
+    const a = (await call('post', '/waitlist', party)).body
+    const b = (await call('post', '/waitlist', party)).body
+    expect((await call('put', `/waitlist/${a._id}/left`)).status).toBe(200)
+    expect((await call('put', `/waitlist/${a._id}/left`)).status).toBe(409)
+    const seat = await call('put', `/waitlist/${b._id}/seat`, { tableKeys: [tableKeyOf(2)] })
+    expect(seat.status).toBe(200)
+    await settle()
+    expect(s.events).toEqual([
+      note('waitlistEntries', [a._id], 'create'), note('waitlistEntries', [b._id], 'create'), note('waitlistEntries', [a._id], 'update'),
+      note('waitlistEntries', [b._id], 'update'), note('bookings', [seat.body.bookingId], 'create'),
+    ])
+    expect(s.raw).not.toContain(GUEST)
+    expect(s.raw).not.toContain(PHONE)
+  })
+
+  it('a mailed order is sent only when the mail really went out', async () => {
+    await seedOrder('po1', { status: 'draft', sendCount: 0 })
+    await col('suppliers').insertOne(base('s1', { nameHebrew: 'ספק סודי', deliveryDays: [0], minOrderMov: 0, leadTimeDays: 1, email: 'orders@example.com' }))
+    const s = await openFor(STAFF_A)
+    const send = vi.spyOn(mail, 'sendMail').mockResolvedValue({ ok: true, skipped: true })
+    expect((await call('post', '/purchase-orders/po1/send-email', {})).body.sent).toBe(false)
+    send.mockResolvedValue({ ok: true })
+    expect((await call('post', '/purchase-orders/po1/send-email', {})).body.order.status).toBe('sent')
+    expect((await call('post', '/purchase-orders/po1/send-email', {})).status).toBe(429)
+    await settle()
+    expect(s.events).toEqual([note('purchaseOrders', ['po1'], 'update')])
+    for (const secret of ['ספק סודי', '7531', 'orders@example.com']) expect(s.raw).not.toContain(secret)
+  })
+
+  it('a receipt names itself and its order; a received credit names the receipt; no price, name or note', async () => {
+    await seedOrder('po1')
+    await col('products').insertOne(base('tom', { nameHebrew: 'עגבניות', baseUnit: 'kg', purchaseOptions: [] }))
+    const s = await openFor(STAFF_A)
+    const lines = [{ lineIndex: 0, receivedQty: 4, rejectedQty: 1, note: 'סוד קטן' }]
+    const made = await call('post', '/receiving', { orderId: 'po1', lines })
+    expect(made.status).toBe(201)
+    const id = made.body.receipt._id
+    expect((await call('post', '/receiving', { orderId: 'po1', lines: [{ lineIndex: 9, receivedQty: 1 }] })).status).toBe(400)
+    expect((await call('post', `/receiving/${id}/credit-received`)).status).toBe(200)
+    expect((await call('post', `/receiving/${id}/credit-received`)).status).toBe(409)
+    await settle()
+    expect(s.events).toEqual([
+      note('goodsReceipts', [id], 'create'), note('purchaseOrders', ['po1'], 'update'), note('goodsReceipts', [id], 'update'),
+    ])
+    for (const secret of ['סוד קטן', 'עגבניות', '7531', '753.1']) expect(s.raw).not.toContain(secret)
+  })
+
+  it('a prep sheet: save, tick and delete, with no name in the stream; a refused tick is silent', async () => {
+    await col('menuEvents').insertOne({ _id: 'e1', businessId: 'bizA' })
+    const s = await openFor(STAFF_A)
+    const line = { key: 'a|kg|hot', name: 'רוטב סודי', qty: 2, unit: 'kg', station: 'hot', category: '', forDishes: [] }
+    const saved = await call('put', '/prep-sheets/event/e1', { eventName: GUEST, eventDate: israelDayOf(Date.now()), eventUpdatedAt: 1, guests: 10, lines: [line] })
+    expect(saved.status).toBe(201)
+    const id = saved.body._id
+    expect((await call('put', `/prep-sheets/${id}/lines/done`, { key: line.key, done: true })).status).toBe(200)
+    expect((await call('put', `/prep-sheets/${id}/lines/done`, { key: 'nope', done: true })).status).toBe(404)
+    expect((await call('delete', `/prep-sheets/${id}`)).status).toBe(204)
+    await settle()
+    expect(s.events).toEqual([note('prepSheets', [id], 'update'), note('prepSheets', [id], 'update'), note('prepSheets', [id], 'delete')])
+    expect(s.raw).not.toContain('רוטב סודי')
+    expect(s.raw).not.toContain(GUEST)
+  })
+
+  it('waste: a new entry and its cancel, with no note or name; a refused one is silent', async () => {
+    await col('products').insertOne(base('flour', { nameHebrew: 'קמח סודי', baseUnit: 'kg', purchaseOptions: [] }))
+    const s = await openFor(STAFF_A)
+    const entry = { kind: 'product', itemId: 'flour', quantity: 2, unit: 'kg', reason: 'expired', note: 'סוד קטן' }
+    const made = await call('post', '/waste', entry)
+    expect(made.status).toBe(201)
+    expect((await call('post', '/waste', { ...entry, itemId: 'nope' })).status).toBe(400)
+    expect((await call('post', `/waste/${made.body._id}/void`)).status).toBe(200)
+    expect((await call('post', `/waste/${made.body._id}/void`)).status).toBe(409)
+    await settle()
+    expect(s.events).toEqual([note('wasteEntries', [made.body._id], 'create'), note('wasteEntries', [made.body._id], 'update')])
+    for (const secret of ['סוד קטן', 'קמח סודי']) expect(s.raw).not.toContain(secret)
+  })
+})
+
 describe('session-ended', () => {
   it('is sent and the stream closed when a staff member is removed', async () => {
     const staff = await openFor(STAFF_A)

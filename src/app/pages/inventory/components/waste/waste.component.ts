@@ -40,6 +40,7 @@ import { ExportPreviewComponent } from 'src/app/shared/export-preview/export-pre
 import { UnitRegistryService } from '@services/unit-registry.service'
 import { WasteExportService } from '@services/waste-export.service'
 import { StockCountService } from '../../services/stock-count.service'
+import { onLiveChange } from '@services/base-entity-data.service'
 import { ConfirmModalService } from '@services/confirm-modal.service'
 import { KitchenStateService } from '@services/kitchen-state.service'
 import { ProductDataService } from '@services/product-data.service'
@@ -153,6 +154,11 @@ export class WasteComponent implements OnInit {
   protected readonly stockCounted_ = signal(false)
   /** Raised by every save and kind change, so a late on-hand answer is dropped. */
   private stockAsk_ = 0
+  /** Plan 1050: own saves and cancels running now, how many started or ended, and the quiet reads around them. */
+  private writing_ = 0
+  private writes_ = 0
+  private reads_ = 0
+  private readLater_ = false
   protected readonly preview_ = signal<ExportPayload | null>(null)
   private readonly exportButton_ = viewChild<ElementRef<HTMLButtonElement>>('exportButton')
   protected readonly exportBlockedWhy_ = computed(() =>
@@ -242,21 +248,72 @@ export class WasteComponent implements OnInit {
     ]
   })
 
+  constructor() {
+    onLiveChange(['wasteEntries'], () => void this.refresh_())
+  }
+
   ngOnInit(): void {
     void this.load()
   }
 
   protected async load(): Promise<void> {
+    this.reads_++
+    this.readLater_ = false
     this.loadState_.set('loading')
     try {
       const { from, to } = periodBounds('month', Date.now())
       const [entries] = await Promise.all([this.waste_.load(from, to), this.loadCatalog_()])
       this.entries_.set(entries)
       this.loadState_.set('ready')
+      this.resumeReads_()
     } catch (err) {
       this.logging_.error({ event: 'waste.load_error', message: 'Failed to load waste', context: { err } })
       this.loadState_.set('failed')
     }
+  }
+
+  /**
+   * Plan 1050: another window changed the waste. Reads the entries again and nothing else, so the form stays as it is
+   * a failure keeps the list. An answer that an own save or cancel crossed is dropped and read again after it, and a
+   * notice that arrives while the page loads is read once it is ready.
+   */
+  private async refresh_(): Promise<void> {
+    if (this.loadState_() === 'loading') this.readLater_ = true
+    if (this.loadState_() !== 'ready') return
+    if (this.writing_ > 0) {
+      this.readLater_ = true
+      return
+    }
+    const mine = ++this.reads_
+    const writes = this.writes_
+    const { from, to } = periodBounds('month', Date.now())
+    let entries: WasteEntry[]
+    try {
+      entries = await this.waste_.load(from, to)
+    } catch {
+      return
+    }
+    if (mine !== this.reads_) return
+    if (writes !== this.writes_) return this.refresh_()
+    this.entries_.set(entries)
+  }
+
+  private async ownWrite_<T>(write: () => Promise<T>): Promise<T> {
+    this.writing_++
+    this.writes_++
+    try {
+      return await write()
+    } finally {
+      this.writing_--
+      this.writes_++
+      if (this.writing_ === 0) this.resumeReads_()
+    }
+  }
+
+  private resumeReads_(): void {
+    if (!this.readLater_) return
+    this.readLater_ = false
+    void this.refresh_()
   }
 
   /** Plan 896: the page loads the catalog itself (its route no longer blocks); a failed earlier load is tried again. */
@@ -299,7 +356,7 @@ export class WasteComponent implements OnInit {
     this.saving_.set(true)
     this.clearStockLine_()
     try {
-      const entry = await this.waste_.create({
+      const input = {
         kind: this.kind_(),
         itemId: this.itemId_(),
         quantity: this.amount_(),
@@ -309,8 +366,9 @@ export class WasteComponent implements OnInit {
         ...(wastedAt !== undefined && { wastedAt }),
         ...(this.station_() && { station: this.station_() }),
         ...(note && { note })
-      })
-      this.entries_.update((list) => [entry, ...list])
+      }
+      const entry = await this.ownWrite_(() => this.waste_.create(input))
+      this.entries_.update((list) => (list.some((e) => e._id === entry._id) ? list : [entry, ...list]))
       this.itemId_.set('')
       this.unit_.set('')
       this.amount_.set(0)
@@ -394,7 +452,7 @@ export class WasteComponent implements OnInit {
     const sure = await this.confirm_.open('waste_cancel_confirm', { variant: 'danger', saveLabel: 'confirm' })
     if (!sure) return
     try {
-      await this.waste_.void(entry._id)
+      await this.ownWrite_(() => this.waste_.void(entry._id))
       this.entries_.update((list) => list.filter((e) => e._id !== entry._id))
       this.userMsg_.onSetSuccessMsg(this.translation_.translate('waste_cancelled'))
       // F-070: the shown "stock now" line is out of date; read it again for a product, drop it for anything else.

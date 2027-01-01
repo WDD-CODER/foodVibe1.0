@@ -19,6 +19,7 @@ const { LIVE } = require('../jobs/purge-deleted')
 const { jerusalemEpoch } = require('../generated/schemas/front-desk/local-time')
 const tb = require('../services/table-bookings')
 const { sendOut } = require('../services/outbound')
+const { publishAfterWrite } = require('../services/live-bus')
 const { findLiveClientByPhoneKey, phoneKey, normalizePhone } = require('../utils/client-upsert')
 const { templateMessage } = require('../generated/schemas/front-desk/message-templates')
 
@@ -85,6 +86,13 @@ const changed = (req, res, entry) => {
 }
 
 router.use(dataWriteLimiter)
+
+// Plan 1050: a notice after each write; seating a party also creates its booking.
+router.use(publishAfterWrite((path, req, body) => {
+  const id = path.split('/').filter(Boolean)[0]
+  const own = { entity: TYPE, ids: [id ?? body?._id], kind: id ? 'update' : 'create' }
+  return path.endsWith('/seat') ? [own, { entity: 'bookings', ids: [body?.bookingId], kind: 'create' }] : [own]
+}))
 
 // GET /api/v1/waitlist?date=YYYY-MM-DD -> { entries, now }
 router.get('/', ...gate, async (req, res) => {

@@ -19,6 +19,7 @@ import { LoaderComponent } from 'src/app/shared/loader/loader.component'
 import { ScrollRailComponent } from 'src/app/shared/scroll-rail/scroll-rail.component'
 import { FloorMapComponent, type FloorTableDetail } from 'src/app/shared/floor-map/floor-map.component'
 import type { FloorTableState } from 'src/app/shared/floor-map/floor-geometry.util'
+import { onLiveChange } from '@services/base-entity-data.service'
 import { BookingDataService, type DayBoard } from '@services/booking-data.service'
 import { FloorPlanDataService } from '@services/floor-plan-data.service'
 import { FrontDeskProfileDataService } from '@services/front-desk-profile-data.service'
@@ -131,6 +132,8 @@ export class FloorViewComponent {
   private readonly clockTick_ = signal(0)
   private loadSeq = 0
   private inFlight = false
+  /** Plan 1050: a live notice came while a load ran; one more load follows it. */
+  private changedMeanwhile = false
   private failStreak = false
 
   protected readonly plan_ = this.floorPlan.plan_
@@ -273,6 +276,10 @@ export class FloorViewComponent {
         this.endMove()
         this.sheetTableKey_.set(null)
       })
+    })
+    onLiveChange(['bookings', 'waitlistEntries'], () => {
+      if (this.inFlight) this.changedMeanwhile = true
+      else void this.refresh()
     })
     const poll = setInterval(() => void this.refresh(), POLL_MS)
     const clock = setInterval(() => this.clockTick_.update((n) => n + 1), CLOCK_MS)
@@ -517,7 +524,12 @@ export class FloorViewComponent {
         this.userMsg.onSetWarningMsg(this.translation.translate('fv_refresh_failed'))
       }
     } finally {
-      if (seq === this.loadSeq) this.inFlight = false
+      if (seq === this.loadSeq) {
+        this.inFlight = false
+        const again = this.changedMeanwhile
+        this.changedMeanwhile = false
+        if (again) void this.refresh()
+      }
     }
   }
 }

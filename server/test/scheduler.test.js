@@ -10,6 +10,7 @@ const { jerusalemEpoch } = require('../generated/schemas/front-desk/local-time')
 const { setChannelForTest, resetChannelsForTest } = require('../services/channels')
 const { runDue, startScheduler, stopScheduler } = require('../jobs/scheduler')
 const { resetOrphanHoldsForTest } = require('../jobs/orphan-holds')
+const liveBus = require('../services/live-bus')
 
 let logs
 beforeAll(async () => {
@@ -134,8 +135,10 @@ describe('no-show', () => {
   }
 
   it('waits for the hold, then marks a no-show once, frees the holds and counts it', async () => {
+    const publish = vi.spyOn(liveBus, 'publish').mockClear()
     const b = await late(true)
     await runDue(db(), b.startAt + 14 * 60000)
+    expect(publish).not.toHaveBeenCalled()
     expect((await col('bookings').findOne({ _id: 'bkL' })).status).toBe('confirmed')
     await runDue(db(), b.startAt + 16 * 60000)
     const done = await col('bookings').findOne({ _id: 'bkL' })
@@ -145,6 +148,7 @@ describe('no-show', () => {
     expect((await col('clients').findOne({})).counters.noShows).toBe(1)
     await runDue(db(), b.startAt + 17 * 60000)
     expect((await col('clients').findOne({})).counters.noShows).toBe(1)
+    expect(publish.mock.calls).toEqual([['b1', { entity: 'bookings', ids: ['bkL'], kind: 'update' }, '']])
   })
 
   it('does nothing when autoNoShow is off', async () => {

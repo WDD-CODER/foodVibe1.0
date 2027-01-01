@@ -86,6 +86,11 @@ export class PrepSheetService {
   private readonly logging = inject(LoggingService)
   private readonly offline_ = inject(OfflineSyncService)
   private lastRange_: { from: string; to: string } | null = null
+  /** Plan 1050: loads, ticks and removals running now, and how many times one of them started or ended. */
+  private running_ = 0
+  private turns_ = 0
+  private refreshes_ = 0
+  private refreshLater_ = false
 
   /** The sheets of the last loaded period. */
   readonly sheets_ = signal<PrepSheet[]>([])
@@ -97,11 +102,15 @@ export class PrepSheetService {
   readonly unsentKeys_ = computed(() => new Set(this.offline_.queued(TICK_KIND).map((e) => e.key)))
 
   constructor() {
-    this.offline_.registerFlusher(TICK_KIND, (entry) => this.sendTick_(entry))
+    this.offline_.registerFlusher(TICK_KIND, (entry) => this.asWork_(() => this.sendTick_(entry)))
   }
 
   /** Reads the sheets whose event day is in `from`..`to` into `sheets_`; false when the read failed. */
-  async load(from: string, to: string): Promise<boolean> {
+  load(from: string, to: string): Promise<boolean> {
+    return this.asWork_(() => this.load_(from, to))
+  }
+
+  private async load_(from: string, to: string): Promise<boolean> {
     this.lastRange_ = { from, to }
     this.loading_.set(true)
     this.loadFailed_.set(false)
@@ -109,11 +118,7 @@ export class PrepSheetService {
       const res = await firstValueFrom(
         this.http.get<{ sheets: PrepSheet[] }>(PREP_SHEETS_URL, { params: { from, to } })
       )
-      this.offline_.reportReachable()
-      this.offline_.cacheWrite(cacheKey(from, to), res.sheets)
-      this.offline_.cacheWrite(LAST_KEY, { from, to, sheets: res.sheets } satisfies LastRead)
-      this.cachedAt_.set(null)
-      this.sheets_.set(this.withQueued_(res.sheets))
+      this.keepAnswer_(from, to, res.sheets)
       return true
     } catch (err) {
       const copy = OfflineSyncService.isNetworkError(err) ? this.savedCopy_(from, to) : null
@@ -129,6 +134,60 @@ export class PrepSheetService {
     } finally {
       this.loading_.set(false)
     }
+  }
+
+  /**
+   * Plan 1050: another window changed a sheet. Reads the shown period again with no loader; a failure keeps the list.
+   * An answer that a load, a tick or a removal crossed is dropped and read again once they are done, so it never
+   * undoes a tick; ticks that wait for signal are laid over it as usual.
+   */
+  async refresh(): Promise<void> {
+    if (this.running_ > 0) {
+      this.refreshLater_ = true
+      return
+    }
+    const range = this.lastRange_
+    if (!range || this.loadFailed_()) return
+    const { from, to } = range
+    const mine = ++this.refreshes_
+    const turns = this.turns_
+    let sheets: PrepSheet[]
+    try {
+      const res = await firstValueFrom(
+        this.http.get<{ sheets: PrepSheet[] }>(PREP_SHEETS_URL, { params: { from, to } })
+      )
+      sheets = res.sheets
+    } catch {
+      return // the list stays as it is; the next notice or the person's own action reads it again
+    }
+    if (mine !== this.refreshes_) return
+    if (turns !== this.turns_) return this.refresh()
+    this.keepAnswer_(from, to, sheets)
+  }
+
+  /** Runs a load, a tick or a removal; a refresh that waited for it follows. */
+  private async asWork_<T>(work: () => Promise<T>): Promise<T> {
+    this.running_++
+    this.turns_++
+    try {
+      return await work()
+    } finally {
+      this.running_--
+      this.turns_++
+      if (this.running_ === 0 && this.refreshLater_) {
+        this.refreshLater_ = false
+        void this.refresh()
+      }
+    }
+  }
+
+  /** Shows a server answer and keeps it for the time without signal. */
+  private keepAnswer_(from: string, to: string, sheets: PrepSheet[]): void {
+    this.offline_.reportReachable()
+    this.offline_.cacheWrite(cacheKey(from, to), sheets)
+    this.offline_.cacheWrite(LAST_KEY, { from, to, sheets } satisfies LastRead)
+    this.cachedAt_.set(null)
+    this.sheets_.set(this.withQueued_(sheets))
   }
 
   /**
@@ -172,7 +231,11 @@ export class PrepSheetService {
    * Ticks or unticks one line: the box changes in `sheets_` at once, the request goes out, the server's stamp
    * replaces the provisional one; on failure the line is put back. Returns whether the tick was saved.
    */
-  async tick(sheetId: string, key: string, done: boolean): Promise<boolean> {
+  tick(sheetId: string, key: string, done: boolean): Promise<boolean> {
+    return this.asWork_(() => this.tick_(sheetId, key, done))
+  }
+
+  private async tick_(sheetId: string, key: string, done: boolean): Promise<boolean> {
     const sheet = this.sheets_().find((s) => s._id === sheetId)
     const before = sheet?.lines.find((l) => l.key === key)
     if (!sheet || !before) return false
@@ -221,8 +284,10 @@ export class PrepSheetService {
   /** Deletes the sheet and drops it from `sheets_`. Rejects on failure. */
   async remove(sheetId: string): Promise<void> {
     try {
-      await firstValueFrom(this.http.delete(`${PREP_SHEETS_URL}/${sheetId}`))
-      this.sheets_.update((list) => list.filter((s) => s._id !== sheetId))
+      await this.asWork_(async () => {
+        await firstValueFrom(this.http.delete(`${PREP_SHEETS_URL}/${sheetId}`))
+        this.sheets_.update((list) => list.filter((s) => s._id !== sheetId))
+      })
     } catch (err) {
       this.fail('delete', err)
       throw err

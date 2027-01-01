@@ -35,14 +35,47 @@ export function isGuestPage(path: string): boolean {
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const liveRegistry = new Map<string, Set<BaseEntityDataService<any>>>()
 
-/** Plan 872: hands a notice to every service of that entity; an entity nobody holds is ignored. */
-export function routeLiveChange(entity: string, ids: string[], kind: LiveChangeKind): void {
-  for (const service of liveRegistry.get(entity) ?? []) service.onRemoteChange(ids, kind)
+/** Plan 1050: the pages that hold their own data, by the entity names they listen to. */
+const liveListeners = new Map<string, Set<(ids: string[]) => void>>()
+
+/**
+ * Plan 1050: calls `run` when another window changed one of these entities, for a page whose data is not a
+ * `BaseEntityDataService` list. Notices within `LIVE_DEBOUNCE_MS` join into one call with all their ids; an empty list
+ * means anything may have changed (also after a reconnect). Call it in an injection context; it ends with its owner.
+ */
+export function onLiveChange(entities: readonly string[], run: (ids: string[]) => void): void {
+  const pending = new Set<string>()
+  let anything = false
+  let timer: ReturnType<typeof setTimeout> | null = null
+  const hear = (ids: string[]): void => {
+    if (ids.length === 0) anything = true
+    for (const id of ids) pending.add(id)
+    if (timer !== null) clearTimeout(timer)
+    timer = setTimeout(() => {
+      timer = null
+      const joined = anything ? [] : [...pending]
+      anything = false
+      pending.clear()
+      run(joined)
+    }, LIVE_DEBOUNCE_MS)
+  }
+  for (const entity of entities) liveListeners.set(entity, (liveListeners.get(entity) ?? new Set()).add(hear))
+  inject(DestroyRef).onDestroy(() => {
+    for (const entity of entities) liveListeners.get(entity)?.delete(hear)
+    if (timer !== null) clearTimeout(timer)
+  })
 }
 
-/** Plan 872: after a reconnect, every loaded list reloads once to catch what it missed. */
+/** Plan 872: hands a notice to every service and listener of that entity; an entity nobody holds is ignored. */
+export function routeLiveChange(entity: string, ids: string[], kind: LiveChangeKind): void {
+  for (const service of liveRegistry.get(entity) ?? []) service.onRemoteChange(ids, kind)
+  for (const hear of liveListeners.get(entity) ?? []) hear(ids)
+}
+
+/** Plan 872: after a reconnect, every loaded list and every listener reloads once to catch what it missed. */
 export function reloadAllLive(): void {
   for (const set of liveRegistry.values()) for (const service of set) service.onRemoteChange([], 'update')
+  for (const hear of new Set([...liveListeners.values()].flatMap((set) => [...set]))) hear([])
 }
 
 /**

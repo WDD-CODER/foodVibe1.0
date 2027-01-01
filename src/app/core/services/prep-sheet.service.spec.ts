@@ -128,6 +128,110 @@ describe('PrepSheetService', () => {
     expect(service.sheets_()[0].lines[1].done).toEqual({ by: 'u1', byName: 'Dana', at: 5 })
   }))
 
+  describe('refresh after a change in another window (plan 1050)', () => {
+    const isList = (r: { method: string; url: string }): boolean =>
+      r.method === 'GET' && r.url.endsWith('/api/v1/prep-sheets')
+    const isTick = (r: { url: string }): boolean => r.url.endsWith('/s1/lines/done')
+    const stamp = { by: 'u1', byName: 'Me', at: 9 }
+    const ticked = (): PrepSheet => {
+      const s = sheet()
+      s.lines[0].done = stamp
+      return s
+    }
+    const first = () => service.sheets_()[0].lines[0]
+    function loaded(): void {
+      void service.load('2026-12-05', '2026-12-05')
+      http.expectOne(isList).flush({ sheets: [sheet()] })
+      tick()
+    }
+
+    it('shows the new answer with no loader; before any load it reads nothing', fakeAsync(() => {
+      void service.refresh()
+      http.expectNone(isList)
+      loaded()
+      void service.refresh()
+      expect(service.loading_()).toBeFalse()
+      const req = http.expectOne(isList)
+      expect(req.request.params.get('from')).toBe('2026-12-05')
+      req.flush({ sheets: [ticked()] })
+      tick()
+      expect(first().done).toEqual(stamp)
+    }))
+
+    it('a failed refresh keeps the list and shows no error', fakeAsync(() => {
+      loaded()
+      void service.refresh()
+      http.expectOne(isList).flush({}, { status: 500, statusText: 'x' })
+      tick()
+      expect(service.sheets_().length).toBe(1)
+      expect(service.loadFailed_()).toBeFalse()
+      expect(logging.error).not.toHaveBeenCalled()
+    }))
+
+    it('an answer that began before a tick never undoes it: it is read again after the tick', fakeAsync(() => {
+      loaded()
+      void service.refresh()
+      const old = http.expectOne(isList)
+      void service.tick('s1', 'a|kg|hot', true)
+      old.flush({ sheets: [sheet()] })
+      tick()
+      expect(first().done).toBeDefined()
+      http.expectNone(isList)
+      http.expectOne(isTick).flush({ key: 'a|kg|hot', done: stamp })
+      tick()
+      expect(first().done).toEqual(stamp)
+      http.expectOne(isList).flush({ sheets: [ticked()] })
+      tick()
+      expect(first().done).toEqual(stamp)
+    }))
+
+    it('a tick that began and ended during the read survives too', fakeAsync(() => {
+      loaded()
+      void service.refresh()
+      const old = http.expectOne(isList)
+      void service.tick('s1', 'a|kg|hot', true)
+      http.expectOne(isTick).flush({ key: 'a|kg|hot', done: stamp })
+      tick()
+      old.flush({ sheets: [sheet()] })
+      tick()
+      expect(first().done).toEqual(stamp)
+      http.expectOne(isList).flush({ sheets: [ticked()] })
+      tick()
+    }))
+
+    it('a tick waiting for signal is laid over the answer', fakeAsync(
+      () => {
+        loaded()
+        void service.tick('s1', 'a|kg|hot', true)
+        http.expectOne(isTick).error(new ProgressEvent('error'))
+        tick()
+        void service.refresh()
+        http.expectOne(isList).flush({ sheets: [sheet()] })
+        tick()
+        expect(first().done).toBeDefined()
+        discardPeriodicTasks()
+      },
+      { flush: false }
+    ))
+
+    it('a period picked meanwhile wins', fakeAsync(() => {
+      loaded()
+      void service.refresh()
+      const old = http.expectOne(isList)
+      void service.load('2026-12-06', '2026-12-06')
+      const next = http.expectOne((r) => isList(r) && r.params.get('from') === '2026-12-06')
+      old.flush({ sheets: [sheet()] })
+      tick()
+      next.flush({ sheets: [] })
+      tick()
+      const again = http.expectOne(isList)
+      expect(again.request.params.get('from')).toBe('2026-12-06')
+      again.flush({ sheets: [] })
+      tick()
+      expect(service.sheets_()).toEqual([])
+    }))
+  })
+
   describe('without signal', () => {
     const netFail = (req: { error(e: ProgressEvent): void }): void => req.error(new ProgressEvent('error'))
 
