@@ -121,6 +121,8 @@ Runs only when `scope-check.mjs --drift` reports `REALITY: drift`.
 - header — page: every page with the shared header — change — file: plans/mockups/1053/header.html — covers: src/app/shared/page-header/**, src/app/shared/list-shell/**, src/app/pages/inventory/components/**, src/app/pages/report/**, src/app/pages/venues/components/**, src/app/pages/production-units/**, src/app/pages/clients/components/client-profile/**, src/app/pages/diagnosis/components/diagnosis-workspace/**, src/app/pages/menu-design/**, src/app/pages/receiving/**, src/app/pages/recipe-book/components/menu-import/**, src/app/pages/restaurant-menu/dish-sales/import/**, src/app/pages/suppliers/components/supplier-form/**, src/app/pages/equipment/components/equipment-form/** — does: the back button goes where it goes today; every button and link does what it does today; the title and the small name above it are not clickable; on a venue page today's two top lines become this one bar
 - no-order — page: supplier orders, the last block — change — file: plans/mockups/1053/no-order.html — covers: src/app/pages/inventory/components/reorder/** — does: a click on the card's line opens and closes the list, as today; rows are not clickable
 
+Mockups-approved: Human 2027-01-01 — bbbe072e42b6b35f
+
 ## Atomic Sub-tasks
 
 - [ ] D1: Draw the header as one white bar with a tinted square back button and the name of the page it returns to — page-header and list-shell files
