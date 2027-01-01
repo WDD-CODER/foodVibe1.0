@@ -21,7 +21,7 @@ A ready order suggestion per supplier: what is missing to reach the target level
 | "אספקה הבאה" | The next delivery day, from the supplier's schedule | all | only after data exists |
 | Minimum-order warning | The order is below the supplier's minimum | owner, consultant | only after data exists |
 | Line figures "רמה", "במלאי", "בהזמנה" | Why this quantity is suggested. "לא נספר" and ⚠ mark a missing or old count | all | only after data exists |
-| "להזמין" box | Change the quantity; "קבעתם" returns to the suggestion | all | only after data exists |
+| "להזמין" box | Change the quantity; "שונה" returns to the suggestion | all | only after data exists |
 | Supplier picker | Moves a product to another of its suppliers | owner, consultant | only after data exists |
 | "שמירה כטיוטה" | Saves the order without sending; the supplier's stock draft is updated, not duplicated | all | only after data exists |
 | "שליחה ב-WhatsApp" | Saves and marks the order sent, then opens WhatsApp with the message. Without a usable number: share or copy | all | yes |
