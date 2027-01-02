@@ -14,6 +14,7 @@ const PAGE_NAMES: readonly (readonly [RegExp, string])[] = [
   [/^\/inventory\/variance\b/, 'stock_variance_title'],
   [/^\/inventory\b/, 'product_list'],
   [/^\/suppliers\b/, 'suppliers'],
+  [/^\/venues\/view\b/, 'venue_location'],
   [/^\/venues\b/, 'venue_list'],
   [/^\/clients\/[^/]+/, 'client_profile'],
   [/^\/clients\b/, 'clients'],
@@ -26,6 +27,7 @@ const PAGE_NAMES: readonly (readonly [RegExp, string])[] = [
   [/^\/restaurant-menu\/sales\b/, 'dish_sales'],
   [/^\/restaurant-menu\b/, 'restaurant_menu'],
   [/^\/diagnosis\b/, 'diagnosis'],
+  [/^\/frontdesk\/onboarding\b/, 'onboarding_title'],
   [/^\/dashboard\b/, 'dashboard']
 ]
 

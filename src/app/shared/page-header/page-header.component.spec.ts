@@ -139,6 +139,9 @@ describe('PageHeaderComponent', () => {
   it('reads the most exact page name of an address', () => {
     expect(pageNameKey('/inventory')).toBe('product_list')
     expect(pageNameKey('/inventory/invoices?open=1')).toBe('invoices')
+    expect(pageNameKey('/venues/list')).toBe('venue_list')
+    expect(pageNameKey('/venues/view/v1')).toBe('venue_location')
+    expect(pageNameKey('/frontdesk/onboarding')).toBe('onboarding_title')
     expect(pageNameKey('/clients')).toBe('clients')
     expect(pageNameKey('/clients/c1')).toBe('client_profile')
     expect(pageNameKey('/restaurant-menu/sales')).toBe('dish_sales')

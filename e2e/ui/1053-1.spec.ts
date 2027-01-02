@@ -23,6 +23,9 @@ const PAGES: [path: string, back?: string][] = [
   ['/venues/add', 'מיקומי אירוע'],
   ['/clients'],
   ['/report'],
+  ['/restaurant-menu/sales/import', 'מכירות החודש'],
+  ['/inventory/equipment/add'],
+  ['/menu-design/new', 'עיצובי תפריט'],
   ['/settings']
 ]
 const VENUE = {
@@ -120,6 +123,11 @@ test('1053-1: a venue page has one bar with the way back, its facts and the edit
   await expect(bar.getByText('120')).toBeVisible()
   await expect(bar.getByTestId('venue-edit')).toBeVisible()
   await checkWidths(page, '/venues/view/:id')
+  await bar.getByTestId('venue-edit').click()
+  await expect(page).toHaveURL(/\/venues\/edit\//)
+  await expect(bar.locator('.ph-from')).toHaveText('מיקום')
+  await bar.locator('.ph-back').click()
+  await expect(page).toHaveURL(/\/venues\/view\//)
   await bar.locator('.ph-back').click()
   await expect(page).toHaveURL(/\/venues\/list/)
 })
