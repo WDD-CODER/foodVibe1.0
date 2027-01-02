@@ -17,6 +17,7 @@ Each line is one thing the assistant may do. Plan 1011 turns this table into one
 - Every action is written to the assistant's action log (who, what, before/after, when, which request) and the last action can be undone from the chat.
 - Stored text is written exactly as the member said it; units, categories, allergens, weekdays are resolved to the app's own keys, never guessed — when a key is missing the assistant asks.
 - At most 20 steps in one card; the steps run in order and stop at the first failure.
+- **What can be changed on a card** (plan 1059): on a create, a change and a waste entry, a number, a date, a unit and a value from a closed list are fields; names, links, lists, long texts, a send, an undo and a stage move stay text. The server says which (`editable`, `server/operator/proposal-view.js`): for a create or a change it follows the registry's field kinds (`number`, `enum`, a single `key`, a day field of `DAY_FIELDS`), and a money field only for a member who may write it. **Each new flow with fields of its own declares them** in a list beside its schema, as `WASTE_EDITABLE` does (`server/operator/special-actions.js`). The confirm never reads `editable`: it checks every field from scratch, and names the field it refuses.
 
 ## Reading (everyone, mode `auto`)
 | # | Action | Default |

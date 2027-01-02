@@ -178,7 +178,12 @@
             @if (chat.steps().length > 0) {
               <ul class="op-steps" data-testid="op-steps">
                 @for (step of chat.steps(); track $index) {
-                  <li class="op-steps__line" data-testid="op-work-step" [class.is-running]="$last">
+                  <li
+                    class="op-result__line"
+                    data-testid="op-work-step"
+                    [class.is-running]="$last"
+                    [attr.data-state]="$last ? null : 'ok'"
+                  >
                     <lucide-icon [img]="$last ? runningStepIcon : doneStepIcon" [size]="18"></lucide-icon>
                     <span>{{ 'op_work_' + step | translatePipe }}{{ $last ? '…' : '' }}</span>
                   </li>
@@ -324,12 +329,12 @@
                             </div>
                           }
                           @if (row.change) {
-                            <bdi class="op-card__change" dir="ltr" data-testid="op-price-change">{{ row.change }}</bdi>
+                            <bdi class="op-step__note" dir="ltr" data-testid="op-price-change">{{ row.change }}</bdi>
                           }
                         </dd>
                         @if (wrongField(); as wrong) {
                           @if (wrong.stepId === step.id && wrong.key && rowHasField(row.controls, wrong.field)) {
-                            <dd class="op-card__why op-card__error" data-testid="op-field-error">
+                            <dd class="op-error op-card__why" data-testid="op-field-error">
                               {{ wrong.key | translatePipe }}
                             </dd>
                           }

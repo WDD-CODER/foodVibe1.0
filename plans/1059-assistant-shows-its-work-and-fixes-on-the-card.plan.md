@@ -108,6 +108,8 @@ append the path to the scope block above and retry.
 - choicesOf — family: operator-assistant — rung: 3 — why: like `linksOf`, built from the tool answers of the turn and not from the model's words — uses: none (server code beside linksOf)
 - the fields on the card — family: operator-assistant — rung: 2 — why: the app's own controls in place of a row of text — uses: .c-input, app-custom-select, app-date-field
 - voice-note compact — family: voice-note — rung: 3 — why: the same recorder without its own text box and send button, as an input of the existing component — uses: .c-icon-btn, app-loader, appDisabledWhy
+- the local classes `.op-card__row--edit`, `.op-fields`, `.op-fields__one`, `.is-wrong`, `.op-card__why`, `.op-steps`, `.is-running` — family: operator-assistant — rung: 2 — why: places and sizes of the fields and the steps inside the one panel; fields, lines and error text are the app's own classes — uses: .c-input, .op-result__line, .op-error, .op-step__note
+- the local classes `.voice-note-compact`, `.voice-note-mic` — family: voice-note — rung: 3 — why: the row and the colour of the compact form — uses: .c-icon-btn, --color-primary
 
 ## Adopt Check
 

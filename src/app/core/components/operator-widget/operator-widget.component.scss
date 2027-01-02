@@ -213,7 +213,8 @@
 .op-jobs,
 .op-plan,
 .op-recent__list,
-.op-result {
+.op-result,
+.op-steps {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--space-3);
@@ -383,16 +384,18 @@
 }
 
 .op-fields__one {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+
   min-inline-size: 0;
 
-  .c-input {
-    inline-size: 100%;
+  > input {
     min-block-size: var(--tap);
   }
 
   &.is-wrong {
     border-radius: var(--radius-md);
-    box-shadow: 0 0 0 1px var(--color-danger);
+    outline: 1px solid var(--color-danger);
   }
 }
 
@@ -401,52 +404,19 @@
   margin: 0;
 }
 
-.op-card__error {
-  color: var(--color-danger);
-  font-size: var(--fs-sm);
-}
-
-.op-card__change {
-  color: var(--color-text-muted);
-  font-size: var(--fs-sm);
+/* Plan 1059: the working steps are lines like the result's; the running one turns. */
+.op-steps .is-running {
   font-weight: var(--fw-semibold);
-}
-
-/* Plan 1059: the working steps stand where the answer will come. */
-.op-steps {
-  display: grid;
-  gap: var(--space-3);
-
-  margin: 0;
-  padding: 0;
-
-  list-style: none;
-}
-
-.op-steps__line {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
 
   > lucide-icon {
-    display: inline-flex;
-    flex-shrink: 0;
+    color: var(--color-primary);
+    line-height: 0;
 
-    color: var(--color-success);
-  }
-
-  &.is-running {
-    font-weight: var(--fw-semibold);
-
-    > lucide-icon {
-      color: var(--color-primary);
-
-      animation: op-turn 1s linear infinite;
-    }
+    animation: op-turn 1s linear infinite;
   }
 
   @media (prefers-reduced-motion: reduce) {
-    &.is-running > lucide-icon {
+    > lucide-icon {
       animation: none;
     }
   }
