@@ -89,6 +89,9 @@ append the path to the scope block above and retry.
 - businessNumbers — family: operator-assistant — rung: 3 — why: a read tool over `/stats/business`
 - nearNames — family: operator-assistant — rung: 3 — why: extends `matchItem` in the same file with spelling and singular/plural
 
+- operator-lookups — family: operator-assistant — rung: 3 — why: the file the lookups live in, beside `operator-tools.js`
+- operator-days — family: operator-assistant — rung: 3 — why: the one day comparison both tool files read, apart so that neither needs the other
+
 ## Adopt Check
 
 - none — why: a small edit distance and a few Hebrew endings are short code; a library for Hebrew word forms would be far larger than the need.
