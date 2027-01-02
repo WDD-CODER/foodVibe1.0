@@ -337,3 +337,23 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 - [ ] A4: Teach the waste skill events and shares, with the sentence that ends this step as a test
 - [ ] A5: Show the event on the waste page
 - [ ] A6: Write down the new rule for the next builder
+
+### Plan 1058 — The assistant opens with one press as a side panel and starts ready for a job
+- [ ] A1: Keep "is the assistant open" in one place that both buttons and the page frame can read
+- [ ] A2: Open the assistant with one press from every page
+- [ ] A3: Give the panel its place at each width
+- [ ] A4: Start with jobs that fit the page and the member instead of five fixed questions
+- [ ] A5: Read the member's recent actions
+- [ ] A6: Show the recent actions and keep everything of a job together
+- [ ] A7: Keep the browser checks working and add the new ones
+- [ ] A8: Write down what changed for users and for the next builder
+
+### Plan 1059 — The assistant shows its steps, takes speech, and lets the member fix the card itself
+- [ ] A1: Tell the waiting tab which step is running
+- [ ] A2: Show the steps in place of the dots
+- [ ] A3: Let the server say what can be changed on a card
+- [ ] A4: Change a value on the card and save it without the AI
+- [ ] A5: Speak instead of typing
+- [ ] A6: Answer a question with one press
+- [ ] A7: Check it in a browser at each width
+- [ ] A8: Write down what changed for users and for the next builder
