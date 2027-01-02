@@ -3,9 +3,7 @@ import {
   Component,
   DestroyRef,
   ElementRef,
-  Injector,
   NgZone,
-  afterNextRender,
   computed,
   inject,
   signal
@@ -14,14 +12,13 @@ import { DOCUMENT } from '@angular/common'
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop'
 import { NavigationEnd, Router } from '@angular/router'
 import { filter } from 'rxjs/operators'
-import { Bot, LucideAngularModule } from 'lucide-angular'
+import { LucideAngularModule, Sparkles } from 'lucide-angular'
 import { TranslatePipe } from 'src/app/core/pipes/translation-pipe.pipe'
 import { UserService } from '@services/user.service'
 import type { HeroFabAction } from '@services/hero-fab.service'
 import { HeroFabService } from '@services/hero-fab.service'
 import { ModuleService } from '@services/module.service'
-import { environment } from 'src/environments/environment'
-import { OperatorWidgetComponent } from '../operator-widget/operator-widget.component'
+import { AssistantPanelService } from '@services/assistant-panel.service'
 
 const ENTITY_FORM_ROUTE = /^\/(inventory|inventory\/equipment|suppliers|venues)\/(add|edit\/[^/]+)$/
 /** How long after the last vertical scroll the button comes back (plan 991). */
@@ -30,7 +27,7 @@ const RETURN_DELAY_MS = 400
 @Component({
   selector: 'app-hero-fab',
   standalone: true,
-  imports: [LucideAngularModule, TranslatePipe, OperatorWidgetComponent],
+  imports: [LucideAngularModule, TranslatePipe],
   templateUrl: './hero-fab.component.html',
   styleUrl: './hero-fab.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -42,7 +39,6 @@ export class HeroFabComponent {
   private modules_ = inject(ModuleService)
   private host_ = inject<ElementRef<HTMLElement>>(ElementRef)
   private zone_ = inject(NgZone)
-  private injector_ = inject(Injector)
   private window_ = inject(DOCUMENT).defaultView
   protected readonly isLoggedIn = inject(UserService).isLoggedIn
 
@@ -50,12 +46,11 @@ export class HeroFabComponent {
   readonly isOnMenuIntelligence_ = signal(false)
   readonly isOnRecipeBuilder_ = signal(false)
   readonly isOnWelcome_ = signal(false)
-  /** The assistant widget (plan 1009). Only its option and its own close change it, so it stays open between pages. */
-  protected readonly isAssistantOpen_ = signal(false)
-  /** The server answers 404 in production until the module key exists, so the option is left out there. */
-  protected readonly showAssistant_ = !environment.production
+  protected readonly assistant = inject(AssistantPanelService)
+  /** Plan 1058: from 600px the assistant's button is in the top bar, so the option stands here only on a phone. */
+  protected readonly showAssistant_ = computed(() => this.assistant.canShow_() && this.assistant.isPhone_())
   /** Its own icon data: the button is on every page and needs no icon provider for this option. */
-  protected readonly assistantIcon = Bot
+  protected readonly assistantIcon = Sparkles
   protected readonly isOnEntityForm_ = signal(false)
   /** True while the page, a list or a dialog body scrolls vertically (plan 991). */
   protected readonly hidden_ = signal(false)
@@ -118,16 +113,10 @@ export class HeroFabComponent {
     void this.router.navigate(['/recipe-builder'])
   }
 
-  protected openAssistant(): void {
+  /** The flame's main button gets the focus back when the panel closes. */
+  protected openAssistant(main: HTMLElement): void {
     this.collapse()
-    this.isAssistantOpen_.set(true)
-  }
-
-  protected onAssistantClosed(): void {
-    this.isAssistantOpen_.set(false)
-    afterNextRender(() => this.host_.nativeElement.querySelector<HTMLElement>('.fab-main')?.focus(), {
-      injector: this.injector_
-    })
+    this.assistant.open(main)
   }
 
   protected onFocusIn(): void {

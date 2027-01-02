@@ -1,25 +1,40 @@
 <section
-  #panel
+  #section
+  id="assistant-panel"
   class="c-glass-panel op-widget no-print"
   data-testid="op-widget"
   dir="rtl"
-  role="region"
+  [attr.role]="panel.isPhone_() ? 'dialog' : 'region'"
+  [attr.aria-modal]="panel.isPhone_() ? 'true' : null"
   aria-labelledby="op-widget-title"
-  [class.above-bar]="raised()"
+  [cdkTrapFocus]="panel.isPhone_()"
   [class.is-closing]="closing_()"
   (keydown.escape)="onEscape($event)"
 >
   <div class="c-card-head op-widget__head">
-    <lucide-icon class="c-card-head__icon" name="bot" [size]="18"></lucide-icon>
+    <lucide-icon class="c-card-head__icon" [img]="sparklesIcon" [size]="20"></lucide-icon>
     <h2 class="c-card-head__title" id="op-widget-title">{{ 'op_title' | translatePipe }}</h2>
     <button
+      #recentButton
       type="button"
-      class="c-icon-btn c-card-head__end"
+      class="c-icon-btn c-card-head__end op-widget__recent"
+      data-testid="op-recent-toggle"
+      [class.c-is-on]="isRecentOpen_()"
+      [attr.aria-label]="'op_recent' | translatePipe"
+      [attr.aria-pressed]="isRecentOpen_()"
+      [appTooltip]="'op_recent' | translatePipe"
+      (click)="toggleRecent()"
+    >
+      <lucide-icon [img]="historyIcon" [size]="18"></lucide-icon>
+    </button>
+    <button
+      type="button"
+      class="c-icon-btn"
       data-testid="op-new"
       [attr.aria-label]="'op_new_chat' | translatePipe"
       [appDisabledWhy]="newChatDisabledWhy()"
       [disabledWhyTip]="'op_new_chat' | translatePipe"
-      (click)="chat.clear()"
+      (click)="newChat()"
     >
       <lucide-icon name="rotate-ccw" [size]="18"></lucide-icon>
     </button>
@@ -29,6 +44,7 @@
       class="c-icon-btn"
       data-testid="op-close"
       [attr.aria-label]="'op_close' | translatePipe"
+      [appTooltip]="'op_close' | translatePipe"
       (click)="close()"
     >
       <lucide-icon name="x" [size]="18"></lucide-icon>
@@ -38,17 +54,91 @@
   @if (chat.isUnavailable()) {
     <app-empty-state data-testid="op-unavailable" messageKey="op_error_unavailable" icon="alert-triangle" />
   } @else {
-    <app-scroll-area class="op-widget__body" maxBlockSize="calc(70dvh - 12rem)">
-      @if (chat.jobs().length === 0) {
-        <app-empty-state data-testid="op-empty" messageKey="op_empty" icon="bot" />
-        <div class="c-chip-group op-starters">
-          @for (key of starterKeys; track key) {
-            <button type="button" class="c-chip c-chip--tap" data-testid="op-starter" (click)="askStarter(key)">
-              {{ key | translatePipe }}
-            </button>
+    <app-scroll-area class="op-widget__body">
+      @if (isRecentOpen_()) {
+        <section class="op-recent" data-testid="op-recent" aria-labelledby="op-recent-title">
+          <h3 class="op-recent__title" id="op-recent-title">{{ 'op_recent' | translatePipe }}</h3>
+          @if (chat.isRecentFailed()) {
+            <div class="op-error" role="alert" data-testid="op-recent-error">
+              <lucide-icon name="circle-x" [size]="18"></lucide-icon>
+              <span>{{ 'op_recent_error' | translatePipe }}</span>
+              <button
+                type="button"
+                class="c-btn-ghost c-btn-ghost--sm"
+                data-testid="op-recent-retry"
+                (click)="loadRecent()"
+              >
+                {{ 'retry' | translatePipe }}
+              </button>
+            </div>
+          } @else if (chat.isRecentLoading() && !chat.recent()) {
+            <div class="op-recent__loading">
+              <app-loader />
+            </div>
+          } @else if (recentRows().length === 0) {
+            <app-empty-state data-testid="op-recent-empty" messageKey="op_recent_empty" icon="history" />
+          } @else {
+            <ul class="op-recent__list">
+              @for (row of recentRows(); track row.stepId) {
+                <li class="op-recent__row" data-testid="op-recent-row">
+                  <div class="op-recent__text">
+                    <span dir="auto">{{ row.text }}</span>
+                    <span class="op-step__note">
+                      {{ row.when }}
+                      @if (row.note) {
+                        · {{ row.note | translatePipe }}
+                      }
+                    </span>
+                  </div>
+                  @if (row.canUndo) {
+                    <button
+                      type="button"
+                      class="c-btn-ghost c-btn-ghost--sm"
+                      data-testid="op-recent-undo"
+                      [attr.aria-label]="'op_undo_label' | translatePipe"
+                      [appDisabledWhy]="busyWhy()"
+                      (click)="undoRecent(row)"
+                    >
+                      @if (chat.isUndoing()) {
+                        <app-loader size="small" [inline]="true" />
+                      } @else {
+                        <lucide-icon name="undo-2" [size]="16"></lucide-icon>
+                      }
+                      <span>{{ 'op_undo' | translatePipe }}</span>
+                    </button>
+                  } @else if (row.page) {
+                    <button
+                      type="button"
+                      class="c-btn-ghost c-btn-ghost--sm"
+                      data-testid="op-recent-open"
+                      (click)="openPage(row.page!)"
+                    >
+                      <lucide-icon name="arrow-left" [size]="16"></lucide-icon>
+                      <span>{{ row.openLabel }}</span>
+                    </button>
+                  }
+                </li>
+              }
+            </ul>
           }
-        </div>
+        </section>
       } @else {
+        @if (chat.messages().length === 0 && !chat.pending()) {
+          <p class="op-hello">{{ 'op_start_title' | translatePipe }}</p>
+          <div class="op-starters">
+            @for (starter of starters(); track starter.key) {
+              <button
+                type="button"
+                class="c-btn-ghost op-starter"
+                data-testid="op-starter"
+                (click)="askStarter(starter.key)"
+              >
+                <lucide-icon [img]="starter.icon" [size]="18"></lucide-icon>
+                <span>{{ starter.key | translatePipe }}</span>
+              </button>
+            }
+          </div>
+        }
         @if (finishedJobs().length > 0) {
           <ul class="op-jobs">
             @for (job of finishedJobs(); track job.id) {
@@ -67,6 +157,9 @@
                 @if (job.isExpanded) {
                   <app-chat-thread perspective="guest" [messages]="job.thread" [typing]="false" [now]="now()" />
                 }
+                @if (resultJob() === job.id) {
+                  <ng-container *ngTemplateOutlet="outcome" />
+                }
               </li>
             }
           </ul>
@@ -74,80 +167,14 @@
         @if (chat.messages().length > 0) {
           <app-chat-thread perspective="guest" [messages]="thread()" [typing]="chat.isSending()" [now]="now()" />
         }
-      }
-      @if (chat.fallbackProvider(); as provider) {
-        <p class="op-step__note" data-testid="op-fallback-note">{{ fallbackText(provider) }}</p>
-      }
-      @if (chat.links().length > 0) {
-        <div class="c-chip-group">
-          @for (link of chat.links(); track $index) {
-            <button
-              type="button"
-              class="c-btn-ghost c-btn-ghost--sm"
-              data-testid="op-link"
-              (click)="openPage(link.page)"
-            >
-              <lucide-icon name="arrow-left" [size]="16"></lucide-icon>
-              <span>{{ linkText(link.label) }}</span>
-            </button>
-          }
-        </div>
-      }
-      <div role="status">
-        @if (chat.result(); as result) {
-          <ul class="op-result" data-testid="op-result">
-            @for (line of result.lines; track line.id; let i = $index) {
-              <li
-                class="op-result__line"
-                data-testid="op-result-line"
-                [attr.data-state]="line.state"
-                [attr.data-undone]="undoneIndex() === i ? 'true' : null"
-              >
-                @switch (line.state) {
-                  @case ('ok') {
-                    <lucide-icon name="circle-check" [size]="18"></lucide-icon>
-                  }
-                  @case ('failed') {
-                    <lucide-icon name="circle-x" [size]="18"></lucide-icon>
-                  }
-                  @default {
-                    <lucide-icon name="minus" [size]="18"></lucide-icon>
-                  }
-                }
-                <div class="op-result__text">
-                  @if (line.title) {
-                    <span class="op-step__note" data-testid="op-result-step">{{ line.title }}</span>
-                  }
-                  @if (undoneIndex() === i) {
-                    <s dir="auto">{{ line.text }}</s>
-                    <span dir="auto">{{ undoneText(line.name) }}</span>
-                  } @else {
-                    <span dir="auto">{{ line.text }}</span>
-                  }
-                </div>
-                @if (result.undoIndex === i) {
-                  <button
-                    type="button"
-                    class="c-btn-ghost c-btn-ghost--sm op-result__undo"
-                    data-testid="op-undo"
-                    [attr.aria-label]="'op_undo_label' | translatePipe"
-                    [appDisabledWhy]="busyWhy()"
-                    (click)="chat.undo()"
-                  >
-                    @if (chat.isUndoing()) {
-                      <app-loader size="small" [inline]="true" />
-                    } @else {
-                      <lucide-icon name="undo-2" [size]="16"></lucide-icon>
-                    }
-                    <span>{{ 'op_undo' | translatePipe }}</span>
-                  </button>
-                }
-              </li>
-            }
-          </ul>
+        @if (chat.fallbackProvider(); as provider) {
+          <p class="op-step__note" data-testid="op-fallback-note">{{ fallbackText(provider) }}</p>
         }
-      </div>
-      @if (card(); as plan) {
+        @if (resultJob() === null) {
+          <ng-container *ngTemplateOutlet="outcome" />
+        }
+      }
+      @if (isRecentOpen_() ? null : card(); as plan) {
         <section
           class="op-card"
           role="group"
@@ -305,19 +332,9 @@
         accept="image/jpeg,image/png,image/webp"
         (change)="onFile(file)"
       />
-      <button
-        type="button"
-        class="c-btn-ghost op-attach"
-        data-testid="op-attach-button"
-        [attr.aria-label]="'op_attach' | translatePipe"
-        [appDisabledWhy]="attachDisabledWhy()"
-        (click)="file.click()"
-      >
-        <lucide-icon [img]="attachIcon" [size]="18"></lucide-icon>
-      </button>
       <textarea
         #box
-        class="c-input"
+        class="c-input op-form__text"
         data-testid="op-input"
         dir="auto"
         rows="2"
@@ -328,17 +345,107 @@
         (input)="chat.setDraft(box.value)"
         (keydown.enter)="onEnter($event)"
       ></textarea>
-      <button type="submit" class="c-btn-primary" data-testid="op-send" [appDisabledWhy]="sendDisabledWhy()">
+      <button
+        type="button"
+        class="c-icon-btn op-attach"
+        data-testid="op-attach-button"
+        [attr.aria-label]="'op_attach' | translatePipe"
+        [appDisabledWhy]="attachDisabledWhy()"
+        (click)="file.click()"
+      >
+        <lucide-icon [img]="attachIcon" [size]="20"></lucide-icon>
+      </button>
+      <button
+        type="submit"
+        class="c-btn-primary op-send"
+        data-testid="op-send"
+        [attr.aria-label]="'op_send' | translatePipe"
+        [appDisabledWhy]="sendDisabledWhy()"
+      >
         @if (chat.isSending()) {
           <app-loader size="small" [inline]="true" />
         } @else {
           <lucide-icon name="send" [size]="18"></lucide-icon>
         }
-        <span>{{ 'op_send' | translatePipe }}</span>
       </button>
     </form>
   }
 </section>
+
+<ng-template #outcome>
+  <div role="status">
+    @if (chat.result(); as result) {
+      <ul class="op-result" data-testid="op-result">
+        @for (line of result.lines; track line.id; let i = $index) {
+          <li
+            class="op-result__line"
+            data-testid="op-result-line"
+            [attr.data-state]="line.state"
+            [attr.data-undone]="undoneIndex() === i ? 'true' : null"
+          >
+            @switch (line.state) {
+              @case ('ok') {
+                <lucide-icon name="circle-check" [size]="18"></lucide-icon>
+              }
+              @case ('failed') {
+                <lucide-icon name="circle-x" [size]="18"></lucide-icon>
+              }
+              @default {
+                <lucide-icon name="minus" [size]="18"></lucide-icon>
+              }
+            }
+            <div class="op-result__text">
+              @if (line.title) {
+                <span class="op-step__note" data-testid="op-result-step">{{ line.title }}</span>
+              }
+              @if (undoneIndex() === i) {
+                <s dir="auto">{{ line.text }}</s>
+                <span dir="auto">{{ undoneText(line.name) }}</span>
+              } @else {
+                <span dir="auto">{{ line.text }}</span>
+              }
+            </div>
+            @if (result.undoIndex === i) {
+              <button
+                type="button"
+                class="c-btn-ghost c-btn-ghost--sm op-result__undo"
+                data-testid="op-undo"
+                [attr.aria-label]="'op_undo_label' | translatePipe"
+                [appDisabledWhy]="busyWhy()"
+                (click)="chat.undo()"
+              >
+                @if (chat.isUndoing()) {
+                  <app-loader size="small" [inline]="true" />
+                } @else {
+                  <lucide-icon name="undo-2" [size]="16"></lucide-icon>
+                }
+                <span>{{ 'op_undo' | translatePipe }}</span>
+              </button>
+            }
+          </li>
+        }
+      </ul>
+    }
+  </div>
+  @if (chat.links().length > 0) {
+    <div class="c-chip-group op-links">
+      @for (link of chat.links(); track $index) {
+        <!-- Something switched off gets a main button; the page of what was just recorded stays a quiet one. -->
+        <button
+          type="button"
+          data-testid="op-link"
+          [class.c-btn-primary]="!chat.result()"
+          [class.c-btn-ghost]="chat.result()"
+          [class.c-btn-ghost--sm]="chat.result()"
+          (click)="openPage(link.page)"
+        >
+          <lucide-icon name="arrow-left" [size]="16"></lucide-icon>
+          <span>{{ linkText(link.label) }}</span>
+        </button>
+      }
+    </div>
+  }
+</ng-template>
 
 <ng-template #value let-value>
   @if (value.kind === 'chips') {

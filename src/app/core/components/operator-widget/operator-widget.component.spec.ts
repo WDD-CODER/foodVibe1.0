@@ -2,8 +2,11 @@ import { computed, signal } from '@angular/core'
 import { ComponentFixture, TestBed } from '@angular/core/testing'
 import { By } from '@angular/platform-browser'
 import { Router } from '@angular/router'
-import { AlertTriangle, Bot, LucideAngularModule, Send } from 'lucide-angular'
-import type { OperatorPlan, OperatorProposal, OperatorTurnLink } from '@schemas/ai-operator.schema'
+import { AlertTriangle, History, LucideAngularModule, Send } from 'lucide-angular'
+import type { OperatorPlan, OperatorProposal, OperatorRecentItem, OperatorTurnLink } from '@schemas/ai-operator.schema'
+import { AssistantPanelService } from '@services/assistant-panel.service'
+import { ModuleService } from '@services/module.service'
+import { UserService } from '@services/user.service'
 import { GeminiService, type GeminiModelSwitch } from '@services/gemini.service'
 import {
   OperatorChatService,
@@ -21,16 +24,19 @@ import { OperatorWidgetComponent } from './operator-widget.component'
 const WORDS: Record<string, string> = {
   op_why_empty: 'כתבו הודעה קודם',
   op_why_no_chat: 'אין עדיין שיחה להתחיל מחדש',
-  op_starter_1: 'יש לי עגבניות?',
-  op_starter_2: 'כמה ספקים יש לי?',
-  op_starter_3: 'אילו אירועים יש השבוע?',
-  op_starter_4: 'תוסיף ספק חדש',
+  op_start_waste_event: 'לרשום פחת מהאירוע האחרון',
+  op_start_waste_log: 'לרשום פחת',
+  op_start_short_stock: 'מה חסר במלאי?',
+  op_start_last_event: 'מה היה האירוע האחרון?',
+  op_done_update: 'עודכן {type}: {name}',
+  op_recent_open: 'ל{type}',
+  op_type_products: 'מוצר',
+  op_today: 'היום',
   op_card_title_create: 'להוסיף {type}?',
   op_card_title_update: 'לעדכן {type}?',
   op_type_suppliers: 'ספק',
   op_field_name: 'שם',
   op_field_phone: 'טלפון',
-  op_starter_5: 'מה עשית היום?',
   op_card_title_action: 'לבצע: {action}?',
   op_send_note: 'לא ניתן לבטל שליחה.',
   op_msg_channel_whatsapp: 'וואטסאפ',
@@ -121,11 +127,28 @@ describe('OperatorWidgetComponent (plan 1009)', () => {
   const navigateByUrl = jasmine.createSpy('navigateByUrl')
   const canRetry = signal(false)
   const draft = signal('')
+  const resultJobId = signal<string | null>(null)
+  const changes = signal(0)
+  const recent = signal<OperatorRecentItem[] | null>(null)
+  const isRecentLoading = signal(false)
+  const isRecentFailed = signal(false)
+  const isPhone = signal(false)
+  let openedByPress = true
   const modelSwitch = signal<GeminiModelSwitch | null>(null)
   let chat: jasmine.SpyObj<
     Pick<
       OperatorChatService,
-      'send' | 'retry' | 'confirm' | 'cancel' | 'clear' | 'setDraft' | 'undo' | 'attach' | 'detach' | 'refresh'
+      | 'send'
+      | 'retry'
+      | 'confirm'
+      | 'cancel'
+      | 'clear'
+      | 'setDraft'
+      | 'undo'
+      | 'attach'
+      | 'detach'
+      | 'refresh'
+      | 'loadRecent'
     >
   >
   let acceptModelSwitch: jasmine.Spy
@@ -147,6 +170,13 @@ describe('OperatorWidgetComponent (plan 1009)', () => {
     navigateByUrl.calls.reset()
     canRetry.set(false)
     draft.set('')
+    resultJobId.set(null)
+    changes.set(0)
+    recent.set(null)
+    isRecentLoading.set(false)
+    isRecentFailed.set(false)
+    isPhone.set(false)
+    openedByPress = true
     modelSwitch.set(null)
     chat = jasmine.createSpyObj('OperatorChatService', [
       'send',
@@ -158,14 +188,18 @@ describe('OperatorWidgetComponent (plan 1009)', () => {
       'undo',
       'attach',
       'detach',
-      'refresh'
+      'refresh',
+      'loadRecent'
     ])
     chat.setDraft.and.callFake((text) => draft.set(text))
     chat.send.and.callFake(async () => draft.set(''))
     acceptModelSwitch = jasmine.createSpy('acceptModelSwitch')
 
     await TestBed.configureTestingModule({
-      imports: [OperatorWidgetComponent, LucideAngularModule.pick({ ...TEST_LUCIDE_ICONS, AlertTriangle, Bot, Send })],
+      imports: [
+        OperatorWidgetComponent,
+        LucideAngularModule.pick({ ...TEST_LUCIDE_ICONS, AlertTriangle, History, Send })
+      ],
       providers: [
         {
           provide: OperatorChatService,
@@ -185,9 +219,20 @@ describe('OperatorWidgetComponent (plan 1009)', () => {
             isUndoing,
             links,
             fallbackProvider,
-            attachment
+            attachment,
+            resultJobId,
+            changes,
+            recent,
+            isRecentLoading,
+            isRecentFailed
           }
         },
+        {
+          provide: AssistantPanelService,
+          useValue: { isPhone_: isPhone, url_: signal('/inventory/waste'), openedByPress: () => openedByPress }
+        },
+        { provide: UserService, useValue: { user_: signal({ _id: 'u1', businessRole: 'owner' }) } },
+        { provide: ModuleService, useValue: { modules_: signal(['events']) } },
         { provide: Router, useValue: { navigateByUrl } },
         { provide: GeminiService, useValue: { modelSwitch, acceptModelSwitch } },
         { provide: TranslationService, useValue: { translate: (key: string) => WORDS[key] ?? key } }
@@ -281,27 +326,26 @@ describe('OperatorWidgetComponent (plan 1009)', () => {
     }
   })
 
-  it('shows the starter questions first', () => {
-    expect(all('op-starter').map((chip) => chip.textContent!.trim())).toEqual([
-      'יש לי עגבניות?',
-      'כמה ספקים יש לי?',
-      'אילו אירועים יש השבוע?',
-      'תוסיף ספק חדש',
-      'מה עשית היום?'
+  it('starts with the jobs of the open page', () => {
+    expect(q('op-widget')!.textContent).toContain('op_start_title')
+    expect(all('op-starter').map((job) => job.textContent!.trim())).toEqual([
+      'לרשום פחת מהאירוע האחרון',
+      'לרשום פחת',
+      'מה חסר במלאי?',
+      'מה היה האירוע האחרון?'
     ])
-    expect(q('op-empty')).not.toBeNull()
     expect(fixture.nativeElement.querySelector('app-chat-thread')).toBeNull()
   })
 
-  it('has five starter questions and the last asks what was done', () => {
-    expect(all('op-starter').length).toBe(5)
-    all('op-starter')[4].click()
-    expect(chat.send).toHaveBeenCalledOnceWith('מה עשית היום?')
+  it('a job is sent on a press', () => {
+    all('op-starter')[2].click()
+    expect(chat.send).toHaveBeenCalledOnceWith('מה חסר במלאי?')
   })
 
-  it('a starter question sends on tap', () => {
-    all('op-starter')[0].click()
-    expect(chat.send).toHaveBeenCalledOnceWith('יש לי עגבניות?')
+  it('has no jobs while a job is open', () => {
+    messages.set([{ id: '1', role: 'user', text: 'שלום', at: 1 }])
+    fixture.detectChanges()
+    expect(all('op-starter').length).toBe(0)
   })
 
   it('send waits for text', () => {
@@ -445,6 +489,23 @@ describe('OperatorWidgetComponent (plan 1009)', () => {
     q('op-switch-model')!.click()
     expect(acceptModelSwitch).toHaveBeenCalledTimes(1)
     expect(chat.retry).toHaveBeenCalledTimes(2)
+  })
+
+  it('is a region beside the page, and on a phone a dialog', () => {
+    expect(q('op-widget')!.getAttribute('role')).toBe('region')
+    expect(q('op-widget')!.getAttribute('aria-modal')).toBeNull()
+    isPhone.set(true)
+    fixture.detectChanges()
+    expect(q('op-widget')!.getAttribute('role')).toBe('dialog')
+    expect(q('op-widget')!.getAttribute('aria-modal')).toBe('true')
+  })
+
+  it('on a phone leaves the box alone unless a press opened it', () => {
+    fixture.destroy()
+    isPhone.set(true)
+    openedByPress = false
+    fixture = open()
+    expect(document.activeElement).toBe(q('op-close'))
   })
 
   it('not switched on hides the box and the starters', () => {
@@ -613,12 +674,15 @@ describe('OperatorWidgetComponent (plan 1009)', () => {
         doc.body.appendChild(fixture.nativeElement)
         const rect = (id: string): DOMRect => q(id)!.getBoundingClientRect()
         const panel = rect('op-widget')
-        expect(panel.height).toBeLessThanOrEqual(height * 0.7 + 1)
+        // The whole height under the header, and on a phone all but a strip at the top.
+        expect(panel.bottom).toBeLessThanOrEqual(height + 1)
+        expect(panel.height).toBeGreaterThan(height * 0.8)
         expect(panel.top).toBeGreaterThan(0)
         if (width === 360) expect(panel.width).toBe(doc.documentElement.clientWidth)
-        else expect(panel.width).toBeLessThan(400)
+        // 26rem of the frame's 16px root.
+        else expect(panel.width).toBeLessThanOrEqual(416)
         expect(rect('op-send').bottom).toBeLessThanOrEqual(panel.bottom)
-        expect(rect('op-error').bottom).toBeLessThanOrEqual(rect('op-input').top)
+        expect(rect('op-error').bottom).toBeLessThanOrEqual(rect('op-input').top + 1)
         const scroller = fixture.nativeElement.querySelector('.c-scroll-area') as HTMLElement
         expect(scroller.clientHeight).toBeGreaterThan(100)
         expect(scroller.scrollHeight).toBeGreaterThan(scroller.clientHeight)
@@ -656,7 +720,8 @@ describe('OperatorWidgetComponent (plan 1009)', () => {
     expect(chat.refresh).toHaveBeenCalledTimes(1)
     finished.set([job('a', 'saved', 'בוצע: עגבניות'), job('b', 'cancelled', 'בוטל'), job('c', 'expired', 'ישן')])
     fixture.detectChanges()
-    expect(q('op-empty')).toBeNull()
+    // The folded jobs stand under the jobs to start with.
+    expect(all('op-starter').at(-1)!.compareDocumentPosition(all('op-job')[0])).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
     expect(all('op-job').map((line) => line.getAttribute('data-state'))).toEqual(['saved', 'cancelled', 'expired'])
     expect(all('op-job-line').map((line) => line.textContent!.trim())).toEqual(['בוצע: עגבניות', 'בוטל', 'ישן'])
     expect(all('chat-bubble').length).toBe(0)
@@ -671,6 +736,152 @@ describe('OperatorWidgetComponent (plan 1009)', () => {
     fixture.detectChanges()
     expect(all('chat-bubble').length).toBe(0)
     expect(why('op-new')).toBeNull()
+  })
+
+  it('keeps the result and its undo inside the job they belong to (plan 1058)', () => {
+    finished.set([job('a', 'saved', 'בוצע'), job('b', 'saved', 'בוצע שוב')])
+    result.set(RESULT)
+    resultJobId.set('a')
+    fixture.detectChanges()
+    expect(all('op-job')[0].contains(q('op-undo'))).toBeTrue()
+    expect(all('op-result').length).toBe(1)
+  })
+
+  it('the button of something switched off looks like a main button (plan 1058)', () => {
+    links.set([{ label: 'איחוד לקוחות', page: '/clients' }])
+    fixture.detectChanges()
+    expect(q('op-link')!.classList).toContain('c-btn-primary')
+    result.set(RESULT)
+    fixture.detectChanges()
+    expect(q('op-link')!.classList).not.toContain('c-btn-primary')
+  })
+
+  describe('the recent actions (plan 1058)', () => {
+    const item = (over: Partial<OperatorRecentItem>): OperatorRecentItem => ({
+      stepId: 'proposal-a',
+      at: Date.now(),
+      kind: 'update',
+      type: 'products',
+      label: 'עגבניות',
+      page: '/inventory/edit/p1',
+      undone: false,
+      canUndo: false,
+      ...over
+    })
+    const openList = (): void => {
+      q('op-recent-toggle')!.click()
+      fixture.detectChanges()
+    }
+
+    it('opens and closes by the clock button and reads the list', () => {
+      expect(q('op-recent')).toBeNull()
+      openList()
+      expect(q('op-recent')).not.toBeNull()
+      expect(q('op-recent-toggle')!.getAttribute('aria-pressed')).toBe('true')
+      expect(chat.loadRecent).toHaveBeenCalledTimes(1)
+      changes.set(1)
+      fixture.detectChanges()
+      expect(chat.loadRecent).toHaveBeenCalledTimes(2)
+      openList()
+      expect(q('op-recent')).toBeNull()
+      changes.set(2)
+      fixture.detectChanges()
+      expect(chat.loadRecent).toHaveBeenCalledTimes(2)
+    })
+
+    it('shows a loader, then that there is nothing', () => {
+      isRecentLoading.set(true)
+      openList()
+      expect(q('op-recent')!.querySelector('app-loader')).not.toBeNull()
+      isRecentLoading.set(false)
+      recent.set([])
+      fixture.detectChanges()
+      expect(q('op-recent-empty')).not.toBeNull()
+      expect(q('op-recent')!.querySelector('app-loader')).toBeNull()
+    })
+
+    it('a failed read shows retry', () => {
+      isRecentFailed.set(true)
+      openList()
+      expect(q('op-recent-error')!.getAttribute('role')).toBe('alert')
+      q('op-recent-retry')!.click()
+      expect(chat.loadRecent).toHaveBeenCalledTimes(2)
+    })
+
+    it('has one undo button at most, and the item pages on the other rows', () => {
+      finished.set([job('a', 'saved', 'בוצע')])
+      result.set(RESULT)
+      resultJobId.set('a')
+      recent.set([
+        item({ canUndo: true }),
+        item({ stepId: 'proposal-b' }),
+        item({ stepId: 'proposal-c', page: undefined, noUndo: true })
+      ])
+      openList()
+      expect(all('op-recent-row').length).toBe(3)
+      expect(all('op-recent-undo').length).toBe(1)
+      expect(all('op-undo').length).toBe(0)
+      expect(all('op-recent-row')[0].textContent).toContain('עודכן מוצר: עגבניות')
+      expect(all('op-recent-row')[0].querySelector('[data-testid="op-recent-open"]')).toBeNull()
+      expect(all('op-recent-open').map((button) => button.textContent!.trim())).toEqual(['למוצר'])
+      expect(all('op-recent-row')[2].textContent).toContain('op_recent_no_undo')
+      all('op-recent-open')[0].click()
+      expect(navigateByUrl).toHaveBeenCalledOnceWith('/inventory/edit/p1')
+    })
+
+    it('undo from the list is the one undo', () => {
+      recent.set([item({ canUndo: true })])
+      openList()
+      q('op-recent-undo')!.click()
+      expect(chat.undo).toHaveBeenCalledOnceWith({ stepId: 'proposal-a', label: 'עגבניות' })
+    })
+
+    it('keeps the focus in the panel when the undo button goes', async () => {
+      chat.undo.and.callFake(async () => recent.set([item({ undone: true })]))
+      recent.set([item({ canUndo: true })])
+      openList()
+      q('op-recent-undo')!.focus()
+      q('op-recent-undo')!.click()
+      // The press is answered first, then the row is drawn again.
+      await Promise.resolve()
+      fixture.detectChanges()
+      await faded()
+      expect(q('op-recent-undo')).toBeNull()
+      expect(document.activeElement).toBe(q('op-recent-toggle'))
+    })
+
+    it('on a phone a link to the page behind the panel closes it', async () => {
+      const closed = jasmine.createSpy('closed')
+      fixture.componentInstance.closed.subscribe(closed)
+      recent.set([item({ page: '/inventory/waste' }), item({ stepId: 'proposal-b' })])
+      openList()
+      all('op-recent-open')[0].click()
+      await faded()
+      expect(closed).not.toHaveBeenCalled()
+      isPhone.set(true)
+      fixture.detectChanges()
+      all('op-recent-open')[1].click()
+      await faded()
+      expect(closed).not.toHaveBeenCalled()
+      all('op-recent-open')[0].click()
+      fixture.detectChanges()
+      await faded()
+      expect(closed).toHaveBeenCalledTimes(1)
+    })
+
+    it('Escape closes the list first, then the panel', async () => {
+      const closed = jasmine.createSpy('closed')
+      fixture.componentInstance.closed.subscribe(closed)
+      openList()
+      keydown(q('op-recent')!, 'Escape')
+      expect(q('op-recent')).toBeNull()
+      expect(document.activeElement).toBe(q('op-recent-toggle'))
+      await faded()
+      expect(closed).not.toHaveBeenCalled()
+      keydown(box(), 'Escape')
+      await faded()
+      expect(closed).toHaveBeenCalledTimes(1)
+    })
   })
 
   it('an expired card has no confirm button and says why (plan 1055)', () => {

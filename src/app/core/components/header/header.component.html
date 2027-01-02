@@ -135,6 +135,23 @@
   <!-- Opposite end from the user chip — matches the design's header layout
        (brand mark on the far side from the avatar, nav pills centered between). -->
   <div class="brand-section">
+    @if (assistant.canShow_()) {
+      <button
+        #assistantButton
+        type="button"
+        class="c-btn-primary header-assistant"
+        data-testid="header-assistant"
+        [class.c-is-on]="assistant.isOpen_()"
+        [attr.aria-expanded]="assistant.isOpen_()"
+        [attr.aria-controls]="assistant.isOpen_() ? 'assistant-panel' : null"
+        [attr.aria-label]="'op_fab_label' | translatePipe"
+        [appTooltip]="assistant.isTablet_() ? ('op_fab_label' | translatePipe) : null"
+        (click)="assistant.toggle(assistantButton)"
+      >
+        <lucide-icon [img]="assistantIcon" [size]="18"></lucide-icon>
+        <span class="header-assistant__word">{{ 'op_fab_label' | translatePipe }}</span>
+      </button>
+    }
     <a class="brand-mark" routerLink="/dashboard" aria-label="foodCo">
       <img src="/assets/style/img/fc-mark.svg" alt="" width="28" height="28" />
       <span class="brand-mark__name">foodCo</span>

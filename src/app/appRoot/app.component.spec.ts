@@ -10,11 +10,12 @@ import { UserMsg } from 'src/app/core/components/user-msg/user-msg.component'
 import { UserMsgService } from '@services/user-msg.service'
 import { ConfirmModalService } from '@services/confirm-modal.service'
 import { LayoutModeService } from '@services/layout-mode.service'
+import { AssistantPanelService } from '@services/assistant-panel.service'
 import { UnitRegistryService } from '@services/unit-registry.service'
 import { ConversionService } from '@services/conversion.service'
 import { UnitCreatorModal } from 'src/app/shared/unit-creator/unit-creator.component'
 import { Component, Input, Output, EventEmitter, signal } from '@angular/core'
-import { LucideAngularModule } from 'lucide-angular'
+import { LucideAngularModule, Send } from 'lucide-angular'
 import { TEST_LUCIDE_ICONS } from 'src/testing/test-lucide-icons'
 
 // 1. Rigorous Mock to replace the problematic production component
@@ -40,7 +41,7 @@ describe('AppComponent', () => {
     const mockUnitRegistry = { allUnits_: signal([]), isCreatorOpen_: signal(true) }
 
     await TestBed.configureTestingModule({
-      imports: [AppComponent, HeaderComponent, UserMsg, LucideAngularModule.pick(TEST_LUCIDE_ICONS)],
+      imports: [AppComponent, HeaderComponent, UserMsg, LucideAngularModule.pick({ ...TEST_LUCIDE_ICONS, Send })],
       providers: [
         provideRouter([]),
         provideHttpClient(),
@@ -183,6 +184,54 @@ describe('AppComponent', () => {
 
     it('adds no padding on a desktop', () => {
       expect(contentPadding(1200)).toBe('0px')
+    })
+  })
+
+  describe("the assistant's panel (plan 1058)", () => {
+    afterEach(() => document.documentElement.style.removeProperty('--assistant-w'))
+
+    it('moves the banner, the tabs and the page aside by --assistant-w, not the header', () => {
+      const fixture = TestBed.createComponent(AppComponent)
+      fixture.detectChanges()
+      const host = fixture.nativeElement as HTMLElement
+      document.body.appendChild(host)
+      try {
+        const frame = host.querySelector<HTMLElement>('.app-frame')!
+        for (const selector of ['app-acting-banner', 'app-tab-chips', '.app-content']) {
+          expect(frame.querySelector(selector)).withContext(selector).not.toBeNull()
+        }
+        expect(frame.querySelector('app-header')).toBeNull()
+        expect(getComputedStyle(frame).paddingInlineEnd).toBe('0px')
+        document.documentElement.style.setProperty('--assistant-w', '416px')
+        expect(getComputedStyle(frame).paddingInlineEnd).toBe('416px')
+      } finally {
+        host.remove()
+      }
+    })
+
+    it('mounts the panel only while it is open', async () => {
+      const isOpen = signal(false)
+      TestBed.overrideProvider(AssistantPanelService, {
+        useValue: {
+          isOpen_: isOpen,
+          canShow_: signal(false),
+          isPhone_: signal(false),
+          isTablet_: signal(false),
+          url_: signal('/'),
+          openedByPress: () => false
+        }
+      })
+      const fixture = TestBed.createComponent(AppComponent)
+      fixture.detectChanges()
+      const host = fixture.nativeElement as HTMLElement
+      expect(host.querySelector('app-operator-widget')).toBeNull()
+      isOpen.set(true)
+      fixture.detectChanges()
+      for (let i = 0; i < 40 && !host.querySelector('app-operator-widget'); i++) {
+        await new Promise((resolve) => setTimeout(resolve, 25))
+        fixture.detectChanges()
+      }
+      expect(host.querySelector('app-operator-widget')).not.toBeNull()
     })
   })
 

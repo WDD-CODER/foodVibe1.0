@@ -1,15 +1,26 @@
 @if (!layout.bare_()) {
   <app-header />
-  <app-acting-banner />
-  <app-tab-chips />
 }
 @let pageLoading = showOverlay_();
-<div class="app-content" [attr.aria-busy]="pageLoading">
-  @if (pageLoading) {
-    <app-loader size="large" label="loader_please_wait" [overlay]="true" />
+<!-- Plan 1058: the banner, the tabs and the page move aside for the assistant's panel (`--assistant-w`). -->
+<div class="app-frame">
+  @if (!layout.bare_()) {
+    <app-acting-banner />
+    <app-tab-chips />
   }
-  <router-outlet></router-outlet>
+  <div class="app-content" [attr.aria-busy]="pageLoading">
+    @if (pageLoading) {
+      <app-loader size="large" label="loader_please_wait" [overlay]="true" />
+    }
+    <router-outlet></router-outlet>
+  </div>
 </div>
+@if (assistant.isOpen_()) {
+  <!-- Loaded only when opened, so the panel and its chat pieces stay out of the first download. -->
+  @defer (on immediate) {
+    <app-operator-widget (closed)="assistant.close()" />
+  }
+}
 @defer (when userMsg.msg_(); prefetch on idle) {
   <app-user-msg />
 }

@@ -126,6 +126,15 @@ async function prepareUndo({ api, log, user, policy, now }) {
   return { step, status: target.status, result: { proposal, targetStepId: step._id } };
 }
 
+/** Plan 1058: can the chat never take this step back? A sent message, another special action, values not kept. */
+const neverUndoable = step => isSend(step) || Boolean(inverseOf(step).error);
+
+/** Plan 1058: the row id of the step `undo_last` would take back now, `null` when there is none. Nothing is written. */
+async function undoableStepId({ api, log, user, policy = defaultPolicy, now = Date.now() }) {
+  const { result } = await prepareUndo({ api, log, user, policy, now });
+  return result.targetStepId ?? null;
+}
+
 async function listToday({ log, user, policy, now }) {
   const allowed = decideRow(policy, user, 'read');
   if (!allowed.ok) return { result: { error: allowed.error } };
@@ -245,4 +254,4 @@ async function confirmUndo({
   return result.ok ? result : { ok: false, error: result.error };
 }
 
-module.exports = { UNDO_TOOLS, undoDeclarations, runUndoTool, confirmUndo };
+module.exports = { UNDO_TOOLS, undoDeclarations, runUndoTool, confirmUndo, undoableStepId, neverUndoable };

@@ -56,6 +56,8 @@ import { ServerWakingBannerComponent } from '../core/components/server-waking-ba
 import { KeyboardInsetService } from '@services/keyboard-inset.service'
 import { SignedOutRedirectService } from '../core/services/signed-out-redirect.service'
 import { LayoutModeService } from '@services/layout-mode.service'
+import { AssistantPanelService } from '@services/assistant-panel.service'
+import { OperatorWidgetComponent } from '../core/components/operator-widget/operator-widget.component'
 
 @Component({
   selector: 'app-root',
@@ -84,7 +86,8 @@ import { LayoutModeService } from '@services/layout-mode.service'
     AiMenuModalComponent,
     AiProductModalComponent,
     UpdateBannerComponent,
-    ServerWakingBannerComponent
+    ServerWakingBannerComponent,
+    OperatorWidgetComponent
   ],
   templateUrl: './app.component.html',
   styleUrl: './app.component.scss',
@@ -99,6 +102,7 @@ export class AppComponent {
   private readonly signedOutRedirect_ = inject(SignedOutRedirectService)
   protected readonly loading_ = inject(LoadingService)
   protected readonly layout = inject(LayoutModeService)
+  protected readonly assistant = inject(AssistantPanelService)
   private readonly aiCapabilities_ = inject(AiCapabilitiesService)
 
   // Open signals for @defer (when …) — services stay root singletons; only the modal component chunks defer.

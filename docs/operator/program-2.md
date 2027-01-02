@@ -223,3 +223,7 @@ Where this list and the text above differ, this list holds.
 6. Step 1 also: the server enforces the job's message limit and the age of a card, and the widget shows the undo card that typed words prepare. `--stale` then sends its history the way the new widget does.
 7. Step 2 also: the test business gets past events with dates relative to today.
 8. Step 5 also: usage learning needs its own storage, because the action log is deleted after 30 days. The release bar needs at least 20 hidden phrasings per flow: with 8, one failure is already below 90%.
+9. Human, 2027-01-02: Step 3 puts the assistant in a side panel (plan 1058).
+10. Human, 2027-01-02: receiving (C6), finishing a stock count (D3), a supplier credit (C7), closing an event (E6.finish), F4.dnc and G4 get a card that shows every line.
+11. Human, 2027-01-02: F4.merge, G2 and J2 stay links. X1, X2 and X3 are never done by the assistant.
+12. Human, 2027-01-02: the 14 processes without an action (P07, P15, P21, P38, P41, P42, P50, P53, P55, P56, P59, P60, P63, P66) link to their page.

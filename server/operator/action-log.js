@@ -20,6 +20,9 @@ const LOG_META = Symbol('operator.logMeta');
 const KEPT_FOR_MS = 30 * 24 * 60 * 60 * 1000;
 const UNDO_FOR_MS = 24 * 60 * 60 * 1000;
 const TODAY_MAX = 30;
+const RECENT_DAYS = 30;
+const RECENT_MAX = 30;
+const DAY_MS = 24 * 60 * 60 * 1000;
 const UNDOABLE_KINDS = ['create', 'update', 'trash', 'restore'];
 /** Plan 1055: the steps the chat can take back: those kinds, and a waste entry (D1). */
 const UNDOABLE = Object.freeze([{ kind: { $in: UNDOABLE_KINDS } }, { kind: 'special', action: 'D1' }]);
@@ -249,14 +252,32 @@ function startOfDay(now) {
   return midnight - offset(midnight - offset(now));
 }
 
+/** The member's rows that match `filter` from `since` on, newest first. Throws; every caller catches. */
+const rowsSince = ({ user, filter, since, limit }) => rows()
+  .find({ ...mine(user), ...filter, createdAt: { $gte: since } })
+  .sort({ createdAt: -1, stepIndex: -1 })
+  .limit(limit)
+  .toArray();
+
+/**
+ * Plan 1058: the member's done steps of the last `days` days, newest first, at most `limit`. The rows come whole: the
+ * caller decides what of them may leave the server. `{ unavailable }` on a failed read.
+ */
+async function recentActions({ user, days = RECENT_DAYS, limit = RECENT_MAX, log, now = Date.now() }) {
+  try {
+    return await rowsSince({ user, filter: { row: 'step', ok: true }, since: now - days * DAY_MS, limit });
+  } catch (err) {
+    warn(log, 'recent', err);
+    return { unavailable: true };
+  }
+}
+
 /** The member's steps and undos since midnight in Israel, newest first, without any value. */
 async function actionsToday({ user, log, now = Date.now() }) {
   try {
-    const found = await rows()
-      .find({ ...mine(user), row: { $in: ['step', 'undo'] }, createdAt: { $gte: startOfDay(now) } })
-      .sort({ createdAt: -1, stepIndex: -1 })
-      .limit(TODAY_MAX)
-      .toArray();
+    const found = await rowsSince({
+      user, filter: { row: { $in: ['step', 'undo'] } }, since: startOfDay(now), limit: TODAY_MAX,
+    });
     return found.map(row => ({
       at: new Date(row.createdAt).toLocaleTimeString('en-GB', { timeZone: TIME_ZONE, hour: '2-digit', minute: '2-digit' }),
       action: row.action,
@@ -343,6 +364,7 @@ async function markUndone({ step, undoRowId, updatedAtAfter, log, now = Date.now
 }
 
 module.exports = {
-  LOG_META, logProposals, beginStep, finishStep, lastUndoable, newestStep, stepById, actionsToday, proposalRow, markProposalUsed,
+  LOG_META, logProposals, beginStep, finishStep, lastUndoable, newestStep, stepById, actionsToday, recentActions, proposalRow,
+  markProposalUsed,
   logUndo, markUndone, stepsOfPlan,
 };

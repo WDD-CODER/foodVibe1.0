@@ -34,6 +34,11 @@
   @media (prefers-reduced-motion: reduce) {
     transition: none;
   }
+
+  // Plan 1058: the assistant's panel stands in the same corner.
+  &.is-panel-open {
+    display: none;
+  }
 }
 
 .fab-main {
@@ -171,6 +176,15 @@
     justify-content: center;
     min-width: var(--tap);
     padding-inline: 0;
+  }
+
+  // Plan 1058: the assistant's line keeps its name on a phone.
+  .fab-action--named {
+    padding-inline: var(--space-4);
+
+    .fab-action__label {
+      display: inline;
+    }
   }
 }
 

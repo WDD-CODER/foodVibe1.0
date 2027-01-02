@@ -23,6 +23,7 @@ const TURN = `${environment.authApiUrl}/api/v1/ai/operator/turn`
 const CONFIRM = `${environment.authApiUrl}/api/v1/ai/operator/confirm`
 
 const UNDO = `${environment.authApiUrl}/api/v1/ai/operator/undo`
+const ACTIONS = `${environment.authApiUrl}/api/v1/ai/operator/actions`
 
 const WORDS: Record<string, string> = {
   op_saved_update: 'עודכן: {name}',
@@ -847,5 +848,92 @@ describe('OperatorChatService (plan 1007)', () => {
     expect(planOf(steps(21)).success).toBeFalse()
     expect(planOf([create, create]).success).toBeFalse()
     expect(planOf([]).success).toBeFalse()
+  })
+})
+
+describe('OperatorChatService: the recent actions (plan 1058)', () => {
+  let chat: OperatorChatService
+  let http: HttpTestingController
+  const item = {
+    stepId: 'proposal-1',
+    at: 1,
+    kind: 'create',
+    type: 'suppliers',
+    label: 'ספק',
+    undone: false,
+    canUndo: true
+  }
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        { provide: MetadataRegistryService, useValue: {} },
+        { provide: UserService, useValue: { user_: signal({ _id: 'u1' }) } },
+        { provide: TranslationService, useValue: { translate: (key: string) => WORDS[key] ?? key } }
+      ]
+    })
+    chat = TestBed.inject(OperatorChatService)
+    http = TestBed.inject(HttpTestingController)
+  })
+
+  afterEach(() => http.verify())
+
+  it('reads the list and says when it could not', async () => {
+    const first = chat.loadRecent()
+    expect(chat.isRecentLoading()).toBeTrue()
+    http.expectOne(ACTIONS).flush({ items: [item] })
+    await first
+    expect(chat.recent()!.map((row) => row.stepId)).toEqual(['proposal-1'])
+    expect(chat.isRecentLoading()).toBeFalse()
+
+    const second = chat.loadRecent()
+    http.expectOne(ACTIONS).flush({ error: 'unavailable' }, { status: 503, statusText: 'down' })
+    await second
+    expect(chat.isRecentFailed()).toBeTrue()
+  })
+
+  it('undo from the list marks the line of the job that saved it', async () => {
+    const asked = chat.send('תוסיף ספק')
+    http
+      .expectOne(TURN)
+      .flush({ reply: 'לאשר?', steps: [], model: 'm', plan: { planId: 'plan-0001', steps: [PROPOSAL] } })
+    await asked
+    const saved = chat.confirm()
+    http.expectOne(CONFIRM).flush({
+      ok: true,
+      planId: 'plan-0001',
+      steps: [{ id: 'proposal-1', action: 'C1', kind: 'create', type: 'suppliers', label: PROPOSAL.label }]
+    })
+    await saved
+    const job = chat.resultJobId()
+    expect(job).toBeTruthy()
+    const before = chat.changes()
+
+    const undone = chat.undo({ stepId: 'proposal-1', label: PROPOSAL.label })
+    http.expectOne(UNDO).flush({ ok: true, undone: { kind: 'trash', type: 'suppliers', targetId: 's', label: 'x' } })
+    await undone
+
+    const [line] = chat.jobs()
+    expect(line.id).toBe(job!)
+    expect(line.state).toBe('cancelled')
+    expect(line.summary).toBe(`בוטל: ${PROPOSAL.label}`)
+    expect(chat.result()!.undone).toBeTrue()
+    expect(chat.result()!.undoIndex).toBeNull()
+    expect(chat.changes()).toBe(before + 1)
+  })
+
+  it('an undone row offers no second undo while the list is read again', async () => {
+    const first = chat.loadRecent()
+    http.expectOne(ACTIONS).flush({ items: [item, { ...item, stepId: 'proposal-0', canUndo: false }] })
+    await first
+    const undone = chat.undo({ stepId: 'proposal-1', label: 'ספק' })
+    http.expectOne(UNDO).flush({ ok: true, undone: { kind: 'trash', type: 'suppliers', targetId: 's', label: 'x' } })
+    await undone
+    expect(chat.recent()!.map(({ undone: isUndone, canUndo }) => [isUndone, canUndo])).toEqual([
+      [true, false],
+      [false, false]
+    ])
   })
 })

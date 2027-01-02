@@ -19,8 +19,7 @@ test('1018-1: the photo goes with the turn once', async ({ page, context }) => {
     return route.fulfill({ json: { reply: 'זו תמונה קטנה', steps: [], model: 'm' } })
   })
   await page.goto('/dashboard')
-  await page.locator('[data-testid="fab-main"]').click()
-  await page.locator('[data-testid="fab-assistant"]').click()
+  await page.locator('[data-testid="header-assistant"]').click()
   const widget = page.locator('[data-testid="op-widget"]')
 
   const chooser = page.waitForEvent('filechooser')

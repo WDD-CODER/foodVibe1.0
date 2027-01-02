@@ -300,6 +300,30 @@ export const operatorConfirmFailureSchema = z.strictObject({
   done: z.array(operatorDoneStepSchema).optional(),
 });
 
+/**
+ * Plan 1058: GET /api/v1/ai/operator/actions — the member's recent actions, newest first. No field value of any item
+ * leaves the server. `stepId` is the id `/undo` takes; `canUndo` is true for the first row at most; `noUndo` marks an
+ * action the chat can never take back.
+ */
+export const operatorRecentItemSchema = z.strictObject({
+  stepId: operatorIdSchema,
+  at: z.number().int(),
+  kind: z.enum(OPERATOR_PROPOSAL_KINDS),
+  type: z.string().min(1),
+  label: z.string(),
+  actionLabel: z.string().optional(),
+  page: z.string().optional(),
+  undone: z.boolean(),
+  canUndo: z.boolean(),
+  noUndo: z.literal(true).optional(),
+});
+
+export const operatorRecentResponseSchema = z.strictObject({
+  items: z.array(operatorRecentItemSchema).max(30),
+});
+
+export type OperatorRecentItem = z.infer<typeof operatorRecentItemSchema>;
+export type OperatorRecentResponse = z.infer<typeof operatorRecentResponseSchema>;
 export type OperatorPage = z.infer<typeof operatorPageSchema>;
 export type OperatorImage = z.infer<typeof operatorImageSchema>;
 export type OperatorProposal = z.infer<typeof operatorProposalSchema>;

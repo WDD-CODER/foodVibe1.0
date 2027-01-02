@@ -8,6 +8,7 @@
 // Plan 1018: a turn may carry one photo, sent to a vision model in every round; it is never stored or logged.
 // Plan 1026: a turn the fallback AI provider answered carries its name, `fallbackProvider`.
 // Plan 1056: a turn may name the page's open item; it is read with the member's token and never stored.
+// Plan 1058: GET /actions lists the member's recent actions from the log, without values; it calls no model.
 // ai.js requires this file before it sets its own module.exports, so respondFromAiFailure, usageOf and
 // requestedModel are read with require('../ai') INSIDE the handler, never at the top of this file.
 const { Router } = require('express');
@@ -19,9 +20,9 @@ const { hasAiKey, fallbackProvider } = require('../../services/ai/provider-confi
 const { createApiCaller, defaultBaseUrl } = require('../../services/operator-api');
 const { createWriteCaller } = require('../../services/operator-write-api');
 const { confirmPlan, logHooks } = require('../../services/operator-confirm');
-const { confirmUndo, runUndoTool } = require('../../services/operator-undo');
+const { confirmUndo, runUndoTool, undoableStepId, neverUndoable } = require('../../services/operator-undo');
 const actionLog = require('../../operator/action-log');
-const { decoratePlan } = require('../../operator/proposal-view');
+const { decoratePlan, recentItem } = require('../../operator/proposal-view');
 const { turnLinks } = require('../../services/operator-action-tools');
 const { runOperatorTurn } = require('../../services/operator-turn');
 const { readOpenPage } = require('../../services/operator-lookups');
@@ -219,6 +220,27 @@ router.post('/undo', gate, verifyToken, operatorLimiter, async (req, res) => {
     return res.json(result);
   } catch (err) {
     req.log.error({ err, event: 'operator.undo.crashed' });
+    return res.status(500).json({ error: 'Server error' });
+  }
+});
+
+router.get('/actions', gate, verifyToken, operatorLimiter, async (req, res) => {
+  try {
+    const steps = await actionLog.recentActions({ user: req.user, log: req.log });
+    if (steps.unavailable) return res.status(503).json({ error: 'unavailable' });
+    const [newest] = steps;
+    // Only the newest row carries the undo, and only when `/undo` would take that very step back.
+    const api = createApiCaller({ baseUrl: defaultBaseUrl(), authorization: req.headers.authorization, requestId: req.id });
+    const undoable = newest && newest.undoneAt === undefined
+      ? await undoableStepId({ api, user: req.user, log: req.log })
+      : null;
+    const items = steps.map((step, index) => recentItem(step, {
+      canUndo: index === 0 && step._id === undoable,
+      noUndo: neverUndoable(step),
+    }));
+    return res.json({ items });
+  } catch (err) {
+    req.log.error({ err, event: 'operator.recent.crashed' });
     return res.status(500).json({ error: 'Server error' });
   }
 });
