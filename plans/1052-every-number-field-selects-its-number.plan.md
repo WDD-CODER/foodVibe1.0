@@ -104,8 +104,8 @@ Runs only when `scope-check.mjs --drift` reports `REALITY: drift`.
 
 ## Atomic Sub-tasks
 
-- [ ] D1: Select the whole number on the first click into every number field in the app — one listener started by the app, as KeyboardInsetService is — number-select service and its spec, app.component.ts, breadcrumbs.md, component-families.md, e2e 1052-1
-- [ ] D2: Change the mark on a changed order quantity to the word the Human chose — dictionary.json, docs/app-guide/reorder.md
+- [x] D1: Select the whole number on the first click into every number field in the app — one listener started by the app, as KeyboardInsetService is — number-select service and its spec, app.component.ts, breadcrumbs.md, component-families.md, e2e 1052-1
+- [x] D2: Change the mark on a changed order quantity to the word the Human chose — dictionary.json, docs/app-guide/reorder.md
 
 ## Technical Considerations
 - New files needed: the service, its spec and one e2e spec.

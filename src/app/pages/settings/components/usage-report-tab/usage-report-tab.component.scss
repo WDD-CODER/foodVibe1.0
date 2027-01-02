@@ -32,22 +32,6 @@
     font-weight: var(--fw-semibold);
   }
 
-  .usage-report-tab__months {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-2);
-    margin: 0;
-    padding-inline-start: 0;
-    list-style: none;
-  }
-
-  .usage-report-tab__month {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: var(--space-3);
-  }
-
   .usage-report-tab__download {
     justify-self: center;
   }

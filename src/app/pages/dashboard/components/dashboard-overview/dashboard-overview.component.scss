@@ -6,35 +6,100 @@
   padding-block-end: var(--space-6);
   display: flex;
   flex-direction: column;
-  gap: var(--space-6);
+  gap: var(--space-4);
 }
 
-/* Plan 979: an empty card host keeps no gap. */
-.dashboard-main > :empty {
+// Plan 1047: every card has its place on one grid of 12 columns with one gap. A card takes the whole line unless it
+// is named here; an empty card host (Angular comments do not count) keeps no place.
+.dashboard-main > :empty,
+.dash-side > :empty {
   display: none;
 }
 
-// Stacked, full-width — matches the design: KPI grid on top, one chronological
-// activity list below it. (Previously a 2-column grid put the activity list in
-// its own narrow side column; that's not what the design shows.)
-.dashboard-main {
-  display: flex;
-  flex-direction: column;
+.dash-side {
+  --stack-gap: var(--space-4);
+}
 
-  gap: var(--space-6);
+.dash-side > * {
+  min-inline-size: 0;
+}
+
+.dash-side:not(:has(> :not(:empty))) {
+  display: none;
+}
+
+// A checklist card takes its columns from --checklist-columns: two wherever it has the whole line from a tablet up.
+@media (min-width: $break-tablet-min) and (max-width: $break-tablet-max) {
+  .dashboard-main > .dash-half {
+    --checklist-columns: 2;
+  }
+
+  .dash-side {
+    flex-direction: row;
+  }
+
+  .dash-side > * {
+    flex: 1 1 0;
+  }
+
+  // No prices card: the diagnoses get two parts of three.
+  .dashboard-main:not(:has(> .dash-wide:not(:empty))) > .dash-side > :not(:empty):not(:has(~ :not(:empty))) {
+    flex: 2 1 0;
+  }
+}
+
+@media (min-width: $break-desktop-min) {
+  .dashboard-main > .dash-wide {
+    grid-column: span 8;
+  }
+
+  .dashboard-main > .dash-half {
+    grid-column: span 6;
+  }
+
+  .dashboard-main > .dash-side {
+    grid-column: span 4;
+  }
+
+  // Beside the prices the last visible card grows, so the column is as tall as the price table.
+  .dash-side > :not(:empty):not(:has(~ :not(:empty))) {
+    flex: 1 1 auto;
+  }
+
+  // One visible checklist takes the whole line.
+  .dashboard-main:not(:has(> .dash-half:not(:empty) ~ .dash-half:not(:empty))) > .dash-half {
+    --checklist-columns: 2;
+
+    grid-column: 1 / -1;
+  }
+
+  // No side cards: the prices take the whole line.
+  .dashboard-main:not(:has(> .dash-side > :not(:empty))) > .dash-wide {
+    grid-column: 1 / -1;
+  }
+
+  // No prices card: the two short cards share the whole line, the week card one part and the diagnoses two.
+  .dashboard-main:not(:has(> .dash-wide:not(:empty))) > .dash-side {
+    grid-column: 1 / -1;
+    flex-direction: row;
+
+    > * {
+      flex: 1 1 0;
+    }
+
+    > :not(:empty):not(:has(~ :not(:empty))) {
+      flex: 2 1 0;
+    }
+  }
 }
 
 .kpi-grid {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: var(--space-4);
 
   @media (max-width: $break-tablet-max) {
-    grid-template-columns: repeat(2, 1fr);
-  }
-
-  @media (max-width: $break-phone-max) {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
@@ -294,10 +359,34 @@
   overflow-wrap: anywhere;
 }
 
+// Below a computer the page's side space is the shared page gutter (the tab frame around it keeps --space-6).
+@media (max-width: $break-tablet-max) {
+  .dashboard-overview {
+    margin-inline: calc(var(--page-gutter) - var(--space-6));
+  }
+}
+
 // Phone density (2026-11-11): less air between the numbers and the lists.
 @media (max-width: $break-phone-max) {
   .dashboard-overview,
-  .dashboard-main {
+  .dashboard-main,
+  .kpi-grid {
     gap: var(--space-3);
+  }
+
+  .dash-side {
+    --stack-gap: var(--space-3);
+  }
+
+  .activity-section {
+    padding: var(--space-4);
+  }
+
+  // The tile's foot buttons take its width and may wrap their words.
+  .kpi-foot > .kpi-link {
+    flex: 1 1 100%;
+
+    min-block-size: var(--tap);
+    white-space: normal;
   }
 }

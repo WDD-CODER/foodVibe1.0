@@ -87,6 +87,12 @@ describe('StockAreaEditorComponent (plan 892)', () => {
   }
   const sent = (productIds: string[]) => ({ _id: 'f', name: 'מקרר', productIds, cadence: 'weekly' })
 
+  it('plan 1042: the editor has a maximum width, so a remove button stays near its name', async () => {
+    await setup()
+    const panel = (fixture.nativeElement as HTMLElement).querySelector('.sae')!
+    expect(getComputedStyle(panel).maxInlineSize).not.toBe('none')
+  })
+
   it('offers only the products that are not in the area, and marks one that is in another area', async () => {
     await setup(['a', 'b'])
     expect(

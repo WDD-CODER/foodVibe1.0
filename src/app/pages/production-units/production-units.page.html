@@ -113,28 +113,42 @@
 
 <!-- the saved units -->
 @if (!isUnitRoute_()) {
-<section class="c-glass-panel pu-panel">
+<section class="c-glass-panel pu-panel c-rows-card">
   <h2>{{ 'production_units' | translatePipe }}</h2>
   @if (allUnits_().length === 0) {
   <app-empty-state messageKey="production_unit_empty" icon="clipboard-list" [compact]="true" />
   } @else {
-  <ul class="pu-units">
+  <ul class="c-rows" [style.--rows-values]="2">
+    <li class="c-rows__head" aria-hidden="true">
+      <span>{{ 'production_unit_name' | translatePipe }}</span>
+      <span>{{ 'pu_col_events_dates' | translatePipe }}</span>
+      <span></span>
+    </li>
     @for (saved of allUnits_(); track saved._id) {
-    <li class="pu-unit">
-      <span class="pu-unit-name">{{ saved.name }}</span>
-      <span class="pu-unit-meta">{{ eventCount_(saved) }} · {{ rangeText_(saved) }}</span>
-      <a class="c-btn-ghost c-btn-ghost--sm" [routerLink]="['/production-units', saved._id]"
-        >{{ 'production_unit_open' | translatePipe }}</a
-      >
-      <button
-        type="button"
-        class="c-icon-btn"
-        [attr.aria-label]="'delete' | translatePipe"
-        [appTooltip]="'delete' | translatePipe"
-        (click)="delete_(saved)"
-      >
-        <lucide-icon name="trash-2" [size]="18"></lucide-icon>
-      </button>
+    <li class="c-rows__row">
+      <span class="c-rows__name">{{ saved.name }}</span>
+      <span class="c-rows__values">
+        <span class="c-rows__value c-rows__value--muted">
+          <span class="c-rows__label">{{ 'pu_col_events_dates' | translatePipe }}</span>
+          {{ eventCount_(saved) }} · {{ rangeText_(saved) }}
+        </span>
+        <span class="c-rows__value">
+          <span class="c-cluster">
+            <a class="c-btn-ghost c-btn-ghost--sm" [routerLink]="['/production-units', saved._id]"
+              >{{ 'production_unit_open' | translatePipe }}</a
+            >
+            <button
+              type="button"
+              class="c-icon-btn"
+              [attr.aria-label]="'delete' | translatePipe"
+              [appTooltip]="'delete' | translatePipe"
+              (click)="delete_(saved)"
+            >
+              <lucide-icon name="trash-2" [size]="18"></lucide-icon>
+            </button>
+          </span>
+        </span>
+      </span>
     </li>
     }
   </ul>
@@ -153,29 +167,36 @@
 <p class="pu-missing" data-testid="unit-missing">{{ missingText_() }}</p>
 }
 
-<div class="pu-tabs" role="tablist">
-  <button
-    type="button"
-    role="tab"
-    class="c-chip c-chip--tab"
-    [class.active]="tab_() === 'purchase'"
-    [attr.aria-selected]="tab_() === 'purchase'"
-    data-testid="tab-purchase"
-    (click)="setTab_('purchase')"
-  >
-    {{ 'production_unit_tab_purchase' | translatePipe }}
-  </button>
-  <button
-    type="button"
-    role="tab"
-    class="c-chip c-chip--tab"
-    [class.active]="tab_() === 'prep'"
-    [attr.aria-selected]="tab_() === 'prep'"
-    data-testid="tab-prep"
-    (click)="setTab_('prep')"
-  >
-    {{ 'production_unit_tab_prep' | translatePipe }}
-  </button>
+<div class="pu-bar">
+  <div class="pu-tabs" role="tablist">
+    <button
+      type="button"
+      role="tab"
+      class="c-chip c-chip--tab"
+      [class.active]="tab_() === 'purchase'"
+      [attr.aria-selected]="tab_() === 'purchase'"
+      data-testid="tab-purchase"
+      (click)="setTab_('purchase')"
+    >
+      {{ 'production_unit_tab_purchase' | translatePipe }}
+    </button>
+    <button
+      type="button"
+      role="tab"
+      class="c-chip c-chip--tab"
+      [class.active]="tab_() === 'prep'"
+      [attr.aria-selected]="tab_() === 'prep'"
+      data-testid="tab-prep"
+      (click)="setTab_('prep')"
+    >
+      {{ 'production_unit_tab_prep' | translatePipe }}
+    </button>
+  </div>
+  @if (tab_() === 'purchase' && cardViews_().length > 0) { @if (grandTotal_(); as grand) {
+  <p class="pu-grand-total" data-testid="grand-total">
+    {{ 'supplier_orders_est_total' | translatePipe }}: <span dir="ltr">{{ grand }}</span>
+  </p>
+  } }
 </div>
 
 @if (tab_() === 'purchase') { @if (manualCopy_(); as manualText) {
@@ -185,93 +206,134 @@
 </div>
 } @if (cardViews_().length === 0 && purchases_().review.length === 0) {
 <app-empty-state messageKey="supplier_orders_nothing" icon="truck" />
-} @for (view of cardViews_(); track view.card.key) {
-<section class="c-glass-panel pu-panel pu-card">
-  <header class="pu-card-head">
-    <h2>{{ view.card.name }}</h2>
-    @if (view.changed) {
-    <span class="c-chip c-chip--sm c-chip--amber">{{ 'production_unit_changed' | translatePipe }}</span>
-    }
-    <span class="pu-card-spacer"></span>
-    @if (view.total; as total) {
-    <span class="pu-card-total" dir="ltr" data-testid="card-total"
-      >{{ 'supplier_orders_est_total' | translatePipe }}: {{ total }}</span
-    >
-    } @if (view.card.supplierId) {
-    <button
-      type="button"
-      class="c-btn-ghost c-btn-ghost--sm"
-      [appDisabledWhy]="whatsAppWhy_(view.card)"
-      (click)="whatsApp_(view.card)"
-    >
-      <lucide-icon name="message-circle" [size]="16"></lucide-icon>
-      {{ 'production_unit_send_whatsapp' | translatePipe }}
-    </button>
-    }
-    <button type="button" class="c-btn-ghost c-btn-ghost--sm" (click)="copy_(view.card)">
-      <lucide-icon name="copy" [size]="16"></lucide-icon>
-      {{ 'production_unit_copy' | translatePipe }}
-    </button>
-  </header>
-  <ul class="pu-lines">
-    @for (row of view.rows; track row.line.name + row.line.unit + row.line.productId) {
-    <li class="pu-line">
-      <span class="pu-line-name">{{ row.line.supplierProductName || row.line.name }}</span>
-      <span class="pu-line-qty" dir="ltr">{{ row.qty }} {{ row.unit }}@if (row.purchase) { ({{ row.purchase }})}</span>
-      @if (row.covered) {
-      <span class="c-chip c-chip--tag c-chip--sm pu-line-covered" data-testid="stock-covered"
-        >{{ 'stock_offset_covered' | translatePipe }}</span
+}
+<div class="pu-cards" appDenseGrid>
+  @for (view of cardViews_(); track view.card.key) {
+  <section class="c-glass-panel pu-panel pu-card c-rows-card c-rows-card--fill">
+    <header class="pu-card-head">
+      <div class="pu-card-name">
+        <h2>{{ view.card.name }}</h2>
+        @if (view.changed) {
+        <span class="c-chip c-chip--sm c-chip--amber">{{ 'production_unit_changed' | translatePipe }}</span>
+        }
+      </div>
+      @if (view.total; as total) {
+      <span
+        class="pu-card-total"
+        dir="ltr"
+        data-testid="card-total"
+        [appTooltip]="'supplier_orders_est_total' | translatePipe"
+        >{{ total }}</span
       >
-      } @if (row.price) {
-      <span class="pu-line-price" dir="ltr" data-testid="line-price">{{ row.price }}</span>
+      } @if (view.card.supplierId) {
+      <button
+        type="button"
+        class="c-icon-btn"
+        data-testid="card-whatsapp"
+        [attr.aria-label]="'production_unit_send_whatsapp' | translatePipe"
+        [appDisabledWhy]="whatsAppWhy_(view.card)"
+        [disabledWhyTip]="'production_unit_send_whatsapp' | translatePipe"
+        (click)="whatsApp_(view.card)"
+      >
+        <lucide-icon name="message-circle" [size]="18"></lucide-icon>
+      </button>
       }
-      <span class="pu-line-split">{{ row.split }}</span>
-      @if (row.taken) {
-      <span class="pu-line-split" data-testid="stock-taken">{{ row.taken }}</span>
+      <button
+        type="button"
+        class="c-icon-btn"
+        data-testid="card-copy"
+        [attr.aria-label]="'production_unit_copy' | translatePipe"
+        [appTooltip]="'production_unit_copy' | translatePipe"
+        (click)="copy_(view.card)"
+      >
+        <lucide-icon name="copy" [size]="18"></lucide-icon>
+      </button>
+    </header>
+    <ul class="c-rows" [style.--rows-values]="2">
+      <li class="c-rows__head" aria-hidden="true">
+        <span>{{ 'product' | translatePipe }}</span>
+        <span>{{ 'pu_col_qty' | translatePipe }}</span>
+        <span> @if (view.total) { {{ 'pu_col_price' | translatePipe }} } </span>
+      </li>
+      @for (row of view.rows; track row.line.name + row.line.unit + row.line.productId) {
+      <li class="c-rows__row">
+        <span class="c-rows__name"
+          >{{ row.line.supplierProductName || row.line.name }} @if (row.covered) {
+          <span class="c-chip c-chip--tag c-chip--sm" data-testid="stock-covered"
+            >{{ 'stock_offset_covered' | translatePipe }}</span
+          >
+          }</span
+        >
+        <span class="c-rows__values">
+          <span class="c-rows__value">
+            <span class="c-rows__label">{{ 'pu_col_qty' | translatePipe }}</span>
+            <span class="pu-line-qty">{{ row.qty }} {{ row.unit }}@if (row.purchase) { ({{ row.purchase }})}</span>
+          </span>
+          <span class="c-rows__value">
+            @if (row.price) {
+            <span class="c-rows__label">{{ 'pu_col_price' | translatePipe }}</span>
+            <span class="pu-line-price" dir="ltr" data-testid="line-price">{{ row.price }}</span>
+            }
+          </span>
+        </span>
+        <span class="pu-line-split">{{ row.split }}</span>
+        @if (row.taken) {
+        <span class="pu-line-split" data-testid="stock-taken">{{ row.taken }}</span>
+        }
+      </li>
       }
-    </li>
+    </ul>
+    @if (view.changed) {
+    <ul class="pu-diffs">
+      @for (diff of view.diffs; track diff.name + diff.text) {
+      <li>{{ diff.name }}: {{ diff.text }}</li>
+      }
+    </ul>
+    <button type="button" class="c-btn-ghost c-btn-ghost--sm" (click)="markSent_(view.card)">
+      {{ 'production_unit_mark_sent' | translatePipe }}
+    </button>
     }
-  </ul>
-  @if (view.changed) {
-  <ul class="pu-diffs">
-    @for (diff of view.diffs; track diff.name + diff.text) {
-    <li>{{ diff.name }}: {{ diff.text }}</li>
-    }
-  </ul>
-  <button type="button" class="c-btn-ghost c-btn-ghost--sm" (click)="markSent_(view.card)">
-    {{ 'production_unit_mark_sent' | translatePipe }}
-  </button>
+  </section>
+  } @if (purchases_().review.length > 0) {
+  <section class="c-glass-panel pu-panel">
+    <h2>{{ 'production_unit_review' | translatePipe }}</h2>
+    <ul class="pu-lines">
+      @for (line of reviewRows_(); track line.name + line.unit) {
+      <li class="pu-line">
+        <span class="pu-line-name">{{ line.name }}</span>
+        <span class="pu-line-split">{{ line.events }}</span>
+      </li>
+      }
+    </ul>
+  </section>
   }
-</section>
-} @if (grandTotal_(); as grand) {
-<p class="pu-grand-total" dir="ltr" data-testid="grand-total">
-  {{ 'supplier_orders_est_total' | translatePipe }}: {{ grand }}
-</p>
-} @if (purchases_().review.length > 0) {
-<section class="c-glass-panel pu-panel">
-  <h2>{{ 'production_unit_review' | translatePipe }}</h2>
-  <ul class="pu-lines">
-    @for (line of reviewRows_(); track line.name + line.unit) {
-    <li class="pu-line">
-      <span class="pu-line-name">{{ line.name }}</span>
-      <span class="pu-line-split">{{ line.events }}</span>
-    </li>
-    }
-  </ul>
-</section>
-} } @else { @if (stations_().length === 0) {
+</div>
+} @else { @if (stations_().length === 0) {
 <app-empty-state messageKey="production_unit_empty" icon="clipboard-list" />
-} @for (group of stations_(); track group.station) {
-<section class="c-glass-panel pu-panel">
-  <h2>{{ group.station || ('production_unit_tab_prep' | translatePipe) }}</h2>
-  <ul class="pu-lines">
-    @for (row of group.rows; track row.line.prepId + row.line.unit) {
-    <li class="pu-line">
-      <span class="pu-line-name">{{ row.line.name }}</span>
-      <span class="pu-line-qty" dir="ltr">{{ row.qty }} {{ row.unit }}</span>
-      <span class="pu-line-split">{{ row.split }}</span>
-    </li>
-    }
-  </ul>
-</section>
-} } } } } }
+}
+<div class="pu-cards" appDenseGrid>
+  @for (group of stations_(); track group.station) {
+  <section class="c-glass-panel pu-panel c-rows-card c-rows-card--fill">
+    <h2>{{ group.station || ('production_unit_tab_prep' | translatePipe) }}</h2>
+    <ul class="c-rows" [style.--rows-values]="1">
+      <li class="c-rows__head" aria-hidden="true">
+        <span>{{ 'preparation' | translatePipe }}</span>
+        <span>{{ 'pu_col_qty' | translatePipe }}</span>
+      </li>
+      @for (row of group.rows; track row.line.prepId + row.line.unit) {
+      <li class="c-rows__row">
+        <span class="c-rows__name">{{ row.line.name }}</span>
+        <span class="c-rows__values">
+          <span class="c-rows__value">
+            <span class="c-rows__label">{{ 'pu_col_qty' | translatePipe }}</span>
+            <span class="pu-line-qty">{{ row.qty }} {{ row.unit }}</span>
+          </span>
+        </span>
+        <span class="pu-line-split">{{ row.split }}</span>
+      </li>
+      }
+    </ul>
+  </section>
+  }
+</div>
+} } } } }

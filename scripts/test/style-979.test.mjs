@@ -29,17 +29,18 @@ const rule = (css, selector) => {
 }
 
 test('dashboard: an empty card host keeps no gap', () => {
-  assert.match(rule(overview, '.dashboard-main > :empty'), /display: none;/)
+  assert.match(rule(overview, '.dashboard-main > :empty,\n.dash-side > :empty'), /display: none;/)
 })
 
-test('dashboard: the events card is only as tall as its content', () => {
-  assert.match(rule(perf, '.perf__lists'), /align-items: start;/)
+// Plan 1047 (approved mockup): the two panels share one height.
+test('dashboard: the event panels share one height', () => {
+  assert.match(rule(perf, '.perf__lists'), /align-items: stretch;/)
 })
 
 test('dashboard: the prep checklist spreads into columns', () => {
   const body = rule(fdCard, '.fd-card__rows')
   assert.match(body, /display: grid;/)
-  assert.match(body, /grid-template-columns: repeat\(auto-fill, minmax\(16rem, 1fr\)\);/)
+  assert.match(body, /grid-template-columns: repeat\(2, minmax\(0, 1fr\)\);/) // plan 1047: two columns, one on a phone
 })
 
 test('report: the front-desk panel is padded and spread', () => {

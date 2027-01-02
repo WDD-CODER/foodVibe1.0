@@ -172,6 +172,17 @@ orchestrator hands the builder the named recipe's `rule`, `built from` and `stat
 - check: default — card: any page · press Tab through the buttons, open a popup and press Escape · every control shows the same ring, Escape closes only the popup, and the focus is back on the button that opened it
 - gaps today: 7 hand-made popups do not use `app-modal-shell` (equipment list, menu intelligence ×5, recipe builder ×1), so they miss its Escape, trap and focus return; controls that hide the ring with `outline: none` or `outline: 0` (42 lines in 21 files) still show none
 
+### name-and-values
+
+- kind: behaviour
+- rule: A name with its values (a card or panel of rows) uses the rows piece `.c-rows`: the values sit beside the name in aligned columns under one line of titles, and the card is as wide as its content. A row never pushes its values to the far edge of a wide card.
+- applies to: every card or panel that shows a group of rows, each a name with a few values. Not a full list page (`recipe-list`).
+- built from: family `engine-classes` — `.c-rows-card`, `.c-rows`, `.c-rows__head`, `.c-rows__row`, `.c-rows__name`, `.c-rows__values`, `.c-rows__value`, `.c-rows__label` (`src/styles.scss`).
+- reference: `src/app/pages/dashboard/components/price-rises-card/`
+- existing default: none
+- check: plan
+- gaps today: the other hand-built rows of the 2026-12-30 inventory (plan 1041, Out of Scope); they follow in later plans.
+
 ### column-carousel
 
 - kind: behaviour

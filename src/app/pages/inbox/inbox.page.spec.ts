@@ -357,6 +357,7 @@ describe('InboxPage (plan 677)', () => {
     expect(text(card?.querySelector('[data-testid="card-time"]') ?? null)).toBe('20:00')
     expect(text(card?.querySelector('[data-testid="card-party"]') ?? null)).toBe('4')
     expect(text(card?.querySelector('[data-testid="card-open"]') ?? null)).toBe('פתיחה')
+    expect(getComputedStyle(card!.querySelector('[data-testid="card-open"]')!).marginInlineStart).toBe('0px')
   })
 
   describe('suggestion bar and fix (plan 682)', () => {

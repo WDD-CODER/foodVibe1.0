@@ -38,7 +38,9 @@ test('the old local classes are gone from the dashboard templates', () => {
   for (const f of HTMLS) {
     const text = readFileSync(f, 'utf8')
     for (const c of gone) assert.ok(!new RegExp(`class="[^"]*\\b${c}\\b`).test(text), `${f} still uses ${c}`)
-    assert.ok(!/class="[^"]*__head\b/.test(text), `${f} still has a local __head class`)
+    // c-rows__head is the shared rows piece (plan 1041), not a local class
+    const local = text.replace(/(?<![\w-])c-rows__head(?![\w-])/g, '')
+    assert.ok(!/class="[^"]*__head\b/.test(local), `${f} still has a local __head class`)
   }
 })
 

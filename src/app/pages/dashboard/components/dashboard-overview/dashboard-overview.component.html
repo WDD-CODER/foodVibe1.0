@@ -1,7 +1,7 @@
 <div class="dashboard-overview" dir="rtl">
   <h1 class="visually-hidden">{{ 'dashboard' | translatePipe }}</h1>
 
-  <main class="dashboard-main">
+  <main class="dashboard-main c-grid-12">
     <app-front-desk-status-banner />
     @if (needsOpeningDetails_()) {
       <app-opening-details-banner />
@@ -9,14 +9,17 @@
     @if (modules.has('events')) {
       <app-business-performance />
     }
+    <!-- The two short cards share one column beside the prices (plan 1047). -->
+    <div class="dash-side c-stack">
+      @if (modules.has('frontdesk')) {
+        <app-frontdesk-week-card />
+      }
+      <app-diagnosis-card />
+    </div>
+    <app-price-rises-card class="dash-wide" />
+    <app-setup-checklist-card class="dash-half" data-tour="dash-setup" />
     @if (modules.has('frontdesk')) {
-      <app-frontdesk-week-card />
-    }
-    <app-price-rises-card />
-    <app-diagnosis-card />
-    <app-setup-checklist-card data-tour="dash-setup" />
-    @if (modules.has('frontdesk')) {
-      <app-front-desk-checklist-card />
+      <app-front-desk-checklist-card class="dash-half" />
     }
     <section class="kpi-grid">
       <!-- Total Products -->

@@ -1,3 +1,5 @@
+@use '../../../../core/styles/breakpoints' as *;
+
 @layer components.reorder {
   :host {
     display: block;
@@ -76,40 +78,17 @@
     align-items: center;
   }
 
-  .reorder__line {
-    --cluster-gap: var(--space-1) var(--space-3);
-
-    justify-content: space-between;
-  }
-
-  .reorder__line-name {
-    flex: 1 1 8rem;
-
-    overflow-wrap: anywhere;
-  }
-
-  .reorder__values {
-    --cluster-gap: var(--space-2) var(--space-3);
-  }
-
-  .reorder__num {
-    font-size: var(--fs-sm);
-  }
-
   .reorder__mark {
     cursor: help;
   }
 
   .reorder__qty {
     display: inline-grid;
-    position: relative;
   }
 
   .reorder__qty-mark {
-    position: absolute;
-    inset-block: 0;
-    inset-inline-end: var(--space-1);
-    padding: 0;
+    padding-block: var(--space-2);
+    padding-inline: 0;
 
     background: none;
     border: 0;
@@ -129,10 +108,18 @@
   }
 }
 
-// The box's field look is .c-input's; here only the width, the alignment, the suggested text and the room for the
-// mark. Outside the layer: .c-input is unlayered and would beat these.
+// The box's field look is .c-input's; here only the width, the alignment and the suggested text. Outside the layer:
+// .c-input is unlayered and would beat these.
+// Plan 1049: the wrapper carries the width, so the unit sits right beside the field; it gives way in a narrow box.
+// Plan 1051: the "set by you" mark sits after the unit, never over the number.
+.reorder__qty {
+  inline-size: min(5.5rem, 100%);
+  min-inline-size: 0;
+}
+
 .reorder__box {
-  inline-size: 5.5rem;
+  inline-size: 100%;
+  min-inline-size: 0;
 
   text-align: end;
 }
@@ -142,10 +129,15 @@
   font-style: italic;
 }
 
-// The box is wider only while the mark shows. The box is LTR inside the RTL page, so its
-// inline start is the side the mark sits on (the page's inline end).
-.reorder__box--typed {
-  inline-size: calc(5.5rem + var(--space-12));
+// Plan 1049: on a computer the field, the unit and the pack text stay on one line; a long product name wraps.
+@media (min-width: $break-desktop-min) {
+  span:has(> .reorder__qty) {
+    flex-wrap: nowrap;
 
-  padding-inline-start: var(--space-12);
+    white-space: nowrap;
+  }
+
+  .reorder__qty {
+    flex-shrink: 0;
+  }
 }

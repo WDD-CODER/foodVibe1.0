@@ -1,6 +1,6 @@
 @if (visible()) {
   <section
-    class="pr-card c-glass-panel"
+    class="c-glass-panel c-rows-card c-rows-card--fill"
     data-testid="price-rises-card"
     dir="rtl"
     [attr.aria-label]="'price_rises_card_title' | translatePipe"
@@ -12,22 +12,42 @@
         'price_rises_card_all' | translatePipe
       }}</a>
     </header>
-    <ul class="pr-card__list">
+    <ul class="c-rows" [style.--rows-values]="5">
+      <li class="c-rows__head" aria-hidden="true">
+        <span>{{ 'product' | translatePipe }}</span>
+        <span>{{ 'supplier' | translatePipe }}</span>
+        <span>{{ 'price_rises_col_before' | translatePipe }}</span>
+        <span>{{ 'price_rises_col_after' | translatePipe }}</span>
+        <span>{{ 'price_rises_col_change' | translatePipe }}</span>
+        <span>{{ 'date' | translatePipe }}</span>
+      </li>
       @for (row of rows(); track row.key) {
-        <li class="pr-card__row" data-testid="price-rise-row">
-          <span class="pr-card__who">
-            <span class="pr-card__name">{{ row.name }}</span>
-            <span class="pr-card__supplier">{{ row.supplier }}</span>
-          </span>
-          <span class="pr-card__nums">
-            <span class="c-num" dir="ltr">{{ formatMoney(row.from) }}</span>
-            <span aria-hidden="true">←</span>
-            <span class="c-num" dir="ltr">{{ formatMoney(row.to) }}</span>
-            @if (row.unit) {
-              <span class="pr-card__unit">{{ row.unit }}</span>
-            }
-            <span class="c-num pr-card__pct" dir="ltr">{{ row.pct }}</span>
-            <span class="c-num pr-card__date" dir="ltr">{{ row.date }}</span>
+        <li class="c-rows__row" data-testid="price-rise-row">
+          <span class="c-rows__name">{{ row.name }}</span>
+          <span class="c-rows__values">
+            <span class="c-rows__value c-rows__value--muted">
+              <span class="c-rows__label">{{ 'supplier' | translatePipe }}</span>
+              {{ row.supplier }}
+            </span>
+            <span class="c-rows__value">
+              <span class="c-rows__label">{{ 'price_rises_col_before' | translatePipe }}</span>
+              <span class="c-num" dir="ltr">{{ formatMoney(row.from) }}</span>
+            </span>
+            <span class="c-rows__value">
+              <span class="c-rows__label">{{ 'price_rises_col_after' | translatePipe }}</span>
+              <span class="c-num" dir="ltr">{{ formatMoney(row.to) }}</span>
+              @if (row.unit) {
+                <span>{{ row.unit }}</span>
+              }
+            </span>
+            <span class="c-rows__value c-rows__value--danger">
+              <span class="c-rows__label">{{ 'price_rises_col_change' | translatePipe }}</span>
+              <span class="c-num" dir="ltr">{{ row.pct }}</span>
+            </span>
+            <span class="c-rows__value c-rows__value--muted">
+              <span class="c-rows__label">{{ 'date' | translatePipe }}</span>
+              <span class="c-num" dir="ltr">{{ row.date }}</span>
+            </span>
           </span>
         </li>
       }

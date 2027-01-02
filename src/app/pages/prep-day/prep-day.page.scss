@@ -43,10 +43,15 @@
   accent-color: var(--color-primary);
 }
 
+.pd-line-name + span {
+  white-space: nowrap;
+}
+
 .pd-line-name {
-  flex: 1;
+  flex: 0 1 18rem;
 
   min-inline-size: 0;
 
   font-weight: var(--fw-semibold);
+  overflow-wrap: anywhere;
 }

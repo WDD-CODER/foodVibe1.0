@@ -52,19 +52,22 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    justify-content: space-between;
+    justify-content: flex-start;
     gap: var(--space-2);
+
+    max-inline-size: min(48rem, 100%);
 
     padding: var(--space-3);
   }
 
   .ai-shot__body {
     display: flex;
-    flex: 1 1 14rem;
+    flex: 0 1 auto;
     flex-direction: column;
     gap: var(--space-1);
 
     min-inline-size: 0;
+    max-inline-size: min(32rem, 100%);
   }
 
   .ai-shot__prompt {

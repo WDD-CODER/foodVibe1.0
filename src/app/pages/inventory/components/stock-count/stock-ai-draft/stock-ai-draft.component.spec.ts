@@ -140,6 +140,25 @@ describe('StockAiDraftComponent', () => {
     expect([replaced, kept, dismissed]).toEqual([['p1'], ['p1'], [7]])
   })
 
+  it('plan 1042: a conflict is a row under one titles line, with both amounts and both buttons', () => {
+    fixture.componentRef.setInput('conflicts', [{ productId: 'p1', name: 'קמח', onSheet: '4 kg', suggested: '9 kg' }])
+    fixture.detectChanges()
+    const group = el().querySelector('[data-testid="stk-ai-conflicts"]')!
+    expect(group.querySelectorAll('ul.c-rows.c-rows--wide > .c-rows__head').length).toBe(1)
+    const row = group.querySelector('li.c-rows__row')!
+    expect(row.textContent).toContain('4 kg')
+    expect(row.textContent).toContain('9 kg')
+    expect(row.querySelectorAll('button').length).toBe(2)
+  })
+
+  it('plan 1042: the words of a not-recognised line do not push its controls away', () => {
+    fixture.componentRef.setInput('unmatched', [
+      { id: 7, text: 'בננות 3', status: 'unmatched', candidates: [], hasAmount: true, missing: [] }
+    ])
+    fixture.detectChanges()
+    expect(getComputedStyle(el().querySelector('[data-testid="stk-ai-line"] .stock-ai__name')!).flexGrow).toBe('0')
+  })
+
   describe('plan 650 — choose, nearest, add new', () => {
     const products = [
       { productId: 'a', name: 'בצל צהוב' },

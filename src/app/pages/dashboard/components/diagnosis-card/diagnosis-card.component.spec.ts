@@ -71,6 +71,11 @@ describe('DiagnosisCardComponent', () => {
     expect(list).toHaveBeenCalledTimes(1)
   })
 
+  it('fills its place in a shared line (plan 1045)', async () => {
+    await render()
+    expect(q('diagnosis-card').nativeElement.classList).toContain('c-rows-card--fill')
+  })
+
   it('while acting, the home modules decide', async () => {
     modulesOn.set([])
     acting.set('consultant')
@@ -88,6 +93,28 @@ describe('DiagnosisCardComponent', () => {
     expect(rows[0].query(By.css('a')).nativeElement.getAttribute('href')).toBe('/diagnosis/d4')
     expect(rows[2].query(By.css('a')).nativeElement.getAttribute('href')).toBe('/diagnosis/d2')
     expect(q('diagnosis-card-count').nativeElement.textContent).toContain('3 פתוחים')
+  })
+
+  it('draws each diagnosis on the shared rows: the name is the link, the one value is the date (plan 1041)', async () => {
+    await render()
+    const row = q('diagnosis-card-row').nativeElement as HTMLElement
+    expect(row.matches('ul.c-rows > li.c-rows__row')).toBeTrue()
+    expect(row.querySelector('a.c-rows__name')?.getAttribute('href')).toBe('/diagnosis/d4')
+    const values = row.querySelectorAll('.c-rows__value')
+    expect(values.length).toBe(1)
+    expect(values[0].textContent).toContain('04/04/2026')
+  })
+
+  it('starts an English name on the same line as a Hebrew one (plan 1041)', async () => {
+    list.and.resolveTo([diag('d2', 'אבחון', 'open', 2), diag('d1', 'Audit', 'open', 1)])
+    await render()
+    const host = fixture.nativeElement as HTMLElement
+    document.body.appendChild(host)
+    const [hebrew, english] = Array.from(host.querySelectorAll('a.c-rows__name'), (name) =>
+      name.getBoundingClientRect()
+    )
+    expect(Math.abs(hebrew.right - english.right)).toBeLessThan(2)
+    host.remove()
   })
 
   it('«יצירת אבחון» opens /diagnosis', async () => {

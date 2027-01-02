@@ -63,26 +63,6 @@
     font-size: var(--fs-sm);
   }
 
-  .dietary-rows {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-2);
-
-    margin: 0;
-    padding: 0;
-    overflow-wrap: anywhere;
-    min-inline-size: 0;
-
-    list-style: none;
-  }
-
-  .dietary-row {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-1) var(--space-2);
-  }
-
   .dietary-chip {
     padding-block: 0.125rem;
     padding-inline: var(--space-2);
@@ -100,19 +80,14 @@
     }
   }
 
-  .dietary-name {
-    font-weight: var(--fw-semibold);
-  }
-
   .dietary-note {
+    display: inline-block;
+    max-inline-size: min(16rem, 70vw);
+    white-space: normal;
     color: var(--color-text-muted);
     font-size: var(--fs-xs);
     line-height: 1.4;
     overflow-wrap: anywhere;
-  }
-
-  .dietary-remove {
-    margin-inline-start: auto;
   }
 
   .dietary-add {

@@ -28,7 +28,6 @@ const TEXTS: Record<string, string> = {
   production_unit_missing_events: '{n} missing',
   production_unit_changed: 'changed since sent',
   production_unit_sent_now: 'sent {sent} · now {now}',
-  production_unit_split_line: '{event} {qty}',
   production_unit_msg_name: '{name} ({n})',
   kg: 'kg',
   stock_offset_taken: 'taken {qty}: {events}'
@@ -193,11 +192,89 @@ describe('ProductionUnitsPage', () => {
     expect(root.querySelectorAll('.pu-event input:checked').length).toBe(2)
   })
 
+  it('plan 1046: event rows share one name column, so dates and guests start in one place beside the names', async () => {
+    events.set([
+      event('e1', 'A', '2030-06-14'),
+      event('e2', 'a much longer event name', '2030-06-15'),
+      event('e3', 'C', '')
+    ])
+    const { root } = await open('/production-units')
+    const rects = (selector: string) => Array.from(root.querySelectorAll(selector), (e) => e.getBoundingClientRect())
+    const names = rects('.pu-event-name')
+    const metas = rects('.pu-event-meta')
+    expect(names.length).toBe(3)
+    // Left or right edge by the writing direction: one of the two is shared by all rows.
+    const shared = (all: DOMRect[]): boolean =>
+      new Set(all.map((r) => Math.round(r.left))).size === 1 || new Set(all.map((r) => Math.round(r.right))).size === 1
+    expect(shared(names)).withContext('names').toBeTrue()
+    expect(shared(metas)).withContext('dates and guests').toBeTrue()
+    // The longest name has its date and guests right after it.
+    const long = names.reduce((a, b) => (b.width > a.width ? b : a))
+    const meta = metas[names.indexOf(long)]
+    expect(Math.max(meta.left - long.right, long.left - meta.right)).toBeLessThan(24)
+  })
+
+  it('a saved unit is one row with its name, events, open link and delete (plan 1043)', async () => {
+    units.set([unitOf()])
+    const { root } = await open('/production-units')
+    const row = root.querySelector('li.c-rows__row')!
+    expect(row.querySelector('.c-rows__name')?.textContent?.trim()).toBe('weekend')
+    expect(row.textContent).toContain('2 · ')
+    expect(row.querySelector('a[href="/production-units/u1"]')).not.toBeNull()
+    expect(row.querySelector('button[aria-label="delete"]')).not.toBeNull()
+  })
+
+  it('a purchase line is one row with the quantity, the price and the names of its events (plan 1043)', async () => {
+    units.set([unitOf()])
+    const { root } = await open('/production-units/u1')
+    const row = root.querySelector('li.c-rows__row')!
+    expect(row.querySelectorAll('.pu-line-qty').length).toBe(1)
+    expect(row.querySelector('[data-testid="line-price"]')).not.toBeNull()
+    expect(row.querySelector('.pu-line-split')?.textContent?.trim()).toBe('A · B')
+  })
+
+  it('a purchase row has no line price for staff (plan 1043)', async () => {
+    money.set(false)
+    units.set([unitOf()])
+    const { root } = await open('/production-units/u1')
+    expect(root.querySelector('li.c-rows__row .pu-line-qty')).not.toBeNull()
+    expect(root.querySelector('[data-testid="line-price"]')).toBeNull()
+  })
+
+  it('a prep line is one row (plan 1043)', async () => {
+    units.set([unitOf()])
+    const planner = TestBed.inject(EventPlanService)
+    spyOn(planner, 'planFor').and.returnValue({
+      ...planOf(0),
+      rawLines: [],
+      prepLines: [{ prepId: 'r1', name: 'sauce', unit: 'kg', qty: 2, station: 'hot', dishIds: [] }]
+    } as unknown as EventPlan)
+    const { root, redraw } = await open('/production-units/u1')
+    root.querySelector<HTMLButtonElement>('[data-testid="tab-prep"]')!.click()
+    await redraw()
+    const row = root.querySelector('li.c-rows__row')!
+    expect(row.querySelector('.c-rows__name')?.textContent?.trim()).toBe('sauce')
+    expect(row.querySelector('.pu-line-qty')).not.toBeNull()
+  })
+
+  it('plan 1051: one unit is centred, with its cards in the shared card grid', async () => {
+    units.set([unitOf()])
+    const { root } = await open('/production-units/u1')
+    expect(getComputedStyle(root).maxInlineSize).not.toBe('none')
+    expect(root.querySelector('.pu-cards[appDenseGrid] > .pu-card.c-rows-card--fill')).not.toBeNull()
+  })
+
+  it('plan 1049: the list page keeps its width', async () => {
+    units.set([unitOf()])
+    const { root } = await open('/production-units')
+    expect(getComputedStyle(root).maxInlineSize).toBe('none')
+  })
+
   it('an unticked event drops out of the merged purchase', async () => {
     units.set([unitOf()])
     const { page, root, redraw } = await open('/production-units/u1')
     expect(root.querySelector('.pu-line-qty')?.textContent).toContain('10')
-    expect(root.querySelector('.pu-line-split')?.textContent).toContain('A 5 · B 5')
+    expect(root.querySelector('.pu-line-split')?.textContent?.trim()).toBe('A · B')
     units.set([unitOf({ eventIds: ['e1'] })])
     await redraw()
     expect(page.cardViews_()[0].rows[0].qty).toBe('5')
@@ -238,14 +315,14 @@ describe('ProductionUnitsPage', () => {
     expect(page.cardViews_()[0].changed).toBeFalse()
   })
 
-  it('a changed line says sent and now with units, and the split has at most 2 decimals', async () => {
+  it('a changed line says sent and now with units, and the line names its events without amounts', async () => {
     units.set([
       unitOf({ sent: { s1: { at: 1, name: 'veg', lines: [{ key: 'p1', name: 'tomato', unit: 'kg', qty: 8.8 }] } } })
     ])
     qtyByEvent.set({ e1: 10.521739, e2: 5, e3: 7 })
     const { root } = await open('/production-units/u1')
     expect(root.querySelector('.pu-diffs li')?.textContent).toContain('tomato: sent 8.8 kg · now 15.52 kg')
-    expect(root.querySelector('.pu-line-split')?.textContent?.trim()).toBe('A 10.52 · B 5')
+    expect(root.querySelector('.pu-line-split')?.textContent?.trim()).toBe('A · B')
   })
 
   it('counts a deleted event as missing', async () => {

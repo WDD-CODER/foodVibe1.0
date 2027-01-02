@@ -4,25 +4,27 @@
     display: block;
   }
 
-  .profile-head,
-  .profile-details {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-3);
-
-    margin-block-end: var(--space-4);
-    padding: var(--space-4);
+  // Under the name, on its own line inside the title, so a long list of tags wraps instead of being cut.
+  .profile-chips {
+    white-space: normal;
   }
 
-  .profile-name {
-    margin: 0;
-    font-size: var(--fs-lg);
+  .profile-contact {
+    padding: var(--space-2) var(--space-4);
   }
 
-  .profile-phone {
-    color: var(--color-text-muted);
-    text-align: end;
-    align-self: flex-start;
+  .profile-contact__end {
+    margin-inline-start: auto;
+  }
+
+  // A small button or link with an icon beside its words.
+  .profile-act {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-1);
+
+    text-decoration: none;
   }
 
   .profile-dnc-note {
@@ -30,9 +32,18 @@
     font-size: var(--fs-xs);
   }
 
+  .profile-details {
+    padding: var(--space-4) var(--space-5);
+  }
+
+  // Phone only: the toggle that opens and closes the body.
+  .profile-details .profile-details__toggle {
+    display: none;
+  }
+
   .profile-details__list {
     display: grid;
-    grid-template-columns: minmax(6rem, max-content) 1fr;
+    grid-template-columns: minmax(6rem, max-content) minmax(0, 1fr);
     gap: var(--space-2) var(--space-4);
     margin: 0;
 
@@ -49,39 +60,18 @@
     white-space: pre-wrap;
   }
 
-  .profile-details__toggle {
-    display: none;
-    align-self: flex-start;
+  .profile-details__tags {
+    inline-size: min(16rem, 100%);
   }
 
-  .profile-details__body {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-3);
-  }
-
-  .profile-timeline__title {
-    margin-block: 0 var(--space-2);
-  }
-
-  .timeline-list {
-    --list-cols: auto minmax(0, 1fr) auto;
-  }
-
-  .timeline-main {
-    flex-wrap: wrap;
-    gap: var(--space-2);
+  @media (min-width: $break-tablet-min) and (max-width: $break-tablet-max) {
+    .profile-details__list {
+      grid-template-columns: max-content minmax(0, 1fr) max-content minmax(0, 1fr);
+    }
   }
 
   .timeline-note {
     white-space: pre-wrap;
-  }
-
-  .timeline-meta {
-    white-space: nowrap;
-    font-variant-numeric: tabular-nums;
-    color: var(--color-text-muted);
-    font-size: var(--fs-xs);
   }
 
   .profile-state {
@@ -99,12 +89,55 @@
   }
 
   @media (max-width: $break-phone-max) {
-    .profile-details__toggle {
+    .profile-act {
+      min-block-size: var(--tap);
+    }
+
+    .profile-details .profile-details__toggle {
       display: inline-flex;
+
+      min-inline-size: var(--tap);
     }
 
     .profile-details__body:not(.profile-details__body--open) {
       display: none;
     }
+
+    .profile-details {
+      padding: var(--space-4);
+    }
+
+    // A closed panel keeps no space under its heading.
+    .profile-details:not(:has(.profile-details__body--open)) > header {
+      margin-block-end: 0;
+    }
+  }
+}
+
+// Outside the layer: the grid and cluster engines are unlayered and would beat these.
+// With no details panel the history keeps the whole line.
+@media (min-width: $break-desktop-min) {
+  .profile-panels > .profile-details {
+    grid-column: span 4;
+  }
+
+  .profile-panels > .profile-details ~ .profile-timeline {
+    grid-column: span 8;
+  }
+}
+
+// Phone: call and WhatsApp as two equal buttons, then a line and the two others (.c-phone-pairs).
+@media (max-width: $break-phone-max) {
+  .profile-contact__end {
+    grid-column: 1 / -1;
+
+    margin: 0;
+    padding-block-start: var(--space-2);
+    border-block-start: 1px solid var(--border-row);
+  }
+
+  .profile-contact__end > :only-child,
+  .profile-dnc-note {
+    grid-column: 1 / -1;
   }
 }

@@ -54,6 +54,7 @@ import { AppUpdateService } from '@services/app-update.service'
 import { UpdateBannerComponent } from '../core/components/update-banner/update-banner.component'
 import { ServerWakingBannerComponent } from '../core/components/server-waking-banner/server-waking-banner.component'
 import { KeyboardInsetService } from '@services/keyboard-inset.service'
+import { NumberSelectService } from '@services/number-select.service'
 import { SignedOutRedirectService } from '../core/services/signed-out-redirect.service'
 import { LayoutModeService } from '@services/layout-mode.service'
 
@@ -96,6 +97,7 @@ export class AppComponent {
   private readonly userService = inject(UserService)
   private readonly serverHeartbeat_ = inject(ServerHeartbeatService)
   private readonly keyboardInset_ = inject(KeyboardInsetService)
+  private readonly numberSelect_ = inject(NumberSelectService)
   private readonly signedOutRedirect_ = inject(SignedOutRedirectService)
   protected readonly loading_ = inject(LoadingService)
   protected readonly layout = inject(LayoutModeService)
@@ -141,6 +143,7 @@ export class AppComponent {
   constructor() {
     this.serverHeartbeat_.start()
     this.keyboardInset_.start()
+    this.numberSelect_.start()
     this.router.events
       .pipe(
         filter(
