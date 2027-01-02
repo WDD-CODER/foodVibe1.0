@@ -1,16 +1,14 @@
 # Orchestrator run assistant
 
-Run branch: `orch/assistant` (from `origin/main` at d75155a) · started 2027-01-02T05:15:35.056Z · finished 2027-01-02T11:44:57.861Z
-Result: 5 merged, 0 parked, skipped or left out, 4 in the run (counted from git and status.json).
+Run branch: `orch/assistant` (from `origin/main` at d75155a) · started 2027-01-02T05:15:35.056Z · finished 2027-01-02T15:32:22.330Z
+Result: 5 merged, 2 parked, skipped or left out, 6 in the run (counted from git and status.json).
 `main` untouched: NO — origin/main is 4756062.
-
-Final gate: ok (attempt 1)
 
 ## Decided without you
 
-6 decision(s) the run made itself. Read them before `merge it`; each says how to undo it.
+9 decision(s) the run made itself. Read them before `merge it`; each says how to undo it.
 
-### Questions up front (4)
+### Questions up front (5)
 
 - plan 1054 · advisor · readiness: the question up front (tests and manifest the plan needs) answered: approved: server/test/ai-adapter-claude.test.js
   - why: scope: 1 named file(s), none sensitive — the same rule as a scope ask
@@ -24,6 +22,18 @@ Final gate: ok (attempt 1)
 - plan 1057 · advisor · readiness: the question up front (tests and manifest the plan needs) answered: approved: src/app/core/components/hero-fab/hero-fab.component.spec.ts, src/app/pages/inventory/components/stock-variance/stock-variance.component.spec.ts
   - why: scope: 2 named file(s), none sensitive — the same rule as a scope ask
   - undo: before merge it: on the run branch, drop those lines from the plan's scope block and git checkout origin/main -- src/app/core/components/hero-fab/hero-fab.component.spec.ts src/app/pages/inventory/components/stock-variance/stock-variance.component.spec.ts
+- plan 1058 · advisor · readiness: the question up front (tests and manifest the plan needs) answered: approved: server/test/operator-record-actions.test.js, server/test/operator-special-tools.test.js, src/app/core/services/product-name-matcher.service.spec.ts
+  - why: scope: 3 named file(s), none sensitive — the same rule as a scope ask
+  - undo: before merge it: on the run branch, drop those lines from the plan's scope block and git checkout origin/main -- server/test/operator-record-actions.test.js server/test/operator-special-tools.test.js src/app/core/services/product-name-matcher.service.spec.ts
+
+### Retry or park (2)
+
+- plan 1058 · advisor · review: ask 1058-1 ("Plan 1058 touches sign-in or permissions and the tester could not try it twice (claude timed out after 40 min). Try again, or leave the plan parked?") answered: review again: the gate and the tester run again on the saved commits
+  - why: review: one more gate and test on the same commits
+  - undo: nothing to undo: no code changes
+- plan 1058 · advisor · review: ask 1058-2 ("Plan 1058 touches sign-in or permissions and the tester could not try it twice (claude timed out after 40 min). Try again, or leave the plan parked?") answered: park: leave the plan parked for the Human to replan
+  - why: review: the tester could not run again — parked
+  - undo: run /review-it on the park branch, or relaunch the run — the work is kept on park/assistant-1058
 
 ### Other (2)
 
@@ -42,11 +52,13 @@ Final gate: ok (attempt 1)
 | 1055 The assistant handles one job at a time and can correct what it just saved | merged | 0 | build | 75fc39a |  |
 | 1056 The assistant finds the last event, the stock and the prices by itself and understands near names | merged | 1 | build | d584d65 |  |
 | 1057 "At the last event we threw away 40% of the chicken" becomes one correct card | merged | 1 | build | 4dcb0ca |  |
+| 1058 The assistant opens with one press as a side panel and starts ready for a job | parked | 0 | build |  | the tester could not try it: claude timed out after 40 min — ask 1058-2 answered: park (by the advisor) |
+| 1059  | skipped | 0 |  |  | depends on parked 1058 |
 
 ## Scorecard
 
-- Wall: 378.7 min · gate passes: 6 · asks raised mid-run: 0
-- Minutes per state (summed over plans): building 94.5 · checking 47.7 · fixing 21.1 · gate 17.5 · merging 0.7
+- Wall: 616.7 min · gate passes: 8 · asks raised mid-run: 2
+- Minutes per state (summed over plans): building 142 · checking 133.4 · queued 50.6 · gate 34.1 · fixing 21.1 · merging 0.7 · asking 0.2 · parked 0.1
 - Checks left out (cached, skipped, not run, same tree): 19, about 11.4 min saved
   - 1054: pnpm run test:ci — 487.3 s
   - final: node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm — 0.2 s
@@ -67,12 +79,12 @@ Final gate: ok (attempt 1)
   - final: node scripts/plan-ledger-check.mjs — 0.2 s
   - final: node scripts/breadcrumbs-check.mjs — 0.2 s
   - final: node scripts/ci-scope-check.mjs --checkout-branch — 0.1 s
-- Tester: 4 call(s), 34.6M tokens, 66.3 min · faults it proved: 3 · faults you found after it: 0
+- Tester: 6 call(s), 34.6M tokens, 146.3 min · faults it proved: 3 · faults you found after it: 0
 - Tester in all 5 run(s) so far: 13 fault(s) proved, 0 found by you — at least one per run: it earns its place
 
 ## The tester
 
-- What the tester cost: 3 call(s), 29242107 tokens
+- What the tester cost: 4 call(s), 29242107 tokens
 - Tried: 42
   - 1055: After a save, another job shows the earlier one as one line above it, and pressing the line opens its messages
   - 1055: A turn sends only the open job, at most 12 messages; the server refuses more
@@ -151,6 +163,20 @@ no entries
 - D32 · 1057 · behaviour: [design] a named day shows as one more card row, 'תאריך' (YYYY-MM-DD), also on the cancel card of such an entry; the entry is saved at noon of that day — reverse: drop the row's dictionary key and the before.wastedOn line
 - D33 · 1057 · behaviour: no share is taken when the closed order's receipt says nothing of the product was kept (a substitute does not count); an order line that no receipt mentions still counts as ordered — reverse: drop neverArrived
 - D34 · 1057 · seen: C:/coding projects/Cursor/foodVibe1.0/scripts/scope-check.mjs:81 — the kit copy takes its repo root from its own folder, so running it from a worktree checks the main checkout instead
+- D35 · 1058 · behaviour: 'what was wasted this week' and 'what is the next event' are not among the jobs because no eval case covers them; 'what was the last event' stands instead — reverse: add the eval cases and a row each in STARTER_JOBS
+- D36 · 1058 · behaviour: [design] the new-conversation button stays in the panel header beside the clock, though the mockup does not draw it — reverse: drop the button
+- D37 · 1058 · behaviour: [design] the send button is a round icon with its name as label and the attach button shows a camera, as the mockup draws them — reverse: restore the word and the paperclip
+- D38 · 1058 · behaviour: [design] the clock and the top bar button share a new quiet 'on' look, `.c-is-on` — reverse: drop the class from both
+- D39 · 1058 · behaviour: while the recent list is open it replaces the conversation and the card, and the newest row carries the only undo (the mockup also draws the saved line above it) — reverse: render the result above the list
+- D40 · 1058 · behaviour: the recent-actions answer has one extra optional field, `noUndo`, so a row can say it can never be taken back — reverse: drop the field and its note
+- D41 · 1058 · behaviour: from the recent list an item in the Trash opens /trash and a purchase order opens /receiving/<id> — reverse: change the page map in server/operator/proposal-view.js
+- D42 · 1058 · behaviour: the top bar button closes the panel at once, while the close button and Escape fade it — reverse: fade from the button too
+- D43 · 1058 · seen: scripts/test/style-720.test.mjs:106 fails on the part of src/styles.scss above the plan 720 marker, which this branch does not change
+- D44 · 1058 · behaviour: "what was wasted this week" and "what is the next event" are not among the suggested jobs because no eval case covers them; "what was the last event" stands instead — reverse: add the eval cases and a row each in STARTER_JOBS
+- D45 · 1058 · behaviour: [design] the new-conversation button stays in the panel header beside the clock, although the mockup does not draw it — reverse: drop the button
+- D46 · 1058 · behaviour: the recent-actions answer has one more optional field, noUndo, so a row can say it can never be taken back — reverse: drop the field and its note
+- D47 · 1058 · behaviour: the top bar button closes the panel at once, while the close button and Escape fade it — reverse: fade from the button too
+- D48 · 1058 · seen: scripts/test/style-720.test.mjs:106 fails because the part of src/styles.scss above the plan 720 marker no longer matches its pinned base 663f129e; that part is the same on origin/orch/assistant
 
 ## Run notes
 
@@ -200,6 +226,29 @@ no entries
 - builders at once: at most 1
 - make this a default? [design] a finished job is a small ghost button with a status icon and its one line cut with an ellipsis, using the widget's own list rules (.op-jobs, .op-job__line, declared in the plan's Reuse Check (trigger: list) — reply: default yes run-list
 - make this a default? the server puts D1.void after the other steps even when the model asked for it first — reverse: remove the cancelsLast sort in operator-turn.js (trigger: destructive-action) — reply: default yes run-destructive-action
+- 1058: decided without the Human: advisor · readiness: the question up front (tests and manifest the plan needs) answered: approved: server/test/operator-record-actions.test.js, server/test/operator-special-tools.test.js, src/app/core/services/product-name-matcher.service.spec.ts
+- 1058: the folder foodVibe1.0-orch-assistant-1058 was installed (root, scripts, server)
+- 1058: builder left undone (round 0): [ui] no sideways scroll and the box visible at six widths: written, not run; [ui] at 1440px the panel covers no part of the page or its bottom bar: written, not run; the updated 1009, 1014, 1017 and 1018 browser specs: written, not run
+- 1058: GATE: whole suites — left to the final gate (2 plans in this run)
+- 1058: tested before its merge: plan 1059 builds on it
+- 1058: the folder foodVibe1.0-orch-test-assistant-1058 was installed (root, scripts, server)
+- 1058: the tester could not try the work: claude timed out after 40 min
+- 1058: ask 1058-1 (review, the Human or the advisor answers): Plan 1058 touches sign-in or permissions and the tester could not try it twice (claude timed out after 40 min). Try again, or leave the plan parked?
+- 1058: decided without the Human: advisor · review: ask 1058-1 ("Plan 1058 touches sign-in or permissions and the tester could not try it twice (claude timed out after 40 min). Try again, or leave the plan parked?") answered: review again: the gate and the tester run again on the saved commits
+- plan 1058 asks 1058-1 — 1059 wait on the answer; the rest go on
+- 1058: ask 1058-1 answered by the advisor: review again: the gate and the tester run again on the saved commits
+- 1058: builder left undone (round 0): [ui] every width, no sideways scroll and the bottom box visible: written, not run; [ui] at 1440px the panel covers nothing: written, not run
+- 1058: GATE: whole suites — left to the final gate (2 plans in this run)
+- 1058: GATE: passed before on this tree (aaf18a9) — not run again: node "C:/coding projects/Cursor/foodVibe1.0/scripts/kit-manifest-check.mjs" --root ., node "C:/coding projects/Cursor/foodVibe1.0/scripts/kit-checks.mjs" --base origin/orch/assistant --plan plans/1058-assistant-side-panel.plan.md, node scripts/override-check.mjs, node scripts/plan-ledger-check.mjs, node scripts/breadcrumbs-check.mjs, node
+- 1058: tested before its merge: plan 1059 builds on it
+- 1058: the folder foodVibe1.0-orch-test-assistant-1058-1 was installed (root, scripts, server)
+- 1058: the tester could not try the work: claude timed out after 40 min
+- 1058: ask 1058-2 (review, the Human or the advisor answers): Plan 1058 touches sign-in or permissions and the tester could not try it twice (claude timed out after 40 min). Try again, or leave the plan parked?
+- 1058: decided without the Human: advisor · review: ask 1058-2 ("Plan 1058 touches sign-in or permissions and the tester could not try it twice (claude timed out after 40 min). Try again, or leave the plan parked?") answered: park: leave the plan parked for the Human to replan
+- 1058: ask 1058-2 answered by the advisor: park: leave the plan parked for the Human to replan
+- 1058: ask 1058-2 answered: park (by the advisor) — plan 1058 parked; the question was: Plan 1058 touches sign-in or permissions and the tester could not try it twice (claude timed out after 40 min). Try again, or leave the plan parked?
+- builders at once: at most 1
+- make this a default? while the recent list is open it replaces the conversation and the card, and the newest row carries the only undo (the mockup also draws the saved line above it) — reverse: render the result above the (trigger: list) — reply: default yes run-list
 
 ## Models per agent
 
@@ -210,6 +259,8 @@ no entries
 - 1056 tester: sonnet
 - 1056 builder fix: sonnet
 - 1057 builder fix: sonnet
+- 1058 builder: sonnet
+- 1058 tester: sonnet
 
 ## What only the Human can do
 
@@ -230,6 +281,8 @@ no entries
 - 1055: After a save, start another job: the earlier one is one line above it, and pressing the line opens its messages. — After a save and a new message, each earlier job is one line above it, and pressing the line opens its messages (ran: Browser: saw the folded lines, pressed one (aria-expanded true) and saw its sentence, reply and result)
 - 1057: On the waste page the new entry shows the name of its event. — The waste page shows the event's name on the new entry's line (ran: Saved the percent card, opened /inventory/waste and saw 'אירוע: דמו — אירוע שבוצע עם יתרה' beside 12 kg)
 
+- Decide on 1058: the tester could not try it: claude timed out after 40 min — ask 1058-2 answered: park (by the advisor)
+- Decide on 1059: depends on parked 1058
 - Review and merge the run branch (PowerShell, one line each):
 
 ```powershell
@@ -237,4 +290,4 @@ git fetch origin
 gh pr create --base main --head orch/assistant --title "Orchestrator run assistant" --body-file .claude\orchestrator-runs\assistant.md
 ```
 
-Trend (last 3 runs): ✗ per plan 0 → 0 → - · fix rounds per plan 2 → 2 → 0.5 · parked 0 → 0 → 0
+Trend (last 3 runs): ✗ per plan 0 → 0 → - · fix rounds per plan 2 → 2 → 0.33 · parked 0 → 0 → 1
