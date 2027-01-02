@@ -49,10 +49,10 @@ function linkedItems({ type, fields, before = {} }) {
   return [...inValues(fields, ''), ...inValues(before, 'before.'), ...event];
 }
 
-/** A number field: `min` is 0 when the schema refuses a negative one, and above 0 when it refuses 0 too. */
+/** A number field: never below 0 (the registry refuses that), and above 0 when the schema refuses 0 too. */
 const numberField = (takes, money) => ({
   kind: 'number',
-  ...(!takes(-1) && { min: takes(0) ? 0 : Number.MIN_VALUE }),
+  min: takes(0) ? 0 : Number.MIN_VALUE,
   ...(money && { money: true }),
 });
 
@@ -201,30 +201,67 @@ function linksOf(messages, { policy = defaultPolicy } = {}) {
   return [...links.values()].slice(0, LINKS_MAX);
 }
 
-/** The found items of an ambiguous tool answer, as `{ name, facts }`; `null` for any other answer. */
+/**
+ * The found items of a tool answer the member is asked to choose from, as `{ id, name, facts }`; `null` for any other
+ * answer. An answer of find_event with `alsoToday` is such a question too: the past event or one of today's.
+ */
 function candidatesOf(result) {
-  if (result?.answer === 'ambiguous' && Array.isArray(result.items)) {
-    const manyDays = new Set(result.items.map(item => item.date)).size > 1;
-    return result.items.map(({ name, clientName, date, time }) => {
+  const today = Array.isArray(result?.alsoToday) ? result.alsoToday : [];
+  if (Array.isArray(result?.items) && (result.answer === 'ambiguous' || today.length > 0)) {
+    const events = [...result.items, ...today];
+    const manyDays = new Set(events.map(item => item.date)).size > 1;
+    return events.map(({ _id, name, clientName, date, time }) => {
       const day = manyDays && ISO_DAY.test(date ?? '') ? date.split('-').reverse().join('.') : undefined;
-      return { name, facts: [clientName === name ? undefined : clientName, day, time] };
+      return { id: _id, name, facts: [clientName === name ? undefined : clientName, day, time] };
     });
   }
   if (result?.error === 'ambiguous' && Array.isArray(result.candidates)) {
-    return result.candidates.map(({ name, text }) => ({ name: name ?? text, facts: [] }));
+    return result.candidates.map(({ id, key, name, text }) => ({ id: id ?? key, name: name ?? text, facts: [] }));
   }
   return null;
 }
 
+/** Every text inside a value, however deep. */
+function textsOf(value) {
+  if (typeof value === 'string') return [value];
+  return value !== null && typeof value === 'object' ? Object.values(value).flatMap(textsOf) : [];
+}
+
 /**
- * Plan 1059: the answer buttons of a turn whose last tool answer is `ambiguous`, at most six. They come from the tool's
- * answer only. Two with the same name get their detail into the text that is sent.
+ * A question is settled when the model went on with exactly one of the found items: it named it in a later call, or the
+ * same tool later answered with it.
+ */
+function isSettled(found, tool, later) {
+  const used = new Set(later.flatMap(message => message.parts ?? []).flatMap(part => {
+    if (part.type === 'tool_call') return textsOf(part.args);
+    return part.type === 'tool_result' && part.name === tool ? textsOf(part.result) : [];
+  }));
+  return found.filter(one => used.has(one.id)).length === 1;
+}
+
+/**
+ * The items of the turn's open question: every tool answer counts, not only the last one, since the model may look up
+ * something else beside it. Of two open questions the later round wins, and in one round the first.
+ */
+function openQuestion(messages) {
+  for (let at = messages.length - 1; at >= 0; at--) {
+    for (const part of messages[at].parts ?? []) {
+      if (part.type !== 'tool_result') continue;
+      const found = candidatesOf(part.result);
+      if (found?.length && !isSettled(found, part.name, messages.slice(at + 1))) return found;
+    }
+  }
+  return [];
+}
+
+/**
+ * Plan 1059: the answer buttons of a turn that asks which item is meant, at most six. They come from the tool's answer
+ * only. Two with the same name get their detail into the text that is sent.
  * @param {object[]} messages as for `linksOf`.
  * @returns {{ label: string, detail?: string, text: string }[]}
  */
 function choicesOf(messages) {
-  const last = messages.flatMap(message => message.parts ?? []).filter(part => part.type === 'tool_result').at(-1);
-  const found = (candidatesOf(last?.result) ?? [])
+  const found = openQuestion(messages)
     .filter(one => typeof one.name === 'string' && one.name !== '')
     .slice(0, OPERATOR_CHOICES_MAX);
   const twins = name => found.filter(one => one.name === name).length > 1;

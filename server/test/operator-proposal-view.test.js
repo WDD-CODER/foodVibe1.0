@@ -183,6 +183,14 @@ describe('plan 1059: what a card may change', () => {
     expect(unit).toEqual({ baseUnit: { kind: 'choice', options: ['kg', 'gram', 'liter'] } });
   });
 
+  it('takes no number below zero, also where the schema of the entity would', async () => {
+    const { checkFields } = require('../operator/registry');
+    const guests = { action: 'E4', kind: 'update', type: 'menuEvents', targetId: 'e1', fields: { guestCount: 70 } };
+    expect((await editableOf(guests)).guestCount).toEqual({ kind: 'number', min: 0 });
+    const checked = checkFields({ type: 'menuEvents', fields: { guestCount: -5 }, mode: 'update', role: 'owner' });
+    expect(checked).toMatchObject({ ok: false, field: 'guestCount' });
+  });
+
   it('gives a member who may not write money no price', async () => {
     const priced = { action: 'E4', kind: 'update', type: 'menuEvents', targetId: 'e1', fields: { pricePerGuest: 90 } };
     expect((await editableOf(priced)).pricePerGuest).toEqual({ kind: 'number', min: 0, money: true });
@@ -221,9 +229,26 @@ describe('plan 1059: what a card may change', () => {
       expect(choicesOf(answered(many))).toHaveLength(6);
     });
 
-    it('is empty unless the last tool answer is ambiguous', () => {
+    it('keeps the question when something else was looked up beside it or after it', () => {
+      const found = { answer: 'ambiguous', items: [event('חתונה', 'לוי', '19:00'), event('בר מצווה', 'כהן', '12:00')] };
+      expect(choicesOf(answered(found, { id: 'p1', name: 'עוף' }))).toHaveLength(2);
+      const later = [...answered(found), ...answered({ id: 'p1', name: 'עוף' })];
+      expect(choicesOf(later)).toHaveLength(2);
+    });
+
+    it('offers the past event and today\'s when find_event also found one today', () => {
+      const found = { answer: 'one', items: [event('חתונה', 'לוי', '19:00')], alsoToday: [event('ברית', 'כהן', '10:00', '2027-03-16')] };
+      expect(choicesOf(answered(found))).toEqual([
+        { label: 'חתונה', detail: 'לוי · 09.03.2027 · 19:00', text: 'חתונה' },
+        { label: 'ברית', detail: 'כהן · 16.03.2027 · 10:00', text: 'ברית' },
+      ]);
+    });
+
+    it('drops the question once the model went on with one of the found items', () => {
       const ambiguous = { error: 'ambiguous', candidates: [{ id: 'p1', name: 'א' }, { id: 'p2', name: 'ב' }] };
-      expect(choicesOf(answered(ambiguous, { count: 2 }))).toEqual([]);
+      const call = { role: 'assistant', parts: [{ type: 'tool_call', name: 'get_item', args: { id: 'p2' } }] };
+      expect(choicesOf([...answered(ambiguous), call])).toEqual([]);
+      expect(choicesOf([...answered(ambiguous), ...answered({ id: 'p1', name: 'א' })])).toEqual([]);
       expect(choicesOf([{ role: 'user', parts: [{ type: 'text', text: 'x' }] }])).toEqual([]);
     });
   });

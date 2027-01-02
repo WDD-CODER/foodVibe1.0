@@ -432,6 +432,16 @@ describe('plan 1059: the fields of a card', () => {
     expect(of('2,5')).toBeNull()
   })
 
+  it('reads a comma between three digits as thousands, and any other single comma as a decimal point', () => {
+    const saved = (quantity: string): unknown =>
+      editedPlan(plan, { 'proposal-w': { quantity } }).steps[0].fields['quantity']
+    expect(saved('1,000')).toBe(1000)
+    expect(saved('12,500.5')).toBe(12500.5)
+    expect(saved('2,5')).toBe(2.5)
+    expect(saved('0,500')).toBe(0.5)
+    expect(editProblem(plan, { 'proposal-w': { quantity: '1,00,0' } })?.key).toBe('op_edit_invalid')
+  })
+
   it('counts how far a changed price is from the old one', () => {
     const update: OperatorPlan = {
       planId: 'plan-0002',

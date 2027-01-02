@@ -212,9 +212,13 @@ function valueView(path: string, values: Values, names: Names, namePath: string,
 const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/
 const NUMBER = /^-?(\d+(\.\d*)?|\.\d+)$/
 
-/** A typed number; `null` when the text is none. */
+/** A number written as the app writes it, with a comma between each three digits: "1,000". */
+const THOUSANDS = /^-?[1-9]\d{0,2}(,\d{3})+(\.\d*)?$/
+
+/** A typed number; `null` when the text is none. Any other single comma is a decimal point ("2,5"). */
 function typedNumber(text: string): number | null {
-  const plain = text.trim().replace(',', '.')
+  const trimmed = text.trim()
+  const plain = THOUSANDS.test(trimmed) ? trimmed.replace(/,/g, '') : trimmed.replace(',', '.')
   return NUMBER.test(plain) ? Number(plain) : null
 }
 
