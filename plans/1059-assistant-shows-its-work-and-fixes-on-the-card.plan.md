@@ -226,4 +226,5 @@ Mockups-approved: Human 2027-01-02 — c1f63b61860e2d3a
 - `node --test` of the 10 listed script tests -> 131 passed, 0 failed.
 - `node scripts/app-guide.mjs --check` -> GUIDE: ok.
 - A7: `e2e/ui/1059-1.spec.ts` written, not run (no app in this folder). The 1014 specs stub their answers without `editable`, so their cards read as text as before: unchanged.
+- Gate fix: `LiveService` (first download) no longer imports the chat service; the chat listens to `live.operatorSteps$`. `pnpm run build` -> exit 0, initial total 859.52 kB (was 1.36 MB, limit 1 MB). `ng test` of the 4 focused specs -> 160 passed.
 - A refused value may be confirmed again under the same proposal id: the failed step row is taken again only for `invalid`, `unit_not_convertible`, `unknown_key`, `missing_fields`, never for a send.

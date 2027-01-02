@@ -9,7 +9,6 @@ import { LoggingService } from './logging.service'
 import { BaseEntityDataService } from './base-entity-data.service'
 import { StorageService } from './async-storage.service'
 import { LoadingService } from './loading.service'
-import { OperatorChatService } from './operator-chat.service'
 
 class FakeSource {
   static all: FakeSource[] = []
@@ -41,7 +40,6 @@ describe('LiveService (plan 872)', () => {
   let user: jasmine.SpyObj<UserService>
   let storage: jasmine.SpyObj<StorageService>
   let things: ThingService
-  let chat: jasmine.SpyObj<Pick<OperatorChatService, 'addStep'>>
   let visibility: jasmine.Spy
   const realEventSource = (window as unknown as { EventSource: unknown }).EventSource
 
@@ -53,10 +51,8 @@ describe('LiveService (plan 872)', () => {
     user.refreshToken.and.returnValue(of({ token: 't' }))
     storage = jasmine.createSpyObj<StorageService>('StorageService', ['query', 'get'])
     storage.query.and.resolveTo([{ _id: 'a' }] as never)
-    chat = jasmine.createSpyObj('OperatorChatService', ['addStep'])
     TestBed.configureTestingModule({
       providers: [
-        { provide: OperatorChatService, useValue: chat },
         provideHttpClient(),
         provideHttpClientTesting(),
         ThingService,
@@ -81,12 +77,14 @@ describe('LiveService (plan 872)', () => {
   const answerTicket = (ticket: string) => http.expectOne((r) => TICKET.test(r.url)).flush({ ticket })
 
   it('hands a working step of the assistant to its chat (plan 1059)', fakeAsync(() => {
+    const heard = jasmine.createSpy('step')
+    live.operatorSteps$.subscribe(heard)
     live.start()
     answerTicket('t1')
     tick()
     const notice = { type: 'operator-step', turnId: 'turn-0001', step: 'item' }
     FakeSource.all[0].say(notice)
-    expect(chat.addStep).toHaveBeenCalledOnceWith(notice as never)
+    expect(heard).toHaveBeenCalledOnceWith(notice)
   }))
 
   it('connects after start with a ticket and keeps the ticket out of the headers', fakeAsync(() => {

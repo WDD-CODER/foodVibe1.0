@@ -1,12 +1,11 @@
-import { Injectable, Injector, inject } from '@angular/core'
+import { Injectable, inject } from '@angular/core'
 import { HttpClient } from '@angular/common/http'
-import { firstValueFrom } from 'rxjs'
+import { Subject, firstValueFrom } from 'rxjs'
 import type { OperatorStepNotice } from '@schemas/ai-operator.schema'
 import { environment } from '../../../environments/environment'
 import { LoggingService } from './logging.service'
 import { UserService } from './user.service'
 import { LiveChangeKind, reloadAllLive, routeLiveChange } from './base-entity-data.service'
-import { OperatorChatService } from './operator-chat.service'
 
 /** Plan 872: one id per browser tab; the server marks a notice `self` for the tab that made the change. */
 export const LIVE_TAB_ID: string =
@@ -35,8 +34,11 @@ export class LiveService {
   private readonly http = inject(HttpClient)
   private readonly user = inject(UserService)
   private readonly logging = inject(LoggingService)
-  /** The chat is reached only when a step arrives, so the channel needs nothing of the assistant. */
-  private readonly injector = inject(Injector)
+  /**
+   * The assistant's working steps. The chat listens here: this service is in the first download, so it must not
+   * import the chat, which loads only with the panel.
+   */
+  readonly operatorSteps$ = new Subject<OperatorStepNotice>()
 
   private running = false
   private source: EventSource | null = null
@@ -156,7 +158,7 @@ export class LiveService {
       return
     }
     if (notice.type === 'operator-step') {
-      this.injector.get(OperatorChatService).addStep(notice)
+      this.operatorSteps$.next(notice)
       return
     }
     if (notice.type === 'session-ended') {

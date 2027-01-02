@@ -1,5 +1,6 @@
 import { computed, effect, inject, Injectable, signal, untracked } from '@angular/core'
 import { HttpErrorResponse } from '@angular/common/http'
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop'
 import { Router } from '@angular/router'
 import {
   OPERATOR_JOB_IDLE_MS,
@@ -32,6 +33,7 @@ import {
 } from '../utils/operator-card-format.util'
 import { routeLiveChange } from './base-entity-data.service'
 import { GeminiService } from './gemini.service'
+import { LiveService } from './live.service'
 import { TranslationService } from './translation.service'
 import { UserService } from './user.service'
 
@@ -236,6 +238,9 @@ export class OperatorChatService {
   private generation_ = 0
 
   constructor() {
+    inject(LiveService)
+      .operatorSteps$.pipe(takeUntilDestroyed())
+      .subscribe((notice) => this.addStep(notice))
     // The conversation of one account never shows to the next one on the same device.
     let accountId = this.user_()?._id
     effect(() => {
