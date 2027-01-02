@@ -110,11 +110,18 @@ function dataRow(row, fail) {
   return row
 }
 
+/** `after`: one record card; `$saved` elsewhere in the case stands for the id of what it saved. */
+function afterCard(card, fail) {
+  checkKeys(card, ['action', 'type', 'targetId', 'fields'], 'after', fail)
+  const named = ['action', 'type', 'targetId'].every(key => typeof card[key] === 'string' && card[key])
+  if (!named || !isObject(card.fields)) fail('after holds an action, a type, a targetId and fields')
+}
+
 function parseCase(raw, fileName, seen) {
   const id = isObject(raw) && typeof raw.id === 'string' ? raw.id : undefined
   const fail = reason => { throw new Error(`${fileName}: ${id ?? 'file'}: ${reason}`) }
   const keys = [
-    'id', 'say', 'then', 'noSkill', 'holdout', 'expectTools', 'expectData', 'forbidTools', 'expectReply', 'confirm',
+    'id', 'say', 'then', 'noSkill', 'holdout', 'expectTools', 'expectData', 'forbidTools', 'expectReply', 'confirm', 'after',
   ]
   checkKeys(raw, keys, 'a case', fail)
   if (!id) fail('a case has no id')
@@ -140,8 +147,12 @@ function parseCase(raw, fileName, seen) {
   if (raw.expectReply !== undefined) checkMatchers(raw.expectReply, fail)
   if (raw.confirm !== undefined && typeof raw.confirm !== 'boolean') fail('confirm is not a boolean')
 
+  // Plan 1055: a card that is saved before the phrasing, as the job the member just finished.
+  if (raw.after !== undefined) afterCard(raw.after, fail)
+
   return {
     id, say, expectTools, expectData, forbidTools,
+    after: raw.after,
     then: raw.then,
     noSkill: raw.noSkill ?? false,
     holdout: raw.holdout ?? false,

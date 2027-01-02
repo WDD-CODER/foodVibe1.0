@@ -29,6 +29,7 @@
   {"id":"C6","entity":"goodsReceipts","kind":"special","mode":"off","roles":["owner","consultant","staff"],"money":false,"route":"POST /receiving","label":"קבלת סחורה"},
   {"id":"C7","entity":"goodsReceipts","kind":"special","mode":"off","roles":["owner","consultant"],"money":true,"route":"POST /receiving/:id/credit-received","label":"סימון זיכוי מספק"},
   {"id":"D1","entity":"wasteEntries","kind":"special","mode":"confirm","roles":["owner","consultant","staff"],"money":false,"route":"POST /waste","label":"רישום פחת"},
+  {"id":"D1.void","entity":"wasteEntries","kind":"special","mode":"confirm","roles":["owner","consultant","staff"],"money":false,"route":"POST /waste/:id/void","label":"ביטול רישום פחת"},
   {"id":"D2","entity":"stockCounts","kind":"special","mode":"confirm","roles":["owner","consultant","staff"],"money":false,"route":"POST /stock/counts","label":"טיוטת ספירת מלאי"},
   {"id":"D3","entity":"stockCounts","kind":"special","mode":"off","roles":["owner","consultant","staff"],"money":false,"route":"POST /stock/counts/:id/finalize","label":"סגירת ספירת מלאי"},
   {"id":"D4.create","entity":"stockAreas","kind":"create","mode":"confirm","roles":["owner","consultant"],"money":false,"label":"הוספת אזור אחסון"},

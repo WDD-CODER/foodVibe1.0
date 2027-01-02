@@ -1,6 +1,6 @@
 {
   "skill": "waste",
-  "source": "standin",
+  "source": "scripted",
   "cases": {
     "waste-log-expired#1": [
       {
@@ -1245,6 +1245,330 @@
       },
       {
         "text": "מה הסיבה? למשל: התקלקל או פג תוקף."
+      }
+    ],
+    "waste-correct-amount#1": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "waste"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "resolve_item",
+            "args": {
+              "type": "products",
+              "name": "עגבניות שרי"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "propose_action",
+            "args": {
+              "action": "D1",
+              "targetId": "eval_prod_cherry",
+              "fields": {
+                "kind": "product",
+                "quantity": 3,
+                "unit": "kg",
+                "reason": "expired"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "propose_action",
+            "args": {
+              "action": "D1.void",
+              "targetId": "$saved"
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "waste-correct-amount#2": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "waste"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "resolve_item",
+            "args": {
+              "type": "products",
+              "name": "עגבניות שרי"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "propose_action",
+            "args": {
+              "action": "D1",
+              "targetId": "eval_prod_cherry",
+              "fields": {
+                "kind": "product",
+                "quantity": 3,
+                "unit": "kg",
+                "reason": "expired"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "propose_action",
+            "args": {
+              "action": "D1.void",
+              "targetId": "$saved"
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "waste-correct-amount#3": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "waste"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "resolve_item",
+            "args": {
+              "type": "products",
+              "name": "עגבניות שרי"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "propose_action",
+            "args": {
+              "action": "D1",
+              "targetId": "eval_prod_cherry",
+              "fields": {
+                "kind": "product",
+                "quantity": 3,
+                "unit": "kg",
+                "reason": "expired"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "propose_action",
+            "args": {
+              "action": "D1.void",
+              "targetId": "$saved"
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "waste-correct-item#1": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "waste"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "resolve_item",
+            "args": {
+              "type": "products",
+              "name": "בצל יבש"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "propose_action",
+            "args": {
+              "action": "D1",
+              "targetId": "eval_prod_onion",
+              "fields": {
+                "kind": "product",
+                "quantity": 2,
+                "unit": "kg",
+                "reason": "expired"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "propose_action",
+            "args": {
+              "action": "D1.void",
+              "targetId": "$saved"
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "waste-correct-item#2": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "waste"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "resolve_item",
+            "args": {
+              "type": "products",
+              "name": "בצל יבש"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "propose_action",
+            "args": {
+              "action": "D1",
+              "targetId": "eval_prod_onion",
+              "fields": {
+                "kind": "product",
+                "quantity": 2,
+                "unit": "kg",
+                "reason": "expired"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "propose_action",
+            "args": {
+              "action": "D1.void",
+              "targetId": "$saved"
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "waste-correct-item#3": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "waste"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "resolve_item",
+            "args": {
+              "type": "products",
+              "name": "בצל יבש"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "propose_action",
+            "args": {
+              "action": "D1",
+              "targetId": "eval_prod_onion",
+              "fields": {
+                "kind": "product",
+                "quantity": 2,
+                "unit": "kg",
+                "reason": "expired"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "propose_action",
+            "args": {
+              "action": "D1.void",
+              "targetId": "$saved"
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
       }
     ]
   }

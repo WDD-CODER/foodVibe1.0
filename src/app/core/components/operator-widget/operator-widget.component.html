@@ -39,7 +39,7 @@
     <app-empty-state data-testid="op-unavailable" messageKey="op_error_unavailable" icon="alert-triangle" />
   } @else {
     <app-scroll-area class="op-widget__body" maxBlockSize="calc(70dvh - 12rem)">
-      @if (chat.messages().length === 0) {
+      @if (chat.jobs().length === 0) {
         <app-empty-state data-testid="op-empty" messageKey="op_empty" icon="bot" />
         <div class="c-chip-group op-starters">
           @for (key of starterKeys; track key) {
@@ -49,7 +49,31 @@
           }
         </div>
       } @else {
-        <app-chat-thread perspective="guest" [messages]="thread()" [typing]="chat.isSending()" [now]="now()" />
+        @if (finishedJobs().length > 0) {
+          <ul class="op-jobs">
+            @for (job of finishedJobs(); track job.id) {
+              <li class="op-job" data-testid="op-job" [attr.data-state]="job.state">
+                <button
+                  type="button"
+                  class="c-btn-ghost c-btn-ghost--sm op-job__line"
+                  data-testid="op-job-line"
+                  [attr.aria-expanded]="job.isExpanded"
+                  [attr.aria-label]="job.label"
+                  (click)="toggleJob(job.id)"
+                >
+                  <lucide-icon [name]="job.icon" [size]="16"></lucide-icon>
+                  <span class="c-ellipsis" dir="auto">{{ job.summary }}</span>
+                </button>
+                @if (job.isExpanded) {
+                  <app-chat-thread perspective="guest" [messages]="job.thread" [typing]="false" [now]="now()" />
+                }
+              </li>
+            }
+          </ul>
+        }
+        @if (chat.messages().length > 0) {
+          <app-chat-thread perspective="guest" [messages]="thread()" [typing]="chat.isSending()" [now]="now()" />
+        }
       }
       @if (chat.fallbackProvider(); as provider) {
         <p class="op-step__note" data-testid="op-fallback-note">{{ fallbackText(provider) }}</p>
@@ -139,11 +163,11 @@
             @for (step of plan.steps; track step.id) {
               <li class="op-step" data-testid="op-step">
                 <div class="op-step__head">
-                  @if (step.number !== null) {
+                  @if (step.number !== null && !step.isUndo) {
                     <span class="op-step__num" data-testid="op-step-number">{{ step.number }}</span>
                   }
                   <p class="op-step__title" data-testid="op-step-title">
-                    @if (step.number !== null) {
+                    @if (step.number !== null || step.isUndo) {
                       <span>{{ step.title }}</span>
                     }
                     @if (step.name) {
@@ -198,7 +222,11 @@
               </li>
             }
           </ol>
-          <p class="op-card__note">{{ 'op_card_note' | translatePipe }}</p>
+          @if (chat.isCardExpired()) {
+            <p class="op-card__note" data-testid="op-card-expired">{{ 'op_card_expired' | translatePipe }}</p>
+          } @else {
+            <p class="op-card__note">{{ 'op_card_note' | translatePipe }}</p>
+          }
           <div class="c-form-actions">
             <button
               type="button"
@@ -209,19 +237,21 @@
             >
               {{ 'op_cancel' | translatePipe }}
             </button>
-            <button
-              #confirmButton
-              type="button"
-              class="c-btn-primary"
-              data-testid="op-confirm"
-              [appDisabledWhy]="busyWhy()"
-              (click)="chat.confirm()"
-            >
-              @if (chat.isConfirming()) {
-                <app-loader size="small" [inline]="true" />
-              }
-              <span>{{ 'op_confirm' | translatePipe }}</span>
-            </button>
+            @if (!chat.isCardExpired()) {
+              <button
+                #confirmButton
+                type="button"
+                class="c-btn-primary"
+                data-testid="op-confirm"
+                [appDisabledWhy]="busyWhy()"
+                (click)="chat.confirm()"
+              >
+                @if (chat.isConfirming()) {
+                  <app-loader size="small" [inline]="true" />
+                }
+                <span>{{ 'op_confirm' | translatePipe }}</span>
+              </button>
+            }
           </div>
         </section>
       }

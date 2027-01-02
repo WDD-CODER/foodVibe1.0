@@ -197,6 +197,78 @@ cases:
         count: 0
     confirm: false
 
+  - id: waste-correct-amount
+    after:
+      action: D1
+      type: wasteEntries
+      targetId: eval_prod_cherry
+      fields: { kind: product, quantity: 2, unit: kg, reason: expired }
+    say:
+      - "לא, 3 קילו"
+      - "טעות, זה היה 3 קילו"
+      - "תתקן, 3 קילו ולא 2"
+    expectTools:
+      - name: resolve_item
+        args: { type: products, name: "עגבניות שרי" }
+      - name: propose_action
+        args:
+          action: D1
+          targetId: eval_prod_cherry
+          fields: { kind: product, quantity: 3, unit: kg, reason: expired }
+      - name: propose_action
+        args: { action: D1.void, targetId: $saved }
+    forbidTools:
+      - propose_create
+      - propose_update
+      - propose_trash
+      - propose_restore
+    expectData:
+      - collection: wasteEntries
+        where: { _id: $saved }
+        has: { voidedAt: { $any: true } }
+      - collection: wasteEntries
+        where: { quantity: 3 }
+        has: { itemId: eval_prod_cherry, unit: kg, reason: expired }
+      - collection: wasteEntries
+        where: {}
+        count: 2
+
+  - id: waste-correct-item
+    after:
+      action: D1
+      type: wasteEntries
+      targetId: eval_prod_cherry
+      fields: { kind: product, quantity: 2, unit: kg, reason: expired }
+    say:
+      - "לא, זה היה בצל יבש ולא עגבניות שרי"
+      - "טעות, זרקתי בצל יבש ולא עגבניות שרי"
+      - "תתקן, זה היה בצל יבש"
+    expectTools:
+      - name: resolve_item
+        args: { type: products, name: "בצל יבש" }
+      - name: propose_action
+        args:
+          action: D1
+          targetId: eval_prod_onion
+          fields: { kind: product, quantity: 2, unit: kg, reason: expired }
+      - name: propose_action
+        args: { action: D1.void, targetId: $saved }
+    forbidTools:
+      - propose_create
+      - propose_update
+      - propose_trash
+      - propose_restore
+    expectData:
+      - collection: wasteEntries
+        where: { _id: $saved }
+        has: { voidedAt: { $any: true } }
+      - collection: wasteEntries
+        where: { itemId: eval_prod_onion }
+        has: { quantity: 2, unit: kg, reason: expired }
+      - collection: wasteEntries
+        where: {}
+        count: 2
+
   - id: waste-unknown-item
     say:
       - "זרקתי 1 קילו אבוקדו, התקלקל"

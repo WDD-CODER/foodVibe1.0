@@ -21,6 +21,10 @@ const KEPT_FOR_MS = 30 * 24 * 60 * 60 * 1000;
 const UNDO_FOR_MS = 24 * 60 * 60 * 1000;
 const TODAY_MAX = 30;
 const UNDOABLE_KINDS = ['create', 'update', 'trash', 'restore'];
+/** Plan 1055: the steps the chat can take back: those kinds, and a waste entry (D1). */
+const UNDOABLE = Object.freeze([{ kind: { $in: UNDOABLE_KINDS } }, { kind: 'special', action: 'D1' }]);
+/** Plan 1055: how many steps of the last job the model is told. */
+const FACT_STEPS_MAX = 5;
 const DUPLICATE_KEY = 11000;
 const TIME_ZONE = 'Asia/Jerusalem';
 
@@ -165,7 +169,7 @@ async function lastUndoable({ user, log, now = Date.now() }) {
   try {
     const [step] = await rows()
       .find({
-        ...mine(user), row: 'step', ok: true, kind: { $in: UNDOABLE_KINDS }, undoneAt: { $exists: false },
+        ...mine(user), row: 'step', ok: true, $or: UNDOABLE, undoneAt: { $exists: false },
         createdAt: { $gt: now - UNDO_FOR_MS },
       })
       .sort({ createdAt: -1, stepIndex: -1 })
@@ -203,6 +207,28 @@ async function stepById({ user, id, log }) {
   } catch (err) {
     warn(log, 'step', err);
     return { unavailable: true };
+  }
+}
+
+/**
+ * Plan 1055: the member's done steps of the plan a proposal belongs to, in plan order, from the last 24 hours and not
+ * undone; at most 5. Empty for an unknown id, another member's id or a log that cannot be read.
+ */
+async function stepsOfPlan({ user, proposalId, log, now = Date.now() }) {
+  try {
+    const step = await rows().findOne({ ...mine(user), proposalId: String(proposalId), row: 'step' });
+    if (!step?.planId) return [];
+    return await rows()
+      .find({
+        ...mine(user), row: 'step', ok: true, planId: step.planId, undoneAt: { $exists: false },
+        createdAt: { $gt: now - UNDO_FOR_MS },
+      })
+      .sort({ stepIndex: 1 })
+      .limit(FACT_STEPS_MAX)
+      .toArray();
+  } catch (err) {
+    warn(log, 'plan', err);
+    return [];
   }
 }
 
@@ -318,5 +344,5 @@ async function markUndone({ step, undoRowId, updatedAtAfter, log, now = Date.now
 
 module.exports = {
   LOG_META, logProposals, beginStep, finishStep, lastUndoable, newestStep, stepById, actionsToday, proposalRow, markProposalUsed,
-  logUndo, markUndone,
+  logUndo, markUndone, stepsOfPlan,
 };

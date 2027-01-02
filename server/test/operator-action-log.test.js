@@ -252,3 +252,25 @@ describe('assistant action log', () => {
       .toEqual(['proposal-elsewhere', 'proposal-keep', 'proposal-keep-client']);
   });
 });
+
+describe('plan 1055: the steps of the last job', () => {
+  const ids = async (user, proposalId = 'proposal-1') =>
+    (await actionLog.stepsOfPlan({ user, proposalId, log: fakeLog() })).map(row => row.proposalId);
+
+  it("are the member's own done steps of that plan", async () => {
+    await done(u1, 'proposal-1');
+    await done(u1, 'proposal-2');
+    await done(u1, 'proposal-3', { ok: false });
+    expect((await ids(u1)).sort()).toEqual(['proposal-1', 'proposal-2']);
+    for (const stranger of [u2, other]) expect(await ids(stranger)).toEqual([]);
+    expect(await ids(u1, 'unknown-proposal')).toEqual([]);
+  });
+
+  it('leave out an undone step and one of 25 hours ago', async () => {
+    await done(u1, 'proposal-1');
+    await done(u1, 'proposal-2', { now: Date.now() - 25 * HOUR });
+    await done(u1, 'proposal-3');
+    await testDb().collection('assistantActions').updateOne({ proposalId: 'proposal-3' }, { $set: { undoneAt: 1 } });
+    expect(await ids(u1)).toEqual(['proposal-1']);
+  });
+});

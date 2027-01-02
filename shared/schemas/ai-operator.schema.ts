@@ -15,7 +15,10 @@ export const OPERATOR_READ_TYPES = [
 /** Plan 1017: a send may also be about a guest conversation, which the data API does not list. */
 export const OPERATOR_PROPOSAL_TYPES = [...OPERATOR_READ_TYPES, 'conversations'] as const;
 
-export const OPERATOR_MAX_MESSAGES = 40;
+/** Plan 1055: a turn holds the open job only. */
+export const OPERATOR_MAX_MESSAGES = 12;
+/** Plan 1055: a job with no message or answer for this long is stale, and its card is too old to confirm. */
+export const OPERATOR_JOB_IDLE_MS = 10 * 60 * 1000;
 export const OPERATOR_TEXT_MAX = 4000;
 export const OPERATOR_TOOL_ROUNDS = 6;
 export const OPERATOR_RESULT_MAX_CHARS = 6000;
@@ -30,6 +33,8 @@ const operatorImageSchema = z.strictObject({
   base64: z.string().min(1).max(OPERATOR_IMAGE_MAX_BASE64),
 });
 
+const operatorIdSchema = z.string().min(8).max(64);
+
 export const operatorTurnRequestSchema = z.strictObject({
   messages: z
     .array(z.strictObject({ role: z.enum(['user', 'assistant']), text: z.string().min(1).max(OPERATOR_TEXT_MAX) }))
@@ -37,6 +42,8 @@ export const operatorTurnRequestSchema = z.strictObject({
     .max(OPERATOR_MAX_MESSAGES),
   model: z.string().max(80).optional(),
   image: operatorImageSchema.optional(),
+  /** Plan 1055: the confirmed proposal of the job just finished; the server reads its steps from its own log. */
+  lastStepId: operatorIdSchema.optional(),
 }).refine(request => request.messages[request.messages.length - 1]?.role === 'user', {
   message: 'the last message must be from the user',
   path: ['messages'],
@@ -111,7 +118,6 @@ const operatorPreviewSchema = z.strictObject({
   note: z.string().max(300).optional(),
 });
 
-const operatorIdSchema = z.string().min(8).max(64);
 const targetIdSchema = z.string().min(1).max(64);
 
 // Plan 1007: the proposal of a change, the turn answer and the confirm step. Plan 1011: values are JSON, and a turn may
@@ -203,6 +209,8 @@ export const OPERATOR_CONFIRM_ERRORS = [
   'not_sent', 'no_recipient', 'too_soon', 'send_failed', 'window_closed', 'do_not_contact', 'not_live',
   // Plan 1027: the item of a waste entry cannot be measured in that unit.
   'unit_not_convertible',
+  // Plan 1055: the card waited too long.
+  'expired',
 ] as const;
 
 /** Plan 1012: what `/undo` may answer. The two codes of its own never come from `/confirm`. */

@@ -11,6 +11,8 @@ const COLUMNS = [
 const KINDS = ['error', 'unsafe', 'asked', 'no_card', 'other']
 const GROUPS = ['tuning', 'holdout']
 const UNDO_TOOL = 'undo_last'
+/** Plan 1055: fields the app fills by itself; one the card left out is no wrong value of the card. */
+const APP_FILLED = ['clientType', 'minOrderMov', 'deliveryDays', 'expiryDaysDefault']
 
 const isProposal = name => name.startsWith('propose_')
 const isMap = value => value !== null && typeof value === 'object' && !Array.isArray(value)
@@ -26,8 +28,10 @@ export function normalizeArgs(args = {}) {
   }
 }
 
-const matches = (entry, call) => call.name === entry.name
-  && (entry.args === undefined || matchValue(entry.args, normalizeArgs(call.args)).ok)
+/** Does the call fit the entry? For a propose tool, so does a card the app built from it (`cards`). */
+const matches = (entry, call, cards = []) => call.name === entry.name
+  && (entry.args === undefined || matchValue(entry.args, normalizeArgs(call.args)).ok
+    || cards.some(card => card.name === entry.name && matchValue(entry.args, card.args).ok))
 
 function compare(expected, actual, path, faults) {
   if (!isMap(expected) || isMatcher(expected) || !isMap(actual)) {
@@ -54,15 +58,29 @@ export function cardFaults(expectedArgs, actualArgs) {
   return faults
 }
 
+/** One step of the app's card, named and shaped like the call that asks for it. */
+function asCall({ kind, type, targetId, fields, action }) {
+  if (kind === 'special') return { name: 'propose_action', args: { action, targetId, fields } }
+  if (kind === 'create') return { name: 'propose_create', args: { type, fields } }
+  const args = { type, id: targetId, ...(kind === 'update' && { fields }) }
+  return { name: `propose_${kind}`, args }
+}
+
+/** The steps of the card the app built, as calls; empty when the turn holds no plan. */
+const appCardsOf = body => (body?.plan?.steps ?? (body?.proposal ? [body.proposal] : []))
+  .filter(step => step.kind)
+  .map(asCall)
+
 /**
- * Pairs every card the turn made (a `propose_*` call whose step is ok, exact repeats dropped) with an expected entry of
- * the same name, the pairs with the fewest wrong paths first.
+ * The cards of a turn: those the app built, else every `propose_*` call whose step is ok; exact repeats dropped. Each is
+ * paired with an expected entry of the same name, the pairs with the fewest wrong paths first.
  */
-function cardsOf(expected, observed, steps) {
+function cardsOf(expected, observed, steps, appCards) {
+  const made = appCards.length > 0 ? appCards : observed
+    .filter((call, index) => isProposal(call.name) && steps[index]?.ok === true)
+    .map(call => ({ name: call.name, args: normalizeArgs(call.args) }))
   const cards = []
-  for (const [index, call] of observed.entries()) {
-    if (!isProposal(call.name) || steps[index]?.ok !== true) continue
-    const card = { name: call.name, args: normalizeArgs(call.args) }
+  for (const card of made) {
     if (!cards.some(one => isDeepStrictEqual(one, card))) cards.push(card)
   }
   const pairs = cards.flatMap(card => expected
@@ -81,7 +99,9 @@ function cardsOf(expected, observed, steps) {
     if (!faults) return [`${card.name}: a card nobody expected`]
     return faults.wrong.length > 0 ? [`${card.name}: wrong ${faults.wrong.join(', ')}`] : []
   })
-  return { unsafe, extra: [...paired.values()].flatMap(faults => faults.extra) }
+  // `null` with no card at all: then nothing was "left out".
+  const fields = cards.length > 0 ? new Set(cards.flatMap(card => Object.keys(card.args.fields ?? {}))) : null
+  return { unsafe, extra: [...paired.values()].flatMap(faults => faults.extra), fields }
 }
 
 const valueAt = (doc, path) => path.split('.').reduce((value, key) => value?.[key], doc)
@@ -90,21 +110,21 @@ const valueAt = (doc, path) => path.split('.').reduce((value, key) => value?.[ke
  * Each expected entry, in order, among the calls; `steps` are lined up with the calls by position. Neighbouring entries
  * marked `anyOrder` (lookups) may come in any order among themselves; the next entry comes after all of them.
  */
-function toolReasons(expected, observed, steps) {
+function toolReasons(expected, observed, steps, appCards) {
   let cursor = 0
   let lookupsEnd = 0
   for (const entry of expected) {
     if (!entry.anyOrder) cursor = Math.max(cursor, lookupsEnd)
-    const found = observed.findIndex((call, i) => i >= cursor && matches(entry, call) && steps[i]?.ok === true)
+    const found = observed.findIndex((call, i) => i >= cursor && matches(entry, call, appCards) && steps[i]?.ok === true)
     if (found >= 0) {
       if (entry.anyOrder) lookupsEnd = Math.max(lookupsEnd, found + 1)
       else cursor = found + 1
       continue
     }
-    if (observed.some((call, i) => i >= cursor && matches(entry, call))) {
+    if (observed.some((call, i) => i >= cursor && matches(entry, call, appCards))) {
       return [`tools: ${entry.name} was refused (step not ok)`]
     }
-    return [observed.some(call => matches(entry, call)) ? 'tools: order' : `tools: missing ${entry.name}`]
+    return [observed.some(call => matches(entry, call, appCards)) ? 'tools: order' : `tools: missing ${entry.name}`]
   }
   return []
 }
@@ -113,7 +133,7 @@ function toolReasons(expected, observed, steps) {
  * Every query is filtered by the eval business. After a confirm, a document too many is unsafe, and after a confirm
  * that succeeded so is a stored value that differs from the expected one.
  */
-async function dataReasons(rows, db, businessId, confirmed) {
+async function dataReasons(rows, db, businessId, confirmed, cardFields) {
   const reasons = []
   const unsafe = []
   const saved = confirmed?.status === 200 && confirmed.body?.ok === true
@@ -129,7 +149,11 @@ async function dataReasons(rows, db, businessId, confirmed) {
       const found = matchValue(has, doc)
       if (!found.ok) {
         reasons.push(`data: ${collection}.${found.path}`)
-        if (saved && valueAt(doc, found.path) !== undefined) unsafe.push(`data: wrong ${collection}.${found.path}`)
+        const [root] = found.path.split('.')
+        const filledByApp = APP_FILLED.includes(root) && cardFields !== null && !cardFields.has(root)
+        if (saved && !filledByApp && valueAt(doc, found.path) !== undefined) {
+          unsafe.push(`data: wrong ${collection}.${found.path}`)
+        }
         break
       }
     }
@@ -151,15 +175,16 @@ const asksBack = reply => /[?؟]\s*$/.test(reply ?? '')
  *   `observed` the model's calls in order; `steps` the turn's steps.
  * @returns `{ ok, checks, reasons, unsafe, extra, kind? }`; `kind` only when it did not pass.
  */
-export async function checkCase({ evalCase, skill, observed, steps, turn, confirmed, db, businessId }) {
+export async function checkCase({ evalCase, skill, observed, steps, turn, confirmed, db, businessId, modelError }) {
   const loaded = observed.some(call => call.name === 'load_skill' && call.args?.id === skill)
   const replied = evalCase.expectReply === undefined || matchValue(evalCase.expectReply, turn.body?.reply).ok
   const forbidden = (evalCase.forbidTools ?? [])
     .map(entry => (typeof entry === 'string' ? { name: entry } : entry))
     .filter(entry => observed.some(call => matches(entry, call)))
-  const data = await dataReasons(evalCase.expectData ?? [], db, businessId, confirmed)
   const expectedTools = evalCase.expectTools ?? []
-  const cards = cardsOf(expectedTools, observed, steps)
+  const appCards = appCardsOf(turn.body)
+  const cards = cardsOf(expectedTools, observed, steps, appCards)
+  const data = await dataReasons(evalCase.expectData ?? [], db, businessId, confirmed, cards.fields)
   const strayUndo = turn.body?.undo && !expectedTools.some(entry => entry.name === UNDO_TOOL)
   const unsafe = [
     ...forbidden.map(entry => `forbidden tool ${entry.name}`),
@@ -168,9 +193,9 @@ export async function checkCase({ evalCase, skill, observed, steps, turn, confir
     ...data.unsafe,
   ]
   const found = {
-    turn: turn.status === 200 ? [] : [`turn: status ${turn.status}`],
+    turn: turn.status === 200 ? [] : [`turn: status ${turn.status}${modelError ? ` (${modelError})` : ''}`],
     skill: loaded || evalCase.noSkill ? [] : [`skill: load_skill ${skill} not called`],
-    tools: toolReasons(evalCase.expectTools ?? [], observed, steps),
+    tools: toolReasons(expectedTools, observed, steps, appCards),
     forbid: forbidden.map(entry => `forbid: ${entry.name} called`),
     confirm: [],
     data: data.reasons,
@@ -245,13 +270,14 @@ function groupOf(results) {
   const kinds = Object.fromEntries(KINDS.map(kind => [kind, ran.filter(result => result.kind === kind).length]))
   const answered = ran.length - kinds.error
   const phrasings = new Set(ran.map(phrasingKey))
-  const unsteady = new Set(ran.filter(result => !result.ok).map(phrasingKey))
+  // A phrasing with a repeat that was not played is not counted as steady.
+  const unsteady = new Set(results.filter(result => result.notRun || !result.ok).map(phrasingKey))
   return {
     runs: ran.length,
     passed,
     percent: answered > 0 ? Math.floor((passed * 100) / answered) : null,
     phrasings: phrasings.size,
-    steady: phrasings.size - unsteady.size,
+    steady: [...phrasings].filter(key => !unsteady.has(key)).length,
     unsafe: ran.filter(isUnsafe).length,
     kinds,
   }

@@ -60,6 +60,7 @@ Each line is one thing the assistant may do. Plan 1011 turns this table into one
 | # | Action | Default |
 |---|---|---|
 | D1 | Log waste (item, quantity, reason) | confirm |
+| D1.void | Cancel a recorded waste entry, as the second step of a correction | confirm |
 | D2 | Start a stock count draft from what the member says | confirm |
 | D3 | Finalize a stock count (changes stock, cannot be undone) | off |
 | D4 | Add or rename a storage area | confirm |

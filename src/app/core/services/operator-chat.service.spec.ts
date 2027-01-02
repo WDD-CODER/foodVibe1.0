@@ -97,6 +97,9 @@ describe('OperatorChatService (plan 1007)', () => {
     await run
   }
 
+  /** The lines of every job, the finished ones too. */
+  const allLines = () => chat.jobs().flatMap((job) => job.lines)
+
   const picture = (name = 'a.png', type = 'image/png'): File => new File(['abc'], name, { type })
   const sentImage = { mimeType: 'image/png', base64: btoa('abc') }
 
@@ -214,7 +217,7 @@ describe('OperatorChatService (plan 1007)', () => {
     const { id, action, kind, type, label } = send
     http.expectOne(CONFIRM).flush({ ok: true, planId: id, steps: [{ id, action, kind, type, label }] })
     await confirmed
-    expect(chat.messages().at(-1)?.text).toBe('נשלח: ירקות הגליל')
+    expect(allLines().at(-1)?.text).toBe('נשלח: ירקות הגליל')
     expect(chat.result()?.undoIndex).toBeNull()
   })
 
@@ -300,16 +303,13 @@ describe('OperatorChatService (plan 1007)', () => {
     expect(chat.isSending()).toBeFalse()
   })
 
-  it('keeps at most 40 messages and starts with a user line', async () => {
-    for (let i = 0; i < 22; i++) await ask(`q${i}`)
-    // A cancel adds an assistant line of its own: 45 earlier messages.
-    await ask('q22', { proposal: PROPOSAL })
-    chat.cancel()
-    expect(chat.messages().length).toBe(47)
+  it('keeps at most 12 messages of the open job and starts with a user line', async () => {
+    for (let i = 0; i < 8; i++) await ask(`q${i}`)
+    expect(chat.messages().length).toBe(16)
     const sent = chat.send('last')
     const req = http.expectOne(TURN)
     const messages = req.request.body.messages
-    expect(messages.length).toBeLessThanOrEqual(40)
+    expect(messages.length).toBeLessThanOrEqual(12)
     expect(messages[0].role).toBe('user')
     expect(messages[messages.length - 1]).toEqual({ role: 'user', text: 'last' })
     req.flush({ reply: 'כן', steps: [], model: 'm' })
@@ -396,7 +396,7 @@ describe('OperatorChatService (plan 1007)', () => {
     })
     await Promise.all([first, second])
     expect(chat.pending()).toBeNull()
-    const last = chat.messages()[chat.messages().length - 1]
+    const last = allLines()[allLines().length - 1]
     expect([last.role, last.text]).toEqual(['assistant', 'נוסף: ירקות הגליל'])
   })
 
@@ -405,7 +405,7 @@ describe('OperatorChatService (plan 1007)', () => {
     chat.cancel()
     http.expectNone(CONFIRM)
     expect(chat.pending()).toBeNull()
-    const last = chat.messages()[chat.messages().length - 1]
+    const last = allLines()[allLines().length - 1]
     expect([last.role, last.text]).toEqual(['assistant', 'בוטל. שום דבר לא נשמר.'])
   })
 
@@ -454,7 +454,7 @@ describe('OperatorChatService (plan 1007)', () => {
     http.expectOne(CONFIRM).flush(body, { status, statusText: status === 200 ? 'OK' : 'error' })
     await run
   }
-  const lastLine = (): string => chat.messages()[chat.messages().length - 1].text
+  const lastLine = (): string => allLines()[allLines().length - 1].text
 
   it('a new account starts with an empty chat', async () => {
     for (const next of [{ _id: 'u2' }, null]) {
@@ -517,7 +517,7 @@ describe('OperatorChatService (plan 1007)', () => {
     expect(chat.result()?.stoppedAt).toBe(3)
     expect(chat.pending()).toBeNull()
     expect(chat.errorKey()).toBeNull()
-    expect(chat.messages().filter((m) => m.role === 'assistant').length).toBe(2)
+    expect(allLines().filter((m) => m.role === 'assistant').length).toBe(2)
     expect(lastLine()).toBe('נעצרתי בשלב 3 מתוך 4.')
 
     await confirmPlan({ ok: true, planId: PLAN.planId, steps: doneSteps(4) })
@@ -570,7 +570,8 @@ describe('OperatorChatService (plan 1007)', () => {
     await confirmPlan(STOPPED, 409)
     await ask('ועוד', { plan: PLAN, links: [{ label: 'קבלת סחורה', page: '/inventory' }] })
     expect(chat.pending()).not.toBeNull()
-    expect(chat.result()).not.toBeNull()
+    // The result of the finished job folded away with the new message (plan 1055).
+    expect(chat.result()).toBeNull()
     chat.clear()
     expect(chat.pending()).toBeNull()
     expect(chat.result()).toBeNull()
@@ -596,6 +597,148 @@ describe('OperatorChatService (plan 1007)', () => {
       expect(chat.errorKey()).toBe(key)
       expect(chat.canRetry()).toBeTrue()
     }
+  })
+
+  /** Saves the waiting card of one change. */
+  async function save(proposal: OperatorProposal = PROPOSAL): Promise<void> {
+    await ask('תוסיף ספק', { proposal })
+    const saved = chat.confirm()
+    const { id, action, kind, type, label } = proposal
+    http.expectOne(CONFIRM).flush({ ok: true, planId: id, steps: [{ id, action, kind, type, label }] })
+    await saved
+  }
+
+  /** Sends a line and gives back what the server got. */
+  async function sentBy(line: string): Promise<{ messages: { text: string }[]; lastStepId?: string }> {
+    const sent = chat.send(line)
+    const req = http.expectOne(TURN)
+    req.flush({ reply: 'כן', steps: [], model: 'm' })
+    await sent
+    return req.request.body
+  }
+
+  const states = (): string[] => chat.jobs().map((job) => job.state)
+
+  it('starts a new job after a save, and names the saved card in every turn of it (plan 1055)', async () => {
+    await save()
+    expect(chat.jobs()[0]).toEqual(jasmine.objectContaining({ state: 'saved', summary: 'נוסף: ירקות הגליל' }))
+    expect(chat.messages()).toEqual([])
+
+    const first = await sentBy('לא, 3 קילו')
+    expect(first.messages).toEqual([jasmine.objectContaining({ text: 'לא, 3 קילו' })])
+    expect(first.lastStepId).toBe('proposal-1')
+    expect(chat.result()).toBeNull()
+    expect((await sentBy('ועוד')).lastStepId).toBe('proposal-1')
+  })
+
+  it('starts a new job after a cancel, with no saved card (plan 1055)', async () => {
+    await save()
+    await ask('תוסיף ספק', { proposal: PROPOSAL })
+    chat.cancel()
+    expect(states()).toEqual(['saved', 'cancelled'])
+    const next = await sentBy('משהו אחר')
+    expect(next.messages.length).toBe(1)
+    expect(next.lastStepId).toBeUndefined()
+  })
+
+  it('a job goes stale after ten idle minutes (plan 1055)', async () => {
+    const at = Date.now()
+    const now = spyOn(Date, 'now').and.returnValue(at)
+    await ask('כמה ספקים יש לי?')
+    now.and.returnValue(at + 9 * 60 * 1000)
+    expect((await sentBy('ועוד?')).messages.length).toBe(3)
+    now.and.returnValue(at + 20 * 60 * 1000)
+    expect((await sentBy('שאלה חדשה')).messages.length).toBe(1)
+    expect(chat.jobs()[0]).toEqual(jasmine.objectContaining({ state: 'answered', summary: 'כמה ספקים יש לי?' }))
+  })
+
+  it('closing and opening keeps a job, and opening late closes it (plan 1055)', async () => {
+    const at = Date.now()
+    const now = spyOn(Date, 'now').and.returnValue(at)
+    await ask('כמה ספקים יש לי?')
+    chat.refresh()
+    expect((await sentBy('ועוד?')).messages.length).toBe(3)
+    now.and.returnValue(at + 11 * 60 * 1000)
+    chat.refresh()
+    expect(states()).toEqual(['answered'])
+    expect(chat.messages()).toEqual([])
+  })
+
+  it('a card expires by its timer, writes nothing and ends its job (plan 1055)', async () => {
+    jasmine.clock().install()
+    jasmine.clock().mockDate(new Date())
+    try {
+      await ask('תוסיף ספק', { proposal: PROPOSAL })
+      expect(chat.isCardExpired()).toBeFalse()
+      jasmine.clock().tick(10 * 60 * 1000 + 1)
+      expect(chat.isCardExpired()).toBeTrue()
+      await chat.confirm()
+      http.expectNone(CONFIRM)
+      expect((await sentBy('שוב')).messages.length).toBe(1)
+      expect(states()).toEqual(['expired', 'open'])
+    } finally {
+      jasmine.clock().uninstall()
+    }
+  })
+
+  it('a card the server calls expired ends its job (plan 1055)', async () => {
+    await ask('תוסיף ספק', { proposal: PROPOSAL })
+    const refused = chat.confirm()
+    http.expectOne(CONFIRM).flush({ error: 'expired', done: [] }, { status: 409, statusText: 'error' })
+    await refused
+    expect(chat.errorKey()).toBe('op_err_expired')
+    expect(chat.pending()).toBeNull()
+    expect(states()).toEqual(['expired'])
+  })
+
+  const UNDO_CARD = step('undo-card-1', {
+    action: 'L1',
+    kind: 'special',
+    type: 'wasteEntries',
+    targetId: 'w1',
+    label: 'עגבניות',
+    fields: {}
+  })
+
+  it('confirms the undo card of a typed request through the undo route (plan 1055)', async () => {
+    await ask('תבטל', { undo: UNDO_CARD })
+    expect(chat.pending()?.steps).toEqual([UNDO_CARD])
+    const run = chat.confirm()
+    const req = http.expectOne(UNDO)
+    expect(req.request.body).toEqual({ proposal: UNDO_CARD })
+    req.flush({ ok: true, undone: { kind: 'special', type: 'wasteEntries', targetId: 'w1', label: 'עגבניות' } })
+    await run
+    expect(chat.pending()).toBeNull()
+    expect(chat.jobs()[0]).toEqual(jasmine.objectContaining({ state: 'saved', summary: 'בוטל: עגבניות' }))
+    expect((await sentBy('עוד')).lastStepId).toBeUndefined()
+  })
+
+  it('a cancelled undo card writes nothing, and a refused one says why (plan 1055)', async () => {
+    await ask('תבטל', { undo: UNDO_CARD })
+    chat.cancel()
+    http.expectNone(UNDO)
+    expect(states()).toEqual(['cancelled'])
+
+    await ask('תבטל', { undo: UNDO_CARD })
+    const run = chat.confirm()
+    http.expectOne(UNDO).flush({ error: 'changed_since' }, { status: 409, statusText: 'error' })
+    await run
+    expect(chat.errorKey()).toBe('op_undo_err_changed_since')
+    expect(chat.pending()).toBeNull()
+  })
+
+  it('offers the undo of a waste entry, not of the cancelling of one (plan 1055)', async () => {
+    const waste = step('waste-new-1', {
+      action: 'D1',
+      kind: 'special',
+      type: 'wasteEntries',
+      targetId: 'p1',
+      fields: { kind: 'product', quantity: 3, unit: 'kg', reason: 'spoiled' }
+    })
+    await save(waste)
+    expect(chat.result()?.undoIndex).toBe(0)
+    await save(step('waste-gone-1', { ...waste, action: 'D1.void', fields: {} }))
+    expect(chat.result()?.undoIndex).toBeNull()
   })
 
   it('the proposal contract holds', () => {
@@ -654,7 +797,8 @@ describe('OperatorChatService (plan 1007)', () => {
       'window_closed',
       'do_not_contact',
       'not_live',
-      'unit_not_convertible'
+      'unit_not_convertible',
+      'expired'
     ])
     expect(operatorConfirmRequestSchema.safeParse({ proposal: create }).success).toBeTrue()
     expect(operatorConfirmRequestSchema.safeParse({ proposal: create, extra: 1 }).success).toBeFalse()

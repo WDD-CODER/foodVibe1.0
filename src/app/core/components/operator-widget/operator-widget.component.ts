@@ -19,7 +19,7 @@ import { LucideAngularModule, Paperclip } from 'lucide-angular'
 import { OPERATOR_TEXT_MAX } from '@schemas/ai-operator.schema'
 import type { Message } from '@models/conversation.model'
 import { GeminiService } from '@services/gemini.service'
-import { OperatorChatService } from '@services/operator-chat.service'
+import { OperatorChatService, type OperatorChatLine, type OperatorJobState } from '@services/operator-chat.service'
 import { TranslationService } from '@services/translation.service'
 import { buildStepViews, operatorCardTitle, undoIndexOf } from 'src/app/core/utils/operator-card-format.util'
 import { TranslatePipe } from 'src/app/core/pipes/translation-pipe.pipe'
@@ -31,6 +31,29 @@ import { DisabledWhyDirective } from 'src/app/shared/tooltip/disabled-why.direct
 
 /** The example questions of an empty chat. */
 const STARTER_KEYS = ['op_starter_1', 'op_starter_2', 'op_starter_3', 'op_starter_4', 'op_starter_5'] as const
+
+/** Plan 1055: the icon of a finished job's line. */
+const JOB_ICONS: Readonly<Record<Exclude<OperatorJobState, 'open'>, string>> = {
+  saved: 'circle-check',
+  cancelled: 'circle-x',
+  expired: 'clock',
+  answered: 'message-circle'
+}
+
+function toMessage(line: OperatorChatLine): Message {
+  return {
+    _id: line.id,
+    businessId: '',
+    conversationId: '',
+    providerMessageId: '',
+    direction: line.role === 'user' ? 'in' : 'out',
+    author: line.role === 'user' ? 'guest' : 'ai',
+    kind: 'text',
+    status: 'sent',
+    text: line.text,
+    at: line.at
+  }
+}
 
 /**
  * Plan 1009: the operator assistant as a small panel, opened from the floating button. It is created on open and
@@ -80,23 +103,33 @@ export class OperatorWidgetComponent {
   private readonly end_ = viewChild<ElementRef<HTMLElement>>('end')
   private readonly confirmButton_ = viewChild<ElementRef<HTMLButtonElement>>('confirmButton')
 
-  protected readonly thread = computed<Message[]>(() =>
-    this.chat.messages().map((line) => ({
-      _id: line.id,
-      businessId: '',
-      conversationId: '',
-      providerMessageId: '',
-      direction: line.role === 'user' ? 'in' : 'out',
-      author: line.role === 'user' ? 'guest' : 'ai',
-      kind: 'text',
-      status: 'sent',
-      text: line.text,
-      at: line.at
-    }))
-  )
+  protected readonly thread = computed<Message[]>(() => this.chat.messages().map(toMessage))
+
+  /** The ids of the finished jobs the member opened. */
+  private readonly expanded_ = signal<ReadonlySet<string>>(new Set())
+
+  /** Plan 1055: the finished jobs, one line each; an opened one with its messages. */
+  protected readonly finishedJobs = computed(() => {
+    const expanded = this.expanded_()
+    return this.chat.jobs().flatMap((job) =>
+      job.state === 'open'
+        ? []
+        : [
+            {
+              id: job.id,
+              state: job.state,
+              icon: JOB_ICONS[job.state],
+              summary: job.summary,
+              label: `${job.summary} — ${this.translate_('op_job_open')}`,
+              isExpanded: expanded.has(job.id),
+              thread: job.lines.map(toMessage)
+            }
+          ]
+    )
+  })
 
   protected readonly now = computed(() => {
-    this.chat.messages()
+    this.chat.jobs()
     return Date.now()
   })
 
@@ -123,6 +156,7 @@ export class OperatorWidgetComponent {
 
   constructor() {
     inject(DestroyRef).onDestroy(() => (this.isDestroyed_ = true))
+    this.chat.refresh()
 
     afterNextRender(() => {
       const target = this.confirmButton_() ?? this.box_() ?? this.closeButton_()
@@ -133,19 +167,23 @@ export class OperatorWidgetComponent {
     // the undo button goes.
     let hadCard = false
     let wasUndone = false
+    let wasExpired = false
     effect(() => {
-      const count = this.chat.messages().length
+      const count = this.chat.jobs().length + this.chat.messages().length
       const card = this.chat.pending()
+      const isExpired = this.chat.isCardExpired()
       this.chat.links()
       const isUndone = !!this.chat.result()?.undone
-      const buttonGone = (hadCard && !card) || (isUndone && !wasUndone)
+      const buttonGone = (hadCard && !card) || (isUndone && !wasUndone) || (isExpired && !wasExpired)
       hadCard = !!card
       wasUndone = isUndone
+      wasExpired = isExpired
       if (!count && !card) return
       afterNextRender(
         () => {
           this.scrollToEnd_()
-          if (card) this.confirmButton_()?.nativeElement.focus()
+          const confirm = card ? this.confirmButton_() : undefined
+          if (confirm) confirm.nativeElement.focus()
           else if (buttonGone && document.activeElement === document.body) this.box_()?.nativeElement.focus()
         },
         { injector: this.injector_ }
@@ -176,7 +214,15 @@ export class OperatorWidgetComponent {
   }
 
   protected newChatDisabledWhy(): string | null {
-    return this.chat.messages().length ? null : this.translation_.translate('op_why_no_chat')
+    return this.chat.jobs().length ? null : this.translation_.translate('op_why_no_chat')
+  }
+
+  protected toggleJob(id: string): void {
+    this.expanded_.update((open) => {
+      const next = new Set(open)
+      if (!next.delete(id)) next.add(id)
+      return next
+    })
   }
 
   protected onEnter(event: Event): void {

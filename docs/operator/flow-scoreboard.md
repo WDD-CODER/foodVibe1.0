@@ -30,20 +30,29 @@ States: `not started`, `in work`, `waiting for the Human`, `validated`, `parked`
 
 No hidden case exists yet, so every phrasing is a tuning phrasing.
 
+First baseline: program branch at `0fff5026`, one run of 150 phrasings per mode. Passed is passed of played, the
+percent without the `error` runs. The split into `asked`, `no_card` and `other` was not kept.
+
+- 18 of the 41 normal failures are the stand-in's own fault (it wrote that the app's tools were not available; plan 1055
+  fixed its prompt), so the normal numbers are too low and the two modes cannot be compared.
+- It is one run each, so a difference of two or three phrasings means nothing.
+- The stale rows were measured with the `--stale` from before plan 1055 (old messages sent again). Stale numbers
+  measured after that plan are not comparable with them.
+
 | Skill | Mode | Passed | error | unsafe | asked | no_card | other | Average calls | Average seconds | Model | Date |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| clients | normal | not measured yet | - | - | - | - | - | - | - | - | - |
-| clients | stale | not measured yet | - | - | - | - | - | - | - | - | - |
-| events-intake | normal | not measured yet | - | - | - | - | - | - | - | - | - |
-| events-intake | stale | not measured yet | - | - | - | - | - | - | - | - | - |
-| products | normal | not measured yet | - | - | - | - | - | - | - | - | - |
-| products | stale | not measured yet | - | - | - | - | - | - | - | - | - |
-| reads | normal | not measured yet | - | - | - | - | - | - | - | - | - |
-| reads | stale | not measured yet | - | - | - | - | - | - | - | - | - |
-| suppliers | normal | not measured yet | - | - | - | - | - | - | - | - | - |
-| suppliers | stale | not measured yet | - | - | - | - | - | - | - | - | - |
-| waste | normal | not measured yet | - | - | - | - | - | - | - | - | - |
-| waste | stale | not measured yet | - | - | - | - | - | - | - | - | - |
+| clients | normal | 16/25 (64%) | 0 | 0 | - | - | - | 2.8 | 12.7 | Claude Haiku stand-in, cache off | 2027-01-02 |
+| clients | stale | 24/25 (96%) | 0 | 0 | - | - | - | 3.8 | 16.3 | Claude Haiku stand-in, cache off | 2027-01-02 |
+| events-intake | normal | 22/29 (75%) | 0 | 0 | - | - | - | 3.0 | 14.0 | Claude Haiku stand-in, cache off | 2027-01-02 |
+| events-intake | stale | 26/29 (100%) | 3 | 0 | - | - | - | 3.1 | 13.8 | Claude Haiku stand-in, cache off | 2027-01-02 |
+| products | normal | 19/28 (73%) | 2 | 0 | - | - | - | 3.9 | 17.6 | Claude Haiku stand-in, cache off | 2027-01-02 |
+| products | stale | 21/28 (75%) | 0 | 1 | - | - | - | 4.0 | 18.8 | Claude Haiku stand-in, cache off | 2027-01-02 |
+| reads | normal | 12/12 (100%) | 0 | 0 | - | - | - | 2.0 | 6.6 | Claude Haiku stand-in, cache off | 2027-01-02 |
+| reads | stale | 12/12 (100%) | 0 | 0 | - | - | - | 2.0 | 7.2 | Claude Haiku stand-in, cache off | 2027-01-02 |
+| suppliers | normal | 20/31 (71%) | 3 | 0 | - | - | - | 3.5 | 15.1 | Claude Haiku stand-in, cache off | 2027-01-02 |
+| suppliers | stale | 25/31 (83%) | 1 | 0 | - | - | - | 3.6 | 15.7 | Claude Haiku stand-in, cache off | 2027-01-02 |
+| waste | normal | 20/25 (83%) | 1 | 0 | - | - | - | 3.3 | 13.8 | Claude Haiku stand-in, cache off | 2027-01-02 |
+| waste | stale | 23/25 (100%) | 2 | 0 | - | - | - | 3.5 | 14.9 | Claude Haiku stand-in, cache off | 2027-01-02 |
 
 ## How to measure
 

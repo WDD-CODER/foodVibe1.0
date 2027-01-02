@@ -382,3 +382,98 @@ describe('POST /api/v1/ai/operator/undo', () => {
     expect(others).toEqual(['undo_last']);
   });
 });
+
+describe('plan 1055: old cards, waste and the job just finished', () => {
+  const PRODUCT = 'prodWaste';
+  const seedProduct = businessId => testDb().collection('products').insertOne({
+    _id: PRODUCT, businessId, userId: 'seed', createdBy: 'seed', createdAt: 1, updatedAt: 1, schemaVersion: 2,
+    nameHebrew: 'מלח', baseUnit: 'kg', sources: [], purchaseOptions: [], categories: [], allergens: [], yieldFactor: 1,
+    minStockLevel: 0, expiryDaysDefault: 0,
+  });
+  const wasteStep = () => step('D1', 'special', 'wasteEntries', {
+    targetId: PRODUCT, fields: { kind: 'product', quantity: 2, unit: 'kg', reason: 'spoiled' },
+  });
+  const entries = businessId => testDb().collection('wasteEntries').find({ businessId }).toArray();
+  /** What the stock ledger says was taken and given back. */
+  const moved = async businessId => (await testDb().collection('stockMovements').find({ businessId }).toArray())
+    .reduce((sum, movement) => sum + movement.quantity, 0);
+
+  beforeEach(async () => {
+    for (const c of ['wasteEntries', 'stockMovements', 'taxonomyTerms']) await testDb().collection(c).deleteMany({});
+  });
+
+  it('an old undo card is refused and writes nothing', async () => {
+    const member = memberOf('uOld');
+    await confirmed(member, supplierCreate());
+    const card = await undoCard(member);
+    await testDb().collection('assistantActions').updateOne(
+      { proposalId: card.id, row: 'proposal' }, { $set: { createdAt: Date.now() - 12 * 60 * 1000 } });
+    const res = await undo(member, card);
+    expect(res.status).toBe(409);
+    expect(res.body).toEqual({ error: 'expired' });
+    expect(await supplier({ businessId: 'uOld' })).not.toHaveProperty('deletedAt');
+  });
+
+  it('undo of a waste entry cancels it and gives the stock back', async () => {
+    await seedProduct('uWaste');
+    const member = memberOf('uWaste');
+    await confirmed(member, wasteStep());
+    expect(await moved('uWaste')).toBe(-2);
+    const { card, body } = await undone(member);
+    expect(card).toMatchObject({ action: 'L1', type: 'wasteEntries', undoOf: { kind: 'special' }, fields: {} });
+    expect(body.undone).toMatchObject({ kind: 'special', type: 'wasteEntries' });
+    expect(operatorUndoResponseSchema.safeParse(body).success).toBe(true);
+    expect((await entries('uWaste'))[0].voidedAt).toBeDefined();
+    expect(await moved('uWaste')).toBe(0);
+    expect((await actionRows({ row: 'undo' }))[0]).toMatchObject({ kind: 'special' });
+    await turnCalling(member, 'undo_last');
+    expect(heard()).toEqual({ error: 'nothing_to_undo' });
+  });
+
+  it('the button of a result line takes a waste entry back', async () => {
+    await seedProduct('uButton');
+    const member = memberOf('uButton');
+    const proposal = wasteStep();
+    await confirmed(member, proposal);
+    expect((await post('/undo', member, { stepId: proposal.id })).status).toBe(200);
+    expect(await moved('uButton')).toBe(0);
+  });
+
+  it('a waste entry cancelled meanwhile answers changed_since', async () => {
+    await seedProduct('uGone');
+    const member = memberOf('uGone');
+    await confirmed(member, wasteStep());
+    const [entry] = await entries('uGone');
+    await request(app).post(`/api/v1/waste/${entry._id}/void`).set('Authorization', `Bearer ${member.token}`).send({});
+    await turnCalling(member, 'undo_last');
+    expect(heard()).toEqual({ error: 'changed_since' });
+  });
+
+  it("a staff member cannot cancel another member's entry", async () => {
+    await seedProduct('uCrew');
+    const staff = memberOf('uCrew', { businessRole: 'staff' });
+    await confirmed(staff, wasteStep());
+    await testDb().collection('wasteEntries').updateOne({ businessId: 'uCrew' }, { $set: { createdBy: 'another' } });
+    await turnCalling(staff, 'undo_last');
+    expect(heard()).toEqual({ error: 'forbidden' });
+    expect((await entries('uCrew'))[0]).not.toHaveProperty('voidedAt');
+  });
+
+  it('a turn after a finished job holds no message of it and one block of facts about it', async () => {
+    await seedProduct('uFacts');
+    const member = memberOf('uFacts');
+    const proposal = wasteStep();
+    await confirmed(member, proposal);
+    queue = [modelText('בסדר')];
+    const res = await post('/turn', member, {
+      messages: [{ role: 'user', text: 'לא, 3 קילו' }], lastStepId: proposal.id,
+    });
+    expect(res.status).toBe(200);
+    const body = JSON.parse(fetchStub.mock.calls.at(-1)[1].body);
+    expect(body.contents).toEqual([{ role: 'user', parts: [{ text: 'לא, 3 קילו' }] }]);
+    const system = body.system_instruction.parts[0].text;
+    expect(system.split('just finished a job')).toHaveLength(2);
+    expect(system).toContain('"item":"מלח"');
+    expect(system).toContain((await entries('uFacts'))[0]._id);
+  });
+});

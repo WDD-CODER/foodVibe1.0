@@ -115,6 +115,7 @@
   border-block-start: 1px solid var(--border-default);
 }
 
+.op-jobs,
 .op-plan,
 .op-result {
   display: grid;
@@ -125,6 +126,24 @@
   padding: 0;
 
   list-style: none;
+}
+
+/* Plan 1055: a finished job is one line; opened, its messages stand under it. */
+.op-jobs {
+  gap: var(--space-2);
+}
+
+.op-job__line {
+  justify-content: flex-start;
+}
+
+.op-job__line,
+.op-job__line > span {
+  min-inline-size: 0;
+}
+
+.op-job[data-state='saved'] .op-job__line > lucide-icon {
+  color: var(--color-success);
 }
 
 .op-result {
@@ -165,7 +184,8 @@
   margin-inline-start: auto;
 }
 
-.op-step {
+.op-step,
+.op-job {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--space-2);

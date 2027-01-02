@@ -15,7 +15,7 @@ const { entityInfo } = require('../operator/registry');
 const actionLog = require('../operator/action-log');
 const { isSend } = require('../operator/special-actions');
 const { mayWrite } = require('./operator-write-tools');
-const { writeError, readTarget } = require('./operator-confirm');
+const { writeError, readTarget, isExpiredCard } = require('./operator-confirm');
 
 /** `row` is the policy row of each tool. */
 const UNDO_TOOLS = Object.freeze([
@@ -46,8 +46,12 @@ function undoDeclarations({ policy = defaultPolicy, user } = {}) {
 const decideRow = (policy, user, kind) =>
   policy.decide({ entity: 'assistantActions', kind, role: user?.businessRole });
 
+/** Plan 1055: a waste entry is the one special step the chat takes back. */
+const isWasteStep = step => step?.kind === 'special' && step.action === 'D1';
+
 /** Can this step be taken back at all? `{ inverse }` or `{ error, reason }`. */
 function inverseOf(step) {
+  if (isWasteStep(step)) return { inverse: 'void' };
   const inverse = INVERSE[step.kind];
   if (!inverse) return { error: 'cannot_undo', reason: 'not_supported' };
   if (inverse !== 'update' && !entityInfo(step.type)?.softDelete) return { error: 'cannot_undo', reason: 'no_trash' };
@@ -68,7 +72,9 @@ async function checkTarget({ api, user, step, inverse }) {
     kind: inverse === 'restore' ? 'restore' : 'update', type: step.type, targetId: step.targetId,
   });
   if (failed) return { status, error: failed.error === 'not_found' ? 'changed_since' : failed.error };
-  if ((item.updatedAt ?? 0) !== (step.updatedAtAfter ?? 0)) return { status, error: 'changed_since' };
+  if ((item.updatedAt ?? 0) !== (step.updatedAtAfter ?? 0) || (inverse === 'void' && item.voidedAt !== undefined)) {
+    return { status, error: 'changed_since' };
+  }
   if (!mayWrite(user, inverse === 'update' ? 'edit' : 'delete', step.type, item)) return { status, error: 'forbidden' };
   if (inverse === 'update' && moneyFieldsChanged(step.type, item, { ...item, ...step.before })
     && !can(user, 'editMoney').ok) {
@@ -93,8 +99,8 @@ async function prepareUndo({ api, log, user, policy, now }) {
   const newest = await actionLog.newestStep({ user, log, now });
   if (newest?.unavailable) return { result: { error: 'unavailable' } };
   if (newest && isSend(newest)) return { step: newest, result: { error: 'cannot_undo', reason: 'sent' } };
-  // Plan 1027: nor past a waste entry or a stage move, which only their own pages take back.
-  if (newest?.kind === 'special') return { step: newest, result: { error: 'cannot_undo', reason: 'not_supported' } };
+  // Plan 1027: nor past a stage move or the cancelling of a waste entry, which the chat cannot take back.
+  if (newest?.kind === 'special' && !isWasteStep(newest)) return { step: newest, result: { error: 'cannot_undo', reason: 'not_supported' } };
   const step = await actionLog.lastUndoable({ user, log, now });
   if (!step) return { result: { error: 'nothing_to_undo' } };
   if (step.unavailable) return { result: { error: 'unavailable' } };
@@ -163,6 +169,7 @@ const WRITERS = Object.freeze({
   trash: (writeApi, step) => writeApi.delete(itemPath(step)),
   restore: (writeApi, step) => writeApi.put(itemPath(step) + '/restore', {}),
   update: (writeApi, step) => writeApi.put(itemPath(step), step.before),
+  void: (writeApi, step) => writeApi.post('/waste/' + encodeURIComponent(step.targetId) + '/void', {}),
 });
 
 /** Every check again, then the write. `facts` collects what the log line may say. */
@@ -180,6 +187,8 @@ async function runUndo({ proposal, api, writeApi, user, log, policy, now, reques
   const card = await actionLog.proposalRow({ user, id, log });
   if (card?.unavailable) return { error: 'unavailable' };
   if (!card || card.action !== 'L1') return { error: 'not_found' };
+  // Plan 1055: a card that waited too long writes nothing. The undo button makes its own card.
+  if (isExpiredCard(card, now)) return { error: 'expired' };
   const used = await actionLog.markProposalUsed({ user, id, log, now });
   if (!used.ok) return { error: used.error };
 
@@ -203,16 +212,18 @@ async function runUndo({ proposal, api, writeApi, user, log, policy, now, reques
   const answer = await WRITERS[inverse](writeApi, step);
   facts.status = answer.status;
   if (answer.status !== 200) return { error: writeError(answer) };
-  const updatedAtAfter = inverse === 'update' ? answer.body?.updatedAt : target.item.updatedAt;
+  const updatedAtAfter = inverse === 'update' || inverse === 'void' ? answer.body?.updatedAt : target.item.updatedAt;
+  // Plan 1055: "void" is no kind of the log or of the answer: the undo of a waste entry stays `special`.
+  const kind = inverse === 'void' ? 'special' : inverse;
   const undoRowId = await actionLog.logUndo({
     user,
     step,
-    result: { proposalId: id, kind: inverse, status: answer.status, updatedAtAfter, ms: Date.now() - started },
+    result: { proposalId: id, kind, status: answer.status, updatedAtAfter, ms: Date.now() - started },
     requestId,
     log,
   });
   await actionLog.markUndone({ step, undoRowId, updatedAtAfter, log });
-  return { ok: true, undone: { kind: inverse, type: step.type, targetId: step.targetId, label: step.label } };
+  return { ok: true, undone: { kind, type: step.type, targetId: step.targetId, label: step.label } };
 }
 
 /** @returns `{ ok: true, undone }` or `{ ok: false, error }`. */

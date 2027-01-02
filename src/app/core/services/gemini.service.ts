@@ -36,6 +36,7 @@ import { INVOICE_FILE_MAX_BASE64, INVOICE_FILE_MIME_TYPES } from '@schemas/ai-in
 import type {
   OperatorConfirmResponse,
   OperatorPlan,
+  OperatorProposal,
   OperatorTurnResponse,
   OperatorUndoResponse
 } from '@schemas/ai-operator.schema'
@@ -293,12 +294,14 @@ export class GeminiService {
   /** Plan 1007: one turn of the operator assistant. No retry: a person presses it. Throws the HTTP error as it is. */
   async operatorTurn(
     messages: { role: 'user' | 'assistant'; text: string }[],
-    image?: OperatorImage
+    image?: OperatorImage,
+    lastStepId?: string
   ): Promise<OperatorTurnResponse> {
     const data = await firstValueFrom(
       this.http_.post<OperatorTurnResponse>(`${this.authBase_}${API.ai('operator/turn')}`, {
         messages,
         ...(image && { image }),
+        ...(lastStepId && { lastStepId }),
         ...this.modelParam_()
       })
     )
@@ -329,6 +332,13 @@ export class GeminiService {
   operatorUndo(stepId: string): Promise<OperatorUndoResponse> {
     return firstValueFrom(
       this.http_.post<OperatorUndoResponse>(`${this.authBase_}${API.ai('operator/undo')}`, { stepId })
+    )
+  }
+
+  /** Plan 1055: confirms the undo card a typed request prepared (no model call). */
+  operatorUndoCard(proposal: OperatorProposal): Promise<OperatorUndoResponse> {
+    return firstValueFrom(
+      this.http_.post<OperatorUndoResponse>(`${this.authBase_}${API.ai('operator/undo')}`, { proposal })
     )
   }
 

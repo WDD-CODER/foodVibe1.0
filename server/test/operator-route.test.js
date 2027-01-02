@@ -293,3 +293,27 @@ describe('POST /api/v1/ai/operator/turn', () => {
     expect(sent).toHaveLength(0);
   });
 });
+
+describe('plan 1055: a turn holds one job', () => {
+  const send = (count, extra = {}) => request(app).post('/api/v1/ai/operator/turn')
+    .set('Authorization', `Bearer ${signTestToken({ userId: `op${++userSeq}`, businessId: 'bJob' })}`)
+    .send({
+      messages: Array.from({ length: count }, (_, at) => ({ role: (count - at) % 2 ? 'user' : 'assistant', text: 'א' })),
+      ...extra,
+    });
+
+  it('12 messages pass and 13 answer 400', async () => {
+    queue = [modelText('כן')];
+    expect((await send(12)).status).toBe(200);
+    const over = await send(13);
+    expect(over.status).toBe(400);
+    expect(sent).toHaveLength(1);
+  });
+
+  it('an unknown lastStepId adds nothing and is no error, a malformed one is refused', async () => {
+    queue = [modelText('כן')];
+    expect((await send(1, { lastStepId: 'nothing-of-mine' })).status).toBe(200);
+    expect(sent[0].system_instruction.parts[0].text).not.toContain('just finished a job');
+    expect((await send(1, { lastStepId: 'x' })).status).toBe(400);
+  });
+});

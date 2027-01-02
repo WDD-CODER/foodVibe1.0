@@ -15,6 +15,7 @@ export class StandinError extends Error {
 const CLOSING = [
   'Answer only with the JSON of the schema.',
   'Call a tool only when it is needed, and never invent a tool.',
+  'Every listed tool is available: call it by putting it in `calls`. A text alone ends the turn.',
   "Answer in the user's language.",
 ].join(' ')
 

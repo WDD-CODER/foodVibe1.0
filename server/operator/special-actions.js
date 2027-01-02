@@ -220,6 +220,25 @@ const waste = {
   request: ({ targetId, fields }) => ({ method: 'post', path: '/waste', body: { itemId: targetId, ...fields } }),
 };
 
+/** Plan 1055: what the card of a cancelling shows of the stored entry. */
+const WASTE_SHOWN = Object.freeze(['kind', 'quantity', 'unit', 'reason', 'note']);
+
+/** Plan 1055: cancels a recorded waste entry by the app's own route; its stock goes back. */
+const wasteVoid = {
+  type: 'wasteEntries',
+  fieldsSchema: z.strictObject({}),
+  allowed: (user, doc) => can(user, 'delete', withDoc('wasteEntries', doc)).ok,
+  async prepare({ api, args: { targetId, fields }, user }) {
+    const { body: entry, failed } = await readDoc(api, '/data/wasteEntries/' + targetId);
+    if (failed) return failed;
+    if (!wasteVoid.allowed(user, entry)) return no('forbidden');
+    if (entry.voidedAt !== undefined) return no('already_voided');
+    const before = Object.fromEntries(WASTE_SHOWN.filter(key => entry[key] !== undefined).map(key => [key, entry[key]]));
+    return { ok: true, fields, label: labelOf(entry.itemName), before, baseUpdatedAt: entry.updatedAt ?? 0 };
+  },
+  request: ({ targetId }) => ({ method: 'post', path: `/waste/${targetId}/void`, body: {} }),
+};
+
 /** The stages a move by the server alone is whole in: from "הזמנות" on, the browser adds a planning snapshot. */
 const MOVABLE_STAGES = Object.freeze(['inquiry', 'quote_sent', 'deposit_paid', 'not_closed']);
 
@@ -261,7 +280,7 @@ const stage = {
 };
 
 /** Plan 1027: what the app's own route writes; nothing leaves the business. */
-const RECORD_ACTIONS = Object.freeze({ D1: waste, E3: stage });
+const RECORD_ACTIONS = Object.freeze({ D1: waste, 'D1.void': wasteVoid, E3: stage });
 const SPECIAL_ACTIONS = Object.freeze({ ...SEND_ACTIONS, ...RECORD_ACTIONS });
 
 /** Is this proposal (or log row) one of the sends? */
@@ -288,6 +307,7 @@ const AT_CONFIRM = Object.freeze({
   already_there: 'changed_since',
   use_page: 'changed_since',
   already_sent: 'changed_since',
+  already_voided: 'changed_since',
   conversation_closed: 'conflict',
   test_only: 'not_live',
   bad_status: 'conflict',

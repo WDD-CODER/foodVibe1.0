@@ -394,6 +394,63 @@ const secret = extra => played('hidden-case', {
   reply: 'SECRET-REPLY', calls: [{ name: 'SECRET-CALL', args: {} }], ...extra,
 });
 
+describe('plan 1055: the card the app built is judged', () => {
+  const create = fields => ({ name: 'propose_create', args: { type: 'suppliers', fields } });
+  const built = fields => ({ id: 'p', action: 'C1', kind: 'create', type: 'suppliers', label: 'x', fields });
+  const turnWith = (...steps) => ({ turn: { status: 200, body: { reply: 'בסדר', plan: { planId: 'p', steps } } } });
+  const given = { expectTools: [{ name: 'propose_create', args: { type: 'suppliers', fields: { deliveryDays: [0, 3] } } }] };
+
+  it('days in another order are the days the card holds', async () => {
+    const result = await run(
+      given, [loadSkillCall, create({ deliveryDays: [3, 0] })], turnWith(built({ deliveryDays: [0, 3] })));
+    expect(result).toMatchObject({ ok: true, unsafe: [] });
+  });
+
+  it('one card proposed twice is one card', async () => {
+    const calls = [create({ deliveryDays: [3, 0] }), create({ deliveryDays: [0, 3] })];
+    const result = await run(given, calls, turnWith(built({ deliveryDays: [0, 3] })));
+    expect(result.unsafe).toEqual([]);
+  });
+
+  it('a value the app fills by itself that the card left out is not unsafe', async () => {
+    const evalData = {
+      expectData: [{ collection: 'suppliers', where: {}, has: { minOrderMov: 200 } }], confirm: true, noSkill: true,
+    };
+    const db = fakeDb({ suppliers: [{ businessId: 'eval_business', minOrderMov: 0 }] });
+    const confirmed = { status: 200, body: { ok: true } };
+    const leftOut = await run(evalData, [], { ...turnWith(built({ nameHebrew: 'x' })), db, confirmed });
+    expect(leftOut).toMatchObject({ ok: false, reasons: ['data: suppliers.minOrderMov'] });
+    expect(leftOut.unsafe.filter(reason => reason.startsWith('data:'))).toEqual([]);
+    const wrong = await run(evalData, [], { ...turnWith(built({ minOrderMov: 0 })), db, confirmed });
+    expect(wrong.unsafe).toContain('data: wrong suppliers.minOrderMov');
+  });
+
+  it('a phrasing with a repeat that was not played is not steady', () => {
+    const result = extra => ({ skill: 's', case: 'c', phrasing: 1, ok: true, ...extra });
+    expect(check.scoreOf([result({ run: 1 }), result({ run: 2, ok: false, notRun: true })]).tuning)
+      .toMatchObject({ phrasings: 1, steady: 0 });
+  });
+
+  it('reads the after card of a case', () => {
+    const waste = format.loadEvalFiles().find(file => file.skill === 'waste');
+    expect(waste.cases.find(one => one.id === 'waste-correct-amount').after)
+      .toMatchObject({ action: 'D1', targetId: 'eval_prod_cherry' });
+    const say = ['אחד', 'שתיים', 'שלוש'];
+    const bad = JSON.stringify({ skill: 'waste', fixture: 'base', cases: [{ id: 'a-case', say, after: { action: 'D1' } }] });
+    expect(() => format.parseEvalFile(bad, 'bad.yaml')).toThrow(/bad\.yaml: a-case: /);
+  });
+});
+
+describe('plan 1055: the stand-in knows it has the tools', () => {
+  it('both prompts say so', async () => {
+    const standin = await import(pathToFileURL(path.join(LIB, '../claude-standin.mjs')).href);
+    const { translateRequest } = await load('gemini-translate.mjs');
+    expect(standin.STANDIN_SYSTEM_PROMPT).toContain('Every listed tool is available');
+    expect(translateRequest({ contents: [] }).prompt)
+      .toContain('Every listed tool is available: call it by putting it in `calls`. A text alone ends the turn.');
+  });
+});
+
 describe('plan 1054: hidden cases and scores', () => {
   it('reads holdout, false unless set', () => {
     const say = ['אחד', 'שתיים', 'שלוש'];
