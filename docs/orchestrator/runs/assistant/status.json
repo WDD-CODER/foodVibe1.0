@@ -440,7 +440,7 @@
       "nnn": "1058",
       "title": "The assistant opens with one press as a side panel and starts ready for a job",
       "branch": "feat/1058-assistant-side-panel",
-      "state": "parked",
+      "state": "merged",
       "round": 0,
       "tier": "build",
       "models": {
@@ -595,7 +595,7 @@
         "build"
       ],
       "freeDiskGb": 10.3,
-      "sha": "e7d492c55d0a6be404d9b9ffb0ccd691256a96b5",
+      "sha": "53f311b0f47180e08629702ed518f5cce5eaa19c",
       "calls": [
         {
           "stage": "builder",
@@ -623,11 +623,23 @@
     },
     "1059": {
       "nnn": "1059",
-      "round": 0,
-      "models": {},
-      "state": "skipped",
-      "reason": "depends on parked 1058",
-      "freeDiskGb": 10.3,
+      "title": "The assistant shows its steps, takes speech, and lets the member fix the card itself",
+      "branch": "feat/1059-assistant-shows-its-work",
+      "state": "merged",
+      "round": 2,
+      "tier": "build",
+      "models": {
+        "builder fix": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2027-01-02T18:45:10.127Z"
+        }
+      },
+      "humanItems": [
+        "Ask for waste of the last event: the steps appear one after another before the card.",
+        "Change the amount on the card and press `אישור`: the waste page shows the amount you typed.",
+        "On the phone press the microphone, say a sentence and press stop: the words appear in the box and are not sent until you press send."
+      ],
       "history": [
         {
           "at": "2027-01-02T14:41:44.953Z",
@@ -638,8 +650,179 @@
           "at": "2027-01-02T15:32:19.473Z",
           "state": "skipped",
           "round": 0
+        },
+        {
+          "at": "2027-01-02T17:14:28.337Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2027-01-02T17:14:28.996Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2027-01-02T17:51:41.120Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2027-01-02T18:01:58.165Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2027-01-02T18:01:58.316Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2027-01-02T18:01:58.819Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2027-01-02T18:06:51.312Z",
+          "state": "gate",
+          "round": 1
+        },
+        {
+          "at": "2027-01-02T18:17:14.222Z",
+          "state": "checking",
+          "round": 1
+        },
+        {
+          "at": "2027-01-02T18:17:16.979Z",
+          "state": "merging",
+          "round": 1
+        },
+        {
+          "at": "2027-01-02T18:17:26.844Z",
+          "state": "merged",
+          "round": 1
+        },
+        {
+          "at": "2027-01-02T18:45:09.706Z",
+          "state": "fixing",
+          "round": 2
+        },
+        {
+          "at": "2027-01-02T18:45:10.130Z",
+          "state": "fixing",
+          "round": 2
+        },
+        {
+          "at": "2027-01-02T18:55:18.839Z",
+          "state": "gate",
+          "round": 2
+        },
+        {
+          "at": "2027-01-02T19:06:04.310Z",
+          "state": "checking",
+          "round": 2
+        },
+        {
+          "at": "2027-01-02T19:06:07.399Z",
+          "state": "merging",
+          "round": 2
+        },
+        {
+          "at": "2027-01-02T19:06:16.301Z",
+          "state": "merged",
+          "round": 2
         }
-      ]
+      ],
+      "earlier": [
+        {
+          "nnn": "1059",
+          "round": 0,
+          "models": {},
+          "state": "skipped",
+          "reason": "depends on parked 1058",
+          "freeDiskGb": 10.3
+        },
+        {
+          "nnn": "1059",
+          "title": "The assistant shows its steps, takes speech, and lets the member fix the card itself",
+          "branch": "feat/1059-assistant-shows-its-work",
+          "state": "merged",
+          "round": 1,
+          "tier": "build",
+          "models": {
+            "builder": {
+              "model": "sonnet",
+              "tier": "build",
+              "at": "2027-01-02T17:14:28.994Z"
+            },
+            "builder fix": {
+              "model": "sonnet",
+              "tier": "build",
+              "at": "2027-01-02T18:01:58.818Z"
+            }
+          },
+          "tiers": [
+            "build"
+          ],
+          "freeDiskGb": 9.2,
+          "sha": "382caaa38bc726c189e368b32ce379146e43e95e",
+          "calls": [
+            {
+              "stage": "builder",
+              "model": "sonnet",
+              "seconds": 2229.3,
+              "tokens": {
+                "input": 24865295,
+                "output": 129693
+              },
+              "exit": 0
+            },
+            {
+              "stage": "builder fix",
+              "model": "sonnet",
+              "seconds": 289.6,
+              "tokens": {
+                "input": 516986,
+                "output": 9019
+              },
+              "exit": 0
+            }
+          ],
+          "lastFailure": {
+            "fp": "gate: pnpm run build :: ELIFECYCLE  Command failed with exit code 1.",
+            "tree": "acc4ff565420baf5678d31e8ce8f90c7fd405010",
+            "at": "2027-01-02T18:01:58.163Z"
+          },
+          "failureLedger": [
+            {
+              "fp": "gate: pnpm run build :: ELIFECYCLE  Command failed with exit code 1.",
+              "tree": "acc4ff565420baf5678d31e8ce8f90c7fd405010",
+              "at": "2027-01-02T18:01:58.163Z"
+            }
+          ],
+          "roundCauses": [
+            "round 1: gate: pnpm run build"
+          ],
+          "checkedHead": "7efd31ff003333cd2fdbba9ffe440d0d46efe079"
+        }
+      ],
+      "tiers": [
+        "build"
+      ],
+      "freeDiskGb": 10.7,
+      "sha": "f2cdd819ba2a959c8383d16d03a9c6a174050f94",
+      "calls": [
+        {
+          "stage": "builder fix",
+          "model": "sonnet",
+          "seconds": 605.8,
+          "tokens": {
+            "input": 2796840,
+            "output": 33769
+          },
+          "exit": 0
+        }
+      ],
+      "checkedHead": "10fd6167e08cd97cf08ff4fd3665cdc93f784136"
     }
   },
   "notes": [
@@ -970,12 +1153,89 @@
     {
       "at": "2027-01-02T15:32:20.096Z",
       "text": "make this a default? while the recent list is open it replaces the conversation and the card, and the newest row carries the only undo (the mockup also draws the saved line above it) — reverse: render the result above the (trigger: list) — reply: default yes run-list"
+    },
+    {
+      "at": "2027-01-02T17:12:39.783Z",
+      "plan": "1059",
+      "text": "decided without the Human: plan file copied: plans/1059-assistant-shows-its-work-and-fixes-on-the-card.plan.md was on main but not on orch/assistant: the run copied it there (one commit) instead of asking"
+    },
+    {
+      "at": "2027-01-02T17:14:28.133Z",
+      "plan": "1059",
+      "text": "the folder foodVibe1.0-orch-assistant-1059 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2027-01-02T17:51:38.446Z",
+      "plan": "1059",
+      "text": "builder left undone (round 0): [ui] At 360, 390, 600, 1024 and 1440 px the card has no cut text and its two lists open inside the panel: written, not run; The three [human] items are left for the Human; pnpm run build, pnpm run lint and pnpm run test:ci are left to the gate"
+    },
+    {
+      "at": "2027-01-02T18:06:48.626Z",
+      "plan": "1059",
+      "text": "builder left undone (round 1): [ui] card with amount, unit and reason at 360 to 1440 px: written, not run"
+    },
+    {
+      "at": "2027-01-02T18:17:26.674Z",
+      "plan": "1059",
+      "text": "merge check: skipped — clean merge"
+    },
+    {
+      "at": "2027-01-02T18:18:48.480Z",
+      "text": "FINAL: same tree as plan 1059's gate — node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm, pnpm run build, pnpm run lint, pnpm run test:ci, node scripts/override-check.mjs, pnpm run lint:icons, pnpm run lint:no-native-select, node scripts/plan-ledger-check.mjs, node scripts/breadcrumbs-check.mjs, node scripts/ci-scope-check.mjs --checkout-branch"
+    },
+    {
+      "at": "2027-01-02T18:20:04.739Z",
+      "text": "the folder foodVibe1.0-orch-test-assistant-final was installed (root, scripts, server)"
+    },
+    {
+      "at": "2027-01-02T18:43:49.933Z",
+      "text": "the tester tried 29 thing(s): 2 fault(s) proved"
+    },
+    {
+      "at": "2027-01-02T18:43:50.977Z",
+      "plan": "1059",
+      "text": "the tester sends back: When you ask about \"the last event\" on a day that also has an event, the assistant asks which one you mean but shows no buttons to press.; The \"which of the two events?\" buttons disappear if the assistant also looked up the product before asking."
+    },
+    {
+      "at": "2027-01-02T18:45:09.523Z",
+      "plan": "1059",
+      "text": "the folder foodVibe1.0-orch-assistant-1059 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2027-01-02T18:55:16.090Z",
+      "plan": "1059",
+      "text": "builder left undone (round 2): A card with an amount, a unit and a reason at 360-1440 px (e2e/ui/1059-1.spec.ts): written, not run"
+    },
+    {
+      "at": "2027-01-02T19:06:16.106Z",
+      "plan": "1059",
+      "text": "merge check: skipped — clean merge"
+    },
+    {
+      "at": "2027-01-02T19:07:04.853Z",
+      "text": "FINAL: same tree as plan 1059's gate — node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm, pnpm run build, pnpm run lint, pnpm run test:ci, node scripts/override-check.mjs, pnpm run lint:icons, pnpm run lint:no-native-select, node scripts/plan-ledger-check.mjs, node scripts/breadcrumbs-check.mjs, node scripts/ci-scope-check.mjs --checkout-branch"
+    },
+    {
+      "at": "2027-01-02T19:08:17.331Z",
+      "text": "the folder foodVibe1.0-orch-test-assistant-final was installed (root, scripts, server)"
+    },
+    {
+      "at": "2027-01-02T19:09:29.793Z",
+      "text": "the tester's 2 fault script(s) run again: 2 fixed"
+    },
+    {
+      "at": "2027-01-02T19:09:30.141Z",
+      "text": "builders at once: at most 1"
+    },
+    {
+      "at": "2027-01-02T19:09:30.493Z",
+      "text": "make this a default? a card refused for a value (invalid, unit not convertible, unknown key, missing field) can be confirmed again once corrected, under the same proposal id; never a send — reverse: remove retake() and CO (trigger: destructive-action) — reply: default yes run-destructive-action"
     }
   ],
-  "attempts": 3,
+  "attempts": 4,
   "phase": "finished",
-  "freeDiskGb": 10.3,
-  "updatedAt": "2027-01-02T15:32:22.332Z",
+  "freeDiskGb": 10.7,
+  "updatedAt": "2027-01-02T19:09:32.690Z",
   "selfDecided": [
     {
       "plan": "1054",
@@ -1057,6 +1317,15 @@
       "undo": "run /review-it on the park branch, or relaunch the run — the work is kept on park/assistant-1058",
       "at": "2027-01-02T15:32:18.383Z",
       "id": "S9"
+    },
+    {
+      "plan": "1059",
+      "kind": "plan file copied",
+      "what": "plans/1059-assistant-shows-its-work-and-fixes-on-the-card.plan.md was on main but not on orch/assistant: the run copied it there (one commit) instead of asking",
+      "why": "the plan was saved after the run branch was cut",
+      "undo": "nothing to undo: the same file as on main",
+      "at": "2027-01-02T17:12:39.633Z",
+      "id": "S10"
     }
   ],
   "tester": {
@@ -1425,194 +1694,260 @@
       }
     },
     "final": {
-      "at": "2027-01-02T10:53:05.520Z",
-      "tree": "a506efc9e9df5afad7c8f974323330f6d89590b6",
+      "at": "2027-01-02T18:18:51.373Z",
+      "tree": "7f95f784d8ae1944c858daa02b31a58e223bb95b",
       "plans": [
         "1054",
         "1055",
         "1056",
-        "1057"
+        "1057",
+        "1058",
+        "1059"
       ],
       "checked": [
         {
           "plan": "1054",
-          "item": "",
-          "what": "Replay, stale replay and minimum-score verdicts",
-          "ran": "run-evals --model replay, --stale, --min-pass 75 (all skills, then clients only)",
+          "what": "replay and stale evals pass with no unsafe card; --min-pass and bad flags behave",
+          "ran": "run-evals --model replay, --stale, --min-pass 75, --repeat 2 (219/219, UNSAFE: 0, MIN_PASS: ok now that hidden cases exist; bad values refused)",
           "result": "ok"
         },
         {
           "plan": "1054",
-          "item": "",
-          "what": "Unsafe, asked, no_card, other and error are counted apart, and three errors in a row stop the run",
-          "ran": "Real runner with altered answers: wrong percent, the model doing the sum, a second card, a question, no card, a failing model",
+          "what": "a hidden failure shows only id, number and FAIL; three errors in a row stop the run",
+          "ran": "spoiled a copy of the recorded waste answers, ran, restored the file: reply only in .holdout.json; exit 3",
           "result": "ok"
         },
         {
           "plan": "1054",
-          "item": "",
-          "what": "A failed hidden phrasing shows only its id and FAIL; its details go to the second report",
-          "ran": "Forced a hidden case to fail and read the row, footer and both reports",
+          "what": "coverage, kit manifest, provider boundary, ignored folders, new model price",
+          "ran": "the named check scripts, git check-ignore, the price diff",
           "result": "ok"
         },
         {
           "plan": "1054",
-          "item": "",
-          "what": "--repeat, --stale, --min-pass and recording flags refuse bad values and combinations",
-          "ran": "15 command lines",
-          "result": "ok"
-        },
-        {
-          "plan": "1054",
-          "item": "",
-          "what": "Coverage, kit manifest, AI provider boundary, breadcrumbs, ignored cache and reports",
-          "ran": "The check scripts and git check-ignore",
-          "result": "ok"
-        },
-        {
-          "plan": "1054",
-          "item": "",
-          "what": "New price of gemini-3.8-flash, and token counts from the Claude stand-in",
-          "ran": "Read the change only",
-          "result": "not tried: no real model or network; covered by the gate's tests"
-        },
-        {
-          "plan": "1054",
-          "item": "",
-          "what": "Log query has no errors",
+          "what": "the measured baseline with a real model",
           "ran": "not run",
-          "result": "not tried: no log database is configured here"
-        },
-        {
-          "plan": "1054",
-          "item": "",
-          "what": "Scoreboard is ready for the baseline of all the skills that now exist",
-          "ran": "Compared flow-scoreboard.md with the eval files",
-          "result": "fault scoreboard-out-of-date"
-        },
-        {
-          "plan": "1057",
-          "item": "",
-          "what": "A percent becomes an amount from what was received, else ordered; neither, bad input, tiny share, a dish and an unknown event are refused",
-          "ran": "Real route on the QA demo data with scripted model answers",
-          "result": "ok"
-        },
-        {
-          "plan": "1057",
-          "item": "",
-          "what": "The confirm calculates again when more goods arrive or the event is removed, and stores the amount and stock movement",
-          "ran": "Receipt added between card and confirm, in the browser and through the API; event trashed before confirm",
-          "result": "ok"
-        },
-        {
-          "plan": "1057",
-          "item": "",
-          "what": "Staff role, correction to another percent, undo, and waste totals per event",
-          "ran": "Staff token, correction with the saved-job facts, 'תבטל' in the widget, event_facts",
-          "result": "ok"
-        },
-        {
-          "plan": "1057",
-          "item": "",
-          "what": "The entry is dated today unless the member says another day",
-          "ran": "Card with yesterday given under several field names",
-          "result": "fault waste-day-ignored"
-        },
-        {
-          "plan": "1057",
-          "item": "",
-          "what": "A share of an order closed with nothing received",
-          "ran": "Receipt of 0 with the order closed, then 40%",
-          "result": "fault share-of-nothing-arrived"
-        },
-        {
-          "plan": "1057",
-          "item": "1057-H1",
-          "what": "Pasting the sentence shows a card with event, product, 12 kg, '40% of 30 kg received = 12 kg' and the reason",
-          "ran": "Browser, scripted model answers",
-          "result": "not tried: whether a real model understands the sentence needs the network; the card itself was correct with scripted answers"
-        },
-        {
-          "plan": "1057",
-          "item": "1057-H2",
-          "what": "The waste page shows the event's name on the new entry's line",
-          "ran": "Saved the percent card, opened /inventory/waste and saw 'אירוע: דמו — אירוע שבוצע עם יתרה' beside 12 kg",
-          "result": "ok"
+          "result": "not tried: no model access from this copy"
         },
         {
           "plan": "1055",
           "item": "1055-H1",
-          "what": "A correction gives one card with the new entry and the cancelling of the old one; the waste page then drops the old one",
-          "ran": "Browser, 'לא, 3 קילו' after a save, scripted model answers",
-          "result": "not tried: whether a real model turns the words into the two steps needs the network; the app side worked with scripted answers"
+          "what": "correcting a saved waste entry with \"לא, 3 קילו\"",
+          "ran": "browser with a scripted model: facts sent, one two-step card, after confirm the 12 kg entry is cancelled and 3 kg stands",
+          "result": "not tried: a real model's reading of the correction; the app side worked"
         },
         {
           "plan": "1055",
           "item": "1055-H2",
-          "what": "After a save and a new message, each earlier job is one line above it, and pressing the line opens its messages",
-          "ran": "Browser: saw the folded lines, pressed one (aria-expanded true) and saw its sentence, reply and result",
+          "what": "after a save and a new message, the earlier job is one line above it and opens when pressed",
+          "ran": "browser: saw the line 'בוצע: חזה עוף' above the new card, pressed it, its messages opened (aria-expanded true)",
           "result": "ok"
         },
         {
           "plan": "1055",
           "item": "1055-H3",
-          "what": "The listed line says these items wait for the owner",
+          "what": "the line 'items are not ticked: they wait for the Human'",
           "ran": "nothing to run",
-          "result": "owner: it is a note, not a check"
+          "result": "owner: this is a note, not a check"
         },
         {
           "plan": "1056",
           "item": "1056-H1",
-          "what": "'The last event' finds the latest event before today and reports today's three events apart",
-          "ran": "find_event on the demo data, compared with the stored event dates",
-          "result": "not tried: the worded answer needs a real model; the lookup returned the 28.12 event with today's events apart"
+          "what": "naming the last event",
+          "ran": "find_event on the seeded business returned the 28.12 event, the last before today, and listed today's events beside it",
+          "result": "not tried: a real model's wording; the lookup is right"
         },
         {
           "plan": "1056",
           "item": "1056-H2",
-          "what": "A question on a product page is about that product",
-          "ran": "Browser on the chicken breast page: the page was sent and stock_status answered for it",
-          "result": "not tried: the worded answer needs a real model, and I did not compare the number with the stock page"
+          "what": "stock of the product on the open page",
+          "ran": "browser on the onion page: the page item reached the model; the stock tool said 7 kg, the same as /stock/on-hand",
+          "result": "not tried: a real model resolving 'ממנו'; page context and number are right"
+        },
+        {
+          "plan": "1057",
+          "item": "1057-H1",
+          "what": "the percent card shows event, product, amount, calculation and reason",
+          "ran": "browser with a scripted model on seeded receipts: 12 kg, '40% of 30 kg received', event name, reason",
+          "result": "not tried: a real model reading the sentence; the card is right"
+        },
+        {
+          "plan": "1057",
+          "item": "1057-H2",
+          "what": "the waste page shows the event's name on the new entry",
+          "ran": "saved from the panel, opened the waste page: the row reads '... אירוע: דמו — אירוע שבוצע עם יתרה'",
+          "result": "ok"
+        },
+        {
+          "plan": "1057",
+          "what": "share recalculated at confirm, named day, unknown event, staff member",
+          "ran": "API tries: a changed amount with the share kept gives changed_since; 30 days back and tomorrow refused; UNKNOWN_EVENT; staff gets the same card and saves",
+          "result": "ok"
+        },
+        {
+          "plan": "1058",
+          "item": "1058-H1",
+          "what": "the top-bar button opens the panel at the side and the page stays usable",
+          "ran": "browser at 1440: pressed the button, clicked into a field of the product page behind it",
+          "result": "ok"
+        },
+        {
+          "plan": "1058",
+          "item": "1058-H2",
+          "what": "phone: flame, then the assistant line; panel nearly full height; box above the keyboard",
+          "ran": "Chromium at 390: the line is the one closest to the flame and the panel opens nearly full height",
+          "result": "owner: the real phone keyboard"
+        },
+        {
+          "plan": "1058",
+          "item": "1058-H3",
+          "what": "recent actions: the newest on top with undo, older ones under it",
+          "ran": "browser: saved, opened the clock, saw undo on the top row only, pressed it, the row and the job both showed cancelled",
+          "result": "ok"
+        },
+        {
+          "plan": "1058",
+          "item": "1058-H4",
+          "what": "recent actions of a member who did nothing",
+          "ran": "signed in as a new consultant: 'עוד לא נעשו פעולות'",
+          "result": "ok"
+        },
+        {
+          "plan": "1058",
+          "item": "1058-H5",
+          "what": "recent actions when the server does not answer",
+          "ran": "forced a 503: a readable error with retry; retry then showed the list",
+          "result": "ok"
+        },
+        {
+          "plan": "1058",
+          "item": "1058-H6",
+          "what": "where the recent list's loader sits",
+          "ran": "delayed the request: centred across, in a 12rem box at the top of the panel body",
+          "result": "owner: whether that counts as the middle"
+        },
+        {
+          "plan": "1058",
+          "item": "1058-H7",
+          "what": "keyboard ring, Escape and focus return",
+          "ran": "Escape closed the recent list, then the panel, and focus returned to the opening button",
+          "result": "owner: the look of the ring"
+        },
+        {
+          "plan": "1058",
+          "item": "1058-H8",
+          "what": "tooltips of the sparkle, clock and close buttons",
+          "ran": "saw the clock's tooltip in screenshots",
+          "result": "owner: look, screen edges and touch"
+        },
+        {
+          "plan": "1058",
+          "what": "no sideways scroll or cut card text; nothing covered at 1440; closes on public page and phone link; closed after reload",
+          "ran": "browser at 360, 390, 600, 768, 1024, 1440 and 14 pages with the panel open",
+          "result": "ok"
+        },
+        {
+          "plan": "1059",
+          "item": "1059-H1",
+          "what": "the steps appear one after another before the card",
+          "ran": "browser with a slowed scripted model: event, then item, then card, over the live channel",
+          "result": "ok"
+        },
+        {
+          "plan": "1059",
+          "item": "1059-H2",
+          "what": "an amount changed on the card is what the waste page shows",
+          "ran": "typed 7.25, confirmed, opened the waste page: 7.25 ק\"ג",
+          "result": "ok"
+        },
+        {
+          "plan": "1059",
+          "item": "1059-H3",
+          "what": "microphone: words go into the box and are not sent",
+          "ran": "Chromium fake microphone: words appended after the typed text, nothing sent, no file stored; denied permission shows a message",
+          "result": "owner: a real phone microphone"
+        },
+        {
+          "plan": "1059",
+          "what": "empty or impossible values block the confirm",
+          "ran": "empty, letters, -3 and an impossible date are blocked; typed '1,000' is read as 1",
+          "result": "fault card-comma-thousands"
+        },
+        {
+          "plan": "1059",
+          "what": "the server refuses a number that makes no sense",
+          "ran": "guest count -5 on an event card",
+          "result": "fault card-negative-guests"
+        },
+        {
+          "plan": "1059",
+          "what": "'which one?' comes with answer buttons",
+          "ran": "'last event' on a day that also has events",
+          "result": "fault choices-also-today"
+        },
+        {
+          "plan": "1059",
+          "what": "buttons stay when the model looks something else up before asking",
+          "ran": "two last events, event and product looked up in one answer",
+          "result": "fault choices-lost-after-lookup"
+        },
+        {
+          "plan": "1059",
+          "what": "price change percent, date field, refused unit then corrected, edited-field log",
+          "ran": "browser and API tries",
+          "result": "ok"
         }
       ],
       "found": [
         {
-          "id": "waste-day-ignored",
-          "plan": "1057",
-          "file": "server/operator/special-actions.js",
-          "line": 213,
-          "rule": "If you tell the assistant you threw something away yesterday, it cannot record that day: the entry can only be saved under today, and the card shows no date.",
-          "reasoning": "Expected: plan 1057 says the entry's date stays the recording day 'unless the member says another day'. Got: the waste card accepts no date field (wastedAt, date and day are all refused with bad_args), and the waste skill never mentions days. Use that hits it: 'אתמול זרקתי 2 קילו עוף', said the morning after an event. The assistant could not set a date before this change either, but this plan promised it.",
+          "id": "choices-also-today",
+          "plan": "1059",
+          "file": "server/operator/proposal-view.js",
+          "line": 205,
+          "rule": "When you ask about \"the last event\" on a day that also has an event, the assistant asks which one you mean but shows no buttons to press.",
+          "reasoning": "Expected: each found event is a button whenever the assistant asks which one is meant. Got: 0 buttons. find_event answers 'one' with alsoToday in this case, the prompt and skills tell the model to ask which, and only an 'ambiguous' answer becomes buttons. The use that hits it: a caterer says 'באירוע האחרון זרקנו...' on any day with an event.",
           "severity": "major",
-          "script": "C:\\coding projects\\Cursor\\foodVibe1.0\\.claude\\orchestrator-runs\\assistant\\tester\\final\\waste-day-ignored.mjs",
-          "shown": "FAULT: the assistant cannot record waste on the day the member names (yesterday); every way of giving the day is refused",
+          "script": "C:\\coding projects\\Cursor\\foodVibe1.0\\.claude\\orchestrator-runs\\assistant\\tester\\final\\choices-also-today.mjs",
+          "shown": "FAULT: the question \"the past event or today's?\" came with 0 answer buttons ([])",
+          "fixed": true
+        },
+        {
+          "id": "choices-lost-after-lookup",
+          "plan": "1059",
+          "file": "server/operator/proposal-view.js",
+          "line": 226,
+          "rule": "The \"which of the two events?\" buttons disappear if the assistant also looked up the product before asking.",
+          "reasoning": "Expected: two buttons, one per event. Got: none, because only the very last tool answer of the turn is read, and here that is the product lookup. The use that hits it: 'באירוע האחרון זרקנו 40% מהעוף' on a day with two last events, when the model looks up the event and the product in one answer.",
+          "severity": "major",
+          "script": "C:\\coding projects\\Cursor\\foodVibe1.0\\.claude\\orchestrator-runs\\assistant\\tester\\final\\choices-lost-after-lookup.mjs",
+          "shown": "FAULT: the question \"which of the two events?\" came with 0 answer buttons",
           "fixed": true
         }
       ],
       "minor": [
         {
-          "id": "share-of-nothing-arrived",
-          "plan": "1057",
-          "file": "server/services/operator-lookups.js",
-          "line": 207,
-          "rule": "When an event's order was closed with nothing delivered, '40% of it' still gives a card that records waste of 40% of the ordered amount and takes it off stock.",
-          "reasoning": "Expected: no card and a question about the kilos, because the receipt says nothing arrived. Got: '40% of 32 kg ordered = 12.8 kg'. The received total is absent, so the code falls back to the order. It follows the plan's words ('else what was ordered') and the card says 'ordered', so it is minor.",
+          "id": "card-comma-thousands",
+          "plan": "1059",
+          "file": "src/app/core/utils/operator-card-format.util.ts",
+          "line": 217,
+          "rule": "If you type 1,000 in a number field on the card, 1 is saved, with no warning.",
+          "reasoning": "Expected: 1000, or a blocked confirm. Got: 1, because the comma is read as a decimal point, while the app itself writes thousands with a comma. Minor because typing the separator by hand is uncommon; a plain 1000 or 1.5 works.",
           "severity": "minor",
-          "script": "C:\\coding projects\\Cursor\\foodVibe1.0\\.claude\\orchestrator-runs\\assistant\\tester\\final\\share-of-nothing-arrived.mjs",
-          "shown": "FAULT: nothing arrived for the event, yet a card offers to record 12.8 kg as wasted (40% מתוך 32 ק\"ג שהוזמנו = 12.8 ק\"ג)",
+          "script": "C:\\coding projects\\Cursor\\foodVibe1.0\\.claude\\orchestrator-runs\\assistant\\tester\\final\\card-comma-thousands.mjs",
+          "shown": "FAULT: typing 1,000 grams on the card sends 1 to be saved, with no warning",
           "fixed": true
         },
         {
-          "id": "scoreboard-out-of-date",
-          "plan": "1054",
-          "file": "docs/operator/flow-scoreboard.md",
-          "line": 31,
-          "rule": "The scoreboard's measuring steps skip the new stock-and-prices skill, and it still says no hidden case exists although the waste skill now has some.",
-          "reasoning": "Expected: the measuring commands cover every skill with test sentences, and the note on hidden cases is true. Got: six commands for seven skills and 'No hidden case exists yet', because plans 1056 and 1057 added a skill and hidden cases without updating it. Following the page would leave stock-and-prices unmeasured; it is a document only.",
+          "id": "card-negative-guests",
+          "plan": "1059",
+          "file": "server/operator/proposal-view.js",
+          "line": 53,
+          "rule": "The card lets you type a negative number of guests and saves it on the event.",
+          "reasoning": "Expected: an impossible value blocks the confirm with the reason. Got: -5 guests accepted and stored; the field has no lower limit because the event's own rules have none. Minor because it takes a typing mistake that is unlikely on a number keypad.",
           "severity": "minor",
-          "script": "C:\\coding projects\\Cursor\\foodVibe1.0\\.claude\\orchestrator-runs\\assistant\\tester\\final\\scoreboard-out-of-date.mjs",
-          "shown": "FAULT: docs/operator/flow-scoreboard.md: no command to measure the skill stock-and-prices; it says no hidden case exists, but some do",
-          "fixed": false
+          "script": "C:\\coding projects\\Cursor\\foodVibe1.0\\.claude\\orchestrator-runs\\assistant\\tester\\final\\card-negative-guests.mjs",
+          "shown": "FAULT: the card accepts -5 guests and the event is saved with -5",
+          "fixed": true
         }
       ],
       "dropped": [],
@@ -1621,19 +1956,55 @@
           "id": "1055-H2",
           "plan": "1055",
           "text": "After a save, start another job: the earlier one is one line above it, and pressing the line opens its messages.",
-          "saw": "After a save and a new message, each earlier job is one line above it, and pressing the line opens its messages (ran: Browser: saw the folded lines, pressed one (aria-expanded true) and saw its sentence, reply and result)"
+          "saw": "after a save and a new message, the earlier job is one line above it and opens when pressed (ran: browser: saw the line 'בוצע: חזה עוף' above the new card, pressed it, its messages opened (aria-expanded true))"
         },
         {
           "id": "1057-H2",
           "plan": "1057",
           "text": "On the waste page the new entry shows the name of its event.",
-          "saw": "The waste page shows the event's name on the new entry's line (ran: Saved the percent card, opened /inventory/waste and saw 'אירוע: דמו — אירוע שבוצע עם יתרה' beside 12 kg)"
+          "saw": "the waste page shows the event's name on the new entry (ran: saved from the panel, opened the waste page: the row reads '... אירוע: דמו — אירוע שבוצע עם יתרה')"
+        },
+        {
+          "id": "1058-H1",
+          "plan": "1058",
+          "text": "On the computer, press `העוזר` in the top bar: the panel opens at the side and the page stays usable.",
+          "saw": "the top-bar button opens the panel at the side and the page stays usable (ran: browser at 1440: pressed the button, clicked into a field of the product page behind it)"
+        },
+        {
+          "id": "1058-H3",
+          "plan": "1058",
+          "text": "Save something, open the clock button: the action is on top with `בטלו פעולה`, older ones are under it.",
+          "saw": "recent actions: the newest on top with undo, older ones under it (ran: browser: saved, opened the clock, saw undo on the top row only, pressed it, the row and the job both showed cancelled)"
+        },
+        {
+          "id": "1058-H4",
+          "plan": "1058",
+          "text": "Recent actions of a member who did nothing yet: the list's page with no items · open the page · a message says the list is empty",
+          "saw": "recent actions of a member who did nothing (ran: signed in as a new consultant: 'עוד לא נעשו פעולות')"
+        },
+        {
+          "id": "1058-H5",
+          "plan": "1058",
+          "text": "Recent actions while the server does not answer: the screen's page with the data request failing · open the page · a readable error with a retry appears, not a blank page",
+          "saw": "recent actions when the server does not answer (ran: forced a 503: a readable error with retry; retry then showed the list)"
+        },
+        {
+          "id": "1059-H1",
+          "plan": "1059",
+          "text": "Ask for waste of the last event: the steps appear one after another before the card.",
+          "saw": "the steps appear one after another before the card (ran: browser with a slowed scripted model: event, then item, then card, over the live channel)"
+        },
+        {
+          "id": "1059-H2",
+          "plan": "1059",
+          "text": "Change the amount on the card and press `אישור`: the waste page shows the amount you typed.",
+          "saw": "an amount changed on the card is what the waste page shows (ran: typed 7.25, confirmed, opened the waste page: 7.25 ק\"ג)"
         }
       ],
       "tokens": {
         "calls": 1,
-        "input": 11162390,
-        "output": 79064
+        "input": 27832244,
+        "output": 101614
       }
     }
   },
@@ -2021,7 +2392,134 @@
       "text": "seen: scripts/test/style-720.test.mjs:106 fails because the part of src/styles.scss above the plan 720 marker no longer matches its pinned base 663f129e; that part is the same on origin/orch/assistant",
       "alsoFrom": [],
       "attempt": 3
+    },
+    {
+      "id": "D49",
+      "plan": "1059",
+      "type": "behaviour",
+      "text": "behaviour: a card refused for a value (invalid, unit not convertible, unknown key, missing field) can be confirmed again once corrected, under the same proposal id; never a send — reverse: remove retake() and CORRECTABLE in server/operator/action-log.js",
+      "alsoFrom": [],
+      "attempt": 4
+    },
+    {
+      "id": "D50",
+      "plan": "1059",
+      "type": "behaviour",
+      "text": "behaviour: [design] the working steps look like the result lines, the answer buttons like the start jobs (a calendar icon only when there is a detail), and a wrong field gets a red outline with the reason under it — reverse: change the op-steps, op-choices and op-fields blocks of the panel",
+      "alsoFrom": [],
+      "attempt": 4
+    },
+    {
+      "id": "D51",
+      "plan": "1059",
+      "type": "behaviour",
+      "text": "behaviour: [design] after a failed transcription the compact microphone shows a retry button and a discard button; with no permission it shows today's message and stays pressable — reverse: drop the 'recorded' case of the compact template",
+      "alsoFrom": [],
+      "attempt": 4
+    },
+    {
+      "id": "D52",
+      "plan": "1059",
+      "type": "behaviour",
+      "text": "behaviour: spoken words are added on the same line as the typed text, after a space — reverse: use a new line in VoiceNoteComponent.transcribe",
+      "alsoFrom": [],
+      "attempt": 4
+    },
+    {
+      "id": "D53",
+      "plan": "1059",
+      "type": "behaviour",
+      "text": "behaviour: the event lookup now returns the event's start time (else serving time), so two events on one day can be told apart — reverse: drop `time` from eventRow in server/services/operator-lookups.js",
+      "alsoFrom": [],
+      "attempt": 4
+    },
+    {
+      "id": "D54",
+      "plan": "1059",
+      "type": "behaviour",
+      "text": "behaviour: answer buttons also appear when a word matches two keys of a closed list, not only two items — reverse: drop the `text` branch of candidatesOf",
+      "alsoFrom": [],
+      "attempt": 4
+    },
+    {
+      "id": "D55",
+      "plan": "1059",
+      "type": "behaviour",
+      "text": "behaviour: date fields are only the event date and the order delivery date, and the old-price percent shows only for a top-level money number; a supplier price inside a product's sources stays text — reverse: edit DAY_FIELDS or itemEditable",
+      "alsoFrom": [],
+      "attempt": 4
+    },
+    {
+      "id": "D56",
+      "plan": "1059",
+      "type": "seen",
+      "text": "seen: server/routes/waste.js:95 checks the unit only for a product, so a preparation or dish waste entry takes any unit text",
+      "alsoFrom": [],
+      "attempt": 4
+    },
+    {
+      "id": "D57",
+      "plan": "1059",
+      "type": "seen",
+      "text": "seen: scripts/scope-check.mjs:81 resolves the repo from the script's own folder, so the main folder's copy run from a worktree checks the main checkout",
+      "alsoFrom": [],
+      "attempt": 4
+    },
+    {
+      "id": "D58",
+      "plan": "1059",
+      "type": "behaviour",
+      "text": "behaviour: answer buttons come from any tool answer of the turn, not only the last one (this replaces that wording of A6); they go once the model went on with one of the found items, and of two open questions the later round wins, then the first in it — reverse: read only the last tool answer in choicesOf",
+      "alsoFrom": [],
+      "attempt": 4
+    },
+    {
+      "id": "D59",
+      "plan": "1059",
+      "type": "behaviour",
+      "text": "behaviour: when find_event also finds an event today, buttons show whenever the turn ends without a card, even if the reply asks nothing — reverse: drop the alsoToday branch in candidatesOf",
+      "alsoFrom": [],
+      "attempt": 4
+    },
+    {
+      "id": "D60",
+      "plan": "1059",
+      "type": "behaviour",
+      "text": "behaviour: the assistant can no longer write a number below zero in any field, proposed or typed on the card — reverse: remove the below-zero line in checkValue and restore the old min rule in numberField",
+      "alsoFrom": [],
+      "attempt": 4
+    },
+    {
+      "id": "D61",
+      "plan": "1059",
+      "type": "behaviour",
+      "text": "behaviour: on the card a comma before exactly three digits means thousands ('1,000' is 1000); any other single comma is still a decimal point — reverse: remove the THOUSANDS pattern in typedNumber",
+      "alsoFrom": [],
+      "attempt": 4
+    },
+    {
+      "id": "D62",
+      "plan": "1059",
+      "type": "seen",
+      "text": "seen: shared/schemas/entities/menu-event.schema.ts:118 — guestCount has no lower limit, so a write that does not go through the assistant or the event form can still store a negative number",
+      "alsoFrom": [],
+      "attempt": 4
+    },
+    {
+      "id": "D63",
+      "plan": "1059",
+      "type": "seen",
+      "text": "seen: the builder shell hook refuses CHECKS entries such as `node scripts/override-check.mjs` and `node scripts/breadcrumbs-check.mjs` as whole suites, and its suggested `-- <files>` form breaks run-evals.mjs, which takes no positional arguments",
+      "alsoFrom": [],
+      "attempt": 4
     }
   ],
-  "finishedAt": "2027-01-02T15:32:22.330Z"
+  "finishedAt": "2027-01-02T19:09:32.687Z",
+  "finalGate": {
+    "ok": true,
+    "command": null,
+    "at": "2027-01-02T19:09:32.689Z",
+    "attempt": 1,
+    "blamed": []
+  }
 }
