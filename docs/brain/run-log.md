@@ -2,11 +2,10 @@
 
 One row per orchestrator run, written by `node scripts/orch-state.mjs finish` from the run's `status.json` — never by hand. `orch-readiness` reads the last three rows (a reason that parked a plan in two of them is asked about before the run starts), and the run report ends with a trend line from them (`node scripts/orch-state.mjs trend`). The `✗` columns of a run are filled by the next `finish`, from `decision-log.md` (a log row belongs to the run whose plan list holds its plan number); the newest run's stay `-` until then. The table keeps the 20 newest rows; older ones are rolled into one `Earlier (N runs): …` line above it.
 
-Earlier (167 runs): plans 418 · merged 372 · parked 29 · fix rounds 164 · escalations 99 · gate fails 66 · ✗ 21 · checker misses 7 — per run: plans 2.5 · parked 0.17 · fix rounds 0.98 · ✗ per plan 0.05
+Earlier (168 runs): plans 420 · merged 374 · parked 29 · fix rounds 165 · escalations 99 · gate fails 66 · ✗ 21 · checker misses 7 — per run: plans 2.5 · parked 0.17 · fix rounds 0.98 · ✗ per plan 0.05
 
 | Date | Run | Plans | Merged | Parked | Parked reasons | Fix rounds | Escalations | Gate fails | Final gate | ✗ | Checker misses | ✗ per plan | Merged plans | Caused by |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 2026-11-27 | md-1 | 765,767 | 2 | 0 | - | 1 | 0 | 0 | ok | 0 | 0 | 0 | - | - |
 | 2026-11-28 | md-2a | 766,772 | 1 | 1 | other | 0 | 0 | 0 | ok | 0 | 0 | 0 | - | - |
 | 2026-11-28 | md-img | 773 | 1 | 0 | - | 0 | 0 | 0 | ok | 0 | 0 | 0 | - | - |
 | 2026-11-28 | md-lean | 774,775 | 2 | 0 | - | 0 | 0 | 0 | ok | 0 | 0 | 0 | - | - |
@@ -25,4 +24,5 @@ Earlier (167 runs): plans 418 · merged 372 · parked 29 · fix rounds 164 · es
 | 2026-12-27 | run-1028 | 1028 | 1 | 0 | - | 0 | 0 | 0 | ok | 0 | 0 | 0 | 1028 | 917 |
 | 2026-12-28 | run-1030 | 1030 | 1 | 0 | - | 0 | 0 | 0 | ok | 0 | 0 | 0 | 1030 | 917 |
 | 2026-12-29 | run-1020 | 1020 | 1 | 0 | - | 2 | 1 | 2 | ok | 0 | 0 | 0 | 1020 | - |
-| 2026-12-29 | onboarding-tour | 1031,1032 | 2 | 0 | - | 4 | 0 | 1 | ok | - | - | - | 1031,1032 | - |
+| 2026-12-29 | onboarding-tour | 1031,1032 | 2 | 0 | - | 4 | 0 | 1 | ok | 0 | 0 | 0 | 1031,1032 | - |
+| 2027-01-02 | assistant | 1054 | 1 | 0 | - | 0 | 0 | 0 | ok | - | - | - | 1054 | - |

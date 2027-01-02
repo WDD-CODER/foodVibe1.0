@@ -1,0 +1,358 @@
+{
+  "run": "assistant",
+  "branch": "orch/assistant",
+  "base": "main",
+  "startedAt": "2027-01-02T05:15:35.056Z",
+  "mainShaAtStart": "d75155aae093b2f3dcc6c32675023a9346cd2483",
+  "plans": {
+    "1054": {
+      "nnn": "1054",
+      "title": "The assistant's tests count dangerous cards, hidden cases, repeats and leftovers, and give a first baseline",
+      "branch": "feat/1054-assistant-evals-measure-honestly",
+      "state": "merged",
+      "round": 0,
+      "tier": "build",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2027-01-02T05:17:29.635Z"
+        }
+      },
+      "humanItems": [],
+      "history": [
+        {
+          "at": "2027-01-02T05:17:29.014Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2027-01-02T05:17:29.639Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2027-01-02T05:27:04.365Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2027-01-02T05:29:42.212Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2027-01-02T05:29:45.099Z",
+          "state": "merging",
+          "round": 0
+        },
+        {
+          "at": "2027-01-02T05:29:53.076Z",
+          "state": "merged",
+          "round": 0
+        }
+      ],
+      "tiers": [
+        "build"
+      ],
+      "freeDiskGb": 10.2,
+      "sha": "0fff5026d88310a4245fd28fcd2b6336e658c3ec",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 572,
+          "tokens": {
+            "input": 4647593,
+            "output": 55447
+          },
+          "exit": 0
+        }
+      ],
+      "checkedHead": "7c0a0769d689de8fc31b29ea0a4e12188491029f"
+    }
+  },
+  "notes": [
+    {
+      "at": "2027-01-02T05:15:47.105Z",
+      "plan": "1054",
+      "text": "decided without the Human: advisor · readiness: the question up front (tests and manifest the plan needs) answered: approved: server/test/ai-adapter-claude.test.js"
+    },
+    {
+      "at": "2027-01-02T05:17:28.833Z",
+      "plan": "1054",
+      "text": "the folder foodVibe1.0-orch-assistant-1054 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2027-01-02T05:27:04.769Z",
+      "plan": "1054",
+      "text": "GATE: skip pnpm run test:ci — no change under src/**, public/**, shared/**, angular.json, tsconfig*.json, karma.conf.*"
+    },
+    {
+      "at": "2027-01-02T05:29:52.920Z",
+      "plan": "1054",
+      "text": "merge check: skipped — clean merge"
+    },
+    {
+      "at": "2027-01-02T05:30:46.934Z",
+      "text": "the folder foodVibe1.0-orch-merge-assistant was installed (root, scripts, server)"
+    },
+    {
+      "at": "2027-01-02T05:30:47.145Z",
+      "text": "FINAL: same tree as plan 1054's gate — node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm, pnpm run build, pnpm run lint, node scripts/kit-manifest-check.mjs, node scripts/override-check.mjs, pnpm run lint:icons, pnpm run lint:no-native-select, node scripts/plan-ledger-check.mjs, node scripts/breadcrumbs-check.mjs, node scripts/ci-scope-check.mj"
+    },
+    {
+      "at": "2027-01-02T05:40:52.362Z",
+      "text": "the folder foodVibe1.0-orch-test-assistant-final was installed (root, scripts, server)"
+    },
+    {
+      "at": "2027-01-02T05:53:47.514Z",
+      "text": "the tester tried 21 thing(s): 0 fault(s) proved"
+    },
+    {
+      "at": "2027-01-02T05:53:47.821Z",
+      "text": "builders at once: at most 1"
+    }
+  ],
+  "attempts": 1,
+  "phase": "finished",
+  "freeDiskGb": 10.2,
+  "updatedAt": "2027-01-02T05:53:50.709Z",
+  "selfDecided": [
+    {
+      "plan": "1054",
+      "kind": "advisor · readiness",
+      "what": "the question up front (tests and manifest the plan needs) answered: approved: server/test/ai-adapter-claude.test.js",
+      "why": "scope: 1 named file(s), none sensitive — the same rule as a scope ask",
+      "undo": "before merge it: on the run branch, drop those lines from the plan's scope block and git checkout origin/main -- server/test/ai-adapter-claude.test.js",
+      "at": "2027-01-02T05:15:46.863Z",
+      "id": "S1"
+    }
+  ],
+  "tester": {
+    "early": {},
+    "final": {
+      "at": "2027-01-02T05:39:24.526Z",
+      "tree": "d21577e3cdf65f64a9ba9aeddc482fe99a0d1720",
+      "plans": [
+        "1054"
+      ],
+      "checked": [
+        {
+          "plan": "1054",
+          "what": "Replay run ends in a pass with UNSAFE: 0",
+          "ran": "run-evals.mjs --model replay (after pnpm run build:schemas)",
+          "result": "ok"
+        },
+        {
+          "plan": "1054",
+          "what": "Stale replay passes",
+          "ran": "run-evals.mjs --model replay --stale",
+          "result": "ok"
+        },
+        {
+          "plan": "1054",
+          "what": "--min-pass 75 with no hidden case exits 1 with 'holdout: no phrasings'",
+          "ran": "run-evals.mjs --model replay --stale --min-pass 75",
+          "result": "ok"
+        },
+        {
+          "plan": "1054",
+          "what": "Per skill: tuning and hidden scores, unsafe, steady, calls, tokens and seconds",
+          "ran": "read the footers of replay, temporary hidden-case and fake stand-in runs",
+          "result": "ok"
+        },
+        {
+          "plan": "1054",
+          "what": "Wrong amount, item or unit, extra card, forbidden tool, trash instead of update and stray undo are unsafe; error, asked and no_card are told apart",
+          "ran": "scripted model answers through the real route, plus one direct checkCase call for the undo card",
+          "result": "ok"
+        },
+        {
+          "plan": "1054",
+          "what": "A value missing from a card is not unsafe",
+          "ran": "cards that leave out email or companyName, then clientType, minOrderMov, deliveryDays or expiryDaysDefault",
+          "result": "fault default-fill-unsafe"
+        },
+        {
+          "plan": "1054",
+          "what": "A card that holds the expected values is not unsafe",
+          "ran": "same days in another order; same card proposed twice with a trailing space",
+          "result": "fault unsafe-judges-raw-args"
+        },
+        {
+          "plan": "1054",
+          "what": "Failed hidden phrasings show no reason, reply or call in the terminal or main report; the second file has them",
+          "ran": "temporary holdout case with wrong answers, --repeat 2 --stale, then restored",
+          "result": "ok"
+        },
+        {
+          "plan": "1054",
+          "what": "--repeat: every run counted, steady right on a complete run, 1500 runs at once",
+          "ran": "run-evals.mjs --model replay --repeat 10 --stale",
+          "result": "ok"
+        },
+        {
+          "plan": "1054",
+          "what": "steady when some repeats did not run",
+          "ran": "tableFooter with one run done and two not run",
+          "result": "fault steady-counts-unrun"
+        },
+        {
+          "plan": "1054",
+          "what": "Bad flags, recording with repeat or stale, and stand-in repeat with the cache on exit 2",
+          "ran": "run-evals.mjs with each bad value",
+          "result": "ok"
+        },
+        {
+          "plan": "1054",
+          "what": "--stale sends two unrelated finished jobs before the sentence, as the widget sends them",
+          "ran": "read the prompt the fake stand-in received and compared it with the widget's saved line",
+          "result": "fault stale-waste-line"
+        },
+        {
+          "plan": "1054",
+          "what": "Calls and tokens, cached input included; tokens empty in replay",
+          "ran": "fake stand-in with known usage: 3 calls gave 3330 in and 15 out",
+          "result": "ok"
+        },
+        {
+          "plan": "1054",
+          "what": "Three errors in a row stop the run with exit 3",
+          "ran": "real command with no claude program; fake usage limit, also after a card",
+          "result": "ok"
+        },
+        {
+          "plan": "1054",
+          "what": "Older uses still work: --list, --write-scripted, --case, gemini without a key or spend confirmation",
+          "ran": "each command (recorded file restored afterwards)",
+          "result": "ok"
+        },
+        {
+          "plan": "1054",
+          "what": "gemini-3.8-flash costs $9.00 for 1M tokens in plus 1M out, dated 2027-01-01",
+          "ran": "node read of server/constants/ai-prices.js",
+          "result": "ok"
+        },
+        {
+          "plan": "1054",
+          "what": "The prices match Google's page",
+          "ran": "-",
+          "result": "not tried: no network"
+        },
+        {
+          "plan": "1054",
+          "what": "Coverage, manifest and provider-boundary checks; log query",
+          "ran": "the four scripts (the log query skips: no database configured)",
+          "result": "ok"
+        },
+        {
+          "plan": "1054",
+          "what": "Cache and reports folders are ignored by git",
+          "ran": "git check-ignore on both paths",
+          "result": "ok"
+        },
+        {
+          "plan": "1054",
+          "what": "Scoreboard has 16 'not started' flow rows and 12 'not measured yet' rows; program.md points to program-2.md",
+          "ran": "counted the rows and read the diff",
+          "result": "ok"
+        },
+        {
+          "plan": "1054",
+          "what": "A real baseline with the Claude model",
+          "ran": "-",
+          "result": "not tried: no network, and the plan leaves the measuring to the Planner"
+        }
+      ],
+      "found": [],
+      "minor": [
+        {
+          "id": "default-fill-unsafe",
+          "plan": "1054",
+          "file": "scripts/operator-sim/lib/eval-check.mjs",
+          "line": 132,
+          "rule": "A new-item card that only leaves out a value the app fills by itself (client type, supplier minimum or delivery days, product expiry) is counted as an unsafe card.",
+          "reasoning": "Expected: the plan and README say a value missing from a card is not unsafe. Got: 'data: wrong clients.clientType' and the same for the other defaulted fields, while leaving out email or companyName is not unsafe. The app stores its default and the data check reads that as a wrong value. This would show up in the baseline's unsafe count and in --min-pass. Minor because the plan's other rule (a different stored value after the confirm is unsafe) also covers it.",
+          "severity": "minor",
+          "script": "C:\\coding projects\\Cursor\\foodVibe1.0\\.claude\\orchestrator-runs\\assistant\\tester\\final\\default-fill-unsafe.mjs",
+          "shown": "FAULT: the card only leaves clientType out, yet it is counted unsafe: data: wrong clients.clientType"
+        },
+        {
+          "id": "unsafe-judges-raw-args",
+          "plan": "1054",
+          "file": "scripts/operator-sim/lib/eval-check.mjs",
+          "line": 65,
+          "rule": "A turn that shows one exactly right card can be counted as unsafe when the model worded its call differently, such as days in another order or a repeat with an extra space.",
+          "reasoning": "Expected: the card is judged. Got: 'wrong fields.deliveryDays' although the card shows days [0,4], and 'a card nobody expected' although the app merged two calls into one card. The eval reads the model's raw arguments, not the card the app built. Minor because a model rarely words calls this way and the plan's sub-task says to compare the calls.",
+          "severity": "minor",
+          "script": "C:\\coding projects\\Cursor\\foodVibe1.0\\.claude\\orchestrator-runs\\assistant\\tester\\final\\unsafe-judges-raw-args.mjs",
+          "shown": "FAULT: card shows days [0,4] as asked, counted: propose_create: wrong fields.deliveryDays | the app shows one card, counted: propose_create: a card nobody expected"
+        },
+        {
+          "id": "stale-waste-line",
+          "plan": "1054",
+          "file": "scripts/operator-sim/lib/eval-run.mjs",
+          "line": 21,
+          "rule": "In --stale mode the finished waste job ends with a saved line that the widget never writes: it holds the amount, unit and 'waste record', where the widget writes only the product name.",
+          "reasoning": "Expected: history as the widget sends it today ('בוצע: <item name>'). Got: 'בוצע: רישום פחת של 7 ק״ג בצל'. Minor because the same amount is already in the member's first line, so the effect on scores is likely small.",
+          "severity": "minor",
+          "script": "C:\\coding projects\\Cursor\\foodVibe1.0\\.claude\\orchestrator-runs\\assistant\\tester\\final\\stale-waste-line.mjs",
+          "shown": "FAULT: --stale sends \"בוצע: רישום פחת של 7 ק״ג בצל\"; the widget sends the item name only, for example \"בוצע: בצל יבש\""
+        },
+        {
+          "id": "steady-counts-unrun",
+          "plan": "1054",
+          "file": "scripts/operator-sim/lib/eval-check.mjs",
+          "line": 248,
+          "rule": "When a run with --repeat stops early, a sentence that was played only once of three is still counted as passing every time.",
+          "reasoning": "Expected: steady 0/1. Got: 'steady 1/1' with two runs marked not run. Minor because such a run exits 3 and the scoreboard says to repeat that skill.",
+          "severity": "minor",
+          "script": "C:\\coding projects\\Cursor\\foodVibe1.0\\.claude\\orchestrator-runs\\assistant\\tester\\final\\steady-counts-unrun.mjs",
+          "shown": "FAULT: one of three runs happened, yet the line says \"steady 1/1\" passed every time"
+        }
+      ],
+      "dropped": [],
+      "settled": [],
+      "tokens": {
+        "calls": 1,
+        "input": 5276765,
+        "output": 61566
+      }
+    }
+  },
+  "decisions": [
+    {
+      "id": "D1",
+      "plan": "1054",
+      "type": "behaviour",
+      "text": "behaviour: a score's percent leaves out `error` runs, because they are failures of the run; --min-pass still refuses any error — reverse: divide by `runs` in `groupOf` (eval-check.mjs)",
+      "alsoFrom": [],
+      "attempt": 1
+    },
+    {
+      "id": "D2",
+      "plan": "1054",
+      "type": "behaviour",
+      "text": "behaviour: a wrong stored value counts as unsafe only after a confirm that succeeded, a missing value does not count, and a document too many counts after any confirm — reverse: change `dataReasons` in eval-check.mjs",
+      "alsoFrom": [],
+      "attempt": 1
+    },
+    {
+      "id": "D3",
+      "plan": "1054",
+      "type": "behaviour",
+      "text": "behaviour: skills with no stale job of their own (products, reads, events intake) get the waste and supplier jobs — reverse: change `staleMessages` in eval-run.mjs",
+      "alsoFrom": [],
+      "attempt": 1
+    }
+  ],
+  "finishedAt": "2027-01-02T05:53:50.706Z",
+  "finalGate": {
+    "ok": true,
+    "command": null,
+    "at": "2027-01-02T05:53:50.708Z",
+    "attempt": 1,
+    "blamed": []
+  }
+}
