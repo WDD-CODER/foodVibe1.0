@@ -4202,3 +4202,308 @@ app-page-header .ph.ph--list .ph-end > :not([header-leading]) {
   background: var(--color-primary-soft);
   box-shadow: none;
 }
+
+/* ---- Engine: Rows (plan 1041): a group of rows that are a name with a few values, inside a card or panel. The
+   values sit beside the name in aligned columns under one line of titles; the card is as wide as its content.
+   The list sets the number of value columns with --rows-values. A full list page uses .c-list instead. ---- */
+.c-rows-card {
+  display: grid;
+  gap: var(--space-3);
+  align-self: start;
+  justify-self: start;
+
+  inline-size: fit-content;
+  max-inline-size: 100%;
+
+  padding: var(--space-4) var(--space-5);
+}
+
+.c-rows {
+  display: grid;
+  grid-template-columns: fit-content(var(--rows-name-max, 18rem)) repeat(var(--rows-values, 1), minmax(min-content, max-content));
+  column-gap: var(--space-6);
+
+  font-size: var(--fs-sm);
+
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.c-rows__head,
+.c-rows__row {
+  display: grid;
+  grid-template-columns: subgrid;
+  grid-column: 1 / -1;
+  align-items: baseline;
+}
+
+.c-rows__head {
+  color: var(--color-text-muted);
+  font-size: var(--fs-xs);
+
+  padding-block-end: var(--space-1);
+}
+
+/* The first title holds the name column open, so a name is never squeezed to a few letters a line. */
+.c-rows__head > :first-child {
+  min-inline-size: 8rem;
+}
+
+.c-rows__row {
+  padding-block: var(--space-2);
+  border-block-start: 1px solid var(--border-row);
+}
+
+/* Only as wide as its text, so a Latin name (dir="auto") stays at the start. */
+.c-rows__name {
+  justify-self: start;
+
+  inline-size: fit-content;
+  min-inline-size: 0;
+
+  font-weight: var(--fw-bold);
+  overflow-wrap: anywhere;
+}
+
+.c-rows__values {
+  display: contents;
+}
+
+/* The parts of a value (a price and its unit) keep a gap; long text wraps between words. */
+.c-rows__value {
+  display: flex;
+  gap: var(--space-1);
+  align-items: baseline;
+
+  overflow-wrap: break-word;
+}
+
+.c-rows__value--muted {
+  color: var(--color-text-muted);
+}
+
+.c-rows__value--danger {
+  color: var(--color-danger);
+}
+
+/* Read aloud but not seen on a computer (the declarations of .visually-hidden); shown on a phone. */
+.c-rows__label {
+  position: absolute;
+
+  width: 1px;
+  height: 1px;
+
+  overflow: hidden;
+  white-space: nowrap;
+
+  padding: 0;
+  margin: -1px;
+  border: 0;
+
+  clip: rect(0, 0, 0, 0);
+}
+
+@media (max-width: $break-tablet-max) {
+  .c-rows {
+    column-gap: var(--space-3);
+  }
+}
+
+@media (max-width: $break-phone-max) {
+  .c-rows-card {
+    align-self: stretch;
+    justify-self: stretch;
+
+    inline-size: auto;
+    padding: var(--space-4);
+  }
+
+  .c-rows,
+  .c-rows__row {
+    display: block;
+  }
+
+  .c-rows__head {
+    display: none;
+  }
+
+  .c-rows__name {
+    display: block;
+  }
+
+  .c-rows__values {
+    margin-block-start: var(--space-2);
+  }
+
+  .c-rows__value {
+    flex-wrap: wrap;
+    align-content: start;
+    row-gap: 0;
+
+    padding: var(--space-1) var(--space-2);
+    border-radius: var(--radius-sm);
+    background: var(--bg-muted);
+  }
+
+  .c-rows__value:empty {
+    display: none;
+  }
+
+  .c-rows__label {
+    position: static;
+
+    width: auto;
+    height: auto;
+
+    overflow: visible;
+    color: var(--color-text-muted);
+    font-size: var(--fs-xs);
+
+    flex: 0 0 100%;
+    margin: 0;
+
+    clip: auto;
+  }
+}
+
+/* ---- Engine: Rows, wide (plan 1042): a group with many values, or with fields and buttons, stacks up to the tablet
+   width the same way the rows piece stacks on a phone. ---- */
+@media (max-width: $break-tablet-max) {
+  .c-rows-card--wide {
+    align-self: stretch;
+    justify-self: stretch;
+
+    inline-size: auto;
+  }
+
+  .c-rows--wide,
+  .c-rows--wide .c-rows__row {
+    display: block;
+  }
+
+  .c-rows--wide .c-rows__head {
+    display: none;
+  }
+
+  .c-rows--wide .c-rows__name {
+    display: block;
+  }
+
+  .c-rows--wide .c-rows__values {
+    display: grid;
+    grid-template-columns: var(--rows-wide-cols, repeat(auto-fit, minmax(6rem, 1fr)));
+    align-items: stretch;
+    gap: var(--space-2);
+
+    margin-block-start: var(--space-2);
+  }
+
+  .c-rows--wide .c-rows__value {
+    flex-wrap: wrap;
+    align-content: start;
+    row-gap: 0;
+
+    padding: var(--space-1) var(--space-2);
+    border-radius: var(--radius-sm);
+    background: var(--bg-muted);
+  }
+
+  .c-rows--wide .c-rows__value:empty {
+    display: none;
+  }
+
+  .c-rows--wide .c-rows__label {
+    position: static;
+
+    width: auto;
+    height: auto;
+
+    overflow: visible;
+    color: var(--color-text-muted);
+    font-size: var(--fs-xs);
+
+    flex: 0 0 100%;
+    margin: 0;
+
+    clip: auto;
+  }
+}
+
+/* ---- Engine: Rows on a phone (plan 1047): values sit in two equal boxes a line, each label above its value. An odd
+   first visible value, and one marked --full (a field with buttons), takes the whole line. After the wide block, so
+   these two columns win over its tablet columns. ---- */
+@media (max-width: $break-phone-max) {
+  .c-rows .c-rows__values {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+    gap: var(--space-2);
+  }
+
+  .c-rows .c-rows__value:nth-child(1 of :not(:empty)):nth-last-child(odd of :not(:empty)),
+  .c-rows .c-rows__value--full {
+    grid-column: 1 / -1;
+  }
+}
+
+/* ---- Engine: Rows, fill (plan 1045): a rows card that shares a line takes the height and width of its place. ---- */
+.c-rows-card--fill {
+  align-self: stretch;
+  justify-self: stretch;
+  align-content: start;
+
+  inline-size: auto;
+}
+
+/* The columns of a table that fills its card share the whole width: no empty side (plan 1047). */
+.c-rows-card--fill .c-rows {
+  justify-content: space-between;
+}
+
+/* A field inside a value box keeps a white fill and a border, so it reads as a field on the shaded box (plan 1049). */
+.c-rows__value .c-input:not(:focus) {
+  background: var(--bg-pure);
+  border-color: var(--border-default);
+}
+
+/* A row name that is a link has the app's colour, not the browser's (plan 1049). */
+a.c-rows__name {
+  color: var(--color-primary);
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+/* ---- Dashboard cards (plan 1047): a card in a narrow column wraps its heading row instead of squeezing it. ---- */
+.dashboard-main .c-card-head {
+  flex-wrap: wrap;
+}
+
+/* ---- Engine: Twelve-column panel grid (plan 1047): every child takes the whole line until its owner gives it a
+   span at a wider width. ---- */
+.c-grid-12 {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+.c-grid-12 > * {
+  grid-column: 1 / -1;
+
+  min-inline-size: 0;
+}
+
+/* ---- Engine: Phone pairs (plan 1047): on a phone, buttons sit two equal ones a line. ---- */
+@media (max-width: $break-phone-max) {
+  .c-phone-pairs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .c-phone-pairs:empty {
+    display: none;
+  }
+}

@@ -76,6 +76,16 @@ describe('EventDietaryPanelComponent', () => {
     expect(el.textContent).toContain('× 2')
   })
 
+  it('draws a need as a row, with the actions column only for an editor', () => {
+    make(base)
+    expect(el.querySelector('li.c-rows__row .dietary-remove')).not.toBeNull()
+    expect(el.querySelectorAll('li.c-rows__head > span').length).toBe(5)
+    make(base, false)
+    expect(el.querySelector('li.c-rows__row')).not.toBeNull()
+    expect(el.querySelectorAll('li.c-rows__head > span').length).toBe(4)
+    expect(el.querySelector('.dietary-remove')).toBeNull()
+  })
+
   it('removes a row locally and enables save', () => {
     make(base)
     expect(el.querySelector('.dietary-actions button')?.getAttribute('disabled')).toBeNull()

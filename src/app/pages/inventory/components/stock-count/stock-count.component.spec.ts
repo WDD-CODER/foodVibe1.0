@@ -1668,6 +1668,60 @@ describe('StockCountComponent', () => {
       expect(el().textContent).not.toContain('₪')
     })
 
+    it('plan 1042: a finished count lists rows under one titles line: three titles for an owner, two for staff', async () => {
+      for (const [who, titles] of [
+        ['owner', ['product', 'stk_col_amount', 'stk_col_value']],
+        ['staff', ['product', 'stk_col_amount']]
+      ] as const) {
+        role = who
+        history = [
+          {
+            _id: 'p1',
+            status: 'final',
+            countedAt: 1,
+            lines: [{ productId: 'a', quantity: 3, unit: 'kg', baseQuantity: 3 }]
+          }
+        ]
+        await setup(three())
+        btn('stk-tab-past').click()
+        await settle()
+        el().querySelector<HTMLElement>('[data-testid="stk-past-row"]')!.click()
+        await settle()
+        const list = el().querySelector('[data-testid="stk-past-lines"] ul.c-rows')!
+        expect(list.querySelectorAll('.c-rows__head').length).toBe(1)
+        expect(Array.from(list.querySelectorAll('.c-rows__head > span'), (e) => e.textContent?.trim())).toEqual([
+          ...titles
+        ])
+        expect(el().querySelector('[data-testid="stk-past-line"]')!.matches('li.c-rows__row')).toBeTrue()
+        TestBed.resetTestingModule()
+        jasmine.clock().uninstall()
+      }
+    })
+
+    it('plan 1046: the total row holds the amount column on a wide screen, and no empty value on a phone', async () => {
+      role = 'owner'
+      history = [
+        {
+          _id: 'p1',
+          status: 'final',
+          countedAt: 1,
+          totalValue: 784,
+          lines: [{ productId: 'a', quantity: 3, unit: 'kg', baseQuantity: 3, value: 784 }]
+        }
+      ]
+      await setup(three())
+      btn('stk-tab-past').click()
+      await settle()
+      el().querySelector<HTMLElement>('[data-testid="stk-past-row"]')!.click()
+      await settle()
+      const values = () => el().querySelectorAll('[data-testid="stk-past-total"] .c-rows__value')
+      expect(values().length).toBe(2)
+      ;(fixture.componentInstance as unknown as { phone_: { set(v: boolean): void } }).phone_.set(true)
+      await settle()
+      expect(values().length).toBe(1)
+      expect(values()[0].textContent).toContain('₪784.00')
+    })
+
     it('the past-counts row shows the area, and the value to the owner only', async () => {
       role = 'owner'
       history = [

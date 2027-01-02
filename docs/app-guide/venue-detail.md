@@ -21,7 +21,7 @@ One place, read-only, with navigation and tour videos. A person comes here befor
 | --- | --- | --- | --- |
 | Back to list, edit | navigation | everybody (saving is locked for staff) | obvious |
 | "נווט": Waze, Google Maps | opens navigation | when there is a location or address | obvious |
-| Contacts, hours, equipment, notes | what was saved | everybody | obvious |
+| Contacts, hours, infrastructure and equipment (one card), notes | what was saved | everybody | obvious |
 | "תפריטים משויכים" | the events linked to this place, as a plain list | everybody | only after data exists |
 | "העלה סרטון סיור" | uploads a video and saves it on the venue at once | the button shows for everybody | minor |
 | Video row: open | plays the video in a new tab | everybody | only after data exists |

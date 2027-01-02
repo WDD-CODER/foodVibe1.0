@@ -55,6 +55,7 @@ Singleton services for data, state, modals, HTTP concerns, logging, export, and 
 | `translation.service.ts` | Dictionary / Hebrew resolution | TranslationService |
 | `key-resolution.service.ts` | Canonical key resolution helpers; a unit's key is derived from its Hebrew name (plan 930) | KeyResolutionService |
 | `keyboard-inset.service.ts` | Detects the on-screen keyboard (visualViewport) and exposes the inset as `--kb-inset` / `kb-open` | KeyboardInsetService, KEYBOARD_OPEN_THRESHOLD_PX |
+| `number-select.service.ts` | Selects the whole number on the first focus of any number box, app-wide (plan 1052) | NumberSelectService |
 | `user-msg.service.ts` | Global user messages | UserMsgService |
 | `logging.service.ts` | App-wide logging; masks a guest token in the URLs it sends (plan 555) | LoggingService, LogEvent, maskTokenUrl |
 | `layout-mode.service.ts` | Signal bare_ is true on a route marked bare in its route data (public pages), so the shell hides header, tabs and quick-add (plan 555) | LayoutModeService |

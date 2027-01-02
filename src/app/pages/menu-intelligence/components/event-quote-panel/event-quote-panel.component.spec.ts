@@ -138,6 +138,19 @@ describe('EventQuotePanelComponent', () => {
     expect(fixture.nativeElement.textContent).toContain('event_quote_empty')
   })
 
+  it('draws an active version as one row with its six buttons under a titles line', async () => {
+    service.list.and.resolveTo([
+      { _id: 'q1', version: 1, status: 'active', createdAt: 1, snapshot: { total: 5900 } }
+    ] as never)
+    const fixture = create()
+    await fixture.whenStable()
+    fixture.detectChanges()
+    const el = fixture.nativeElement as HTMLElement
+    expect(el.querySelectorAll('li.c-rows__row').length).toBe(1)
+    expect(el.querySelectorAll('li.c-rows__row button.c-icon-btn').length).toBe(6)
+    expect(el.querySelector('li.c-rows__head')).not.toBeNull()
+  })
+
   it('does not create a quote while the form is dirty', async () => {
     const fixture = create({ dirty: true })
     await (fixture.componentInstance as unknown as { create(): Promise<void> }).create()

@@ -1,3 +1,4 @@
+@use '../../../../core/styles/breakpoints' as *;
 @use '../status-dot' as *;
 
 @layer components.venue-detail {
@@ -9,60 +10,30 @@
     display: flex;
     flex-direction: column;
 
-    max-width: 56.25rem;
+    max-inline-size: var(--page-max-content);
     margin-inline: auto;
 
     gap: 1rem;
     padding: 1rem 1.5rem;
+
+    // The dashboard already pads its content: below the desktop width the cards need the room.
+    @media (max-width: $break-tablet-max) {
+      padding-inline: 0;
+    }
   }
 
-  .detail-topbar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-
-    gap: 1rem;
-  }
-
-  .detail-hero {
-    display: flex;
-    align-items: flex-start;
-    flex-wrap: wrap;
-
-    gap: 1.25rem;
-    padding: 1.25rem;
-  }
-
-  .detail-hero-media {
-    display: grid;
-    place-content: center;
+  // A saved photo sits beside the name, big enough to recognise the place.
+  .detail-photo {
     flex-shrink: 0;
 
-    inline-size: 8rem;
-    block-size: 8rem;
-
-    color: var(--color-primary);
-
-    background: var(--bg-glass-strong);
-    border-radius: var(--radius-lg);
-    overflow: hidden;
-  }
-
-  .detail-hero-photo {
-    inline-size: 100%;
-    block-size: 100%;
+    inline-size: 4rem;
+    block-size: 4rem;
     object-fit: cover;
+
+    border-radius: var(--radius-md);
   }
 
-  .detail-hero-title-row {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-
-    gap: 0.75rem;
-  }
-
-  // Matches VenueDetail.dc.html:87-90 — inline pill next to the name.
+  // An inline pill under the name.
   .venue-status-badge {
     display: inline-flex;
     align-items: center;
@@ -88,33 +59,11 @@
     @include venue-status-dot;
   }
 
-  .detail-hero-info {
-    display: flex;
-    flex-direction: column;
-    flex: 1;
-
-    gap: 0.5rem;
-    min-width: 12rem;
-  }
-
-  .venue-name {
-    margin: 0;
-
-    color: var(--color-text-main);
-    font-size: var(--fs-2xl);
-    font-weight: var(--fw-bold);
-    letter-spacing: var(--tracking-tight);
-  }
-
   .venue-address {
-    display: flex;
+    display: inline-flex;
     align-items: center;
 
     gap: 0.375rem;
-    margin: 0;
-
-    color: var(--color-text-muted);
-    font-size: var(--fs-sm);
   }
 
   .detail-stats {
@@ -142,16 +91,39 @@
     font-weight: 700;
   }
 
-  // Environment tag (c-chip c-chip--tag): only its placement in the stats column is local.
-  .detail-env {
-    align-self: flex-start;
-  }
-
+  // Plan 1051: one column on a phone, a dense grid on a tablet (appDenseGrid), from the desktop width a narrow column
+  // (contacts, hours, equipment) beside a wide one (menus, videos, notes).
   .detail-cards {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
 
     gap: 1rem;
+
+    @media (min-width: $break-desktop-min) {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    }
+  }
+
+  .detail-card--wide {
+    grid-column: 1 / -1;
+  }
+
+  @media (min-width: $break-desktop-min) {
+    .detail-card {
+      grid-column: 2;
+    }
+
+    .detail-card--side {
+      grid-column: 1;
+    }
+  }
+
+  .detail-card-sub {
+    margin: 0;
+
+    color: var(--color-text-muted);
+    font-size: var(--fs-xs);
+    font-weight: var(--fw-regular, 400);
   }
 
   .detail-card {
@@ -184,38 +156,6 @@
     lucide-icon {
       color: var(--color-primary);
     }
-  }
-
-  .hours-list {
-    display: flex;
-    flex-direction: column;
-
-    gap: 0.5rem;
-    margin: 0;
-    padding: 0;
-
-    list-style: none;
-  }
-
-  .hours-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-
-    padding-block: 0.375rem;
-
-    font-size: var(--fs-sm);
-
-    border-block-end: 1px dashed var(--border-default);
-  }
-
-  .hours-days {
-    color: var(--color-text-main);
-    font-weight: 600;
-  }
-
-  .hours-time {
-    color: var(--color-text-muted);
   }
 
   .contact-row {
@@ -262,6 +202,7 @@
 
     gap: 0.375rem;
     margin: 0;
+    margin-inline-start: auto;
 
     color: var(--color-text-muted);
     font-size: var(--fs-sm);
@@ -286,49 +227,6 @@
     font-size: var(--fs-sm);
   }
 
-  .menus-list {
-    display: flex;
-    flex-direction: column;
-
-    gap: 0.5rem;
-    margin: 0;
-    padding: 0;
-
-    list-style: none;
-  }
-
-  .menu-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-
-    padding: var(--space-3);
-
-    background: var(--bg-subtle);
-    border: 1px solid var(--border-row);
-    border-radius: var(--radius-md);
-
-    lucide-icon {
-      flex-shrink: 0;
-      color: var(--color-text-muted-light);
-    }
-  }
-
-  .menu-row-name {
-    display: block;
-
-    color: var(--color-text-main);
-    font-size: var(--fs-sm);
-    font-weight: var(--fw-semibold);
-  }
-
-  .menu-row-meta {
-    display: block;
-
-    color: var(--color-text-muted);
-    font-size: var(--fs-xs);
-  }
-
   // Plan 698: the upload button sits at the header's inline end; the progress bar spans the card.
   .video-upload-btn {
     margin-inline-start: auto;
@@ -348,21 +246,30 @@
     }
   }
 
-  // Plan 373: a video row keeps the open button on the same line, the note may wrap.
-  .video-row {
-    gap: var(--space-2);
+  // Plan 1044: a card with rows is a grid with its own gap; a long video note wraps inside its column.
+  .detail-card:has(> ul) > .detail-card-header {
+    margin-block-end: 0;
   }
 
-  // Plan 373: Waze / Google Maps links under the address.
+  .venue-video-note {
+    display: inline-block;
+    max-inline-size: min(16rem, 70vw);
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  // Plan 373: Waze / Google Maps links after the address.
   .venue-nav {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: var(--space-2);
+    display: inline-flex;
+    gap: var(--space-3);
 
-    color: var(--color-text-muted);
-    font-size: var(--fs-sm);
+    a {
+      color: var(--color-primary);
+      text-decoration: underline;
 
-    margin-block: var(--space-2);
+      // A fingertip-tall target; the line itself stays as low as the text.
+      padding-block: var(--space-2);
+      margin-block: calc(-1 * var(--space-2));
+    }
   }
 }

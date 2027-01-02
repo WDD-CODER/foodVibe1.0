@@ -12,6 +12,7 @@ import type { Product, ParLevel } from '@models/product.model'
 import type { Recipe } from '@models/recipe.model'
 import type { OnHandRow } from '@schemas/stock/stock-count-input.schema'
 import { TranslatePipe } from 'src/app/core/pipes/translation-pipe.pipe'
+import { PageHeaderComponent } from 'src/app/shared/page-header/page-header.component'
 import { EmptyStateComponent } from 'src/app/shared/empty-state/empty-state.component'
 import { LoaderComponent } from 'src/app/shared/loader/loader.component'
 import { ScrollRailComponent } from 'src/app/shared/scroll-rail/scroll-rail.component'
@@ -72,6 +73,7 @@ function isPrep(r: Recipe): boolean {
   selector: 'app-par-levels',
   standalone: true,
   imports: [
+    PageHeaderComponent,
     ScrollRailComponent,
     TranslatePipe,
     EmptyStateComponent,

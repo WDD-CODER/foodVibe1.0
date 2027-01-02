@@ -19,7 +19,7 @@ The opening screen: how the business is doing, what is still to set up, and the 
 | Feature | What it does | Who sees it | In the tour |
 | --- | --- | --- | --- |
 | Banner "חסרים פרטי פתיחה של העסק" ("מלא פרטי פתיחה" / "דלג") | Opens the opening numbers in the settings, or skips the question | owner, until answered or skipped | rare |
-| "ביצועים" (figures, period chips, "לדוח המלא", "אירועים לפי שלב", "אירועים קרובים") | Business figures; a stage row opens the events on that stage, an event row opens the event | module events | only after data exists |
+| Business performance block, no title on screen ("לדוח המלא", period chips, figures, "אירועים לפי שלב", "אירועים קרובים") | Business figures; a stage row opens the events on that stage, an event row opens the event | module events | only after data exists |
 | "השבוע בקבלה" ("לכל הבקשות") | One sentence on this week's front desk | module frontdesk, after recent use | only after data exists |
 | "מחירים שעלו ב-60 הימים האחרונים" ("לכל החשבוניות") | Products whose price rose | who may edit money | only after data exists |
 | "אבחונים" ("יצירת אבחון") | Consultant diagnoses | module consultant_diag | rare |
@@ -42,6 +42,7 @@ The opening screen: how the business is doing, what is still to set up, and the 
 - "מלאי נמוך" counts only products that a closed count found under their minimum; products with a minimum that were never counted are named in the note, not counted.
 - "פעילות אחרונה" is kept in the browser, so another computer shows another list.
 - "הסתר" on the setup card hides it on this device for good.
+- On a computer "אירועים לפי שלב" and "אירועים קרובים" share a line, "השבוע בקבלה" and "אבחונים" share one column beside the price table, and the two setup lists share a line; on a tablet and a phone the cards stack (on a tablet the two short cards stay side by side). A card that is not shown leaves no hole: the cards left fill the line.
 
 ## Tour
 

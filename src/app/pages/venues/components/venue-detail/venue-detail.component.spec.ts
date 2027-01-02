@@ -84,6 +84,19 @@ describe('VenueDetailComponent (plan 373: videos and navigation)', () => {
     expect(rows[2].textContent).toContain('video_source_link')
   })
 
+  it('has one header bar with the way back, the venue facts and the edit button (plan 1053)', async () => {
+    const el = await setup({ ...BASE, address: 'הרצל 1', capacity: 80 })
+    const bar = el.querySelector('app-page-header')!
+    expect(el.querySelectorAll('h1').length).toBe(1)
+    expect(bar.querySelector('h1')?.textContent?.trim()).toBe('אולם')
+    expect(bar.querySelector('.ph-from')?.textContent?.trim()).toBe('venue_list')
+    expect(bar.querySelector('.ph-meta')?.textContent).toContain('הרצל 1')
+    expect(bar.querySelector('.ph-stats')?.textContent).toContain('80')
+    expect(bar.querySelector('.ph-end [data-testid="venue-edit"] .btn-label')?.textContent).toBe('edit')
+    bar.querySelector<HTMLButtonElement>('.ph-back')!.click()
+    expect(TestBed.inject(Router).navigate).toHaveBeenCalledWith(['/venues/list'])
+  })
+
   it('shows an empty videos card and no navigate links when the venue has neither', async () => {
     const el = await setup(BASE)
     expect(el.querySelector('.video-row')).toBeNull()
@@ -162,6 +175,28 @@ describe('VenueDetailComponent (plan 373: videos and navigation)', () => {
   it('treats a cleared (null) location as no location', async () => {
     const el = await setup({ ...BASE, location: null })
     expect(el.querySelector('.venue-nav')).toBeNull()
+  })
+
+  it('draws hours, equipment and videos as rows and sizes only a card that has rows', async () => {
+    const el = await setup({
+      ...BASE,
+      operatingHours: [
+        { days: 'א-ה', time: '09:00-17:00' },
+        { days: 'ו', time: '09:00-13:00' }
+      ],
+      availableInfrastructure: [{ equipmentId: 'במה', availableQuantity: 2 }],
+      videos: [{ url: 'https://youtu.be/one' }]
+    })
+    const rows = Array.from(el.querySelectorAll('ul.c-rows > li.c-rows__row'))
+    const names = rows.map((r) => r.querySelector('.c-rows__name')?.textContent?.trim())
+    expect(rows.length).toBe(4)
+    expect(names).toEqual(jasmine.arrayContaining(['א-ה', 'ו']))
+    expect(el.querySelector('.detail-cards .detail-card:nth-child(2)')?.classList).toContain('c-rows-card')
+  })
+
+  it('keeps the hours card full size when the venue has no hours', async () => {
+    const el = await setup(BASE)
+    expect(el.querySelector('.detail-cards .detail-card:nth-child(2)')?.classList).not.toContain('c-rows-card')
   })
 
   it('shows Waze and Google Maps links for a saved location', async () => {

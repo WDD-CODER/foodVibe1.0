@@ -80,6 +80,11 @@ describe('RunDetailComponent (plan 752)', () => {
     }
   })
 
+  it('keeps a step name from spreading across the row', async () => {
+    await create()
+    expect(getComputedStyle(el().querySelector('.asr-step-name')!).flexGrow).toBe('0')
+  })
+
   it('starts with the first stopped step open; a click toggles a step', async () => {
     await create()
     expect(expanded().map((b) => b.getAttribute('data-testid'))).toEqual(['asr-step-guardrails'])

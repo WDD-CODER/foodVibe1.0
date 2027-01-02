@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal, viewChild } from '@angular/core'
 import { toSignal } from '@angular/core/rxjs-interop'
-import { DatePipe } from '@angular/common'
+import { DatePipe, formatDate } from '@angular/common'
 import { ActivatedRoute, Router, RouterLink } from '@angular/router'
 import { FormsModule } from '@angular/forms'
 import { map } from 'rxjs'
@@ -142,6 +142,11 @@ export class ClientProfileComponent {
     if (tag === 'vip') return 'amber'
     if (tag === 'allergy' || tag === 'repeat_no_show') return 'red'
     return null
+  }
+
+  /** `d.M.yy` for a stored `YYYY-MM-DD` date; anything else is shown as stored. */
+  protected shortDate(value: string): string {
+    return /^\d{4}-\d{2}-\d{2}/.test(value) ? formatDate(value, 'd.M.yy', 'en-US') : value
   }
 
   // --- edit details

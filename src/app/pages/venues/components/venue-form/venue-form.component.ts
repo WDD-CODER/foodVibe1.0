@@ -53,6 +53,7 @@ import {
   type HoursDraftRow
 } from 'src/app/core/utils/venue-hours.util'
 import { PageHeaderComponent } from 'src/app/shared/page-header/page-header.component'
+import { pageNameKey } from 'src/app/shared/page-header/page-name.util'
 import { DisabledWhyDirective } from 'src/app/shared/tooltip/disabled-why.directive'
 import { PermissionService } from '@services/permission.service'
 
@@ -102,6 +103,9 @@ export class VenueFormComponent implements OnInit, PendingChangesComponent {
   private readonly translation = inject(TranslationService)
   private readonly cloudinary = inject(CloudinaryService)
   private readonly permission = inject(PermissionService)
+
+  /** The page the back button returns to, named above the title. */
+  protected readonly backPageKey_ = pageNameKey(this.returnTo.backUrl(this.route, '/venues/list')) ?? 'back'
 
   /** Plan 918: staff read a venue but never save one: the fields are read-only and the locked buttons say why. */
   protected readonly readOnly_ = computed(() => this.permission.isLockedForStaff('edit', { type: 'venues' }))

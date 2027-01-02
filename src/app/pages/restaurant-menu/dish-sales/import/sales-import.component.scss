@@ -44,14 +44,14 @@
 
   .sales-import__name {
     display: flex;
-    flex: 1 1 12rem;
+    flex: 0 1 18rem;
     flex-direction: column;
     min-inline-size: 0;
     overflow-wrap: anywhere;
   }
 
   .sales-import__dish {
-    flex: 2 1 14rem;
+    flex: 0 1 20rem;
     min-inline-size: 0;
   }
 
@@ -75,6 +75,11 @@
   @media (max-width: $break-phone-max) {
     .sales-import__panel {
       padding-inline: var(--space-3);
+    }
+
+    .sales-import__name,
+    .sales-import__dish {
+      flex: 1 1 100%;
     }
   }
 }

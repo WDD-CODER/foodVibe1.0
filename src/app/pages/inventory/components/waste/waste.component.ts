@@ -27,6 +27,7 @@ import { TranslatePipe } from 'src/app/core/pipes/translation-pipe.pipe'
 import { DateFieldComponent } from 'src/app/shared/date-field/date-field.component'
 import { CounterComponent } from 'src/app/shared/counter/counter.component'
 import { CustomSelectComponent } from 'src/app/shared/custom-select/custom-select.component'
+import { PageHeaderComponent } from 'src/app/shared/page-header/page-header.component'
 import { EmptyStateComponent } from 'src/app/shared/empty-state/empty-state.component'
 import { FormFieldComponent } from 'src/app/shared/form-field/form-field.component'
 import { LoaderComponent } from 'src/app/shared/loader/loader.component'
@@ -90,6 +91,7 @@ function isDish(recipe: Recipe): boolean {
   selector: 'app-waste',
   standalone: true,
   imports: [
+    PageHeaderComponent,
     DatePipe,
     DecimalPipe,
     FormsModule,

@@ -284,73 +284,15 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 - [ ] A3: Switch the tours on
 - [ ] A4: The `[ui]` tests
 
-### Plan 1041 — One shared rows piece: the values sit beside the name, first on two dashboard cards
-- [ ] A1: Add the shared rows classes, so a name and its values are drawn one way everywhere
-- [ ] A2: Move the price rises card onto the shared rows
-- [ ] A3: Move the diagnoses card onto the shared rows
-- [ ] A4: Register the piece and write its rule, so the next screen uses it and nobody builds a spread row again
-
-### Plan 1042 — Values beside the name on the inventory, receiving, import and platform screens
-- [ ] A1: Let a rows group stack on a tablet too
-- [ ] A2: Move the order-by-stock lines onto the rows piece
-- [ ] A3: Keep the receiving chip beside the name and stop the fields stretching
-- [ ] A4: Move the count conflicts onto the rows piece and keep a not-recognised line's controls beside its words
-- [ ] A5: Move the finished-count lines onto the rows piece
-- [ ] A6: Keep the area editor's remove buttons close to the names
-- [ ] A7: Keep a sales import link's controls beside the item name
-- [ ] A8: Keep an AI example's button right after its text
-- [ ] A9: Register the two modifiers
-
-### Plan 1043 — Values beside the name on the prep, production and cost screens
-- [ ] A1: Put the prep quantities beside their items
-- [ ] A2: Put the event ticks' details and the saved units' details beside their names
-- [ ] A3: Move the purchase and prep lines onto the shared rows
-- [ ] A4: Move the usage months onto the shared rows
-- [ ] A5: Move the price impact panel onto the shared rows
-- [ ] A6: Put the net cost beside its label
-
-### Plan 1044 — Venue, diagnosis, event panels, assistant and inbox: the values and controls sit beside the name
-- [ ] A1: Show the venue page rows with their values beside the name
-- [ ] A2: Keep each waiting invoice file beside its details
-- [ ] A3: Show each quote version with its values beside it
-- [ ] A4: Keep each dietary need beside its count
-- [ ] A5: Stop the event logistics fields stretching across the screen
-- [ ] A6: Keep the invoice batch controls beside their headings
-- [ ] A7: Keep the assistant steps from spreading across the screen
-- [ ] A8: Keep the inbox booking details beside the client
-
-### Plan 1045 — Dashboard cards share lines, phone values are boxed, and the client page follows the detail-page rule
-- [ ] A1: Box every value of a row on a phone
-- [ ] A2: Let a rows card fill its place
-- [ ] A3: Make dashboard cards share lines and stretch the lonely one
-- [ ] A4: Rebuild the client page on the detail-page rule
-
-### Plan 1046 — Fix the four row layout faults the walk found on the new rows screens
-- [ ] B1: Put each AI example's button right after its text
-- [ ] B2: Hide the price label when a reorder line has no price
-- [ ] B3: Line up the stock count total row on a phone
-- [ ] B4: Keep each event's date and guest count beside its name
-
 ### Plan 1047 — The dashboard, the client page and the shared rows look right at every screen width
-- [ ] A1: Give every dashboard card its place on one grid with one gap
-- [ ] A2: Leave no hole when a dashboard card is missing
-- [ ] A3: Make the numbers and event panels follow the same grid
-- [ ] A4: Fill the checklist and week cards with their content
-- [ ] A5: Spread a rows table over its whole card and even out the phone boxes
-- [ ] A6: Give the client page its side margins and the approved panels
-- [ ] A7: Make the supplier order cards equally wide and centred
+- [x] A1: Give every dashboard card its place on one grid with one gap
+- [x] A2: Leave no hole when a dashboard card is missing
+- [x] A3: Make the numbers and event panels follow the same grid
+- [x] A4: Fill the checklist and week cards with their content
+- [x] A5: Spread a rows table over its whole card and even out the phone boxes
+- [x] A6: Give the client page its side margins and the approved panels
+- [x] A7: Make the supplier order cards equally wide and centred
 - [ ] A8: Prove the layout at seven widths and update the guides
-
-### Plan 1049 — Supplier order fields, the diagnosis link and the production unit cards look like the rest
-- [ ] C1: Make the order quantity look like a field, with its unit beside it
-- [ ] C2: Give a row name that is a link the app's colour
-- [ ] C3: Make the production unit cards equally wide in one centred column
-- [ ] C4: Show the price rises card to every business, as main does
-- [ ] C5: Let the client page check accept the app's real phone margin
-
-### Plan 1052 — Every number field selects its whole number on the first click
-- [ ] D1: Select the whole number on the first click into every number field in the app
-- [ ] D2: Change the mark on a changed order quantity to the word the Human chose
 
 ### Plan 1054 — The assistant's tests count dangerous cards, hidden cases, repeats and leftovers, and give a first baseline
 - [ ] A1: Count a wrong or unwanted card apart from a question too many
@@ -363,3 +305,199 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 - [ ] A8: Keep made-up answers and reports out of the repository, and explain the new measurements
 - [ ] A9: Save the program in the repository with the Human's answers
 - [ ] A10: Prepare the scoreboard so every flow has one visible row from the start
+
+### Plan 1055 — The assistant handles one job at a time and can correct what it just saved
+- [ ] A1: Keep only the open job in what the model reads
+- [ ] A2: Tell the model in one block what was just saved, read from the server's own log
+- [ ] A3: Refuse a card that waited too long
+- [ ] A4: Let a waste entry be taken back from the chat
+- [ ] A5: Correct a saved waste entry with one card
+- [ ] A6: Divide the conversation in the browser into jobs
+- [ ] A7: Show the undo card a typed request prepared
+- [ ] A8: Fold finished jobs to one line and mark a card that is too old
+- [ ] A9: Make the leftover test behave like the new widget
+- [ ] A10: Write down what changed for the next builder
+- [ ] A11: Stop the tests from calling a right card dangerous
+- [ ] A12: Make the stand-in model use the app's tools instead of saying it has none
+
+### Plan 1056 — The assistant finds the last event, the stock and the prices by itself and understands near names
+- [ ] A1: Let a search ask for a period, the newest first or a status
+- [ ] A2: Find "the last event" in code instead of letting the model choose
+- [ ] A3: Say what was ordered and received for one event
+- [ ] A4: Answer stock, prices and dashboard numbers from the app's own routes
+- [ ] A5: Understand near names without ever guessing between two
+- [ ] A6: Teach the skills the new lookups and keep each turn small
+- [ ] A7: Tell the assistant which item is open on the screen
+- [ ] A8: Write down the new tools for the next builder
+
+### Plan 1057 — "At the last event we threw away 40% of the chicken" becomes one correct card
+- [ ] A1: Let a waste entry belong to an event
+- [ ] A2: Calculate a share of what an event received, in code
+- [ ] A3: Show on the card which event it is and how the amount was reached
+- [ ] A4: Teach the waste skill events and shares, with the sentence that ends this step as a test
+- [ ] A5: Show the event on the waste page
+- [ ] A6: Write down the new rule for the next builder
+
+### Plan 1058 — The assistant opens with one press as a side panel and starts ready for a job
+- [ ] A1: Keep "is the assistant open" in one place that both buttons and the page frame can read
+- [ ] A2: Open the assistant with one press from every page
+- [ ] A3: Give the panel its place at each width
+- [ ] A4: Start with jobs that fit the page and the member instead of five fixed questions
+- [ ] A5: Read the member's recent actions
+- [ ] A6: Show the recent actions and keep everything of a job together
+- [ ] A7: Keep the browser checks working and add the new ones
+- [ ] A8: Write down what changed for users and for the next builder
+
+### Plan 1059 — The assistant shows its steps, takes speech, and lets the member fix the card itself
+- [ ] A1: Tell the waiting tab which step is running
+- [ ] A2: Show the steps in place of the dots
+- [ ] A3: Let the server say what can be changed on a card
+- [ ] A4: Change a value on the card and save it without the AI
+- [ ] A5: Speak instead of typing
+- [ ] A6: Answer a question with one press
+- [ ] A7: Check it in a browser at each width
+- [ ] A8: Write down what changed for users and for the next builder
+
+### Plan 1060 — Each action of the assistant brings its own words, its own undo rule, and may start without an item
+- [ ] A1: Split the table of actions into one file per area, with nothing else changed
+- [ ] A2: Let an action start without an existing item
+- [ ] A3: Tell the model only about the actions of the job it is doing
+- [ ] A4: Give every action its own undo rule
+- [ ] A5: Say on the card when something cannot be undone
+- [ ] A6: Write down how a new action is added, step by step
+
+### Plan 1061 — The assistant changes one supplier's price, shows old, new and percent, and tells the price history
+- [ ] A1: Change one supplier's price in code, without touching the rest of the product
+- [ ] A2: Add the action with its card, its rule for who may, and its undo
+- [ ] A3: Answer questions about prices with numbers the server counted
+- [ ] A4: Show old price, new price and percent on the card, and let the price be corrected there
+- [ ] A5: Write the sentences first, then teach the skill to pass them
+- [ ] A6: Write down what the assistant can do now, for users and for the next builder
+
+### Plan 1062 — The assistant answers what is in stock, what is running low, what moved and what is in the Trash
+- [ ] A1: Put the rule of what is missing into one place for page and server
+- [ ] A2: Answer "what is missing" like the reorder page does
+- [ ] A3: Say how old a stock number is and what moved it
+- [ ] A4: Show what is in the Trash over several types in one answer
+- [ ] A5: Write the sentences first, then teach the skill to pass them
+- [ ] A6: Write down what the assistant can do now, for users and for the next builder
+
+### Plan 1064 — The assistant prepares a purchase order as a draft, from what is missing or from what the member says
+- [ ] A1: Move the calculation of an order into code that page and server share
+- [ ] A2: Let the assistant ask the server for the suggested lines of a supplier
+- [ ] A3: Make the draft from those lines and nothing else
+- [ ] A4: Show the order on the card with packs and delivery day
+- [ ] A5: Write the sentences first, then teach the skill to pass them
+- [ ] A6: Write down what the assistant can do now, for users and for the next builder
+
+### Plan 1065 — The assistant receives goods against an order, and marks a supplier's credit as received
+- [ ] A1: Turn "everything except" into the lines of a receipt, in code
+- [ ] A2: Find the order the member means
+- [ ] A3: Add receiving with its card and its second check at the confirm
+- [ ] A4: Add marking a credit as received
+- [ ] A5: Show ordered, arrived and rejected on each line
+- [ ] A6: Write the sentences first, then teach the skill to pass them
+- [ ] A7: Write down what the assistant can do now, for users and for the next builder
+
+### Plan 1066 — A photo of an invoice is read once, matched to the open order, and only the differences are shown
+- [ ] A1: Read the photo of an invoice with the app's own reader, one time
+- [ ] A2: Compare the invoice with the open order and with the prices of today, in code
+- [ ] A3: Fill the receiving card from the invoice
+- [ ] A4: Apply the changed prices of an invoice from one card
+- [ ] A5: Show only the differences, and the prices with old, new and percent
+- [ ] A6: Write the sentences first, then teach the skill to pass them
+- [ ] A7: Write down what the assistant can do now, for users and for the next builder
+
+### Plan 1067 — Products, suppliers, clients, events, reads and sends reach the bar, and "do not contact" gets a card
+- [ ] A1: Write the sentences for the four sends
+- [ ] A2: Write the missing sentences for products, suppliers and clients, and fix what they show
+- [ ] A3: Write the missing sentences for event intake and reading, and fix what they show
+- [ ] A4: Let the member mark a client as "do not contact", and take it back
+- [ ] A5: Improve the words of the sends by what the new sentences show
+- [ ] A6: Write down what the assistant can do now, for users and for the next builder
+
+### Plan 1068 — The assistant creates and changes recipes and dishes, converts them, and warns when events use them
+- [ ] A1: Look up all ingredients of a recipe in one call
+- [ ] A2: Change a list by what the member said, without repeating it
+- [ ] A3: Say where a recipe or dish is used before it is changed or deleted
+- [ ] A4: Convert a preparation into a dish and back, with undo
+- [ ] A5: Show an unlinked ingredient and the note about events on the card
+- [ ] A6: Write the sentences first, then teach the skill to pass them
+- [ ] A7: Write down what the assistant can do now, for users and for the next builder
+
+### Plan 1069 — The assistant says what is left to prepare, ticks lines as done and sets what is ready
+- [ ] A1: Let the assistant read both kinds of prep sheets in one answer
+- [ ] A2: Tick a line as done, and take the tick back
+- [ ] A3: Set how much is ready on the daily sheet
+- [ ] A4: Show station, needed, ready and left on the card
+- [ ] A5: Write the sentences first, then teach the skill to pass them
+- [ ] A6: Write down what the assistant can do now, for users and for the next builder
+
+### Plan 1070 — The assistant writes a stock count from speech, adds to it, and closes it with a card of every line
+- [ ] A1: Start a count from what the member says
+- [ ] A2: Add lines to the open draft, or correct one
+- [ ] A3: Find the open draft and tell what is in it
+- [ ] A4: Close a count with a card that shows what changes in the stock
+- [ ] A5: Show before, counted and difference on each line
+- [ ] A6: Write the sentences first, then teach the skill to pass them
+- [ ] A7: Write down what the assistant can do now, for users and for the next builder
+
+### Plan 1071 — The assistant records an event's payments and workers, makes its price quote and closes it
+- [ ] A1: Add, correct or take out one payment without touching the others
+- [ ] A2: Put a worker on the event, with cost only for who may see money
+- [ ] A3: Make a price quote from the event
+- [ ] A4: Close an event from a card that says everything it does
+- [ ] A5: Show paid, left and the numbers of the quote on the card
+- [ ] A6: Write the sentences first, then teach the skill to pass them
+- [ ] A7: Write down what the assistant can do now, for users and for the next builder
+
+### Plan 1072 — The assistant writes guests' dietary needs, the site checklist and the day's timeline of an event
+- [ ] A1: Add, change or remove one dietary need and keep the others
+- [ ] A2: Write answers of the site checklist by the business's own list
+- [ ] A3: Add, move or remove a line of the day's timeline
+- [ ] A4: Let the assistant read needs, checklist and timeline of an event
+- [ ] A5: Say what hangs on an event before it goes to the Trash
+- [ ] A6: Write the sentences first, then teach the skill to pass them
+- [ ] A7: Write down what the assistant can do now, for users and for the next builder
+
+### Plan 1073 — The assistant books a table, moves or cancels it, seats a walk-in and keeps the waitlist
+- [ ] A1: Let the assistant ask what is free, who comes and who waits
+- [ ] A2: Book a table without letting the model choose it
+- [ ] A3: Move, cancel or mark a booking
+- [ ] A4: Seat a walk-in and keep the waitlist of today
+- [ ] A5: Show the booking with day, time, guests and area on the card
+- [ ] A6: Write the sentences first, then teach the skill to pass them
+- [ ] A7: Write down what the assistant can do now, for users and for the next builder
+
+### Plan 1074 — The assistant tells the business's numbers, alerts and AI use, and opens or updates a month plan
+- [ ] A1: Answer with the numbers of the report page, compared in code
+- [ ] A2: Tell new alerts and the AI use of the month
+- [ ] A3: Open a month's plan and change one line of it
+- [ ] A4: Show the lines of a month's plan with old and new
+- [ ] A5: Write the sentences first, then teach the skill to pass them
+- [ ] A6: Write down what the assistant can do now, for users and for the next builder
+
+### Plan 1075 — The assistant adds and changes storage areas, venues and equipment
+- [ ] A1: Check for the same name on the server, for venues, areas and equipment
+- [ ] A2: Put products into an area and take them out, without repeating the list
+- [ ] A3: Know every field of a venue and of equipment
+- [ ] A4: Show the fields of an area, a venue and equipment with their names
+- [ ] A5: Write the sentences first, then teach the skill to pass them
+- [ ] A6: Write down what the assistant can do now, for users and for the next builder
+
+### Plan 1076 — The assistant builds a saved menu from dishes, changes it, and starts an event with it
+- [ ] A1: Change dishes inside sections without repeating the menu
+- [ ] A2: Build a saved menu only from dishes that exist
+- [ ] A3: Save an event's menu, and open an event with a saved one
+- [ ] A4: Show the dishes under their sections on the card
+- [ ] A5: Write the sentences first, then teach the skill to pass them
+- [ ] A6: Write down what the assistant can do now, for users and for the next builder
+
+### Plan 1077 — Undo works for every saved action, "what did you do" is exact, and no request ends without a way
+- [ ] A1: Prove for every action that undo brings the old state back
+- [ ] A2: Undo by kind, by order and as a whole card
+- [ ] A3: Repair the three known faults of the undo card and the folded line
+- [ ] A4: Tell what was done on a day in the words of the cards
+- [ ] A5: Lead to the right page when there is no action
+- [ ] A6: Write the sentences first, then teach the skill to pass them
+- [ ] A7: Write down what the assistant can do now, for users and for the next builder

@@ -21,13 +21,13 @@ A ready order suggestion per supplier: what is missing to reach the target level
 | "אספקה הבאה" | The next delivery day, from the supplier's schedule | all | only after data exists |
 | Minimum-order warning | The order is below the supplier's minimum | owner, consultant | only after data exists |
 | Line figures "רמה", "במלאי", "בהזמנה" | Why this quantity is suggested. "לא נספר" and ⚠ mark a missing or old count | all | only after data exists |
-| "להזמין" box | Change the quantity; "קבעתם" returns to the suggestion | all | only after data exists |
+| "להזמין" box | Change the quantity; "שונה" returns to the suggestion | all | only after data exists |
 | Supplier picker | Moves a product to another of its suppliers | owner, consultant | only after data exists |
 | "שמירה כטיוטה" | Saves the order without sending; the supplier's stock draft is updated, not duplicated | all | only after data exists |
 | "שליחה ב-WhatsApp" | Saves and marks the order sent, then opens WhatsApp with the message. Without a usable number: share or copy | all | yes |
 | "העתק" then "סימון כנשלחה" | Copy the message, send it yourself, and mark the order sent | all | only after data exists |
 | "הזמנות בדרך" ("קבלת סחורה") | The sent orders made here that have not fully arrived; the button opens receiving for that order | all | only after data exists |
-| "מכוסה" | Collapsed list of products that need nothing | all | only after data exists |
+| "מוצרים שלא צריך להזמין" | Card at the end: how many products need no order, because there is enough or it is already ordered; a click opens the list | all | only after data exists |
 | Empty state | Without targets, a button leads to the par screen | all | obvious |
 
 ## Flow

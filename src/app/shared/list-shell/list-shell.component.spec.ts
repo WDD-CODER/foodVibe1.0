@@ -304,9 +304,9 @@ describe('ListShellComponent — closed filter panel (plan 988)', () => {
     expect(styleOf('.filter-panel').boxShadow).not.toBe('none')
   })
 
-  it('has the first header item and the table card on one start edge at 343px', () => {
+  it('has the page header and the table card on one start edge at 343px', () => {
     create(343, false)
-    expect(Math.abs(startEdge('app-page-header .open-panel-btn') - startEdge('.table-area'))).toBeLessThanOrEqual(1)
+    expect(Math.abs(startEdge('app-page-header .ph') - startEdge('.table-area'))).toBeLessThanOrEqual(1)
   })
 })
 

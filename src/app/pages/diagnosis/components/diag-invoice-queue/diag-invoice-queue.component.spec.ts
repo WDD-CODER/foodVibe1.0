@@ -121,6 +121,14 @@ describe('DiagInvoiceQueueComponent', () => {
     expect(onSetErrorMsg).toHaveBeenCalledWith('diag_queue_too_many')
   })
 
+  it('a chosen file is a row with its name beside its state', async () => {
+    await setup()
+    await choose(files('a.jpg'))
+    const item = byId('diag-queue-item')!
+    expect(item.matches('li.c-rows__row')).toBeTrue()
+    expect(item.querySelector('.c-rows__name')!.textContent!.trim()).toBe('a.jpg')
+  })
+
   it('a done diagnosis shows the locked line and no picker', async () => {
     await setup()
     fixture.componentRef.setInput('locked', true)

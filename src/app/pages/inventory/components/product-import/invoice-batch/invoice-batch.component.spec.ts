@@ -200,6 +200,12 @@ describe('InvoiceBatchComponent (plan 891)', () => {
     expect(rowNames(b)).toEqual(['לחם', 'פיתה'])
   })
 
+  it('the heading does not grow, so the chip and buttons sit right after the file name', async () => {
+    await choose('a.jpg')
+    const heading = el().querySelector('[data-testid="batch-section-head"]')!
+    expect(getComputedStyle(heading).flexGrow).toBe('0')
+  })
+
   it('the sum line shows the invoices count and the lines count', async () => {
     await choose('a.jpg', 'b.jpg')
     expect(el().querySelector('[data-testid="batch-summary"]')?.textContent?.trim()).toBe(

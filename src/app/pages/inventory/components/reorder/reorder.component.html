@@ -1,4 +1,4 @@
-<section class="c-page c-stack reorder">
+<section class="c-page c-page--narrow c-stack reorder">
   <app-page-header titleKey="reorder_title" data-tour="reorder-header" />
 
   @if (ordersState_() === 'loading') {
@@ -78,7 +78,10 @@
 
       <div class="c-stack reorder__list">
         @for (card of cards_(); track card.supplierId) {
-          <article class="c-glass-card c-stack reorder__card" data-testid="reorder-card">
+          <article
+            class="c-glass-card c-rows-card c-rows-card--wide c-rows-card--fill reorder__card"
+            data-testid="reorder-card"
+          >
             <header class="c-cluster reorder__head">
               <h2 class="reorder__name" data-testid="reorder-card-name">{{ card.name }}</h2>
               @if (card.nextText) {
@@ -89,101 +92,127 @@
               }
             </header>
 
-            <div class="c-stack reorder__list" role="list">
+            <ul
+              class="c-rows c-rows--wide"
+              [style.--rows-wide-cols]="
+                canMoney_()
+                  ? 'repeat(3, minmax(0, 1fr)) minmax(0, 2fr) minmax(0, 1fr)'
+                  : 'repeat(3, minmax(0, 1fr)) minmax(0, 2fr)'
+              "
+              [style.--rows-values]="canMoney_() ? 5 : 4"
+            >
+              <li class="c-rows__head" aria-hidden="true">
+                <span>{{ 'product' | translatePipe }}</span>
+                <span>{{ 'reorder_par' | translatePipe }}</span>
+                <span>{{ 'reorder_on_hand' | translatePipe }}</span>
+                <span>{{ 'reorder_on_order' | translatePipe }}</span>
+                <span>{{ 'reorder_to_order' | translatePipe }}</span>
+                @if (canMoney_()) {
+                  <span>{{ 'reorder_col_price' | translatePipe }}</span>
+                }
+              </li>
               @for (item of card.items; track item.line.productId) {
-                <div
-                  class="c-cluster reorder__line"
-                  role="listitem"
-                  data-testid="reorder-line"
-                  [attr.data-product-id]="item.line.productId"
-                >
-                  <bdi class="reorder__line-name">{{ item.name }}</bdi>
-                  <span class="c-cluster reorder__values">
-                    <span class="reorder__num" data-testid="reorder-par"
-                      >{{ 'reorder_par' | translatePipe }}: {{ qtyText(item.line.par, item.line.unit) }}</span
-                    >
-                    @if (item.line.onHand === null) {
-                      <span
-                        class="reorder__num reorder__mark"
-                        tabindex="0"
-                        data-testid="reorder-not-counted"
-                        [appTooltip]="'reorder_not_counted_hint' | translatePipe"
-                        >{{ 'reorder_not_counted' | translatePipe }}</span
-                      >
-                    } @else {
-                      <span class="reorder__num" data-testid="reorder-on-hand"
-                        >{{ 'reorder_on_hand' | translatePipe }}: {{ qtyText(item.line.onHand, item.line.unit) }}</span
-                      >
-                      @if (item.line.staleDays !== null) {
+                <li class="c-rows__row" data-testid="reorder-line" [attr.data-product-id]="item.line.productId">
+                  <bdi class="c-rows__name">{{ item.name }}</bdi>
+                  <span class="c-rows__values">
+                    <span class="c-rows__value" data-testid="reorder-par">
+                      <span class="c-rows__label">{{ 'reorder_par' | translatePipe }}</span>
+                      {{ qtyText(item.line.par, item.line.unit) }}
+                    </span>
+                    <span class="c-rows__value">
+                      <span class="c-rows__label">{{ 'reorder_on_hand' | translatePipe }}</span>
+                      @if (item.line.onHand === null) {
                         <span
-                          class="reorder__num reorder__mark"
+                          class="reorder__mark"
                           tabindex="0"
-                          data-testid="reorder-stale"
-                          [appTooltip]="staleText(item.line)"
-                          >⚠</span
+                          data-testid="reorder-not-counted"
+                          [appTooltip]="'reorder_not_counted_hint' | translatePipe"
+                          >{{ 'reorder_not_counted' | translatePipe }}</span
                         >
-                      }
-                    }
-                    <span class="reorder__num" data-testid="reorder-on-order"
-                      >{{ 'reorder_on_order' | translatePipe }}: {{ qtyText(item.line.onOrder, item.line.unit) }}</span
-                    >
-                  </span>
-                  <span class="c-cluster reorder__values">
-                    <label class="c-note" [for]="'reorder-qty-' + item.line.productId">{{
-                      'reorder_to_order' | translatePipe
-                    }}</label>
-                    <span class="reorder__qty">
-                      <input
-                        #qtyBox
-                        type="text"
-                        inputmode="decimal"
-                        class="c-input reorder__box"
-                        [class.reorder__box--suggested]="!item.typed"
-                        [class.reorder__box--typed]="item.typed"
-                        dir="ltr"
-                        data-testid="reorder-qty"
-                        [id]="'reorder-qty-' + item.line.productId"
-                        [value]="item.qty"
-                        (input)="editQty(item.line, qtyBox.value)"
-                      />
-                      @if (item.typed) {
-                        <button
-                          type="button"
-                          class="reorder__qty-mark"
-                          data-testid="reorder-qty-mark"
-                          [appTooltip]="'reorder_qty_back_to_suggestion' | translatePipe"
-                          (click)="resetQty(item.line, qtyBox)"
-                        >
-                          {{ 'reorder_qty_set_by_you' | translatePipe }}
-                        </button>
+                      } @else {
+                        <span data-testid="reorder-on-hand">{{ qtyText(item.line.onHand, item.line.unit) }}</span>
+                        @if (item.line.staleDays !== null) {
+                          <span
+                            class="reorder__mark"
+                            tabindex="0"
+                            data-testid="reorder-stale"
+                            [appTooltip]="staleText(item.line)"
+                            >⚠</span
+                          >
+                        }
                       }
                     </span>
-                    <span class="c-note">{{ unitText(item.line.unit) }}</span>
-                    @if (item.pack) {
-                      <span class="c-note" data-testid="reorder-pack">{{ packText(item) }}</span>
-                    }
-                    <!-- Plan 935 (F-039): each line's own price, to a money role only. -->
-                    @if (canMoney_() && item.cost !== null && item.qty > 0) {
-                      <span class="c-note" dir="ltr" data-testid="reorder-line-price">{{ money(item.cost) }}</span>
-                    }
-                    <!-- The picker lists each supplier's price, so only a money role gets it. -->
-                    @if (canMoney_() && item.line.sources.length > 1) {
-                      @if (productOf(item.line); as product) {
-                        <app-supplier-picker
-                          [product]="product"
-                          [value]="item.supplierId"
-                          [qty]="item.line.need"
-                          [showAuto]="false"
-                          [plainTitle]="true"
-                          [canEdit]="true"
-                          (picked)="pickSupplier(item.line, $event)"
-                        />
-                      }
+                    <span class="c-rows__value" data-testid="reorder-on-order">
+                      <span class="c-rows__label">{{ 'reorder_on_order' | translatePipe }}</span>
+                      {{ qtyText(item.line.onOrder, item.line.unit) }}
+                    </span>
+                    <!-- With a supplier picker beside the price, both take a whole line on a phone. -->
+                    <span
+                      class="c-rows__value"
+                      [class.c-rows__value--full]="canMoney_() && item.line.sources.length > 1"
+                    >
+                      <label class="c-rows__label" [for]="'reorder-qty-' + item.line.productId">{{
+                        'reorder_to_order' | translatePipe
+                      }}</label>
+                      <span class="c-cluster">
+                        <span class="reorder__qty">
+                          <input
+                            #qtyBox
+                            type="text"
+                            inputmode="decimal"
+                            class="c-input reorder__box"
+                            [class.reorder__box--suggested]="!item.typed"
+                            dir="ltr"
+                            data-testid="reorder-qty"
+                            [id]="'reorder-qty-' + item.line.productId"
+                            [value]="item.qty"
+                            (input)="editQty(item.line, qtyBox.value)"
+                          />
+                        </span>
+                        <span class="c-note">{{ unitText(item.line.unit) }}</span>
+                        @if (item.pack) {
+                          <span class="c-note" data-testid="reorder-pack">{{ packText(item) }}</span>
+                        }
+                        @if (item.typed) {
+                          <button
+                            type="button"
+                            class="reorder__qty-mark"
+                            data-testid="reorder-qty-mark"
+                            [appTooltip]="'reorder_qty_back_to_suggestion' | translatePipe"
+                            (click)="resetQty(item.line, qtyBox)"
+                          >
+                            {{ 'reorder_qty_set_by_you' | translatePipe }}
+                          </button>
+                        }
+                      </span>
+                    </span>
+                    @if (canMoney_()) {
+                      <span class="c-rows__value" [class.c-rows__value--full]="item.line.sources.length > 1">
+                        <!-- Plan 935 (F-039): each line's own price, to a money role only. -->
+                        @if (canMoney_() && item.cost !== null && item.qty > 0) {
+                          <span class="c-rows__label">{{ 'reorder_col_price' | translatePipe }}</span>
+                          <span class="c-note" dir="ltr" data-testid="reorder-line-price">{{ money(item.cost) }}</span>
+                        }
+                        <!-- The picker lists each supplier's price, so only a money role gets it. -->
+                        @if (canMoney_() && item.line.sources.length > 1) {
+                          @if (productOf(item.line); as product) {
+                            <app-supplier-picker
+                              [product]="product"
+                              [value]="item.supplierId"
+                              [qty]="item.line.need"
+                              [showAuto]="false"
+                              [plainTitle]="true"
+                              [canEdit]="true"
+                              (picked)="pickSupplier(item.line, $event)"
+                            />
+                          }
+                        }
+                      </span>
                     }
                   </span>
-                </div>
+                </li>
               }
-            </div>
+            </ul>
 
             @if (canMoney_() && card.total > 0) {
               <p class="reorder__total" data-testid="reorder-total">
@@ -239,26 +268,46 @@
     }
 
     @if (coveredCount_() > 0) {
-      <details data-testid="reorder-covered">
-        <summary class="c-note">{{ coveredText() }}</summary>
-        <div class="c-stack reorder__list" role="list">
+      <details class="c-glass-card reorder__card reorder__covered" data-testid="reorder-covered">
+        <summary class="reorder__covered-head">
+          <lucide-icon class="reorder__covered-ok" name="circle-check" [size]="20" aria-hidden="true"></lucide-icon>
+          <span>
+            <span class="reorder__covered-title" data-testid="reorder-covered-title">{{ coveredText() }}</span>
+            <span class="c-note">{{ 'reorder_covered_note' | translatePipe }}</span>
+          </span>
+          <lucide-icon class="reorder__covered-arrow" name="chevron-down" [size]="18" aria-hidden="true"></lucide-icon>
+        </summary>
+        <ul
+          class="c-rows c-rows--wide"
+          [style.--rows-wide-cols]="'repeat(3, minmax(0, 1fr))'"
+          [style.--rows-values]="3"
+        >
+          <li class="c-rows__head" aria-hidden="true">
+            <span>{{ 'product' | translatePipe }}</span>
+            <span>{{ 'reorder_par' | translatePipe }}</span>
+            <span>{{ 'reorder_on_hand' | translatePipe }}</span>
+            <span>{{ 'reorder_on_order' | translatePipe }}</span>
+          </li>
           @for (line of covered_(); track line.productId) {
-            <div class="c-cluster reorder__line" role="listitem" data-testid="reorder-covered-line">
-              <bdi class="reorder__line-name">{{ line.name }}</bdi>
-              <span class="c-cluster reorder__values">
-                <span class="reorder__num"
-                  >{{ 'reorder_par' | translatePipe }}: {{ qtyText(line.par, line.unit) }}</span
-                >
-                <span class="reorder__num"
-                  >{{ 'reorder_on_hand' | translatePipe }}: {{ qtyText(line.onHand ?? 0, line.unit) }}</span
-                >
-                <span class="reorder__num" data-testid="reorder-covered-on-order"
-                  >{{ 'reorder_on_order' | translatePipe }}: {{ qtyText(line.onOrder, line.unit) }}</span
-                >
+            <li class="c-rows__row" data-testid="reorder-covered-line">
+              <bdi class="c-rows__name">{{ line.name }}</bdi>
+              <span class="c-rows__values reorder__covered-values">
+                <span class="c-rows__value">
+                  <span class="c-rows__label">{{ 'reorder_par' | translatePipe }}</span>
+                  {{ qtyText(line.par, line.unit) }}
+                </span>
+                <span class="c-rows__value">
+                  <span class="c-rows__label">{{ 'reorder_on_hand' | translatePipe }}</span>
+                  {{ qtyText(line.onHand ?? 0, line.unit) }}
+                </span>
+                <span class="c-rows__value" data-testid="reorder-covered-on-order">
+                  <span class="c-rows__label">{{ 'reorder_on_order' | translatePipe }}</span>
+                  {{ qtyText(line.onOrder, line.unit) }}
+                </span>
               </span>
-            </div>
+            </li>
           }
-        </div>
+        </ul>
       </details>
     }
   }

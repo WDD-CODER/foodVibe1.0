@@ -73,77 +73,96 @@
     } @else if (rows_().length === 0) {
       <app-empty-state [compact]="true" messageKey="event_quote_empty" />
     } @else {
-      <ul class="quote-list">
+      <ul class="c-rows" [style.--rows-values]="4">
+        <li class="c-rows__head" aria-hidden="true">
+          <span>{{ 'event_quote_col_quote' | translatePipe }}</span>
+          <span>{{ 'event_quote_col_date' | translatePipe }}</span>
+          <span>{{ 'event_quote_col_total' | translatePipe }}</span>
+          <span>{{ 'event_quote_col_status' | translatePipe }}</span>
+          <span>{{ 'event_quote_col_actions' | translatePipe }}</span>
+        </li>
         @for (row of rows_(); track row._id) {
-          <li class="quote-row" [class.is-withdrawn]="row.status === 'withdrawn'">
-            <span class="quote-row-text">
-              {{ 'event_quote_version' | translatePipe }} {{ row.version }} ·
-              <span dir="ltr">{{ row.createdAt | date: 'd.M.yyyy' }}</span> ·
-              <span dir="ltr">₪{{ row.snapshot.total | number: '1.0-2' }}</span> ·
-              @if (row.status === 'withdrawn') {
-                {{ 'event_quote_withdrawn' | translatePipe }}
-              } @else {
-                {{ sentKey(row) | translatePipe }}
+          <li class="c-rows__row quote-row" [class.is-withdrawn]="row.status === 'withdrawn'">
+            <span class="c-rows__name">{{ 'event_quote_version' | translatePipe }} {{ row.version }}</span>
+            <span class="c-rows__values">
+              <span class="c-rows__value c-rows__value--muted">
+                <span class="c-rows__label">{{ 'event_quote_col_date' | translatePipe }}</span>
+                <span dir="ltr">{{ row.createdAt | date: 'd.M.yyyy' }}</span>
+              </span>
+              <span class="c-rows__value">
+                <span class="c-rows__label">{{ 'event_quote_col_total' | translatePipe }}</span>
+                <span dir="ltr">₪{{ row.snapshot.total | number: '1.0-2' }}</span>
+              </span>
+              <span class="c-rows__value">
+                <span class="c-rows__label">{{ 'event_quote_col_status' | translatePipe }}</span>
+                @if (row.status === 'withdrawn') {
+                  {{ 'event_quote_withdrawn' | translatePipe }}
+                } @else {
+                  {{ sentKey(row) | translatePipe }}
+                }
+              </span>
+              @if (row.status === 'active') {
+                <span class="c-rows__value c-rows__value--full">
+                  <span class="c-rows__label">{{ 'event_quote_col_actions' | translatePipe }}</span>
+                  <span class="c-cluster quote-row-actions">
+                    <button
+                      type="button"
+                      class="c-icon-btn"
+                      [appTooltip]="'event_quote_open' | translatePipe"
+                      [attr.aria-label]="'event_quote_open' | translatePipe"
+                      (click)="open(row)"
+                    >
+                      <lucide-icon name="eye" [size]="16"></lucide-icon>
+                    </button>
+                    <button
+                      type="button"
+                      class="c-icon-btn"
+                      [appTooltip]="'event_quote_copy' | translatePipe"
+                      [attr.aria-label]="'event_quote_copy' | translatePipe"
+                      (click)="copy(row)"
+                    >
+                      <lucide-icon name="copy" [size]="16"></lucide-icon>
+                    </button>
+                    <button
+                      type="button"
+                      class="c-icon-btn"
+                      [appTooltip]="'event_quote_whatsapp' | translatePipe"
+                      [attr.aria-label]="'event_quote_whatsapp' | translatePipe"
+                      (click)="whatsapp(row)"
+                    >
+                      <lucide-icon name="message-circle" [size]="16"></lucide-icon>
+                    </button>
+                    <button
+                      type="button"
+                      class="c-icon-btn"
+                      [appTooltip]="'event_quote_email' | translatePipe"
+                      [attr.aria-label]="'event_quote_email' | translatePipe"
+                      (click)="openEmail(row)"
+                    >
+                      <lucide-icon name="send" [size]="16"></lucide-icon>
+                    </button>
+                    <button
+                      type="button"
+                      class="c-icon-btn"
+                      [appTooltip]="'event_quote_download' | translatePipe"
+                      [attr.aria-label]="'event_quote_download' | translatePipe"
+                      (click)="download(row)"
+                    >
+                      <lucide-icon name="download" [size]="16"></lucide-icon>
+                    </button>
+                    <button
+                      type="button"
+                      class="c-icon-btn danger"
+                      [appTooltip]="'event_quote_withdraw' | translatePipe"
+                      [attr.aria-label]="'event_quote_withdraw' | translatePipe"
+                      (click)="withdraw(row)"
+                    >
+                      <lucide-icon name="trash-2" [size]="16"></lucide-icon>
+                    </button>
+                  </span>
+                </span>
               }
             </span>
-            @if (row.status === 'active') {
-              <span class="c-cluster quote-row-actions">
-                <button
-                  type="button"
-                  class="c-icon-btn"
-                  [appTooltip]="'event_quote_open' | translatePipe"
-                  [attr.aria-label]="'event_quote_open' | translatePipe"
-                  (click)="open(row)"
-                >
-                  <lucide-icon name="eye" [size]="16"></lucide-icon>
-                </button>
-                <button
-                  type="button"
-                  class="c-icon-btn"
-                  [appTooltip]="'event_quote_copy' | translatePipe"
-                  [attr.aria-label]="'event_quote_copy' | translatePipe"
-                  (click)="copy(row)"
-                >
-                  <lucide-icon name="copy" [size]="16"></lucide-icon>
-                </button>
-                <button
-                  type="button"
-                  class="c-icon-btn"
-                  [appTooltip]="'event_quote_whatsapp' | translatePipe"
-                  [attr.aria-label]="'event_quote_whatsapp' | translatePipe"
-                  (click)="whatsapp(row)"
-                >
-                  <lucide-icon name="message-circle" [size]="16"></lucide-icon>
-                </button>
-                <button
-                  type="button"
-                  class="c-icon-btn"
-                  [appTooltip]="'event_quote_email' | translatePipe"
-                  [attr.aria-label]="'event_quote_email' | translatePipe"
-                  (click)="openEmail(row)"
-                >
-                  <lucide-icon name="send" [size]="16"></lucide-icon>
-                </button>
-                <button
-                  type="button"
-                  class="c-icon-btn"
-                  [appTooltip]="'event_quote_download' | translatePipe"
-                  [attr.aria-label]="'event_quote_download' | translatePipe"
-                  (click)="download(row)"
-                >
-                  <lucide-icon name="download" [size]="16"></lucide-icon>
-                </button>
-                <button
-                  type="button"
-                  class="c-icon-btn danger"
-                  [appTooltip]="'event_quote_withdraw' | translatePipe"
-                  [attr.aria-label]="'event_quote_withdraw' | translatePipe"
-                  (click)="withdraw(row)"
-                >
-                  <lucide-icon name="trash-2" [size]="16"></lucide-icon>
-                </button>
-              </span>
-            }
             @if (emailFor_() === row._id) {
               <span class="quote-email">
                 <input

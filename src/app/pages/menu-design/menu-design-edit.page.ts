@@ -30,6 +30,7 @@ import { FormFieldComponent } from 'src/app/shared/form-field/form-field.compone
 import { LoaderComponent } from 'src/app/shared/loader/loader.component'
 import { MenuDesignerComponent } from 'src/app/shared/menu-designer/menu-designer.component'
 import { PageHeaderComponent } from 'src/app/shared/page-header/page-header.component'
+import { pageNameKey } from 'src/app/shared/page-header/page-name.util'
 
 /** Plan 765: one design, new (`menu-design/new`) or saved (`menu-design/:id`): its name and its look. */
 @Component({
@@ -90,6 +91,7 @@ export class MenuDesignEditPage {
   protected readonly backUrl = this.returnTo.backUrl(this.route, '/menu-design')
   /** A router link would encode the `?` of a back URL with a query, so such a URL goes through `onCancel`. */
   protected readonly backHasQuery = this.backUrl.includes('?')
+  protected readonly backPageKey = pageNameKey(this.backUrl) ?? 'back'
 
   constructor() {
     this.load_()

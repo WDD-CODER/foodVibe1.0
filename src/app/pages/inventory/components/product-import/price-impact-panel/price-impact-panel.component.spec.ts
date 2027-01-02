@@ -38,6 +38,15 @@ describe('PriceImpactPanelComponent', () => {
     expect(text).toContain('+3.2%')
   })
 
+  it('a row is a shared row with the name and tag, three values and its suggestion (plan 1043)', () => {
+    const el = render([row(1, { isDish: true, suggestions: [{ dishName: 'פסטה', price: 147.5, raiseBy: 29.5 }] })])
+    const item = el.querySelector('li.c-rows__row')!
+    expect(item.querySelector('.c-rows__name')?.textContent).toContain('מתכון 1')
+    expect(item.querySelector('.c-rows__name')?.textContent).toContain('dish')
+    expect(item.querySelectorAll('.c-rows__value').length).toBe(3)
+    expect(item.querySelector('[data-testid="price-impact-suggestion"]')).not.toBeNull()
+  })
+
   it('shows the first 30 rows and one closing line with the rest', () => {
     const el = render(Array.from({ length: 33 }, (_, n) => row(n)))
     expect(el.querySelectorAll('[data-testid="price-impact-row"]').length).toBe(30)

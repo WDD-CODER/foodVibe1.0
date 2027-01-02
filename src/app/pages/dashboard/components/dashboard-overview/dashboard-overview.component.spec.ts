@@ -167,7 +167,36 @@ describe('DashboardOverviewComponent', () => {
     expect(headings[0].textContent?.trim()).toBe('dashboard')
   })
 
+  it('sets the width class on every card, so the cards share lines (plan 1045)', () => {
+    fixture.detectChanges()
+    const host = fixture.nativeElement as HTMLElement
+    for (const selector of [
+      '.dash-side > app-frontdesk-week-card',
+      '.dash-side > app-diagnosis-card',
+      'app-price-rises-card.dash-wide',
+      'app-setup-checklist-card.dash-half',
+      'app-front-desk-checklist-card.dash-half'
+    ]) {
+      expect(host.querySelector(`.dashboard-main > ${selector}`))
+        .withContext(selector)
+        .not.toBeNull()
+    }
+  })
+
   // --- Lifecycle ---
+
+  it('holds the week card and then the diagnoses in one side column, before the prices (plan 1047)', () => {
+    fixture.detectChanges()
+    const host: HTMLElement = fixture.nativeElement
+
+    const side = host.querySelector('.dashboard-main > .dash-side')!
+
+    expect(Array.from(side.children, (el) => el.tagName.toLowerCase())).toEqual([
+      'app-frontdesk-week-card',
+      'app-diagnosis-card'
+    ])
+    expect(side.nextElementSibling?.tagName.toLowerCase()).toBe('app-price-rises-card')
+  })
 
   it('should create', () => {
     fixture.detectChanges()
@@ -503,7 +532,7 @@ describe('DashboardOverviewComponent', () => {
     it('keeps the price rises card without frontdesk (plan 1038)', () => {
       modulesOn.set(['ai_create'])
       fixture.detectChanges()
-      expect(has('app-price-rises-card')).toBeTrue()
+      expect(has('app-price-rises-card.dash-wide')).toBeTrue()
       expect(has('app-frontdesk-week-card')).toBeFalse()
     })
 

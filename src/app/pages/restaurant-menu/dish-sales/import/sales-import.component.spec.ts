@@ -122,6 +122,17 @@ describe('SalesImportComponent', () => {
     ).toBeTruthy()
   })
 
+  it('plan 1042: the dish list and buttons stay beside the item name', async () => {
+    await setup()
+    await choose('תאריך,פריט,כמות\n2024-01-01,Burger,3\n2024-01-01,Mystery,2\n2024-01-02,Burger,1\n')
+    const el = fixture.nativeElement as HTMLElement
+    for (const selector of ['.sales-import__name', '.sales-import__dish']) {
+      expect(getComputedStyle(el.querySelector(selector)!).flexGrow)
+        .withContext(selector)
+        .toBe('0')
+    }
+  })
+
   it('guesses the columns, lists the unlinked name, and a confirmed link is stored before the save', async () => {
     await setup()
     await choose('תאריך,פריט,כמות\n2024-01-01,Burger,3\n2024-01-01,Mystery,2\n2024-01-02,Burger,1\n')

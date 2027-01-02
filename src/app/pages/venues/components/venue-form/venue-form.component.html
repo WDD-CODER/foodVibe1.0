@@ -1,5 +1,5 @@
 <div class="venue-form-container" dir="rtl">
-  <app-page-header [showBack]="!embeddedInDashboard()" backLabelKey="venue_list" (back)="onCancel()">
+  <app-page-header [flat]="true" [showBack]="!embeddedInDashboard()" [backLabelKey]="backPageKey_" (back)="onCancel()">
     <ng-container header-title>
       @if (isEditMode_()) {
         {{ 'edit' | translatePipe }}: {{ venueForm_.get('nameHebrew')?.value }}

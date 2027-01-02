@@ -19,14 +19,6 @@
     gap: var(--space-2);
   }
 
-  .perf__title {
-    margin: 0;
-
-    color: var(--color-text-main);
-    font-size: var(--fs-lg);
-    font-weight: var(--fw-semibold);
-  }
-
   .perf__periods {
     padding-block: 0;
   }
@@ -35,7 +27,7 @@
     display: grid;
     /* Plan 578 (Depth): six tracks — the hero takes two, the other four one each. */
     grid-template-columns: repeat(6, minmax(0, 1fr));
-    gap: var(--space-3);
+    gap: var(--space-4);
 
     transition: opacity 0.2s var(--ease-smooth);
 
@@ -101,10 +93,10 @@
   .perf__lists {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--space-3);
-    align-items: start;
+    gap: var(--space-4);
+    align-items: stretch;
 
-    @media (max-width: $break-phone-max) {
+    @media (max-width: $break-tablet-max) {
       grid-template-columns: minmax(0, 1fr);
     }
   }
@@ -176,6 +168,18 @@
     gap: var(--space-2);
   }
 
+  @media (max-width: $break-phone-max) {
+    .perf,
+    .perf__cards,
+    .perf__lists {
+      gap: var(--space-3);
+    }
+
+    .perf-panel {
+      padding: var(--space-4);
+    }
+  }
+
   .upcoming__guests {
     display: inline-flex;
     align-items: center;
@@ -187,7 +191,6 @@
 }
 
 .perf__report-link {
-  margin-inline-start: auto;
   font-size: var(--fs-sm);
   color: var(--color-primary);
   text-decoration: underline;

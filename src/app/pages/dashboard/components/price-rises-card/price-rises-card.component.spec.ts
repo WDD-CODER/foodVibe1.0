@@ -76,6 +76,37 @@ describe('PriceRisesCardComponent', () => {
     expect(getPriceRises).toHaveBeenCalledOnceWith(60)
   })
 
+  it('draws the row on the shared rows, with the unit, the date and no arrow (plan 1041)', async () => {
+    await setup(Promise.resolve([rise('p2')]))
+    const row = el().querySelector('[data-testid="price-rise-row"]') as HTMLElement
+    expect(row.matches('ul.c-rows > li.c-rows__row')).toBeTrue()
+    expect(row.querySelector('.c-rows__name')?.textContent?.trim()).toBe('מלפפון')
+    expect(row.querySelectorAll('.c-rows__value').length).toBe(5)
+    expect(row.textContent).toContain('לkg')
+    expect(row.textContent).toContain('10/11/26')
+    expect(row.textContent).not.toContain('←')
+  })
+
+  it('fills its place and boxes no single value (plan 1045)', async () => {
+    await setup(Promise.resolve([rise('p1')]))
+    expect(card()?.classList).toContain('c-rows-card--fill')
+    expect(el().querySelector('.c-rows__value--boxed')).toBeNull()
+  })
+
+  it('heads the list with one line of six column titles (plan 1041)', async () => {
+    await setup(Promise.resolve([rise('p1'), rise('p2')]))
+    const heads = el().querySelectorAll('ul.c-rows .c-rows__head')
+    expect(heads.length).toBe(1)
+    expect(Array.from(heads[0].children, (title) => title.textContent?.trim())).toEqual([
+      'product',
+      'supplier',
+      'price_rises_col_before',
+      'price_rises_col_after',
+      'price_rises_col_change',
+      'date'
+    ])
+  })
+
   it('reads a gram product per kg with the unit named (plan 929)', async () => {
     await setup(Promise.resolve([rise('p3', { from: 0.012, to: 0.015, changePct: 25 })]))
     const text = el().querySelector('[data-testid="price-rise-row"]')?.textContent ?? ''
@@ -91,6 +122,36 @@ describe('PriceRisesCardComponent', () => {
     expect(text).toContain('₪5.50')
     expect(text).toContain('₪6.05')
     expect(text).toContain('+10.0%')
+  })
+
+  async function drawnIn(width: number): Promise<HTMLElement> {
+    await setup(Promise.resolve([rise('p2')]))
+    el().style.width = `${width}px`
+    document.body.appendChild(el())
+    return el()
+  }
+
+  it('keeps a gap between the new price and its unit (plan 1041)', async () => {
+    const host = await drawnIn(900)
+    const price = host.querySelectorAll('.c-rows__value')[2]
+    const [amount, unit] = Array.from(price.querySelectorAll(':scope > span:not(.c-rows__label)'), (part) =>
+      part.getBoundingClientRect()
+    )
+    expect(Math.max(amount.left - unit.right, unit.left - amount.right)).toBeGreaterThan(2)
+    host.remove()
+  })
+
+  it('stays inside its container and keeps the name readable with a long supplier name (plan 1041)', async () => {
+    const host = await drawnIn(640)
+    // the stub translation returns long one-word keys; real titles are short Hebrew words
+    host.querySelectorAll('.c-rows__head > span, .c-rows__label').forEach((title) => (title.textContent = 'מחיר'))
+    const supplier = host.querySelector('.c-rows__value') as HTMLElement
+    supplier.append(' החברה הישראלית לשיווק והפצה של מוצרי בשר ועוף טריים מהגליל העליון')
+    const section = card() as HTMLElement
+    expect(section.scrollWidth).toBeLessThanOrEqual(section.clientWidth)
+    const nameColumn = host.querySelector('.c-rows__head > span') as HTMLElement
+    expect(nameColumn.getBoundingClientRect().width).toBeGreaterThan(80)
+    host.remove()
   })
 
   it('is hidden with no rows', async () => {
