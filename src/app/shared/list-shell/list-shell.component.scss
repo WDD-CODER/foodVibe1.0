@@ -45,6 +45,8 @@
     container-type: inline-size;
 
     height: calc(100dvh - var(--list-shell-chrome-h));
+    // A short window (a phone on its side): the page scrolls instead of the header squeezing the rows out.
+    min-block-size: 30rem;
     padding: 1rem 1.5rem;
     row-gap: 0;
     column-gap: var(--space-5);
@@ -131,13 +133,6 @@
     &:hover {
       background-color: var(--bg-glass-hover);
       color: var(--color-text-main);
-    }
-
-    // 44px tap-target floor at phone width only — same touch-ergonomics
-    // rule the design source itself applies globally on phones.
-    @media (max-width: $break-phone-max) {
-      min-block-size: var(--tap);
-      min-inline-size: var(--tap);
     }
   }
 

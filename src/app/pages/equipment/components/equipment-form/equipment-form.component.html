@@ -1,5 +1,5 @@
 <div class="c-form-page equipment-form-container" dir="rtl">
-  <app-page-header>
+  <app-page-header [flat]="true">
     @if (isEditMode_()) {
       <ng-container header-title
         >{{ 'edit' | translatePipe }}: {{ equipmentForm_.get('nameHebrew')?.value }}</ng-container

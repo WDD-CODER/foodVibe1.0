@@ -4,6 +4,7 @@ import { By } from '@angular/platform-browser'
 import { provideRouter } from '@angular/router'
 import { LucideAngularModule } from 'lucide-angular'
 import { PageHeaderComponent } from './page-header.component'
+import { pageNameKey } from './page-name.util'
 import { TranslationService } from '@services/translation.service'
 import { TEST_LUCIDE_ICONS } from 'src/testing/test-lucide-icons'
 
@@ -104,6 +105,47 @@ describe('PageHeaderComponent', () => {
     f2.detectChanges()
     const back = f2.debugElement.query(By.css('a.ph-back')).nativeElement as HTMLAnchorElement
     expect(back.getAttribute('href')).toBe('/dashboard')
+  })
+
+  it('names the page the back button returns to, on screen and for a screen reader (plan 1053)', () => {
+    const header = TestBed.createComponent(PageHeaderComponent)
+    const el = header.nativeElement as HTMLElement
+    header.componentRef.setInput('backLink', '/inventory/reorder')
+    header.detectChanges()
+    expect(el.querySelector('.ph-from')?.textContent?.trim()).toBe('t:reorder_title')
+    expect(el.querySelector('.ph-back')?.getAttribute('aria-label')).toBe('t:back: t:reorder_title')
+
+    header.componentRef.setInput('backLink', null)
+    header.componentRef.setInput('showBack', true)
+    header.componentRef.setInput('backLabelKey', 'venue_list')
+    header.detectChanges()
+    expect(el.querySelector('.ph-from')?.textContent?.trim()).toBe('t:venue_list')
+  })
+
+  it('shows no name without a back button, or for a page it does not know', () => {
+    const header = TestBed.createComponent(PageHeaderComponent)
+    const el = header.nativeElement as HTMLElement
+    header.componentRef.setInput('backLabelKey', 'venue_list')
+    header.detectChanges()
+    expect(el.querySelector('.ph-from')).toBeNull()
+
+    header.componentRef.setInput('backLabelKey', 'back')
+    header.componentRef.setInput('backLink', '/somewhere')
+    header.detectChanges()
+    expect(el.querySelector('.ph-from')).toBeNull()
+    expect(el.querySelector('.ph-back')?.getAttribute('aria-label')).toBe('t:back')
+  })
+
+  it('reads the most exact page name of an address', () => {
+    expect(pageNameKey('/inventory')).toBe('product_list')
+    expect(pageNameKey('/inventory/invoices?open=1')).toBe('invoices')
+    expect(pageNameKey('/venues/list')).toBe('venue_list')
+    expect(pageNameKey('/venues/view/v1')).toBe('venue_location')
+    expect(pageNameKey('/frontdesk/onboarding')).toBe('onboarding_title')
+    expect(pageNameKey('/clients')).toBe('clients')
+    expect(pageNameKey('/clients/c1')).toBe('client_profile')
+    expect(pageNameKey('/restaurant-menu/sales')).toBe('dish_sales')
+    expect(pageNameKey(null)).toBeNull()
   })
 
   it('projects search, leading and action slots', () => {

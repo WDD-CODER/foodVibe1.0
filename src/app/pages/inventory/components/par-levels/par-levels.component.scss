@@ -12,16 +12,11 @@
   }
 
   // The h2 is the line under the day chips that says which days the list is for: a title, one size down.
-  .par__title,
   .par h2 {
     margin: 0;
 
-    font-size: var(--fs-xl);
-    font-weight: 600;
-  }
-
-  .par h2 {
     font-size: var(--fs-lg);
+    font-weight: 600;
   }
 
   .par__chips {

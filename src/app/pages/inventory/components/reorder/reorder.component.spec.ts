@@ -507,6 +507,8 @@ describe('ReorderComponent', () => {
     await click('reorder-send')
     expect(all('reorder-card')).toHaveSize(0)
     expect(q('reorder-covered')).not.toBeNull()
+    expect(q('reorder-covered-title')?.textContent).toBe('reorder_covered_one')
+    expect(q('reorder-covered')?.textContent).toContain('reorder_covered_note')
     expect(q('reorder-covered-on-order')?.querySelector('.c-rows__label')?.textContent).toBe('reorder_on_order')
     expect(q('reorder-covered-on-order')?.textContent).toContain('6')
   })

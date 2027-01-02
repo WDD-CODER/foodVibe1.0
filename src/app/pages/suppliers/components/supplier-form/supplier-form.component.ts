@@ -29,6 +29,7 @@ import { SelectOnFocusDirective } from '@directives/select-on-focus.directive'
 import { useUnsavedChanges } from 'src/app/core/utils/unsaved-changes'
 import type { PendingChangesComponent } from 'src/app/core/guards/pending-changes.guard'
 import { PageHeaderComponent } from 'src/app/shared/page-header/page-header.component'
+import { pageNameKey } from 'src/app/shared/page-header/page-name.util'
 import { TooltipDirective } from 'src/app/shared/tooltip/tooltip.directive'
 import { DisabledWhyDirective } from 'src/app/shared/tooltip/disabled-why.directive'
 import { PermissionService } from '@services/permission.service'
@@ -75,6 +76,9 @@ export class SupplierFormComponent implements OnInit, PendingChangesComponent {
   private readonly requireAuth = inject(RequireAuthService)
   private readonly returnTo = inject(ReturnToService)
   private readonly permission = inject(PermissionService)
+
+  /** The page the back button returns to, named above the title. */
+  protected readonly backPageKey_ = pageNameKey(this.returnTo.backUrl(this.route, LIST_URL)) ?? 'back'
 
   /** Plan 918: staff read a supplier but never save one: the fields are read-only and the save button says why. */
   protected readonly readOnly_ = computed(() => this.permission.isLockedForStaff('edit', { type: 'suppliers' }))

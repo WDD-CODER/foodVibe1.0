@@ -25,6 +25,7 @@ import { CustomSelectComponent } from 'src/app/shared/custom-select/custom-selec
 import { FormFieldComponent } from 'src/app/shared/form-field/form-field.component'
 import { EmptyStateComponent } from 'src/app/shared/empty-state/empty-state.component'
 import { PageHeaderComponent } from 'src/app/shared/page-header/page-header.component'
+import { pageNameKey } from 'src/app/shared/page-header/page-name.util'
 import { DisabledWhyDirective } from 'src/app/shared/tooltip/disabled-why.directive'
 import { GeminiService } from '@services/gemini.service'
 import { ProductNameMatcherService } from '@services/product-name-matcher.service'
@@ -187,6 +188,8 @@ export class ProductImportComponent {
   protected readonly backHasQuery_ = this.backUrl_.includes('?')
   /** "Back to inventory" only when that is where it leads; a plain "back" when it returns somewhere else. */
   protected readonly backLabelKey_ = this.backUrl_ === '/inventory/list' ? 'import_back_to_inventory' : 'back'
+  /** The page name above the title. */
+  protected readonly backPageKey_ = pageNameKey(this.backUrl_) ?? 'back'
   private lastFile_: File | null = null
   protected readonly text_ = signal('')
   protected readonly supplierId_ = signal('')

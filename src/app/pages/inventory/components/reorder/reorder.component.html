@@ -268,9 +268,20 @@
     }
 
     @if (coveredCount_() > 0) {
-      <details data-testid="reorder-covered">
-        <summary class="c-note">{{ coveredText() }}</summary>
-        <ul class="c-rows c-rows--wide" [style.--rows-values]="3">
+      <details class="c-glass-card reorder__card reorder__covered" data-testid="reorder-covered">
+        <summary class="reorder__covered-head">
+          <lucide-icon class="reorder__covered-ok" name="circle-check" [size]="20" aria-hidden="true"></lucide-icon>
+          <span>
+            <span class="reorder__covered-title" data-testid="reorder-covered-title">{{ coveredText() }}</span>
+            <span class="c-note">{{ 'reorder_covered_note' | translatePipe }}</span>
+          </span>
+          <lucide-icon class="reorder__covered-arrow" name="chevron-down" [size]="18" aria-hidden="true"></lucide-icon>
+        </summary>
+        <ul
+          class="c-rows c-rows--wide"
+          [style.--rows-wide-cols]="'repeat(3, minmax(0, 1fr))'"
+          [style.--rows-values]="3"
+        >
           <li class="c-rows__head" aria-hidden="true">
             <span>{{ 'product' | translatePipe }}</span>
             <span>{{ 'reorder_par' | translatePipe }}</span>
@@ -280,7 +291,7 @@
           @for (line of covered_(); track line.productId) {
             <li class="c-rows__row" data-testid="reorder-covered-line">
               <bdi class="c-rows__name">{{ line.name }}</bdi>
-              <span class="c-rows__values">
+              <span class="c-rows__values reorder__covered-values">
                 <span class="c-rows__value">
                   <span class="c-rows__label">{{ 'reorder_par' | translatePipe }}</span>
                   {{ qtyText(line.par, line.unit) }}

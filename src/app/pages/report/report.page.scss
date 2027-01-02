@@ -7,14 +7,6 @@
 
   padding: var(--space-4);
 
-  &__head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: var(--space-3);
-  }
-
   // Plan 980: the three month chips and the print chip are one set of four equal cells. The month chip group
   // (`.report__months`, the radiogroup) stays in the markup for its role and label but lays out as
   // `display: contents`, so its chips are cells of this grid. Engine classes are not restyled here: the template
@@ -32,17 +24,6 @@
   &__control {
     justify-content: center;
     min-inline-size: 0;
-  }
-
-  &__title {
-    margin: 0;
-    font-size: var(--fs-xl);
-    font-weight: var(--fw-semibold);
-  }
-
-  &__business {
-    margin: 0;
-    color: var(--color-text-muted);
   }
 
   &__h2 {
@@ -200,10 +181,6 @@
     &__tiles {
       grid-template-columns: repeat(4, 1fr);
       gap: 1.5mm;
-    }
-
-    &__title {
-      font-size: 14pt;
     }
 
     &__h2 {

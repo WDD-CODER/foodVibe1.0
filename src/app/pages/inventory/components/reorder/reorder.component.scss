@@ -141,3 +141,60 @@
     flex-shrink: 0;
   }
 }
+
+// Plan 1053: the products that need no order, a card that opens; its three values stay side by side on a phone too.
+.reorder__covered-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+
+  min-block-size: var(--tap);
+
+  list-style: none;
+  cursor: pointer;
+
+  &::-webkit-details-marker {
+    display: none;
+  }
+}
+
+.reorder__covered-ok {
+  flex-shrink: 0;
+
+  color: var(--color-success-emphasis);
+}
+
+.reorder__covered-title {
+  display: block;
+
+  font-size: var(--fs-md);
+  font-weight: var(--fw-semibold);
+}
+
+.reorder__covered-arrow {
+  flex-shrink: 0;
+
+  color: var(--color-text-muted);
+
+  margin-inline-start: auto;
+}
+
+.reorder__covered[open] {
+  .reorder__covered-head {
+    margin-block-end: var(--space-2);
+  }
+
+  .reorder__covered-arrow {
+    transform: rotate(180deg);
+  }
+}
+
+@media (max-width: $break-phone-max) {
+  .reorder__covered .reorder__covered-values {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+
+    > :first-child {
+      grid-column: auto;
+    }
+  }
+}

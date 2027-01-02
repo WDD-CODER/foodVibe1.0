@@ -4,16 +4,15 @@
   } @else {
     @if (item_(); as item) {
       <app-page-header [titleKey]="null" backLink="/diagnosis">
-        <ng-container header-title>
-          <span dir="auto" data-testid="diagnosis-title">{{ item.name }}</span>
-          <span
-            class="c-chip c-chip--tag"
-            [class.c-chip--green]="item.status === 'done'"
-            data-testid="diagnosis-status"
-          >
-            {{ (item.status === 'done' ? 'diag_status_done' : 'diag_status_open') | translatePipe }}
-          </span>
-        </ng-container>
+        <span header-title dir="auto" data-testid="diagnosis-title">{{ item.name }}</span>
+        <span
+          header-meta
+          class="c-chip c-chip--tag"
+          [class.c-chip--green]="item.status === 'done'"
+          data-testid="diagnosis-status"
+        >
+          {{ (item.status === 'done' ? 'diag_status_done' : 'diag_status_open') | translatePipe }}
+        </span>
         <button
           data-tour="diagnosis-done"
           header-actions
