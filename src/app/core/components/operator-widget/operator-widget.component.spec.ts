@@ -2,8 +2,19 @@ import { computed, signal } from '@angular/core'
 import { ComponentFixture, TestBed } from '@angular/core/testing'
 import { By } from '@angular/platform-browser'
 import { Router } from '@angular/router'
-import { AlertTriangle, History, LucideAngularModule, Send } from 'lucide-angular'
-import type { OperatorPlan, OperatorProposal, OperatorRecentItem, OperatorTurnLink } from '@schemas/ai-operator.schema'
+import { AlertTriangle, History, LucideAngularModule, Mic, Send, Square } from 'lucide-angular'
+import type {
+  OperatorChoice,
+  OperatorPlan,
+  OperatorProposal,
+  OperatorRecentItem,
+  OperatorStep,
+  OperatorTurnLink
+} from '@schemas/ai-operator.schema'
+import { AiCapabilitiesService } from '@services/ai-capabilities.service'
+import { LoggingService } from '@services/logging.service'
+import { UserMsgService } from '@services/user-msg.service'
+import type { OperatorEdits } from 'src/app/core/utils/operator-card-format.util'
 import { AssistantPanelService } from '@services/assistant-panel.service'
 import { ModuleService } from '@services/module.service'
 import { UserService } from '@services/user.service'
@@ -124,6 +135,15 @@ describe('OperatorWidgetComponent (plan 1009)', () => {
   const links = signal<OperatorTurnLink[]>([])
   const fallbackProvider = signal<string | null>(null)
   const attachment = signal<OperatorAttachment | null>(null)
+  const steps = signal<OperatorStep[]>([])
+  const choices = signal<OperatorChoice[]>([])
+  const edits = signal<OperatorEdits>({})
+  const refusedField = signal<{ stepId: string; field: string } | null>(null)
+  const edit = jasmine
+    .createSpy('edit')
+    .and.callFake((stepId: string, field: string, value: string) =>
+      edits.update((all) => ({ ...all, [stepId]: { ...all[stepId], [field]: value } }))
+    )
   const navigateByUrl = jasmine.createSpy('navigateByUrl')
   const canRetry = signal(false)
   const draft = signal('')
@@ -167,6 +187,11 @@ describe('OperatorWidgetComponent (plan 1009)', () => {
     links.set([])
     fallbackProvider.set(null)
     attachment.set(null)
+    steps.set([])
+    choices.set([])
+    edits.set({})
+    refusedField.set(null)
+    edit.calls.reset()
     navigateByUrl.calls.reset()
     canRetry.set(false)
     draft.set('')
@@ -198,7 +223,7 @@ describe('OperatorWidgetComponent (plan 1009)', () => {
     await TestBed.configureTestingModule({
       imports: [
         OperatorWidgetComponent,
-        LucideAngularModule.pick({ ...TEST_LUCIDE_ICONS, AlertTriangle, History, Send })
+        LucideAngularModule.pick({ ...TEST_LUCIDE_ICONS, AlertTriangle, History, Mic, Send, Square })
       ],
       providers: [
         {
@@ -220,6 +245,11 @@ describe('OperatorWidgetComponent (plan 1009)', () => {
             links,
             fallbackProvider,
             attachment,
+            steps,
+            choices,
+            edits,
+            refusedField,
+            edit,
             resultJobId,
             changes,
             recent,
@@ -231,6 +261,9 @@ describe('OperatorWidgetComponent (plan 1009)', () => {
           provide: AssistantPanelService,
           useValue: { isPhone_: isPhone, url_: signal('/inventory/waste'), openedByPress: () => openedByPress }
         },
+        { provide: AiCapabilitiesService, useValue: { lacks: () => false } },
+        { provide: UserMsgService, useValue: {} },
+        { provide: LoggingService, useValue: {} },
         { provide: UserService, useValue: { user_: signal({ _id: 'u1', businessRole: 'owner' }) } },
         { provide: ModuleService, useValue: { modules_: signal(['events']) } },
         { provide: Router, useValue: { navigateByUrl } },
@@ -948,5 +981,87 @@ describe('OperatorWidgetComponent (plan 1009)', () => {
     fixture.detectChanges()
     expect(all('op-result-line').length).toBe(1)
     expect(all('op-undo').length).toBe(0)
+  })
+
+  describe('plan 1059', () => {
+    const WASTE: OperatorProposal = {
+      id: 'proposal-w',
+      action: 'D1',
+      kind: 'special',
+      type: 'wasteEntries',
+      targetId: 'p1',
+      label: 'חזה עוף',
+      fields: { quantity: 12, unit: 'kg', reason: 'spoiled' },
+      editable: {
+        quantity: { kind: 'number', min: Number.MIN_VALUE },
+        unit: { kind: 'choice', options: ['kg', 'gram'] },
+        reason: { kind: 'choice', options: ['spoiled', 'expired'] }
+      }
+    }
+    const amount = (): HTMLInputElement => q('op-field-quantity') as HTMLInputElement
+
+    it('shows the steps where the answer will stand, and the dots while none arrived', () => {
+      messages.set([{ id: 'l1', role: 'user', text: 'פחת', at: 1 }])
+      isSending.set(true)
+      fixture.detectChanges()
+      const thread = () => fixture.debugElement.query(By.directive(ChatThreadComponent)).componentInstance
+      expect(thread().typing()).toBeTrue()
+      expect(q('op-steps')).toBeNull()
+
+      steps.set(['event', 'card'])
+      fixture.detectChanges()
+      expect(thread().typing()).toBeFalse()
+      expect(all('op-work-step').map((line) => line.textContent!.trim())).toEqual(['op_work_event', 'op_work_card…'])
+      expect(q('op-steps')!.closest('[role="status"]')).not.toBeNull()
+      expect(q('op-steps')!.querySelector('button')).toBeNull()
+    })
+
+    it('draws a field per changeable value and hands what is typed to the chat', () => {
+      pending.set(plan(WASTE))
+      fixture.detectChanges()
+      expect(amount().value).toBe('12')
+      expect(amount().getAttribute('inputmode')).toBe('decimal')
+      expect(q('op-field-unit')).not.toBeNull()
+      expect(q('op-field-reason')).not.toBeNull()
+
+      amount().value = '10'
+      amount().dispatchEvent(new Event('input'))
+      fixture.detectChanges()
+      expect(edit).toHaveBeenCalledWith('proposal-w', 'quantity', '10')
+      expect(why('op-confirm')).toBeNull()
+      keydown(amount(), 'Enter')
+      expect(chat.confirm).not.toHaveBeenCalled()
+    })
+
+    it('blocks the confirm with the reason while a value is empty', () => {
+      pending.set(plan(WASTE))
+      edits.set({ 'proposal-w': { quantity: '' } })
+      fixture.detectChanges()
+      expect(why('op-confirm')).toBe('op_edit_empty')
+      expect(q('op-field-error')!.textContent!.trim()).toBe('op_edit_empty')
+      expect(amount().getAttribute('aria-invalid')).toBe('true')
+    })
+
+    it('marks the field the server refused', () => {
+      pending.set(plan(WASTE))
+      refusedField.set({ stepId: 'proposal-w', field: 'quantity' })
+      errorKey.set('op_err_invalid')
+      fixture.detectChanges()
+      expect(amount().getAttribute('aria-invalid')).toBe('true')
+      expect(q('op-field-error')!.textContent!.trim()).toBe('op_err_invalid')
+    })
+
+    it('sends the answer of a pressed button', () => {
+      choices.set([{ label: 'חתונה', detail: 'לוי · 19:00', text: 'חתונה, לוי · 19:00' }])
+      fixture.detectChanges()
+      expect(q('op-choice')!.textContent!.trim()).toBe('חתונה · לוי · 19:00')
+      q('op-choice')!.click()
+      expect(chat.send).toHaveBeenCalledWith('חתונה, לוי · 19:00')
+    })
+
+    it('has the microphone beside the camera', () => {
+      expect(q('voice-mic')).not.toBeNull()
+      expect(q('op-attach-button')!.nextElementSibling!.tagName).toBe('APP-VOICE-NOTE')
+    })
   })
 })

@@ -346,3 +346,50 @@ describe('plan 1056: the open page', () => {
     expect(sent).toHaveLength(0);
   });
 });
+
+describe('plan 1059: working steps and answer buttons', () => {
+  const bus = require('../services/live-bus');
+  afterEach(() => bus.resetLive());
+
+  const listener = (userId, businessId, tabId) => {
+    const res = { data: [], status: () => res, set: () => res, flushHeaders: () => {}, on: () => {}, end: () => {} };
+    res.write = text => { res.data.push(text); };
+    bus.openStream(res, { userId, businessId, tabId, iat: 1 });
+    return () => res.data.filter(text => text.startsWith('data: ')).map(text => JSON.parse(text.slice(6)));
+  };
+  const turnOf = (userId, businessId, body, tab) => request(app).post('/api/v1/ai/operator/turn')
+    .set('Authorization', `Bearer ${signTestToken({ userId, businessId })}`)
+    .set(tab ? { 'X-Tab-Id': tab } : {})
+    .send({ messages: [{ role: 'user', text: 'יש לי עגבניות?' }], ...body });
+  const answers = () => [modelCall('find_items', { type: 'products', text: 'עגבני' }), modelText('כן')];
+
+  it('tells the asking tab a code only, and nobody else', async () => {
+    await seedProduct('bStep');
+    const asked = listener('stepper', 'bStep', 'tab-a');
+    const otherTab = listener('stepper', 'bStep', 'tab-b');
+    queue = answers();
+    const res = await turnOf('stepper', 'bStep', { turnId: 'turn-0001' }, 'tab-a');
+    expect(res.status).toBe(200);
+    expect(asked()).toEqual([{ type: 'operator-step', turnId: 'turn-0001', step: 'item' }]);
+    expect(otherTab()).toEqual([]);
+
+    queue = answers();
+    await turnOf('stepper', 'bStep', {}, 'tab-a');
+    expect(asked()).toHaveLength(1);
+  });
+
+  it('a question about two found items answers their buttons', async () => {
+    await testDb().collection('products').insertMany(['מלוח', 'מלול'].map((word, i) => ({
+      _id: 'near' + i, businessId: 'bNear', userId: 'seed', nameHebrew: 'דג ' + word, baseUnit: 'kg', sources: [],
+    })));
+    queue = [
+      modelCall('load_skill', { id: 'reads' }),
+      modelCall('resolve_item', { type: 'products', name: 'דג מלוך' }),
+      modelText('איזה מהם?'),
+    ];
+    const res = await turnOf('asker', 'bNear', {});
+    expect(res.status).toBe(200);
+    expect(res.body.choices).toEqual([{ label: 'דג מלוח', text: 'דג מלוח' }, { label: 'דג מלול', text: 'דג מלול' }]);
+    expect(operatorTurnResponseSchema.safeParse(res.body).success).toBe(true);
+  });
+});

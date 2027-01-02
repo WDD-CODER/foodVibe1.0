@@ -295,7 +295,10 @@ describe('OperatorChatService (plan 1007)', () => {
   it('sends the history and shows the reply', async () => {
     const sent = chat.send('יש לי עגבניות?')
     const req = http.expectOne(TURN)
-    expect(req.request.body).toEqual({ messages: [{ role: 'user', text: 'יש לי עגבניות?' }] })
+    expect(req.request.body).toEqual({
+      messages: [{ role: 'user', text: 'יש לי עגבניות?' }],
+      turnId: jasmine.any(String)
+    })
     req.flush({ reply: 'כן, יש עגבנייה אחת', steps: [], model: 'm' })
     await sent
     expect(chat.messages().map((m) => [m.role, m.text])).toEqual([
@@ -334,7 +337,7 @@ describe('OperatorChatService (plan 1007)', () => {
     expect(chat.canRetry()).toBeTrue()
     const again = chat.retry()
     const req = http.expectOne(TURN)
-    expect(req.request.body).toEqual({ messages: [{ role: 'user', text: 'שאלה' }] })
+    expect(req.request.body).toEqual({ messages: [{ role: 'user', text: 'שאלה' }], turnId: jasmine.any(String) })
     req.flush({ reply: 'כן', steps: [], model: 'm' })
     await again
     expect(chat.messages().filter((m) => m.role === 'user').length).toBe(1)
@@ -848,6 +851,88 @@ describe('OperatorChatService (plan 1007)', () => {
     expect(planOf(steps(21)).success).toBeFalse()
     expect(planOf([create, create]).success).toBeFalse()
     expect(planOf([]).success).toBeFalse()
+  })
+
+  describe('plan 1059', () => {
+    const WASTE: OperatorProposal = {
+      id: 'proposal-w',
+      action: 'D1',
+      kind: 'special',
+      type: 'wasteEntries',
+      targetId: 'p1',
+      label: 'חזה עוף',
+      fields: { kind: 'product', quantity: 12, unit: 'kg', reason: 'spoiled', eventId: 'e1' },
+      share: { percent: 40, base: 30, unit: 'kg', source: 'received' },
+      shareNote: '40% מתוך 30',
+      editable: {
+        quantity: { kind: 'number', min: Number.MIN_VALUE },
+        unit: { kind: 'choice', options: ['kg', 'gram'] }
+      }
+    }
+
+    it('keeps the steps of the running turn only, one line for the same step twice', async () => {
+      const sent = chat.send('כמה זרקנו?')
+      const req = http.expectOne(TURN)
+      const turnId: string = req.request.body.turnId
+      expect(chat.steps()).toEqual([])
+      chat.addStep({ type: 'operator-step', turnId: 'another-turn', step: 'item' })
+      for (const step of ['event', 'item', 'item', 'card'] as const) {
+        chat.addStep({ type: 'operator-step', turnId, step })
+      }
+      expect(chat.steps()).toEqual(['event', 'item', 'card'])
+      req.flush({ reply: 'כן', steps: [], model: 'm' })
+      await sent
+      chat.addStep({ type: 'operator-step', turnId, step: 'stock' })
+      expect(chat.steps()).toEqual([])
+    })
+
+    it('confirms the card as it stands: a changed amount goes, and the percent with it', async () => {
+      await ask('40 אחוז', { plan: { planId: 'plan-0001', steps: [WASTE] } })
+      chat.edit('proposal-w', 'quantity', '10')
+      const done = chat.confirm()
+      const req = http.expectOne(CONFIRM)
+      const [step] = req.request.body.plan.steps
+      expect(step.fields).toEqual({ ...WASTE.fields, quantity: 10 })
+      expect('share' in step).toBeFalse()
+      expect('shareNote' in step).toBeFalse()
+      expect(operatorConfirmRequestSchema.safeParse(req.request.body).success).toBeTrue()
+      req.flush({ ok: true, planId: 'plan-0001', steps: [] })
+      await done
+    })
+
+    it('does not confirm an empty amount', async () => {
+      await ask('פחת', { plan: { planId: 'plan-0001', steps: [WASTE] } })
+      chat.edit('proposal-w', 'quantity', '')
+      await chat.confirm()
+      http.expectNone(CONFIRM)
+      expect(chat.pending()).not.toBeNull()
+    })
+
+    it('a refusal keeps the card and what was typed, and marks the field until it is typed again', async () => {
+      await ask('פחת', { plan: { planId: 'plan-0001', steps: [WASTE] } })
+      chat.edit('proposal-w', 'unit', 'gram')
+      const done = chat.confirm()
+      http
+        .expectOne(CONFIRM)
+        .flush(
+          { error: 'unit_not_convertible', failedStep: 0, done: [], field: 'unit' },
+          { status: 400, statusText: 'x' }
+        )
+      await done
+      expect(chat.refusedField()).toEqual({ stepId: 'proposal-w', field: 'unit' })
+      expect(chat.edits()['proposal-w']).toEqual({ unit: 'gram' })
+      expect(chat.errorKey()).toBe('op_err_unit_not_convertible')
+      chat.edit('proposal-w', 'unit', 'kg')
+      expect(chat.refusedField()).toBeNull()
+      expect(chat.errorKey()).toBeNull()
+    })
+
+    it('holds the answer buttons until the next message', async () => {
+      await ask('מהאירוע', { choices: [{ label: 'חתונה', detail: 'לוי · 19:00', text: 'חתונה' }] })
+      expect(chat.choices().length).toBe(1)
+      await ask('חתונה')
+      expect(chat.choices()).toEqual([])
+    })
   })
 })
 

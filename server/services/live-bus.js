@@ -125,6 +125,26 @@ function publish(businessId, { entity, ids = [], kind = 'update' }, originTabId 
   }
 }
 
+/**
+ * Plan 1059: one notice to the one tab that asked: the member, the business and the tab id must all match, and without a
+ * tab id nothing is sent. Never throws.
+ */
+function tellTab({ userId, businessId, tabId, notice }) {
+  try {
+    if (!userId || !businessId || !tabId) return 0
+    let sent = 0
+    for (const stream of [...streams]) {
+      if (stream.userId !== String(userId) || stream.businessId !== String(businessId) || stream.tabId !== tabId) continue
+      send(stream, notice)
+      sent++
+    }
+    return sent
+  } catch (err) {
+    logger.error({ err, event: 'live.tell.failed' })
+    return 0
+  }
+}
+
 /** Sends `session-ended` to every stream of the user and closes them. */
 function endUser(userId, reason) {
   const why = REASONS.includes(reason) ? reason : 'signed-out-everywhere'
@@ -196,6 +216,6 @@ function publishPublicWrites(req, res, next) {
 
 module.exports = {
   TICKET_TTL_MS, HEARTBEAT_MS, MAX_AGE_MS, MAX_PER_USER, MAX_PER_BUSINESS, MAX_IDS,
-  issueTicket, burnTicket, openStream, publish, endUser, heartbeat, openCount, resetLive,
+  issueTicket, burnTicket, openStream, publish, tellTab, endUser, heartbeat, openCount, resetLive,
   publishAfterWrite, publishPublicWrites,
 }

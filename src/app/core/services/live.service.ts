@@ -1,10 +1,12 @@
-import { Injectable, inject } from '@angular/core'
+import { Injectable, Injector, inject } from '@angular/core'
 import { HttpClient } from '@angular/common/http'
 import { firstValueFrom } from 'rxjs'
+import type { OperatorStepNotice } from '@schemas/ai-operator.schema'
 import { environment } from '../../../environments/environment'
 import { LoggingService } from './logging.service'
 import { UserService } from './user.service'
 import { LiveChangeKind, reloadAllLive, routeLiveChange } from './base-entity-data.service'
+import { OperatorChatService } from './operator-chat.service'
 
 /** Plan 872: one id per browser tab; the server marks a notice `self` for the tab that made the change. */
 export const LIVE_TAB_ID: string =
@@ -22,13 +24,19 @@ const LIVE_URL = `${environment.apiUrl}/api/v1/live`
 type LiveNotice =
   | { type: 'changed'; entity: string; ids: string[]; kind: LiveChangeKind; by: 'self' | 'other' }
   | { type: 'session-ended'; reason: string }
+  | OperatorStepNotice
 
-/** Plan 872: the one live connection of this tab (Server-Sent Events). It only tells the data services to re-read. */
+/**
+ * Plan 872: the one live connection of this tab (Server-Sent Events). It tells the data services to re-read, and
+ * (plan 1059) the assistant's chat which step its turn is on.
+ */
 @Injectable({ providedIn: 'root' })
 export class LiveService {
   private readonly http = inject(HttpClient)
   private readonly user = inject(UserService)
   private readonly logging = inject(LoggingService)
+  /** The chat is reached only when a step arrives, so the channel needs nothing of the assistant. */
+  private readonly injector = inject(Injector)
 
   private running = false
   private source: EventSource | null = null
@@ -145,6 +153,10 @@ export class LiveService {
     if (notice.type === 'changed') {
       if (notice.by === 'self') return
       routeLiveChange(notice.entity, notice.ids ?? [], notice.kind)
+      return
+    }
+    if (notice.type === 'operator-step') {
+      this.injector.get(OperatorChatService).addStep(notice)
       return
     }
     if (notice.type === 'session-ended') {

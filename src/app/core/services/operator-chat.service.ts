@@ -4,23 +4,30 @@ import { Router } from '@angular/router'
 import {
   OPERATOR_JOB_IDLE_MS,
   OPERATOR_MAX_MESSAGES,
+  OPERATOR_STEPS,
   OPERATOR_TEXT_MAX,
+  type OperatorChoice,
   type OperatorConfirmError,
   type OperatorConfirmFailure,
   type OperatorImage,
   type OperatorPage,
   type OperatorPlan,
   type OperatorRecentItem,
+  type OperatorStep,
+  type OperatorStepNotice,
   type OperatorTurnLink,
   type OperatorTurnResponse
 } from '@schemas/ai-operator.schema'
 import { aiCapErrorKey } from '../utils/ai-error.util'
 import {
+  editedPlan,
+  editProblem,
   operatorConfirmErrorKey,
   operatorResultSummary,
   toResultLines,
   undoIndexOf,
   type OperatorConfirmAnswer,
+  type OperatorEdits,
   type OperatorResultLine
 } from '../utils/operator-card-format.util'
 import { routeLiveChange } from './base-entity-data.service'
@@ -133,6 +140,7 @@ const isUndoPlan = (plan: OperatorPlan): boolean => plan.steps[0].action === 'L1
  * and, with the typed line, survives closing the widget and moving to another page (plan 1009). Nothing is written
  * without `confirm()`. Plan 1014: it keeps the whole plan, what became of it and its undo, and another account on the
  * same device starts empty. Plan 1018: it holds one attached photo, which rides with the next turn only.
+ * Plan 1059: it keeps the working steps of the running turn, what the member typed on the card and the answer buttons.
  */
 @Injectable({ providedIn: 'root' })
 export class OperatorChatService {
@@ -167,6 +175,22 @@ export class OperatorChatService {
   private readonly links_ = signal<OperatorTurnLink[]>([])
   /** Where the member does by hand what the last answer said is switched off, or sees what was just recorded. */
   readonly links = this.links_.asReadonly()
+
+  private readonly steps_ = signal<OperatorStep[]>([])
+  /** Plan 1059: the working steps of the running turn; empty when none arrived. */
+  readonly steps = this.steps_.asReadonly()
+  /** The id of the running turn; a step of any other is dropped. */
+  private turnId_: string | null = null
+  private turnCount_ = 0
+  private readonly edits_ = signal<OperatorEdits>({})
+  /** Plan 1059: what the member typed on the waiting card. */
+  readonly edits = this.edits_.asReadonly()
+  private readonly refusedField_ = signal<{ stepId: string; field: string } | null>(null)
+  /** The field the server refused; `errorKey` says why. */
+  readonly refusedField = this.refusedField_.asReadonly()
+  private readonly choices_ = signal<OperatorChoice[]>([])
+  /** Plan 1059: the answer buttons of the last question. */
+  readonly choices = this.choices_.asReadonly()
 
   private readonly fallbackProvider_ = signal<string | null>(null)
   /** The fallback AI provider, when it gave the newest line of the conversation. */
@@ -226,6 +250,22 @@ export class OperatorChatService {
     this.draft_.set(text)
   }
 
+  /** Plan 1059: a working step from the live channel. A late one, or one of another turn, is dropped. */
+  addStep({ turnId, step }: OperatorStepNotice): void {
+    if (!this.turnId_ || turnId !== this.turnId_ || !OPERATOR_STEPS.includes(step)) return
+    this.steps_.update((steps) => (steps.at(-1) === step ? steps : [...steps, step]))
+  }
+
+  /** Plan 1059: a value typed or chosen on the card. Nothing is saved before the confirm. */
+  edit(stepId: string, field: string, value: string): void {
+    this.edits_.update((edits) => ({ ...edits, [stepId]: { ...edits[stepId], [field]: value } }))
+    const refused = this.refusedField_()
+    if (refused?.stepId === stepId && refused.field === field) {
+      this.refusedField_.set(null)
+      this.errorKey_.set(null)
+    }
+  }
+
   async attach(file: File): Promise<void> {
     const count = ++this.attachCount_
     // Only the line of an earlier photo goes: a failed turn keeps its own, with its retry.
@@ -257,6 +297,7 @@ export class OperatorChatService {
     this.setPending_(null)
     this.result_.set(null)
     this.links_.set([])
+    this.choices_.set([])
     this.errorKey_.set(null)
     if (!this.openJob_()) this.startJob_()
     this.addLine_('user', trimmed)
@@ -281,7 +322,11 @@ export class OperatorChatService {
     const plan = this.pending_()
     const jobId = this.openJob_()?.id
     if (!plan || !jobId || this.isConfirming_() || this.isUndoing_() || this.isCardExpired_()) return
+    if (editProblem(plan, this.edits_())) return
     const generation = this.generation_
+    // Plan 1059: what is sent is the card as it stands; `plan` stays the waiting card.
+    const sent = editedPlan(plan, this.edits_())
+    this.refusedField_.set(null)
     this.isConfirming_.set(true)
     this.errorKey_.set(null)
     try {
@@ -289,13 +334,13 @@ export class OperatorChatService {
         await this.gemini_.operatorUndoCard(plan.steps[0])
         if (generation === this.generation_) this.showUndone_(plan, jobId)
       } else {
-        const saved = await this.gemini_.operatorConfirm(plan)
-        if (generation === this.generation_) this.showResult_(plan, saved, jobId)
+        const saved = await this.gemini_.operatorConfirm(sent)
+        if (generation === this.generation_) this.showResult_(plan, sent, saved, jobId)
       }
     } catch (err) {
       if (generation !== this.generation_) return
       if (isUndoPlan(plan)) this.showUndoRefusal_(plan, jobId, err)
-      else this.showRefusal_(plan, jobId, err)
+      else this.showRefusal_(plan, sent, jobId, err)
     } finally {
       if (generation === this.generation_) this.isConfirming_.set(false)
     }
@@ -375,6 +420,7 @@ export class OperatorChatService {
     if (!this.pending_() || !jobId || this.isConfirming_()) return
     const expired = this.isCardExpired_()
     this.setPending_(null)
+    this.choices_.set([])
     this.errorKey_.set(null)
     if (expired) {
       this.finishJob_(jobId, 'expired', this.translation_.translate('op_card_expired'))
@@ -398,6 +444,9 @@ export class OperatorChatService {
     this.setPending_(null)
     this.result_.set(null)
     this.links_.set([])
+    this.choices_.set([])
+    this.turnId_ = null
+    this.steps_.set([])
     this.fallbackProvider_.set(null)
     this.errorKey_.set(null)
     this.isSending_.set(false)
@@ -419,37 +468,45 @@ export class OperatorChatService {
     while (history.length && history[0].role === 'assistant') history.shift()
     // A failed turn keeps the photo, so the retry sends it again.
     const photo = this.photo_
+    const turnId = globalThis.crypto?.randomUUID?.() ?? `turn-${Date.now()}-${++this.turnCount_}`
+    this.turnId_ = turnId
+    this.steps_.set([])
     try {
-      const answer: OperatorAnswer = await this.ask_(history, photo ?? undefined, job.lastStepId)
+      const answer: OperatorAnswer = await this.ask_(history, photo ?? undefined, job.lastStepId, turnId)
       if (generation !== this.generation_) return
       if (photo && photo === this.photo_) this.detach()
       this.addLine_('assistant', answer.reply, job.id)
       this.fallbackProvider_.set(answer.fallbackProvider ?? null)
       this.setPending_(planOf(answer))
       this.links_.set(answer.links ?? [])
+      this.choices_.set(answer.choices ?? [])
     } catch (err) {
       if (generation !== this.generation_) return
       this.errorKey_.set(this.operatorErrorKey_(err))
     } finally {
       if (generation === this.generation_) this.isSending_.set(false)
+      // The answer is here: a step that arrives now is late.
+      if (this.turnId_ === turnId) {
+        this.turnId_ = null
+        this.steps_.set([])
+      }
     }
   }
 
-  /** Only what there is to send is passed on: the photo, the last job's step and the open page. */
+  /** The history with the photo, the last job's step, the open page and this turn's id, where there are such. */
   private ask_(
     history: Parameters<GeminiService['operatorTurn']>[0],
     photo: OperatorImage | undefined,
-    lastStepId: string | undefined
+    lastStepId: string | undefined,
+    turnId: string
   ): Promise<OperatorTurnResponse> {
-    const page = openPageOf(this.router_.url)
-    if (page) return this.gemini_.operatorTurn(history, photo, lastStepId, page)
-    if (lastStepId) return this.gemini_.operatorTurn(history, photo, lastStepId)
-    return photo ? this.gemini_.operatorTurn(history, photo) : this.gemini_.operatorTurn(history)
+    return this.gemini_.operatorTurn(history, photo, lastStepId, openPageOf(this.router_.url), turnId)
   }
 
-  private showResult_(plan: OperatorPlan, answer: OperatorConfirmAnswer, jobId: string): void {
+  /** `plan` is the card that was waiting, `sent` the same card with the member's changes. */
+  private showResult_(plan: OperatorPlan, sent: OperatorPlan, answer: OperatorConfirmAnswer, jobId: string): void {
     const translate = (key: string): string => this.translation_.translate(key)
-    const lines = toResultLines(plan, answer, translate)
+    const lines = toResultLines(sent, answer, translate)
     const failed = lines.findIndex((line) => line.state === 'failed')
     // A message sent while the save ran keeps its job open.
     const isSameCard = this.pending_() === plan
@@ -464,8 +521,8 @@ export class OperatorChatService {
       undone: false,
       stoppedAt: failed === -1 ? null : failed + 1
     })
-    this.links_.set(this.recordLinks_(plan, lines))
-    this.refreshEvents_(plan, lines)
+    this.links_.set(this.recordLinks_(sent, lines))
+    this.refreshEvents_(sent, lines)
     const summary = operatorResultSummary(lines, translate)
     this.addLine_('assistant', summary, jobId)
     const saved = lines.find((line) => line.state === 'ok')?.id
@@ -534,10 +591,17 @@ export class OperatorChatService {
   }
 
   /** A plan that stopped on the way shows its lines; one change that was refused keeps its card, with the reason. */
-  private showRefusal_(plan: OperatorPlan, jobId: string, err: unknown): void {
+  private showRefusal_(plan: OperatorPlan, sent: OperatorPlan, jobId: string, err: unknown): void {
     const failure: OperatorConfirmFailure | null = err instanceof HttpErrorResponse ? err.error : null
+    // Plan 1059: a refused value with nothing saved yet keeps the card, with the field marked and the typed text.
+    const step = plan.steps[failure?.failedStep ?? 0]
+    if (failure?.field && step?.editable?.[failure.field] && !failure.done?.length) {
+      this.errorKey_.set(operatorConfirmErrorKey(failure.error))
+      this.refusedField_.set({ stepId: step.id, field: failure.field })
+      return
+    }
     if (plan.steps.length > 1 && typeof failure?.failedStep === 'number') {
-      this.showResult_(plan, failure, jobId)
+      this.showResult_(plan, sent, failure, jobId)
       return
     }
     if (failure?.error === 'expired') {
@@ -558,6 +622,8 @@ export class OperatorChatService {
     if (this.expiryTimer_ !== null) clearTimeout(this.expiryTimer_)
     this.expiryTimer_ = null
     this.isCardExpired_.set(false)
+    this.edits_.set({})
+    this.refusedField_.set(null)
     this.pending_.set(plan)
     if (!plan) return
     this.expiryTimer_ = setTimeout(() => this.isCardExpired_.set(true), OPERATOR_JOB_IDLE_MS)

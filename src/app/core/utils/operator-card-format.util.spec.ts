@@ -1,6 +1,8 @@
 import type { OperatorPlan, OperatorProposal } from '@schemas/ai-operator.schema'
 import {
   buildStepViews,
+  editedPlan,
+  editProblem,
   operatorCardTitle,
   operatorResultSummary,
   toResultLines,
@@ -377,5 +379,82 @@ describe('recent actions in words (plan 1058)', () => {
     expect(recentWhen(new Date(2027, 0, 2, 10, 12).getTime(), now, translate)).toBe('היום, 10:12')
     expect(recentWhen(new Date(2027, 0, 1, 16, 5).getTime(), now, translate)).toBe('אתמול, 16:05')
     expect(recentWhen(new Date(2026, 11, 30, 9, 40).getTime(), now, translate)).toBe('30.12.2026, 09:40')
+  })
+})
+
+describe('plan 1059: the fields of a card', () => {
+  const words: Record<string, string> = { op_price_change: '{percent}%', waste_reason_spoiled: 'התקלקל', kg: 'ק"ג' }
+  const translate = (key: string): string => words[key] ?? key
+  const step: OperatorProposal = {
+    id: 'proposal-w',
+    action: 'D1',
+    kind: 'special',
+    type: 'wasteEntries',
+    targetId: 'p1',
+    label: 'חזה עוף',
+    fields: { kind: 'product', quantity: 12, unit: 'kg', reason: 'spoiled' },
+    share: { percent: 40, base: 30, unit: 'kg', source: 'received' },
+    shareNote: '40% מתוך 30',
+    editable: {
+      quantity: { kind: 'number', min: Number.MIN_VALUE },
+      unit: { kind: 'choice', options: ['kg', 'ק"ג', 'gram'] },
+      reason: { kind: 'choice', options: ['spoiled'] }
+    }
+  }
+  const plan: OperatorPlan = { planId: 'plan-0001', steps: [step] }
+
+  it('puts the amount and its unit in one row, with one choice per word', () => {
+    const [view] = buildStepViews(plan, translate)
+    const amount = view.rows.find((row) => row.path === 'quantity')!
+    expect(amount.controls.map((control) => [control.field, control.kind, control.value])).toEqual([
+      ['quantity', 'number', '12'],
+      ['unit', 'choice', 'kg']
+    ])
+    expect(amount.controls[1].options.map((option) => option.value)).toEqual(['kg', 'gram'])
+    expect(view.rows.find((row) => row.path === 'kind')!.controls).toEqual([])
+    expect(view.isShareNote).toBeTrue()
+  })
+
+  it('drops the percent once the amount is another, and keeps it while it is the same', () => {
+    expect(editedPlan(plan, {}) === plan).toBeTrue()
+    expect(editedPlan(plan, { 'proposal-w': { quantity: '12' } }).steps[0].shareNote).toBe('40% מתוך 30')
+    const [changed] = editedPlan(plan, { 'proposal-w': { quantity: '10' } }).steps
+    expect(changed.fields['quantity'] as unknown).toBe(10)
+    expect(changed.share).toBeUndefined()
+    expect(changed.shareNote).toBeUndefined()
+  })
+
+  it('says what is wrong with an empty or impossible value', () => {
+    const of = (quantity: string) => editProblem(plan, { 'proposal-w': { quantity } })?.key ?? null
+    expect(of('')).toBe('op_edit_empty')
+    expect(of('0')).toBe('op_edit_invalid')
+    expect(of('12a')).toBe('op_edit_invalid')
+    expect(of('2,5')).toBeNull()
+  })
+
+  it('counts how far a changed price is from the old one', () => {
+    const update: OperatorPlan = {
+      planId: 'plan-0002',
+      steps: [
+        {
+          id: 'proposal-u',
+          action: 'E4',
+          kind: 'update',
+          type: 'menuEvents',
+          targetId: 'e1',
+          label: 'חתונה',
+          fields: { pricePerGuest: 112 },
+          before: { pricePerGuest: 100 },
+          editable: { pricePerGuest: { kind: 'number', min: 0, money: true } }
+        }
+      ]
+    }
+    const change = (typed: string) => {
+      const edits = { 'proposal-u': { pricePerGuest: typed } }
+      return buildStepViews(editedPlan(update, edits), translate, edits)[0].rows[0].change
+    }
+    expect(buildStepViews(update, translate)[0].rows[0].change).toBe('+12%')
+    expect(change('90')).toBe('-10%')
+    expect(change('100')).toBeNull()
   })
 })

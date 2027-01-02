@@ -2,19 +2,25 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
+  ElementRef,
+  Injector,
+  afterNextRender,
+  booleanAttribute,
   computed,
   inject,
   input,
   model,
   output,
-  signal
+  signal,
+  viewChild
 } from '@angular/core'
-import { LucideAngularModule } from 'lucide-angular'
+import { LucideAngularModule, Mic, RotateCcw, Square, Trash2 } from 'lucide-angular'
 import { AiCapabilitiesService } from '@services/ai-capabilities.service'
 import { TranslatePipe } from 'src/app/core/pipes/translation-pipe.pipe'
 import { TextareaAutoGrowDirective } from 'src/app/core/directives/textarea-auto-grow.directive'
 import { LoaderComponent } from 'src/app/shared/loader/loader.component'
 import { DisabledWhyDirective } from 'src/app/shared/tooltip/disabled-why.directive'
+import { TooltipDirective } from 'src/app/shared/tooltip/tooltip.directive'
 import { GeminiService, type VoicePurpose } from '@services/gemini.service'
 import { LoggingService } from '@services/logging.service'
 import { TranslationService } from '@services/translation.service'
@@ -37,11 +43,21 @@ const PREFERRED_MIME = ['audio/webm;codecs=opus', 'audio/webm', 'audio/ogg;codec
 /**
  * Plan 623: record a spoken note (up to 3 minutes) or type / paste it; the recording is transcribed into the text box.
  * The host decides what to do with the text through `send`. Falls back to the text box when the browser cannot record.
+ * Plan 1059: `compact` is one button for a host with a text box of its own: press, then the time and stop; stopping
+ * writes down at once and appends to `text`.
  */
 @Component({
   selector: 'app-voice-note',
   standalone: true,
-  imports: [LucideAngularModule, TranslatePipe, TextareaAutoGrowDirective, LoaderComponent, DisabledWhyDirective],
+  imports: [
+    LucideAngularModule,
+    TranslatePipe,
+    TextareaAutoGrowDirective,
+    LoaderComponent,
+    DisabledWhyDirective,
+    TooltipDirective
+  ],
+  host: { '[class.voice-note-compact]': 'compact()' },
   templateUrl: './voice-note.component.html',
   styleUrl: './voice-note.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -53,11 +69,17 @@ export class VoiceNoteComponent {
   private readonly translation = inject(TranslationService)
   private readonly logging = inject(LoggingService)
   private readonly capabilities = inject(AiCapabilitiesService)
+  private readonly injector = inject(Injector)
+
+  /** The one button of the compact form that is shown now. */
+  private readonly compactButton_ = viewChild<ElementRef<HTMLButtonElement>>('compactButton')
 
   // 2. INPUTS / OUTPUTS
   readonly purpose = input.required<VoicePurpose>()
   readonly placeholderKey = input('')
-  readonly sendLabelKey = input.required<string>()
+  readonly sendLabelKey = input('')
+  /** Only the microphone, for a host that has its own text box and send button. */
+  readonly compact = input(false, { transform: booleanAttribute })
   readonly busyLabelKey = input('')
   readonly busy = input(false)
   readonly disabled = input(false)
@@ -68,6 +90,11 @@ export class VoiceNoteComponent {
 
   // 4. SIGNALS & CONSTANTS
   protected readonly maxChars = VOICE_TRANSCRIPT_MAX
+  /** The compact button's icons as their own data: its host needs no icon provider. */
+  protected readonly micIcon = Mic
+  protected readonly stopIcon = Square
+  protected readonly againIcon = RotateCcw
+  protected readonly discardIcon = Trash2
   protected readonly canRecord_ =
     typeof MediaRecorder !== 'undefined' && !!(typeof navigator !== 'undefined' && navigator.mediaDevices?.getUserMedia)
   protected readonly state_ = signal<VoiceState>('idle')
@@ -143,6 +170,7 @@ export class VoiceNoteComponent {
     this.seconds_.set(0)
     this.state_.set('recording')
     recorder.start()
+    this.keepFocus_()
     this.timer = setInterval(() => {
       this.seconds_.update((s) => s + 1)
       if (this.seconds_() >= VOICE_MAX_SECONDS) this.stop()
@@ -163,11 +191,24 @@ export class VoiceNoteComponent {
     this.revokeUrl()
     this.objectUrl_.set(URL.createObjectURL(this.blob))
     this.state_.set('recorded')
+    if (this.compact()) void this.transcribe()
   }
 
   protected discard(): void {
     this.dropRecording()
     this.state_.set('idle')
+    this.keepFocus_()
+  }
+
+  /** The compact button that was pressed goes with its state: the next one takes the focus, so the keys stay here. */
+  private keepFocus_(): void {
+    if (!this.compact()) return
+    afterNextRender(
+      () => {
+        if (document.activeElement === document.body) this.compactButton_()?.nativeElement.focus()
+      },
+      { injector: this.injector }
+    )
   }
 
   protected async transcribe(): Promise<void> {
@@ -186,11 +227,14 @@ export class VoiceNoteComponent {
         return
       }
       const current = this.text()
-      this.text.set(current ? `${current}\n${res.transcript}` : res.transcript)
+      // The compact form fills a chat line, so the words follow on the same line.
+      const joined = this.compact() ? `${current.trimEnd()} ${res.transcript}` : `${current}\n${res.transcript}`
+      this.text.set(current ? joined : res.transcript)
       this.fromVoice = true
       this.fileId = res.fileId
       this.dropRecording()
       this.state_.set('idle')
+      this.keepFocus_()
     } catch (err) {
       // Plan 736: the interceptor already toasted the AI-allowance refusal with the contact email; no second toast.
       if (refusalShownToUser(err)) {

@@ -9,6 +9,8 @@
 // Plan 1026: a turn the fallback AI provider answered carries its name, `fallbackProvider`.
 // Plan 1056: a turn may name the page's open item; it is read with the member's token and never stored.
 // Plan 1058: GET /actions lists the member's recent actions from the log, without values; it calls no model.
+// Plan 1059: a turn with an id tells the asking tab each working step over the live channel; it answers answer buttons
+// when it asks which item is meant, and a confirm names the field it refused and logs which fields the member changed.
 // ai.js requires this file before it sets its own module.exports, so respondFromAiFailure, usageOf and
 // requestedModel are read with require('../ai') INSIDE the handler, never at the top of this file.
 const { Router } = require('express');
@@ -22,7 +24,8 @@ const { createWriteCaller } = require('../../services/operator-write-api');
 const { confirmPlan, logHooks } = require('../../services/operator-confirm');
 const { confirmUndo, runUndoTool, undoableStepId, neverUndoable } = require('../../services/operator-undo');
 const actionLog = require('../../operator/action-log');
-const { decoratePlan, recentItem } = require('../../operator/proposal-view');
+const { decoratePlan, recentItem, choicesOf } = require('../../operator/proposal-view');
+const { tellTab } = require('../../services/live-bus');
 const { turnLinks } = require('../../services/operator-action-tools');
 const { runOperatorTurn } = require('../../services/operator-turn');
 const { readOpenPage } = require('../../services/operator-lookups');
@@ -100,7 +103,14 @@ router.post('/turn', gate, verifyToken, operatorLimiter, async (req, res) => {
     return askOperatorModel(req, request, { image, pinned });
   };
   const api = createApiCaller({ baseUrl: defaultBaseUrl(), authorization: req.headers.authorization, requestId: req.id });
-  const { image, lastStepId, page } = parsed.data;
+  const { image, lastStepId, page, turnId } = parsed.data;
+  // Plan 1059: the tab that asked, and nobody else, hears the working steps of this turn.
+  const tabId = typeof req.headers['x-tab-id'] === 'string' ? req.headers['x-tab-id'].slice(0, 64) : '';
+  const onStep = turnId && tabId
+    ? step => tellTab({
+      userId: req.user.userId, businessId: req.user.businessId, tabId, notice: { type: 'operator-step', turnId, step },
+    })
+    : undefined;
   try {
     // Plan 1055: what the member just saved, from the server's own log; an unknown id adds nothing.
     const saved = lastStepId
@@ -118,6 +128,7 @@ router.post('/turn', gate, verifyToken, operatorLimiter, async (req, res) => {
       user: req.user,
       saved,
       openItem,
+      onStep,
     });
     if (!turn.ok) {
       if (turn.failure.kind === 'empty_answer') return res.status(502).json({ error: 'EMPTY_ANSWER', code: 'ai_error' });
@@ -136,8 +147,9 @@ router.post('/turn', gate, verifyToken, operatorLimiter, async (req, res) => {
       requestId: req.id,
       log: req.log,
     });
-    const shown = plan && await decoratePlan(plan, { api });
+    const shown = plan && await decoratePlan(plan, { api, user: req.user });
     const links = turnLinks(asked);
+    const choices = plan || undo ? [] : choicesOf(asked);
     return res.json({
       reply,
       steps,
@@ -146,6 +158,7 @@ router.post('/turn', gate, verifyToken, operatorLimiter, async (req, res) => {
       ...(proposal && { proposal: shown.steps[0] }),
       ...(undo && { undo }),
       ...(links.length > 0 && { links }),
+      ...(choices.length > 0 && { choices }),
       ...(byFallback && { fallbackProvider: spare }),
     });
   } catch (err) {
@@ -162,6 +175,8 @@ router.post('/confirm', gate, verifyToken, operatorLimiter, async (req, res) => 
   try {
     const { plan, proposal } = parsed.data;
     const confirmed = plan ?? { planId: newId(), steps: [proposal] };
+    // Plan 1059: which fields were changed on the card, read before the confirm marks anything.
+    const edited = await actionLog.editedFields({ user: req.user, steps: confirmed.steps, log: req.log });
     const result = await confirmPlan({
       plan: confirmed,
       ...logHooks({ user: req.user, planId: confirmed.planId, requestId: req.id, log: req.log }),
@@ -170,9 +185,14 @@ router.post('/confirm', gate, verifyToken, operatorLimiter, async (req, res) => 
       user: req.user,
       log: req.log,
     });
+    // Names only, never a value: how often a card was wrong.
+    const savedIds = new Set((result.ok ? result.steps : result.done).map(step => step.id));
+    for (const { id, action, fields } of edited.filter(one => savedIds.has(one.id))) {
+      req.log.info({ event: 'operator.card.edited', id, action, fields });
+    }
     if (!result.ok) {
-      const { error, failedStep, done } = result;
-      return res.status(CONFIRM_STATUS[error]).json({ error, failedStep, done });
+      const { error, failedStep, done, field } = result;
+      return res.status(CONFIRM_STATUS[error]).json({ error, failedStep, done, ...(field && { field }) });
     }
     return res.json(result);
   } catch (err) {

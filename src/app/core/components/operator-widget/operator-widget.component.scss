@@ -151,7 +151,7 @@
 /* One filled box: the text, the camera and the send button share its frame. */
 .op-form {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto auto;
+  grid-template-columns: minmax(0, 1fr) auto auto auto;
   align-items: center;
   gap: var(--space-1);
 
@@ -359,6 +359,103 @@
   margin: 0;
   overflow-wrap: anywhere;
   white-space: pre-wrap;
+}
+
+/* Plan 1059: a row with fields has its name at the side, and the fields fill the rest. */
+.op-card__row--edit {
+  display: grid;
+  grid-template-columns: 5rem minmax(0, 1fr);
+  align-items: center;
+
+  .op-card__value {
+    align-items: center;
+  }
+}
+
+.op-fields {
+  display: grid;
+  flex: 1 1 100%;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: var(--space-2);
+
+  min-inline-size: 0;
+}
+
+.op-fields__one {
+  min-inline-size: 0;
+
+  .c-input {
+    inline-size: 100%;
+    min-block-size: var(--tap);
+  }
+
+  &.is-wrong {
+    border-radius: var(--radius-md);
+    box-shadow: 0 0 0 1px var(--color-danger);
+  }
+}
+
+.op-card__why {
+  grid-column: 2;
+  margin: 0;
+}
+
+.op-card__error {
+  color: var(--color-danger);
+  font-size: var(--fs-sm);
+}
+
+.op-card__change {
+  color: var(--color-text-muted);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+}
+
+/* Plan 1059: the working steps stand where the answer will come. */
+.op-steps {
+  display: grid;
+  gap: var(--space-3);
+
+  margin: 0;
+  padding: 0;
+
+  list-style: none;
+}
+
+.op-steps__line {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+
+  > lucide-icon {
+    display: inline-flex;
+    flex-shrink: 0;
+
+    color: var(--color-success);
+  }
+
+  &.is-running {
+    font-weight: var(--fw-semibold);
+
+    > lucide-icon {
+      color: var(--color-primary);
+
+      animation: op-turn 1s linear infinite;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &.is-running > lucide-icon {
+      animation: none;
+    }
+  }
+}
+
+@keyframes op-turn {
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 .op-step__note,

@@ -140,3 +140,91 @@ describe('plan 1058: the jobs the panel starts with', () => {
     expect(named.filter(id => !cases.has(id))).toEqual([]);
   });
 });
+
+describe('plan 1059: what a card may change', () => {
+  const { choicesOf } = require('../operator/proposal-view');
+  const TERMS = [
+    { _id: 't1', kind: 'unit', key: 'gram', gramRate: 1 },
+    { _id: 't2', kind: 'unit', key: 'kg', gramRate: 1000 },
+    { _id: 't3', kind: 'unit', key: 'liter', gramRate: 1000 },
+    { _id: 't4', kind: 'unit', key: 'crate' },
+  ];
+  const PACKED = { _id: 'p1', nameHebrew: 'עוף', baseUnit: 'kg', purchaseOptions: [{ unitSymbol: 'ארגז', conversionRate: 10 }] };
+  const api = {
+    get: async path => {
+      if (path === '/data/taxonomyTerms') return { status: 200, body: TERMS };
+      if (path === '/data/products/p1') return { status: 200, body: PACKED };
+      return { status: 404, body: {} };
+    },
+  };
+  const OWNER = { businessRole: 'owner' };
+  const editableOf = async (extra, user = OWNER) => (await decoratePlan(planOf(step(extra)), { api, user })).steps[0].editable;
+  const waste = {
+    action: 'D1', kind: 'special', type: 'wasteEntries', targetId: 'p1',
+    fields: { kind: 'product', quantity: 12, unit: 'kg', reason: 'spoiled', eventId: 'e1' },
+  };
+
+  it('offers a waste entry the amount, the reason and only units the product converts from', async () => {
+    const editable = await editableOf(waste);
+    expect(Object.keys(editable)).toEqual(['quantity', 'unit', 'reason']);
+    expect(editable.quantity).toEqual({ kind: 'number', min: Number.MIN_VALUE });
+    expect(editable.unit.options).toContain('ארגז');
+    expect(editable.unit.options).toContain('gram');
+    expect(editable.unit.options).not.toContain('crate');
+    expect(editable.reason.options).toContain('expired');
+    const dated = await editableOf({ ...waste, fields: { ...waste.fields, wastedOn: '2027-03-09' } });
+    expect(dated.wastedOn).toEqual({ kind: 'date' });
+  });
+
+  it('names numbers, days and closed lists of a create, and leaves names and lists as text', async () => {
+    const editable = await editableOf({ fields: { name: 'חתונה', eventDate: '2027-03-12', guestCount: 40 } });
+    expect(editable).toEqual({ eventDate: { kind: 'date' }, guestCount: expect.objectContaining({ kind: 'number' }) });
+    const unit = await editableOf({ action: 'A1', type: 'products', fields: { nameHebrew: 'א', baseUnit: 'kg' } });
+    expect(unit).toEqual({ baseUnit: { kind: 'choice', options: ['kg', 'gram', 'liter'] } });
+  });
+
+  it('gives a member who may not write money no price', async () => {
+    const priced = { action: 'E4', kind: 'update', type: 'menuEvents', targetId: 'e1', fields: { pricePerGuest: 90 } };
+    expect((await editableOf(priced)).pricePerGuest).toEqual({ kind: 'number', min: 0, money: true });
+    expect(await editableOf(priced, { businessRole: 'staff' })).toBeUndefined();
+  });
+
+  it('gives a send, an undo, a stage move and a trash none', async () => {
+    const cards = [
+      { action: 'C5', kind: 'special', type: 'purchaseOrders', targetId: 'o1' },
+      { action: 'L1', kind: 'trash', type: 'suppliers', targetId: 's1' },
+      { action: 'E3', kind: 'special', type: 'menuEvents', targetId: 'e1', fields: { stage: 'deposit_paid' } },
+      { action: 'C3.trash', kind: 'trash', type: 'suppliers', targetId: 's1' },
+    ];
+    for (const card of cards) expect(await editableOf(card)).toBeUndefined();
+  });
+
+  describe('choicesOf', () => {
+    const answered = (...results) => [
+      { role: 'user', parts: [{ type: 'text', text: 'x' }] },
+      { role: 'user', parts: results.map(result => ({ type: 'tool_result', name: 't', result })) },
+    ];
+    const event = (name, clientName, time, date = '2027-03-09') => ({ _id: name + time, name, clientName, time, date });
+
+    it('tells two events of one day apart by client and time', () => {
+      const found = { answer: 'ambiguous', items: [event('חתונה', 'לוי', '19:00'), event('בר מצווה', 'כהן', '12:00')] };
+      expect(choicesOf(answered(found))).toEqual([
+        { label: 'חתונה', detail: 'לוי · 19:00', text: 'חתונה' },
+        { label: 'בר מצווה', detail: 'כהן · 12:00', text: 'בר מצווה' },
+      ]);
+    });
+
+    it('puts the detail into the text of two with one name, and offers at most six', () => {
+      const found = { answer: 'ambiguous', items: [event('חתונה', 'לוי', '19:00'), event('חתונה', 'כהן', '12:00')] };
+      expect(choicesOf(answered(found)).map(choice => choice.text)).toEqual(['חתונה, לוי · 19:00', 'חתונה, כהן · 12:00']);
+      const many = { error: 'ambiguous', candidates: Array.from({ length: 9 }, (_, i) => ({ id: 'p' + i, name: 'מוצר ' + i })) };
+      expect(choicesOf(answered(many))).toHaveLength(6);
+    });
+
+    it('is empty unless the last tool answer is ambiguous', () => {
+      const ambiguous = { error: 'ambiguous', candidates: [{ id: 'p1', name: 'א' }, { id: 'p2', name: 'ב' }] };
+      expect(choicesOf(answered(ambiguous, { count: 2 }))).toEqual([]);
+      expect(choicesOf([{ role: 'user', parts: [{ type: 'text', text: 'x' }] }])).toEqual([]);
+    });
+  });
+});

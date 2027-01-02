@@ -88,7 +88,7 @@ describe('plan 1027: a waste entry', () => {
     const onStep = vi.fn();
     const writeApi = writer({ status: 400, body: { error: 'UNIT_NOT_CONVERTIBLE' } });
     expect(await confirm(proposal, { api: wasteApi(), writeApi, onStep }))
-      .toEqual({ ok: false, error: 'unit_not_convertible', failedStep: 0, done: [] });
+      .toEqual({ ok: false, error: 'unit_not_convertible', failedStep: 0, done: [], field: 'unit' });
     expect(onStep.mock.calls[0][0]).toMatchObject({ ok: false, after: null });
 
     _resetUsedForTests();
@@ -407,5 +407,29 @@ describe('plan 1057: waste of another day', () => {
     };
     const { proposal } = await propose('D1.void', 'w1', {}, { api: apiOf({ '/data/wasteEntries/w1': entry }) });
     expect(proposal.before).toEqual({ ...WASTE, wastedOn: '2027-03-09' });
+  });
+});
+
+describe('plan 1059: a card changed before the confirm', () => {
+  const api = () => apiOf({ '/data/products/p1': TOMATO, '/data/menuEvents/e1': { _id: 'e1', name: 'חתונה' } });
+
+  it('a percent card with a changed amount sends no share, keeps the event and writes the typed amount', async () => {
+    const changed = {
+      id: 'proposal-1059', action: 'D1', kind: 'special', type: 'wasteEntries', targetId: 'p1', label: 'עגבניות',
+      fields: { kind: 'product', quantity: 10, unit: 'kg', reason: 'spoiled', eventId: 'e1' },
+    };
+    const writeApi = writer({ status: 201, body: { _id: 'w1' } });
+    expect(await confirm(changed, { api: api(), writeApi })).toMatchObject({ ok: true });
+    expect(writeApi.post).toHaveBeenCalledWith('/waste', { itemId: 'p1', ...changed.fields });
+  });
+
+  it('names the refused field and writes nothing', async () => {
+    const { proposal } = await waste();
+    const writeApi = writer({ status: 201, body: {} });
+    const empty = { ...proposal, fields: { ...proposal.fields, quantity: '' } };
+    expect(await confirm(empty, { api: wasteApi(), writeApi })).toMatchObject({ ok: false, field: 'quantity' });
+    const bad = { ...proposal, id: 'proposal-bad-1', fields: { ...proposal.fields, reason: 'bored' } };
+    expect(await confirm(bad, { api: wasteApi(), writeApi })).toMatchObject({ ok: false, error: 'invalid', field: 'reason' });
+    expect(writes(writeApi)).toEqual([]);
   });
 });

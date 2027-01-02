@@ -6,6 +6,7 @@ import {
   type OperatorConfirmError,
   type OperatorConfirmFailure,
   type OperatorConfirmResponse,
+  type OperatorEditable,
   type OperatorPlan,
   type OperatorProposal,
   type OperatorRecentItem
@@ -23,6 +24,28 @@ export interface OperatorRowView {
   label: string
   after: OperatorValueView
   before: OperatorValueView | null
+  /** Plan 1059: the fields of this row the member may change; none for a row of text. */
+  controls: OperatorControl[]
+  /** Plan 1059: how far a changed price is from the old one, "+12%". */
+  change: string | null
+}
+
+export interface OperatorControl {
+  field: string
+  label: string
+  kind: OperatorEditable['kind']
+  /** What stands in the field, as text. */
+  value: string
+  options: { value: string; label: string }[]
+}
+
+/** Plan 1059: what the member typed on the card: step id → field → text. */
+export type OperatorEdits = Readonly<Record<string, Readonly<Record<string, string>>>>
+
+export interface OperatorEditProblem {
+  stepId: string
+  field: string
+  key: 'op_edit_empty' | 'op_edit_invalid'
 }
 
 export interface OperatorStepView {
@@ -35,6 +58,8 @@ export interface OperatorStepView {
   name: string
   note: string | null
   rows: OperatorRowView[]
+  /** Plan 1059: the note says how the amount was reached, so it stands under the amount. */
+  isShareNote?: true
   /** Plan 1017: what a send says and to whom; `null` for any other step. */
   message: OperatorMessageView | null
   /** Plan 1055: the step of an undo card: its title holds the item's name, and it shows without a number. */
@@ -184,7 +209,104 @@ function valueView(path: string, values: Values, names: Names, namePath: string,
   return { ...view, text: `${view.text} ${keyWord(OPERATOR_UNIT_PAIRS[path], unit, translate)}` }
 }
 
-function rowsOf(step: OperatorProposal, translate: Translate): OperatorRowView[] {
+const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/
+const NUMBER = /^-?(\d+(\.\d*)?|\.\d+)$/
+
+/** A typed number; `null` when the text is none. */
+function typedNumber(text: string): number | null {
+  const plain = text.trim().replace(',', '.')
+  return NUMBER.test(plain) ? Number(plain) : null
+}
+
+/**
+ * Plan 1059: the plan as it would be saved, with what the member typed. A text that is no number stays as it is, so the
+ * server refuses it too. Once the amount or its unit of a card made from a percent is another one, the percent goes and
+ * the typed amount counts.
+ */
+export function editedPlan(plan: OperatorPlan, edits: OperatorEdits): OperatorPlan {
+  if (!plan.steps.some((step) => edits[step.id])) return plan
+  const steps = plan.steps.map((step) => {
+    const typed = edits[step.id]
+    if (!typed) return step
+    const fields = { ...step.fields }
+    for (const [name, text] of Object.entries(typed)) {
+      fields[name] = step.editable?.[name]?.kind === 'number' ? (typedNumber(text) ?? text) : text
+    }
+    const next: OperatorProposal = { ...step, fields }
+    if (step.share && (fields['quantity'] !== step.fields['quantity'] || fields['unit'] !== step.fields['unit'])) {
+      delete next.share
+      delete next.shareNote
+    }
+    return next
+  })
+  return { ...plan, steps }
+}
+
+/** The first typed value that cannot be saved: empty, or not what the field takes. */
+export function editProblem(plan: OperatorPlan, edits: OperatorEdits): OperatorEditProblem | null {
+  for (const step of plan.steps) {
+    for (const [field, text] of Object.entries(edits[step.id] ?? {})) {
+      const spec = step.editable?.[field]
+      if (!spec) continue
+      if (text.trim() === '') return { stepId: step.id, field, key: 'op_edit_empty' }
+      const number = spec.kind === 'number' ? typedNumber(text) : null
+      const isWrong =
+        (spec.kind === 'number' && (number === null || (spec.min !== undefined && number < spec.min))) ||
+        (spec.kind === 'date' && !ISO_DAY.test(text))
+      if (isWrong) return { stepId: step.id, field, key: 'op_edit_invalid' }
+    }
+  }
+  return null
+}
+
+/** The choices by their words; of two with one word the one in the field stays. */
+function optionsOf(field: string, spec: OperatorEditable, current: string, translate: Translate) {
+  const byLabel = new Map<string, string>()
+  for (const value of spec.options ?? []) {
+    const label = keyWord(field, value, translate)
+    if (!byLabel.has(label) || value === current) byLabel.set(label, value)
+  }
+  return [...byLabel].map(([label, value]) => ({ value, label }))
+}
+
+function controlsOf(
+  step: OperatorProposal,
+  path: string,
+  typed: Readonly<Record<string, string>>,
+  translate: Translate
+): OperatorControl[] {
+  const pair = OPERATOR_UNIT_PAIRS[path]
+  return [path, ...(pair ? [pair] : [])].flatMap((field) => {
+    const spec = step.editable?.[field]
+    if (!spec) return []
+    const value = typed[field] ?? String(step.fields[field] ?? '')
+    return [
+      {
+        field,
+        label: fieldLabel(field, translate),
+        kind: spec.kind,
+        value,
+        options: optionsOf(field, spec, value, translate)
+      }
+    ]
+  })
+}
+
+/** Plan 1059: a price that is another than the old one, in percent of the old one. */
+function priceChange(step: OperatorProposal, path: string, translate: Translate): string | null {
+  const now = step.fields[path]
+  const old = step.before?.[path]
+  if (!step.editable?.[path]?.money || typeof now !== 'number' || typeof old !== 'number' || old <= 0) return null
+  const percent = Math.round(((now - old) / old) * 100)
+  if (percent === 0) return null
+  return fill(translate, 'op_price_change', { percent: percent > 0 ? `+${percent}` : percent })
+}
+
+function rowsOf(
+  step: OperatorProposal,
+  translate: Translate,
+  typed: Readonly<Record<string, string>>
+): OperatorRowView[] {
   // Plan 1055: a cancelled waste entry changes no field: the card shows the stored entry that goes.
   const { fields, before, names } =
     step.action === 'D1.void' ? { fields: step.before ?? {}, before: undefined, names: undefined } : step
@@ -197,7 +319,10 @@ function rowsOf(step: OperatorProposal, translate: Translate): OperatorRowView[]
       path,
       label: fieldLabel(path, translate),
       after: valueView(path, fields, names, path, translate),
-      before: before && Object.hasOwn(before, path) ? valueView(path, before, names, `before.${path}`, translate) : null
+      before:
+        before && Object.hasOwn(before, path) ? valueView(path, before, names, `before.${path}`, translate) : null,
+      controls: controlsOf(step, path, typed, translate),
+      change: priceChange(step, path, translate)
     }))
 }
 
@@ -226,8 +351,12 @@ function noteOf({ kind, preview, shareNote }: OperatorProposal, translate: Trans
   return notes.filter(Boolean).join(' ') || null
 }
 
-/** The steps of a plan as the card shows them. */
-export function buildStepViews(plan: OperatorPlan, translate: Translate): OperatorStepView[] {
+/** The steps of a plan as the card shows them. Plan 1059: `plan` is the edited one, `edits` the typed texts. */
+export function buildStepViews(
+  plan: OperatorPlan,
+  translate: Translate,
+  edits: OperatorEdits = {}
+): OperatorStepView[] {
   return plan.steps.map((step, index) => {
     const view: OperatorStepView = {
       id: step.id,
@@ -236,8 +365,9 @@ export function buildStepViews(plan: OperatorPlan, translate: Translate): Operat
       name: step.label,
       note: noteOf(step, translate),
       // A send shows its message, not the fields it was made from.
-      rows: step.preview ? [] : rowsOf(step, translate),
-      message: messageOf(step, translate)
+      rows: step.preview ? [] : rowsOf(step, translate, edits[step.id] ?? {}),
+      message: messageOf(step, translate),
+      ...(step.shareNote && { isShareNote: true as const })
     }
     if (step.action !== 'L1') return view
     return { ...view, title: fill(translate, 'op_step_undo', { name: step.label }), name: '', isUndo: true }
