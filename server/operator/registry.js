@@ -269,6 +269,8 @@ function checkValue(type, name, field, value) {
   if (ALLOWED_VALUES[type]?.[name] && !field.values.includes(wanted)) return { ok: false, reason: 'not an allowed value' };
   const schemas = shapesOf(SCHEMA_BY_COLLECTION[type]).filter(shape => shape[name]).map(shape => shape[name]);
   if (!schemas.some(schema => schema.safeParse(wanted).success)) return { ok: false, reason: 'not a valid value' };
+  // Plan 1059: no number the assistant writes (guests, stock, days) can be below zero, also where the schema is silent.
+  if (typeof wanted === 'number' && wanted < 0) return { ok: false, reason: 'not a valid value' };
   const isRecipe = type === 'recipes' || type === 'dishes';
   if (isRecipe && name === 'ingredients' && wanted.some(row => row.referenceId && !row.nameSnapshot)) {
     return { ok: false, reason: 'a linked ingredient needs nameSnapshot' };

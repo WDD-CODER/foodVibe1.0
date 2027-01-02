@@ -228,3 +228,8 @@ Mockups-approved: Human 2027-01-02 — c1f63b61860e2d3a
 - A7: `e2e/ui/1059-1.spec.ts` written, not run (no app in this folder). The 1014 specs stub their answers without `editable`, so their cards read as text as before: unchanged.
 - Gate fix: `LiveService` (first download) no longer imports the chat service; the chat listens to `live.operatorSteps$`. `pnpm run build` -> exit 0, initial total 859.52 kB (was 1.36 MB, limit 1 MB). `ng test` of the 4 focused specs -> 160 passed.
 - A refused value may be confirmed again under the same proposal id: the failed step row is taken again only for `invalid`, `unit_not_convertible`, `unknown_key`, `missing_fields`, never for a send.
+
+### Round 2 (orch-builder, 2027-01-02) — tester findings
+- Answer buttons: every tool answer of the turn is read, not only the last one (this replaces that wording of A6), and `find_event` with `alsoToday` is a question too.
+- Card: "1,000" is a thousand; a number below zero is refused by the registry and blocked on the card.
+- The four fault scripts -> OK each. `vitest run` of the operator and listed server files -> exit 0, 716 passed; `node --test` of the 6 script tests -> 89 passed; `ng test` of 4 specs -> 157 passed.
