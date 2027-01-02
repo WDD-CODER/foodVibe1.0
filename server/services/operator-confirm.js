@@ -174,7 +174,8 @@ async function runRecord(proposal, index, ctx) {
     ...done,
     targetId: answer.body?._id ?? targetId,
     before: fresh.before ?? {},
-    after: answer.body,
+    // Plan 1057: the entry stores a time; the day the member named stays a fact of the job, so a correction keeps it.
+    after: fresh.fields.wastedOn ? { ...answer.body, wastedOn: fresh.fields.wastedOn } : answer.body,
     updatedAtBefore: fresh.baseUpdatedAt,
     updatedAtAfter: answer.body?.updatedAt,
   };

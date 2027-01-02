@@ -338,6 +338,18 @@ describe('plan 1057: a share of what an event received', () => {
     expect(await share({ ...SHARE, percent: 0.001 })).toEqual({ error: 'zero_amount' });
   });
 
+  it('takes no share of an order that was closed with nothing delivered', async () => {
+    const nothing = apiOf({
+      '/data/products/p1': TOMATO,
+      '/data/menuEvents/e1': FEAST,
+      '/data/products': [{ ...TOMATO, purchaseOptions: [] }],
+      '/data/taxonomyTerms': [],
+      '/data/purchaseOrders': [{ ...orderOf(32), status: 'received' }],
+      '/data/goodsReceipts': [receiptOf(0)],
+    });
+    expect(await share(SHARE, { api: nothing })).toEqual({ error: 'no_base_amount' });
+  });
+
   it('a waste entry of kilos may name an event that must exist', async () => {
     const { proposal } = await share({ ...WASTE, eventId: 'e1' });
     expect(proposal.fields.eventId).toBe('e1');
@@ -361,5 +373,39 @@ describe('plan 1057: a share of what an event received', () => {
       expect(await confirm(proposal, { api: api(now), writeApi })).toMatchObject({ error: 'changed_since' });
       expect(writes(writeApi)).toEqual([]);
     }
+  });
+});
+
+describe('plan 1057: waste of another day', () => {
+  const NOW = new Date('2027-03-10T08:00:00Z');
+  beforeEach(() => { vi.useFakeTimers({ now: NOW, toFake: ['Date'] }); _resetUsedForTests(); });
+  afterEach(() => vi.useRealTimers());
+
+  it('keeps the day the member named and writes it as a time of that day', async () => {
+    const { proposal } = await waste({ ...WASTE, wastedOn: '2027-03-09' });
+    expect(proposal.fields).toEqual({ ...WASTE, wastedOn: '2027-03-09' });
+    const writeApi = writer({ status: 201, body: { _id: 'w1' } });
+    expect(await confirm(proposal, { api: wasteApi(), writeApi })).toMatchObject({ ok: true });
+    expect(writeApi.post).toHaveBeenCalledWith('/waste', {
+      itemId: 'p1', ...WASTE, wastedAt: Date.parse('2027-03-09T10:00:00Z'),
+    });
+  });
+
+  it('leaves today out, and refuses a day to come, one too old and one that does not exist', async () => {
+    expect((await waste({ ...WASTE, wastedOn: '2027-03-10' })).proposal.fields).toEqual(WASTE);
+    expect((await waste({ ...WASTE, wastedOn: '2027-02-09' })).proposal).toBeDefined();
+    for (const wastedOn of ['2027-03-11', '2027-02-08', '2027-02-30']) {
+      expect(await waste({ ...WASTE, wastedOn })).toEqual({ error: 'bad_day' });
+    }
+    expect(await waste({ ...WASTE, wastedOn: 'אתמול' })).toEqual({ error: 'bad_args', field: 'wastedOn' });
+  });
+
+  it('shows the day of a stored entry of another day on the card that cancels it', async () => {
+    const entry = {
+      _id: 'w1', businessId: 'b', createdBy: 'u1', ...WASTE, itemName: 'עגבניות', updatedAt: 1,
+      createdAt: NOW.getTime(), wastedAt: Date.parse('2027-03-09T10:00:00Z'),
+    };
+    const { proposal } = await propose('D1.void', 'w1', {}, { api: apiOf({ '/data/wasteEntries/w1': entry }) });
+    expect(proposal.before).toEqual({ ...WASTE, wastedOn: '2027-03-09' });
   });
 });

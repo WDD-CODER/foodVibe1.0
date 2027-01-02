@@ -18,6 +18,7 @@ const { can } = require('../utils/permissions');
 const { channelFor } = require('../services/channels');
 const { apiError, readList } = require('../services/operator-tools');
 const { eventFacts, shareOfEvent } = require('../services/operator-lookups');
+const { dayOf } = require('../services/operator-days');
 
 /** Ids of the app are UUIDs; older documents have short ones. Nothing that could change a path passes. */
 const ID_SHAPE = /^[A-Za-z0-9_-]{1,64}$/;
@@ -208,11 +209,37 @@ const SEND_ACTIONS = Object.freeze({ C5: order, 'E6.quote': quote, F5: requestAn
 
 const WASTE_COLLECTION = Object.freeze({ product: 'products', prep: 'recipes', dish: 'dishes' });
 
+/** The waste route takes an entry of up to 30 days back, so the noon of the 29th day before today is still inside. */
+const WASTE_BACK_MS = 29 * 24 * 3_600_000;
+const noonOf = day => Date.parse(day + 'T10:00:00Z');
+
+/**
+ * Plan 1057: the fields with the day the member named. Today is the recording day and is left out; a date that does not
+ * exist, is still to come or is older than the route takes is refused.
+ */
+function onDayNamed({ wastedOn, ...rest }) {
+  const today = dayOf(Date.now());
+  if (wastedOn === undefined || wastedOn === today) return { ok: true, fields: rest };
+  const noon = noonOf(wastedOn);
+  const real = Number.isFinite(noon) && new Date(noon).toISOString().startsWith(wastedOn);
+  if (!real || wastedOn > today || wastedOn < dayOf(Date.now() - WASTE_BACK_MS)) return no('bad_day');
+  return { ok: true, fields: { ...rest, wastedOn } };
+}
+
+/** The route takes a time: the noon of that day in Israel. */
+function wasteBody(targetId, { wastedOn, ...fields }) {
+  return { itemId: targetId, ...fields, ...(wastedOn && { wastedAt: noonOf(wastedOn) }) };
+}
+
 /** Plan 1057: a waste entry holds an amount with its unit, or a percent of what one event received. */
 const wasteFieldsSchema = wasteInputSchema
   .pick({ kind: true, quantity: true, unit: true, reason: true, note: true, eventId: true })
   .partial({ quantity: true, unit: true })
-  .extend({ percent: z.number().gt(0).max(100).optional() })
+  .extend({
+    percent: z.number().gt(0).max(100).optional(),
+    /** Only when the member names another day than today. */
+    wastedOn: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+  })
   .superRefine(({ percent, quantity, unit, eventId }, context) => {
     if (percent === undefined) return;
     const both = quantity !== undefined || unit !== undefined;
@@ -226,15 +253,18 @@ const wasteFieldsSchema = wasteInputSchema
 async function amountOfShare({ api, targetId, fields: { percent, ...rest } }) {
   // A dish or a preparation has no received amount: the member is asked for it.
   if (rest.kind !== 'product') return no('missing_fields', { fields: ['quantity', 'unit'] });
-  const { result: facts } = await eventFacts({ eventId: rest.eventId }, api, {}, { readList, apiError });
+  const { result: facts, nothingArrived } = await eventFacts({ eventId: rest.eventId }, api, {}, { readList, apiError });
   if (facts.error) return no(facts.error);
-  const share = shareOfEvent({ facts, productId: targetId, percent });
+  const share = shareOfEvent({ facts, productId: targetId, percent, nothingArrived });
   if (share.error) return no(share.error);
   const { amount, unit, base, source } = share;
-  const { kind, reason, note, eventId } = rest;
+  const { kind, reason, note, eventId, wastedOn } = rest;
   return {
     ok: true,
-    fields: { kind, quantity: amount, unit, reason, ...(note !== undefined && { note }), eventId },
+    fields: {
+      kind, quantity: amount, unit, reason, ...(note !== undefined && { note }), eventId,
+      ...(wastedOn && { wastedOn }),
+    },
     share: { percent, base, unit, source },
   };
 }
@@ -244,8 +274,11 @@ const waste = {
   required: fields => (isMissing(fields.percent) ? ['kind', 'quantity', 'unit', 'reason'] : ['kind', 'reason']),
   fieldsSchema: wasteFieldsSchema,
   allowed: user => can(user, 'create', { type: 'wasteEntries' }).ok,
-  async prepare({ api, args: { targetId, fields }, user }) {
+  async prepare({ api, args: { targetId, fields: given }, user }) {
     if (!waste.allowed(user)) return no('forbidden');
+    const dated = onDayNamed(given);
+    if (!dated.ok) return dated;
+    const { fields } = dated;
     const { body: item, failed } = await readDoc(api, `/data/${WASTE_COLLECTION[fields.kind]}/${targetId}`);
     if (failed) return failed;
     const label = labelOf(item.nameHebrew);
@@ -261,7 +294,7 @@ const waste = {
     }
     return { ok: true, fields, label };
   },
-  request: ({ targetId, fields }) => ({ method: 'post', path: '/waste', body: { itemId: targetId, ...fields } }),
+  request: ({ targetId, fields }) => ({ method: 'post', path: '/waste', body: wasteBody(targetId, fields) }),
 };
 
 /** Plan 1055: what the card of a cancelling shows of the stored entry. */
@@ -278,6 +311,9 @@ const wasteVoid = {
     if (!wasteVoid.allowed(user, entry)) return no('forbidden');
     if (entry.voidedAt !== undefined) return no('already_voided');
     const before = Object.fromEntries(WASTE_SHOWN.filter(key => entry[key] !== undefined).map(key => [key, entry[key]]));
+    // Plan 1057: an entry of another day than it was recorded on shows that day.
+    const day = dayOf(entry.wastedAt);
+    if (day && entry.createdAt !== undefined && day !== dayOf(entry.createdAt)) before.wastedOn = day;
     return { ok: true, fields, label: labelOf(entry.itemName), before, baseUpdatedAt: entry.updatedAt ?? 0 };
   },
   request: ({ targetId }) => ({ method: 'post', path: `/waste/${targetId}/void`, body: {} }),
@@ -355,6 +391,7 @@ const AT_CONFIRM = Object.freeze({
   already_voided: 'changed_since',
   no_base_amount: 'changed_since',
   zero_amount: 'changed_since',
+  bad_day: 'invalid',
   conversation_closed: 'conflict',
   test_only: 'not_live',
   bad_status: 'conflict',
