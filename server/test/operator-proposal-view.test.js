@@ -109,3 +109,21 @@ describe('plan 1057: a waste entry of an event', () => {
     expect(shown).not.toHaveProperty('shareNote');
   });
 });
+
+describe('plan 1058: the jobs the panel starts with', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const evals = path.join(__dirname, '../operator/evals');
+
+  it('has an eval case of its own for each job', () => {
+    const util = fs.readFileSync(path.join(__dirname, '../../src/app/core/utils/assistant-starters.util.ts'), 'utf8');
+    const named = [...util.matchAll(/evalCase: '([a-z0-9-]+)'/g)].map(match => match[1]);
+    const cases = new Set(fs.readdirSync(evals).filter(file => file.endsWith('.yaml'))
+      .flatMap(file => [...fs.readFileSync(path.join(evals, file), 'utf8').matchAll(/^\s*- id: (\S+)/gm)])
+      .map(match => match[1]));
+
+    expect(named.length).toBeGreaterThanOrEqual(6);
+    expect(new Set(named).size).toBe(named.length);
+    expect(named.filter(id => !cases.has(id))).toEqual([]);
+  });
+});

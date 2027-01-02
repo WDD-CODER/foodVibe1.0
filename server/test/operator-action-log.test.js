@@ -171,6 +171,30 @@ describe('assistant action log', () => {
     expect(await actionLog.actionsToday({ user: u1, log: fakeLog(), now })).toHaveLength(30);
   });
 
+  it('recent actions are the done steps of this member from the last 30 days (plan 1058)', async () => {
+    const now = Date.now();
+    const DAY = 24 * HOUR;
+    await done(u1, 'proposal-31-days', { now: now - 31 * DAY });
+    await done(u1, 'proposal-29-days', { now: now - 29 * DAY });
+    await done(u1, 'proposal-failed', { now: now - 2000, ok: false });
+    await done(u1, 'proposal-new', { now: now - 1000 });
+    await done(u2, 'proposal-theirs', { now: now - 500 });
+    await done(other, 'proposal-elsewhere', { now: now - 400 });
+    const found = await actionLog.recentActions({ user: u1, log: fakeLog(), now });
+    expect(found.map(row => row.proposalId)).toEqual(['proposal-new', 'proposal-29-days']);
+    for (let i = 0; i < 31; i += 1) await done(u1, 'proposal-lots-' + i, { now: now - 100 });
+    expect(await actionLog.recentActions({ user: u1, log: fakeLog(), now })).toHaveLength(30);
+  });
+
+  it('a log that cannot be read answers unavailable (plan 1058)', async () => {
+    const broken = vi.spyOn(testDb(), 'collection').mockImplementation(() => { throw new Error('down'); });
+    try {
+      expect(await actionLog.recentActions({ user: u1, log: fakeLog() })).toEqual({ unavailable: true });
+    } finally {
+      broken.mockRestore();
+    }
+  });
+
   it('a log that cannot be written does not stop the work', async () => {
     const collection = testDb().collection.bind(testDb());
     const broken = vi.spyOn(testDb(), 'collection').mockImplementation(name => {

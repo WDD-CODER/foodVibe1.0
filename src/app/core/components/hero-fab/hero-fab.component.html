@@ -4,9 +4,24 @@
     [class.above-bar]="isOnMenuIntelligence_()"
     [class.hide-on-phone]="isOnEntityForm_()"
     [class.is-hidden]="hidden_()"
+    [class.is-panel-open]="assistant.isOpen_()"
     (focusin)="onFocusIn()"
   >
     <div class="fab-actions" [class.expanded]="isExpanded_()">
+      <!-- Plan 1058: first, so it stands closest to the flame; the only line with its name on a phone. -->
+      @if (showAssistant_()) {
+        <button
+          type="button"
+          class="fab-action fab-action--named"
+          data-testid="fab-assistant"
+          [attr.aria-label]="'op_fab_label' | translatePipe"
+          (click)="openAssistant(fabMain)"
+        >
+          <lucide-icon [img]="assistantIcon" size="18"></lucide-icon>
+          <span class="fab-action__label">{{ 'op_fab_label' | translatePipe }}</span>
+        </button>
+      }
+
       @for (action of effectiveActions_(); track action.labelKey + action.icon) {
         <button
           type="button"
@@ -30,22 +45,10 @@
           <span class="fab-action__label">{{ 'recipe_builder' | translatePipe }}</span>
         </button>
       }
-
-      @if (showAssistant_) {
-        <button
-          type="button"
-          class="fab-action"
-          data-testid="fab-assistant"
-          [attr.aria-label]="'op_fab_label' | translatePipe"
-          (click)="openAssistant()"
-        >
-          <lucide-icon [img]="assistantIcon" size="18"></lucide-icon>
-          <span class="fab-action__label">{{ 'op_fab_label' | translatePipe }}</span>
-        </button>
-      }
     </div>
 
     <button
+      #fabMain
       type="button"
       class="fab-main"
       data-testid="fab-main"
@@ -58,11 +61,4 @@
       <lucide-icon name="flame" size="26"></lucide-icon>
     </button>
   </div>
-
-  @if (isAssistantOpen_()) {
-    <!-- Loaded only when opened, so the widget and its chat pieces stay out of the first download. -->
-    @defer (on immediate) {
-      <app-operator-widget [raised]="isOnMenuIntelligence_()" (closed)="onAssistantClosed()" />
-    }
-  }
 }

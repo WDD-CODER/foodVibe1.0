@@ -28,18 +28,22 @@ What surrounds every screen: the header, the chips under it, the floating button
 | Bell "התראות" | Unusual price changes; a press on one opens it, switching business if needed | signed in | obvious |
 | Chips under the header | Sub-screens of the current section | by module; money chips not for staff | obvious |
 | Floating flame button "פעולות מהירות" | This page's actions (add, AI, export, cook view) and "בונה מתכונים" | everyone | proposed |
-| "העוזר" (inside the flame button) | Chat that answers and proposes changes ("שום דבר לא נשמר עד שתאשרו"), can undo the last action, takes a photo | not in the production build | rare |
+| "העוזר" (top bar, beside the brand; on a tablet the sparkle alone) | Opens and closes the assistant's side panel: suggested jobs for the page, answers and proposed changes ("שום דבר לא נשמר עד שתאשרו"), a photo, and under the clock the recent actions with "בטלו פעולה" on the newest | a signed-in member, computer and tablet; not in the production build | rare |
+| "העוזר" (on a phone: the first line of the flame button) | The same panel, nearly full height | a signed-in member, on a phone; not in the production build | rare |
 
 ## Flow
 
 1. Move between sections with the header (phone: bottom bar), and between sub-screens with the chips.
 2. Press the flame button for the current screen's quick actions.
 3. Report a problem with the message button.
+4. Ask the assistant: press "העוזר" (phone: the flame, then "העוזר"), pick a job or type.
 
 ## Good to know
 
 - The flame button's content differs from screen to screen. It hides while the page scrolls, and on phones on the add and edit forms of products, equipment, suppliers and venues.
-- "העוזר" is left out of the production build.
+- "העוזר" is left out of the production build, and never shows to a visitor, on the welcome page or on the public pages.
+- The panel stays open between pages on a computer and tablet; on a phone a link to another page closes it. A reload closes it, and the conversation starts again.
+- From a large screen the page moves aside for the panel; below that the panel lies over the side of the page. The flame is hidden while it is open.
 - Pressing your own name signs you out.
 
 ## Tour

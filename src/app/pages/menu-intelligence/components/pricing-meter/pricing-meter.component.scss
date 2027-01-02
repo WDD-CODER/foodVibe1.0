@@ -90,7 +90,8 @@
 
   .pricing-meter {
     position: fixed;
-    inset-inline: 0;
+    /* Plan 1058: the bar moves aside for the assistant's panel. */
+    inset-inline: 0 var(--assistant-w, 0px);
     inset-block-end: 0;
     z-index: 90;
     display: flex;

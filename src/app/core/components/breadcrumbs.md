@@ -9,8 +9,8 @@ Global shell UI: header (primary nav), floating hero FAB, auth modal, and global
 | File/Directory | Purpose | Key Exports |
 |---------------|---------|-------------|
 | `header/` | Top bar, route links | HeaderComponent |
-| `hero-fab/` | Contextual primary FAB; its last option opens the assistant widget (plan 1009) | HeroFabComponent |
-| `operator-widget/` | The operator assistant as a small chat panel over the open page (plan 1009): the thread, the starter questions, the box, the error line, the confirm card of a plan of steps in words, a result line per step with the undo, and links to the page of an action that is off (plan 1014); opened and closed by `hero-fab/`, the conversation is in `OperatorChatService` | OperatorWidgetComponent Plan 1055: a finished job is one line that opens its messages; an expired card has no confirm button |
+| `hero-fab/` | Contextual primary FAB; on a phone its first line, with its name, opens the assistant's panel (plans 1009, 1058) | HeroFabComponent |
+| `operator-widget/` | The operator assistant's side panel (plans 1009, 1058): jobs that fit the page, the thread, the box with the camera and send, the error line, the confirm card of a plan of steps in words, a result line per step with the undo, the recent actions, and the button to the page of an action that is off; mounted by the app frame, open state in `AssistantPanelService`, the conversation in `OperatorChatService`. Plan 1055: a finished job is one line that opens its messages; an expired card has no confirm button | OperatorWidgetComponent |
 | `auth-modal/` | Sign-in / registration UI, forgot-password form (plan 790) | AuthModalComponent |
 | `terms-modal/` | Terms popup: scroll to the end to enable confirm (plan 584) | TermsModalComponent |
 | `terms-gate/` | Shows the terms popup to users who have not accepted the current version | TermsGateComponent |

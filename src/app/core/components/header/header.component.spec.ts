@@ -22,6 +22,7 @@ import type { ModuleKey } from '@schemas/modules-pure'
 import { ModuleService } from '@services/module.service'
 import { DESKTOP_QUERY, PHONE_QUERY, TABLET_QUERY } from '@utils/breakpoints'
 import { authGuard } from '../../guards/auth.guard'
+import { AssistantPanelService } from '@services/assistant-panel.service'
 import { TooltipDirective } from '../../../shared/tooltip/tooltip.directive'
 
 /** Plan 646: the header now holds the bell and the diagnosis entry. */
@@ -1120,5 +1121,78 @@ describe('HeaderComponent guide button (plan 1031)', () => {
     await goTo('/dashboard')
     expect(button()).not.toBeNull()
     expect(button()!.getAttribute('data-tour')).toBe('header-guide')
+  })
+})
+
+describe("HeaderComponent assistant's button (plan 1058)", () => {
+  const canShow = signal(true)
+  const isOpen = signal(false)
+  const isTablet = signal(false)
+  let toggle: jasmine.Spy
+  let fixture: ComponentFixture<HeaderComponent>
+
+  const button = () =>
+    (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>('[data-testid="header-assistant"]')
+
+  beforeEach(async () => {
+    canShow.set(true)
+    isOpen.set(false)
+    isTablet.set(false)
+    toggle = jasmine.createSpy('toggle').and.callFake(() => isOpen.update((open) => !open))
+    await TestBed.configureTestingModule({
+      imports: [HeaderComponent, HttpClientTestingModule, LucideAngularModule.pick(HEADER_ICONS)],
+      providers: [
+        moduleStub,
+        inboxStub,
+        permissionStub,
+        provideRouter([]),
+        {
+          provide: AssistantPanelService,
+          useValue: { canShow_: canShow, isOpen_: isOpen, isTablet_: isTablet, toggle }
+        },
+        {
+          provide: UserService,
+          useValue: {
+            isLoggedIn: signedIn,
+            user_: computed(() => (signedIn() ? { _id: 'u1', name: 'dana' } : null)),
+            isPlatformAdmin_: signal(false),
+            isOwner_: signal(false),
+            acting_: signal(null),
+            homeBusinessId_: signal(null),
+            consumeAccessEndedNotice: () => false
+          }
+        }
+      ]
+    }).compileComponents()
+    fixture = TestBed.createComponent(HeaderComponent)
+    fixture.detectChanges()
+  })
+
+  it('stands beside the brand only for who may use the assistant', () => {
+    expect(button()!.closest('.brand-section')).not.toBeNull()
+    canShow.set(false)
+    fixture.detectChanges()
+    expect(button()).toBeNull()
+  })
+
+  it('opens and closes the panel and says which it is', () => {
+    expect(button()!.getAttribute('aria-expanded')).toBe('false')
+    expect(button()!.getAttribute('aria-controls')).toBeNull()
+    button()!.click()
+    fixture.detectChanges()
+    expect(toggle).toHaveBeenCalledOnceWith(button())
+    expect(button()!.getAttribute('aria-expanded')).toBe('true')
+    expect(button()!.getAttribute('aria-controls')).toBe('assistant-panel')
+    expect(button()!.classList).toContain('is-open')
+    expect(button()!.getAttribute('aria-label')).toBeTruthy()
+  })
+
+  it('has a tooltip only on a tablet, where its word is hidden', () => {
+    const tip = () =>
+      fixture.debugElement.query(By.css('[data-testid="header-assistant"]')).injector.get(TooltipDirective).appTooltip()
+    expect(tip()).toBeNull()
+    isTablet.set(true)
+    fixture.detectChanges()
+    expect(tip()).toBeTruthy()
   })
 })

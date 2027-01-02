@@ -8,29 +8,61 @@ import {
   ElementRef,
   inject,
   Injector,
-  input,
   output,
   signal,
+  untracked,
   viewChild
 } from '@angular/core'
+import { CdkTrapFocus } from '@angular/cdk/a11y'
 import { NgTemplateOutlet } from '@angular/common'
 import { Router } from '@angular/router'
-import { LucideAngularModule, Paperclip } from 'lucide-angular'
+import {
+  Calendar,
+  Camera,
+  History,
+  LayoutDashboard,
+  LucideAngularModule,
+  Package,
+  Plus,
+  Sparkles,
+  Trash2,
+  Truck
+} from 'lucide-angular'
 import { OPERATOR_TEXT_MAX } from '@schemas/ai-operator.schema'
 import type { Message } from '@models/conversation.model'
+import { AssistantPanelService } from '@services/assistant-panel.service'
 import { GeminiService } from '@services/gemini.service'
+import { ModuleService } from '@services/module.service'
 import { OperatorChatService, type OperatorChatLine, type OperatorJobState } from '@services/operator-chat.service'
 import { TranslationService } from '@services/translation.service'
-import { buildStepViews, operatorCardTitle, undoIndexOf } from 'src/app/core/utils/operator-card-format.util'
+import { UserService } from '@services/user.service'
+import { STARTER_JOBS, starterKeysFor } from 'src/app/core/utils/assistant-starters.util'
+import {
+  buildStepViews,
+  operatorCardTitle,
+  recentActionText,
+  recentOpenLabel,
+  recentWhen,
+  undoIndexOf
+} from 'src/app/core/utils/operator-card-format.util'
 import { TranslatePipe } from 'src/app/core/pipes/translation-pipe.pipe'
 import { ChatThreadComponent } from 'src/app/shared/chat-thread/chat-thread.component'
 import { EmptyStateComponent } from 'src/app/shared/empty-state/empty-state.component'
 import { LoaderComponent } from 'src/app/shared/loader/loader.component'
 import { ScrollAreaComponent } from 'src/app/shared/scroll-area/scroll-area.component'
 import { DisabledWhyDirective } from 'src/app/shared/tooltip/disabled-why.directive'
+import { TooltipDirective } from 'src/app/shared/tooltip/tooltip.directive'
 
-/** The example questions of an empty chat. */
-const STARTER_KEYS = ['op_starter_1', 'op_starter_2', 'op_starter_3', 'op_starter_4', 'op_starter_5'] as const
+/** Plan 1058: the jobs' icons by name, as their own data: they need no icon provider. */
+const STARTER_ICONS = {
+  'trash-2': Trash2,
+  package: Package,
+  calendar: Calendar,
+  history: History,
+  truck: Truck,
+  plus: Plus,
+  'layout-dashboard': LayoutDashboard
+}
 
 /** Plan 1055: the icon of a finished job's line. */
 const JOB_ICONS: Readonly<Record<Exclude<OperatorJobState, 'open'>, string>> = {
@@ -56,8 +88,9 @@ function toMessage(line: OperatorChatLine): Message {
 }
 
 /**
- * Plan 1009: the operator assistant as a small panel, opened from the floating button. It is created on open and
- * destroyed on close; the conversation and the typed line live in `OperatorChatService`. A proposed change shows as a
+ * Plan 1009: the operator assistant's panel. Plan 1058: it stands at the side under the header (nearly the full height
+ * on a phone), starts with jobs that fit the page and the member, and lists the recent actions. It is created on open
+ * and destroyed on close; the conversation and the typed line live in `OperatorChatService`. A proposed change shows as a
  * card and nothing is saved until the confirm button is pressed. Plan 1014: the card holds a plan of steps in words
  * after the confirm every step has a line, and the last done one can be taken back.
  */
@@ -65,6 +98,7 @@ function toMessage(line: OperatorChatLine): Message {
   selector: 'app-operator-widget',
   standalone: true,
   imports: [
+    CdkTrapFocus,
     NgTemplateOutlet,
     LucideAngularModule,
     TranslatePipe,
@@ -72,7 +106,8 @@ function toMessage(line: OperatorChatLine): Message {
     EmptyStateComponent,
     LoaderComponent,
     ScrollAreaComponent,
-    DisabledWhyDirective
+    DisabledWhyDirective,
+    TooltipDirective
   ],
   templateUrl: './operator-widget.component.html',
   styleUrl: './operator-widget.component.scss',
@@ -80,24 +115,26 @@ function toMessage(line: OperatorChatLine): Message {
 })
 export class OperatorWidgetComponent {
   protected readonly chat = inject(OperatorChatService)
+  protected readonly panel = inject(AssistantPanelService)
+  private readonly user_ = inject(UserService).user_
+  private readonly modules_ = inject(ModuleService)
   private readonly gemini_ = inject(GeminiService)
   private readonly translation_ = inject(TranslationService)
   private readonly router_ = inject(Router)
   private readonly injector_ = inject(Injector)
 
-  /** Sits higher, on the page whose bottom bar lifts the floating button. */
-  readonly raised = input(false)
-
   /** The widget is done: its fade-out ended. */
   readonly closed = output<void>()
 
   protected readonly textMax = OPERATOR_TEXT_MAX
-  protected readonly attachIcon = Paperclip
-  protected readonly starterKeys = STARTER_KEYS
+  protected readonly attachIcon = Camera
+  protected readonly sparklesIcon = Sparkles
+  protected readonly historyIcon = History
   protected readonly closing_ = signal(false)
   private isDestroyed_ = false
 
-  private readonly panel_ = viewChild.required<ElementRef<HTMLElement>>('panel')
+  private readonly section_ = viewChild.required<ElementRef<HTMLElement>>('section')
+  private readonly recentButton_ = viewChild<ElementRef<HTMLButtonElement>>('recentButton')
   private readonly closeButton_ = viewChild.required<ElementRef<HTMLButtonElement>>('closeButton')
   private readonly box_ = viewChild<ElementRef<HTMLTextAreaElement>>('box')
   private readonly end_ = viewChild<ElementRef<HTMLElement>>('end')
@@ -154,12 +191,54 @@ export class OperatorWidgetComponent {
     this.chat.isConfirming() || this.chat.isUndoing() ? this.translate_('why_busy') : null
   )
 
+  /** At most four jobs that fit the open page and what this member may do. */
+  protected readonly starters = computed(() =>
+    starterKeysFor({
+      route: this.panel.url_(),
+      role: this.user_()?.businessRole,
+      modules: this.modules_.modules_()
+    }).map((key) => ({ key, icon: STARTER_ICONS[STARTER_JOBS[key].icon] }))
+  )
+
+  /** The clock button's list is shown instead of the conversation. */
+  protected readonly isRecentOpen_ = signal(false)
+
+  protected readonly recentRows = computed(() => {
+    const now = Date.now()
+    return (this.chat.recent() ?? []).map((item) => {
+      const canUndo = item.canUndo && !item.undone
+      return {
+        stepId: item.stepId,
+        label: item.label,
+        text: recentActionText(item, this.translate_),
+        when: recentWhen(item.at, now, this.translate_),
+        note: item.undone ? 'op_recent_undone' : item.noUndo ? 'op_recent_no_undo' : null,
+        canUndo,
+        page: canUndo ? null : (item.page ?? null),
+        openLabel: recentOpenLabel(item, this.translate_)
+      }
+    })
+  })
+
+  /** The finished job the last result stands in; `null` while it belongs to the open job. */
+  protected readonly resultJob = computed(() => {
+    const id = this.chat.resultJobId()
+    return this.chat.result() && this.finishedJobs().some((job) => job.id === id) ? id : null
+  })
+
   constructor() {
+    // An open list is read when it opens and again after every save or undo.
+    effect(() => {
+      this.chat.changes()
+      if (this.isRecentOpen_()) untracked(() => void this.chat.loadRecent())
+    })
     inject(DestroyRef).onDestroy(() => (this.isDestroyed_ = true))
     this.chat.refresh()
 
     afterNextRender(() => {
-      const target = this.confirmButton_() ?? this.box_() ?? this.closeButton_()
+      // On a phone the keyboard opens only after a press, so it opens once.
+      const box = !this.panel.isPhone_() || this.panel.openedByPress() ? this.box_() : undefined
+      const target = this.confirmButton_() ?? box ?? this.closeButton_()
       target.nativeElement.focus({ preventScroll: true })
     })
 
@@ -235,7 +314,29 @@ export class OperatorWidgetComponent {
   protected onEscape(event: Event): void {
     // Escape goes one step back: nothing on the page behind reacts to the same press.
     event.stopPropagation()
-    this.close()
+    if (!this.isRecentOpen_()) {
+      this.close()
+      return
+    }
+    this.isRecentOpen_.set(false)
+    this.recentButton_()?.nativeElement.focus()
+  }
+
+  protected toggleRecent(): void {
+    this.isRecentOpen_.update((open) => !open)
+  }
+
+  protected newChat(): void {
+    this.isRecentOpen_.set(false)
+    this.chat.clear()
+  }
+
+  protected undoRecent(row: { stepId: string; label: string }): void {
+    void this.chat.undo({ stepId: row.stepId, label: row.label })
+  }
+
+  protected loadRecent(): void {
+    void this.chat.loadRecent()
   }
 
   protected cancelCard(event: Event): void {
@@ -243,7 +344,7 @@ export class OperatorWidgetComponent {
     this.chat.cancel()
   }
 
-  /** Opens the page where the member does it by hand; the widget stays open. */
+  /** Opens the page where the member does it by hand; on a computer the panel stays open. */
   protected openPage(page: string): void {
     void this.router_.navigateByUrl(page)
   }
@@ -268,7 +369,7 @@ export class OperatorWidgetComponent {
     afterNextRender(
       () => {
         // The fade-out; under reduced motion there is none and the list is empty.
-        const fades = this.panel_().nativeElement.getAnimations()
+        const fades = this.section_().nativeElement.getAnimations()
         void Promise.allSettled(fades.map((fade) => fade.finished)).then(() => {
           if (!this.isDestroyed_) this.closed.emit()
         })
@@ -289,6 +390,7 @@ export class OperatorWidgetComponent {
   }
 
   private ask_(text: string): void {
+    this.isRecentOpen_.set(false)
     const box = this.box_()?.nativeElement
     if (box) {
       box.value = ''

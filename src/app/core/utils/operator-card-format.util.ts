@@ -7,7 +7,8 @@ import {
   type OperatorConfirmFailure,
   type OperatorConfirmResponse,
   type OperatorPlan,
-  type OperatorProposal
+  type OperatorProposal,
+  type OperatorRecentItem
 } from '@schemas/ai-operator.schema'
 
 // Plan 1014: the operator assistant's plan and what became of it, in the member's words. Pure: no component, no HTTP.
@@ -310,4 +311,33 @@ export function operatorResultSummary(lines: readonly OperatorResultLine[], tran
   if (stopped !== -1) return fill(translate, 'op_result_stopped', { n: stopped + 1, total })
   // One change reads as it always did: "נוסף: …".
   return total === 1 ? lines[0].text : fill(translate, 'op_result_all', { count: total })
+}
+
+/** Plan 1058: what a recent action did, in words; never a value of the item. */
+export function recentActionText(item: OperatorRecentItem, translate: Translate): string {
+  if (item.kind === 'special') {
+    const action = item.actionLabel
+    return action ? fill(translate, 'op_done_special', { action, name: item.label }) : item.label
+  }
+  const type = wordOr(translate, `op_type_${snakeCase(item.type)}`, '')
+  return type ? fill(translate, `op_done_${item.kind}`, { type, name: item.label }) : item.label
+}
+
+/** Plan 1058: the words of the button that opens a recent action's page. */
+export function recentOpenLabel(item: OperatorRecentItem, translate: Translate): string {
+  if (item.page === '/trash') return translate('op_recent_open_trash')
+  const type = wordOr(translate, `op_type_${snakeCase(item.type)}`, '')
+  return type ? fill(translate, 'op_recent_open', { type }) : translate('op_recent_open_plain')
+}
+
+/** Plan 1058: "today, 10:12", "yesterday, 16:05", else the date with the time. */
+export function recentWhen(at: number, now: number, translate: Translate): string {
+  const then = new Date(at)
+  const two = (value: number): string => String(value).padStart(2, '0')
+  const time = `${two(then.getHours())}:${two(then.getMinutes())}`
+  const day = new Date(now)
+  if (then.toDateString() === day.toDateString()) return `${translate('op_today')}, ${time}`
+  day.setDate(day.getDate() - 1)
+  if (then.toDateString() === day.toDateString()) return `${translate('op_yesterday')}, ${time}`
+  return `${two(then.getDate())}.${two(then.getMonth() + 1)}.${then.getFullYear()}, ${time}`
 }

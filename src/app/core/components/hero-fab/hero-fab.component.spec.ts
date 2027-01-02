@@ -1,52 +1,46 @@
 import { ComponentFixture, TestBed, fakeAsync, flush, tick } from '@angular/core/testing'
-import { By } from '@angular/platform-browser'
 import { NavigationEnd, Router, provideRouter } from '@angular/router'
-import { Bot, LucideAngularModule, Send } from 'lucide-angular'
+import { LucideAngularModule } from 'lucide-angular'
 import { signal } from '@angular/core'
 import { Subject } from 'rxjs'
-import { GeminiService } from '@services/gemini.service'
-import { OperatorChatService } from '@services/operator-chat.service'
+import { AssistantPanelService } from '@services/assistant-panel.service'
 import { HeroFabService } from '@services/hero-fab.service'
 import { ModuleService } from '@services/module.service'
 import { UserService } from '@services/user.service'
 import { TranslationService } from '@services/translation.service'
 import { TEST_LUCIDE_ICONS } from 'src/testing/test-lucide-icons'
-import { OperatorWidgetComponent } from '../operator-widget/operator-widget.component'
 import { HeroFabComponent } from './hero-fab.component'
-
-const CHAT = {
-  messages: signal([]),
-  jobs: signal([]),
-  isCardExpired: signal(false),
-  refresh: () => {},
-  isSending: signal(false),
-  isConfirming: signal(false),
-  errorKey: signal(null),
-  isUnavailable: signal(false),
-  fallbackProvider: signal(null),
-  pending: signal(null),
-  result: signal(null),
-  isUndoing: signal(false),
-  links: signal([]),
-  attachment: signal(null),
-  canRetry: signal(false),
-  draft: signal('')
-}
 
 describe('HeroFabComponent', () => {
   const aiOn = signal(true)
-  beforeEach(() => aiOn.set(true))
+  const canShow = signal(true)
+  const isPhone = signal(true)
+  const isOpen = signal(false)
+  let openPanel: jasmine.Spy
+  beforeEach(() => {
+    aiOn.set(true)
+    canShow.set(true)
+    isPhone.set(true)
+    isOpen.set(false)
+    openPanel = jasmine.createSpy('open').and.callFake(() => isOpen.set(true))
+  })
   const create = (url: string): ComponentFixture<HeroFabComponent> => {
     TestBed.configureTestingModule({
-      imports: [HeroFabComponent, LucideAngularModule.pick({ ...TEST_LUCIDE_ICONS, Bot, Send })],
+      imports: [HeroFabComponent, LucideAngularModule.pick(TEST_LUCIDE_ICONS)],
       providers: [
         provideRouter([]),
         { provide: ModuleService, useValue: { has: () => aiOn() } },
         { provide: UserService, useValue: { isLoggedIn: () => false } },
         { provide: TranslationService, useValue: { translate: (k: string) => k } },
-        // Read only by the assistant widget, which is created when it opens (plan 1009).
-        { provide: OperatorChatService, useValue: CHAT },
-        { provide: GeminiService, useValue: { modelSwitch: signal(null) } }
+        {
+          provide: AssistantPanelService,
+          useValue: {
+            canShow_: canShow,
+            isPhone_: isPhone,
+            isOpen_: isOpen,
+            open: (from: HTMLElement) => openPanel(from)
+          }
+        }
       ]
     })
     spyOnProperty(TestBed.inject(Router), 'url', 'get').and.returnValue(url)
@@ -104,68 +98,54 @@ describe('HeroFabComponent', () => {
     })
   }
 
-  describe('the assistant option (plan 1009)', () => {
+  describe('the assistant option (plans 1009, 1058)', () => {
     const find = (fixture: ComponentFixture<HeroFabComponent>, selector: string): HTMLElement | null =>
       fixture.nativeElement.querySelector(selector)
-
-    // The widget is a @defer block: wait for it to load before looking for it.
-    const openAssistant = async (url: string): Promise<ComponentFixture<HeroFabComponent>> => {
-      const fixture = create(url)
-      find(fixture, '[data-testid="fab-main"]')!.click()
-      fixture.detectChanges()
-      find(fixture, '[data-testid="fab-assistant"]')!.click()
-      fixture.detectChanges()
-      await fixture.whenStable()
-      fixture.detectChanges()
-      return fixture
-    }
+    const option = '[data-testid="fab-assistant"]'
 
     for (const url of ['/dashboard', '/recipe-builder']) {
-      it('shows the assistant option on every page the button shows: ' + url, () => {
-        const option = find(create(url), '[data-testid="fab-assistant"]')
-        expect(option!.textContent!.trim()).toBe('op_fab_label')
+      it('on a phone is the first line of the menu, with its name: ' + url, () => {
+        const fixture = create(url)
+        TestBed.inject(HeroFabService).setPageActions(
+          [{ labelKey: 'plain_action', icon: 'plus', run: () => {} }],
+          'replace'
+        )
+        fixture.detectChanges()
+        const first = find(fixture, '.fab-actions')!.firstElementChild as HTMLElement
+        expect(first.getAttribute('data-testid')).toBe('fab-assistant')
+        expect(first.textContent!.trim()).toBe('op_fab_label')
+        expect(first.classList).toContain('fab-action--named')
       })
     }
 
-    it('shows the assistant option on every page the button shows: not on /welcome', () => {
-      const fixture = create('/welcome')
-      expect(fixture.nativeElement.children.length).toBe(0)
+    it('is gone from 600px, and for whoever may not use the assistant', () => {
+      const fixture = create('/dashboard')
+      isPhone.set(false)
+      fixture.detectChanges()
+      expect(find(fixture, option)).toBeNull()
+      isPhone.set(true)
+      canShow.set(false)
+      fixture.detectChanges()
+      expect(find(fixture, option)).toBeNull()
     })
 
-    it('the assistant option opens the widget and closes the menu', async () => {
-      const fixture = await openAssistant('/dashboard')
-      expect(find(fixture, 'app-operator-widget')).not.toBeNull()
+    it('is not on /welcome', () => {
+      expect(create('/welcome').nativeElement.children.length).toBe(0)
+    })
+
+    it('opens the panel from the main button, closes the menu and hides the flame', () => {
+      const fixture = create('/dashboard')
+      const main = find(fixture, '[data-testid="fab-main"]')!
+      main.click()
+      fixture.detectChanges()
+      find(fixture, option)!.click()
+      fixture.detectChanges()
+      expect(openPanel).toHaveBeenCalledOnceWith(main)
       expect(fixture.componentInstance.isExpanded_()).toBeFalse()
-    })
-
-    it('closing the widget gives the focus back to the main button', async () => {
-      const fixture = await openAssistant('/dashboard')
-      const widget = fixture.debugElement.query(By.directive(OperatorWidgetComponent))
-      const closed = new Promise<void>((resolve) =>
-        (widget.componentInstance as OperatorWidgetComponent).closed.subscribe(() => resolve())
-      )
-      find(fixture, '[data-testid="op-close"]')!.click()
+      expect(getComputedStyle(find(fixture, '.hero-fab-container')!).display).toBe('none')
+      isOpen.set(false)
       fixture.detectChanges()
-      await closed
-      fixture.detectChanges()
-      expect(find(fixture, 'app-operator-widget')).toBeNull()
-      expect(document.activeElement).toBe(find(fixture, '.fab-main'))
-    })
-
-    it('the widget stays when the page changes', async () => {
-      const fixture = await openAssistant('/dashboard')
-      const events = TestBed.inject(Router).events as unknown as Subject<NavigationEnd>
-      events.next(new NavigationEnd(1, '/inventory/list', '/inventory/list'))
-      fixture.detectChanges()
-      expect(find(fixture, 'app-operator-widget')).not.toBeNull()
-    })
-
-    it('lifts the widget on the page with a bottom bar', async () => {
-      const raised = async (url: string): Promise<boolean> =>
-        find(await openAssistant(url), '[data-testid="op-widget"]')!.classList.contains('above-bar')
-      expect(await raised('/menu-intelligence')).toBeTrue()
-      TestBed.resetTestingModule()
-      expect(await raised('/dashboard')).toBeFalse()
+      expect(getComputedStyle(find(fixture, '.hero-fab-container')!).display).not.toBe('none')
     })
   })
 

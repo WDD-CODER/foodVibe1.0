@@ -43,6 +43,7 @@ import type {
   OperatorPlan,
   OperatorProposal,
   OperatorTurnResponse,
+  OperatorRecentResponse,
   OperatorUndoResponse
 } from '@schemas/ai-operator.schema'
 
@@ -340,6 +341,11 @@ export class GeminiService {
     return firstValueFrom(
       this.http_.post<OperatorUndoResponse>(`${this.authBase_}${API.ai('operator/undo')}`, { stepId })
     )
+  }
+
+  /** Plan 1058: the member's recent actions, newest first, without values (no model call). */
+  operatorActions(): Promise<OperatorRecentResponse> {
+    return firstValueFrom(this.http_.get<OperatorRecentResponse>(`${this.authBase_}${API.ai('operator/actions')}`))
   }
 
   /** Plan 1055: confirms the undo card a typed request prepared (no model call). */

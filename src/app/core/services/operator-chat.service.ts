@@ -10,6 +10,7 @@ import {
   type OperatorImage,
   type OperatorPage,
   type OperatorPlan,
+  type OperatorRecentItem,
   type OperatorTurnLink,
   type OperatorTurnResponse
 } from '@schemas/ai-operator.schema'
@@ -46,6 +47,8 @@ export interface OperatorJob {
   summary: string
   /** The confirmed proposal of the job saved just before this one; sent with every turn of this job. */
   lastStepId?: string
+  /** Plan 1058: the steps this job saved, so an undo from the recent list marks this job's line. */
+  stepIds?: string[]
 }
 
 /** Plan 1026: the server names the fallback AI provider when it answered in place of the main one. */
@@ -169,6 +172,19 @@ export class OperatorChatService {
   /** The fallback AI provider, when it gave the newest line of the conversation. */
   readonly fallbackProvider = this.fallbackProvider_.asReadonly()
 
+  private readonly recent_ = signal<OperatorRecentItem[] | null>(null)
+  /** Plan 1058: the member's recent actions, as last read; `null` before the first read. */
+  readonly recent = this.recent_.asReadonly()
+  private readonly isRecentLoading_ = signal(false)
+  readonly isRecentLoading = this.isRecentLoading_.asReadonly()
+  private readonly isRecentFailed_ = signal(false)
+  readonly isRecentFailed = this.isRecentFailed_.asReadonly()
+  /** Raised by every read, so an older answer is dropped. */
+  private recentCount_ = 0
+  private readonly changes_ = signal(0)
+  /** Goes up with every save and undo: an open recent list is read again. */
+  readonly changes = this.changes_.asReadonly()
+
   private readonly draft_ = signal('')
   /** The typed line that was not sent yet. */
   readonly draft = this.draft_.asReadonly()
@@ -188,8 +204,9 @@ export class OperatorChatService {
   private jobCount_ = 0
   /** The id the next job sends: the first confirmed proposal of the job just saved. */
   private nextStepId_: string | null = null
-  /** The job of `result()`, for the line of its undo. */
-  private resultJobId_: string | null = null
+  private readonly resultJob_ = signal<string | null>(null)
+  /** The job of `result()`: its card's result and undo stand inside it. */
+  readonly resultJobId = this.resultJob_.asReadonly()
   private expiryTimer_: ReturnType<typeof setTimeout> | null = null
   /** Raised by `clear()`, so an answer to the old conversation is dropped. */
   private generation_ = 0
@@ -284,12 +301,19 @@ export class OperatorChatService {
     }
   }
 
-  /** Takes the last done step of the last plan back. */
-  async undo(): Promise<void> {
+  /**
+   * Takes one saved step back: the last done step of the last plan, or the step of a recent action (plan 1058). It is
+   * the same undo: the job that saved the step and the result line show it.
+   */
+  async undo(recent?: Pick<OperatorRecentItem, 'stepId' | 'label'>): Promise<void> {
+    if (this.isUndoing_() || this.isConfirming_()) return
     const result = this.result_()
-    if (!result || result.undoIndex === null || this.isUndoing_() || this.isConfirming_()) return
-    const { id, name } = result.lines[result.undoIndex]
-    const jobId = this.resultJobId_
+    const line = result && result.undoIndex !== null ? result.lines[result.undoIndex] : null
+    const id = recent?.stepId ?? line?.id
+    if (!id) return
+    const isResultLine = line?.id === id
+    const name = isResultLine ? line.name : (recent?.label ?? '')
+    const jobId = isResultLine ? this.resultJob_() : this.jobs_().find((job) => job.stepIds?.includes(id))?.id
     const generation = this.generation_
     this.isUndoing_.set(true)
     this.errorKey_.set(null)
@@ -297,7 +321,7 @@ export class OperatorChatService {
       await this.gemini_.operatorUndo(id)
       if (generation !== this.generation_) return
       // A message sent meanwhile folded the result away: it does not come back.
-      if (this.result_() === result) this.result_.set({ ...result, undoIndex: null, undone: true })
+      if (isResultLine && this.result_() === result) this.result_.set({ ...result!, undoIndex: null, undone: true })
       const text = this.undoneText_(name)
       if (jobId) {
         this.addLine_('assistant', text, jobId)
@@ -305,14 +329,36 @@ export class OperatorChatService {
       }
       // What was taken back is no fact about the next job any more.
       if (this.nextStepId_ === id) this.nextStepId_ = null
+      this.changes_.update((count) => count + 1)
     } catch (err) {
       if (generation !== this.generation_) return
       const code: unknown = err instanceof HttpErrorResponse ? err.error?.error : null
       const known = UNDO_ERRORS_WITH_TEXT.find((error) => error === code)
       this.errorKey_.set(`op_undo_err_${known ?? 'unavailable'}`)
-      if (known === 'nothing_to_undo' && this.result_() === result) this.result_.set({ ...result, undoIndex: null })
+      if (known === 'nothing_to_undo' && isResultLine && this.result_() === result) {
+        this.result_.set({ ...result!, undoIndex: null })
+      }
+      // The list offered an undo the server refuses: read it again.
+      if (recent && known) this.changes_.update((count) => count + 1)
     } finally {
       if (generation === this.generation_) this.isUndoing_.set(false)
+    }
+  }
+
+  /** Plan 1058: reads the recent actions; the list already read stays until the new one arrives. */
+  async loadRecent(): Promise<void> {
+    const generation = this.generation_
+    const count = ++this.recentCount_
+    const isStale = (): boolean => generation !== this.generation_ || count !== this.recentCount_
+    this.isRecentLoading_.set(true)
+    this.isRecentFailed_.set(false)
+    try {
+      const { items } = await this.gemini_.operatorActions()
+      if (!isStale()) this.recent_.set(items)
+    } catch {
+      if (!isStale()) this.isRecentFailed_.set(true)
+    } finally {
+      if (!isStale()) this.isRecentLoading_.set(false)
     }
   }
 
@@ -337,7 +383,10 @@ export class OperatorChatService {
     this.detach()
     this.jobs_.set([])
     this.nextStepId_ = null
-    this.resultJobId_ = null
+    this.resultJob_.set(null)
+    this.recent_.set(null)
+    this.isRecentLoading_.set(false)
+    this.isRecentFailed_.set(false)
     this.draft_.set('')
     this.setPending_(null)
     this.result_.set(null)
@@ -398,7 +447,10 @@ export class OperatorChatService {
     // A message sent while the save ran keeps its job open.
     const isSameCard = this.pending_() === plan
     this.dropPlan_(plan)
-    this.resultJobId_ = jobId
+    this.resultJob_.set(jobId)
+    const stepIds = lines.filter((line) => line.state === 'ok').map((line) => line.id)
+    this.changeJob_(jobId, (job) => ({ ...job, stepIds: [...(job.stepIds ?? []), ...stepIds] }))
+    if (stepIds.length) this.changes_.update((count) => count + 1)
     this.result_.set({
       lines,
       undoIndex: undoIndexOf(lines),
@@ -424,6 +476,7 @@ export class OperatorChatService {
     const isSameCard = this.pending_() === plan
     this.dropPlan_(plan)
     const text = this.undoneText_(step.label)
+    this.changes_.update((count) => count + 1)
     this.addLine_('assistant', text, jobId)
     if (isSameCard) this.finishJob_(jobId, 'saved', text)
     if (step.type === 'menuEvents' && step.targetId) routeLiveChange('menuEvents', [step.targetId], 'update')

@@ -3,6 +3,7 @@
  * Plan 1014: what the card shows and the model never sees: the names of linked items, the Hebrew label of a special
  * action, and the page of an action that is switched off. It reads through a caller with `get` only, as the member, so a
  * card never holds a name the member may not read. The confirm step ignores all of it.
+ * Plan 1058: it also shapes a row of the recent actions: what was done, on which item and its page, never a value.
  */
 const { OPERATOR_LABEL_MAX } = require('../generated/schemas/ai-operator.schema');
 const { entityInfo } = require('./registry');
@@ -100,4 +101,47 @@ function linksOf(messages, { policy = defaultPolicy } = {}) {
   return [...links.values()].slice(0, LINKS_MAX);
 }
 
-module.exports = { decoratePlan, linksOf };
+/** The page of one item by its type; a type without a page of its own has none. */
+const ITEM_PAGES = Object.freeze({
+  products: id => '/inventory/edit/' + id,
+  suppliers: id => '/suppliers/edit/' + id,
+  equipment: id => '/inventory/equipment/edit/' + id,
+  venues: id => '/venues/edit/' + id,
+  clients: id => '/clients/' + id,
+  recipes: id => '/recipe-builder/' + id,
+  dishes: id => '/recipe-builder/' + id,
+  menuEvents: id => '/menu-intelligence/' + id,
+  purchaseOrders: id => '/receiving/' + id,
+  conversations: id => '/inbox/' + id,
+  wasteEntries: () => '/inventory/waste',
+});
+
+/** Where the item of a step is now: an item the step moved to the Trash, and did not get back, is in the Trash. */
+function pageOfStep({ kind, type, targetId, undoneAt }) {
+  const undone = undoneAt !== undefined;
+  // A create that was taken back and a trash that was not: the item is in the Trash.
+  if ((kind === 'trash' && !undone) || (kind === 'create' && undone)) return '/trash';
+  if (!Object.hasOwn(ITEM_PAGES, type)) return undefined;
+  if (type !== 'wasteEntries' && !targetId) return undefined;
+  return ITEM_PAGES[type](encodeURIComponent(targetId ?? ''));
+}
+
+/** A step row of the log as the recent list shows it: no field value. */
+function recentItem(step, { canUndo, noUndo, policy = defaultPolicy }) {
+  const actionLabel = step.kind === 'special' ? policy.policyFor(step.action)?.label : undefined;
+  const page = pageOfStep(step);
+  return {
+    stepId: step.proposalId,
+    at: step.createdAt,
+    kind: step.kind,
+    type: step.type,
+    label: step.label,
+    ...(actionLabel && { actionLabel }),
+    ...(page && { page }),
+    undone: step.undoneAt !== undefined,
+    canUndo,
+    ...(noUndo && { noUndo: true }),
+  };
+}
+
+module.exports = { decoratePlan, linksOf, recentItem };

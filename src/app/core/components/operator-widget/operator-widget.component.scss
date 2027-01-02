@@ -1,26 +1,28 @@
 @use '../../styles/breakpoints' as *;
 
-/* Plan 1009: the assistant's chat panel, docked above the floating button; on a phone a sheet over the lower part of
-   the screen. The page behind stays usable: no dark cover. The thread and the card scroll in app-scroll-area. */
+/* Plan 1058: the assistant's panel. At the far side under the header; from 1440px the page moves aside
+   (`--assistant-w`), under it the panel lies over the page, which stays usable. On a phone it takes the width and nearly
+   the whole height, over the tab bar. The body scrolls in app-scroll-area and the box stays at the bottom. */
 .op-widget {
   position: fixed;
-  inset-block-end: 5rem;
-  inset-inline-end: 0.75rem;
+  inset-block: var(--header-h, 3.875rem) 0;
+  inset-inline-end: 0;
   z-index: calc(var(--z-floating) + 20);
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
 
-  inline-size: min(23.75rem, calc(100vw - 1.5rem));
-  max-block-size: min(70dvh, 40rem);
+  inline-size: min(26rem, 100%);
 
-  padding: var(--space-4);
+  padding: var(--space-3) var(--space-4) var(--space-4);
+
+  background: var(--bg-pure);
+  border: 0;
+  border-inline-start: 1px solid var(--border-default);
+  border-radius: 0;
+  box-shadow: var(--shadow-modal);
 
   animation: op-fade-in var(--dur-base) var(--ease-smooth);
-
-  &.above-bar {
-    inset-block-end: 8.75rem;
-  }
 
   &.is-closing {
     animation: op-fade-out var(--dur-base) var(--ease-smooth) forwards;
@@ -28,18 +30,15 @@
 
   /* `--kb-inset` is the height of the on-screen keyboard (KeyboardInsetService): the box stays above it. */
   @media (max-width: $break-phone-max) {
-    &,
-    &.above-bar {
-      inset-block-end: max(calc(3.5rem + env(safe-area-inset-bottom, 0px)), var(--kb-inset, 0px));
-      inset-inline: 0;
+    inset-block: calc(env(safe-area-inset-top, 0px) + var(--space-6)) var(--kb-inset, 0px);
+    inset-inline: 0;
 
-      inline-size: auto;
-      max-block-size: min(70dvh, 40rem, calc(100dvh - var(--kb-inset, 0px) - var(--space-4)));
+    inline-size: auto;
+    padding-block-end: max(var(--space-4), env(safe-area-inset-bottom, 0px));
 
-      border-radius: 0;
-      border-start-start-radius: var(--radius-lg);
-      border-start-end-radius: var(--radius-lg);
-    }
+    border-inline-start: 0;
+    border-start-start-radius: var(--radius-lg);
+    border-start-end-radius: var(--radius-lg);
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -67,11 +66,84 @@
 }
 
 .op-widget__body {
-  flex: 0 1 auto;
+  flex: 1 1 0;
+}
+
+.op-widget__recent.is-on {
+  color: var(--color-primary);
+  background: var(--color-primary-soft);
+}
+
+.op-hello {
+  margin: 0 0 var(--space-3);
+
+  font-size: var(--fs-xl);
+  font-weight: var(--fw-bold);
 }
 
 .op-starters {
-  justify-content: center;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-2);
+
+  margin-block-end: var(--space-4);
+}
+
+.op-starter {
+  justify-content: flex-start;
+
+  min-block-size: 3rem;
+  text-align: start;
+
+  > lucide-icon {
+    flex: none;
+    color: var(--color-primary);
+  }
+}
+
+.op-links {
+  margin-block-start: var(--space-2);
+}
+
+.op-recent__title {
+  margin: 0 0 var(--space-1);
+
+  color: var(--color-text-muted);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+}
+
+/* The loader sits in the middle of the list's area. */
+.op-recent__loading {
+  position: relative;
+  display: grid;
+  place-items: center;
+
+  min-block-size: 12rem;
+}
+
+.op-recent__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.op-recent__row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+
+  min-block-size: 3.25rem;
+  padding-block: var(--space-2);
+  border-block-start: 1px solid var(--border-default);
+}
+
+.op-recent__text {
+  display: grid;
+  flex: 1 1 0;
+
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
 }
 
 .op-end {
@@ -88,14 +160,46 @@
   font-size: var(--fs-base);
 }
 
+/* One filled box: the text, the camera and the send button share its frame. */
 .op-form {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: end;
-  gap: var(--space-2);
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: var(--space-1);
 
-  padding-block-start: var(--space-3);
-  border-block-start: 1px solid var(--border-default);
+  padding: var(--space-2);
+
+  background: var(--bg-muted);
+  border: 1px solid transparent;
+  border-radius: var(--radius-lg);
+
+  &:focus-within {
+    background: var(--bg-pure);
+    border-color: var(--color-primary);
+    box-shadow: var(--shadow-focus);
+  }
+}
+
+.op-form__text,
+.op-form__text:focus {
+  resize: none;
+
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+
+.op-attach {
+  color: var(--color-primary);
+}
+
+.op-send {
+  justify-content: center;
+
+  inline-size: var(--tap);
+  block-size: var(--tap);
+  padding: 0;
+  border-radius: var(--radius-full);
 }
 
 /* Plan 1018: the chosen photo takes its own line above the box. */

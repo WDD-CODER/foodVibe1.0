@@ -15,7 +15,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop'
 import { ActivatedRouteSnapshot, NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router'
 import { filter } from 'rxjs'
 import { ScrollRailComponent } from '../../../shared/scroll-rail/scroll-rail.component'
-import { LucideAngularModule } from 'lucide-angular'
+import { LucideAngularModule, Sparkles } from 'lucide-angular'
 import { TranslatePipe } from 'src/app/core/pipes/translation-pipe.pipe'
 import { UserService } from '@services/user.service'
 import { ModuleService } from '@services/module.service'
@@ -29,6 +29,7 @@ import { formatMoney } from '../../engine/rounding'
 import { TranslationService } from '@services/translation.service'
 import { AccessService } from '@services/access.service'
 import { UserMsgService } from '@services/user-msg.service'
+import { AssistantPanelService } from '@services/assistant-panel.service'
 import { ConfirmModalService } from '@services/confirm-modal.service'
 import { CustomSelectComponent } from '../../../shared/custom-select/custom-select.component'
 import { NotificationBellComponent } from '../notification-bell/notification-bell.component'
@@ -86,6 +87,9 @@ export class HeaderComponent {
   private readonly userMsg = inject(UserMsgService)
   private readonly confirmModal = inject(ConfirmModalService)
   protected readonly tour = inject(TourService)
+  /** Plan 1058: one press opens the assistant from every page, and closes it. */
+  protected readonly assistant = inject(AssistantPanelService)
+  protected readonly assistantIcon = Sparkles
   private readonly navRail = viewChild(ScrollRailComponent)
   private readonly switcher_ = viewChild(CustomSelectComponent)
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef)

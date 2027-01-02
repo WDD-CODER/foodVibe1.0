@@ -9,6 +9,7 @@ Singleton services for data, state, modals, HTTP concerns, logging, export, and 
 | File/Directory | Purpose | Key Exports |
 |---------------|---------|-------------|
 | `ai-capabilities.service.ts` | What the server's AI provider can do, read after sign-in; unknown counts as available (plan 1020) | AiCapabilitiesService |
+| `assistant-panel.service.ts` | Whether the assistant's side panel is open, who may see it, and `--assistant-w`; closes on sign-out and, on a phone, on a page change (plan 1058) | AssistantPanelService |
 | `ai-recipe-draft.service.ts` | Hands an AI draft to the recipe builder, with its photo or stored source file (plan 890) | AiRecipeDraftService |
 | `async-storage.service.ts` | Key-value persistence (IndexedDB/localStorage) | StorageService, BACKUP_ENTITY_TYPES, STORAGE_ERROR_MESSAGE |
 | `product-data.service.ts` | Product CRUD (on BaseEntityDataService; loads on start) | ProductDataService |
@@ -139,7 +140,7 @@ Services live under `core/` and are injected into pages and shared UI. Data serv
 
 - `notifications.service.ts`: the signed-in user's alerts (signals, polls every 60 s while the tab is visible, `markRead`, `markAllRead`); used by the header bell (plan 646).
 - `support.service.ts`: the support channel (plan 840): `config()` reads the WhatsApp link once, `send()` posts a problem or an idea (429 → `rate_limited`), and for the platform admin `list`, `setStatus`, `remove`; used by the report dialog.
-- `operator-chat.service.ts`: plan 1056: a turn names the item open on the screen (`page`, a closed list of addresses, no query). It is the operator assistant's one conversation (plan 1007), in memory only: `send`, `retry`, `confirm`, `cancel`, `clear`, and the typed line (`draft`, `setDraft`); the plan of proposed changes waits in `pending` until the member confirms, then `result` has a line per step and `undo` takes the last done one back (`isUndoing`); `links` are the pages of what is switched off; another account starts with an empty chat (plan 1014); used by the assistant widget (`core/components/operator-widget/`, plan 1009). Plan 1055: divided into jobs (`jobs`, `refresh`, `isCardExpired`): only the open job is sent, and an undo card of a typed request is confirmed by `confirm`.
+- `operator-chat.service.ts`: plan 1056: a turn names the item open on the screen (`page`, a closed list of addresses, no query). It is the operator assistant's one conversation (plan 1007), in memory only: `send`, `retry`, `confirm`, `cancel`, `clear`, and the typed line (`draft`, `setDraft`); the plan of proposed changes waits in `pending` until the member confirms, then `result` has a line per step and `undo` takes the last done one back (`isUndoing`); `links` are the pages of what is switched off; another account starts with an empty chat (plan 1014); used by the assistant widget (`core/components/operator-widget/`, plan 1009). Plan 1058: `loadRecent` reads the recent actions (`recent`, `changes`); `undo` also takes one of them. Plan 1055: divided into jobs (`jobs`, `refresh`, `isCardExpired`): only the open job is sent, and an undo card of a typed request is confirmed by `confirm`.
 
 - New entity CRUD: model in `core/models/`, service here, resolver in `core/resolvers/`, routes in `app.routes.ts`.
 - Jasmine specs colocated as `*.spec.ts`.

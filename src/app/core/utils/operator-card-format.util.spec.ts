@@ -5,7 +5,10 @@ import {
   operatorResultSummary,
   toResultLines,
   undoIndexOf,
-  type OperatorRowView
+  type OperatorRowView,
+  recentActionText,
+  recentOpenLabel,
+  recentWhen
 } from './operator-card-format.util'
 
 const WORDS: Record<string, string> = {
@@ -336,5 +339,43 @@ describe('operator card format (plan 1014)', () => {
     const [view] = buildStepViews(undo, translate)
     expect(view).toEqual(jasmine.objectContaining({ title: 'ביטול: ירקות הגליל', name: '', isUndo: true }))
     expect(operatorCardTitle(undo, translate)).toBe('לבטל את הפעולה האחרונה?')
+  })
+})
+
+describe('recent actions in words (plan 1058)', () => {
+  const words: Record<string, string> = {
+    op_type_products: 'מוצר',
+    op_done_update: 'עודכן {type}: {name}',
+    op_done_special: '{action}: {name}',
+    op_recent_open: 'ל{type}',
+    op_today: 'היום',
+    op_yesterday: 'אתמול'
+  }
+  const translate = (key: string): string => words[key] ?? key
+  const item = {
+    stepId: 'p',
+    at: 0,
+    kind: 'update',
+    type: 'products',
+    label: 'עגבניות',
+    undone: false,
+    canUndo: false
+  } as const
+
+  it('says what was done on which item', () => {
+    expect(recentActionText(item, translate)).toBe('עודכן מוצר: עגבניות')
+    expect(recentActionText({ ...item, kind: 'special', actionLabel: 'רישום פחת' }, translate)).toBe(
+      'רישום פחת: עגבניות'
+    )
+    expect(recentActionText({ ...item, type: 'unknownThings' }, translate)).toBe('עגבניות')
+    expect(recentOpenLabel(item, translate)).toBe('למוצר')
+    expect(recentOpenLabel({ ...item, page: '/trash' }, translate)).toBe('op_recent_open_trash')
+  })
+
+  it('says when', () => {
+    const now = new Date(2027, 0, 2, 12, 0).getTime()
+    expect(recentWhen(new Date(2027, 0, 2, 10, 12).getTime(), now, translate)).toBe('היום, 10:12')
+    expect(recentWhen(new Date(2027, 0, 1, 16, 5).getTime(), now, translate)).toBe('אתמול, 16:05')
+    expect(recentWhen(new Date(2026, 11, 30, 9, 40).getTime(), now, translate)).toBe('30.12.2026, 09:40')
   })
 })
