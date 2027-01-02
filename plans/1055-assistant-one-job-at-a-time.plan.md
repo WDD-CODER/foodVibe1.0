@@ -63,6 +63,8 @@ src/app/core/breadcrumbs.md
 src/app/core/components/breadcrumbs.md
 src/app/core/services/breadcrumbs.md
 server/breadcrumbs.md
+src/app/core/components/hero-fab/hero-fab.component.spec.ts
+src/app/core/services/product-name-matcher.service.spec.ts
 ```
 
 ## Read Scope
