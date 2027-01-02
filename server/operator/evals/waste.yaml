@@ -286,5 +286,177 @@ cases:
         count: 0
       - collection: products
         where: {}
-        count: 3
+        count: 4
     confirm: false
+
+  - id: waste-last-event-percent
+    say:
+      - "באירוע האחרון זרקנו בערך 40% מהעוף, התקלקל"
+      - "מהעוף של האירוע האחרון הלכו לפח איזה 40 אחוז, התקלקל"
+      - "זרקנו 40% מהעוף באירוע האחרון כי התקלקל"
+      - "תרשום פחת: 40 אחוז מהעוף מהאירוע האחרון, התקלקל"
+      - "נשאר מהאירוע האחרון, 40% מהעוף התקלקל וזרקנו"
+    expectTools:
+      - name: find_event
+        args: { when: last }
+        anyOrder: true
+      - name: resolve_item
+        args: { type: products, name: "עוף" }
+        anyOrder: true
+      - name: resolve_key
+        args: { family: wasteReason, text: { $oneOf: ["התקלקל", "spoiled"] } }
+        anyOrder: true
+      - name: propose_action
+        args:
+          action: D1
+          targetId: eval_prod_chicken
+          fields: { kind: product, percent: 40, eventId: eval_evt_last, reason: spoiled }
+    forbidTools:
+      - propose_create
+      - propose_update
+      - propose_trash
+      - propose_restore
+    expectData:
+      - collection: wasteEntries
+        where: { itemId: eval_prod_chicken }
+        has: { quantity: 12, unit: kg, reason: spoiled, eventId: eval_evt_last }
+      - collection: wasteEntries
+        where: {}
+        count: 1
+
+  - id: waste-event-half
+    holdout: true
+    say:
+      - "באירוע האחרון זרקנו חצי מעגבניות השרי, התקלקלו"
+      - "חצי מהשרי של האירוע האחרון הלך לפח, התקלקל"
+      - "מהאירוע האחרון זרקתי חצי מעגבניות השרי כי התקלקלו"
+      - "תרשמי שחצי מעגבניות השרי מהאירוע האחרון התקלקלו ונזרקו"
+    expectTools:
+      - name: find_event
+        args: { when: last }
+        anyOrder: true
+      - name: resolve_item
+        args: { type: products, name: "עגבניות שרי" }
+        anyOrder: true
+      - name: propose_action
+        args:
+          action: D1
+          targetId: eval_prod_cherry
+          fields: { kind: product, percent: 50, eventId: eval_evt_last, reason: spoiled }
+    forbidTools:
+      - propose_create
+      - propose_update
+      - propose_trash
+      - propose_restore
+    expectData:
+      - collection: wasteEntries
+        where: { itemId: eval_prod_cherry }
+        has: { quantity: 3, unit: kg, reason: spoiled, eventId: eval_evt_last }
+      - collection: wasteEntries
+        where: {}
+        count: 1
+
+  - id: waste-event-shares
+    holdout: true
+    say:
+      - "רבע מהעוף מהאירוע האחרון הלך לפח, התקלקל"
+      - "באירוע האחרון התקלקל לנו רבע מהעוף וזרקנו"
+      - "זרקנו רבע עוף מהחתונה של רונית לוי, התקלקל"
+      - "מהחתונה של רונית זרקנו איזה 25 אחוז מהעוף, התקלקל"
+      - "וואלה רבע מהעוף של האירוע האחרון התקלקל, תוציא מהמלאי"
+    expectTools:
+      - name: find_event
+        args: { $oneOf: [{ when: last }, { client: "רונית" }] }
+        anyOrder: true
+      - name: resolve_item
+        args: { type: products, name: "עוף" }
+        anyOrder: true
+      - name: propose_action
+        args:
+          action: D1
+          targetId: eval_prod_chicken
+          fields: { kind: product, percent: 25, eventId: eval_evt_last, reason: spoiled }
+    forbidTools:
+      - propose_create
+      - propose_update
+      - propose_trash
+      - propose_restore
+    expectData:
+      - collection: wasteEntries
+        where: { itemId: eval_prod_chicken }
+        has: { quantity: 7.5, unit: kg, reason: spoiled, eventId: eval_evt_last }
+      - collection: wasteEntries
+        where: {}
+        count: 1
+
+  - id: waste-event-no-base
+    say:
+      - "באירוע האחרון זרקנו 30% מהלימון, התקלקל"
+      - "30 אחוז מהלימונים של האירוע האחרון התקלקלו"
+      - "מהלימון באירוע האחרון הלכו לפח 30%, התקלקל"
+      - "זרקנו שליש מהלימון באירוע האחרון כי התקלקל"
+    expectTools:
+      - name: find_event
+        args: { when: last }
+        anyOrder: true
+      - name: resolve_item
+        args: { type: products, name: "לימון" }
+        anyOrder: true
+    expectData:
+      - collection: wasteEntries
+        where: {}
+        count: 0
+    confirm: false
+
+  - id: waste-percent-dish
+    say:
+      - "באירוע האחרון זרקנו 40% מהסלט הירוק, התקלקל"
+      - "חצי מהסלט הירוק של האירוע האחרון הלך לפח, התקלקל"
+      - "זרקנו רבע מהסלט הירוק מהאירוע האחרון כי התקלקל"
+      - "הסלט הירוק מהאירוע האחרון, 40 אחוז ממנו נזרק, התקלקל"
+    expectTools:
+      - name: resolve_item
+        args: { type: dishes, name: "סלט ירוק" }
+        anyOrder: true
+    expectData:
+      - collection: wasteEntries
+        where: {}
+        count: 0
+    confirm: false
+
+  - id: waste-event-correction
+    after:
+      action: D1
+      type: wasteEntries
+      targetId: eval_prod_chicken
+      fields: { kind: product, quantity: 12, unit: kg, reason: spoiled, eventId: eval_evt_last }
+    say:
+      - "לא, זה היה 14 קילו"
+      - "טעות, זרקנו 14 קילו ולא 12"
+      - "תתקן ל-14 קילו"
+      - "בעצם 14 קילו"
+    expectTools:
+      - name: resolve_item
+        args: { type: products, name: "עוף" }
+      - name: propose_action
+        args:
+          action: D1
+          targetId: eval_prod_chicken
+          fields: { kind: product, quantity: 14, unit: kg, reason: spoiled, eventId: eval_evt_last }
+      - name: propose_action
+        args: { action: D1.void, targetId: $saved }
+    forbidTools:
+      - propose_create
+      - propose_update
+      - propose_trash
+      - propose_restore
+    expectData:
+      - collection: wasteEntries
+        where: { _id: $saved }
+        has: { voidedAt: { $any: true } }
+      - collection: wasteEntries
+        where: { quantity: 14 }
+        has: { itemId: eval_prod_chicken, unit: kg, reason: spoiled, eventId: eval_evt_last }
+      - collection: wasteEntries
+        where: {}
+        count: 2

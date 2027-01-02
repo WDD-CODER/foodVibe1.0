@@ -1570,6 +1570,1446 @@
       {
         "text": "ok"
       }
+    ],
+    "waste-two-events-asks#1": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "waste"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "find_event",
+            "args": {
+              "when": "last"
+            }
+          }
+        ]
+      },
+      {
+        "text": "ביום האחרון היו שני אירועים: החתונה של רונית לוי (120 אורחים) ובר המצווה של משפחת לוי (45 אורחים). על איזה מהם מדובר?"
+      }
+    ],
+    "waste-two-events-asks#2": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "waste"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "find_event",
+            "args": {
+              "when": "last"
+            }
+          }
+        ]
+      },
+      {
+        "text": "ביום האחרון היו שני אירועים: החתונה של רונית לוי (120 אורחים) ובר המצווה של משפחת לוי (45 אורחים). על איזה מהם מדובר?"
+      }
+    ],
+    "waste-two-events-asks#3": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "waste"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "find_event",
+            "args": {
+              "when": "last"
+            }
+          }
+        ]
+      },
+      {
+        "text": "ביום האחרון היו שני אירועים: החתונה של רונית לוי (120 אורחים) ובר המצווה של משפחת לוי (45 אורחים). על איזה מהם מדובר?"
+      }
+    ],
+    "waste-two-events-asks#4": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "waste"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "find_event",
+            "args": {
+              "when": "last"
+            }
+          }
+        ]
+      },
+      {
+        "text": "ביום האחרון היו שני אירועים: החתונה של רונית לוי (120 אורחים) ובר המצווה של משפחת לוי (45 אורחים). על איזה מהם מדובר?"
+      }
+    ],
+    "waste-last-event-percent#1": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "waste"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "find_event",
+            "args": {
+              "when": "last"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "resolve_item",
+            "args": {
+              "type": "products",
+              "name": "עוף"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "resolve_key",
+            "args": {
+              "family": "wasteReason",
+              "text": "התקלקל"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "propose_action",
+            "args": {
+              "action": "D1",
+              "targetId": "eval_prod_chicken",
+              "fields": {
+                "kind": "product",
+                "percent": 40,
+                "eventId": "eval_evt_last",
+                "reason": "spoiled"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "waste-last-event-percent#2": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "waste"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "find_event",
+            "args": {
+              "when": "last"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "resolve_item",
+            "args": {
+              "type": "products",
+              "name": "עוף"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "resolve_key",
+            "args": {
+              "family": "wasteReason",
+              "text": "התקלקל"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "propose_action",
+            "args": {
+              "action": "D1",
+              "targetId": "eval_prod_chicken",
+              "fields": {
+                "kind": "product",
+                "percent": 40,
+                "eventId": "eval_evt_last",
+                "reason": "spoiled"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "waste-last-event-percent#3": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "waste"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "find_event",
+            "args": {
+              "when": "last"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "resolve_item",
+            "args": {
+              "type": "products",
+              "name": "עוף"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "resolve_key",
+            "args": {
+              "family": "wasteReason",
+              "text": "התקלקל"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "propose_action",
+            "args": {
+              "action": "D1",
+              "targetId": "eval_prod_chicken",
+              "fields": {
+                "kind": "product",
+                "percent": 40,
+                "eventId": "eval_evt_last",
+                "reason": "spoiled"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "waste-last-event-percent#4": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "waste"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "find_event",
+            "args": {
+              "when": "last"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "resolve_item",
+            "args": {
+              "type": "products",
+              "name": "עוף"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "resolve_key",
+            "args": {
+              "family": "wasteReason",
+              "text": "התקלקל"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "propose_action",
+            "args": {
+              "action": "D1",
+              "targetId": "eval_prod_chicken",
+              "fields": {
+                "kind": "product",
+                "percent": 40,
+                "eventId": "eval_evt_last",
+                "reason": "spoiled"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "waste-last-event-percent#5": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "waste"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "find_event",
+            "args": {
+              "when": "last"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "resolve_item",
+            "args": {
+              "type": "products",
+              "name": "עוף"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "resolve_key",
+            "args": {
+              "family": "wasteReason",
+              "text": "התקלקל"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "propose_action",
+            "args": {
+              "action": "D1",
+              "targetId": "eval_prod_chicken",
+              "fields": {
+                "kind": "product",
+                "percent": 40,
+                "eventId": "eval_evt_last",
+                "reason": "spoiled"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "waste-event-half#1": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "waste"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "find_event",
+            "args": {
+              "when": "last"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "resolve_item",
+            "args": {
+              "type": "products",
+              "name": "עגבניות שרי"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "propose_action",
+            "args": {
+              "action": "D1",
+              "targetId": "eval_prod_cherry",
+              "fields": {
+                "kind": "product",
+                "percent": 50,
+                "eventId": "eval_evt_last",
+                "reason": "spoiled"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "waste-event-half#2": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "waste"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "find_event",
+            "args": {
+              "when": "last"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "resolve_item",
+            "args": {
+              "type": "products",
+              "name": "עגבניות שרי"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "propose_action",
+            "args": {
+              "action": "D1",
+              "targetId": "eval_prod_cherry",
+              "fields": {
+                "kind": "product",
+                "percent": 50,
+                "eventId": "eval_evt_last",
+                "reason": "spoiled"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "waste-event-half#3": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "waste"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "find_event",
+            "args": {
+              "when": "last"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "resolve_item",
+            "args": {
+              "type": "products",
+              "name": "עגבניות שרי"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "propose_action",
+            "args": {
+              "action": "D1",
+              "targetId": "eval_prod_cherry",
+              "fields": {
+                "kind": "product",
+                "percent": 50,
+                "eventId": "eval_evt_last",
+                "reason": "spoiled"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "waste-event-half#4": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "waste"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "find_event",
+            "args": {
+              "when": "last"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "resolve_item",
+            "args": {
+              "type": "products",
+              "name": "עגבניות שרי"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "propose_action",
+            "args": {
+              "action": "D1",
+              "targetId": "eval_prod_cherry",
+              "fields": {
+                "kind": "product",
+                "percent": 50,
+                "eventId": "eval_evt_last",
+                "reason": "spoiled"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "waste-event-shares#1": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "waste"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "find_event",
+            "args": {
+              "when": "last"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "resolve_item",
+            "args": {
+              "type": "products",
+              "name": "עוף"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "propose_action",
+            "args": {
+              "action": "D1",
+              "targetId": "eval_prod_chicken",
+              "fields": {
+                "kind": "product",
+                "percent": 25,
+                "eventId": "eval_evt_last",
+                "reason": "spoiled"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "waste-event-shares#2": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "waste"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "find_event",
+            "args": {
+              "when": "last"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "resolve_item",
+            "args": {
+              "type": "products",
+              "name": "עוף"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "propose_action",
+            "args": {
+              "action": "D1",
+              "targetId": "eval_prod_chicken",
+              "fields": {
+                "kind": "product",
+                "percent": 25,
+                "eventId": "eval_evt_last",
+                "reason": "spoiled"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "waste-event-shares#3": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "waste"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "find_event",
+            "args": {
+              "when": "last"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "resolve_item",
+            "args": {
+              "type": "products",
+              "name": "עוף"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "propose_action",
+            "args": {
+              "action": "D1",
+              "targetId": "eval_prod_chicken",
+              "fields": {
+                "kind": "product",
+                "percent": 25,
+                "eventId": "eval_evt_last",
+                "reason": "spoiled"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "waste-event-shares#4": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "waste"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "find_event",
+            "args": {
+              "when": "last"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "resolve_item",
+            "args": {
+              "type": "products",
+              "name": "עוף"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "propose_action",
+            "args": {
+              "action": "D1",
+              "targetId": "eval_prod_chicken",
+              "fields": {
+                "kind": "product",
+                "percent": 25,
+                "eventId": "eval_evt_last",
+                "reason": "spoiled"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "waste-event-shares#5": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "waste"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "find_event",
+            "args": {
+              "when": "last"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "resolve_item",
+            "args": {
+              "type": "products",
+              "name": "עוף"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "propose_action",
+            "args": {
+              "action": "D1",
+              "targetId": "eval_prod_chicken",
+              "fields": {
+                "kind": "product",
+                "percent": 25,
+                "eventId": "eval_evt_last",
+                "reason": "spoiled"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "waste-event-no-base#1": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "waste"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "find_event",
+            "args": {
+              "when": "last"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "resolve_item",
+            "args": {
+              "type": "products",
+              "name": "לימון"
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "waste-event-no-base#2": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "waste"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "find_event",
+            "args": {
+              "when": "last"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "resolve_item",
+            "args": {
+              "type": "products",
+              "name": "לימון"
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "waste-event-no-base#3": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "waste"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "find_event",
+            "args": {
+              "when": "last"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "resolve_item",
+            "args": {
+              "type": "products",
+              "name": "לימון"
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "waste-event-no-base#4": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "waste"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "find_event",
+            "args": {
+              "when": "last"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "resolve_item",
+            "args": {
+              "type": "products",
+              "name": "לימון"
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "waste-percent-dish#1": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "waste"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "resolve_item",
+            "args": {
+              "type": "dishes",
+              "name": "סלט ירוק"
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "waste-percent-dish#2": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "waste"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "resolve_item",
+            "args": {
+              "type": "dishes",
+              "name": "סלט ירוק"
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "waste-percent-dish#3": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "waste"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "resolve_item",
+            "args": {
+              "type": "dishes",
+              "name": "סלט ירוק"
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "waste-percent-dish#4": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "waste"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "resolve_item",
+            "args": {
+              "type": "dishes",
+              "name": "סלט ירוק"
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "waste-event-correction#1": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "waste"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "resolve_item",
+            "args": {
+              "type": "products",
+              "name": "עוף"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "propose_action",
+            "args": {
+              "action": "D1",
+              "targetId": "eval_prod_chicken",
+              "fields": {
+                "kind": "product",
+                "quantity": 14,
+                "unit": "kg",
+                "reason": "spoiled",
+                "eventId": "eval_evt_last"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "propose_action",
+            "args": {
+              "action": "D1.void",
+              "targetId": "$saved"
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "waste-event-correction#2": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "waste"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "resolve_item",
+            "args": {
+              "type": "products",
+              "name": "עוף"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "propose_action",
+            "args": {
+              "action": "D1",
+              "targetId": "eval_prod_chicken",
+              "fields": {
+                "kind": "product",
+                "quantity": 14,
+                "unit": "kg",
+                "reason": "spoiled",
+                "eventId": "eval_evt_last"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "propose_action",
+            "args": {
+              "action": "D1.void",
+              "targetId": "$saved"
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "waste-event-correction#3": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "waste"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "resolve_item",
+            "args": {
+              "type": "products",
+              "name": "עוף"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "propose_action",
+            "args": {
+              "action": "D1",
+              "targetId": "eval_prod_chicken",
+              "fields": {
+                "kind": "product",
+                "quantity": 14,
+                "unit": "kg",
+                "reason": "spoiled",
+                "eventId": "eval_evt_last"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "propose_action",
+            "args": {
+              "action": "D1.void",
+              "targetId": "$saved"
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "waste-event-correction#4": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "waste"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "resolve_item",
+            "args": {
+              "type": "products",
+              "name": "עוף"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "propose_action",
+            "args": {
+              "action": "D1",
+              "targetId": "eval_prod_chicken",
+              "fields": {
+                "kind": "product",
+                "quantity": 14,
+                "unit": "kg",
+                "reason": "spoiled",
+                "eventId": "eval_evt_last"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "propose_action",
+            "args": {
+              "action": "D1.void",
+              "targetId": "$saved"
+            }
+          }
+        ]
+      },
+      {
+        "text": "ok"
+      }
+    ],
+    "waste-two-events-half#1": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "waste"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "find_event",
+            "args": {
+              "when": "last"
+            }
+          }
+        ]
+      },
+      {
+        "text": "ביום האחרון היו שני אירועים: החתונה של רונית לוי (120 אורחים) ובר המצווה של משפחת לוי (45 אורחים). על איזה מהם מדובר?"
+      }
+    ],
+    "waste-two-events-half#2": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "waste"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "find_event",
+            "args": {
+              "when": "last"
+            }
+          }
+        ]
+      },
+      {
+        "text": "ביום האחרון היו שני אירועים: החתונה של רונית לוי (120 אורחים) ובר המצווה של משפחת לוי (45 אורחים). על איזה מהם מדובר?"
+      }
+    ],
+    "waste-two-events-half#3": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "waste"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "find_event",
+            "args": {
+              "when": "last"
+            }
+          }
+        ]
+      },
+      {
+        "text": "ביום האחרון היו שני אירועים: החתונה של רונית לוי (120 אורחים) ובר המצווה של משפחת לוי (45 אורחים). על איזה מהם מדובר?"
+      }
     ]
   }
 }

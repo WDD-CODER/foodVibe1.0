@@ -176,6 +176,13 @@ async function eventFacts({ eventId }, api, ctx, { readList, apiError }) {
     }
   }
 
+  // Plan 1057: what was already thrown away for this event. Without the waste route the rest still answers.
+  const waste = await readRoute(api, '/waste', { eventId }, apiError);
+  for (const entry of waste.docs ?? []) {
+    if (entry.kind !== 'product' || typeof entry.baseQuantity !== 'number') continue;
+    totals.add(entry.itemId, entry.itemName, 'wasted', entry.baseQuantity, entry._id);
+  }
+
   const items = totals.rows();
   return {
     status: event.status,
@@ -188,6 +195,20 @@ async function eventFacts({ eventId }, api, ctx, { readList, apiError }) {
       ...(notConverted.length > NOT_CONVERTED_MAX && { notConvertedLeftOut: notConverted.length - NOT_CONVERTED_MAX }),
     },
   };
+}
+
+/**
+ * Plan 1057: a share of what an event received of one product, or of what was ordered when nothing was received yet.
+ * `facts` is the result of `eventFacts`, which counts the orders of this event only.
+ * @returns `{ amount, unit, base, source }` in the product's base unit, or `{ error }`.
+ */
+function shareOfEvent({ facts, productId, percent }) {
+  const row = facts.items.find(item => item.productId === productId);
+  const source = row?.received ? 'received' : 'ordered';
+  const base = row?.[source]?.quantity;
+  if (!(base > 0) || !row.unit) return { error: 'no_base_amount' };
+  const amount = Math.round(base * percent * 10) / 1000;
+  return amount > 0 ? { amount, unit: row.unit, base, source } : { error: 'zero_amount' };
 }
 
 /** On hand, last count, minimum and movements of one product, or the products under their minimum. */
@@ -311,7 +332,7 @@ const LOOKUPS = Object.freeze([
   {
     name: 'event_facts',
     action: 'R1',
-    description: 'What was ordered and what was received for one event, per product, in the product\'s base unit. '
+    description: 'What was ordered, received and already wasted for one event, per product, in the product\'s base unit. '
       + 'Orders shared with other events are only counted (sharedOrders); notConverted lists amounts it cannot add, '
       + 'and notConvertedLeftOut counts the ones beyond that list.',
     parameters: {
@@ -400,4 +421,4 @@ async function readOpenPage(page, api) {
   return null;
 }
 
-module.exports = { lookupTools, readOpenPage, withClientNames };
+module.exports = { lookupTools, readOpenPage, withClientNames, eventFacts, shareOfEvent };

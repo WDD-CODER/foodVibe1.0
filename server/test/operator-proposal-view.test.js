@@ -82,3 +82,30 @@ describe('linksOf', () => {
     expect(linksOf([])).toEqual([]);
   });
 });
+
+describe('plan 1057: a waste entry of an event', () => {
+  const waste = extra => step({
+    action: 'D1', kind: 'special', type: 'wasteEntries', targetId: 'p1',
+    fields: { kind: 'product', quantity: 12, unit: 'kg', reason: 'spoiled', eventId: 'e1' }, ...extra,
+  });
+  const feast = apiWith({ status: 200, body: { _id: 'e1', name: 'חתונה - לוי' } });
+  const share = source => ({ percent: 40, base: 30, unit: 'kg', source });
+
+  it('names the event and says how the amount was reached, in two wordings', async () => {
+    const plan = planOf(waste({ share: share('received') }), waste({ share: share('ordered') }));
+    const shown = await decoratePlan(plan, { api: feast });
+    expect(shown.steps[0].names).toEqual({ eventId: 'חתונה - לוי' });
+    expect(shown.steps.map(one => one.shareNote)).toEqual([
+      '40% מתוך 30 ק"ג שהתקבלו = 12 ק"ג',
+      '40% מתוך 30 ק"ג שהוזמנו = 12 ק"ג',
+    ]);
+    expect(operatorPlanSchema.safeParse(shown).success).toBe(true);
+  });
+
+  it('a card without an event holds neither', async () => {
+    const plain = waste({ fields: { kind: 'product', quantity: 2, unit: 'kg', reason: 'spoiled' } });
+    const [shown] = (await decoratePlan(planOf(plain), { api: feast })).steps;
+    expect(shown).not.toHaveProperty('names');
+    expect(shown).not.toHaveProperty('shareNote');
+  });
+});

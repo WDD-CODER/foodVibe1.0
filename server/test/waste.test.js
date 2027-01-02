@@ -203,3 +203,59 @@ describe('GET /', () => {
     expect((await list(OWNER, qs)).status).toBe(400)
   })
 })
+
+describe('plan 1057: the event of an entry', () => {
+  beforeEach(async () => {
+    await testDb().collection('menuEvents').deleteMany({})
+    await testDb().collection('menuEvents').insertMany([
+      { ...base('wedding', 'b1'), name: 'חתונה - לוי' },
+      { ...base('cancelled', 'b1'), name: 'ישן', deletedAt: 5 },
+      { ...base('theirs', 'b2'), name: 'זר' },
+    ])
+  })
+
+  it('stores the event and a copy of its name', async () => {
+    const res = await post(OWNER, body({ eventId: 'wedding' }))
+    expect(res.status).toBe(201)
+    expect(res.body).toMatchObject({ eventId: 'wedding', eventName: 'חתונה - לוי' })
+  })
+
+  it('an entry without an event holds neither field', async () => {
+    const res = await post(OWNER, body())
+    expect(res.status).toBe(201)
+    expect(res.body).not.toHaveProperty('eventId')
+    expect(res.body).not.toHaveProperty('eventName')
+  })
+
+  it.each([
+    ['another business', 'theirs'],
+    ['a deleted event', 'cancelled'],
+    ['an unknown id', 'nope'],
+  ])('refuses the event of %s and stores nothing', async (_name, eventId) => {
+    const res = await post(OWNER, body({ eventId }))
+    expect(res.status).toBe(400)
+    expect(res.body.error).toBe('UNKNOWN_EVENT')
+    expect(await entries()).toEqual([])
+    expect(await movements()).toEqual([])
+  })
+
+  it('refuses an event name sent by the client', async () => {
+    expect((await post(OWNER, body({ eventId: 'wedding', eventName: 'x' }))).status).toBe(400)
+  })
+
+  it('lists the entries of one event, without cancelled ones', async () => {
+    const kept = (await post(OWNER, body({ eventId: 'wedding' }))).body
+    const gone = (await post(OWNER, body({ eventId: 'wedding' }))).body
+    await post(OWNER, body())
+    await voidIt(OWNER, gone._id)
+    const res = await list(OWNER, '?eventId=wedding')
+    expect(res.status).toBe(200)
+    expect(res.body.map(entry => entry._id)).toEqual([kept._id])
+    expect((await list(OUTSIDER, '?eventId=wedding')).body).toEqual([])
+  })
+
+  it('answers 400 for a repeated event or an event beside dates', async () => {
+    expect((await list(OWNER, '?eventId=a&eventId=b')).status).toBe(400)
+    expect((await list(OWNER, `${lastDay()}&eventId=wedding`)).status).toBe(400)
+  })
+})

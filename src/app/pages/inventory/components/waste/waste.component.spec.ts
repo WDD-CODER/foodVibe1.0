@@ -266,6 +266,13 @@ describe('WasteComponent', () => {
     expect(all('waste-entry').length).toBe(0)
   })
 
+  it('names the event on an entry line, and only when it has one (plan 1057)', async () => {
+    const ofEvent = { ...stored('b'), eventId: 'e1', eventName: 'חתונה - לוי' } as WasteEntry
+    await setup('owner', [stored('a'), ofEvent])
+    expect(all('waste-entry').length).toBe(2)
+    expect(all('waste-entry-event').map((line) => line.textContent!.trim())).toEqual(['· waste_event'])
+  })
+
   it('says when today and the period are empty', async () => {
     await setup()
     expect(el('waste-today')!.textContent).toContain('waste_empty_today')
@@ -523,5 +530,15 @@ describe('WasteComponent', () => {
       await settle()
       expect(ids()).toEqual([])
     })
+  })
+})
+
+describe('WasteComponent — the event of an entry (plan 1057)', () => {
+  it('words the event on the entry line, and only when there is one', () => {
+    const translate = (key: string): string => (key === 'waste_event' ? 'אירוע: {name}' : key)
+    const text = WasteComponent.prototype['eventText'].call({ translation_: { translate } }, {
+      eventName: 'חתונה - לוי'
+    } as WasteEntry)
+    expect(text).toBe('אירוע: חתונה - לוי')
   })
 })

@@ -58,16 +58,17 @@ const run = (given, calls, extra = {}) => check.checkCase({
 });
 
 describe('plan 1015: eval files', () => {
-  it('reads the eight eval files', () => {
+  it('reads the nine eval files', () => {
     const files = format.loadEvalFiles();
     expect(files.map(file => file.skill).sort())
-      .toEqual(['clients', 'events-intake', 'products', 'reads', 'reads', 'stock-and-prices', 'suppliers', 'waste']);
+      .toEqual(['clients', 'events-intake', 'products', 'reads', 'reads', 'stock-and-prices', 'suppliers', 'waste', 'waste']);
     const { skillIndex } = require('../operator/skills');
     const known = skillIndex({ role: 'owner' }).map(skill => skill.id);
     const ids = files.flatMap(file => file.cases.map(one => one.id));
     expect(new Set(ids).size).toBe(ids.length);
     for (const file of files) {
-      expect(file.fixture).toBe(file.fileName === 'reads-today.yaml' ? 'today' : 'base');
+      const dated = { 'reads-today.yaml': 'today', 'waste-two-events.yaml': 'twoLast' };
+      expect(file.fixture).toBe(dated[file.fileName] ?? 'base');
       expect(known).toContain(file.skill);
       expect(file.cases.length).toBeGreaterThanOrEqual(2);
       for (const one of file.cases) {
@@ -432,7 +433,7 @@ describe('plan 1055: the card the app built is judged', () => {
   });
 
   it('reads the after card of a case', () => {
-    const waste = format.loadEvalFiles().find(file => file.skill === 'waste');
+    const waste = format.loadEvalFiles().find(file => file.fileName === 'waste.yaml');
     expect(waste.cases.find(one => one.id === 'waste-correct-amount').after)
       .toMatchObject({ action: 'D1', targetId: 'eval_prod_cherry' });
     const say = ['אחד', 'שתיים', 'שלוש'];

@@ -10,13 +10,35 @@ const defaultPolicy = require('./policy');
 
 const LINKS_MAX = 3;
 
+const DICTIONARY = (() => {
+  try {
+    return require('../../public/assets/data/dictionary.json');
+  } catch {
+    return {};
+  }
+})();
+
+const word = key => DICTIONARY.general?.[key] ?? DICTIONARY.units?.[key];
+
+/** Plan 1057: "40% מתוך 30 ק״ג שהתקבלו = 12 ק״ג", from the same numbers the amount was made of. */
+function shareSentence({ share, fields }) {
+  const template = word(`op_share_${share.source}`);
+  if (!template) return undefined;
+  const unit = DICTIONARY.units?.[share.unit] ?? word(share.unit) ?? share.unit;
+  const marks = { percent: share.percent, base: share.base, amount: fields.quantity, unit };
+  return template.replace(/\{(percent|base|amount|unit)\}/g, (_, mark) => String(marks[mark]));
+}
+
 /** The linked items of a step: `[{ path, type, id }]`; the old value of an update has the path `before.<path>`. */
 function linkedItems({ type, fields, before = {} }) {
   const linked = Object.entries(entityInfo(type)?.fields ?? {}).filter(([, field]) => field.kind === 'link');
   const inValues = (values, prefix) => linked
     .filter(([path]) => typeof values[path] === 'string' && values[path] !== '')
     .map(([path, field]) => ({ path: prefix + path, type: field.linkType, id: values[path] }));
-  return [...inValues(fields, ''), ...inValues(before, 'before.')];
+  // Plan 1057: a waste entry is no type of the registry's links; its event is named here.
+  const event = type === 'wasteEntries' && typeof fields.eventId === 'string'
+    ? [{ path: 'eventId', type: 'menuEvents', id: fields.eventId }] : [];
+  return [...inValues(fields, ''), ...inValues(before, 'before.'), ...event];
 }
 
 /**
@@ -39,7 +61,13 @@ async function decoratePlan(plan, { api, policy = defaultPolicy }) {
     const found = await Promise.all(linkedItems(step).map(async link => [link.path, await nameOf(link)]));
     const names = Object.fromEntries(found.filter(([, name]) => name));
     const label = step.kind === 'special' ? policy.policyFor(step.action)?.label : undefined;
-    return { ...step, ...(Object.keys(names).length > 0 && { names }), ...(label && { actionLabel: label }) };
+    const shareNote = step.share && shareSentence(step);
+    return {
+      ...step,
+      ...(Object.keys(names).length > 0 && { names }),
+      ...(label && { actionLabel: label }),
+      ...(shareNote && { shareNote }),
+    };
   }));
   return { ...plan, steps };
 }

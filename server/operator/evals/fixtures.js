@@ -59,7 +59,13 @@ function base(businessId, userId, now) {
       }),
       product('eval_prod_onion', 'בצל יבש', 'kg', { categories: ['vegetables'], minStockLevel: 4 }),
       product('eval_prod_lemon', 'לימון', 'unit', { categories: ['fruits'] }),
+      // Plan 1057: received for the last event; the cherry tomatoes are only ordered, the lemons neither.
+      product('eval_prod_chicken', 'עוף', 'kg'),
     ],
+    dishes: [doc('eval_dish_salad', {
+      nameHebrew: 'סלט ירוק', ingredients: [], steps: [], yieldConversions: [],
+      yieldAmount: 1, yieldUnit: 'unit', defaultStation: '', isApproved: false,
+    })],
     taxonomyTerms: [
       term('eval_term_kg', 'unit', 'kg', 0, { gramRate: 1000 }),
       term('eval_term_liter', 'unit', 'liter', 1, { gramRate: 1000 }),
@@ -81,7 +87,11 @@ function base(businessId, userId, now) {
     purchaseOrders: [doc('eval_po_last', {
       supplierId: 'eval_sup_valley', supplierName: 'ירקות העמק', eventIds: ['eval_evt_last'], source: 'event',
       status: 'received', deliveryDate: dayFrom(now, LAST_EVENT_DAYS - 1), sendCount: 1,
-      lines: [{ productId: 'eval_prod_onion', name: 'בצל יבש', unit: 'kg', buyQty: 10 }],
+      lines: [
+        { productId: 'eval_prod_onion', name: 'בצל יבש', unit: 'kg', buyQty: 10 },
+        { productId: 'eval_prod_chicken', name: 'עוף', unit: 'kg', buyQty: 32 },
+        { productId: 'eval_prod_cherry', name: 'עגבניות שרי', unit: 'kg', buyQty: 6 },
+      ],
     })],
     goodsReceipts: [doc('eval_receipt_last', {
       supplierId: 'eval_sup_valley', orderId: 'eval_po_last', receivedAt: momentFrom(now, LAST_EVENT_DAYS - 1),
@@ -89,6 +99,9 @@ function base(businessId, userId, now) {
       lines: [{
         lineIndex: 0, productId: 'eval_prod_onion', name: 'בצל יבש', unit: 'kg', orderedQty: 10, receivedQty: 10,
         rejectedQty: 1, outcome: 'damaged', baseQuantity: 10,
+      }, {
+        lineIndex: 1, productId: 'eval_prod_chicken', name: 'עוף', unit: 'kg', orderedQty: 32, receivedQty: 30,
+        rejectedQty: 0, outcome: 'short', baseQuantity: 30,
       }],
     })],
     stockCounts: [doc('eval_count_last', {
@@ -114,7 +127,17 @@ function today(businessId, userId, now) {
   return docs;
 }
 
-const FIXTURES = Object.freeze({ base, today });
+/** Plan 1057: a business whose last day held two events, so "the last event" is a question. */
+function twoLast(businessId, userId, now) {
+  const docs = base(businessId, userId, now);
+  docs.menuEvents.push({
+    ...docs.menuEvents[1], _id: 'eval_evt_last_b', name: 'בר מצווה - משפחת לוי', clientName: 'משפחת לוי',
+    guestCount: 45,
+  });
+  return docs;
+}
+
+const FIXTURES = Object.freeze({ base, today, twoLast });
 
 /** @returns the documents of fixture `name` by collection, a new copy on every call, dated from `now`. */
 function buildFixture(name, { businessId, userId, now = new Date() }) {

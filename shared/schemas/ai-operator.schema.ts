@@ -167,6 +167,14 @@ const targetIdSchema = z.string().min(1).max(64);
 // Plan 1007: the proposal of a change, the turn answer and the confirm step. Plan 1011: values are JSON, and a turn may
 // prepare several changes (a plan).
 
+/** Plan 1057: how the amount of a waste entry was reached, from what one event received or ordered. */
+const operatorShareSchema = z.strictObject({
+  percent: z.number().gt(0).max(100),
+  base: z.number().gt(0),
+  unit: z.string().min(1).max(80),
+  source: z.enum(['received', 'ordered']),
+});
+
 export const operatorProposalSchema = z.strictObject({
   id: operatorIdSchema,
   /** The id of the row of `server/operator/actions.json`. */
@@ -183,6 +191,10 @@ export const operatorProposalSchema = z.strictObject({
   names: z.record(z.string().min(1).max(60), z.string().max(OPERATOR_LABEL_MAX)).optional(),
   /** Plan 1014, for the card only: the Hebrew label of a special action. */
   actionLabel: z.string().max(60).optional(),
+  /** Plan 1057: the confirm calculates the amount again from it; only the amount is stored. */
+  share: operatorShareSchema.optional(),
+  /** Plan 1057, for the card only: the server's sentence of that calculation. */
+  shareNote: z.string().max(200).optional(),
   /** Plan 1012: what an undo card takes back. */
   undoOf: z.strictObject({
     kind: z.enum(OPERATOR_PROPOSAL_KINDS),

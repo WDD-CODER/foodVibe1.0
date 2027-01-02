@@ -1,7 +1,7 @@
 'use strict';
 /** Plan 1056: the lookups, with a fake api object and a fixed "now". */
 const { runTool } = require('../services/operator-tools');
-const { readOpenPage } = require('../services/operator-lookups');
+const { readOpenPage, shareOfEvent } = require('../services/operator-lookups');
 
 const NOW = new Date('2027-03-10T10:00:00Z');
 const OWNER = { businessRole: 'owner' };
@@ -120,6 +120,16 @@ describe('event_facts', () => {
     expect(JSON.stringify(result)).not.toMatch(/price|total/i);
   });
 
+  it('plan 1057: adds what was already wasted for the event', async () => {
+    const waste = (_id, baseQuantity, extra = {}) => ({
+      _id, kind: 'product', itemId: 'onion', itemName: 'בצל', baseQuantity, ...extra,
+    });
+    const withWaste = { ...routes, '/waste': [waste('w1', 1), waste('w2', 0.5), waste('w3', 9, { kind: 'dish' })] };
+    const result = await run('event_facts', { eventId: 'e1' }, withWaste);
+    expect(result.items[0].wasted).toEqual({ quantity: 1.5, documents: 2 });
+    expect(result.items[1]).not.toHaveProperty('wasted');
+  });
+
   it('an unknown event is not found', async () => {
     expect(await run('event_facts', { eventId: 'nope' }, routes)).toEqual({ error: 'not_found' });
   });
@@ -236,5 +246,28 @@ describe('long lists and client ids', () => {
     expect(ids(found)).toEqual(['b', 'a']);
     expect(found.items[1].clientName).toBe('לוי');
     expect(ids(await run('find_items', { type: 'menuEvents', text: 'לוי' }, routes)).sort()).toEqual(['a', 'b']);
+  });
+});
+
+describe('plan 1057: shareOfEvent', () => {
+  const row = sides => ({ items: [{ productId: 'p', name: 'עוף', unit: 'kg', ...sides }] });
+  const of = (facts, percent = 40) => shareOfEvent({ facts, productId: 'p', percent });
+  const amount = quantity => ({ quantity, documents: 1 });
+
+  it('received wins over ordered', () => {
+    expect(of(row({ ordered: amount(32), received: amount(30) })))
+      .toEqual({ amount: 12, unit: 'kg', base: 30, source: 'received' });
+    expect(of(row({ ordered: amount(32) }))).toEqual({ amount: 12.8, unit: 'kg', base: 32, source: 'ordered' });
+  });
+
+  it('rounds to three decimals and refuses nothing', () => {
+    expect(of(row({ received: amount(10) }), 33.3).amount).toBe(3.33);
+    expect(of(row({ received: amount(1) }), 12.34567).amount).toBe(0.123);
+    expect(of(row({ received: amount(1) }), 0.01)).toEqual({ error: 'zero_amount' });
+  });
+
+  it('has no base without an order or a receipt of this event', () => {
+    expect(of({ items: [] })).toEqual({ error: 'no_base_amount' });
+    expect(of(row({ wasted: amount(3) }))).toEqual({ error: 'no_base_amount' });
   });
 });
