@@ -351,3 +351,47 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 ### Plan 1052 — Every number field selects its whole number on the first click
 - [ ] D1: Select the whole number on the first click into every number field in the app
 - [ ] D2: Change the mark on a changed order quantity to the word the Human chose
+
+### Plan 1054 — The assistant's tests count dangerous cards, hidden cases, repeats and leftovers, and give a first baseline
+- [ ] A1: Count a wrong or unwanted card apart from a question too many
+- [ ] A2: Let a case be hidden so a score cannot come from tuning on it
+- [ ] A3: Play each sentence several times to see how steady the answer is
+- [ ] A4: Put finished, unrelated jobs before a sentence to prove whether leftovers confuse it
+- [ ] A5: Record what each sentence costs in calls, tokens and seconds
+- [ ] A6: Give the command one clear verdict and stop when the stand-in itself is failing
+- [ ] A7: Correct the price of the AI model so cost reports stop showing a quarter of it
+- [ ] A8: Keep made-up answers and reports out of the repository, and explain the new measurements
+- [ ] A9: Save the program in the repository with the Human's answers
+- [ ] A10: Prepare the scoreboard so every flow has one visible row from the start
+
+### Plan 1055 — The assistant handles one job at a time and can correct what it just saved
+- [ ] A1: Keep only the open job in what the model reads
+- [ ] A2: Tell the model in one block what was just saved, read from the server's own log
+- [ ] A3: Refuse a card that waited too long
+- [ ] A4: Let a waste entry be taken back from the chat
+- [ ] A5: Correct a saved waste entry with one card
+- [ ] A6: Divide the conversation in the browser into jobs
+- [ ] A7: Show the undo card a typed request prepared
+- [ ] A8: Fold finished jobs to one line and mark a card that is too old
+- [ ] A9: Make the leftover test behave like the new widget
+- [ ] A10: Write down what changed for the next builder
+- [ ] A11: Stop the tests from calling a right card dangerous
+- [ ] A12: Make the stand-in model use the app's tools instead of saying it has none
+
+### Plan 1056 — The assistant finds the last event, the stock and the prices by itself and understands near names
+- [ ] A1: Let a search ask for a period, the newest first or a status
+- [ ] A2: Find "the last event" in code instead of letting the model choose
+- [ ] A3: Say what was ordered and received for one event
+- [ ] A4: Answer stock, prices and dashboard numbers from the app's own routes
+- [ ] A5: Understand near names without ever guessing between two
+- [ ] A6: Teach the skills the new lookups and keep each turn small
+- [ ] A7: Tell the assistant which item is open on the screen
+- [ ] A8: Write down the new tools for the next builder
+
+### Plan 1057 — "At the last event we threw away 40% of the chicken" becomes one correct card
+- [ ] A1: Let a waste entry belong to an event
+- [ ] A2: Calculate a share of what an event received, in code
+- [ ] A3: Show on the card which event it is and how the amount was reached
+- [ ] A4: Teach the waste skill events and shares, with the sentence that ends this step as a test
+- [ ] A5: Show the event on the waste page
+- [ ] A6: Write down the new rule for the next builder
