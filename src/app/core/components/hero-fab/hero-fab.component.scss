@@ -180,7 +180,7 @@
 
   // Plan 1058: the assistant's line keeps its name on a phone.
   .fab-action--named {
-    padding-inline: 1rem;
+    padding-inline: var(--space-4);
 
     .fab-action__label {
       display: inline;

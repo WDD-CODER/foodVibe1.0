@@ -141,7 +141,7 @@
         type="button"
         class="c-btn-primary header-assistant"
         data-testid="header-assistant"
-        [class.is-open]="assistant.isOpen_()"
+        [class.c-is-on]="assistant.isOpen_()"
         [attr.aria-expanded]="assistant.isOpen_()"
         [attr.aria-controls]="assistant.isOpen_() ? 'assistant-panel' : null"
         [attr.aria-label]="'op_fab_label' | translatePipe"

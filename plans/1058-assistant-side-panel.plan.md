@@ -110,10 +110,12 @@ append the path to the scope block above and retry.
 
 ## Reuse Check
 
-- AssistantPanelService — family: operator-assistant — rung: 4 — why: the top bar and the flame's menu, two different components, and the app frame must share whether the panel is open; today that signal is private to the flame button — uses: none (a service without UI, in the pattern of LayoutModeService)
-- starterKeysFor — family: operator-assistant — rung: 3 — why: replaces the fixed list `STARTER_KEYS` of the widget with a choice by page and role — uses: none (a pure function over the route, the role and the modules)
+- AssistantPanelService (`assistant-panel`) — family: assistant-panel — rung: 4 — why: the top bar and the flame's menu, two different components, and the app frame must share whether the panel is open; today that signal is private to the flame button — uses: none (a service without UI, in the pattern of LayoutModeService)
+- starterKeysFor (`assistant-starters`) — family: operator-assistant — rung: 3 — why: replaces the fixed list `STARTER_KEYS` of the widget with a choice by page and role — uses: none (a pure function over the route, the role and the modules)
 - recentActions — family: operator-assistant — rung: 3 — why: extends `actionsToday` in the same file to more days, with the same filter and the same row shape — uses: none (server code beside actionsToday and newestStep)
 - the panel, its recent list and its "cannot" line — family: operator-assistant — rung: 2 — why: the existing widget gets another place and size; rows, buttons and empty state are the app's own — uses: .c-icon-btn, .c-btn-ghost, .c-btn-primary, .c-card-head, app-scroll-area, app-empty-state, app-loader, appTooltip
+- the local classes `.app-frame`, `.header-assistant`, `.header-assistant__word`, `.fab-action--named`, `.is-panel-open`, `.op-widget__recent`, `.op-hello`, `.op-starter`, `.op-links`, `.op-recent__title`, `.op-recent__loading`, `.op-recent__list`, `.op-recent__row`, `.op-recent__text`, `.op-form__text`, `.op-attach`, `.op-send` — family: operator-assistant — rung: 2 — why: places and sizes of one component each; surfaces, buttons and rows are the app's own engine classes — uses: .c-btn-primary, .c-btn-ghost, .c-icon-btn, .c-input
+- `.c-is-on` — family: engine-classes — rung: 3 — why: the top bar button and the clock share one look while they hold something open — uses: .c-btn-primary, .c-icon-btn
 
 ## Adopt Check
 

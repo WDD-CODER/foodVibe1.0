@@ -1183,7 +1183,7 @@ describe("HeaderComponent assistant's button (plan 1058)", () => {
     expect(toggle).toHaveBeenCalledOnceWith(button())
     expect(button()!.getAttribute('aria-expanded')).toBe('true')
     expect(button()!.getAttribute('aria-controls')).toBe('assistant-panel')
-    expect(button()!.classList).toContain('is-open')
+    expect(button()!.classList).toContain('c-is-on')
     expect(button()!.getAttribute('aria-label')).toBeTruthy()
   })
 

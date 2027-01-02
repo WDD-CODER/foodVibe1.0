@@ -132,7 +132,7 @@
   flex: 1;
 }
 
-// Plan 1058: the assistant's button beside the brand; open, it turns quiet. A tablet shows the sparkle alone.
+// Plan 1058: the assistant's button beside the brand (open: `.c-is-on`). A tablet shows the sparkle alone.
 .header-assistant {
   flex: none;
   gap: var(--space-2);
@@ -140,12 +140,6 @@
   min-block-size: var(--tap);
   min-inline-size: var(--tap);
   border-radius: var(--radius-full);
-
-  &.is-open {
-    color: var(--color-primary);
-    background: var(--color-primary-soft);
-    box-shadow: none;
-  }
 }
 
 @media (min-width: $break-tablet-min) and (max-width: $break-tablet-max) {

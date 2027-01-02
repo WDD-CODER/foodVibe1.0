@@ -4193,3 +4193,12 @@ app-page-header .ph.ph--list .ph-end > :not([header-leading]) {
   flex-direction: column;
   gap: var(--space-4);
 }
+
+/* Plan 1058: a button that holds something open (the assistant in the top bar, its clock) turns quiet while it is on. */
+.c-btn-primary.c-is-on,
+.c-icon-btn.c-is-on {
+  color: var(--color-primary);
+
+  background: var(--color-primary-soft);
+  box-shadow: none;
+}

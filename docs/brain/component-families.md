@@ -403,6 +403,7 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - Floor plan colours (plan 699): Zone and joined colour tokens --color-zone-0, --color-zone-1, --color-zone-2, --color-zone-3, --color-zone-4, --color-zone-5, --color-zone-6, --color-zone-7, --color-floor-joined — an area's palette index n is `var(--color-zone-n)` (family floor-map); the joined-table border is never in the palette.
 - Style pieces (plan 703, appended at the end of `src/styles.scss`; shown on `/dev/catalog` → style-pieces): `.c-page` / `.c-page--narrow` (page frame, `--page-max-content` 72rem, `--page-max-narrow` 48rem, `--page-gutter`), `.c-list` (+ `--plain`, `.c-list-row--link`, `.c-row-link`), `.c-stat-tile` (+ `--hero`; parts `__top`, `__icon`, `__label`, `__value`, `__note`), `.c-card-head` (+ `__icon`, `__title`, `__end`), `.c-form-page`, `.c-table` (token values; `.c-table--compact`), `.c-empty-state--compact`.
 - Layout pieces (merge of restaurant and main, appended at the end of `src/styles.scss`): `.c-stack` (vertical, gap from `--stack-gap`, default `--space-2`) with `.c-stack--start` (items at the start), `.c-cluster` (a row that wraps, gap from `--cluster-gap`), `.c-row-end` (a row aligned at the bottom edge), `.c-ellipsis` (one line cut with an ellipsis), `.c-note` (a muted short note). A page sets only the gap variable locally; it never restyles the engine properties (engines are unlayered and win). Users: floor view, arriving list, table sheet, room, zone and floor-plan panels, table-service card, inbox page, reply box, run detail.
+- Toggle that is on (plan 1058): `.c-is-on` on a `.c-btn-primary` or `.c-icon-btn` turns it quiet (soft primary ground) while what it opened stays open: the assistant's button in the top bar and its clock.
 - Lint: rule `page-local-width` is counted as its own debt kind `reuse-copy.page-frame` (baseline 56 = main's page max widths when it was added); the kind `reuse-copy.engine-classes` stays at main's baseline.
 - Popup height (plan 720): --modal-gap, --modal-max-block (tokens) in `src/styles.scss` cap every `.c-modal-card`; see modal-shell.
 - Page width rule (plan 703): a page inside `app-list-shell` is full width; any other page uses `.c-page` (72rem) or `.c-page--narrow` (48rem, forms and detail pages); a page never sets its own max width.
@@ -1784,6 +1785,13 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - Pieces: src/app/core/utils/breakpoints.ts, src/app/core/styles/_breakpoints.scss.
 - When: any rule or code that changes with the screen width — use these names; never a typed width and never a second set.
 - Known copies: the same Sass names at the top of `src/styles.scss`, held equal by `scripts/test/breakpoints-no-literals.test.mjs`.
+
+### assistant-panel — `AssistantPanelService` (plan 1058)
+
+- Status: stable — plan 1058
+- Use: `src/app/core/services/assistant-panel.service.ts` · `AssistantPanelService` (`isOpen_`, `canShow_`, `isPhone_`, `open(from)`, `close()`, `toggle(from)`, `openedByPress()`): whether the assistant's side panel is open. It writes `--assistant-w` on the root (26rem only while open from 1440px); the app frame, tabs, banner and price bar read it.
+- When: anything that opens the assistant or must move aside for it; never a second open flag.
+- Known copies: none.
 
 ### operator-assistant — `createApiCaller`, `runTool`, `buildOperatorBody`, `runOperatorTurn` (plan 1006)
 
