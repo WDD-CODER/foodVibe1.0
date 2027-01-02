@@ -50,6 +50,13 @@ server/services/operator-*.js
 server/test/live.test.js
 server/test/operator-*.test.js
 server/test/ai-voice-transcribe.test.js
+server/test/booking-buttons.test.js
+server/test/event-quotes.test.js
+server/test/frontdesk-tables.test.js
+server/test/scheduler.test.js
+src/app/core/components/hero-fab/hero-fab.component.spec.ts
+src/app/core/services/product-name-matcher.service.spec.ts
+src/app/core/services/user.service.spec.ts
 src/app/core/services/live.service.ts
 src/app/core/services/live.service.spec.ts
 src/app/core/services/operator-chat.service.ts
