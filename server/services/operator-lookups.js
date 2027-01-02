@@ -31,6 +31,19 @@ async function readRoute(api, path, query, apiError) {
   return { status: answer.status, docs: answer.body };
 }
 
+/**
+ * The events with the name of their client filled in where only its id is stored, as on an event the assistant opened.
+ * When the clients cannot be read, the events stay as they are.
+ */
+async function withClientNames(api, events, readList) {
+  const unnamed = doc => doc.clientId && !doc.clientName;
+  if (!events.some(unnamed)) return events;
+  const { docs, failed } = await readList(api, 'clients');
+  if (failed) return events;
+  const names = new Map(docs.map(doc => [doc._id, doc.name]));
+  return events.map(doc => (unnamed(doc) && names.has(doc.clientId) ? { ...doc, clientName: names.get(doc.clientId) } : doc));
+}
+
 /** One document of the data API: `{ status, item }` or `{ status, failed }`. */
 async function readDoc(api, type, id, apiError) {
   const answer = await api.get('/data/' + type + '/' + encodeURIComponent(id));
@@ -62,7 +75,8 @@ function eventAnswer(events, extra = {}) {
 async function findEvent({ when, date, client }, api, { now }, { readList }) {
   const { status, docs, failed } = await readList(api, 'menuEvents');
   if (failed) return { status, result: failed };
-  const events = docs.filter(doc => doc.stage !== 'not_closed' && dayOf(doc.eventDate) !== null);
+  const events = (await withClientNames(api, docs, readList))
+    .filter(doc => doc.stage !== 'not_closed' && dayOf(doc.eventDate) !== null);
   const today = dayOf(now.getTime());
   const onDay = day => events.filter(doc => dayOf(doc.eventDate) === day);
 
@@ -166,11 +180,12 @@ async function eventFacts({ eventId }, api, ctx, { readList, apiError }) {
   return {
     status: event.status,
     result: {
-      event: eventRow(event.item),
+      event: eventRow((await withClientNames(api, [event.item], readList))[0]),
       items,
       matched: items.length,
       sharedOrders: counted.length - own.length,
       ...(notConverted.length > 0 && { notConverted: notConverted.slice(0, NOT_CONVERTED_MAX) }),
+      ...(notConverted.length > NOT_CONVERTED_MAX && { notConvertedLeftOut: notConverted.length - NOT_CONVERTED_MAX }),
     },
   };
 }
@@ -268,6 +283,10 @@ async function businessNumbers({ period }, api, ctx, { apiError }) {
 }
 
 const idParameter = description => ({ type: 'string', description });
+const offsetParameter = {
+  type: 'integer',
+  description: 'Only when the answer had leftOut: how many rows you already have, to get the next ones.',
+};
 
 /** Each tool names the policy row it needs (`action`). */
 const LOOKUPS = Object.freeze([
@@ -283,6 +302,7 @@ const LOOKUPS = Object.freeze([
         when: { type: 'string', enum: ['last', 'next', 'today'], description: 'Relative to today.' },
         date: { type: 'string', description: 'One day, YYYY-MM-DD.' },
         client: { type: 'string', description: 'Name of the client, or part of it.' },
+        offset: offsetParameter,
       },
     },
     argsSchema: findEventArgsSchema,
@@ -292,13 +312,18 @@ const LOOKUPS = Object.freeze([
     name: 'event_facts',
     action: 'R1',
     description: 'What was ordered and what was received for one event, per product, in the product\'s base unit. '
-      + 'Orders shared with other events are only counted (sharedOrders); notConverted lists amounts it cannot add.',
+      + 'Orders shared with other events are only counted (sharedOrders); notConverted lists amounts it cannot add, '
+      + 'and notConvertedLeftOut counts the ones beyond that list.',
     parameters: {
       type: 'object',
-      properties: { eventId: idParameter('The _id of the event, as find_event returned it.') },
+      properties: {
+        eventId: idParameter('The _id of the event, as find_event returned it.'),
+        offset: offsetParameter,
+      },
       required: ['eventId'],
     },
     argsSchema: eventFactsArgsSchema,
+    longList: true,
     run: eventFacts,
   },
   {
@@ -308,7 +333,10 @@ const LOOKUPS = Object.freeze([
       + 'Without a productId: the products under their minimum.',
     parameters: {
       type: 'object',
-      properties: { productId: idParameter('The _id of the product; leave out for what is under its minimum.') },
+      properties: {
+        productId: idParameter('The _id of the product; leave out for what is under its minimum.'),
+        offset: offsetParameter,
+      },
     },
     argsSchema: stockStatusArgsSchema,
     run: stockStatus,
@@ -342,7 +370,9 @@ const LOOKUPS = Object.freeze([
 
 /** The lookups as entries of the one tool registry, with the readers of `operator-tools.js`. */
 const lookupTools = readers => LOOKUPS.map(tool => ({
-  ...tool, run: (args, api, ctx) => tool.run(args, api, ctx, readers),
+  ...tool,
+  ...(tool.longList && { maxChars: readers.factsMaxChars }),
+  run: (args, api, ctx) => tool.run(args, api, ctx, readers),
 }));
 
 /** The types the open item of each route may be; a recipe page also shows dishes. */
@@ -370,4 +400,4 @@ async function readOpenPage(page, api) {
   return null;
 }
 
-module.exports = { lookupTools, readOpenPage };
+module.exports = { lookupTools, readOpenPage, withClientNames };

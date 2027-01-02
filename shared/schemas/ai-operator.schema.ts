@@ -22,6 +22,8 @@ export const OPERATOR_JOB_IDLE_MS = 10 * 60 * 1000;
 export const OPERATOR_TEXT_MAX = 4000;
 export const OPERATOR_TOOL_ROUNDS = 6;
 export const OPERATOR_RESULT_MAX_CHARS = 6000;
+// Plan 1056: `event_facts` answers for every product of an event, and a catering event has dozens of them.
+export const OPERATOR_FACTS_MAX_CHARS = 24000;
 export const OPERATOR_FIND_MAX = 20;
 
 // Plan 1018: one photo may ride with a turn. The cap leaves room for the text history under the 2 MB body limit.
@@ -75,7 +77,11 @@ export const findItemsArgsSchema = z.strictObject({
 
 // Plan 1056: the arguments of the lookups. The server chooses, sums and compares; the model only picks the question.
 
+/** Where a long list of a lookup goes on: how many of its first rows to skip. */
+const offsetSchema = z.number().int().min(0).optional();
+
 export const findEventArgsSchema = z.strictObject({
+  offset: offsetSchema,
   when: z.enum(['last', 'next', 'today']).optional(),
   date: operatorDaySchema.optional(),
   client: z.string().trim().min(1).max(80).optional(),
@@ -83,9 +89,11 @@ export const findEventArgsSchema = z.strictObject({
   message: 'exactly one of when, date and client',
 });
 
-export const eventFactsArgsSchema = z.strictObject({ eventId: z.string().min(1).max(64) });
+export const eventFactsArgsSchema = z.strictObject({ eventId: z.string().min(1).max(64), offset: offsetSchema });
 
-export const stockStatusArgsSchema = z.strictObject({ productId: z.string().min(1).max(64).optional() });
+export const stockStatusArgsSchema = z.strictObject({
+  productId: z.string().min(1).max(64).optional(), offset: offsetSchema,
+});
 
 export const priceInfoArgsSchema = z.strictObject({ productId: z.string().min(1).max(64) });
 

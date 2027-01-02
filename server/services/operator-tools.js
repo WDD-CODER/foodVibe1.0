@@ -6,13 +6,13 @@
  * Logs carry tool names, types, statuses, counts and durations only.
  */
 const {
-  OPERATOR_READ_TYPES, OPERATOR_FIND_MAX, OPERATOR_RESULT_MAX_CHARS,
+  OPERATOR_READ_TYPES, OPERATOR_FIND_MAX, OPERATOR_RESULT_MAX_CHARS, OPERATOR_FACTS_MAX_CHARS,
   findItemsArgsSchema, getItemArgsSchema, countItemsArgsSchema,
 } = require('../generated/schemas/ai-operator.schema');
 const { entityInfo, summaryFields, searchFields } = require('../operator/registry');
 const defaultPolicy = require('../operator/policy');
 const { dayOf, valueAt } = require('./operator-days');
-const { lookupTools } = require('./operator-lookups');
+const { lookupTools, withClientNames } = require('./operator-lookups');
 
 const FIND_DEFAULT = 10;
 
@@ -59,7 +59,9 @@ async function findItems(args, api, ctx) {
   const field = info.nameField;
   const nameOf = doc => String((field && doc[field]) ?? '');
   const wanted = (text ?? '').toLowerCase();
-  let matched = docs
+  // An event may hold only its client's id, and is still found by his name.
+  const known = type === 'menuEvents' && wanted ? await withClientNames(api, docs, readList) : docs;
+  let matched = known
     .filter(doc => !wanted || searchFields(type).some(one => String(doc[one] ?? '').toLowerCase().includes(wanted)))
     .sort((a, b) => nameOf(a).localeCompare(nameOf(b), 'he'));
   // A cancelled waste entry did not happen.
@@ -161,15 +163,19 @@ const TOOLS = Object.freeze([
     argsSchema: countItemsArgsSchema,
     run: countItems,
   },
-  ...lookupTools({ readList, apiError }),
+  ...lookupTools({ readList, apiError, factsMaxChars: OPERATOR_FACTS_MAX_CHARS }),
 ]);
 
-/** Drops whole rows from the end of `items` until the JSON of the result fits. */
-function capResult(result) {
-  if (!Array.isArray(result.items) || JSON.stringify(result).length <= OPERATOR_RESULT_MAX_CHARS) return result;
-  const items = [...result.items];
+/**
+ * Skips the first `offset` rows of `items`, then drops whole rows from the end until the JSON of the result fits.
+ * `leftOut` counts what comes after the rows shown.
+ */
+function capResult(result, max = OPERATOR_RESULT_MAX_CHARS, offset = 0) {
+  if (!Array.isArray(result.items)) return result;
+  const items = result.items.slice(offset);
+  if (JSON.stringify({ ...result, items }).length <= max) return { ...result, items };
   let leftOut = 0;
-  while (items.length > 0 && JSON.stringify({ ...result, items, leftOut }).length > OPERATOR_RESULT_MAX_CHARS) {
+  while (items.length > 0 && JSON.stringify({ ...result, items, leftOut }).length > max) {
     items.pop();
     leftOut += 1;
   }
@@ -215,7 +221,7 @@ async function runTool(name, args, { api, log, user, policy = defaultPolicy, now
   const parsed = tool.argsSchema.safeParse(args ?? {});
   if (!parsed.success) return finish({ error: 'bad_args' });
   const { status, result } = await tool.run(parsed.data, api, { policy, role, now });
-  return finish(capResult(result), status);
+  return finish(capResult(result, tool.maxChars, parsed.data.offset), status);
 }
 
 /** The tool declarations of the registry. */

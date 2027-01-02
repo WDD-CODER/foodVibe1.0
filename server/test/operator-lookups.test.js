@@ -196,3 +196,45 @@ describe('the open page', () => {
     expect(await readOpenPage(undefined, api)).toBeNull();
   });
 });
+
+describe('long lists and client ids', () => {
+  const many = Array.from({ length: 300 }, (_, i) => ({
+    _id: 'p' + i, nameHebrew: 'מוצר ' + String(i).padStart(3, '0'), baseUnit: 'kg', purchaseOptions: [],
+  }));
+  const factsRoutes = (count, unit = 'kg') => ({
+    '/data/menuEvents/e1': event('e1', '2027-03-05'),
+    '/data/products': many.slice(0, count),
+    '/data/taxonomyTerms': [],
+    '/data/goodsReceipts': [],
+    '/data/purchaseOrders': [{
+      _id: 'o1', status: 'sent', eventIds: ['e1'],
+      lines: many.slice(0, count).map(p => ({ productId: p._id, name: p.nameHebrew, unit, buyQty: 2 })),
+    }],
+  });
+
+  it('event_facts gives every product of a large event, and the rest of a very large one by offset', async () => {
+    const large = await run('event_facts', { eventId: 'e1' }, factsRoutes(60));
+    expect([large.items.length, large.leftOut]).toEqual([60, undefined]);
+    const first = await run('event_facts', { eventId: 'e1' }, factsRoutes(300));
+    expect(first.leftOut).toBe(300 - first.items.length);
+    const next = await run('event_facts', { eventId: 'e1', offset: first.items.length }, factsRoutes(300));
+    expect(next.items[0].productId).toBe('p' + first.items.length);
+    expect(next.matched).toBe(300);
+  });
+
+  it('says how many unconverted amounts it did not list', async () => {
+    const result = await run('event_facts', { eventId: 'e1' }, factsRoutes(14, 'קרטון'));
+    expect([result.notConverted.length, result.notConvertedLeftOut]).toEqual([10, 4]);
+  });
+
+  it('finds an event that holds only the id of its client', async () => {
+    const routes = {
+      ...events([event('a', '2027-03-05', { clientId: 'c1' }), event('b', '2027-04-05', { clientName: 'לוי' })]),
+      '/data/clients': [{ _id: 'c1', name: 'לוי' }],
+    };
+    const found = await run('find_event', { client: 'לוי' }, routes);
+    expect(ids(found)).toEqual(['b', 'a']);
+    expect(found.items[1].clientName).toBe('לוי');
+    expect(ids(await run('find_items', { type: 'menuEvents', text: 'לוי' }, routes)).sort()).toEqual(['a', 'b']);
+  });
+});
