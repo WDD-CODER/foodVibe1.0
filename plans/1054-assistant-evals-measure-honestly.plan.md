@@ -18,19 +18,19 @@ The Human's second assistant program (2027-01-01) makes the assistant the main w
 This is Step 0 of the program. It changes the test runner, one price row and documents. It does not change the assistant.
 
 ## Goals & Success Criteria
-**Primary:** one command gives, per skill, the open score, the hidden score, the number of unsafe cards, how steady the answers are, and the calls, tokens and seconds; and `docs/operator/flow-scoreboard.md` holds a first baseline of all 135 phrasings, with and without a finished job before them.
+**Primary:** one command gives, per skill, the open score, the hidden score, the number of unsafe cards, how steady the answers are, and the calls, tokens and seconds; and `docs/operator/flow-scoreboard.md` is ready to hold the first baseline of all 135 phrasings, with and without a finished job before them.
 
 - [auto] `node scripts/operator-sim/run-evals.mjs --model replay` → exit 0, the last line starts with `EVALS: pass`, and the output has the line `UNSAFE: 0`.
 - [auto] `node scripts/operator-sim/run-evals.mjs --model replay --stale` → exit 0, the last line starts with `EVALS: pass`.
-- [auto] `node scripts/operator-sim/run-evals.mjs --model replay --min-pass 75` → exit 1, with the line `MIN_PASS: not reached (holdout: no phrasings)`, because no case is hidden yet.
-- [auto] `pnpm --dir server exec vitest run test/operator-evals-format.test.js test/operator-evals-replay.test.js test/operator-standin.test.js` passes, with the new cases of A1 to A6.
-- [auto] `pnpm --dir server exec vitest run test/ai-usage.test.js` passes, with the new case of A7.
+- [auto] A test in the replay spec starts the command with model replay and a minimum of 75 and expects exit 1 with the line `MIN_PASS: not reached (holdout: no phrasings)`, because no case is hidden yet.
+- [auto] `pnpm --dir server exec vitest run operator-evals-format operator-evals-replay operator-standin` passes, with the new cases of A1 to A6.
+- [auto] `pnpm --dir server exec vitest run ai-usage` passes, with the new case of A7.
 - [auto] `node scripts/operator-coverage.mjs` → exit 0. `node scripts/kit-manifest-check.mjs` → exit 0. `node scripts/ai-provider-boundary.mjs` → exit 0.
 - [auto] `git check-ignore scripts/operator-sim/cache/x.json scripts/operator-sim/reports/x.json` → prints both paths.
-- [auto] `docs/operator/flow-scoreboard.md` has 16 flow rows, and a baseline table with 12 rows (6 skills, normal and stale), each with a date, the model, the number of phrasings played and no empty score. The played numbers add up to 135 normal and 135 stale.
+- [auto] `docs/operator/flow-scoreboard.md` has 16 flow rows, each with the state `not started`, and a baseline table with 12 rows (6 skills, normal and stale) marked `not measured yet`.
 - [auto] `node scripts/log-query.mjs --since=plan-start --level=error` → no entries.
 
-A low baseline score is a valid result. This plan is done when the numbers are measured, not when they are good.
+The measuring itself is not part of this plan: it takes 1.5 to 5 hours and a builder is stopped after 2. The Planner runs it in the background on this plan's merged commit, and a later plan of the program writes the numbers into the scoreboard.
 
 ## Execution Mode
 - Parallel: no
@@ -141,7 +141,7 @@ Runs only when `scope-check.mjs --drift` reports `REALITY: drift`. Symbols this 
 - [ ] Three `error` phrasings in a row stop the run: the rest is `not run` and the exit code is 3.
 
 **Spending.**
-- [ ] No Gemini call and no API key. The baseline uses the Claude program with the PC's own sign-in, as plan 1010 set up.
+- [ ] No model call in this plan and no API key. The later baseline uses the Claude program with the PC's own sign-in, as plan 1010 set up.
 
 ## UI/UX Notes
 - Page recipe: none — no screen: test runner and documents only.
@@ -157,14 +157,14 @@ Runs only when `scope-check.mjs --drift` reports `REALITY: drift`. Symbols this 
 - [ ] A7: Correct the price of the AI model so cost reports stop showing a quarter of it — `gemini-3.8-flash` becomes `{ inputPerMTok: 1.5, outputPerMTok: 7.5 }`, `PRICES_AS_OF` `2027-01-01`, and `PRICES_SOURCE` the address the page moved to, `https://aistudio.google.com/docs/pricing`. The Planner read the other five Gemini rows there on 2027-01-01 and they are unchanged; read `gemini-3-flash-preview` and `gemini-3.1-flash-lite-image` again, because those two were seen only in a summary. Test: the price of 1M tokens in and 1M out of `gemini-3.8-flash` is 9.00 — server/constants/ai-prices.js, server/test/ai-usage.test.js
 - [ ] A8: Keep made-up answers and reports out of the repository, and explain the new measurements — ignore `scripts/operator-sim/cache/` and `scripts/operator-sim/reports/`; README: the new flags, the meaning of each kind, the rule that nobody reads `*.holdout.json` in order to tune (a case that was read becomes `tuning` and a new one is written); registry rows for the new pieces — .gitignore, scripts/operator-sim/README.md, docs/brain/component-families.md, docs/brain/inventory.md, docs/workflow-kit/manifest.json
 - [ ] A9: Save the program in the repository with the Human's answers — copy `C:\Users\danwe\Downloads\assistant-master-plan.md` to `docs/operator/program-2.md` (ask the Human for it if it is not there), then add the section `## Changes after the review, 2027-01-01` with the list under Technical Considerations below; in `program.md` one line at the top points to it and its "later" row says the work moved there — docs/operator/program-2.md, docs/operator/program.md
-- [ ] A10: Measure all 135 sentences with a model, clean and with leftovers, and write the scoreboard — commit A1 to A9 first. In PowerShell set `$env:OPERATOR_SIM_CACHE = "off"`, then for each of the six skills run `node scripts/operator-sim/run-evals.mjs --model standin --skill <id> --out scripts/operator-sim/reports/baseline-<id>.json`, and again with `--stale` and `baseline-<id>-stale.json`. Run them in the background, one at a time, so the seconds are honest. A run that stopped with exit 3 is repeated for that skill only. Do not tune anything between the runs. Then write `flow-scoreboard.md`: `## Flows` with the 16 rows of Step 4 of the program (flow, P pages, actions, tuning, holdout, unsafe, steady, average calls, average seconds, model, date, state), and `## Baseline` with 12 rows and the count of each kind of failure. A flow with no run of its own shows `-` and `not started` — docs/operator/flow-scoreboard.md
+- [ ] A10: Prepare the scoreboard so every flow has one visible row from the start — `## Flows` with the 16 rows of Step 4 of the program (flow, P pages, actions, tuning, holdout, unsafe, steady, average calls, average seconds, model, date, state), each `-` and `not started`; `## Baseline` with 12 rows (6 skills, normal and stale) marked `not measured yet` and columns for the count of each kind of failure; `## How to measure` with the exact commands: cache off, one skill at a time, `--out scripts/operator-sim/reports/baseline-<id>.json` and `baseline-<id>-stale.json`, and a run that stopped with exit 3 is repeated for that skill only. Run no model — docs/operator/flow-scoreboard.md
 
 ## Technical Considerations
 - Dependencies: plans 1010 (stand-in), 1015 and 1023 (runner and cases), all merged.
 - New files needed: `docs/operator/program-2.md`, `docs/operator/flow-scoreboard.md`.
 - Model changes: none. Backend / API: none. Auth and validation: none. Data / migration: none.
 - Security surface: the evals use made-up data only. The prompt goes to Anthropic through the PC's own sign-in, as in plan 1010. Reports stay out of git.
-- Time: one phrasing took 20 to 70 seconds before, so the baseline is about 1.5 to 5 hours of background time on the Claude subscription. It needs no one at the PC.
+- Time: one phrasing took 20 to 70 seconds before, so the baseline is about 1.5 to 5 hours of background time on the Claude subscription. The Planner runs it after this plan; no builder starts a model here.
 - The stand-in is Claude Haiku, its default. Its score shows how clear the prompt, skills and tools are. It does not show how Gemini will score; the program measures that in its Step 5.
 - Stored cost rows keep the price of the day they were written. Only new rows use the new price.
 - Project checks: log query is a Done-when; no page, no dictionary key, no new collection.
@@ -181,7 +181,7 @@ Runs only when `scope-check.mjs --drift` reports `REALITY: drift`. Symbols this 
 ## Out of Scope
 - The assistant's prompt, skills, tools, resolvers and widget, whatever the baseline shows.
 - New cases, hidden cases and new phrasings: each flow writes its own.
-- Running the baseline with `--repeat`, and any run on Gemini or with an API key.
+- Running the baseline (the Planner does, right after this plan), and any run on Gemini or with an API key.
 - Recalculating stored cost rows.
 - The job limit in the chat (Step 1 of the program).
 

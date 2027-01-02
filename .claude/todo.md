@@ -362,4 +362,4 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 - [ ] A7: Correct the price of the AI model so cost reports stop showing a quarter of it
 - [ ] A8: Keep made-up answers and reports out of the repository, and explain the new measurements
 - [ ] A9: Save the program in the repository with the Human's answers
-- [ ] A10: Measure all 135 sentences with a model, clean and with leftovers, and write the scoreboard
+- [ ] A10: Prepare the scoreboard so every flow has one visible row from the start
