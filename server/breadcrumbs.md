@@ -175,6 +175,9 @@
 | `operator/skills.js` | `parseSkillFile`, `allSkills`, `skillIndex`, `skillIndexText`, `loadSkill` (plan 1013): the assistant's playbooks and what a role may load; tested in `test/operator-skills.test.js` |
 | `operator/resolvers.js` | `resolveWeekdays`, `matchKey`, `matchItem`, `resolveKey`, `resolveItem` (plan 1013): the member's words into weekdays, keys and ids, never a guess; read only; tested in `test/operator-resolvers.test.js` |
 | `operator/skill-tools.js` | `skillDeclarations`, `runSkillTool`, `STAGE_ONE_TOOLS` (plan 1013): `load_skill` and the `resolve_*` tools |
+| `services/operator-lookups.js` | Plan 1056: `find_event`, `event_facts`, `stock_status`, `price_info`, `business_numbers` (`lookupTools`, added to the registry of `operator-tools.js`) and `readOpenPage` (the item open on the member's screen); GET only; tested in `test/operator-lookups.test.js` |
+| `services/operator-days.js` | Plan 1056: `dayOf`, `valueAt`: a day text or a time as an Israel day |
+| `operator/skills/stock-and-prices.md` | Skill (plan 1056): stock, under minimum, prices, dashboard numbers (R2, R4, R5) |
 | `operator/skills/suppliers.md` | Skill (plan 1013): add, change, Trash and restore a supplier (C1–C3) |
 | `operator/skills/clients.md` | Skill (plan 1013): add, change, Trash and restore a client (F1–F3) |
 | `operator/skills/products.md` | Skill (plan 1013): add, change, Trash and restore a product (A1, A2, A5) |

@@ -49,7 +49,7 @@ describe('operator skill turn', () => {
     const { ask } = await turnOf([]);
     const [body] = ask.mock.calls[0];
     const names = declaredIn(body);
-    expect(names).toEqual(expect.arrayContaining(['load_skill', 'find_items', 'get_item', 'count_items', 'my_actions_today']));
+    expect(names).toEqual(expect.arrayContaining(['load_skill', 'find_items', 'get_item', 'count_items', 'find_event', 'my_actions_today']));
     expect(names.filter(name => name.startsWith('propose_'))).toEqual([]);
     const system = body.system;
     for (const { id } of skillIndex({ role: 'owner' })) expect(system).toContain(id);

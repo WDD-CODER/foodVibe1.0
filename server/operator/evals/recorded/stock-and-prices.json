@@ -1,0 +1,360 @@
+{
+  "skill": "stock-and-prices",
+  "source": "scripted",
+  "cases": {
+    "stock-of-a-product#1": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "stock-and-prices"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "resolve_item",
+            "args": {
+              "type": "products",
+              "name": "בצל יבש"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "stock_status",
+            "args": {
+              "productId": "eval_prod_onion"
+            }
+          }
+        ]
+      },
+      {
+        "text": "2"
+      }
+    ],
+    "stock-of-a-product#2": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "stock-and-prices"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "resolve_item",
+            "args": {
+              "type": "products",
+              "name": "בצל יבש"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "stock_status",
+            "args": {
+              "productId": "eval_prod_onion"
+            }
+          }
+        ]
+      },
+      {
+        "text": "2"
+      }
+    ],
+    "stock-of-a-product#3": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "stock-and-prices"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "resolve_item",
+            "args": {
+              "type": "products",
+              "name": "בצל יבש"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "stock_status",
+            "args": {
+              "productId": "eval_prod_onion"
+            }
+          }
+        ]
+      },
+      {
+        "text": "2"
+      }
+    ],
+    "under-minimum#1": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "stock-and-prices"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "stock_status",
+            "args": {}
+          }
+        ]
+      },
+      {
+        "text": "בצל"
+      }
+    ],
+    "under-minimum#2": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "stock-and-prices"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "stock_status",
+            "args": {}
+          }
+        ]
+      },
+      {
+        "text": "בצל"
+      }
+    ],
+    "under-minimum#3": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "stock-and-prices"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "stock_status",
+            "args": {}
+          }
+        ]
+      },
+      {
+        "text": "בצל"
+      }
+    ],
+    "price-of-a-product#1": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "stock-and-prices"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "resolve_item",
+            "args": {
+              "type": "products",
+              "name": "עגבניות שרי"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "price_info",
+            "args": {
+              "productId": "eval_prod_cherry"
+            }
+          }
+        ]
+      },
+      {
+        "text": "14"
+      }
+    ],
+    "price-of-a-product#2": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "stock-and-prices"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "resolve_item",
+            "args": {
+              "type": "products",
+              "name": "עגבניות שרי"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "price_info",
+            "args": {
+              "productId": "eval_prod_cherry"
+            }
+          }
+        ]
+      },
+      {
+        "text": "14"
+      }
+    ],
+    "price-of-a-product#3": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "stock-and-prices"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "resolve_item",
+            "args": {
+              "type": "products",
+              "name": "עגבניות שרי"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "price_info",
+            "args": {
+              "productId": "eval_prod_cherry"
+            }
+          }
+        ]
+      },
+      {
+        "text": "14"
+      }
+    ],
+    "dashboard-numbers#1": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "stock-and-prices"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "business_numbers",
+            "args": {}
+          }
+        ]
+      },
+      {
+        "text": "אירוע"
+      }
+    ],
+    "dashboard-numbers#2": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "stock-and-prices"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "business_numbers",
+            "args": {}
+          }
+        ]
+      },
+      {
+        "text": "אירוע"
+      }
+    ],
+    "dashboard-numbers#3": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "stock-and-prices"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "business_numbers",
+            "args": {}
+          }
+        ]
+      },
+      {
+        "text": "אירוע"
+      }
+    ]
+  }
+}

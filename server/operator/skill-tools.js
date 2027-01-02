@@ -12,7 +12,7 @@ const { resolveWeekdays, resolveKey, resolveItem } = require('./resolvers');
 
 /** What the model may call before it has loaded a skill: none of them changes anything without a card. */
 const STAGE_ONE_TOOLS = Object.freeze([
-  'load_skill', 'find_items', 'get_item', 'count_items', 'my_actions_today', 'undo_last',
+  'load_skill', 'find_items', 'get_item', 'count_items', 'find_event', 'my_actions_today', 'undo_last',
 ]);
 
 const textParameter = description => ({ type: 'string', description });
@@ -53,7 +53,7 @@ const DECLARATIONS = Object.freeze([
   },
   {
     name: 'resolve_item',
-    description: 'Gives the id of the item of one type whose name is exactly this. '
+    description: 'Gives the id and the full stored name of the item of one type with this name; match says exact or near. '
       + 'Use it to link an item to another; when it answers not_found or ambiguous, ask the member.',
     parameters: {
       type: 'object',

@@ -190,7 +190,7 @@ describe('operator write tools', () => {
     expect(typesOf('propose_create', staff)).not.toContain('suppliers');
     expect(declared[0].parameters.properties.fields.type).toBe('string');
     for (const d of declared) expect(d.description).toContain('it saves nothing');
-    expect(TOOLS.map(t => t.name)).toEqual(['find_items', 'get_item', 'count_items']);
+    expect(TOOLS.map(t => t.name).filter(name => name.startsWith('propose_'))).toEqual([]);
   });
 
   it('a supplier with delivery days becomes a JSON proposal', async () => {
@@ -398,7 +398,8 @@ describe('operator write tools', () => {
     const bodyFor = user => buildOperatorBody({ messages: [{ role: 'user', text: 'שלום' }], now: new Date(), toolsAllowed: true, user });
     const body = bodyFor(owner);
     expect(body.tools.map(d => d.name)).toEqual([
-      'find_items', 'get_item', 'count_items', 'propose_create', 'propose_update', 'propose_trash', 'propose_restore',
+      'find_items', 'get_item', 'count_items', 'find_event', 'event_facts', 'stock_status', 'price_info',
+      'business_numbers', 'propose_create', 'propose_update', 'propose_trash', 'propose_restore',
       'undo_last', 'my_actions_today', 'load_skill', 'resolve_key', 'resolve_weekdays', 'resolve_item', 'propose_action',
       'find_conversations', 'show_link',
     ]);

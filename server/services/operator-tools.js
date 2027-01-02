@@ -1,16 +1,18 @@
 'use strict';
 /**
- * Plan 1006: the operator assistant's tool registry. Three tools, all reading, each through the app's own API
+ * Plan 1006: the operator assistant's tool registry. Reading tools only (plan 1056 adds `operator-lookups.js`), each through the app's own API
  * (`ctx.api.get`). The model's arguments are untrusted: each is checked by its schema before any call.
  * Plan 1011: the types, name fields and row fields come from the registry, and the policy says if reading is on (R1).
  * Logs carry tool names, types, statuses, counts and durations only.
  */
 const {
-  OPERATOR_READ_TYPES, OPERATOR_FIND_MAX, OPERATOR_RESULT_MAX_CHARS,
+  OPERATOR_READ_TYPES, OPERATOR_FIND_MAX, OPERATOR_RESULT_MAX_CHARS, OPERATOR_FACTS_MAX_CHARS,
   findItemsArgsSchema, getItemArgsSchema, countItemsArgsSchema,
 } = require('../generated/schemas/ai-operator.schema');
 const { entityInfo, summaryFields, searchFields } = require('../operator/registry');
 const defaultPolicy = require('../operator/policy');
+const { dayOf, valueAt } = require('./operator-days');
+const { lookupTools, withClientNames } = require('./operator-lookups');
 
 const FIND_DEFAULT = 10;
 
@@ -41,16 +43,52 @@ function rowOf(type, doc) {
   return row;
 }
 
-async function findItems({ type, text, limit = FIND_DEFAULT }, api) {
-  const { status, docs, failed } = await readList(api, type);
+async function findItems(args, api, ctx) {
+  const { type, text, limit = FIND_DEFAULT, from, to, order, status: wantedStatus, trash } = args;
+  const info = entityInfo(type);
+  const dated = from !== undefined || to !== undefined || order !== undefined;
+  if (dated && !info.dateField) return { status: null, result: { error: 'no_date' } };
+  if (wantedStatus !== undefined && !info.statusField) return { status: null, result: { error: 'no_status' } };
+  if (trash) {
+    const allowed = ctx.policy.decideAction('R6', ctx.role);
+    if (!allowed.ok) return { status: null, result: { error: allowed.error, ...(allowed.page && { page: allowed.page }) } };
+    if (!info.softDelete) return { status: null, result: { error: 'no_trash' } };
+  }
+  const { status, docs, failed } = await (trash ? readTrash : readList)(api, type);
   if (failed) return { status, result: failed };
-  const field = entityInfo(type).nameField;
+  const field = info.nameField;
   const nameOf = doc => String((field && doc[field]) ?? '');
   const wanted = (text ?? '').toLowerCase();
-  const matched = docs
+  // An event may hold only its client's id, and is still found by his name.
+  const known = type === 'menuEvents' && wanted ? await withClientNames(api, docs, readList) : docs;
+  let matched = known
     .filter(doc => !wanted || searchFields(type).some(one => String(doc[one] ?? '').toLowerCase().includes(wanted)))
     .sort((a, b) => nameOf(a).localeCompare(nameOf(b), 'he'));
-  return { status, result: { items: matched.slice(0, limit).map(doc => rowOf(type, doc)), matched: matched.length } };
+  // A cancelled waste entry did not happen.
+  if (dated || wantedStatus !== undefined) matched = matched.filter(doc => doc.voidedAt === undefined);
+  if (wantedStatus !== undefined) matched = matched.filter(doc => doc[info.statusField] === wantedStatus);
+
+  const dayOfDoc = doc => dayOf(valueAt(doc, info.dateField));
+  let withoutDate = 0;
+  if (dated) {
+    const found = matched.filter(doc => dayOfDoc(doc) !== null);
+    withoutDate = matched.length - found.length;
+    matched = found.filter(doc => (from === undefined || dayOfDoc(doc) >= from) && (to === undefined || dayOfDoc(doc) <= to));
+    const turn = order === 'newest' ? -1 : 1;
+    // A stable sort: items of one day stay in the order of their names.
+    if (order) matched = matched.sort((a, b) => turn * dayOfDoc(a).localeCompare(dayOfDoc(b)));
+  }
+
+  const row = doc => ({
+    ...rowOf(type, doc),
+    ...(dated && { date: dayOfDoc(doc) }),
+    ...((dated || wantedStatus !== undefined) && info.statusField && doc[info.statusField] !== undefined
+      && { status: doc[info.statusField] }),
+  });
+  return {
+    status,
+    result: { items: matched.slice(0, limit).map(row), matched: matched.length, ...(dated && { withoutDate }) },
+  };
 }
 
 async function getItem({ type, id }, api) {
@@ -81,13 +119,18 @@ const TOOLS = Object.freeze([
   {
     name: 'find_items',
     description: 'Returns short rows (id, name and a few fields) of the items of one type whose name contains the text, and how many matched; an event is found by the name of its client too. '
-      + 'Use it to find out whether an item exists or to get its id.',
+      + 'Use it to find out whether an item exists or to get its id. It can search by dates, by status and in the Trash.',
     parameters: {
       type: 'object',
       properties: {
         type: typeParameter,
         text: { type: 'string', description: 'Part of the name of the item, as it would be stored; for an event, or of its client. Leave out to list all.' },
         limit: { type: 'integer', description: 'How many rows to return, 1 to ' + OPERATOR_FIND_MAX + '. ' + FIND_DEFAULT + ' when left out.' },
+        from: { type: 'string', description: 'First day, YYYY-MM-DD, for types that have a date.' },
+        to: { type: 'string', description: 'Last day, YYYY-MM-DD.' },
+        order: { type: 'string', enum: ['newest', 'oldest'], description: 'Sort by date.' },
+        status: { type: 'string', description: 'Only this status (for events: the stage), as it is stored.' },
+        trash: { type: 'boolean', description: 'true to look in the Trash instead of the live items.' },
       },
       required: ['type'],
     },
@@ -120,14 +163,19 @@ const TOOLS = Object.freeze([
     argsSchema: countItemsArgsSchema,
     run: countItems,
   },
+  ...lookupTools({ readList, apiError, factsMaxChars: OPERATOR_FACTS_MAX_CHARS }),
 ]);
 
-/** Drops whole rows from the end of `items` until the JSON of the result fits. */
-function capResult(result) {
-  if (!Array.isArray(result.items) || JSON.stringify(result).length <= OPERATOR_RESULT_MAX_CHARS) return result;
-  const items = [...result.items];
+/**
+ * Skips the first `offset` rows of `items`, then drops whole rows from the end until the JSON of the result fits.
+ * `leftOut` counts what comes after the rows shown.
+ */
+function capResult(result, max = OPERATOR_RESULT_MAX_CHARS, offset = 0) {
+  if (!Array.isArray(result.items)) return result;
+  const items = result.items.slice(offset);
+  if (JSON.stringify({ ...result, items }).length <= max) return { ...result, items };
   let leftOut = 0;
-  while (items.length > 0 && JSON.stringify({ ...result, items, leftOut }).length > OPERATOR_RESULT_MAX_CHARS) {
+  while (items.length > 0 && JSON.stringify({ ...result, items, leftOut }).length > max) {
     items.pop();
     leftOut += 1;
   }
@@ -135,7 +183,7 @@ function capResult(result) {
 }
 
 /** Runs one tool call of the model. A bad call or a refused read does not throw: the answer says `error`. */
-async function runTool(name, args, { api, log, user, policy = defaultPolicy }) {
+async function runTool(name, args, { api, log, user, policy = defaultPolicy, now = new Date() }) {
   const started = Date.now();
   const tool = TOOLS.find(t => t.name === name);
   // The name and the type come from the model: only known ones reach the log.
@@ -159,12 +207,21 @@ async function runTool(name, args, { api, log, user, policy = defaultPolicy }) {
 
   if (!tool) return finish({ error: 'unknown_tool' });
   // A caller with no role reads as the narrowest one; the API decides what he may see.
-  const allowed = policy.decide({ entity: null, kind: 'read', role: user?.businessRole ?? 'staff' });
+  const role = user?.businessRole ?? 'staff';
+  const allowed = policy.decide({ entity: null, kind: 'read', role });
   if (!allowed.ok) return finish({ error: allowed.error, ...(allowed.page && { page: allowed.page }) });
+  // Plan 1056: a lookup also has a policy row of its own.
+  if (tool.action) {
+    const own = policy.decideAction(tool.action, role);
+    if (!own.ok) {
+      const money = own.error === 'forbidden' && policy.policyFor(tool.action)?.money;
+      return finish({ error: money ? 'money_forbidden' : own.error, ...(own.page && { page: own.page }) });
+    }
+  }
   const parsed = tool.argsSchema.safeParse(args ?? {});
   if (!parsed.success) return finish({ error: 'bad_args' });
-  const { status, result } = await tool.run(parsed.data, api);
-  return finish(capResult(result), status);
+  const { status, result } = await tool.run(parsed.data, api, { policy, role, now });
+  return finish(capResult(result, tool.maxChars, parsed.data.offset), status);
 }
 
 /** The tool declarations of the registry. */

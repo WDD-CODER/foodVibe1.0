@@ -28,6 +28,17 @@ const NAME_FIELD = Object.freeze({
   purchaseOrders: 'supplierName',
 });
 
+/** Plan 1056: the field that says when an item of a type happened or is due: a day text or a time, read from the schemas. */
+const DATE_FIELD = Object.freeze({
+  menuEvents: 'eventDate', purchaseOrders: 'deliveryDate', goodsReceipts: 'receivedAt', wasteEntries: 'wastedAt',
+  bookings: 'date', invoices: 'invoiceDate', stockCounts: 'countedAt', requests: 'wanted.date',
+});
+
+/** Plan 1056: the field that says where an item of a type stands. */
+const STATUS_FIELD = Object.freeze({
+  menuEvents: 'stage', purchaseOrders: 'status', bookings: 'status', stockCounts: 'status', requests: 'status',
+});
+
 /** What `find_items` shows of an item; any other type shows its id and its name. */
 const SUMMARY_FIELDS = Object.freeze({
   products: ['_id', 'nameHebrew', 'baseUnit'],
@@ -201,6 +212,8 @@ function entityInfo(type) {
     ownerOnly: OWNER_ONLY_TYPES.has(type),
     module: MODULE_OF_TYPE[type] ?? null,
     nameField: NAME_FIELD[type] ?? ['nameHebrew', 'name', 'key'].find(name => fields[name]) ?? null,
+    dateField: DATE_FIELD[type] ?? null,
+    statusField: STATUS_FIELD[type] ?? null,
     fields,
   });
   infoCache.set(type, info);

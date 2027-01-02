@@ -377,7 +377,7 @@ describe('POST /api/v1/ai/operator/undo', () => {
       expect(fs.readFileSync(path.join(__dirname, '..', file), 'utf8')).not.toContain('operator-write-api');
     }
     await turnCalling(memberOf('uTools'), 'undo_last');
-    const reading = ['load_skill', 'find_items', 'get_item', 'count_items', 'my_actions_today'];
+    const reading = ['load_skill', 'find_items', 'get_item', 'count_items', 'find_event', 'my_actions_today'];
     const others = declared().filter(name => !reading.includes(name) && !name.startsWith('propose_'));
     expect(others).toEqual(['undo_last']);
   });

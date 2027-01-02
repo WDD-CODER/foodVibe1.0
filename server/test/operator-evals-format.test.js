@@ -58,16 +58,16 @@ const run = (given, calls, extra = {}) => check.checkCase({
 });
 
 describe('plan 1015: eval files', () => {
-  it('reads the six eval files', () => {
+  it('reads the eight eval files', () => {
     const files = format.loadEvalFiles();
     expect(files.map(file => file.skill).sort())
-      .toEqual(['clients', 'events-intake', 'products', 'reads', 'suppliers', 'waste']);
+      .toEqual(['clients', 'events-intake', 'products', 'reads', 'reads', 'stock-and-prices', 'suppliers', 'waste']);
     const { skillIndex } = require('../operator/skills');
     const known = skillIndex({ role: 'owner' }).map(skill => skill.id);
     const ids = files.flatMap(file => file.cases.map(one => one.id));
     expect(new Set(ids).size).toBe(ids.length);
     for (const file of files) {
-      expect(file.fixture).toBe('base');
+      expect(file.fixture).toBe(file.fileName === 'reads-today.yaml' ? 'today' : 'base');
       expect(known).toContain(file.skill);
       expect(file.cases.length).toBeGreaterThanOrEqual(2);
       for (const one of file.cases) {

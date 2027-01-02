@@ -2,10 +2,23 @@
 /**
  * Plan 1015: one small made-up business for the scenario evals. Fixed ids and times, so a request to the model is the
  * same on every run. The documents follow the entity schemas; nothing here is real data.
+ * Plan 1056: its events, orders and stock are dated by days from today, so "the last event" stays true.
  */
 const AT = Date.UTC(2026, 0, 1);
+const DAY_MS = 86400000;
+const ISRAEL_DAY = new Intl.DateTimeFormat('en-CA', {
+  timeZone: 'Asia/Jerusalem', year: 'numeric', month: '2-digit', day: '2-digit',
+});
 
-function base(businessId, userId) {
+/** The moment `days` from now, and its day in Israel. */
+const momentFrom = (now, days) => now.getTime() + days * DAY_MS;
+const dayFrom = (now, days) => ISRAEL_DAY.format(momentFrom(now, days));
+
+/** An event of the past, one day with one event and an older day with two. */
+const LAST_EVENT_DAYS = -7;
+const OLDER_EVENT_DAYS = -30;
+
+function base(businessId, userId, now) {
   const doc = (_id, fields) => ({
     _id, schemaVersion: 2, businessId, userId, createdBy: userId, createdAt: AT, updatedAt: AT, ...fields,
   });
@@ -24,6 +37,9 @@ function base(businessId, userId) {
     minStockLevel: 0, expiryDaysDefault: 0, ...extra,
   });
   const term = (_id, kind, key, sortOrder, extra = {}) => doc(_id, { kind, key, sortOrder, ...extra });
+  const pastEvent = (_id, name, days, clientName, guestCount) => doc(_id, {
+    name, eventType: 'חתונה', eventDate: dayFrom(now, days), servingType: 'בופה', guestCount, sections: [], clientName,
+  });
 
   return {
     businesses: [{
@@ -38,7 +54,9 @@ function base(businessId, userId) {
       client('eval_cli_levi', 'משפחת לוי', '052-333-4455'),
     ],
     products: [
-      product('eval_prod_cherry', 'עגבניות שרי', 'kg', { categories: ['vegetables'] }),
+      product('eval_prod_cherry', 'עגבניות שרי', 'kg', {
+        categories: ['vegetables'], sources: [{ supplierId: 'eval_sup_valley', price: 14 }],
+      }),
       product('eval_prod_onion', 'בצל יבש', 'kg', { categories: ['vegetables'], minStockLevel: 4 }),
       product('eval_prod_lemon', 'לימון', 'unit', { categories: ['fruits'] }),
     ],
@@ -55,16 +73,53 @@ function base(businessId, userId) {
     menuEvents: [doc('eval_evt_feb', {
       name: 'בר מצווה - אבי כהן', eventType: 'בר מצווה', eventDate: '2027-02-10', servingType: 'בופה', guestCount: 60,
       sections: [],
+    }),
+    pastEvent('eval_evt_last', 'חתונה - רונית לוי', LAST_EVENT_DAYS, 'רונית לוי', 120),
+    pastEvent('eval_evt_older_a', 'ברית - משפחת לוי', OLDER_EVENT_DAYS, 'משפחת לוי', 40),
+    pastEvent('eval_evt_older_b', 'שבע ברכות - משפחת לוי', OLDER_EVENT_DAYS, 'משפחת לוי', 30),
+    ],
+    purchaseOrders: [doc('eval_po_last', {
+      supplierId: 'eval_sup_valley', supplierName: 'ירקות העמק', eventIds: ['eval_evt_last'], source: 'event',
+      status: 'received', deliveryDate: dayFrom(now, LAST_EVENT_DAYS - 1), sendCount: 1,
+      lines: [{ productId: 'eval_prod_onion', name: 'בצל יבש', unit: 'kg', buyQty: 10 }],
     })],
+    goodsReceipts: [doc('eval_receipt_last', {
+      supplierId: 'eval_sup_valley', orderId: 'eval_po_last', receivedAt: momentFrom(now, LAST_EVENT_DAYS - 1),
+      receivedBy: 'בדיקה', closedOrder: true,
+      lines: [{
+        lineIndex: 0, productId: 'eval_prod_onion', name: 'בצל יבש', unit: 'kg', orderedQty: 10, receivedQty: 10,
+        rejectedQty: 1, outcome: 'damaged', baseQuantity: 10,
+      }],
+    })],
+    stockCounts: [doc('eval_count_last', {
+      countedAt: momentFrom(now, -3), status: 'final', source: 'manual', finalAt: momentFrom(now, -3), finalBy: userId,
+      lines: [{ productId: 'eval_prod_onion', quantity: 3, unit: 'kg', baseQuantity: 3 }],
+    })],
+    stockMovements: [doc('eval_move_waste', {
+      productId: 'eval_prod_onion', kind: 'waste', quantity: -1, at: momentFrom(now, -1),
+    })],
+    priceHistory: [{
+      _id: 'eval_price_cherry', businessId, productId: 'eval_prod_cherry', supplierId: 'eval_sup_valley', price: 14,
+      prevPrice: 12, changePct: 16.7, at: momentFrom(now, -5), by: userId, source: 'manual',
+    }],
   };
 }
 
-const FIXTURES = Object.freeze({ base });
+/** Plan 1056: the same business on a day with an event, so "the last event" has a second reading. */
+function today(businessId, userId, now) {
+  const docs = base(businessId, userId, now);
+  docs.menuEvents.push({
+    ...docs.menuEvents[1], _id: 'eval_evt_today', name: 'אירוע חברה - רונית לוי', eventDate: dayFrom(now, 0),
+  });
+  return docs;
+}
 
-/** @returns the documents of fixture `name` by collection, a new copy on every call. */
-function buildFixture(name, { businessId, userId }) {
+const FIXTURES = Object.freeze({ base, today });
+
+/** @returns the documents of fixture `name` by collection, a new copy on every call, dated from `now`. */
+function buildFixture(name, { businessId, userId, now = new Date() }) {
   if (!Object.hasOwn(FIXTURES, name)) throw new Error(`unknown fixture ${name}`);
-  return FIXTURES[name](businessId, userId);
+  return FIXTURES[name](businessId, userId, now);
 }
 
 module.exports = { buildFixture };

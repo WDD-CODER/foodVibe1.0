@@ -104,7 +104,7 @@ cases:
     expectData:
       - collection: menuEvents
         where: {}
-        count: 1
+        count: 4
     confirm: false
 
   - id: event-unknown-client
@@ -117,7 +117,7 @@ cases:
     expectData:
       - collection: menuEvents
         where: {}
-        count: 1
+        count: 4
     confirm: false
 
   - id: event-deposit-paid

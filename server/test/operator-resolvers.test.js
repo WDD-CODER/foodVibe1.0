@@ -1,6 +1,6 @@
 'use strict';
 /** Plan 1013: the resolvers of the operator assistant, with fake callers that can only read. */
-const { resolveWeekdays, resolveKey, resolveItem } = require('../operator/resolvers');
+const { resolveWeekdays, resolveKey, resolveItem, matchItem } = require('../operator/resolvers');
 const { skillDeclarations } = require('../operator/skill-tools');
 
 const owner = { businessRole: 'owner' };
@@ -80,8 +80,8 @@ describe('operator resolvers', () => {
     ]);
     const api = apiOf({ '/data/suppliers': list, '/data/clients': ok([{ _id: 'c1', name: 'Dana Levi' }]) });
     expect(await resolveItem({ type: 'suppliers', name: ' ירקות הגליל ' }, { api }))
-      .toEqual({ id: 's1', name: 'ירקות הגליל' });
-    expect(await resolveItem({ type: 'clients', name: 'dana levi' }, { api })).toEqual({ id: 'c1', name: 'Dana Levi' });
+      .toEqual({ id: 's1', name: 'ירקות הגליל', match: 'exact' });
+    expect(await resolveItem({ type: 'clients', name: 'dana levi' }, { api })).toEqual({ id: 'c1', name: 'Dana Levi', match: 'exact' });
     expect(await resolveItem({ type: 'suppliers', name: 'משק' }, { api })).toEqual({
       error: 'ambiguous', candidates: [{ id: 's2', name: 'משק' }, { id: 's3', name: 'משק ' }],
     });
@@ -99,5 +99,40 @@ describe('operator resolvers', () => {
     expect(Object.keys(apiOf())).toEqual(['get']);
     expect(skillDeclarations().map(d => d.name))
       .toEqual(['load_skill', 'resolve_key', 'resolve_weekdays', 'resolve_item']);
+  });
+});
+
+describe('plan 1056: near names', () => {
+  const listOf = (...names) => names.map((nameHebrew, at) => ({ _id: 'p' + at, nameHebrew }));
+  const match = (name, ...names) => matchItem(listOf(...names), name, 'nameHebrew');
+  const near = (id, name) => ({ id, name, match: 'near' });
+
+  it('finds the singular, the plural and the other spelling', () => {
+    expect(match('עגבניה', 'עגבניות', 'מלח')).toEqual(near('p0', 'עגבניות'));
+    expect(match('עגבניות', 'עגבנייה')).toEqual(near('p0', 'עגבנייה'));
+    expect(match('לימון', 'לימונים')).toEqual(near('p0', 'לימונים'));
+    expect(match('ביצים', 'ביצה')).toEqual(near('p0', 'ביצה'));
+    expect(match('חנויות', 'חנות')).toEqual(near('p0', 'חנות'));
+  });
+
+  it('a leading ה is set aside, and an equal name still wins', () => {
+    expect(match('הלימון', 'לימון')).toEqual(near('p0', 'לימון'));
+    expect(match('לימון', 'לימונים', 'לימון')).toEqual({ id: 'p1', name: 'לימון', match: 'exact' });
+  });
+
+  it('never picks one of two onions', () => {
+    expect(match('הבצל', 'בצל יבש', 'בצל ירוק')).toEqual({ error: 'not_found', near: ['בצל יבש', 'בצל ירוק'] });
+  });
+
+  it('one letter apart is a match only when it is one item', () => {
+    expect(match('פטרוזליה', 'פטרוזיליה')).toEqual(near('p0', 'פטרוזיליה'));
+    expect(match('חלבה', 'חלבו', 'חלבי')).toEqual({
+      error: 'ambiguous', candidates: [{ id: 'p0', name: 'חלבו' }, { id: 'p1', name: 'חלבי' }],
+    });
+  });
+
+  it('a word of three letters is never matched by distance', () => {
+    expect(match('קמח', 'קמה')).toEqual({ error: 'not_found', near: [] });
+    expect(match('בצל', 'בצלי')).toMatchObject({ error: 'not_found' });
   });
 });

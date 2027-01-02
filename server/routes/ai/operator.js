@@ -7,6 +7,7 @@
 // /undo also takes the id of the step the button stands next to.
 // Plan 1018: a turn may carry one photo, sent to a vision model in every round; it is never stored or logged.
 // Plan 1026: a turn the fallback AI provider answered carries its name, `fallbackProvider`.
+// Plan 1056: a turn may name the page's open item; it is read with the member's token and never stored.
 // ai.js requires this file before it sets its own module.exports, so respondFromAiFailure, usageOf and
 // requestedModel are read with require('../ai') INSIDE the handler, never at the top of this file.
 const { Router } = require('express');
@@ -23,6 +24,7 @@ const actionLog = require('../../operator/action-log');
 const { decoratePlan } = require('../../operator/proposal-view');
 const { turnLinks } = require('../../services/operator-action-tools');
 const { runOperatorTurn } = require('../../services/operator-turn');
+const { readOpenPage } = require('../../services/operator-lookups');
 const { operatorModelTimeoutMs } = require('../../services/operator-model-config');
 const { newId } = require('../../utils/id');
 const {
@@ -97,12 +99,14 @@ router.post('/turn', gate, verifyToken, operatorLimiter, async (req, res) => {
     return askOperatorModel(req, request, { image, pinned });
   };
   const api = createApiCaller({ baseUrl: defaultBaseUrl(), authorization: req.headers.authorization, requestId: req.id });
-  const { image, lastStepId } = parsed.data;
+  const { image, lastStepId, page } = parsed.data;
   try {
     // Plan 1055: what the member just saved, from the server's own log; an unknown id adds nothing.
     const saved = lastStepId
       ? await actionLog.stepsOfPlan({ user: req.user, proposalId: lastStepId, log: req.log })
       : [];
+    // Plan 1056: the item open on the member's screen, as far as he may read it.
+    const openItem = await readOpenPage(page, api);
     const turn = await runOperatorTurn({
       messages: parsed.data.messages,
       image,
@@ -112,6 +116,7 @@ router.post('/turn', gate, verifyToken, operatorLimiter, async (req, res) => {
       log: req.log,
       user: req.user,
       saved,
+      openItem,
     });
     if (!turn.ok) {
       if (turn.failure.kind === 'empty_answer') return res.status(502).json({ error: 'EMPTY_ANSWER', code: 'ai_error' });

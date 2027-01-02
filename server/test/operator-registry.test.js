@@ -40,3 +40,21 @@ describe('operator registry', () => {
     expect(writeApi.post.mock.calls[0][1]).toMatchObject({ minStockLevel: 5, expiryDaysDefault: 0, yieldFactor: 1 });
   });
 });
+
+describe('plan 1056: the date and status field of each type', () => {
+  const { entityInfo: info, readableTypes } = require('../operator/registry');
+
+  it('names a field the schema of the type has', () => {
+    const dated = readableTypes().filter(type => info(type)?.dateField);
+    expect(dated.sort()).toEqual([
+      'bookings', 'goodsReceipts', 'invoices', 'menuEvents', 'purchaseOrders', 'requests', 'stockCounts', 'wasteEntries',
+    ]);
+    for (const type of dated) {
+      expect(info(type).fields).toHaveProperty([info(type).dateField.split('.')[0]]);
+    }
+    for (const type of readableTypes().filter(one => info(one)?.statusField)) {
+      expect(info(type).fields).toHaveProperty([info(type).statusField]);
+    }
+    expect(info('products')).toMatchObject({ dateField: null, statusField: null });
+  });
+});

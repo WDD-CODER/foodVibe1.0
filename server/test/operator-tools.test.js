@@ -27,10 +27,12 @@ describe('operator tools', () => {
     expect(ctx.api.get).not.toHaveBeenCalled();
   });
 
-  it('declares three tools with the closed set of types', () => {
-    expect(declarations().map(d => d.name)).toEqual(['find_items', 'get_item', 'count_items']);
-    expect(TOOLS).toHaveLength(3);
-    for (const d of declarations()) {
+  it('declares the reading tools and the lookups, the types as a closed set', () => {
+    expect(declarations().map(d => d.name)).toEqual([
+      'find_items', 'get_item', 'count_items', 'find_event', 'event_facts', 'stock_status', 'price_info', 'business_numbers',
+    ]);
+    expect(TOOLS).toHaveLength(8);
+    for (const d of declarations().slice(0, 3)) {
       expect(Object.keys(d)).toEqual(['name', 'description', 'parameters']);
       expect(d.parameters.properties.type.enum).toEqual([...OPERATOR_READ_TYPES]);
     }
@@ -134,5 +136,59 @@ describe('operator tools', () => {
     expect(fields.event).toBe('operator.tool.ok');
     await runTool('מלח', { type: 'מלח' }, ctx);
     expect(ctx.log.warn.mock.calls[0][0]).toMatchObject({ event: 'operator.tool.failed', tool: 'unknown', type: null });
+  });
+});
+
+describe('plan 1056: find_items by date, status and in the Trash', () => {
+  const EVENTS = [
+    { _id: 'e1', name: 'א', eventDate: '2027-02-28', stage: 'finished' },
+    { _id: 'e2', name: 'ב', eventDate: '2027-03-01' },
+    { _id: 'e3', name: 'ג' },
+  ];
+  const find = (args, body = EVENTS) => runTool('find_items', args, setup({ status: 200, body }));
+  const ids = result => result.items.map(row => row._id);
+
+  it('keeps the days of a period and counts what has no date', async () => {
+    const result = await find({ type: 'menuEvents', from: '2027-03-01', to: '2027-03-31' });
+    expect(ids(result)).toEqual(['e2']);
+    expect(result).toMatchObject({ matched: 1, withoutDate: 1 });
+    expect(ids(await find({ type: 'menuEvents', order: 'newest' }))).toEqual(['e2', 'e1']);
+    expect(ids(await find({ type: 'menuEvents', order: 'oldest' }))).toEqual(['e1', 'e2']);
+    expect(ids(await find({ type: 'menuEvents', status: 'finished' }))).toEqual(['e1']);
+  });
+
+  it('a time at the edge of a month belongs to its day in Israel', async () => {
+    // 23:30 on 28 February and 00:30 on 1 March in Israel (UTC+2).
+    const entries = [
+      { _id: 'w1', wastedAt: Date.parse('2027-02-28T21:30:00Z') },
+      { _id: 'w2', wastedAt: Date.parse('2027-02-28T22:30:00Z') },
+      { _id: 'w3', wastedAt: Date.parse('2027-03-02T10:00:00Z'), voidedAt: 1 },
+    ];
+    const result = await find({ type: 'wasteEntries', from: '2027-03-01' }, entries);
+    expect(result.items).toEqual([{ _id: 'w2', date: '2027-03-01' }]);
+  });
+
+  it('refuses a date or a status for a type without one', async () => {
+    expect(await find({ type: 'products', order: 'newest' })).toEqual({ error: 'no_date' });
+    expect(await find({ type: 'goodsReceipts', status: 'sent' })).toEqual({ error: 'no_status' });
+  });
+
+  it('without the new arguments it answers as before', async () => {
+    const result = await find({ type: 'menuEvents' });
+    expect(result).toEqual({
+      items: [
+        { _id: 'e1', name: 'א', eventDate: '2027-02-28' }, { _id: 'e2', name: 'ב', eventDate: '2027-03-01' },
+        { _id: 'e3', name: 'ג' },
+      ],
+      matched: 3,
+    });
+  });
+
+  it('reads the Trash', async () => {
+    const ctx = setup({ status: 200, body: [{ _id: 'p9', nameHebrew: 'ישן', baseUnit: 'kg' }] });
+    const result = await runTool('find_items', { type: 'products', trash: true }, ctx);
+    expect(ctx.api.get).toHaveBeenCalledWith('/data/products/trash');
+    expect(result.matched).toBe(1);
+    expect(await find({ type: 'purchaseOrders', trash: true })).toEqual({ error: 'no_trash' });
   });
 });

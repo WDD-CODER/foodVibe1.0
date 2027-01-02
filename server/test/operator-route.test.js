@@ -317,3 +317,32 @@ describe('plan 1055: a turn holds one job', () => {
     expect((await send(1, { lastStepId: 'x' })).status).toBe(400);
   });
 });
+
+describe('plan 1056: the open page', () => {
+  const send = (businessId, page) => request(app).post('/api/v1/ai/operator/turn')
+    .set('Authorization', `Bearer ${signTestToken({ userId: `op${++userSeq}`, businessId, businessRole: 'owner' })}`)
+    .send({ messages: [{ role: 'user', text: 'כמה יש ממנו?' }], page });
+  const system = () => sent.at(-1).system_instruction.parts[0].text;
+
+  it('tells the model which product is open', async () => {
+    await seedProduct('bPage');
+    queue = [modelText('כן')];
+    expect((await send('bPage', { route: 'product', id: 'prod1' })).status).toBe(200);
+    expect(system()).toContain('looking at this item now');
+    expect(system()).toContain('{"type":"products","id":"prod1","name":"עגבנייה"}');
+  });
+
+  it('an item of another business adds nothing', async () => {
+    await seedProduct('bOther');
+    queue = [modelText('כן')];
+    expect((await send('bPage', { route: 'product', id: 'prod1' })).status).toBe(200);
+    expect(system()).not.toContain('looking at this item now');
+    expect(system()).not.toContain('עגבנייה');
+  });
+
+  it('a page outside the list, or anything more than a route and an id, is refused', async () => {
+    const bad = [{ route: 'settings' }, { route: 'product', id: 'a?b=1' }, { route: 'product', id: 'prod1', query: 'x' }];
+    for (const page of bad) expect((await send('bPage', page)).status).toBe(400);
+    expect(sent).toHaveLength(0);
+  });
+});

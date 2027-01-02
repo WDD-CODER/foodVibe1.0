@@ -1,5 +1,6 @@
 import { computed, effect, inject, Injectable, signal, untracked } from '@angular/core'
 import { HttpErrorResponse } from '@angular/common/http'
+import { Router } from '@angular/router'
 import {
   OPERATOR_JOB_IDLE_MS,
   OPERATOR_MAX_MESSAGES,
@@ -7,6 +8,7 @@ import {
   type OperatorConfirmError,
   type OperatorConfirmFailure,
   type OperatorImage,
+  type OperatorPage,
   type OperatorPlan,
   type OperatorTurnLink,
   type OperatorTurnResponse
@@ -91,6 +93,26 @@ const RECORD_PAGES: Readonly<Record<string, { labelKey: string; page: string }>>
   menuEvents: { labelKey: 'menu_library', page: '/menu-library' }
 }
 
+/** Plan 1056: the addresses whose open item a turn names; a recipe page also shows dishes, the server tells which. */
+const OPEN_PAGES: readonly (readonly [RegExp, OperatorPage['route']])[] = [
+  [/^\/inventory\/(?:edit|price-history)\/([\w-]{1,64})$/, 'product'],
+  [/^\/suppliers\/edit\/([\w-]{1,64})$/, 'supplier'],
+  [/^\/clients\/([\w-]{1,64})$/, 'client'],
+  [/^\/(?:recipe-builder|cook)\/([\w-]{1,64})$/, 'recipe'],
+  [/^\/menu-intelligence\/([\w-]{1,64})$/, 'event'],
+  [/^\/receiving\/([\w-]{1,64})$/, 'order']
+]
+
+/** The route name and id of an address; the query and the rest of the address are never sent. */
+function openPageOf(url: string): OperatorPage | undefined {
+  const path = url.split(/[?#]/)[0]
+  for (const [pattern, route] of OPEN_PAGES) {
+    const id = pattern.exec(path)?.[1]
+    if (id) return { route, id }
+  }
+  return undefined
+}
+
 /** The plan of an answer; one proposal alone, or an undo card, is a plan of one step. */
 function planOf({ plan, proposal, undo }: OperatorTurnResponse): OperatorPlan | null {
   const single = proposal ?? undo
@@ -112,6 +134,7 @@ const isUndoPlan = (plan: OperatorPlan): boolean => plan.steps[0].action === 'L1
 @Injectable({ providedIn: 'root' })
 export class OperatorChatService {
   private readonly gemini_ = inject(GeminiService)
+  private readonly router_ = inject(Router)
   private readonly translation_ = inject(TranslationService)
   private readonly user_ = inject(UserService).user_
 
@@ -341,11 +364,7 @@ export class OperatorChatService {
     // A failed turn keeps the photo, so the retry sends it again.
     const photo = this.photo_
     try {
-      const answer: OperatorAnswer = await (job.lastStepId
-        ? this.gemini_.operatorTurn(history, photo ?? undefined, job.lastStepId)
-        : photo
-          ? this.gemini_.operatorTurn(history, photo)
-          : this.gemini_.operatorTurn(history))
+      const answer: OperatorAnswer = await this.ask_(history, photo ?? undefined, job.lastStepId)
       if (generation !== this.generation_) return
       if (photo && photo === this.photo_) this.detach()
       this.addLine_('assistant', answer.reply, job.id)
@@ -358,6 +377,18 @@ export class OperatorChatService {
     } finally {
       if (generation === this.generation_) this.isSending_.set(false)
     }
+  }
+
+  /** Only what there is to send is passed on: the photo, the last job's step and the open page. */
+  private ask_(
+    history: Parameters<GeminiService['operatorTurn']>[0],
+    photo: OperatorImage | undefined,
+    lastStepId: string | undefined
+  ): Promise<OperatorTurnResponse> {
+    const page = openPageOf(this.router_.url)
+    if (page) return this.gemini_.operatorTurn(history, photo, lastStepId, page)
+    if (lastStepId) return this.gemini_.operatorTurn(history, photo, lastStepId)
+    return photo ? this.gemini_.operatorTurn(history, photo) : this.gemini_.operatorTurn(history)
   }
 
   private showResult_(plan: OperatorPlan, answer: OperatorConfirmAnswer, jobId: string): void {

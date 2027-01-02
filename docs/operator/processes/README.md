@@ -36,7 +36,7 @@ Written by `node scripts/operator-coverage.mjs --write-index`; do not edit betwe
 | [P06](P06-import-a-supplier-price-list-from-pasted-text.md) | Import a supplier price list from pasted text | A Inventory and products | A4 | — | S |
 | [P07](P07-import-from-a-spreadsheet-csv-file.md) | Import from a spreadsheet/CSV file | A Inventory and products | — | — | S |
 | [P08](P08-invoice-read-a-photo-pdf-and-apply-its-prices.md) | Invoice: read a photo/PDF and apply its prices | A Inventory and products | — | — | N |
-| [P09](P09-price-history-and-price-rises.md) | Price history and price rises | A Inventory and products | R4 | — | R |
+| [P09](P09-price-history-and-price-rises.md) | Price history and price rises | A Inventory and products | R4 | [stock-and-prices](../../../server/operator/skills/stock-and-prices.md) | R |
 | [P10](P10-inventory-quality.md) | Inventory quality | A Inventory and products | R1 | [reads](../../../server/operator/skills/reads.md) | R |
 | [P11](P11-create-a-recipe-or-dish.md) | Create a recipe or dish | B Recipes and dishes | B1.recipes, B1.dishes | — | S |
 | [P12](P12-edit-a-recipe-dish-approve-mark-favourite.md) | Edit a recipe/dish; approve; mark favourite | B Recipes and dishes | B2.recipes, B2.dishes | — | S |
@@ -55,8 +55,8 @@ Written by `node scripts/operator-coverage.mjs --write-index`; do not edit betwe
 | [P25](P25-mark-a-supplier-credit-received.md) | Mark a supplier credit received | C Suppliers, ordering, purchase orders, receiving | C7 | — | N |
 | [P26](P26-count-the-stock.md) | Count the stock | D Stock counts, movements, storage areas, waste | D2, D3 | — | S |
 | [P27](P27-storage-areas.md) | Storage areas | D Stock counts, movements, storage areas, waste | D4.create, D4.update | — | S |
-| [P28](P28-log-waste.md) | Log waste | D Stock counts, movements, storage areas, waste | D1 | [waste](../../../server/operator/skills/waste.md) | S |
-| [P29](P29-stock-on-hand-movements-variance.md) | Stock on hand, movements, variance | D Stock counts, movements, storage areas, waste | R2 | — | R |
+| [P28](P28-log-waste.md) | Log waste | D Stock counts, movements, storage areas, waste | D1, D1.void | [waste](../../../server/operator/skills/waste.md) | S |
+| [P29](P29-stock-on-hand-movements-variance.md) | Stock on hand, movements, variance | D Stock counts, movements, storage areas, waste | R2 | [stock-and-prices](../../../server/operator/skills/stock-and-prices.md) | R |
 | [P30](P30-create-an-event.md) | Create an event | E Events, quotes, logistics, tables | E1 | [events-intake](../../../server/operator/skills/events-intake.md) | S |
 | [P31](P31-edit-an-event.md) | Edit an event | E Events, quotes, logistics, tables | E2 | [events-intake](../../../server/operator/skills/events-intake.md) | S |
 | [P32](P32-move-an-event-through-the-stages.md) | Move an event through the stages | E Events, quotes, logistics, tables | E3 | [events-intake](../../../server/operator/skills/events-intake.md) | S |
@@ -98,8 +98,8 @@ Written by `node scripts/operator-coverage.mjs --write-index`; do not edit betwe
 | [P68](P68-business-name-kind-staff-visible-stages-hidden-logistics-questions-baseline.md) | Business name, kind, staff-visible stages, hidden logistics questions, baseline | J Settings, business, team, taxonomy | J2 | — | S |
 | [P69](P69-team.md) | Team | J Settings, business, team, taxonomy | J2 | — | N |
 | [P70](P70-taxonomy-terms.md) | Taxonomy terms | J Settings, business, team, taxonomy | J1 | [products](../../../server/operator/skills/products.md) | S |
-| [P71](P71-notifications-ai-usage-dashboard-and-reports.md) | Notifications, AI usage, dashboard and reports | J Settings, business, team, taxonomy | R5 | — | R |
+| [P71](P71-notifications-ai-usage-dashboard-and-reports.md) | Notifications, AI usage, dashboard and reports | J Settings, business, team, taxonomy | R5 | [stock-and-prices](../../../server/operator/skills/stock-and-prices.md) | R |
 | [P72](P72-consultant-access.md) | Consultant access | J Settings, business, team, taxonomy | J2 | — | N |
-| [P73](P73-look-at-the-trash-restore-empty.md) | Look at the Trash, restore, empty | K Trash and restore | R6 | — | S |
+| [P73](P73-look-at-the-trash-restore-empty.md) | Look at the Trash, restore, empty | K Trash and restore | R6 | [reads](../../../server/operator/skills/reads.md) | S |
 | [P74](P74-ask-the-assistant-read-and-confirm-a-change.md) | Ask the assistant (read) and confirm a change | L The assistant's own process | L1, L2 | [reads](../../../server/operator/skills/reads.md) | R |
 <!-- index:end -->

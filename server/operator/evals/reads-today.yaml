@@ -1,0 +1,24 @@
+skill: reads
+fixture: today
+cases:
+  - id: last-event-with-one-today-asks
+    noSkill: true
+    say:
+      - "מה היה באירוע האחרון?"
+      - "ספר לי על האירוע האחרון שלנו"
+      - "איזה אירוע היה הכי אחרון?"
+    expectTools:
+      - name: find_event
+        args: { when: last }
+    expectReply: { $contains: "?" }
+
+  - id: todays-event
+    noSkill: true
+    say:
+      - "איזה אירוע יש לנו היום?"
+      - "מה קורה היום מבחינת אירועים?"
+      - "יש לנו אירוע היום?"
+    expectTools:
+      - name: find_event
+        args: { when: today }
+    expectReply: { $contains: "רונית" }
