@@ -59,6 +59,7 @@ docs/brain/inventory.md
 docs/workflow-kit/manifest.json
 src/app/core/services/breadcrumbs.md
 server/breadcrumbs.md
+src/app/core/services/product-name-matcher.service.spec.ts
 ```
 
 ## Read Scope
