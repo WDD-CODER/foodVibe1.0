@@ -57,7 +57,7 @@ test('1059-1: the fields of a card fit the panel and their lists open inside it'
 
     for (const field of ['op-field-unit', 'op-field-reason']) {
       await card.locator(`[data-testid="${field}"] button`).first().click()
-      const list = card.locator(`[data-testid="${field}"] [role="listbox"]`)
+      const list = card.locator(`[data-testid="${field}"] .c-dropdown__list`)
       await expect(list).toBeVisible()
       await list.scrollIntoViewIfNeeded()
       expect(await fits(list)).toBe(true)
