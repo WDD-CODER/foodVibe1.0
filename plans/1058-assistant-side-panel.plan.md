@@ -85,6 +85,9 @@ src/app/core/services/breadcrumbs.md
 src/app/core/utils/breadcrumbs.md
 server/breadcrumbs.md
 plans/mockups/1058/**
+server/test/operator-record-actions.test.js
+server/test/operator-special-tools.test.js
+src/app/core/services/product-name-matcher.service.spec.ts
 ```
 
 ## Read Scope
