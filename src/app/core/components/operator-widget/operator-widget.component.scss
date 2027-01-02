@@ -133,18 +133,11 @@
   gap: var(--space-2);
 }
 
-.op-job {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-2);
-}
-
 .op-job__line {
   justify-content: flex-start;
-
-  min-inline-size: 0;
 }
 
+.op-job__line,
 .op-job__line > span {
   min-inline-size: 0;
 }
@@ -191,7 +184,8 @@
   margin-inline-start: auto;
 }
 
-.op-step {
+.op-step,
+.op-job {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--space-2);

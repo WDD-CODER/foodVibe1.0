@@ -93,6 +93,8 @@ append the path to the scope block above and retry.
 - D1.void — family: operator-assistant — rung: 3 — why: a third row of `RECORD_ACTIONS`, with the same prepare and request contract — uses: none (server or service code, no template)
 - operatorUndoCard — family: operator-assistant — rung: 3 — why: the existing undo call of `GeminiService`, for a card instead of a step id — uses: .c-card-head, .c-form-actions, .c-btn-primary, .c-btn-ghost
 
+- .op-jobs, .op-job, .op-job__line — family: operator-assistant — rung: 3 — why: the folded line of a finished job, the widget's own list and line rules (`.op-jobs`, `.op-job`, `.op-job__line`) — uses: .c-btn-ghost, .c-ellipsis
+
 ## Adopt Check
 
 - none — why: no new dependency.
