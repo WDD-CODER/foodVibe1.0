@@ -16,7 +16,8 @@ const { wasteInputSchema } = require('../generated/schemas/waste/waste-input.sch
 const { OPERATOR_LABEL_MAX } = require('../generated/schemas/ai-operator.schema');
 const { can } = require('../utils/permissions');
 const { channelFor } = require('../services/channels');
-const { apiError } = require('../services/operator-tools');
+const { apiError, readList } = require('../services/operator-tools');
+const { eventFacts, shareOfEvent } = require('../services/operator-lookups');
 
 /** Ids of the app are UUIDs; older documents have short ones. Nothing that could change a path passes. */
 const ID_SHAPE = /^[A-Za-z0-9_-]{1,64}$/;
@@ -207,15 +208,58 @@ const SEND_ACTIONS = Object.freeze({ C5: order, 'E6.quote': quote, F5: requestAn
 
 const WASTE_COLLECTION = Object.freeze({ product: 'products', prep: 'recipes', dish: 'dishes' });
 
+/** Plan 1057: a waste entry holds an amount with its unit, or a percent of what one event received. */
+const wasteFieldsSchema = wasteInputSchema
+  .pick({ kind: true, quantity: true, unit: true, reason: true, note: true, eventId: true })
+  .partial({ quantity: true, unit: true })
+  .extend({ percent: z.number().gt(0).max(100).optional() })
+  .superRefine(({ percent, quantity, unit, eventId }, context) => {
+    if (percent === undefined) return;
+    const both = quantity !== undefined || unit !== undefined;
+    if (both || eventId === undefined) context.addIssue({ code: 'custom', path: ['percent'], message: 'percent' });
+  });
+
+/**
+ * Plan 1057: the amount behind a percent, calculated here from what the event received and never by the model.
+ * @returns `{ ok: true, fields, share }` or a refusal.
+ */
+async function amountOfShare({ api, targetId, fields: { percent, ...rest } }) {
+  // A dish or a preparation has no received amount: the member is asked for it.
+  if (rest.kind !== 'product') return no('missing_fields', { fields: ['quantity', 'unit'] });
+  const { result: facts } = await eventFacts({ eventId: rest.eventId }, api, {}, { readList, apiError });
+  if (facts.error) return no(facts.error);
+  const share = shareOfEvent({ facts, productId: targetId, percent });
+  if (share.error) return no(share.error);
+  const { amount, unit, base, source } = share;
+  const { kind, reason, note, eventId } = rest;
+  return {
+    ok: true,
+    fields: { kind, quantity: amount, unit, reason, ...(note !== undefined && { note }), eventId },
+    share: { percent, base, unit, source },
+  };
+}
+
 const waste = {
   type: 'wasteEntries',
-  required: ['kind', 'quantity', 'unit', 'reason'],
-  fieldsSchema: wasteInputSchema.pick({ kind: true, quantity: true, unit: true, reason: true, note: true }),
+  required: fields => (isMissing(fields.percent) ? ['kind', 'quantity', 'unit', 'reason'] : ['kind', 'reason']),
+  fieldsSchema: wasteFieldsSchema,
   allowed: user => can(user, 'create', { type: 'wasteEntries' }).ok,
   async prepare({ api, args: { targetId, fields }, user }) {
     if (!waste.allowed(user)) return no('forbidden');
     const { body: item, failed } = await readDoc(api, `/data/${WASTE_COLLECTION[fields.kind]}/${targetId}`);
-    return failed ?? { ok: true, fields, label: labelOf(item.nameHebrew) };
+    if (failed) return failed;
+    const label = labelOf(item.nameHebrew);
+    if (fields.percent !== undefined) {
+      const counted = await amountOfShare({ api, targetId, fields });
+      return counted.ok ? { ...counted, label } : counted;
+    }
+    // The event is read as the member before the card; the route checks it again.
+    if (fields.eventId !== undefined) {
+      if (!ID_SHAPE.test(fields.eventId)) return no('not_found');
+      const event = await readDoc(api, '/data/menuEvents/' + fields.eventId);
+      if (event.failed) return event.failed;
+    }
+    return { ok: true, fields, label };
   },
   request: ({ targetId, fields }) => ({ method: 'post', path: '/waste', body: { itemId: targetId, ...fields } }),
 };
@@ -293,7 +337,8 @@ const isMissing = value => value === undefined || value === null || value === ''
 /** The fields of a special action, checked: `{ ok: true, fields }` or `{ ok: false, error, field?, fields? }`. */
 function checkSpecialFields(action, fields) {
   const { fieldsSchema, required = [] } = SPECIAL_ACTIONS[action];
-  const missing = required.filter(key => isMissing(fields[key]));
+  const needed = typeof required === 'function' ? required(fields) : required;
+  const missing = needed.filter(key => isMissing(fields[key]));
   if (missing.length > 0) return no('missing_fields', { fields: missing });
   const parsed = fieldsSchema.safeParse(fields);
   if (parsed.success) return { ok: true, fields: parsed.data };
@@ -308,6 +353,8 @@ const AT_CONFIRM = Object.freeze({
   use_page: 'changed_since',
   already_sent: 'changed_since',
   already_voided: 'changed_since',
+  no_base_amount: 'changed_since',
+  zero_amount: 'changed_since',
   conversation_closed: 'conflict',
   test_only: 'not_live',
   bad_status: 'conflict',
@@ -330,9 +377,22 @@ async function verifySend({ api, proposal, user }) {
   return differs ? no('changed_since') : { ok: true, fresh };
 }
 
+/** Plan 1057: the share calculated again; the card's amount and base must still be what the event gives. */
+async function verifyShare({ api, proposal: { targetId, fields, share }, user }) {
+  const { quantity, unit, ...rest } = fields;
+  if (rest.eventId === undefined) return no('invalid');
+  const args = { targetId, fields: { ...rest, percent: share.percent } };
+  const fresh = await waste.prepare({ api, args, user });
+  if (!fresh.ok) return no(AT_CONFIRM[fresh.error] ?? fresh.error);
+  const same = fresh.fields.quantity === quantity && fresh.fields.unit === unit
+    && fresh.share.base === share.base && fresh.share.source === share.source;
+  return same ? { ok: true, fresh } : no('changed_since');
+}
+
 /** A record made again, now, on the item as it is: `{ ok: true, fresh }` or `{ ok: false, error }`. */
 async function verifyRecord({ api, proposal, user }) {
-  const { action, targetId, fields, baseUpdatedAt } = proposal;
+  const { action, targetId, fields, baseUpdatedAt, share } = proposal;
+  if (action === 'D1' && share) return verifyShare({ api, proposal, user });
   const fresh = await RECORD_ACTIONS[action].prepare({ api, args: { targetId, fields }, user });
   if (!fresh.ok) return no(AT_CONFIRM[fresh.error] ?? fresh.error);
   return fresh.baseUpdatedAt === baseUpdatedAt ? { ok: true, fresh } : no('changed_since');
@@ -341,6 +401,7 @@ async function verifyRecord({ api, proposal, user }) {
 const BY_CODE = Object.freeze({
   UNIT_NOT_CONVERTIBLE: 'unit_not_convertible',
   UNKNOWN_ITEM: 'not_found',
+  UNKNOWN_EVENT: 'not_found',
   STAGE_CHANGED: 'changed_since',
   WINDOW_CLOSED: 'window_closed',
   DO_NOT_CONTACT: 'do_not_contact',

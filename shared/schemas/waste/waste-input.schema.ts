@@ -30,6 +30,8 @@ export const wasteInputSchema = z.strictObject({
   reason: z.enum(WASTE_REASONS),
   station: z.string().trim().min(1).max(80).optional(),
   note: z.string().trim().max(WASTE_NOTE_MAX).optional(),
-  wastedAt: z.number().int().positive().optional()
+  wastedAt: z.number().int().positive().optional(),
+  /** Plan 1057: the event the waste came from; the server checks it and copies its name. */
+  eventId: z.string().min(1).max(64).optional()
 })
 export type WasteInput = z.infer<typeof wasteInputSchema>

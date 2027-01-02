@@ -468,6 +468,10 @@ export class WasteComponent implements OnInit {
     return this.translation_.translate(key).replace('{n}', String(n))
   }
 
+  protected eventText(entry: WasteEntry): string {
+    return this.translation_.translate('waste_event').replace('{name}', () => entry.eventName ?? '')
+  }
+
   protected loggedByText(entry: WasteEntry): string {
     return this.translation_.translate('waste_logged_by').replace('{name}', entry.createdByName)
   }

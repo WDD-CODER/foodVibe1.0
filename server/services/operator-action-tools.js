@@ -65,11 +65,12 @@ async function proposeAction(args, { api, user, policy, stepsMade, hasSend }) {
   const special = SPECIAL_ACTIONS[action];
   const prepared = await special.prepare({ api, args: { targetId, fields: checked.fields }, user });
   if (!prepared.ok) return refuse(toResult(prepared));
-  const { label, fields, preview, before, baseUpdatedAt } = prepared;
+  const { label, fields, preview, before, baseUpdatedAt, share } = prepared;
   const proposal = {
     id: newId(), action, kind: 'special', type: special.type, targetId, label, fields,
     ...(preview && { preview }),
     ...(before && { before }),
+    ...(share && { share }),
     ...(baseUpdatedAt !== undefined && { baseUpdatedAt }),
   };
   return { action, result: { proposal } };
@@ -146,7 +147,9 @@ function actionDeclarations({ policy = defaultPolicy, user } = {}) {
         action: { type: 'string', enum: on, description: 'Which action.' },
         targetId: textParameter('The _id of the item, event, order, request or conversation, as a tool returned it.'),
         fields: textParameter('The text of a JSON object. D1: {"kind": "product", "prep" or "dish", "quantity": 2, '
-          + '"unit": "kg", "reason": "spoiled"} and maybe "note"; unit and reason are keys of resolve_key. D1.void: {}. '
+          + '"unit": "kg", "reason": "spoiled"} and maybe "note" and "eventId" (the _id find_event returned); unit and '
+          + 'reason are keys of resolve_key. D1 for a share of what an event received of a product: {"kind": "product", '
+          + '"percent": 40, "eventId": "…", "reason": "spoiled"}, without quantity and unit. D1.void: {}. '
           + 'E3: {"stage": "inquiry", "quote_sent", "deposit_paid" or "not_closed"}; not_closed needs '
           + '"notClosedReason" (price, date_taken, no_reply, other) and may have "notClosedText". '
           + 'C5 and E6.quote: {}. F5: {"status": "qualified", '

@@ -100,6 +100,14 @@ router.post('/', verifyToken, async (req, res) => {
       if (baseQuantity > MAX_MOVEMENT) return res.status(400).json({ error: 'BAD_QUANTITY' })
     }
 
+    // Plan 1057: only a live event of this business; its name is copied, as the item's is.
+    let event
+    if (input.eventId !== undefined) {
+      event = await db().collection('menuEvents').findOne(
+        { _id: input.eventId, ...scopeFilter(req), ...LIVE }, { projection: { name: 1 } })
+      if (!event) return res.status(400).json({ error: 'UNKNOWN_EVENT' })
+    }
+
     const doc = stampNew(req, {
       _id: newId(), schemaVersion: 2, updatedAt: now,
       kind: input.kind, itemId: input.itemId, itemName: item.nameHebrew ?? '',
@@ -109,6 +117,7 @@ router.post('/', verifyToken, async (req, res) => {
       reason: input.reason,
       ...(input.station && { station: input.station }),
       ...(input.note && { note: input.note }),
+      ...(event && { eventId: input.eventId, eventName: event.name ?? '' }),
       wastedAt, createdByName: actorOf(req).name,
     })
     const check = checkStoredDoc(TYPE, doc)
@@ -160,16 +169,25 @@ router.post('/:id/void', verifyToken, async (req, res) => {
 /** A query value that is one whole number of milliseconds; a repeated key (an array) is not. */
 const msOf = value => (typeof value === 'string' && /^\d{1,15}$/.test(value) ? Number(value) : null)
 
-// GET /api/v1/waste?from=<ms>&to=<ms>
+/** The entries asked for: those of one event, or of a range of dates; `null` for a bad query. */
+function wantedOf({ eventId, from: fromText, to: toText }) {
+  if (eventId !== undefined) {
+    const alone = fromText === undefined && toText === undefined
+    return alone && typeof eventId === 'string' && /^[A-Za-z0-9_-]{1,64}$/.test(eventId) ? { eventId } : null
+  }
+  const from = msOf(fromText)
+  const to = msOf(toText)
+  if (from === null || to === null || to < from || to - from > MAX_RANGE_DAYS * DAY) return null
+  return { wastedAt: { $gte: from, $lte: to } }
+}
+
+// GET /api/v1/waste?from=<ms>&to=<ms>, or ?eventId=<id> (plan 1057)
 router.get('/', verifyToken, async (req, res) => {
   try {
-    const from = msOf(req.query.from)
-    const to = msOf(req.query.to)
-    if (from === null || to === null || to < from || to - from > MAX_RANGE_DAYS * DAY) {
-      return res.status(400).json({ error: 'BAD_RANGE' })
-    }
+    const wanted = wantedOf(req.query)
+    if (!wanted) return res.status(400).json({ error: 'BAD_RANGE' })
     const entries = await db().collection(TYPE)
-      .find({ ...scopeFilter(req), wastedAt: { $gte: from, $lte: to }, voidedAt: { $exists: false } })
+      .find({ ...scopeFilter(req), ...wanted, voidedAt: { $exists: false } })
       .sort({ wastedAt: -1, createdAt: -1 })
       .limit(LIST_LIMIT)
       .toArray()

@@ -13,8 +13,8 @@ const { describeForPrompt } = require('../operator/registry');
 const { skillDeclarations } = require('../operator/skill-tools');
 const { isSend } = require('../operator/special-actions');
 
-/** 1 = plan 1006, 2 = plan 1008, 3 = plan 1013, 4 = plan 1017, 5 = plan 1018, 6 = plan 1024, 7 = plan 1025, 8 = plan 1027, 9 = plan 1055, 10 = plan 1056. A later change of the prompt text adds one. */
-const OPERATOR_PROMPT_VERSION = 10;
+/** 1 = plan 1006, 2 = plan 1008, 3 = plan 1013, 4 = plan 1017, 5 = plan 1018, 6 = plan 1024, 7 = plan 1025, 8 = plan 1027, 9 = plan 1055, 10 = plan 1056, 11 = plan 1057. A later change of the prompt text adds one. */
+const OPERATOR_PROMPT_VERSION = 11;
 
 /** Plan 1055: the block of facts about the job just finished is never longer than this. */
 const FACTS_MAX_CHARS = 1200;
@@ -62,6 +62,7 @@ You cannot save anything yourself: a change is only prepared as a card, and noth
 Reading needs no skill. To add, change, move to the Trash, restore or do anything else, first call load_skill with an id from the skill list; its answer says the steps, the tools you may use and what to ask. If no skill fits, say in one sentence that you cannot do it yet.
 Which event the member means by a time (the last one, the next one, today's, a day) or by a client comes from find_event; when it answers ambiguous or alsoToday, ask which one, with the name, client and guest count of each.
 Never count, sum or compare dates or amounts yourself: say only what a tool answered, and when no tool answers it, say so.
+Never calculate an amount, a share or a sum: when the member gives a share of something ("40%", "half"), pass the percent to the tool and let the app calculate.
 When a name was matched as near and not exact, say the full stored name in your reply.
 Never guess a key, a weekday or an id: use resolve_key, resolve_weekdays and resolve_item, and when one answers unknown or ambiguous, ask the member.
 Before you prepare a card, compare what the member gave with the skill's musts and optional details. If anything is missing, ask for all of it in ONE short question, the musts and at most the three optional details the skill lists, without waiting to be asked (example: the member says 'save Avi Biton as a new supplier, phone 000001000' — you answer 'No problem — which days does he deliver? Minimum order and the e-mail for orders, if you have them.'). A must has to be answered before the card; ask again only for a must. When the musts are known and no optional detail is left to ask (all given, the one question was already asked, or the member said to go on), call the propose tool now: never answer only that you will prepare it.

@@ -286,3 +286,80 @@ describe('plan 1055: a correction of a waste entry', () => {
     expect(writeApi.post.mock.calls.map(([path]) => path)).toEqual(['/waste']);
   });
 });
+
+describe('plan 1057: a share of what an event received', () => {
+  const FEAST = { _id: 'e1', name: 'חתונה - אבי', eventDate: '2027-03-05', updatedAt: 7 };
+  const orderOf = (kg, eventIds = ['e1']) => ({
+    _id: 'o1', status: 'received', eventIds, supplierId: 's1',
+    lines: [{ productId: 'p1', name: 'עגבניות', unit: 'kg', buyQty: kg }],
+  });
+  const receiptOf = kg => ({
+    _id: 'r1', orderId: 'o1', receivedAt: 1,
+    lines: [{ lineIndex: 0, productId: 'p1', name: 'עגבניות', unit: 'kg', receivedQty: kg, rejectedQty: 0, baseQuantity: kg }],
+  });
+  const api = ({ ordered = 32, received = 30, eventIds } = {}) => apiOf({
+    '/data/products/p1': TOMATO,
+    '/data/recipes/r1': { _id: 'r1', nameHebrew: 'רוטב' },
+    '/data/menuEvents/e1': FEAST,
+    '/data/products': [{ ...TOMATO, purchaseOptions: [] }],
+    '/data/taxonomyTerms': [],
+    '/data/purchaseOrders': [orderOf(ordered, eventIds)],
+    '/data/goodsReceipts': received ? [receiptOf(received)] : [],
+  });
+  const SHARE = { kind: 'product', percent: 40, eventId: 'e1', reason: 'spoiled' };
+  const share = (fields = SHARE, options = {}) => propose('D1', 'p1', fields, { api: api(), ...options });
+
+  it('prepares the amount, and keeps the percent only beside it', async () => {
+    const { proposal } = await share();
+    expect(proposal.fields).toEqual({ kind: 'product', quantity: 12, unit: 'kg', reason: 'spoiled', eventId: 'e1' });
+    expect(proposal.share).toEqual({ percent: 40, base: 30, unit: 'kg', source: 'received' });
+    expect(operatorPlanSchema.safeParse({ planId: 'plan-0001', steps: [proposal] }).success).toBe(true);
+  });
+
+  it('takes the ordered amount when nothing was received', async () => {
+    const { proposal } = await share(SHARE, { api: api({ received: 0 }) });
+    expect(proposal.fields.quantity).toBe(12.8);
+    expect(proposal.share).toMatchObject({ base: 32, source: 'ordered' });
+  });
+
+  it('refuses both an amount and a percent, and a percent with no event', async () => {
+    expect(await share({ ...SHARE, quantity: 2 })).toEqual({ error: 'bad_args', field: 'percent' });
+    expect(await share({ ...SHARE, unit: 'kg' })).toEqual({ error: 'bad_args', field: 'percent' });
+    const { eventId: _none, ...noEvent } = SHARE;
+    expect(await share(noEvent)).toEqual({ error: 'bad_args', field: 'percent' });
+    expect(await share({ ...SHARE, percent: 0 })).toEqual({ error: 'bad_args', field: 'percent' });
+    expect(await share({ ...SHARE, percent: 101 })).toEqual({ error: 'bad_args', field: 'percent' });
+  });
+
+  it('asks for the amount of a dish or a preparation, and for the kilos when only a shared order exists', async () => {
+    expect(await propose('D1', 'r1', { ...SHARE, kind: 'prep' }, { api: api() }))
+      .toEqual({ error: 'missing_fields', fields: ['quantity', 'unit'] });
+    expect(await share(SHARE, { api: api({ eventIds: ['e1', 'e2'] }) })).toEqual({ error: 'no_base_amount' });
+    expect(await share({ ...SHARE, percent: 0.001 })).toEqual({ error: 'zero_amount' });
+  });
+
+  it('a waste entry of kilos may name an event that must exist', async () => {
+    const { proposal } = await share({ ...WASTE, eventId: 'e1' });
+    expect(proposal.fields.eventId).toBe('e1');
+    expect(proposal).not.toHaveProperty('share');
+    expect(await share({ ...WASTE, eventId: 'e9' })).toEqual({ error: 'not_found' });
+  });
+
+  it('writes the amount and never the percent', async () => {
+    const { proposal } = await share();
+    const writeApi = writer({ status: 201, body: { _id: 'w1' } });
+    expect(await confirm(proposal, { api: api(), writeApi })).toMatchObject({ ok: true });
+    expect(writeApi.post).toHaveBeenCalledWith('/waste', {
+      itemId: 'p1', kind: 'product', quantity: 12, unit: 'kg', reason: 'spoiled', eventId: 'e1',
+    });
+  });
+
+  it('is refused when the base changed between the card and the confirm', async () => {
+    for (const now of [{ received: 20 }, { received: 0, ordered: 30 }]) {
+      const { proposal } = await share();
+      const writeApi = writer({ status: 201, body: { _id: 'w1' } });
+      expect(await confirm(proposal, { api: api(now), writeApi })).toMatchObject({ error: 'changed_since' });
+      expect(writes(writeApi)).toEqual([]);
+    }
+  });
+});

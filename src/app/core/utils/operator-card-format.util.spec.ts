@@ -56,6 +56,7 @@ const WORDS: Record<string, string> = {
   op_field_name: 'שם',
   op_step_undo: 'ביטול: {name}',
   op_card_title_undo: 'לבטל את הפעולה האחרונה?',
+  op_field_event_id: 'אירוע',
   vegetables: 'ירקות',
   kg: 'ק"ג'
 }
@@ -269,6 +270,28 @@ describe('operator card format (plan 1014)', () => {
       ['סיבה', text('התקלקל')]
     ])
     expect(view.message).toBeNull()
+  })
+
+  it('shows the event of a waste entry and how its amount was reached (plan 1057)', () => {
+    const sentence = '40% מתוך 30 ק"ג שהתקבלו = 12 ק"ג'
+    const ordered = '40% מתוך 30 ק"ג שהוזמנו = 12 ק"ג'
+    const shared = (shareNote: string, source: 'received' | 'ordered'): OperatorProposal => ({
+      ...WASTE,
+      fields: { ...WASTE.fields, quantity: 12, eventId: 'e1' },
+      share: { percent: 40, base: 30, unit: 'kg', source },
+      shareNote,
+      names: { eventId: 'חתונה - אבי' }
+    })
+    const views = buildStepViews(plan(shared(sentence, 'received'), shared(ordered, 'ordered')), translate)
+    expect(views.map((view) => view.note)).toEqual([sentence, ordered])
+    expect(views[0].rows.map((row) => [row.label, row.after])).toEqual([
+      ['סוג', text('מוצר')],
+      ['כמות', text('12 ק"ג')],
+      ['סיבה', text('התקלקל')],
+      ['אירוע', text('חתונה - אבי')]
+    ])
+    const [plain] = buildStepViews(plan(WASTE), translate)
+    expect([plain.note, plain.rows.length]).toEqual([null, 3])
   })
 
   it('shows the old and the new stage of an event', () => {

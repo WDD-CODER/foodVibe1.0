@@ -213,8 +213,12 @@ function messageOf({ preview }: OperatorProposal, translate: Translate): Operato
   return { channel, channelLabel: translate(`op_msg_channel_${channel}`), to, subject, text }
 }
 
-/** A message that leaves the app says it cannot be called back; a request answer sends nothing. */
-function noteOf({ kind, preview }: OperatorProposal, translate: Translate): string | null {
+/**
+ * A message that leaves the app says it cannot be called back; a request answer sends nothing. Plan 1057: a waste entry
+ * of a percent says how its amount was reached, in the server's sentence.
+ */
+function noteOf({ kind, preview, shareNote }: OperatorProposal, translate: Translate): string | null {
+  if (shareNote) return shareNote
   if (kind === 'trash' || kind === 'restore') return translate(`op_${kind}_note`)
   if (!preview) return null
   const notes = [preview.note, preview.channel === 'request' ? null : translate('op_send_note')]

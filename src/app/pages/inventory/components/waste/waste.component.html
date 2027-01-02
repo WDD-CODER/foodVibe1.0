@@ -157,6 +157,9 @@
                     · <span class="c-num">{{ entry.quantity }}</span> {{ entry.unit | translatePipe }} ·
                     {{ 'waste_reason_' + entry.reason | translatePipe }} · {{ stationLabel_(entry.station ?? '') }} ·
                     {{ loggedByText(entry) }}
+                    @if (entry.eventName) {
+                      <span data-testid="waste-entry-event">· {{ eventText(entry) }}</span>
+                    }
                   </span>
                   @if (entry.note) {
                     <span class="c-note">{{ entry.note }}</span>

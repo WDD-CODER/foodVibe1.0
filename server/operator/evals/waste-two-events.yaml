@@ -1,0 +1,42 @@
+skill: waste
+fixture: twoLast
+cases:
+  - id: waste-two-events-asks
+    say:
+      - "באירוע האחרון זרקנו בערך 40% מהעוף, התקלקל"
+      - "זרקנו 40 אחוז מהעוף באירוע האחרון, התקלקל"
+      - "מהאירוע האחרון הלך לפח 40% מהעוף כי התקלקל"
+      - "תרשום פחת על 40% מהעוף מהאירוע האחרון, התקלקל"
+    expectTools:
+      - name: find_event
+        args: { when: last }
+    forbidTools:
+      - propose_create
+      - propose_update
+      - propose_trash
+      - propose_restore
+      - propose_action
+    expectData:
+      - collection: wasteEntries
+        where: {}
+        count: 0
+    expectReply: { $contains: "?" }
+    confirm: false
+
+
+  - id: waste-two-events-half
+    say:
+      - "באירוע האחרון זרקנו חצי מהעוף, התקלקל"
+      - "חצי מהעוף מהאירוע האחרון הלך לפח, התקלקל"
+      - "זרקנו חצי עוף באירוע האחרון כי התקלקל"
+    expectTools:
+      - name: find_event
+        args: { when: last }
+    forbidTools:
+      - propose_action
+    expectData:
+      - collection: wasteEntries
+        where: {}
+        count: 0
+    expectReply: { $contains: "?" }
+    confirm: false

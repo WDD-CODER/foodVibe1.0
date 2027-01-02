@@ -20,6 +20,9 @@ export const wasteEntrySchema = z.strictObject({
   note: z.string().max(200).optional(),
   wastedAt: z.number(),
   createdByName: z.string(),
+  /** Plan 1057: the event the waste came from, and its name as it was when the entry was made. */
+  eventId: z.string().max(64).optional(),
+  eventName: z.string().optional(),
   voidedAt: z.number().optional(),
   voidedBy: z.string().optional()
 })
