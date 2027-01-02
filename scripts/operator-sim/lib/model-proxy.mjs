@@ -35,6 +35,17 @@ export async function startModelProxy({ mode, upstream }) {
   let script = []
   let answers = []
   let ids = 0
+  let requests = 0
+  let tokens = { in: null, out: null }
+
+  /** The token numbers of one answer, when it reports any. */
+  function addTokens(usage) {
+    if (!usage) return
+    tokens = {
+      in: (tokens.in ?? 0) + (usage.promptTokenCount ?? 0),
+      out: (tokens.out ?? 0) + (usage.candidatesTokenCount ?? 0) + (usage.thoughtsTokenCount ?? 0),
+    }
+  }
 
   function scripted(res) {
     const next = script.shift()
@@ -62,7 +73,9 @@ export async function startModelProxy({ mode, upstream }) {
     }
     if (status === 200) {
       try {
-        answers.push(read(JSON.parse(answer.toString('utf8'))))
+        const parsed = JSON.parse(answer.toString('utf8'))
+        answers.push(read(parsed))
+        addTokens(parsed.usageMetadata)
       } catch {
         // Not JSON: passed on, nothing to record.
       }
@@ -73,6 +86,7 @@ export async function startModelProxy({ mode, upstream }) {
   const server = createServer(async (req, res) => {
     try {
       if (req.method !== 'POST' || !MODEL_REQUEST.test(req.url)) return sendError(res, 404, 'not found')
+      requests++
       const body = await readBody(req)
       return mode === 'forward' ? await forward(req, res, body) : scripted(res)
     } catch {
@@ -87,10 +101,14 @@ export async function startModelProxy({ mode, upstream }) {
     observed: () => answers.flatMap(answer => answer.calls ?? []),
     /** Every answer since the last reset, as a cassette holds it. */
     answers: () => [...answers],
+    /** The requests since the last reset, failed ones too, and their tokens; `null` when none was reported. */
+    metrics: () => ({ modelCalls: requests, tokensIn: tokens.in, tokensOut: tokens.out }),
     setScript: given => { script = [...given] },
     reset: () => {
       script = []
       answers = []
+      requests = 0
+      tokens = { in: null, out: null }
     },
     close: () => new Promise(resolve => {
       server.closeAllConnections()

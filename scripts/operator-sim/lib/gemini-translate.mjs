@@ -128,7 +128,11 @@ export function toGeminiResponse({ calls = [], text }, { key, model, usage, prom
     ? calls.map(({ name, args }, i) => ({ functionCall: { name, args, id: `standin-${key.slice(0, 8)}-${i}` } }))
     : [{ text }]
   const count = (given, chars) => (Number.isInteger(given) ? given : tokensOf(chars))
-  const promptTokenCount = count(usage?.input_tokens, promptChars)
+  // Claude counts the cached part of the input apart from `input_tokens`.
+  const input = Number.isInteger(usage?.input_tokens)
+    ? usage.input_tokens + (usage.cache_creation_input_tokens ?? 0) + (usage.cache_read_input_tokens ?? 0)
+    : undefined
+  const promptTokenCount = count(input, promptChars)
   const candidatesTokenCount = count(usage?.output_tokens, JSON.stringify(parts).length)
   return {
     candidates: [{ content: { role: 'model', parts }, finishReason: 'STOP', index: 0 }],

@@ -113,7 +113,9 @@ function dataRow(row, fail) {
 function parseCase(raw, fileName, seen) {
   const id = isObject(raw) && typeof raw.id === 'string' ? raw.id : undefined
   const fail = reason => { throw new Error(`${fileName}: ${id ?? 'file'}: ${reason}`) }
-  const keys = ['id', 'say', 'then', 'noSkill', 'expectTools', 'expectData', 'forbidTools', 'expectReply', 'confirm']
+  const keys = [
+    'id', 'say', 'then', 'noSkill', 'holdout', 'expectTools', 'expectData', 'forbidTools', 'expectReply', 'confirm',
+  ]
   checkKeys(raw, keys, 'a case', fail)
   if (!id) fail('a case has no id')
   if (!KEBAB.test(id)) fail('the id is not kebab-case')
@@ -126,6 +128,7 @@ function parseCase(raw, fileName, seen) {
 
   if (raw.then !== undefined && !(typeof raw.then === 'string' && HEBREW.test(raw.then))) fail('then is a Hebrew text')
   if (raw.noSkill !== undefined && typeof raw.noSkill !== 'boolean') fail('noSkill is not a boolean')
+  if (raw.holdout !== undefined && typeof raw.holdout !== 'boolean') fail('holdout is not a boolean')
 
   const expectTools = listOf(raw.expectTools, 'expectTools', fail).map(entry => toolEntry(entry, 'expectTools', fail))
   if (expectTools.length > TOOLS_MAX) fail(`at most ${TOOLS_MAX} expectTools`)
@@ -141,6 +144,7 @@ function parseCase(raw, fileName, seen) {
     id, say, expectTools, expectData, forbidTools,
     then: raw.then,
     noSkill: raw.noSkill ?? false,
+    holdout: raw.holdout ?? false,
     expectReply: raw.expectReply,
     confirm: raw.confirm ?? expectData.length > 0,
   }

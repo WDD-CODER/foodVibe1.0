@@ -1,5 +1,7 @@
 # Operator assistant program — from a chat that reads to an assistant that runs the app
 
+Since 2027-01-01 the work goes on in [program-2.md](program-2.md).
+
 Owner decision (Dandan, 2026-12-25): the assistant is "the big thing about this app". It must be able to do almost
 every task a member does, precisely, with a playbook ("skill") per task, an action log with undo, deletes only to the
 Trash, nothing irreversible and nothing sent outside the app, and the whole flow testable with Claude standing in for
@@ -54,7 +56,7 @@ Gemini before Gemini tokens are spent.
 | 1016 | Process catalog pages + coverage check (action ↔ skill ↔ process page) | 1013 |
 | 1017 | Sends: an order, a quote, a request answer, a WhatsApp reply (C5, E6.quote, F5, F7) | 1013 |
 | 1027 | Records: a waste entry (D1) and an event stage up to "מקדמה שולמה" or "לא נסגר" (E3) | 1017 |
-| later | More skills per area (recipes, purchase orders, menus, prep), module key and price, RAG search | — |
+| later | Moved to [program-2.md](program-2.md): more skills per area, the module key and price, RAG search | — |
 
 ## Decisions taken while the owner was away (each switchable in actions.json or reversible in a plan)
 - Money actions: on with confirm for owner/consultant; staff never.
