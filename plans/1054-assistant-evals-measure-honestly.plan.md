@@ -58,6 +58,7 @@ docs/brain/component-families.md
 docs/brain/inventory.md
 docs/workflow-kit/manifest.json
 .gitignore
+server/test/ai-adapter-claude.test.js
 ```
 
 ## Read Scope
