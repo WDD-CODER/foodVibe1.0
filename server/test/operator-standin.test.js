@@ -421,3 +421,11 @@ describe('the claude program', () => {
     expect(() => standin.assertNotProduction({})).not.toThrow();
   });
 });
+
+describe('plan 1054: the input tokens of Claude', () => {
+  it('counts the cached input too', () => {
+    const usage = { input_tokens: 11, cache_creation_input_tokens: 100, cache_read_input_tokens: 1000, output_tokens: 7 };
+    const data = translate.toGeminiResponse({ text: 'x' }, { key: 'a'.repeat(16), model: 'm', usage });
+    expect(data.usageMetadata).toEqual({ promptTokenCount: 1111, candidatesTokenCount: 7, totalTokenCount: 1118 });
+  });
+});

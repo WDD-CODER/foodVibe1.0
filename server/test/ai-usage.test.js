@@ -134,6 +134,10 @@ describe('the ledger row', () => {
     expect(row).not.toHaveProperty('estCostUsd');
   });
 
+  it('estimateCostUsd: 1M tokens in and 1M out of gemini-3.8-flash cost 9.00 (plan 1054)', () => {
+    expect(estimateCostUsd('gemini-3.8-flash', 1_000_000, 1_000_000, fakeLog())).toBe(9);
+  });
+
   it('estimateCostUsd: a model with no price has an unknown cost and warns once', () => {
     const log = fakeLog();
     expect(estimateCostUsd('gemini-unknown-x', 1000, 1000, log)).toBeNull();
@@ -358,7 +362,7 @@ describe('GET /api/v1/admin/ai-usage', () => {
   it('groups by business with labels and totals', async () => {
     const res = await get('?from=2026-11-01&to=2026-11-30&groupBy=business');
     expect(res.status).toBe(200);
-    expect(res.body.pricesAsOf).toBe('2026-11-10');
+    expect(res.body.pricesAsOf).toBe('2027-01-01');
     const byKey = Object.fromEntries(res.body.rows.map(r => [r.key, r]));
     expect(byKey.bizA).toMatchObject({ label: 'Alpha', calls: 2, failedCalls: 1, totalTokens: 150, estCostUsd: 0.1 });
     expect(byKey.bizB).toMatchObject({ label: 'Beta', calls: 1, totalTokens: 300, estCostUsd: 0.2 });

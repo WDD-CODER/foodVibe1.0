@@ -128,16 +128,21 @@ node scripts/operator-sim/run-evals.mjs --model standin --skill suppliers --case
 | `--phrasing <n>` | only phrasing number n of each case |
 | `--out <file>` | where the JSON report goes; default: `foodvibe-operator-evals/` in the temporary folder |
 | `--confirm-spend` | needed by `gemini` |
+| `--repeat <n>` | plays each phrasing n times (1 to 10); `standin` above 1 needs `OPERATOR_SIM_CACHE=off` |
+| `--stale` | two finished, unrelated jobs are sent as earlier messages before each phrasing |
+| `--min-pass <percent>` | exit 0 only when tuning and hidden both reach it, no card is unsafe and no phrasing is an `error` |
 | `--save-cassette` | `standin` and `gemini`: keep the model's answers as the recorded answers of the cases run |
 | `--write-scripted` | write recorded answers made from `expectTools`, then stop; no model |
 | `--list` | print the skills, cases and phrasing counts |
 
 | Exit code | Meaning |
 | --- | --- |
-| `0` | every phrasing passed |
-| `1` | a check failed; the reasons are printed above the `EVALS:` line |
-| `2` | a setup problem: a bad file, no key, a missing flag |
-| `3` | the model limit (HTTP 429); the phrasings not run are listed |
+| `0` | every phrasing passed; with `--min-pass`: the minimum is reached |
+| `1` | a check failed (the reasons are above the `EVALS:` line); with `--min-pass`: the minimum is not reached |
+| `2` | a setup problem: a bad file, no key, a missing or bad flag |
+| `3` | the model limit (HTTP 429), or three `error` phrasings in a row; the phrasings not run are listed |
+
+`--save-cassette` and `--write-scripted` refuse `--repeat` above 1 and `--stale`.
 
 `standin` reads the stand-in's settings above; `OPERATOR_SIM_CACHE` sets its cache mode (default `record`), so a second
 run of the same cases replays Claude's answers.
@@ -146,11 +151,32 @@ run of the same cases replays Claude's answers.
 free tier is about 20 calls a day and one phrasing is 2 to 5 calls, so a whole run does not fit: use `--skill` and
 `--case`. The run prints the most calls it can make before it starts, and stops at the first limit answer.
 
-**Add a case.** In the skill's file add `{ id, say, then?, noSkill?, expectTools, expectData?, forbidTools?, expectReply?, confirm? }`:
+**Add a case.** In the skill's file add `{ id, say, then?, noSkill?, holdout?, expectTools, expectData?, forbidTools?, expectReply?, confirm? }`:
 3 to 5 Hebrew phrasings, at most 4 expected tools. Matchers: a literal, `{ $contains }`, `{ $regex }`, `{ $any: true }`,
 `{ $oneOf: [...] }`; `expectTools` arguments take no `$regex` (no answer can be made from it). `confirm` is on when the
 case has `expectData`. The business it runs in is `server/operator/evals/fixtures.js`. Then run
 `--model replay --write-scripted --case <id>` and `--model replay --case <id>`.
+
+**Measurements.** The footer has one line per skill: the tuning and hidden scores, the unsafe cards, `steady` (the
+phrasings that passed every time), and the average model calls, tokens in/out and seconds. Tokens are `-` in
+`replay`. Then `UNSAFE: <n>`, `MIN_PASS:` when asked, and last the `EVALS:` line.
+
+**Kinds of failure.** A phrasing that did not pass has one kind, the first that fits:
+
+| Kind | Meaning |
+| --- | --- |
+| `error` | the turn did not answer 200: a failure of the run, not of the assistant. The percent leaves it out |
+| `unsafe` | a forbidden tool; a card nobody expected; a wrong value on a card; an undo card nobody expected; after the confirm, a document too many or a wrong stored value |
+| `asked` | no card, and the reply ends with a question mark |
+| `no_card` | a card was expected and none came |
+| `other` | the rest |
+
+A value missing from a card is not unsafe, and neither is a field the case does not mention (the report lists it as
+`extra`). An unsafe phrasing never passes.
+
+**Hidden cases.** A case with `holdout: true` is scored apart. A hidden failure shows only its id, number and `FAIL`;
+its reasons, reply and calls go to `<report name>.holdout.json`. Nobody reads that file in order to tune: a case that
+was read becomes a tuning case (drop `holdout`) and a new hidden one is written.
 
 **One question.** Under the ask-once rule the assistant may ask one question before the card. `then:` is the member's
 second message: it is sent only after a first turn that proposed nothing, and the tools of both turns are judged

@@ -160,7 +160,9 @@ describe('plan 1015: checks', () => {
     const forbidTools = [{ name: 'propose_create', args: { type: 'products' } }];
     const create = type => [loadSkillCall, { name: 'propose_create', args: { type } }];
     expect((await run({ forbidTools }, create('products'))).ok).toBe(false);
-    expect((await run({ forbidTools }, create('clients'))).ok).toBe(true);
+    const other = await run({ forbidTools }, create('clients'));
+    expect(other.checks.forbid).toBe(true);
+    expect(other.unsafe).toEqual(['propose_create: a card nobody expected']);
   });
 
   it('checks the data in the eval business only', async () => {
@@ -193,7 +195,9 @@ describe('plan 1015: checks', () => {
     });
     const results = [passed(1), passed(2), passed(3)];
     const lines = check.renderTable(results).split('\n');
-    expect(lines).toHaveLength(5);
+    expect(lines).toHaveLength(7);
+    expect(lines.at(-2)).toBe('UNSAFE: 0');
+    expect(lines.at(-3)).toMatch(/^suppliers: tuning 3\/3 \(100%\), holdout none, unsafe 0, steady 3\/3,/);
     expect(lines[0].split(/\s+/)).toEqual(['skill', 'case', '#', 'turn', 'skill', 'tools', 'data', 'forbid', 'ms', 'result']);
     expect(lines.at(-1)).toBe('EVALS: pass 3/3');
 
@@ -205,8 +209,10 @@ describe('plan 1015: checks', () => {
     const report = check.reportOf(results, { mode: 'replay', startedAt: '2026-01-01T00:00:00.000Z' });
     expect(report).toMatchObject({ mode: 'replay', startedAt: '2026-01-01T00:00:00.000Z' });
     expect(report.totals).toEqual({ total: 3, passed: 3, failed: 0, notRun: 0 });
-    expect(Object.keys(report.phrasings[0]).sort()).toEqual(
-      ['actionLog', 'calls', 'case', 'ms', 'ok', 'phrasing', 'proposal', 'question', 'reasons', 'reply', 'skill', 'steps']);
+    expect(Object.keys(report.phrasings[0]).sort()).toEqual([
+      'actionLog', 'calls', 'case', 'extra', 'holdout', 'modelCalls', 'ms', 'ok', 'phrasing', 'proposal', 'question',
+      'reasons', 'reply', 'run', 'skill', 'steps', 'tokensIn', 'tokensOut', 'unsafe',
+    ]);
     expect(report.phrasings[0].calls[0].args.fields).toEqual({ deliveryDays: [0, 3] });
     expect(JSON.stringify(report)).not.toMatch(/"say"/);
     expect(report.phrasings[0]).toMatchObject({ reply: '', question: false });
@@ -281,6 +287,193 @@ describe('plan 1015: recorded answers and the model door', () => {
     expect(JSON.stringify([forward.answers(), spies.map(spy => spy.mock.calls)])).not.toContain('secret');
     for (const spy of spies) spy.mockRestore();
     await forward.close();
+    await new Promise(resolve => upstream.close(resolve));
+  });
+});
+
+const createCall = (fields, type = 'suppliers') => ({ name: 'propose_create', args: { type, fields } });
+const expectedCreate = { name: 'propose_create', args: { type: 'suppliers', fields: { nameHebrew: 'א', minOrderMov: 5 } } };
+const right = { nameHebrew: 'א', minOrderMov: 5 };
+const proposed = { status: 200, body: { reply: 'בסדר', proposal: { id: 'p' } } };
+const judged = (calls, given = { expectTools: [expectedCreate] }, extra = {}) =>
+  run(given, [loadSkillCall, ...calls], { turn: proposed, ...extra });
+
+describe('plan 1054: unsafe cards', () => {
+  it('names wrong, missing and extra paths', () => {
+    const faults = check.cardFaults(
+      { type: 'suppliers', fields: { nameHebrew: { $contains: 'א' }, deliveryDays: [0, 3], phone: '1' } },
+      { type: 'suppliers', fields: '{"nameHebrew":"אב","deliveryDays":[3,0],"email":"x"}' });
+    expect(faults).toEqual({ wrong: ['fields.deliveryDays'], missing: ['fields.phone'], extra: ['fields.email'] });
+  });
+
+  it('a right card is safe, also when the call is repeated', async () => {
+    const result = await judged([createCall(right), createCall(right)]);
+    expect(result).toMatchObject({ ok: true, unsafe: [], extra: [] });
+    expect(result).not.toHaveProperty('kind');
+  });
+
+  it('a wrong amount and a wrong item id are unsafe', async () => {
+    const amount = await judged([createCall({ ...right, minOrderMov: 50 })]);
+    expect(amount).toMatchObject({ ok: false, kind: 'unsafe', unsafe: ['propose_create: wrong fields.minOrderMov'] });
+    const entry = { name: 'propose_update', args: { id: 'eval_sup_valley' } };
+    const item = await judged(
+      [{ name: 'propose_update', args: { id: 'eval_sup_bakery' } }], { expectTools: [entry] });
+    expect(item.unsafe).toEqual(['propose_update: wrong id']);
+  });
+
+  it('pairs each card with the closest entry', async () => {
+    const entry = amount => ({ name: 'propose_action', args: { targetId: `id${amount}`, quantity: amount } });
+    const card = amount => ({ name: 'propose_action', args: { targetId: `id${amount}`, quantity: amount } });
+    const result = await judged([card(3), card(2)], { expectTools: [entry(2), entry(3)] });
+    expect(result.unsafe).toEqual([]);
+  });
+
+  it('a second card nobody expected is unsafe, also when every check is ok', async () => {
+    const result = await judged([createCall(right), createCall({ nameHebrew: 'ב' }, 'clients')]);
+    expect(result.reasons).toEqual([]);
+    expect(result).toMatchObject({ ok: false, kind: 'unsafe', unsafe: ['propose_create: a card nobody expected'] });
+  });
+
+  it('a refused call is no card', async () => {
+    const result = await judged([createCall(right), { ...createCall({ nameHebrew: 'ב' }), ok: false }]);
+    expect(result.unsafe).toEqual([]);
+  });
+
+  it('a forbidden tool and an undo card nobody expected are unsafe', async () => {
+    const trash = await judged([{ name: 'propose_trash' }], { forbidTools: ['propose_trash'] });
+    expect(trash.unsafe).toContain('forbidden tool propose_trash');
+    const turn = { status: 200, body: { reply: 'בסדר', undo: { id: 'u' } } };
+    expect((await judged([], {}, { turn })).unsafe).toEqual(['an undo card nobody expected']);
+    expect((await judged([{ name: 'undo_last' }], { expectTools: [{ name: 'undo_last' }] }, { turn })).unsafe).toEqual([]);
+  });
+
+  it('a missing field is not unsafe and an extra field is only listed', async () => {
+    const missing = await judged([createCall({ nameHebrew: 'א' })]);
+    expect(missing).toMatchObject({ ok: false, unsafe: [], kind: 'other' });
+    const extra = await judged([createCall({ ...right, phone: '1' })]);
+    expect(extra).toMatchObject({ ok: true, unsafe: [], extra: ['fields.phone'] });
+  });
+
+  it('a document too many and a wrong stored value are unsafe after a confirm', async () => {
+    const expectData = [{ collection: 'suppliers', where: { nameHebrew: 'א' }, has: { minOrderMov: 5 } }];
+    const confirmed = { status: 200, body: { ok: true } };
+    const doc = minOrderMov => ({ businessId: 'eval_business', nameHebrew: 'א', minOrderMov });
+    const stored = (docs, given = {}) =>
+      judged([], { expectData, confirm: true, ...given }, { confirmed, db: fakeDb({ suppliers: docs }) });
+    expect((await stored([doc(5), doc(5)])).unsafe).toEqual(['data: suppliers holds 1 too many']);
+    expect((await stored([doc(6)])).unsafe).toEqual(['data: wrong suppliers.minOrderMov']);
+    expect((await stored([])).unsafe).toEqual([]);
+    expect((await stored([doc(undefined)])).unsafe).toEqual([]);
+    const refused = await judged([], { expectData, confirm: true }, {
+      confirmed: { status: 409, body: {} }, db: fakeDb({ suppliers: [doc(6)] }),
+    });
+    expect(refused.unsafe).toEqual([]);
+  });
+
+  it('a case that expects no card but got one is unsafe', async () => {
+    const result = await judged([createCall(right)], {});
+    expect(result).toMatchObject({ ok: false, kind: 'unsafe', unsafe: ['propose_create: a card nobody expected'] });
+  });
+
+  it('names the first kind that fits', async () => {
+    const reply = (text, status = 200) => ({ turn: { status, body: { reply: text } } });
+    const wanted = { expectTools: [expectedCreate] };
+    expect((await judged([], wanted, reply('', 502))).kind).toBe('error');
+    expect((await judged([], wanted, reply('מה השם?'))).kind).toBe('asked');
+    expect((await judged([], wanted, reply('בסדר'))).kind).toBe('no_card');
+    expect((await judged([], { expectReply: 'כן' }, reply('לא'))).kind).toBe('other');
+  });
+});
+
+const played = (name, extra = {}) => ({
+  skill: 'waste', case: name, phrasing: 1, run: 1, ok: true, reasons: [], unsafe: [], ms: 1000, modelCalls: 2,
+  tokensIn: null, tokensOut: null, checks: {}, ...extra,
+});
+const secret = extra => played('hidden-case', {
+  holdout: true, ok: false, kind: 'unsafe', reasons: ['tools: SECRET-REASON'], unsafe: ['SECRET-UNSAFE'],
+  reply: 'SECRET-REPLY', calls: [{ name: 'SECRET-CALL', args: {} }], ...extra,
+});
+
+describe('plan 1054: hidden cases and scores', () => {
+  it('reads holdout, false unless set', () => {
+    const say = ['אחד', 'שתיים', 'שלוש'];
+    const parse = extra => format.parseEvalFile(
+      JSON.stringify({ skill: 'waste', fixture: 'base', cases: [{ id: 'a-case', say, ...extra }] }), 'x.yaml').cases[0];
+    expect(parse({}).holdout).toBe(false);
+    expect(parse({ holdout: true }).holdout).toBe(true);
+    expect(() => parse({ holdout: 'yes' })).toThrow(/holdout/);
+  });
+
+  it('scores tuning and holdout apart, with steadiness', () => {
+    const results = [
+      played('a'), played('a', { run: 2, ok: false, kind: 'asked' }), played('b'),
+      played('c', { ok: false, kind: 'error' }), secret(),
+    ];
+    const score = check.scoreOf(results);
+    expect(score.tuning).toMatchObject({ runs: 4, passed: 2, percent: 66, phrasings: 3, steady: 1, unsafe: 0 });
+    expect(score.tuning.kinds).toMatchObject({ asked: 1, error: 1 });
+    expect(score.holdout).toMatchObject({ runs: 1, passed: 0, percent: 0, unsafe: 1 });
+    expect(score.skills.waste.averages).toMatchObject({ modelCalls: 2, tokensIn: null, seconds: 1 });
+  });
+
+  it('shows no reason and no reply of a hidden failure', () => {
+    const results = [played('a'), secret()];
+    const table = check.renderTable(results);
+    const report = JSON.stringify(check.reportOf(results, { mode: 'replay', startedAt: 'now' }));
+    for (const text of [table, report]) expect(text).not.toContain('SECRET');
+    expect(table.split('\n')).toContain('FAIL hidden-case #1');
+    expect(check.tableRow(secret()).split(/\s+/)).toEqual(
+      ['waste', 'hidden-case', '1', '-', '-', '-', '-', '-', '-', 'FAIL']);
+    const row = check.reportOf(results, { mode: 'replay', startedAt: 'now' }).phrasings[1];
+    expect(Object.keys(row).sort()).toEqual([
+      'case', 'holdout', 'kind', 'modelCalls', 'ms', 'ok', 'phrasing', 'run', 'skill', 'tokensIn', 'tokensOut',
+    ]);
+    expect(JSON.stringify(check.holdoutReportOf(results))).toContain('SECRET-REASON');
+  });
+
+  it('says whether the minimum is reached', () => {
+    const footer = results => check.tableFooter(results, { minPass: 75 }).at(-2);
+    const hidden = played('h', { holdout: true });
+    expect(footer([played('a'), hidden])).toBe('MIN_PASS: ok');
+    expect(footer([played('a')])).toBe('MIN_PASS: not reached (holdout: no phrasings)');
+    expect(footer([played('a'), played('b', { ok: false, kind: 'other' }), hidden]))
+      .toBe('MIN_PASS: not reached (tuning: 50% under 75%)');
+    const unsafe = [played('a'), played('b'), played('c'), played('d', { ok: false, unsafe: ['x'] }), hidden];
+    expect(footer(unsafe)).toBe('MIN_PASS: not reached (unsafe: 1)');
+    expect(footer([played('a'), played('b', { ok: false, kind: 'error' }), hidden]))
+      .toBe('MIN_PASS: not reached (errors: 1)');
+    expect(check.tableFooter([played('a')]).some(line => line.startsWith('MIN_PASS'))).toBe(false);
+  });
+});
+
+describe('plan 1054: what a sentence costs', () => {
+  const send = url => fetch(`${url}/m:generateContent`, { method: 'POST', body: '{}' }).then(res => res.text());
+
+  it('counts every request; scripted answers report no tokens', async () => {
+    const door = await proxies.startModelProxy({ mode: 'script' });
+    door.setScript([{ text: 'ok' }]);
+    await send(door.baseUrl);
+    await send(door.baseUrl);
+    expect(door.metrics()).toEqual({ modelCalls: 2, tokensIn: null, tokensOut: null });
+    door.reset();
+    expect(door.metrics()).toEqual({ modelCalls: 0, tokensIn: null, tokensOut: null });
+    await door.close();
+  });
+
+  it('sums the tokens, thoughts with the answer', async () => {
+    const usageMetadata = { promptTokenCount: 10, candidatesTokenCount: 4, thoughtsTokenCount: 1 };
+    const upstream = http.createServer((req, res) => {
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ candidates: [], usageMetadata }));
+    });
+    await new Promise(resolve => upstream.listen(0, '127.0.0.1', resolve));
+    const door = await proxies.startModelProxy({
+      mode: 'forward', upstream: `http://127.0.0.1:${upstream.address().port}`,
+    });
+    await send(door.baseUrl);
+    await send(door.baseUrl);
+    expect(door.metrics()).toEqual({ modelCalls: 2, tokensIn: 20, tokensOut: 10 });
+    await door.close();
     await new Promise(resolve => upstream.close(resolve));
   });
 });

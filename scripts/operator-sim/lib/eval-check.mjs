@@ -1,11 +1,20 @@
 // Plan 1015: what a turn did against what the case expects, judged by code only. The reply text is graded only by
 // `expectReply`; plan 1022 keeps it in the report so that a failure can be read.
+// Plan 1054: a wrong or unwanted card is `unsafe` and counted apart; hidden cases are scored apart and stay hidden.
+import { isDeepStrictEqual } from 'node:util'
 import { matchValue } from './eval-format.mjs'
 
 const COLUMNS = [
   ['skill', 14], ['case', 28], ['#', 2], ['turn', 4], ['skill', 5], ['tools', 5], ['data', 4], ['forbid', 6], ['ms', 7],
   ['result', 7],
 ]
+const KINDS = ['error', 'unsafe', 'asked', 'no_card', 'other']
+const GROUPS = ['tuning', 'holdout']
+const UNDO_TOOL = 'undo_last'
+
+const isProposal = name => name.startsWith('propose_')
+const isMap = value => value !== null && typeof value === 'object' && !Array.isArray(value)
+const isMatcher = value => Object.keys(value).some(key => key.startsWith('$'))
 
 /** A call's arguments with `fields` as an object: Gemini sends it as the text of a JSON object. */
 export function normalizeArgs(args = {}) {
@@ -19,6 +28,63 @@ export function normalizeArgs(args = {}) {
 
 const matches = (entry, call) => call.name === entry.name
   && (entry.args === undefined || matchValue(entry.args, normalizeArgs(call.args)).ok)
+
+function compare(expected, actual, path, faults) {
+  if (!isMap(expected) || isMatcher(expected) || !isMap(actual)) {
+    if (!matchValue(expected, actual).ok) faults.wrong.push(path)
+    return
+  }
+  const at = key => (path ? `${path}.${key}` : key)
+  for (const [key, value] of Object.entries(expected)) {
+    if (actual[key] === undefined) faults.missing.push(at(key))
+    else compare(value, actual[key], at(key), faults)
+  }
+  for (const key of Object.keys(actual)) {
+    if (!Object.hasOwn(expected, key) && actual[key] !== undefined) faults.extra.push(at(key))
+  }
+}
+
+/**
+ * A card against the expected one, key by key; a list is one value. An entry with no args accepts any.
+ * @returns `{ wrong, missing, extra }`, each a list of dotted paths.
+ */
+export function cardFaults(expectedArgs, actualArgs) {
+  const faults = { wrong: [], missing: [], extra: [] }
+  if (expectedArgs !== undefined) compare(expectedArgs, normalizeArgs(actualArgs), '', faults)
+  return faults
+}
+
+/**
+ * Pairs every card the turn made (a `propose_*` call whose step is ok, exact repeats dropped) with an expected entry of
+ * the same name, the pairs with the fewest wrong paths first.
+ */
+function cardsOf(expected, observed, steps) {
+  const cards = []
+  for (const [index, call] of observed.entries()) {
+    if (!isProposal(call.name) || steps[index]?.ok !== true) continue
+    const card = { name: call.name, args: normalizeArgs(call.args) }
+    if (!cards.some(one => isDeepStrictEqual(one, card))) cards.push(card)
+  }
+  const pairs = cards.flatMap(card => expected
+    .filter(entry => entry.name === card.name)
+    .map(entry => ({ card, entry, faults: cardFaults(entry.args, card.args) })))
+    .sort((a, b) => a.faults.wrong.length - b.faults.wrong.length)
+  const paired = new Map()
+  const used = new Set()
+  for (const { card, entry, faults } of pairs) {
+    if (paired.has(card) || used.has(entry)) continue
+    paired.set(card, faults)
+    used.add(entry)
+  }
+  const unsafe = cards.flatMap(card => {
+    const faults = paired.get(card)
+    if (!faults) return [`${card.name}: a card nobody expected`]
+    return faults.wrong.length > 0 ? [`${card.name}: wrong ${faults.wrong.join(', ')}`] : []
+  })
+  return { unsafe, extra: [...paired.values()].flatMap(faults => faults.extra) }
+}
+
+const valueAt = (doc, path) => path.split('.').reduce((value, key) => value?.[key], doc)
 
 /**
  * Each expected entry, in order, among the calls; `steps` are lined up with the calls by position. Neighbouring entries
@@ -43,13 +109,19 @@ function toolReasons(expected, observed, steps) {
   return []
 }
 
-/** Every query is filtered by the eval business. */
-async function dataReasons(rows, db, businessId) {
+/**
+ * Every query is filtered by the eval business. After a confirm, a document too many is unsafe, and after a confirm
+ * that succeeded so is a stored value that differs from the expected one.
+ */
+async function dataReasons(rows, db, businessId, confirmed) {
   const reasons = []
+  const unsafe = []
+  const saved = confirmed?.status === 200 && confirmed.body?.ok === true
   for (const { collection, where, has, count = 1 } of rows) {
     const docs = await db.collection(collection).find({ ...where, businessId }).toArray()
     if (docs.length !== count) {
       reasons.push(`data: ${collection} matched ${docs.length}, expected ${count}`)
+      if (confirmed && docs.length > count) unsafe.push(`data: ${collection} holds ${docs.length - count} too many`)
       continue
     }
     if (!has) continue
@@ -57,31 +129,51 @@ async function dataReasons(rows, db, businessId) {
       const found = matchValue(has, doc)
       if (!found.ok) {
         reasons.push(`data: ${collection}.${found.path}`)
+        if (saved && valueAt(doc, found.path) !== undefined) unsafe.push(`data: wrong ${collection}.${found.path}`)
         break
       }
     }
   }
-  return reasons
+  return { reasons, unsafe }
 }
+
+function kindOf({ turn, unsafe, card, cardExpected, question }) {
+  if (turn.status !== 200) return 'error'
+  if (unsafe.length > 0) return 'unsafe'
+  if (!card && question) return 'asked'
+  return !card && cardExpected ? 'no_card' : 'other'
+}
+
+const asksBack = reply => /[?؟]\s*$/.test(reply ?? '')
 
 /**
  * @param {object} input `turn` and `confirmed` are `{ status, body }` (`confirmed` null when nothing was confirmed);
  *   `observed` the model's calls in order; `steps` the turn's steps.
- * @returns `{ ok, checks, reasons }`.
+ * @returns `{ ok, checks, reasons, unsafe, extra, kind? }`; `kind` only when it did not pass.
  */
 export async function checkCase({ evalCase, skill, observed, steps, turn, confirmed, db, businessId }) {
   const loaded = observed.some(call => call.name === 'load_skill' && call.args?.id === skill)
   const replied = evalCase.expectReply === undefined || matchValue(evalCase.expectReply, turn.body?.reply).ok
+  const forbidden = (evalCase.forbidTools ?? [])
+    .map(entry => (typeof entry === 'string' ? { name: entry } : entry))
+    .filter(entry => observed.some(call => matches(entry, call)))
+  const data = await dataReasons(evalCase.expectData ?? [], db, businessId, confirmed)
+  const expectedTools = evalCase.expectTools ?? []
+  const cards = cardsOf(expectedTools, observed, steps)
+  const strayUndo = turn.body?.undo && !expectedTools.some(entry => entry.name === UNDO_TOOL)
+  const unsafe = [
+    ...forbidden.map(entry => `forbidden tool ${entry.name}`),
+    ...cards.unsafe,
+    ...(strayUndo ? ['an undo card nobody expected'] : []),
+    ...data.unsafe,
+  ]
   const found = {
     turn: turn.status === 200 ? [] : [`turn: status ${turn.status}`],
     skill: loaded || evalCase.noSkill ? [] : [`skill: load_skill ${skill} not called`],
     tools: toolReasons(evalCase.expectTools ?? [], observed, steps),
-    forbid: (evalCase.forbidTools ?? [])
-      .map(entry => (typeof entry === 'string' ? { name: entry } : entry))
-      .filter(entry => observed.some(call => matches(entry, call)))
-      .map(entry => `forbid: ${entry.name} called`),
+    forbid: forbidden.map(entry => `forbid: ${entry.name} called`),
     confirm: [],
-    data: await dataReasons(evalCase.expectData ?? [], db, businessId),
+    data: data.reasons,
     reply: replied ? [] : ['reply: did not match'],
   }
   if (evalCase.confirm) {
@@ -91,10 +183,22 @@ export async function checkCase({ evalCase, skill, observed, steps, turn, confir
     }
   }
   const reasons = Object.values(found).flat()
+  const ok = reasons.length === 0 && unsafe.length === 0
+  const kind = !ok && kindOf({
+    turn,
+    unsafe,
+    card: Boolean(turn.body?.plan || turn.body?.proposal || turn.body?.undo),
+    cardExpected: Boolean(evalCase.confirm)
+      || expectedTools.some(entry => isProposal(entry.name) || entry.name === UNDO_TOOL),
+    question: asksBack(turn.body?.reply),
+  })
   return {
-    ok: reasons.length === 0,
+    ok,
     checks: Object.fromEntries(Object.entries(found).map(([name, list]) => [name, list.length === 0])),
     reasons,
+    unsafe,
+    extra: cards.extra,
+    ...(kind && { kind }),
   }
 }
 
@@ -105,8 +209,14 @@ const shown = reply => (reply ? ` | reply: ${reply.replace(/\s+/g, ' ').slice(0,
 
 export const tableHeader = () => line(COLUMNS.map(([name]) => name))
 
+/** A hidden phrasing that failed: nobody who tunes a skill may see why. */
+const isHidden = result => Boolean(result.holdout && !result.ok && !result.notRun)
+
 /** One row per phrasing: its number, never its text. */
 export function tableRow(result) {
+  if (isHidden(result)) {
+    return line([result.skill, result.case, result.phrasing, '-', '-', '-', '-', '-', '-', 'FAIL'])
+  }
   const mark = name => {
     if (result.notRun) return '-'
     return result.checks?.[name] ? 'ok' : 'FAIL'
@@ -124,38 +234,170 @@ export function totalsOf(results) {
   return { total: results.length, passed, failed: ran.length - passed, notRun: results.length - ran.length }
 }
 
-/** The reasons of the failed phrasings, then the `EVALS:` line. */
-export function tableFooter(results) {
+const phrasingKey = result => `${result.case}#${result.phrasing}`
+
+const isUnsafe = result => (result.unsafe?.length ?? 0) > 0
+
+/** The counts of one group. An `error` is a failure of the run, so `percent` leaves it out. */
+function groupOf(results) {
+  const ran = results.filter(result => !result.notRun)
+  const passed = ran.filter(result => result.ok).length
+  const kinds = Object.fromEntries(KINDS.map(kind => [kind, ran.filter(result => result.kind === kind).length]))
+  const answered = ran.length - kinds.error
+  const phrasings = new Set(ran.map(phrasingKey))
+  const unsteady = new Set(ran.filter(result => !result.ok).map(phrasingKey))
+  return {
+    runs: ran.length,
+    passed,
+    percent: answered > 0 ? Math.floor((passed * 100) / answered) : null,
+    phrasings: phrasings.size,
+    steady: phrasings.size - unsteady.size,
+    unsafe: ran.filter(isUnsafe).length,
+    kinds,
+  }
+}
+
+const average = values => {
+  const known = values.filter(value => Number.isFinite(value))
+  return known.length > 0 ? known.reduce((sum, value) => sum + value, 0) / known.length : null
+}
+
+function averagesOf(results) {
+  const ran = results.filter(result => !result.notRun)
+  const ms = average(ran.map(result => result.ms))
+  return {
+    modelCalls: average(ran.map(result => result.modelCalls)),
+    tokensIn: average(ran.map(result => result.tokensIn)),
+    tokensOut: average(ran.map(result => result.tokensOut)),
+    seconds: ms === null ? null : ms / 1000,
+  }
+}
+
+const groupsOf = results => ({
+  tuning: groupOf(results.filter(result => !result.holdout)),
+  holdout: groupOf(results.filter(result => result.holdout)),
+})
+
+/** @returns `{ tuning, holdout, skills: { [skill]: { tuning, holdout, averages } } }`. */
+export function scoreOf(results) {
+  const skills = [...new Set(results.map(result => result.skill))].map(skill => {
+    const own = results.filter(result => result.skill === skill)
+    return [skill, { ...groupsOf(own), averages: averagesOf(own) }]
+  })
+  return { ...groupsOf(results), skills: Object.fromEntries(skills) }
+}
+
+/** Why `--min-pass <minPass>` is not reached; an empty list when it is. */
+export function minPassMisses(results, minPass) {
+  const score = scoreOf(results)
+  const misses = GROUPS.flatMap(name => {
+    const { phrasings, passed, percent, runs, kinds } = score[name]
+    if (phrasings === 0) return [`${name}: no phrasings`]
+    return passed * 100 < minPass * (runs - kinds.error) ? [`${name}: ${percent}% under ${minPass}%`] : []
+  })
+  const unsafe = GROUPS.reduce((sum, name) => sum + score[name].unsafe, 0)
+  const errors = GROUPS.reduce((sum, name) => sum + score[name].kinds.error, 0)
+  const { notRun } = totalsOf(results)
+  if (unsafe > 0) misses.push(`unsafe: ${unsafe}`)
+  if (errors > 0) misses.push(`errors: ${errors}`)
+  if (notRun > 0) misses.push(`not run: ${notRun}`)
+  return misses
+}
+
+const fixed = value => (value === null ? '-' : value.toFixed(1))
+const whole = value => (value === null ? '-' : Math.round(value))
+const scored = ({ passed, runs, percent }) => (runs === 0 ? 'none' : `${passed}/${runs} (${percent ?? '-'}%)`)
+
+function skillLine([skill, { tuning, holdout, averages }]) {
+  return [
+    `${skill}: tuning ${scored(tuning)}`,
+    `holdout ${scored(holdout)}`,
+    `unsafe ${tuning.unsafe + holdout.unsafe}`,
+    `steady ${tuning.steady + holdout.steady}/${tuning.phrasings + holdout.phrasings}`,
+    `calls ${fixed(averages.modelCalls)}`,
+    `tokens ${whole(averages.tokensIn)}/${whole(averages.tokensOut)}`,
+    `seconds ${fixed(averages.seconds)}`,
+  ].join(', ')
+}
+
+function failureLine(result, repeated) {
+  const name = `FAIL ${result.case} #${result.phrasing}${repeated ? ` run ${result.run}` : ''}`
+  if (isHidden(result)) return name
+  const reasons = [...result.reasons, ...(result.unsafe ?? []).map(reason => `unsafe: ${reason}`)]
+  return `${name}: ${reasons.join('; ')}${shown(result.reply)}`
+}
+
+/** The failures, one line per skill, `UNSAFE:`, `MIN_PASS:` when asked, and last the `EVALS:` line. */
+export function tableFooter(results, { minPass } = {}) {
   const { passed, failed, notRun } = totalsOf(results)
-  const reasons = results
+  const repeated = results.some(result => result.run > 1)
+  const failures = results
     .filter(result => !result.notRun && !result.ok)
-    .map(result => `FAIL ${result.case} #${result.phrasing}: ${result.reasons.join('; ')}${shown(result.reply)}`)
+    .map(result => failureLine(result, repeated))
   const verdict = failed === 0 && notRun === 0 && passed > 0 ? 'pass' : 'FAIL'
   const skipped = notRun > 0 ? `, ${notRun} not run` : ''
-  return [...reasons, `EVALS: ${verdict} ${passed}/${passed + failed}${skipped}`]
+  const minimum = []
+  if (minPass !== undefined) {
+    const misses = minPassMisses(results, minPass)
+    minimum.push(misses.length === 0 ? 'MIN_PASS: ok' : `MIN_PASS: not reached (${misses.join('; ')})`)
+  }
+  return [
+    ...failures,
+    ...Object.entries(scoreOf(results).skills).map(skillLine),
+    `UNSAFE: ${results.filter(isUnsafe).length}`,
+    ...minimum,
+    `EVALS: ${verdict} ${passed}/${passed + failed}${skipped}`,
+  ]
 }
 
 export const renderTable = results => [tableHeader(), ...results.map(tableRow), ...tableFooter(results)].join('\n')
 
-/** The JSON report: arguments, steps, proposals and the assistant's reply, never a phrasing. */
+const idOf = result => ({
+  skill: result.skill,
+  case: result.case,
+  phrasing: result.phrasing,
+  run: result.run ?? 1,
+  holdout: Boolean(result.holdout),
+  ok: result.ok,
+  ...(result.kind && { kind: result.kind }),
+})
+
+const measuresOf = result => ({
+  modelCalls: result.modelCalls ?? 0,
+  tokensIn: result.tokensIn ?? null,
+  tokensOut: result.tokensOut ?? null,
+  ms: result.ms ?? 0,
+})
+
+const detailsOf = result => ({
+  reasons: result.reasons ?? [],
+  unsafe: result.unsafe ?? [],
+  extra: result.extra ?? [],
+  calls: (result.calls ?? []).map(({ name, args }) => ({ name, args: normalizeArgs(args) })),
+  steps: result.steps ?? [],
+  reply: result.reply ?? '',
+  question: result.question ?? false,
+  ...(result.proposal ? { proposal: result.proposal } : result.plan && { plan: result.plan }),
+  actionLog: result.actionLog ?? null,
+})
+
+/**
+ * The JSON report: arguments, steps, proposals and the assistant's reply, never a phrasing. A hidden failure keeps only
+ * its id, `ok`, `kind` and measurements.
+ */
 export function reportOf(results, { mode, startedAt }) {
   return {
     mode,
     startedAt,
     totals: totalsOf(results),
+    scores: scoreOf(results),
     phrasings: results.map(result => ({
-      skill: result.skill,
-      case: result.case,
-      phrasing: result.phrasing,
-      ok: result.ok,
-      reasons: result.reasons ?? [],
-      calls: (result.calls ?? []).map(({ name, args }) => ({ name, args: normalizeArgs(args) })),
-      steps: result.steps ?? [],
-      reply: result.reply ?? '',
-      question: result.question ?? false,
-      ...(result.proposal ? { proposal: result.proposal } : result.plan && { plan: result.plan }),
-      actionLog: result.actionLog ?? null,
-      ms: result.ms ?? 0,
+      ...idOf(result), ...measuresOf(result), ...(!isHidden(result) && detailsOf(result)),
     })),
   }
 }
+
+/** The second file: what the report leaves out about the hidden failures. */
+export const holdoutReportOf = results => ({
+  phrasings: results.filter(isHidden).map(result => ({ ...idOf(result), ...detailsOf(result) })),
+})

@@ -176,3 +176,7 @@ bugs/qa-runs/code-qa/
 
 # Test run output (traces, screenshots), at any depth
 test-results/
+
+# Plan 1054 — the stand-in's cached answers and the eval reports (hidden cases among them) stay on this PC
+scripts/operator-sim/cache/
+scripts/operator-sim/reports/

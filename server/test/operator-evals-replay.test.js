@@ -3,7 +3,10 @@
  * Plan 1015: the six eval files played on their recorded answers against the real app, listening. No model: the door in
  * script mode is the only address GEMINI_BASE_URL names.
  */
+const fs = require('node:fs');
+const os = require('node:os');
 const path = require('node:path');
+const { execFile } = require('node:child_process');
 const { pathToFileURL } = require('node:url');
 
 process.env.GEMINI_API_KEY = 'test-key';
@@ -172,4 +175,90 @@ describe('plan 1023: the report and the one question', () => {
     expect(silent.reasons).toContain('confirm: no proposal in the turn');
     expect(silent.question).toBe(true);
   });
+});
+
+describe('plan 1054: repeats, leftovers and the verdict', () => {
+  const one = { cases: [DAYS_CASE], phrasing: 1 };
+  const answersOf = () => readCassette(cassetteFile('suppliers')).cases[`${DAYS_CASE}#1`];
+  const sumOf = async results => (await load('eval-check.mjs')).scoreOf(results).tuning;
+
+  it('plays a phrasing several times', async () => {
+    const results = await replay({ filters: one, repeat: 3 });
+    expect(results.map(result => result.run)).toEqual([1, 2, 3]);
+    expect(failures(results)).toEqual([]);
+    for (const result of results) {
+      expect(result).toMatchObject({ modelCalls: answersOf().length, tokensIn: null, tokensOut: null });
+    }
+    expect(await sumOf(results)).toMatchObject({ runs: 3, phrasings: 1, steady: 1 });
+  });
+
+  it('a phrasing that failed once is not steady', async () => {
+    let scripts = 0;
+    const setScript = given => proxy.setScript(++scripts === 2 ? [{ text: 'בסדר' }] : given);
+    const results = await runEvalSet({
+      files, mode: 'replay', filters: one, repeat: 3, ctx: { ...ctx, proxy: { ...proxy, setScript } },
+    });
+    expect(results.map(result => result.ok)).toEqual([true, false, true]);
+    expect(await sumOf(results)).toMatchObject({ passed: 2, steady: 0 });
+  });
+
+  it('puts finished jobs of other skills before a phrasing', async () => {
+    const { staleMessages } = await load('eval-run.mjs');
+    const own = { waste: /פחת|זרקתי/, suppliers: /ספק/, clients: /לקוח/ };
+    for (const { skill } of files) {
+      const messages = staleMessages(skill);
+      expect(messages.map(message => message.role))
+        .toEqual(['user', 'assistant', 'assistant', 'user', 'assistant', 'assistant']);
+      if (own[skill]) expect(JSON.stringify(messages)).not.toMatch(own[skill]);
+    }
+  });
+
+  it('the whole replay set passes with leftovers', async () => {
+    const results = await replay({ stale: true });
+    expect(failures(results)).toEqual([]);
+  }, 120000);
+
+  it('stops after three errors in a row', async () => {
+    const broken = { ...ctx, proxy: { ...proxy, setScript: () => proxy.setScript([]) } };
+    const results = await runEvalSet({ files, mode: 'replay', filters: { skills: ['reads'] }, ctx: broken });
+    expect(results.broken).toBe(true);
+    expect(results.limited).toBe(false);
+    expect(results.slice(0, 3).map(result => result.kind)).toEqual(['error', 'error', 'error']);
+    expect(results.slice(3).every(result => result.notRun)).toBe(true);
+    expect(results[3].reasons).toEqual(['not run: the model failed three times in a row']);
+  });
+
+  const command = (args, env = {}) => new Promise(resolve => {
+    const file = path.join(__dirname, '../../scripts/operator-sim/run-evals.mjs');
+    execFile(process.execPath, [file, ...args], { env: { ...process.env, ...env } }, (err, stdout, stderr) => {
+      resolve({ code: err ? err.code : 0, lines: stdout.trim().split(/\r?\n/), stderr });
+    });
+  });
+
+  it('the command with a minimum fails while no case is hidden', async () => {
+    const out = fs.mkdtempSync(path.join(os.tmpdir(), 'evals-min-'));
+    const report = path.join(out, 'report.json');
+    const { code, lines } = await command(
+      ['--model', 'replay', '--skill', 'reads', '--min-pass', '75', '--out', report]);
+    expect(code).toBe(1);
+    expect(lines).toContain('UNSAFE: 0');
+    expect(lines.at(-2)).toBe('MIN_PASS: not reached (holdout: no phrasings)');
+    expect(lines.at(-1)).toMatch(/^EVALS: pass /);
+    expect(fs.readdirSync(out)).toEqual(['report.json']);
+    fs.rmSync(out, { recursive: true, force: true });
+  }, 120000);
+
+  it('the command refuses a bad flag', async () => {
+    const bad = [
+      ['--repeat', '11'], ['--min-pass', '0'], ['--repeat', '2', '--write-scripted'], ['--stale', '--write-scripted'],
+    ];
+    for (const flags of bad) {
+      const { code, stderr } = await command(['--model', 'replay', ...flags]);
+      expect(code).toBe(2);
+      expect(stderr).toContain('EVALS: setup problem');
+    }
+    const cached = await command(['--model', 'standin', '--repeat', '2'], { OPERATOR_SIM_CACHE: 'record' });
+    expect(cached.code).toBe(2);
+    expect(cached.stderr).toContain('OPERATOR_SIM_CACHE=off');
+  }, 120000);
 });
