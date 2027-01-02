@@ -54,6 +54,8 @@ docs/brain/component-families.md
 docs/brain/inventory.md
 docs/workflow-kit/manifest.json
 server/breadcrumbs.md
+src/app/core/components/hero-fab/hero-fab.component.spec.ts
+src/app/pages/inventory/components/stock-variance/stock-variance.component.spec.ts
 ```
 
 ## Read Scope
