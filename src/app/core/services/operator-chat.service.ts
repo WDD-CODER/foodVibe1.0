@@ -329,6 +329,13 @@ export class OperatorChatService {
       }
       // What was taken back is no fact about the next job any more.
       if (this.nextStepId_ === id) this.nextStepId_ = null
+      // The open list shows it at once: on a slow line the old row would offer the same undo again.
+      this.recent_.update(
+        (items) =>
+          items?.map((item) =>
+            item.stepId === id ? { ...item, undone: true, canUndo: false, page: undefined } : item
+          ) ?? null
+      )
       this.changes_.update((count) => count + 1)
     } catch (err) {
       if (generation !== this.generation_) return

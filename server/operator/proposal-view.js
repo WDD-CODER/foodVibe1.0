@@ -119,8 +119,8 @@ const ITEM_PAGES = Object.freeze({
 /** Where the item of a step is now: an item the step moved to the Trash, and did not get back, is in the Trash. */
 function pageOfStep({ kind, type, targetId, undoneAt }) {
   const undone = undoneAt !== undefined;
-  // A create that was taken back and a trash that was not: the item is in the Trash.
-  if ((kind === 'trash' && !undone) || (kind === 'create' && undone)) return '/trash';
+  // A trash that was not taken back, a create or a restore that was: the item is in the Trash.
+  if ((kind === 'trash' && !undone) || (['create', 'restore'].includes(kind) && undone)) return '/trash';
   if (!Object.hasOwn(ITEM_PAGES, type)) return undefined;
   if (type !== 'wasteEntries' && !targetId) return undefined;
   return ITEM_PAGES[type](encodeURIComponent(targetId ?? ''));

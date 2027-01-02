@@ -164,6 +164,11 @@
   &:focus-within {
     border-color: var(--color-primary);
   }
+
+  // The field's own ring is drawn by its frame.
+  &:has(.op-form__text:focus) {
+    box-shadow: var(--shadow-focus);
+  }
 }
 
 .op-form__text,

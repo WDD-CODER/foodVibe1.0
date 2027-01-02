@@ -72,6 +72,6 @@ test('1014-2: a line per step and the undo', async ({ page, context }) => {
   await expect(widget.locator('[data-testid="op-undo"]')).toHaveCount(1)
   await lines.nth(1).locator('[data-testid="op-undo"]').click()
   await expect(lines.nth(1)).toHaveAttribute('data-undone', 'true')
-  await expect(widget.locator('[data-testid="chat-bubble"]', { hasText: 'בוטל:' })).toBeVisible()
+  await expect(widget.locator('[data-testid="op-job-line"]', { hasText: 'בוטל:' })).toBeVisible()
   await page.screenshot({ path: 'screens/1014-2.png' })
 })

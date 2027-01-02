@@ -923,4 +923,17 @@ describe('OperatorChatService: the recent actions (plan 1058)', () => {
     expect(chat.result()!.undoIndex).toBeNull()
     expect(chat.changes()).toBe(before + 1)
   })
+
+  it('an undone row offers no second undo while the list is read again', async () => {
+    const first = chat.loadRecent()
+    http.expectOne(ACTIONS).flush({ items: [item, { ...item, stepId: 'proposal-0', canUndo: false }] })
+    await first
+    const undone = chat.undo({ stepId: 'proposal-1', label: 'ספק' })
+    http.expectOne(UNDO).flush({ ok: true, undone: { kind: 'trash', type: 'suppliers', targetId: 's', label: 'x' } })
+    await undone
+    expect(chat.recent()!.map(({ undone: isUndone, canUndo }) => [isUndone, canUndo])).toEqual([
+      [true, false],
+      [false, false]
+    ])
+  })
 })

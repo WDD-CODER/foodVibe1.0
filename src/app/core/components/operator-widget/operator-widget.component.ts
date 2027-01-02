@@ -30,7 +30,7 @@ import {
 } from 'lucide-angular'
 import { OPERATOR_TEXT_MAX } from '@schemas/ai-operator.schema'
 import type { Message } from '@models/conversation.model'
-import { AssistantPanelService } from '@services/assistant-panel.service'
+import { AssistantPanelService, pathOf } from '@services/assistant-panel.service'
 import { GeminiService } from '@services/gemini.service'
 import { ModuleService } from '@services/module.service'
 import { OperatorChatService, type OperatorChatLine, type OperatorJobState } from '@services/operator-chat.service'
@@ -331,8 +331,16 @@ export class OperatorWidgetComponent {
     this.chat.clear()
   }
 
-  protected undoRecent(row: { stepId: string; label: string }): void {
-    void this.chat.undo({ stepId: row.stepId, label: row.label })
+  protected async undoRecent(row: { stepId: string; label: string }): Promise<void> {
+    await this.chat.undo({ stepId: row.stepId, label: row.label })
+    if (this.isDestroyed_ || !this.isRecentOpen_()) return
+    // The undo button goes with its row's undo: the focus stays in the panel, so Escape still works.
+    afterNextRender(
+      () => {
+        if (document.activeElement === document.body) this.recentButton_()?.nativeElement.focus()
+      },
+      { injector: this.injector_ }
+    )
   }
 
   protected loadRecent(): void {
@@ -347,6 +355,8 @@ export class OperatorWidgetComponent {
   /** Opens the page where the member does it by hand; on a computer the panel stays open. */
   protected openPage(page: string): void {
     void this.router_.navigateByUrl(page)
+    // On a phone the page may already be open behind the panel: no page change will close it then.
+    if (this.panel.isPhone_() && pathOf(page) === pathOf(this.panel.url_())) this.close()
   }
 
   protected linkText(label: string): string {

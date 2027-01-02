@@ -836,6 +836,39 @@ describe('OperatorWidgetComponent (plan 1009)', () => {
       expect(chat.undo).toHaveBeenCalledOnceWith({ stepId: 'proposal-a', label: 'עגבניות' })
     })
 
+    it('keeps the focus in the panel when the undo button goes', async () => {
+      chat.undo.and.callFake(async () => recent.set([item({ undone: true })]))
+      recent.set([item({ canUndo: true })])
+      openList()
+      q('op-recent-undo')!.focus()
+      q('op-recent-undo')!.click()
+      // The press is answered first, then the row is drawn again.
+      await Promise.resolve()
+      fixture.detectChanges()
+      await faded()
+      expect(q('op-recent-undo')).toBeNull()
+      expect(document.activeElement).toBe(q('op-recent-toggle'))
+    })
+
+    it('on a phone a link to the page behind the panel closes it', async () => {
+      const closed = jasmine.createSpy('closed')
+      fixture.componentInstance.closed.subscribe(closed)
+      recent.set([item({ page: '/inventory/waste' }), item({ stepId: 'proposal-b' })])
+      openList()
+      all('op-recent-open')[0].click()
+      await faded()
+      expect(closed).not.toHaveBeenCalled()
+      isPhone.set(true)
+      fixture.detectChanges()
+      all('op-recent-open')[1].click()
+      await faded()
+      expect(closed).not.toHaveBeenCalled()
+      all('op-recent-open')[0].click()
+      fixture.detectChanges()
+      await faded()
+      expect(closed).toHaveBeenCalledTimes(1)
+    })
+
     it('Escape closes the list first, then the panel', async () => {
       const closed = jasmine.createSpy('closed')
       fixture.componentInstance.closed.subscribe(closed)

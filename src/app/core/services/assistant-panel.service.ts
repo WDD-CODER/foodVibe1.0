@@ -20,7 +20,8 @@ import { UserService } from './user.service'
 /** The panel's width beside the page; `--assistant-w` is this only while the panel is open on a large screen. */
 const PANEL_WIDTH = '26rem'
 
-const pathOf = (url: string): string => url.split(/[?#]/)[0]
+/** The address without its query and fragment. */
+export const pathOf = (url: string): string => url.split(/[?#]/)[0]
 
 /**
  * Plan 1058: the one place that knows whether the assistant's panel is open. The top bar's button, the flame's menu

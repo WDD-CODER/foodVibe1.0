@@ -42,6 +42,6 @@ test('1009-2: confirm closes the card and adds the line', async ({ page, context
   await box.press('Enter')
   await widget.locator('[data-testid="op-confirm"]').click()
   await expect(page.locator('[data-testid="op-card"]')).toHaveCount(0)
-  await expect(widget.locator('[data-testid="chat-bubble"]', { hasText: 'נוסף: ירקות הגליל' })).toBeVisible()
+  await expect(widget.locator('[data-testid="op-job-line"]', { hasText: 'נוסף: ירקות הגליל' })).toBeVisible()
   await page.screenshot({ path: 'screens/1009-2.png' })
 })
