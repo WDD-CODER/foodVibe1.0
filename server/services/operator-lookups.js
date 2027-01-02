@@ -129,6 +129,26 @@ function productTotals(products) {
   };
 }
 
+/**
+ * Plan 1057: the products of which the receipts say nothing was kept (a substitute is not it) and no order is still
+ * open: what was ordered never arrived, so it is no amount to take a share of. A line no receipt names says nothing.
+ */
+function neverArrived(orders, receipts) {
+  const gone = new Set();
+  const expected = new Set();
+  for (const order of orders) {
+    const named = receipts.filter(receipt => receipt.orderId === order._id).flatMap(receipt => receipt.lines ?? []);
+    for (const [index, line] of (order.lines ?? []).entries()) {
+      if (!line.productId) continue;
+      const answers = named.filter(one => one.lineIndex === index);
+      const kept = answers.some(one => !one.substituteName && (one.receivedQty ?? 0) - (one.rejectedQty ?? 0) > 0);
+      const nothing = order.status === 'received' && answers.length > 0 && !kept;
+      (nothing ? gone : expected).add(line.productId);
+    }
+  }
+  return new Set([...gone].filter(id => !expected.has(id)));
+}
+
 /** What was ordered and received for one event, per product, in the base unit. No money. */
 async function eventFacts({ eventId }, api, ctx, { readList, apiError }) {
   const event = await readDoc(api, 'menuEvents', eventId, apiError);
@@ -186,6 +206,8 @@ async function eventFacts({ eventId }, api, ctx, { readList, apiError }) {
   const items = totals.rows();
   return {
     status: event.status,
+    // Beside the answer, not in it: only a share of the amount asks.
+    nothingArrived: neverArrived(own, lists.goodsReceipts),
     result: {
       event: eventRow((await withClientNames(api, [event.item], readList))[0]),
       items,
@@ -202,11 +224,11 @@ async function eventFacts({ eventId }, api, ctx, { readList, apiError }) {
  * `facts` is the result of `eventFacts`, which counts the orders of this event only.
  * @returns `{ amount, unit, base, source }` in the product's base unit, or `{ error }`.
  */
-function shareOfEvent({ facts, productId, percent }) {
+function shareOfEvent({ facts, productId, percent, nothingArrived }) {
   const row = facts.items.find(item => item.productId === productId);
   const source = row?.received ? 'received' : 'ordered';
   const base = row?.[source]?.quantity;
-  if (!(base > 0) || !row.unit) return { error: 'no_base_amount' };
+  if (!(base > 0) || !row.unit || nothingArrived?.has(productId)) return { error: 'no_base_amount' };
   const amount = Math.round(base * percent * 10) / 1000;
   return amount > 0 ? { amount, unit: row.unit, base, source } : { error: 'zero_amount' };
 }

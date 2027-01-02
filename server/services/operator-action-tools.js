@@ -148,7 +148,8 @@ function actionDeclarations({ policy = defaultPolicy, user } = {}) {
         targetId: textParameter('The _id of the item, event, order, request or conversation, as a tool returned it.'),
         fields: textParameter('The text of a JSON object. D1: {"kind": "product", "prep" or "dish", "quantity": 2, '
           + '"unit": "kg", "reason": "spoiled"} and maybe "note" and "eventId" (the _id find_event returned); unit and '
-          + 'reason are keys of resolve_key. D1 for a share of what an event received of a product: {"kind": "product", '
+          + 'reason are keys of resolve_key. "wastedOn" ("YYYY-MM-DD") only when the member says it was another day than '
+          + 'today. D1 for a share of what an event received of a product: {"kind": "product", '
           + '"percent": 40, "eventId": "…", "reason": "spoiled"}, without quantity and unit. D1.void: {}. '
           + 'E3: {"stage": "inquiry", "quote_sent", "deposit_paid" or "not_closed"}; not_closed needs '
           + '"notClosedReason" (price, date_taken, no_reply, other) and may have "notClosedText". '
