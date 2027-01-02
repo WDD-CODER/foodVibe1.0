@@ -207,3 +207,22 @@ describe('POST /voice/transcribe', () => {
     expect(DEFAULT_MODELS.some(m => url.includes(m))).toBe(true);
   });
 });
+
+describe('plan 1059: a recording for the assistant', () => {
+  it('is written down and not kept', async () => {
+    fetchMock.mockResolvedValue(modelAnswer('זרקנו שלושה קילו'));
+    const res = await post({ ...BODY, purpose: 'operator' });
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual({ transcript: 'זרקנו שלושה קילו', fileId: null });
+    expect(putCalls).toHaveLength(0);
+    expect(await testDb().collection('storedFiles').countDocuments()).toBe(0);
+  });
+
+  it('the two other purposes still keep theirs', async () => {
+    fetchMock.mockResolvedValue(modelAnswer('טקסט'));
+    for (const purpose of ['logistics', 'stock']) {
+      expect((await post({ ...BODY, purpose })).body.fileId).toEqual(expect.any(String));
+    }
+    expect(putCalls).toHaveLength(2);
+  });
+});

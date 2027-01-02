@@ -59,9 +59,20 @@ export const operatorTurnRequestSchema = z.strictObject({
   lastStepId: operatorIdSchema.optional(),
   /** Plan 1056: the item open on the member's screen; the server reads it with his own access. */
   page: operatorPageSchema.optional(),
+  /** Plan 1059: the browser's id of this turn; each working step is sent back with it. */
+  turnId: operatorIdSchema.optional(),
 }).refine(request => request.messages[request.messages.length - 1]?.role === 'user', {
   message: 'the last message must be from the user',
   path: ['messages'],
+});
+
+/** Plan 1059: the working steps of a turn, as codes. A notice holds a code, never a name, a value or a text. */
+export const OPERATOR_STEPS = ['event', 'ordered', 'item', 'stock', 'price', 'card'] as const;
+
+export const operatorStepNoticeSchema = z.strictObject({
+  type: z.literal('operator-step'),
+  turnId: operatorIdSchema,
+  step: z.enum(OPERATOR_STEPS),
 });
 
 export const findItemsArgsSchema = z.strictObject({
@@ -175,6 +186,17 @@ const operatorShareSchema = z.strictObject({
   source: z.enum(['received', 'ordered']),
 });
 
+/** Plan 1059, for the card only: what can be changed right there. The confirm ignores it and checks every field itself. */
+const operatorEditableSchema = z.strictObject({
+  kind: z.enum(['number', 'date', 'choice']),
+  /** The keys a choice may take. */
+  options: z.array(z.string().max(80)).max(200).optional(),
+  /** The smallest number the field takes. */
+  min: z.number().optional(),
+  /** A price: the card shows how far the new one is from the old one. */
+  money: z.literal(true).optional(),
+});
+
 export const operatorProposalSchema = z.strictObject({
   id: operatorIdSchema,
   /** The id of the row of `server/operator/actions.json`. */
@@ -195,6 +217,8 @@ export const operatorProposalSchema = z.strictObject({
   share: operatorShareSchema.optional(),
   /** Plan 1057, for the card only: the server's sentence of that calculation. */
   shareNote: z.string().max(200).optional(),
+  /** Plan 1059, for the card only: the fields the member may change before the confirm. */
+  editable: z.record(z.string().min(1).max(40), operatorEditableSchema).optional(),
   /** Plan 1012: what an undo card takes back. */
   undoOf: z.strictObject({
     kind: z.enum(OPERATOR_PROPOSAL_KINDS),
@@ -225,6 +249,14 @@ export const operatorPlanSchema = z.strictObject({
   path: ['steps'],
 });
 
+/** Plan 1059: one answer button, made from a tool's answer. `text` is sent as the member's next message. */
+const operatorChoiceSchema = z.strictObject({
+  label: z.string().min(1).max(OPERATOR_LABEL_MAX),
+  detail: z.string().max(OPERATOR_LABEL_MAX).optional(),
+  text: z.string().min(1).max(OPERATOR_LABEL_MAX * 2 + 3),
+});
+export const OPERATOR_CHOICES_MAX = 6;
+
 export const operatorTurnResponseSchema = z.strictObject({
   reply: z.string(),
   steps: z.array(z.strictObject({ tool: z.string(), ok: z.boolean(), count: z.number() })),
@@ -238,6 +270,8 @@ export const operatorTurnResponseSchema = z.strictObject({
   links: z.array(z.strictObject({ label: z.string().min(1).max(60), page: z.string().regex(/^\/(?!\/)/).max(200) }))
     .max(3)
     .optional(),
+  /** Plan 1059: the found items when the assistant asks which one is meant. */
+  choices: z.array(operatorChoiceSchema).max(OPERATOR_CHOICES_MAX).optional(),
   /** Plan 1026: the fallback AI provider, only when it answered in place of the main one. */
   fallbackProvider: z.string().max(40).optional(),
 });
@@ -298,6 +332,8 @@ export const operatorConfirmFailureSchema = z.strictObject({
   failedStep: z.number().int().min(0).optional(),
   /** The steps before the failed one: they stay saved. */
   done: z.array(operatorDoneStepSchema).optional(),
+  /** Plan 1059: the field of the failed step that was refused. */
+  field: z.string().max(60).optional(),
 });
 
 /**
@@ -330,6 +366,10 @@ export type OperatorProposal = z.infer<typeof operatorProposalSchema>;
 export type OperatorPlan = z.infer<typeof operatorPlanSchema>;
 export type OperatorTurnResponse = z.infer<typeof operatorTurnResponseSchema>;
 export type OperatorTurnLink = NonNullable<OperatorTurnResponse['links']>[number];
+export type OperatorStep = (typeof OPERATOR_STEPS)[number];
+export type OperatorStepNotice = z.infer<typeof operatorStepNoticeSchema>;
+export type OperatorEditable = z.infer<typeof operatorEditableSchema>;
+export type OperatorChoice = z.infer<typeof operatorChoiceSchema>;
 export type OperatorConfirmResponse = z.infer<typeof operatorConfirmResponseSchema>;
 export type OperatorConfirmFailure = z.infer<typeof operatorConfirmFailureSchema>;
 export type OperatorUndoResponse = z.infer<typeof operatorUndoResponseSchema>;

@@ -534,7 +534,7 @@ describe('operator confirm', () => {
       [step('trash', 'products', { targetId: 'p1', baseUpdatedAt: 7 }), { api: productsApi(), user: staff }, 'forbidden'],
     ];
     for (const [proposal, ctx, error] of cases) {
-      expect(await confirm(planOf(proposal), { ...ctx, writeApi })).toEqual({ ok: false, error, failedStep: 0, done: [] });
+      expect(await confirm(planOf(proposal), { ...ctx, writeApi })).toMatchObject({ ok: false, error, failedStep: 0, done: [] });
     }
     expect(writes(writeApi)).toEqual([]);
   });

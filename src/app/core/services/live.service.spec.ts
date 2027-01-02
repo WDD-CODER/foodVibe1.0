@@ -76,6 +76,17 @@ describe('LiveService (plan 872)', () => {
   const TICKET = /\/api\/v1\/live\/ticket$/
   const answerTicket = (ticket: string) => http.expectOne((r) => TICKET.test(r.url)).flush({ ticket })
 
+  it('hands a working step of the assistant to its chat (plan 1059)', fakeAsync(() => {
+    const heard = jasmine.createSpy('step')
+    live.operatorSteps$.subscribe(heard)
+    live.start()
+    answerTicket('t1')
+    tick()
+    const notice = { type: 'operator-step', turnId: 'turn-0001', step: 'item' }
+    FakeSource.all[0].say(notice)
+    expect(heard).toHaveBeenCalledOnceWith(notice)
+  }))
+
   it('connects after start with a ticket and keeps the ticket out of the headers', fakeAsync(() => {
     live.start()
     answerTicket('t1')

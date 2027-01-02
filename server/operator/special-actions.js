@@ -269,6 +269,12 @@ async function amountOfShare({ api, targetId, fields: { percent, ...rest } }) {
   };
 }
 
+/**
+ * Plan 1059: which fields of a waste entry the card lets the member change. The event, the item and its kind stay text.
+ * A new action declares its own list here (`docs/operator/actions.md`).
+ */
+const WASTE_EDITABLE = Object.freeze({ quantity: 'number', unit: 'choice', reason: 'choice', wastedOn: 'date' });
+
 const waste = {
   type: 'wasteEntries',
   required: fields => (isMissing(fields.percent) ? ['kind', 'quantity', 'unit', 'reason'] : ['kind', 'reason']),
@@ -460,5 +466,5 @@ function mapAnswer(status, body) {
 
 module.exports = {
   SEND_ACTIONS, RECORD_ACTIONS, SPECIAL_ACTIONS, ID_SHAPE, REQUEST_STATUS_HE, isSend, isRecord, checkSpecialFields,
-  verifySend, verifyRecord, mapAnswer,
+  verifySend, verifyRecord, mapAnswer, WASTE_COLLECTION, WASTE_EDITABLE,
 };

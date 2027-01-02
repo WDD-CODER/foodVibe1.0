@@ -246,4 +246,57 @@ describe('VoiceNoteComponent', () => {
     fixture.destroy()
     expect(track.stop).toHaveBeenCalled()
   })
+
+  describe('compact (plan 1059)', () => {
+    const q = (id: string) => el.querySelector<HTMLButtonElement>(`[data-testid="${id}"]`)
+    const compact = () => {
+      create(true)
+      fixture.componentRef.setInput('purpose', 'operator')
+      fixture.componentRef.setInput('compact', true)
+      fixture.detectChanges()
+    }
+
+    it('is one button, then the time and stop; stopping writes down at once and appends to the text', async () => {
+      compact()
+      fixture.componentRef.setInput('text', 'זרקנו')
+      expect(el.querySelector('textarea')).toBeNull()
+      expect(el.querySelectorAll('button').length).toBe(1)
+      gemini.transcribeVoice.and.resolveTo({ transcript: 'שלושה קילו', fileId: null })
+      q('voice-mic')!.click()
+      await flush()
+      expect(q('voice-clock')!.textContent!.trim()).toBe('0:00')
+      q('voice-stop')!.click()
+      await flush()
+      expect(gemini.transcribeVoice).toHaveBeenCalledWith(jasmine.anything(), 'operator')
+      expect(fixture.componentInstance.text()).toBe('זרקנו שלושה קילו')
+      expect(q('voice-mic')).not.toBeNull()
+      expect(sent).toEqual([])
+    })
+
+    it('offers to try again after a failed transcription', async () => {
+      compact()
+      gemini.transcribeVoice.and.rejectWith({ status: 500, error: {} })
+      q('voice-mic')!.click()
+      await flush()
+      q('voice-stop')!.click()
+      await flush()
+      expect(userMsg.onSetErrorMsg).toHaveBeenCalledWith('voice_note_failed')
+      expect(q('voice-again')).not.toBeNull()
+      q('voice-discard')!.click()
+      fixture.detectChanges()
+      expect(q('voice-mic')).not.toBeNull()
+    })
+
+    it('says so when the microphone is not allowed', async () => {
+      compact()
+      Object.defineProperty(navigator, 'mediaDevices', {
+        configurable: true,
+        value: { getUserMedia: () => Promise.reject(new DOMException('no', 'NotAllowedError')) }
+      })
+      q('voice-mic')!.click()
+      await flush()
+      expect(userMsg.onSetErrorMsg).toHaveBeenCalledWith('voice_note_mic_denied')
+      expect(q('voice-mic')).not.toBeNull()
+    })
+  })
 })

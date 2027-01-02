@@ -43,4 +43,17 @@
   .voice-note-send {
     align-self: flex-start;
   }
+
+  /* Plan 1059: one button in a host's own row. */
+  :host(.voice-note-compact) {
+    display: grid;
+    grid-auto-flow: column;
+    align-items: center;
+    gap: var(--space-1);
+    white-space: nowrap;
+  }
+
+  .voice-note-mic {
+    color: var(--color-primary);
+  }
 }

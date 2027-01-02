@@ -316,7 +316,7 @@ describe('POST /api/v1/ai/operator/confirm', () => {
     for (const proposal of badSteps) {
       const res = await confirm(token, proposal);
       expect(res.status).toBe(400);
-      expect(res.body).toEqual(failed('invalid'));
+      expect(res.body).toMatchObject(failed('invalid'));
     }
     expect(await suppliersOf('bBad')).toEqual(before);
   });
@@ -365,5 +365,66 @@ describe('plan 1055: a card that waited too long', () => {
     await storeCard('bGrace', userId, late, Date.now() - 10.5 * 60 * 1000);
     expect((await confirm(token, late)).status).toBe(200);
     expect((await confirm(token, supplierCreate({ nameHebrew: 'בלי שורה' }))).status).toBe(200);
+  });
+});
+
+describe('plan 1059: a value changed on the card', () => {
+  const { captureLogs } = require('./helpers/log-capture');
+  let logs;
+  beforeAll(() => { logs = captureLogs(); });
+  beforeEach(async () => {
+    logs.records.length = 0;
+    await testDb().collection('assistantActions').deleteMany({});
+  });
+
+  const cardFor = async (token, fields) => {
+    queue = [
+      modelCall('load_skill', { id: 'suppliers' }),
+      modelCall('propose_update', { type: 'suppliers', id: 'sup1', fields: JSON.stringify(fields) }),
+      modelText('הכנתי כרטיס'),
+    ];
+    const res = await turn(token);
+    expect(res.status).toBe(200);
+    return res.body.plan.steps[0];
+  };
+
+  it('saves what the member typed, logs the field names only, and the undo puts the old value back', async () => {
+    await seedSupplier('bCard');
+    const token = tokenFor('bCard');
+    const card = await cardFor(token, { leadTimeDays: 2 });
+    expect(card.editable).toEqual({ leadTimeDays: expect.objectContaining({ kind: 'number' }) });
+
+    const res = await confirm(token, { ...card, fields: { leadTimeDays: 5 } });
+    expect(res.status).toBe(200);
+    expect((await suppliersOf('bCard'))[0].leadTimeDays).toBe(5);
+    const [edited] = logs.records.filter(record => record.event === 'operator.card.edited');
+    expect(edited.fields).toEqual(['leadTimeDays']);
+    expect(JSON.stringify(edited)).not.toContain(SUPPLIER);
+
+    const undone = await post('/undo', token, { stepId: card.id });
+    expect(undone.status).toBe(200);
+    expect((await suppliersOf('bCard'))[0].leadTimeDays).toBe(0);
+  });
+
+  it('a field the card did not offer is still checked by the confirm', async () => {
+    await seedSupplier('bForge');
+    const token = tokenFor('bForge');
+    const card = await cardFor(token, { leadTimeDays: 2 });
+    const res = await confirm(token, { ...card, fields: { leadTimeDays: 2, createdBy: 'someone' } });
+    expect(res.status).toBe(400);
+    expect(res.body).toEqual(failed('invalid', { field: 'createdBy' }));
+    expect((await suppliersOf('bForge'))[0].createdBy).toBe('seed');
+  });
+
+  it('a refused value names its field, and the corrected card is saved under the same id', async () => {
+    await seedSupplier('bFix');
+    const token = tokenFor('bFix');
+    const card = await cardFor(token, { leadTimeDays: 2 });
+    const refused = await confirm(token, { ...card, fields: { leadTimeDays: 'soon' } });
+    expect(refused.body).toEqual(failed('invalid', { field: 'leadTimeDays' }));
+    expect(operatorConfirmFailureSchema.safeParse(refused.body).success).toBe(true);
+    expect((await confirm(token, { ...card, fields: { leadTimeDays: 3 } })).status).toBe(200);
+    expect((await suppliersOf('bFix'))[0].leadTimeDays).toBe(3);
+    expect((await confirm(token, card)).body).toEqual(failed('already_used'));
   });
 });

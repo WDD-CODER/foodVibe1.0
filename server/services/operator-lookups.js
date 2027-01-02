@@ -60,6 +60,8 @@ const eventRow = doc => ({
   name: doc.name,
   ...(doc.clientName && { clientName: doc.clientName }),
   date: dayOf(doc.eventDate),
+  // Plan 1059: what tells two events of one day apart, beside the client.
+  ...((doc.startTime || doc.serveTime) && { time: doc.startTime || doc.serveTime }),
   ...(doc.guestCount !== undefined && { guestCount: doc.guestCount }),
   ...(doc.stage && { stage: doc.stage }),
 });

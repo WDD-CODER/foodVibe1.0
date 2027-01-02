@@ -165,7 +165,49 @@
           </ul>
         }
         @if (chat.messages().length > 0) {
-          <app-chat-thread perspective="guest" [messages]="thread()" [typing]="chat.isSending()" [now]="now()" />
+          <app-chat-thread
+            perspective="guest"
+            [messages]="thread()"
+            [typing]="chat.isSending() && chat.steps().length === 0"
+            [now]="now()"
+          />
+        }
+        @if (chat.isSending()) {
+          <!-- The dots stay until a step arrives: the steps are help, never a condition. -->
+          <div role="status" aria-atomic="false">
+            @if (chat.steps().length > 0) {
+              <ul class="op-steps" data-testid="op-steps">
+                @for (step of chat.steps(); track $index) {
+                  <li
+                    class="op-result__line"
+                    data-testid="op-work-step"
+                    [class.is-running]="$last"
+                    [attr.data-state]="$last ? null : 'ok'"
+                  >
+                    <lucide-icon [img]="$last ? runningStepIcon : doneStepIcon" [size]="18"></lucide-icon>
+                    <span>{{ 'op_work_' + step | translatePipe }}{{ $last ? '…' : '' }}</span>
+                  </li>
+                }
+              </ul>
+            }
+          </div>
+        }
+        @if (chat.choices().length > 0) {
+          <div class="op-starters" data-testid="op-choices">
+            @for (choice of chat.choices(); track $index) {
+              <button
+                type="button"
+                class="c-btn-ghost op-starter"
+                data-testid="op-choice"
+                (click)="askChoice(choice.text)"
+              >
+                @if (choice.detail) {
+                  <lucide-icon [img]="choiceIcon" [size]="18"></lucide-icon>
+                }
+                <span dir="auto">{{ choice.label }}{{ choice.detail ? ' · ' + choice.detail : '' }}</span>
+              </button>
+            }
+          </div>
         }
         @if (chat.fallbackProvider(); as provider) {
           <p class="op-step__note" data-testid="op-fallback-note">{{ fallbackText(provider) }}</p>
@@ -226,7 +268,8 @@
                 @if (step.rows.length > 0) {
                   <dl class="op-step__rows">
                     @for (row of step.rows; track row.path) {
-                      <div class="op-card__row" data-testid="op-card-row">
+                      @let isEditable = row.controls.length > 0 && !chat.isCardExpired();
+                      <div class="op-card__row" data-testid="op-card-row" [class.op-card__row--edit]="isEditable">
                         <dt class="op-card__field">{{ row.label }}</dt>
                         <dd class="op-card__value">
                           @if (row.before; as before) {
@@ -235,15 +278,75 @@
                             </s>
                             <lucide-icon class="op-arrow" name="arrow-left" [size]="14"></lucide-icon>
                           }
-                          <div data-testid="op-card-after">
-                            <ng-container *ngTemplateOutlet="value; context: { $implicit: row.after }" />
-                          </div>
+                          @if (isEditable) {
+                            <div class="op-fields" data-testid="op-card-after">
+                              @for (control of row.controls; track control.field) {
+                                @let isWrong =
+                                  wrongField()?.stepId === step.id && wrongField()?.field === control.field;
+                                <div class="op-fields__one" [class.is-wrong]="isWrong">
+                                  @switch (control.kind) {
+                                    @case ('number') {
+                                      <input
+                                        type="text"
+                                        inputmode="decimal"
+                                        class="c-input"
+                                        [class.c-input--invalid]="isWrong"
+                                        [attr.data-testid]="'op-field-' + control.field"
+                                        [attr.aria-label]="control.label"
+                                        [attr.aria-invalid]="isWrong ? 'true' : null"
+                                        [readOnly]="chat.isConfirming()"
+                                        [value]="control.value"
+                                        (input)="chat.edit(step.id, control.field, $any($event.target).value)"
+                                      />
+                                    }
+                                    @case ('date') {
+                                      <app-date-field
+                                        [attr.data-testid]="'op-field-' + control.field"
+                                        [value]="control.value"
+                                        [disabledWhy]="busyWhy()"
+                                        (valueChange)="chat.edit(step.id, control.field, $event)"
+                                      />
+                                    }
+                                    @case ('choice') {
+                                      <app-custom-select
+                                        [attr.data-testid]="'op-field-' + control.field"
+                                        [options]="control.options"
+                                        [translateLabels]="false"
+                                        [placeholder]="control.label"
+                                        [maxHeight]="220"
+                                        [disabledWhy]="busyWhy()"
+                                        [ngModel]="control.value"
+                                        (valueChange)="chat.edit(step.id, control.field, $event)"
+                                      />
+                                    }
+                                  }
+                                </div>
+                              }
+                            </div>
+                          } @else {
+                            <div data-testid="op-card-after">
+                              <ng-container *ngTemplateOutlet="value; context: { $implicit: row.after }" />
+                            </div>
+                          }
+                          @if (row.change) {
+                            <bdi class="op-step__note" dir="ltr" data-testid="op-price-change">{{ row.change }}</bdi>
+                          }
                         </dd>
+                        @if (wrongField(); as wrong) {
+                          @if (wrong.stepId === step.id && wrong.key && rowHasField(row.controls, wrong.field)) {
+                            <dd class="op-error op-card__why" data-testid="op-field-error">
+                              {{ wrong.key | translatePipe }}
+                            </dd>
+                          }
+                        }
+                        @if (step.isShareNote && row.path === 'quantity') {
+                          <dd class="op-step__note op-card__why" data-testid="op-step-note">{{ step.note }}</dd>
+                        }
                       </div>
                     }
                   </dl>
                 }
-                @if (step.note) {
+                @if (step.note && !step.isShareNote) {
                   <p class="op-step__note" data-testid="op-step-note">{{ step.note }}</p>
                 }
               </li>
@@ -270,7 +373,7 @@
                 type="button"
                 class="c-btn-primary"
                 data-testid="op-confirm"
-                [appDisabledWhy]="busyWhy()"
+                [appDisabledWhy]="confirmWhy()"
                 (click)="chat.confirm()"
               >
                 @if (chat.isConfirming()) {
@@ -355,6 +458,13 @@
       >
         <lucide-icon [img]="attachIcon" [size]="20"></lucide-icon>
       </button>
+      <app-voice-note
+        compact
+        class="op-voice"
+        purpose="operator"
+        [text]="chat.draft()"
+        (textChange)="chat.setDraft($event)"
+      />
       <button
         type="submit"
         class="c-btn-primary op-send"

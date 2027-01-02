@@ -15,12 +15,15 @@ import {
 } from '@angular/core'
 import { CdkTrapFocus } from '@angular/cdk/a11y'
 import { NgTemplateOutlet } from '@angular/common'
+import { FormsModule } from '@angular/forms'
 import { Router } from '@angular/router'
 import {
   Calendar,
   Camera,
+  Check,
   History,
   LayoutDashboard,
+  LoaderCircle,
   LucideAngularModule,
   Package,
   Plus,
@@ -39,6 +42,8 @@ import { UserService } from '@services/user.service'
 import { STARTER_JOBS, starterKeysFor } from 'src/app/core/utils/assistant-starters.util'
 import {
   buildStepViews,
+  editedPlan,
+  editProblem,
   operatorCardTitle,
   recentActionText,
   recentOpenLabel,
@@ -47,6 +52,9 @@ import {
 } from 'src/app/core/utils/operator-card-format.util'
 import { TranslatePipe } from 'src/app/core/pipes/translation-pipe.pipe'
 import { ChatThreadComponent } from 'src/app/shared/chat-thread/chat-thread.component'
+import { CustomSelectComponent } from 'src/app/shared/custom-select/custom-select.component'
+import { DateFieldComponent } from 'src/app/shared/date-field/date-field.component'
+import { VoiceNoteComponent } from 'src/app/shared/voice-note/voice-note.component'
 import { EmptyStateComponent } from 'src/app/shared/empty-state/empty-state.component'
 import { LoaderComponent } from 'src/app/shared/loader/loader.component'
 import { ScrollAreaComponent } from 'src/app/shared/scroll-area/scroll-area.component'
@@ -100,6 +108,10 @@ function toMessage(line: OperatorChatLine): Message {
   imports: [
     CdkTrapFocus,
     NgTemplateOutlet,
+    FormsModule,
+    CustomSelectComponent,
+    DateFieldComponent,
+    VoiceNoteComponent,
     LucideAngularModule,
     TranslatePipe,
     ChatThreadComponent,
@@ -130,6 +142,9 @@ export class OperatorWidgetComponent {
   protected readonly attachIcon = Camera
   protected readonly sparklesIcon = Sparkles
   protected readonly historyIcon = History
+  protected readonly doneStepIcon = Check
+  protected readonly runningStepIcon = LoaderCircle
+  protected readonly choiceIcon = Calendar
   protected readonly closing_ = signal(false)
   private isDestroyed_ = false
 
@@ -174,10 +189,34 @@ export class OperatorWidgetComponent {
 
   private readonly translate_ = (key: string): string => this.translation_.translate(key)
 
-  /** The plan that waits, in words. */
+  /** The plan that waits, in words, with what the member typed on it. */
   protected readonly card = computed(() => {
     const plan = this.chat.pending()
-    return plan && { title: operatorCardTitle(plan, this.translate_), steps: buildStepViews(plan, this.translate_) }
+    if (!plan) return null
+    const edits = this.chat.edits()
+    return {
+      title: operatorCardTitle(plan, this.translate_),
+      steps: buildStepViews(editedPlan(plan, edits), this.translate_, edits)
+    }
+  })
+
+  /** The typed value that holds the confirm back. */
+  protected readonly problem = computed(() => {
+    const plan = this.chat.pending()
+    return plan && editProblem(plan, this.chat.edits())
+  })
+
+  /** The field the card marks, and why: a typed value that cannot be saved, or the server's refusal. */
+  protected readonly wrongField = computed(() => {
+    const problem = this.problem()
+    if (problem) return problem
+    const refused = this.chat.refusedField()
+    return refused && { ...refused, key: this.chat.errorKey() }
+  })
+
+  protected readonly confirmWhy = computed(() => {
+    const problem = this.problem()
+    return this.busyWhy() ?? (problem ? this.translate_(problem.key) : null)
   })
 
   /** The line that was taken back, once the undo went through. */
@@ -252,6 +291,8 @@ export class OperatorWidgetComponent {
       const card = this.chat.pending()
       const isExpired = this.chat.isCardExpired()
       this.chat.links()
+      this.chat.steps()
+      this.chat.choices()
       const isUndone = !!this.chat.result()?.undone
       const buttonGone = (hadCard && !card) || (isUndone && !wasUndone) || (isExpired && !wasExpired)
       hadCard = !!card
@@ -268,6 +309,10 @@ export class OperatorWidgetComponent {
         { injector: this.injector_ }
       )
     })
+  }
+
+  protected rowHasField(controls: readonly { field: string }[], field: string): boolean {
+    return controls.some((control) => control.field === field)
   }
 
   protected sendDisabledWhy(): string | null {
@@ -397,6 +442,11 @@ export class OperatorWidgetComponent {
 
   protected askStarter(key: string): void {
     this.ask_(this.translation_.translate(key))
+  }
+
+  /** Plan 1059: an answer button sends that answer. */
+  protected askChoice(text: string): void {
+    if (!this.chat.isSending()) this.ask_(text)
   }
 
   private ask_(text: string): void {

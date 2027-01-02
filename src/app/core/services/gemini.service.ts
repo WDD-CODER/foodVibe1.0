@@ -302,7 +302,8 @@ export class GeminiService {
     messages: { role: 'user' | 'assistant'; text: string }[],
     image?: OperatorImage,
     lastStepId?: string,
-    page?: OperatorPage
+    page?: OperatorPage,
+    turnId?: string
   ): Promise<OperatorTurnResponse> {
     const data = await firstValueFrom(
       this.http_.post<OperatorTurnResponse>(`${this.authBase_}${API.ai('operator/turn')}`, {
@@ -310,6 +311,7 @@ export class GeminiService {
         ...(image && { image }),
         ...(lastStepId && { lastStepId }),
         ...(page && { page }),
+        ...(turnId && { turnId }),
         ...this.modelParam_()
       })
     )

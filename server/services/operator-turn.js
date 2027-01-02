@@ -6,6 +6,7 @@
  * Plan 1012: a turn holds either a plan or one undo card, never both.
  * Plan 1013: two stages. The model first sees the skill index and reading tools; after `load_skill` it gets the tools of
  * that skill only, and a call to a tool it was not offered runs nothing.
+ * Plan 1059: `onStep` hears the code of each tool as it starts, so the member sees what is being looked up.
  * Plan 1026: a turn never mixes two AI providers. When the main one fails, the whole turn starts again on the fallback.
  */
 const { assistantMessage, toolResultPart } = require('./ai/neutral');
@@ -34,6 +35,23 @@ const ACTION_NAMES = new Set(ACTION_TOOLS.map(tool => tool.name));
 const PENDING_UNDO = Object.freeze({
   pending: true,
   note: 'A card to undo this is shown to the member. Nothing is undone until the member confirms.',
+});
+
+/** Plan 1059: which working step a tool is; a tool without a row tells nothing. */
+const TOOL_STEPS = Object.freeze({
+  find_event: 'event',
+  event_facts: 'ordered',
+  resolve_item: 'item',
+  find_items: 'item',
+  get_item: 'item',
+  stock_status: 'stock',
+  price_info: 'price',
+  propose_create: 'card',
+  propose_update: 'card',
+  propose_trash: 'card',
+  propose_restore: 'card',
+  propose_action: 'card',
+  undo_last: 'card',
 });
 
 const pendingStep = step => ({
@@ -86,7 +104,7 @@ function loadForTurn(args, { loads, role, actions }) {
 
 /** One provider's turn. @returns `{ ok: true, reply, steps, model, plan?, proposal?, undo?, undoTargetStepId? }` or `{ ok: false, failure }`. */
 async function runOneTurn({
-  messages, ask, api, log, now = new Date(), user, policy = defaultPolicy, image, saved, openItem,
+  messages, ask, api, log, now = new Date(), user, policy = defaultPolicy, image, saved, openItem, onStep,
 }) {
   const role = user?.businessRole;
   const actions = policy.enabledActions(role);
@@ -116,6 +134,15 @@ async function runOneTurn({
     }
     return result;
   };
+  /** The step is help, never a condition: a listener that fails does not stop the turn. */
+  const tell = name => {
+    if (!onStep || !Object.hasOwn(TOOL_STEPS, name)) return;
+    try {
+      onStep(TOOL_STEPS[name]);
+    } catch (err) {
+      log.warn({ event: 'operator.step.failed', error: String(err?.name ?? 'unknown') });
+    }
+  };
   /** `names` are the tools of the request the model answered, not of a skill it loads in the same answer. */
   const run = async (name, args, names) => {
     if (!names.includes(name)) {
@@ -124,6 +151,7 @@ async function runOneTurn({
       log.warn({ event: 'operator.tool.failed', tool: 'not_offered', status: error, ms: 0 });
       return { error };
     }
+    tell(name);
     if (name === 'load_skill') return load(args);
     if (RESOLVER_NAMES.has(name)) return runSkillTool(name, args, { api, user, log });
     if (UNDO_NAMES.has(name)) {
@@ -216,4 +244,4 @@ async function runOperatorTurn({ ask, askFallback, ...turn }) {
   return isUnserved(first.failure) ? second : first;
 }
 
-module.exports = { runOperatorTurn };
+module.exports = { runOperatorTurn, TOOL_STEPS };

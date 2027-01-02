@@ -14,6 +14,9 @@ const { baseDocShape } = require('../generated/schemas/base.schema');
 const { ALL_USER_ENTITY_TYPES, SOFT_DELETE_TYPES } = require('../constants/collections');
 const { OWNER_ONLY_TYPES, SYSTEM_TYPES } = require('../utils/permissions');
 
+/** Plan 1059: text fields that hold a day, `YYYY-MM-DD`; the card shows them as a date field. */
+const DAY_FIELDS = new Set(['menuEvents.eventDate', 'purchaseOrders.deliveryDate']);
+
 /** Number lists that are days of the week: 0 = Sunday … 6 = Saturday. */
 const WEEKDAY_FIELDS = new Set(['suppliers.deliveryDays']);
 
@@ -175,6 +178,7 @@ function fieldsOf(type, shapes) {
     const nested = moneyPaths.filter(m => m.plain.startsWith(path + '.')).map(m => m.path);
     return {
       ...found,
+      ...(DAY_FIELDS.has(type + '.' + path) && { day: true }),
       required,
       money: moneyPaths.some(m => m.plain === path),
       ...(nested.length > 0 && { moneyPaths: nested }),
@@ -249,6 +253,10 @@ function weekdays(value) {
   if (!Array.isArray(value) || !value.every(day => Number.isInteger(day) && day >= 0 && day <= 6)) return null;
   return [...new Set(value)].sort((a, b) => a - b);
 }
+
+/** Plan 1059: does the entity's schema take this number in this field? The card's smallest value comes from it. */
+const takesNumber = (type, name, value) => shapesOf(SCHEMA_BY_COLLECTION[type])
+  .some(shape => shape[name]?.safeParse(value).success);
 
 /** One value checked by the entity's own schema: `{ ok: true, value }` or `{ ok: false, reason }`. */
 function checkValue(type, name, field, value) {
@@ -354,5 +362,5 @@ function describeForPrompt(types, role) {
 
 module.exports = {
   readableTypes, entityInfo, summaryFields, searchFields, writableFields, checkFields, weekdays, keyRefs, linkRefs, createDefaults,
-  describeForPrompt,
+  describeForPrompt, takesNumber,
 };

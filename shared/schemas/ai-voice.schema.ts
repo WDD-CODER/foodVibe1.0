@@ -5,7 +5,8 @@ export const VOICE_MIME_TYPES = ['audio/webm', 'audio/mp4', 'audio/ogg', 'audio/
 export const VOICE_AUDIO_MAX_BASE64 = 1_800_000
 export const VOICE_MAX_SECONDS = 180
 export const VOICE_TRANSCRIPT_MAX = 20_000
-export const VOICE_PURPOSES = ['logistics', 'stock'] as const
+/** Plan 1059: a recording for the assistant (`operator`) is written down and not kept. */
+export const VOICE_PURPOSES = ['logistics', 'stock', 'operator'] as const
 
 /** durationSec may exceed 180 by 5 seconds: the recorder's stop delay. */
 export const voiceTranscribeRequestSchema = z.strictObject({

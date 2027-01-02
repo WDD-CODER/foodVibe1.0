@@ -95,3 +95,34 @@ describe('plan 1055: the facts about the job just finished', () => {
     expect(jobFacts([])).toBe('');
   });
 });
+
+describe('plan 1059: the working steps', () => {
+  const callOf = (name, args = {}) => reply([{ functionCall: { name, args }, thoughtSignature: 's' }]);
+  const script = () => vi.fn()
+    .mockResolvedValueOnce(callOf('get_item', { type: 'products', id: 'p1' }))
+    .mockResolvedValueOnce(callOf('count_items', { type: 'products' }))
+    .mockResolvedValueOnce(callOf('find_items', { type: 'products' }))
+    .mockResolvedValueOnce(callOf('propose_create', { type: 'products' }))
+    .mockResolvedValueOnce(reply([{ text: 'כן' }]));
+
+  it('are the codes of the offered tools in order; a tool without a row, or one not offered, tells nothing', async () => {
+    const onStep = vi.fn();
+    const turn = await runOperatorTurn({ messages, ask: script(), api, log, now, onStep });
+    expect(turn.ok).toBe(true);
+    // propose_create is not offered before a skill is loaded.
+    expect(onStep.mock.calls).toEqual([['item'], ['item']]);
+  });
+
+  it('a listener that fails never stops the turn', async () => {
+    const onStep = vi.fn(() => { throw new Error('down'); });
+    const turn = await runOperatorTurn({ messages, ask: script(), api, log, now, onStep });
+    expect(turn).toMatchObject({ ok: true, reply: 'כן' });
+    expect(onStep).toHaveBeenCalled();
+  });
+
+  it('every step code is in the closed list of the schema', () => {
+    const { TOOL_STEPS } = require('../services/operator-turn');
+    const { OPERATOR_STEPS } = require('../generated/schemas/ai-operator.schema');
+    expect([...new Set(Object.values(TOOL_STEPS))].sort()).toEqual([...OPERATOR_STEPS].sort());
+  });
+});

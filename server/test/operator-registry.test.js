@@ -58,3 +58,14 @@ describe('plan 1056: the date and status field of each type', () => {
     expect(info('products')).toMatchObject({ dateField: null, statusField: null });
   });
 });
+
+describe('plan 1059: what the card needs of a field', () => {
+  const { entityInfo: info, takesNumber } = require('../operator/registry');
+
+  it('marks the day fields and tells which numbers a schema takes', () => {
+    expect(info('menuEvents').fields.eventDate.day).toBe(true);
+    expect(info('purchaseOrders').fields.deliveryDate.day).toBe(true);
+    expect(info('menuEvents').fields.name.day).toBeUndefined();
+    expect([takesNumber('menuEvents', 'pricePerGuest', -1), takesNumber('menuEvents', 'pricePerGuest', 0)]).toEqual([false, true]);
+  });
+});

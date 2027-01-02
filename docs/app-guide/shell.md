@@ -28,7 +28,7 @@ What surrounds every screen: the header, the chips under it, the floating button
 | Bell "התראות" | Unusual price changes; a press on one opens it, switching business if needed | signed in | obvious |
 | Chips under the header | Sub-screens of the current section | by module; money chips not for staff | obvious |
 | Floating flame button "פעולות מהירות" | This page's actions (add, AI, export, cook view) and "בונה מתכונים" | everyone | proposed |
-| "העוזר" (top bar, beside the brand; on a tablet the sparkle alone) | Opens and closes the assistant's side panel: suggested jobs for the page, answers and proposed changes ("שום דבר לא נשמר עד שתאשרו"), a photo, and under the clock the recent actions with "בטלו פעולה" on the newest | a signed-in member, computer and tablet; not in the production build | rare |
+| "העוזר" (top bar, beside the brand; on a tablet the sparkle alone) | Opens and closes the assistant's side panel: suggested jobs for the page, answers and proposed changes ("שום דבר לא נשמר עד שתאשרו"), a photo, a spoken note, and under the clock the recent actions with "בטלו פעולה" on the newest | a signed-in member, computer and tablet; not in the production build | rare |
 | "העוזר" (on a phone: the first line of the flame button) | The same panel, nearly full height | a signed-in member, on a phone; not in the production build | rare |
 
 ## Flow
@@ -36,7 +36,8 @@ What surrounds every screen: the header, the chips under it, the floating button
 1. Move between sections with the header (phone: bottom bar), and between sub-screens with the chips.
 2. Press the flame button for the current screen's quick actions.
 3. Report a problem with the message button.
-4. Ask the assistant: press "העוזר" (phone: the flame, then "העוזר"), pick a job or type.
+4. Ask the assistant: press "העוזר" (phone: the flame, then "העוזר"), pick a job, type, or press the microphone, speak and press stop.
+5. Check the card, change a grey field when a value is wrong, and press "אישור".
 
 ## Good to know
 
@@ -44,6 +45,10 @@ What surrounds every screen: the header, the chips under it, the floating button
 - "העוזר" is left out of the production build, and never shows to a visitor, on the welcome page or on the public pages.
 - The panel stays open between pages on a computer and tablet; on a phone a link to another page closes it. A reload closes it, and the conversation starts again.
 - From a large screen the page moves aside for the panel; below that the panel lies over the side of the page. The flame is hidden while it is open.
+- While the assistant works it shows what it is looking up ("מחפש את האירוע", "מכין כרטיס"). Without the live channel only the three dots show.
+- On a card of a new item, a change or a waste entry, a number, a date, a unit and a value from a list can be changed before "אישור"; names, long texts, lists and messages cannot. A changed price shows the old one and the difference in percent.
+- The microphone writes the words into the box; nothing is sent by itself and the recording is not kept.
+- When the assistant asks which item is meant, each one found is a button; typing the answer works too.
 - Pressing your own name signs you out.
 
 ## Tour

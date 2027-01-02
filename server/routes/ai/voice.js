@@ -1,5 +1,6 @@
 'use strict';
-// Plan 621 (C-VOICE): POST /api/v1/ai/voice/transcribe — one short recording to text, metered, recording kept.
+// Plan 621 (C-VOICE): POST /api/v1/ai/voice/transcribe — one short recording to text, metered, recording kept
+// (plan 1059: except a recording for the assistant).
 // ai.js requires this file before it sets its own module.exports, so respondFromAiFailure, usageOf, requestedModel
 // and aiLimiter are read with require('../ai') INSIDE a handler (or the lazy limit below), never at the top of this file.
 const { Router } = require('express');
@@ -67,7 +68,10 @@ router.post('/transcribe', verifyToken, requireAiCapability('audio'), limit, asy
     const transcript = String(call.answer.text ?? '').trim().slice(0, VOICE_TRANSCRIPT_MAX);
     if (transcript === '') return res.json({ transcript: '', fileId: null });
 
-    const fileId = (await putPrivateFile(req, { kind: 'voice', mimeType, buffer })) ?? null;
+    // Plan 1059: what a member says to the assistant becomes text and is not kept.
+    const fileId = purpose === 'operator'
+      ? null
+      : (await putPrivateFile(req, { kind: 'voice', mimeType, buffer })) ?? null;
     req.log.info({
       event: 'ai.voice_transcribe.done', mimeType, bytes: buffer.length, durationSec: durationSec ?? null,
       chars: transcript.length, stored: fileId !== null, purpose,

@@ -457,3 +457,37 @@ describe('heartbeat and limits', () => {
     expect(JSON.parse(data.slice(6))).toEqual({ type: 'changed', entity: 'products', ids: ['p1'], kind: 'update', by: 'other' })
   })
 })
+
+describe('plan 1059: a notice to the one tab that asked', () => {
+  const fakeRes = (broken = false) => {
+    const res = { data: [], status: () => res, set: () => res, flushHeaders: () => {}, on: () => {}, end: () => {} }
+    res.write = text => {
+      if (broken && text.startsWith('data: ')) throw new Error('gone')
+      res.data.push(text)
+    }
+    return res
+  }
+  const notices = res => res.data.filter(text => text.startsWith('data: ')).map(text => JSON.parse(text.slice(6)))
+  const streamOf = (userId, businessId, tabId, res = fakeRes()) => {
+    bus.openStream(res, { userId, businessId, tabId, iat: 1 })
+    return res
+  }
+  const notice = { type: 'operator-step', turnId: 'turn-0001', step: 'item' }
+
+  it('reaches that tab only: not another tab, member or business', () => {
+    const asked = streamOf('ownA', 'bizA', 'tab1')
+    const others = [streamOf('ownA', 'bizA', 'tab2'), streamOf('stA', 'bizA', 'tab1'), streamOf('ownA', 'bizB', 'tab1')]
+    expect(bus.tellTab({ userId: 'ownA', businessId: 'bizA', tabId: 'tab1', notice })).toBe(1)
+    expect(notices(asked)).toEqual([notice])
+    for (const other of others) expect(notices(other)).toEqual([])
+  })
+
+  it('sends nothing without a tab id, and a broken stream is closed without a throw', () => {
+    const stream = streamOf('ownA', 'bizA', '')
+    expect(bus.tellTab({ userId: 'ownA', businessId: 'bizA', tabId: '', notice })).toBe(0)
+    expect(notices(stream)).toEqual([])
+    streamOf('ownA', 'bizA', 'tab1', fakeRes(true))
+    expect(() => bus.tellTab({ userId: 'ownA', businessId: 'bizA', tabId: 'tab1', notice })).not.toThrow()
+    expect(bus.openCount({ userId: 'ownA' })).toBe(1)
+  })
+})

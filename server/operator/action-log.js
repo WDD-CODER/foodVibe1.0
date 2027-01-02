@@ -6,6 +6,7 @@
  * The app log carries ids and codes only, never a value of the member's data.
  */
 const mongoose = require('mongoose');
+const { isDeepStrictEqual } = require('node:util');
 const { z } = require('zod');
 const { assistantActionSchema } = require('../generated/schemas/entities/assistant-action.schema');
 const { scopeFilter } = require('../utils/business-scope');
@@ -29,6 +30,8 @@ const UNDOABLE = Object.freeze([{ kind: { $in: UNDOABLE_KINDS } }, { kind: 'spec
 /** Plan 1055: how many steps of the last job the model is told. */
 const FACT_STEPS_MAX = 5;
 const DUPLICATE_KEY = 11000;
+/** Plan 1059: refusals of a value, after which nothing was written: the member may correct the card and confirm again. */
+const CORRECTABLE = Object.freeze(['invalid', 'unit_not_convertible', 'unknown_key', 'missing_fields']);
 const TIME_ZONE = 'Asia/Jerusalem';
 
 const rows = () => mongoose.connection.db.collection(COLLECTION);
@@ -128,10 +131,46 @@ async function beginStep({ user, planId, proposal, index, requestId, log, now = 
     });
     return { ok: true, token };
   } catch (err) {
-    if (err?.code === DUPLICATE_KEY) return { ok: false, error: 'already_used' };
+    if (err?.code === DUPLICATE_KEY) {
+      const token = isSend(proposal) ? null : await retake({ user, proposalId: proposal.id, log, now });
+      return token ? { ok: true, token } : { ok: false, error: 'already_used' };
+    }
     warn(log, 'begin', err);
     return { ok: true, token: null, degraded: true };
   }
+}
+
+/** The step row of a refused value, taken again; `null` when the proposal's step is any other. */
+async function retake({ user, proposalId, log, now }) {
+  try {
+    const filter = { ...mine(user), proposalId, row: 'step', ok: false, error: { $in: CORRECTABLE } };
+    const row = await rows().findOne(filter);
+    if (!row) return null;
+    const { matchedCount } = await rows().updateOne(
+      { ...filter, _id: row._id }, { $set: { ok: null, startedAt: now }, $unset: { error: '', status: '' } },
+    );
+    return matchedCount === 1 ? row._id : null;
+  } catch (err) {
+    warn(log, 'retake', err);
+    return null;
+  }
+}
+
+/**
+ * Plan 1059: per step, the names of the fields whose value differs from the stored card. Names only. A step without a
+ * stored card (a send, a log that cannot be read) is left out.
+ */
+async function editedFields({ user, steps, log }) {
+  const edited = [];
+  for (const step of steps) {
+    const card = await proposalRow({ user, id: step.id, log });
+    if (!card?.args || isSend(step)) continue;
+    const sent = plain(step.fields);
+    const names = [...new Set([...Object.keys(card.args), ...Object.keys(sent)])]
+      .filter(name => !isDeepStrictEqual(card.args[name], sent[name]));
+    if (names.length > 0) edited.push({ id: step.id, action: card.action, fields: names });
+  }
+  return edited;
 }
 
 /** Completes a step row with what happened. `result.proposal` narrows `after` to the keys the member changed. */
@@ -366,5 +405,5 @@ async function markUndone({ step, undoRowId, updatedAtAfter, log, now = Date.now
 module.exports = {
   LOG_META, logProposals, beginStep, finishStep, lastUndoable, newestStep, stepById, actionsToday, recentActions, proposalRow,
   markProposalUsed,
-  logUndo, markUndone, stepsOfPlan,
+  logUndo, markUndone, stepsOfPlan, editedFields,
 };

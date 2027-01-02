@@ -4,6 +4,7 @@
  * first failure; the steps before it stay saved. The page sends the plan back, so each step is checked from scratch;
  * the write is the app's own data API as the caller, whose rules decide it.
  * Plan 1012: with `logHooks` a proposal id is taken in the action log and every step is a row of it.
+ * Plan 1059: a refusal of one value names its field, so the card can mark it.
  * Logs carry ids, action ids, kinds, types, statuses, error codes and durations only.
  */
 const { operatorPlanSchema, OPERATOR_JOB_IDLE_MS } = require('../generated/schemas/ai-operator.schema');
@@ -57,7 +58,10 @@ function writeError({ status, body }) {
 }
 
 const itemPath = ({ type, targetId }) => '/data/' + type + '/' + encodeURIComponent(targetId);
-const refusedBy = ({ status, failed }) => ({ status, error: failed.error });
+const refusedBy = ({ status, failed }) => ({ status, error: failed.error, ...(failed.field && { field: failed.field }) });
+
+/** Refusals about a value that name no field themselves. */
+const FIELD_OF_ERROR = Object.freeze({ unit_not_convertible: 'unit' });
 
 async function writeCreate({ type, fields }, { api, writeApi }) {
   const refs = await checkRefs(api, type, fields);
@@ -125,13 +129,19 @@ async function checkAgain(proposal, index, { api, user, policy, reserve, row, ve
   const { action, targetId } = proposal;
   if (!user) return { refused: { error: 'forbidden' } };
   const checked = checkSpecialFields(action, proposal.fields);
-  if (!checked.ok || proposal.type !== row.type || !ID_SHAPE.test(targetId ?? '')) return { refused: { error: 'invalid' } };
+  if (!checked.ok || proposal.type !== row.type || !ID_SHAPE.test(targetId ?? '')) {
+    const field = checked.field ?? checked.fields?.[0];
+    return { refused: { error: 'invalid', ...(!checked.ok && typeof field === 'string' && { field }) } };
+  }
   const allowed = policy.decideAction(action, user.businessRole);
   if (!allowed.ok) return { refused: { action, error: allowed.error } };
   const { ok, token } = await reserve(proposal, index);
   if (!ok) return { refused: { action, error: 'already_used' } };
   const verified = await verify({ api, proposal: { ...proposal, fields: checked.fields }, user });
-  if (!verified.ok) return { refused: { action, token, targetId, error: verified.error } };
+  if (!verified.ok) {
+    const field = verified.error === 'invalid' && proposal.fields.wastedOn ? 'wastedOn' : undefined;
+    return { refused: { action, token, targetId, error: verified.error, ...(field && { field }) } };
+  }
   return { action, token, fresh: verified.fresh };
 }
 
@@ -196,8 +206,8 @@ async function runStep(proposal, index, ctx) {
   let step = { type, targetId, fields: {} };
   if (kind === 'create' || kind === 'update') {
     const checked = checkFields({ type, fields: proposal.fields, mode: kind, role });
-    if (!checked.ok) return { error: checked.error === 'bad_args' ? 'invalid' : checked.error };
-    if (checked.missing?.length > 0) return { error: 'missing_fields' };
+    if (!checked.ok) return { error: checked.error === 'bad_args' ? 'invalid' : checked.error, field: checked.field };
+    if (checked.missing?.length > 0) return { error: 'missing_fields', field: checked.missing[0] };
     if (Object.keys(checked.fields).length === 0) return { error: 'invalid' };
     step.fields = checked.fields;
   }
@@ -256,6 +266,7 @@ async function confirmPlan({
     const started = Date.now();
     const result = await runStep(proposal, index, { api, writeApi, user, policy, reserve });
     const { action = null, status = null, error = null, targetId, token } = result;
+    const field = error ? result.field ?? FIELD_OF_ERROR[error] : undefined;
     const ms = Date.now() - started;
     const fields = {
       event: error ? 'operator.write.failed' : 'operator.write.ok', action, kind, type, id: targetId ?? null, status, error, ms,
@@ -270,7 +281,7 @@ async function confirmPlan({
       before: result.before, beforeAbsent: result.beforeAbsent, after: result.after ?? null,
       updatedAtAfter: result.updatedAtAfter, ms,
     });
-    if (error) return { ok: false, error, failedStep: index, done };
+    if (error) return { ok: false, error, failedStep: index, done, ...(field && { field }) };
     done.push({ id: proposal.id, action, kind, type, targetId, label: result.label });
   }
   return { ok: true, planId: parsed.data.planId, steps: done };
