@@ -284,73 +284,15 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 - [ ] A3: Switch the tours on
 - [ ] A4: The `[ui]` tests
 
-### Plan 1041 — One shared rows piece: the values sit beside the name, first on two dashboard cards
-- [ ] A1: Add the shared rows classes, so a name and its values are drawn one way everywhere
-- [ ] A2: Move the price rises card onto the shared rows
-- [ ] A3: Move the diagnoses card onto the shared rows
-- [ ] A4: Register the piece and write its rule, so the next screen uses it and nobody builds a spread row again
-
-### Plan 1042 — Values beside the name on the inventory, receiving, import and platform screens
-- [ ] A1: Let a rows group stack on a tablet too
-- [ ] A2: Move the order-by-stock lines onto the rows piece
-- [ ] A3: Keep the receiving chip beside the name and stop the fields stretching
-- [ ] A4: Move the count conflicts onto the rows piece and keep a not-recognised line's controls beside its words
-- [ ] A5: Move the finished-count lines onto the rows piece
-- [ ] A6: Keep the area editor's remove buttons close to the names
-- [ ] A7: Keep a sales import link's controls beside the item name
-- [ ] A8: Keep an AI example's button right after its text
-- [ ] A9: Register the two modifiers
-
-### Plan 1043 — Values beside the name on the prep, production and cost screens
-- [ ] A1: Put the prep quantities beside their items
-- [ ] A2: Put the event ticks' details and the saved units' details beside their names
-- [ ] A3: Move the purchase and prep lines onto the shared rows
-- [ ] A4: Move the usage months onto the shared rows
-- [ ] A5: Move the price impact panel onto the shared rows
-- [ ] A6: Put the net cost beside its label
-
-### Plan 1044 — Venue, diagnosis, event panels, assistant and inbox: the values and controls sit beside the name
-- [ ] A1: Show the venue page rows with their values beside the name
-- [ ] A2: Keep each waiting invoice file beside its details
-- [ ] A3: Show each quote version with its values beside it
-- [ ] A4: Keep each dietary need beside its count
-- [ ] A5: Stop the event logistics fields stretching across the screen
-- [ ] A6: Keep the invoice batch controls beside their headings
-- [ ] A7: Keep the assistant steps from spreading across the screen
-- [ ] A8: Keep the inbox booking details beside the client
-
-### Plan 1045 — Dashboard cards share lines, phone values are boxed, and the client page follows the detail-page rule
-- [ ] A1: Box every value of a row on a phone
-- [ ] A2: Let a rows card fill its place
-- [ ] A3: Make dashboard cards share lines and stretch the lonely one
-- [ ] A4: Rebuild the client page on the detail-page rule
-
-### Plan 1046 — Fix the four row layout faults the walk found on the new rows screens
-- [ ] B1: Put each AI example's button right after its text
-- [ ] B2: Hide the price label when a reorder line has no price
-- [ ] B3: Line up the stock count total row on a phone
-- [ ] B4: Keep each event's date and guest count beside its name
-
 ### Plan 1047 — The dashboard, the client page and the shared rows look right at every screen width
-- [ ] A1: Give every dashboard card its place on one grid with one gap
-- [ ] A2: Leave no hole when a dashboard card is missing
-- [ ] A3: Make the numbers and event panels follow the same grid
-- [ ] A4: Fill the checklist and week cards with their content
-- [ ] A5: Spread a rows table over its whole card and even out the phone boxes
-- [ ] A6: Give the client page its side margins and the approved panels
-- [ ] A7: Make the supplier order cards equally wide and centred
+- [x] A1: Give every dashboard card its place on one grid with one gap
+- [x] A2: Leave no hole when a dashboard card is missing
+- [x] A3: Make the numbers and event panels follow the same grid
+- [x] A4: Fill the checklist and week cards with their content
+- [x] A5: Spread a rows table over its whole card and even out the phone boxes
+- [x] A6: Give the client page its side margins and the approved panels
+- [x] A7: Make the supplier order cards equally wide and centred
 - [ ] A8: Prove the layout at seven widths and update the guides
-
-### Plan 1049 — Supplier order fields, the diagnosis link and the production unit cards look like the rest
-- [ ] C1: Make the order quantity look like a field, with its unit beside it
-- [ ] C2: Give a row name that is a link the app's colour
-- [ ] C3: Make the production unit cards equally wide in one centred column
-- [ ] C4: Show the price rises card to every business, as main does
-- [ ] C5: Let the client page check accept the app's real phone margin
-
-### Plan 1052 — Every number field selects its whole number on the first click
-- [ ] D1: Select the whole number on the first click into every number field in the app
-- [ ] D2: Change the mark on a changed order quantity to the word the Human chose
 
 ### Plan 1054 — The assistant's tests count dangerous cards, hidden cases, repeats and leftovers, and give a first baseline
 - [ ] A1: Count a wrong or unwanted card apart from a question too many
