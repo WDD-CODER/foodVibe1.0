@@ -1,10 +1,10 @@
 ---
 id: "events-intake"
 title: "Event intake"
-version: 3
+version: 4
 useWhen: ["פתיחת אירוע חדש", "עדכון תאריך או מספר אורחים באירוע", "open a new event", "change the date or the guests of an event", "העברת אירוע לשלב אחר: מקדמה שולמה, לא נסגר", "move an event to another stage"]
 actions: ["E1", "E2", "E3"]
-tools: ["resolve_item", "resolve_key", "find_items", "get_item", "propose_create", "propose_update", "propose_action"]
+tools: ["resolve_item", "resolve_key", "find_items", "get_item", "find_event", "propose_create", "propose_update", "propose_action"]
 slots: [{"name": "name", "required": true}, {"name": "clientId", "required": false, "resolver": "resolve_item"}, {"name": "eventDate", "required": false}, {"name": "guestCount", "required": false}, {"name": "eventType", "required": false, "resolver": "resolve_key"}, {"name": "servingType", "required": false, "resolver": "resolve_key"}]
 processes: ["P30", "P31", "P32"]
 ---
@@ -17,7 +17,8 @@ A yes to your own offer is "כן", "צור חדש" or "תוסיף": do it now.
 3. Event type and serving type go through resolve_key (families eventType and menuType).
 4. No optional question left (all given, already asked, or "תכין"/"כן"): call propose_create now, never just say you will. Carry every answer of earlier turns. A new event has sections [].
 5. Never write prices, payments, costs or any other money field.
-6. Moving an event to another stage: find_items the event, then propose_action E3. Stages: inquiry "פנייה", quote_sent "הצעת מחיר נשלחה", deposit_paid "מקדמה שולמה", not_closed "לא נסגר". not_closed needs notClosedReason: price (too expensive), date_taken, no_reply or other; no reason said: ask. The stages הזמנות, ביצוע, פוסט-פרודקשן and הסתיים are moved only by the member on the page /menu-library: say so, make no card.
+6. An event named by time or client ("the last one"): find_event; by name: find_items.
+   Moving an event to another stage: find the event, then propose_action E3. Stages: inquiry "פנייה", quote_sent "הצעת מחיר נשלחה", deposit_paid "מקדמה שולמה", not_closed "לא נסגר". not_closed needs notClosedReason: price (too expensive), date_taken, no_reply or other; no reason said: ask. The stages הזמנות, ביצוע, פוסט-פרודקשן and הסתיים are moved only by the member on the page /menu-library: say so, make no card.
 7. From the deposit stage on an event needs its date: relay the answer of the data API.
 
 Example. "תפתח אירוע חתונה לדנה לוי ב-2027-05-20, 120 אורחים, בופה"

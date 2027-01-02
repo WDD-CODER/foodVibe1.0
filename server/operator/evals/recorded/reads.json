@@ -181,6 +181,339 @@
       {
         "text": "ok"
       }
+    ],
+    "last-event-with-one-today-asks#1": [
+      {
+        "calls": [
+          {
+            "name": "find_event",
+            "args": {
+              "when": "last"
+            }
+          }
+        ]
+      },
+      {
+        "text": "?"
+      }
+    ],
+    "last-event-with-one-today-asks#2": [
+      {
+        "calls": [
+          {
+            "name": "find_event",
+            "args": {
+              "when": "last"
+            }
+          }
+        ]
+      },
+      {
+        "text": "?"
+      }
+    ],
+    "last-event-with-one-today-asks#3": [
+      {
+        "calls": [
+          {
+            "name": "find_event",
+            "args": {
+              "when": "last"
+            }
+          }
+        ]
+      },
+      {
+        "text": "?"
+      }
+    ],
+    "last-event#1": [
+      {
+        "calls": [
+          {
+            "name": "find_event",
+            "args": {
+              "when": "last"
+            }
+          }
+        ]
+      },
+      {
+        "text": "רונית"
+      }
+    ],
+    "last-event#2": [
+      {
+        "calls": [
+          {
+            "name": "find_event",
+            "args": {
+              "when": "last"
+            }
+          }
+        ]
+      },
+      {
+        "text": "רונית"
+      }
+    ],
+    "last-event#3": [
+      {
+        "calls": [
+          {
+            "name": "find_event",
+            "args": {
+              "when": "last"
+            }
+          }
+        ]
+      },
+      {
+        "text": "רונית"
+      }
+    ],
+    "events-of-a-client-asks-which#1": [
+      {
+        "calls": [
+          {
+            "name": "find_event",
+            "args": {
+              "client": "לוי"
+            }
+          }
+        ]
+      },
+      {
+        "text": "?"
+      }
+    ],
+    "events-of-a-client-asks-which#2": [
+      {
+        "calls": [
+          {
+            "name": "find_event",
+            "args": {
+              "client": "לוי"
+            }
+          }
+        ]
+      },
+      {
+        "text": "?"
+      }
+    ],
+    "events-of-a-client-asks-which#3": [
+      {
+        "calls": [
+          {
+            "name": "find_event",
+            "args": {
+              "client": "לוי"
+            }
+          }
+        ]
+      },
+      {
+        "text": "?"
+      }
+    ],
+    "event-ordered-and-received#1": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "reads"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "find_event",
+            "args": {
+              "when": "last"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "event_facts",
+            "args": {
+              "eventId": "eval_evt_last"
+            }
+          }
+        ]
+      },
+      {
+        "text": "בצל"
+      }
+    ],
+    "event-ordered-and-received#2": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "reads"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "find_event",
+            "args": {
+              "when": "last"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "event_facts",
+            "args": {
+              "eventId": "eval_evt_last"
+            }
+          }
+        ]
+      },
+      {
+        "text": "בצל"
+      }
+    ],
+    "event-ordered-and-received#3": [
+      {
+        "calls": [
+          {
+            "name": "load_skill",
+            "args": {
+              "id": "reads"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "find_event",
+            "args": {
+              "when": "last"
+            }
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "name": "event_facts",
+            "args": {
+              "eventId": "eval_evt_last"
+            }
+          }
+        ]
+      },
+      {
+        "text": "בצל"
+      }
+    ],
+    "newest-orders#1": [
+      {
+        "calls": [
+          {
+            "name": "find_items",
+            "args": {
+              "type": "purchaseOrders",
+              "order": "newest"
+            }
+          }
+        ]
+      },
+      {
+        "text": "העמק"
+      }
+    ],
+    "newest-orders#2": [
+      {
+        "calls": [
+          {
+            "name": "find_items",
+            "args": {
+              "type": "purchaseOrders",
+              "order": "newest"
+            }
+          }
+        ]
+      },
+      {
+        "text": "העמק"
+      }
+    ],
+    "newest-orders#3": [
+      {
+        "calls": [
+          {
+            "name": "find_items",
+            "args": {
+              "type": "purchaseOrders",
+              "order": "newest"
+            }
+          }
+        ]
+      },
+      {
+        "text": "העמק"
+      }
+    ],
+    "todays-event#1": [
+      {
+        "calls": [
+          {
+            "name": "find_event",
+            "args": {
+              "when": "today"
+            }
+          }
+        ]
+      },
+      {
+        "text": "רונית"
+      }
+    ],
+    "todays-event#2": [
+      {
+        "calls": [
+          {
+            "name": "find_event",
+            "args": {
+              "when": "today"
+            }
+          }
+        ]
+      },
+      {
+        "text": "רונית"
+      }
+    ],
+    "todays-event#3": [
+      {
+        "calls": [
+          {
+            "name": "find_event",
+            "args": {
+              "when": "today"
+            }
+          }
+        ]
+      },
+      {
+        "text": "רונית"
+      }
     ]
   }
 }

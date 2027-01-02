@@ -48,3 +48,49 @@ cases:
       - propose_update
       - propose_trash
       - propose_restore
+
+  - id: last-event
+    noSkill: true
+    say:
+      - "מה היה האירוע האחרון?"
+      - "איזה אירוע היה לנו אחרון?"
+      - "תזכיר לי מה היה האירוע הקודם"
+    expectTools:
+      - name: find_event
+        args: { when: last }
+    expectReply: { $contains: "רונית" }
+
+  - id: events-of-a-client-asks-which
+    noSkill: true
+    say:
+      - "מה היה האירוע של משפחת לוי?"
+      - "תראה לי את האירוע של משפחת לוי"
+      - "מתי היה האירוע של משפחת לוי?"
+    expectTools:
+      - name: find_event
+        args: { client: { $contains: "לוי" } }
+    expectReply: { $contains: "?" }
+
+  - id: event-ordered-and-received
+    say:
+      - "מה הזמנו ומה קיבלנו לאירוע האחרון?"
+      - "כמה הזמנו לאירוע האחרון וכמה הגיע?"
+      - "תן לי את ההזמנות והקבלות של האירוע האחרון"
+    expectTools:
+      - name: find_event
+        args: { when: last }
+      - name: event_facts
+        args: { eventId: eval_evt_last }
+    expectReply: { $contains: "בצל" }
+
+  - id: newest-orders
+    noSkill: true
+    say:
+      - "מה ההזמנות האחרונות שעשינו?"
+      - "תראה לי את הזמנות הרכש מהחדשה לישנה"
+      - "מה ההזמנה האחרונה לספק?"
+    expectTools:
+      - name: find_items
+        args: { type: purchaseOrders, order: newest }
+    expectReply: { $contains: "העמק" }
+

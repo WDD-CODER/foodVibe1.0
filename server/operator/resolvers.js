@@ -1,7 +1,7 @@
 'use strict';
 /**
  * Plan 1013: words of the member into the app's own values: weekdays into numbers, a Hebrew text into a taxonomy key, a
- * name into an item id. None of them guesses: the answer is the value, or `unclear`, `unknown`, `ambiguous` or
+ * name into an item id (plan 1056: a near name too, never one of two). None of them guesses: the answer is the value, or `unclear`, `unknown`, `ambiguous` or
  * `not_found`. They read through a caller with `get` only and write nothing.
  */
 const {
@@ -252,19 +252,89 @@ async function resolveKey(args, { api, user }) {
 
 // Items ---------------------------------------------------------------------
 
-/** Equal after trim and lower-case, never a "close" answer. */
+const FINAL_LETTERS = Object.freeze({ 'ך': 'כ', 'ם': 'מ', 'ן': 'נ', 'ף': 'פ', 'ץ': 'צ' });
+/** A word this long may lose a leading `ה` or differ in one letter. */
+const NEAR_WORD_MIN = 4;
+
+/** The spelling of one word: final letters made equal, and a doubled yod or vav written once. */
+const spelled = word => word.replace(/[ךםןףץ]/g, letter => FINAL_LETTERS[letter]).replace(/יי/g, 'י').replace(/וו/g, 'ו');
+
+const withoutArticle = word => (word.length >= NEAR_WORD_MIN && word.startsWith('ה') ? word.slice(1) : word);
+
+const PLURAL = /(ות|ים)$/;
+
+/** The stems a Hebrew word may have: without `ה`, `ות`, `ים` or `יות`. */
+function stems(word) {
+  const found = [word];
+  if (word.endsWith('ה')) found.push(word.slice(0, -1));
+  if (PLURAL.test(word)) found.push(word.slice(0, -2), word.slice(0, -2) + 'ה');
+  if (word.endsWith('יות')) found.push(word.slice(0, -3), word.slice(0, -3) + 'ית', word.slice(0, -3) + 'ות');
+  return new Set(found.filter(stem => stem.length >= 2).map(spelled));
+}
+
+/** Singular and plural of the same word: one of the two is a plural and they share a stem. */
+function sameWord(a, b) {
+  if (spelled(a) === spelled(b)) return true;
+  if (!PLURAL.test(a) && !PLURAL.test(b)) return false;
+  const other = stems(b);
+  return [...stems(a)].some(stem => other.has(stem));
+}
+
+/** One letter added, left out or changed, in words of at least four letters. */
+function oneLetterApart(a, b) {
+  const [short, long] = [spelled(a), spelled(b)].sort((x, y) => x.length - y.length);
+  if (short.length < NEAR_WORD_MIN || long.length - short.length > 1 || short === long) return false;
+  let at = 0;
+  while (at < short.length && short[at] === long[at]) at += 1;
+  return short.slice(at + (short.length === long.length ? 1 : 0)) === long.slice(at + 1);
+}
+
+const wordsOf = value => normalize(value).split(' ').map(withoutArticle);
+
+/** The same number of words, each pair accepted by `same`. */
+const everyWord = (a, b, same) => a.length === b.length && a.every((word, at) => same(word, b[at]));
+
+/** The near levels, closest first. */
+const NEAR_LEVELS = Object.freeze([
+  (a, b) => everyWord(a, b, (x, y) => spelled(x) === spelled(y)),
+  (a, b) => everyWord(a, b, sameWord),
+  // One word differs by one letter; every other word is the same.
+  (a, b) => everyWord(a, b, (x, y) => sameWord(x, y) || oneLetterApart(x, y))
+    && a.filter((word, at) => !sameWord(word, b[at])).length === 1,
+]);
+
+/** The items of the first level that matches `name` nearly; an empty list when none does. */
+function nearNames(list, name, nameOf) {
+  const wanted = wordsOf(name);
+  for (const level of NEAR_LEVELS) {
+    const found = list.filter(doc => level(wanted, wordsOf(nameOf(doc))));
+    if (found.length > 0) return found;
+  }
+  return [];
+}
+
+/**
+ * Equal, else equal without a leading `ה`, else singular and plural, else one letter apart. The first level with a match
+ * decides, and no level ever picks between two.
+ */
 function matchItem(list, name, nameField) {
   const wanted = normalize(name);
   const nameOf = doc => String(doc[nameField] ?? '');
   const brief = doc => ({ id: doc._id, name: nameOf(doc) });
-  const equal = list.filter(doc => normalize(nameOf(doc)) === wanted);
-  if (equal.length === 1) return brief(equal[0]);
-  if (equal.length > 1) return { error: 'ambiguous', candidates: equal.slice(0, ANSWER_MAX).map(brief) };
-  const near = list.filter(doc => normalize(nameOf(doc)).includes(wanted)).slice(0, ANSWER_MAX).map(nameOf);
+  let match = 'exact';
+  let found = list.filter(doc => normalize(nameOf(doc)) === wanted);
+  if (found.length === 0) {
+    match = 'near';
+    found = nearNames(list, name, nameOf);
+  }
+  if (found.length === 1) return { ...brief(found[0]), match };
+  if (found.length > 1) return { error: 'ambiguous', candidates: found.slice(0, ANSWER_MAX).map(brief) };
+  const part = wordsOf(name).join(' ');
+  const near = list.filter(doc => wordsOf(nameOf(doc)).join(' ').includes(part)).slice(0, ANSWER_MAX).map(nameOf);
   return { error: 'not_found', near };
 }
 
-/** `resolve_item`: the id of the item with exactly this name. */
+/** `resolve_item`: the id of the item with this name, or nearly this name. */
 async function resolveItem(args, { api }) {
   const parsed = resolveItemArgsSchema.safeParse(args ?? {});
   if (!parsed.success) return { error: 'bad_args' };
@@ -276,4 +346,4 @@ async function resolveItem(args, { api }) {
   return matchItem(answer.body, name, nameField);
 }
 
-module.exports = { resolveWeekdays, matchKey, matchItem, resolveKey, resolveItem };
+module.exports = { resolveWeekdays, matchKey, matchItem, nearNames, resolveKey, resolveItem };

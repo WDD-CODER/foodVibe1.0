@@ -86,7 +86,7 @@ function loadForTurn(args, { loads, role, actions }) {
 
 /** One provider's turn. @returns `{ ok: true, reply, steps, model, plan?, proposal?, undo?, undoTargetStepId? }` or `{ ok: false, failure }`. */
 async function runOneTurn({
-  messages, ask, api, log, now = new Date(), user, policy = defaultPolicy, image, saved,
+  messages, ask, api, log, now = new Date(), user, policy = defaultPolicy, image, saved, openItem,
 }) {
   const role = user?.businessRole;
   const actions = policy.enabledActions(role);
@@ -96,7 +96,7 @@ async function runOneTurn({
   const facts = jobFacts(saved);
   const offered = () => (skill ? [...skill.tools, 'load_skill'] : STAGE_ONE_TOOLS);
   const requestOf = toolsAllowed => buildOperatorBody({
-    messages, now, toolsAllowed, user, policy, toolNames: offered(), skillIndexText: index, image, facts,
+    messages, now, toolsAllowed, user, policy, toolNames: offered(), skillIndexText: index, image, facts, openItem,
   });
   const conversation = [...requestOf(true).messages];
   const steps = [];
@@ -135,7 +135,7 @@ async function runOneTurn({
       if (held && name === 'propose_action') return { error: 'undo_pending' };
       return runActionTool(name, args, { api, log, user, policy, stepsMade: proposals.length, hasSend });
     }
-    if (!WRITE_NAMES.has(name)) return runTool(name, args, { api, log, user, policy });
+    if (!WRITE_NAMES.has(name)) return runTool(name, args, { api, log, user, policy, now });
     if (held) return { error: 'undo_pending' };
     // A send is alone on its card; a waste entry or a stage move may stand with other steps.
     if (hasSend) return { error: 'send_alone' };

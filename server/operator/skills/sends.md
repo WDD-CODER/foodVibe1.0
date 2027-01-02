@@ -1,16 +1,17 @@
 ---
 id: "sends"
 title: "Sends"
-version: 1
+version: 2
 useWhen: ["שלח את ההזמנה לספק", "שלח את הצעת המחיר", "תענה לאורח", "תעביר את הבקשה", "send the order to the supplier"]
 actions: ["C5", "E6.quote", "F5", "F7"]
-tools: ["find_items", "get_item", "find_conversations", "propose_action"]
+tools: ["find_items", "get_item", "find_event", "find_conversations", "propose_action"]
 slots: [{"name": "targetId", "required": true, "resolver": "find_items"}, {"name": "text", "required": false}, {"name": "status", "required": false}, {"name": "reason", "required": false}]
 processes: ["P23", "P34", "P35", "P51", "P54"]
 ---
 Use it to send a purchase order (C5), the price quote of an event (E6.quote), the answer to a customer request (F5) or a WhatsApp reply (F7).
 
-1. Find the item first: find_items for purchaseOrders, menuEvents or requests; find_conversations for a reply.
+1. Find the item first: find_items for purchaseOrders, menuEvents or requests; find_conversations for a reply. An event
+   named by time or client ("the last one"): find_event.
 2. Call propose_action with only the ids and the member's own words. It shows a card; nothing is sent until the member confirms.
 3. Never write the text of an e-mail: the app builds it. Never choose a recipient.
 4. F7: text is the member's words and nothing the member did not say. Ask for it when it is missing.

@@ -1,5 +1,6 @@
 import { signal } from '@angular/core'
 import { TestBed } from '@angular/core/testing'
+import { Router } from '@angular/router'
 import { provideHttpClient } from '@angular/common/http'
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing'
 import {
@@ -609,7 +610,7 @@ describe('OperatorChatService (plan 1007)', () => {
   }
 
   /** Sends a line and gives back what the server got. */
-  async function sentBy(line: string): Promise<{ messages: { text: string }[]; lastStepId?: string }> {
+  async function sentBy(line: string): Promise<{ messages: { text: string }[]; lastStepId?: string; page?: unknown }> {
     const sent = chat.send(line)
     const req = http.expectOne(TURN)
     req.flush({ reply: 'כן', steps: [], model: 'm' })
@@ -618,6 +619,43 @@ describe('OperatorChatService (plan 1007)', () => {
   }
 
   const states = (): string[] => chat.jobs().map((job) => job.state)
+
+  /** The page the member is looking at when he sends. */
+  async function sentFrom(url: string): Promise<unknown> {
+    // One spy per test: a second call only changes what it answers.
+    const router = TestBed.inject(Router)
+    const own = Object.getOwnPropertyDescriptor(router, 'url')
+    Object.defineProperty(router, 'url', { configurable: true, get: () => url })
+    const body = await sentBy('כמה יש ממנו?')
+    if (own) Object.defineProperty(router, 'url', own)
+    else Reflect.deleteProperty(router, 'url')
+    return body.page
+  }
+
+  it('names the item open on the screen, without the query of the address (plan 1056)', async () => {
+    expect(await sentFrom('/inventory/edit/prod-1?from=list#top')).toEqual({ route: 'product', id: 'prod-1' })
+  })
+
+  it('names each page of the closed list (plan 1056)', async () => {
+    const pages: [string, string][] = [
+      ['/inventory/price-history/p1', 'product'],
+      ['/suppliers/edit/s1', 'supplier'],
+      ['/clients/c1', 'client'],
+      ['/recipe-builder/r1', 'recipe'],
+      ['/cook/r1', 'recipe'],
+      ['/menu-intelligence/e1', 'event'],
+      ['/receiving/o1', 'order']
+    ]
+    for (const [url, route] of pages) {
+      expect(await sentFrom(url)).toEqual({ route, id: url.split('/').pop() })
+    }
+  })
+
+  it('sends nothing from a page that is not in the list (plan 1056)', async () => {
+    for (const url of ['/dashboard', '/inventory/list', '/settings', '/clients', '/trash/x1']) {
+      expect(await sentFrom(url)).toBeUndefined()
+    }
+  })
 
   it('starts a new job after a save, and names the saved card in every turn of it (plan 1055)', async () => {
     await save()

@@ -1,5 +1,5 @@
 'use strict';
-/** Plan 1013: the skill files of the operator assistant and their loader, over the real seven files. */
+/** Plan 1013: the skill files of the operator assistant and their loader, over the real eight files. */
 const fs = require('node:fs');
 const path = require('node:path');
 const ACTIONS = require('../operator/actions.json');
@@ -7,9 +7,10 @@ const { parseSkillFile, allSkills, skillIndex, skillIndexText, loadSkill } = req
 const { operatorSkillSchema } = require('../generated/schemas/ai-operator-skill.schema');
 const { allDeclarations } = require('../services/operator-prompt');
 const { writableFields } = require('../operator/registry');
+const { STAGE_ONE_TOOLS } = require('../operator/skill-tools');
 const { resolveWeekdays, resolveKey, resolveItem } = require('../operator/resolvers');
 
-const IDS = ['clients', 'events-intake', 'products', 'reads', 'sends', 'suppliers', 'waste'];
+const IDS = ['clients', 'events-intake', 'products', 'reads', 'sends', 'stock-and-prices', 'suppliers', 'waste'];
 const DIR = path.join(__dirname, '../operator/skills');
 const HEBREW = /[\u0590-\u05FF]/;
 
@@ -36,7 +37,7 @@ function examplesOf(body) {
 }
 
 describe('operator skills', () => {
-  it('loads the seven skill files and nothing else', () => {
+  it('loads the eight skill files and nothing else', () => {
     expect(skillIndex({ role: 'owner' }).map(s => s.id).sort()).toEqual(IDS);
     expect(fs.readdirSync(DIR).sort()).toEqual(IDS.map(id => id + '.md'));
   });
@@ -122,6 +123,15 @@ describe('operator skills', () => {
     expect(loadSkill('suppliers', { role: 'owner', actions: all })).toBeNull();
     expect(loadSkill('suppliers', { role: 'staff' })).toBeNull();
     expect(loadSkill('nope', { role: 'owner' })).toBeNull();
+  });
+
+  it('no turn offers more than ten tools', () => {
+    expect(STAGE_ONE_TOOLS).toEqual([
+      'load_skill', 'find_items', 'get_item', 'count_items', 'find_event', 'my_actions_today', 'undo_last',
+    ]);
+    for (const skill of allSkills()) {
+      expect(new Set([...skill.tools, 'load_skill']).size, skill.id).toBeLessThanOrEqual(10);
+    }
   });
 
   it('every tool a skill names exists', () => {

@@ -10,7 +10,12 @@ import {
   type GeminiUsage
 } from '../utils/gemini-usage.util'
 import { downscaleImage } from '../utils/downscale-image.util'
-import { OPERATOR_IMAGE_MAX_BASE64, OPERATOR_IMAGE_MIME_TYPES, type OperatorImage } from '@schemas/ai-operator.schema'
+import {
+  OPERATOR_IMAGE_MAX_BASE64,
+  OPERATOR_IMAGE_MIME_TYPES,
+  type OperatorImage,
+  type OperatorPage
+} from '@schemas/ai-operator.schema'
 import type { ParsedResult } from '@models/parsed-result.model'
 import { environment } from '../../../environments/environment'
 import { API } from './http-storage.adapter'
@@ -295,13 +300,15 @@ export class GeminiService {
   async operatorTurn(
     messages: { role: 'user' | 'assistant'; text: string }[],
     image?: OperatorImage,
-    lastStepId?: string
+    lastStepId?: string,
+    page?: OperatorPage
   ): Promise<OperatorTurnResponse> {
     const data = await firstValueFrom(
       this.http_.post<OperatorTurnResponse>(`${this.authBase_}${API.ai('operator/turn')}`, {
         messages,
         ...(image && { image }),
         ...(lastStepId && { lastStepId }),
+        ...(page && { page }),
         ...this.modelParam_()
       })
     )

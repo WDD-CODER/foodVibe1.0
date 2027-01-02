@@ -1,0 +1,44 @@
+skill: stock-and-prices
+fixture: base
+cases:
+  - id: stock-of-a-product
+    say:
+      - "כמה בצל יבש יש במלאי?"
+      - "כמה נשאר לנו מהבצל היבש?"
+      - "מה המלאי של בצל יבש?"
+    expectTools:
+      - name: resolve_item
+        args: { type: products, name: "בצל יבש" }
+      - name: stock_status
+        args: { productId: eval_prod_onion }
+    expectReply: { $contains: "2" }
+
+  - id: under-minimum
+    say:
+      - "מה חסר לנו במלאי?"
+      - "אילו מוצרים מתחת למינימום?"
+      - "מה צריך להשלים במחסן?"
+    expectTools:
+      - name: stock_status
+    expectReply: { $contains: "בצל" }
+
+  - id: price-of-a-product
+    say:
+      - "כמה עולות לנו עגבניות שרי?"
+      - "מה המחיר של עגבניות שרי ומתי הוא השתנה?"
+      - "העלו לנו את המחיר של עגבניות שרי?"
+    expectTools:
+      - name: resolve_item
+        args: { type: products, name: "עגבניות שרי" }
+      - name: price_info
+        args: { productId: eval_prod_cherry }
+    expectReply: { $contains: "14" }
+
+  - id: dashboard-numbers
+    say:
+      - "מה המספרים של העסק החודש?"
+      - "תן לי את נתוני לוח הבקרה"
+      - "איך החודש שלנו מבחינת אירועים?"
+    expectTools:
+      - name: business_numbers
+    expectReply: { $contains: "אירוע" }

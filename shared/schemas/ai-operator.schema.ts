@@ -35,6 +35,17 @@ const operatorImageSchema = z.strictObject({
 
 const operatorIdSchema = z.string().min(8).max(64);
 
+/** Plan 1056: the pages whose open item a turn may name; any other page sends nothing. */
+export const OPERATOR_PAGE_ROUTES = ['product', 'supplier', 'client', 'recipe', 'dish', 'event', 'order'] as const;
+
+const operatorPageSchema = z.strictObject({
+  route: z.enum(OPERATOR_PAGE_ROUTES),
+  id: z.string().regex(/^[A-Za-z0-9_-]{1,64}$/).optional(),
+});
+
+/** Plan 1056: a day, `YYYY-MM-DD`. */
+const operatorDaySchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
+
 export const operatorTurnRequestSchema = z.strictObject({
   messages: z
     .array(z.strictObject({ role: z.enum(['user', 'assistant']), text: z.string().min(1).max(OPERATOR_TEXT_MAX) }))
@@ -44,6 +55,8 @@ export const operatorTurnRequestSchema = z.strictObject({
   image: operatorImageSchema.optional(),
   /** Plan 1055: the confirmed proposal of the job just finished; the server reads its steps from its own log. */
   lastStepId: operatorIdSchema.optional(),
+  /** Plan 1056: the item open on the member's screen; the server reads it with his own access. */
+  page: operatorPageSchema.optional(),
 }).refine(request => request.messages[request.messages.length - 1]?.role === 'user', {
   message: 'the last message must be from the user',
   path: ['messages'],
@@ -53,7 +66,30 @@ export const findItemsArgsSchema = z.strictObject({
   type: z.enum(OPERATOR_READ_TYPES),
   text: z.string().max(80).optional(),
   limit: z.number().int().min(1).max(OPERATOR_FIND_MAX).optional(),
+  from: operatorDaySchema.optional(),
+  to: operatorDaySchema.optional(),
+  order: z.enum(['newest', 'oldest']).optional(),
+  status: z.string().min(1).max(40).optional(),
+  trash: z.boolean().optional(),
 });
+
+// Plan 1056: the arguments of the lookups. The server chooses, sums and compares; the model only picks the question.
+
+export const findEventArgsSchema = z.strictObject({
+  when: z.enum(['last', 'next', 'today']).optional(),
+  date: operatorDaySchema.optional(),
+  client: z.string().trim().min(1).max(80).optional(),
+}).refine(args => [args.when, args.date, args.client].filter(value => value !== undefined).length === 1, {
+  message: 'exactly one of when, date and client',
+});
+
+export const eventFactsArgsSchema = z.strictObject({ eventId: z.string().min(1).max(64) });
+
+export const stockStatusArgsSchema = z.strictObject({ productId: z.string().min(1).max(64).optional() });
+
+export const priceInfoArgsSchema = z.strictObject({ productId: z.string().min(1).max(64) });
+
+export const businessNumbersArgsSchema = z.strictObject({ period: z.enum(['month', '30', '90', 'all']).optional() });
 
 export const getItemArgsSchema = z.strictObject({
   type: z.enum(OPERATOR_READ_TYPES),
@@ -244,6 +280,7 @@ export const operatorConfirmFailureSchema = z.strictObject({
   done: z.array(operatorDoneStepSchema).optional(),
 });
 
+export type OperatorPage = z.infer<typeof operatorPageSchema>;
 export type OperatorImage = z.infer<typeof operatorImageSchema>;
 export type OperatorProposal = z.infer<typeof operatorProposalSchema>;
 export type OperatorPlan = z.infer<typeof operatorPlanSchema>;
