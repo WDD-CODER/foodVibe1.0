@@ -334,6 +334,13 @@ describe('GeminiService operator photo (plan 1018)', () => {
     req.flush({ reply: 'כן', steps: [], model: 'm' })
     await sent
 
+    const named = service.operatorTurn(history, undefined, 'proposal-1')
+    const withId = http.expectOne(TURN)
+    expect(withId.request.body.lastStepId).toBe('proposal-1')
+    expect('image' in withId.request.body).toBeFalse()
+    withId.flush({ reply: 'כן', steps: [], model: 'm' })
+    await named
+
     const plain = service.operatorTurn(history)
     const second = http.expectOne(TURN)
     expect('image' in second.request.body).toBeFalse()

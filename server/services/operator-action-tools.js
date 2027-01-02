@@ -4,6 +4,7 @@
  * they get a caller with `get` only. Logs carry the tool name, the action id, the status and the duration only.
  * Plan 1018: `show_link` answers the link of an import page; it calls nothing.
  * Plan 1027: `propose_action` also prepares a waste entry (D1) and a stage move (E3), which may share a card.
+ * Plan 1055: and the cancelling of a waste entry (D1.void).
  */
 const {
   proposeActionArgsSchema, findConversationsArgsSchema, showLinkArgsSchema, OPERATOR_PLAN_MAX_STEPS,
@@ -105,6 +106,7 @@ const ACTION_TOOLS = Object.freeze([
     name: 'propose_action',
     description: 'Prepares a waste entry, a stage move of an event or a send and shows the member a card; nothing is '
       + 'written or sent until the member confirms. D1 records waste (targetId: the product, recipe or dish thrown away), '
+      + 'D1.void cancels a recorded waste entry (targetId: the entry, as the facts about the last job name it), '
       + 'E3 moves an event to another stage (targetId: the event). The sends show the recipient and the exact message: '
       + 'C5 sends a purchase order to its supplier (targetId: the order), '
       + 'E6.quote the price quote of an event to its client (targetId: the event), F5 answers a customer request '
@@ -144,7 +146,7 @@ function actionDeclarations({ policy = defaultPolicy, user } = {}) {
         action: { type: 'string', enum: on, description: 'Which action.' },
         targetId: textParameter('The _id of the item, event, order, request or conversation, as a tool returned it.'),
         fields: textParameter('The text of a JSON object. D1: {"kind": "product", "prep" or "dish", "quantity": 2, '
-          + '"unit": "kg", "reason": "spoiled"} and maybe "note"; unit and reason are keys of resolve_key. '
+          + '"unit": "kg", "reason": "spoiled"} and maybe "note"; unit and reason are keys of resolve_key. D1.void: {}. '
           + 'E3: {"stage": "inquiry", "quote_sent", "deposit_paid" or "not_closed"}; not_closed needs '
           + '"notClosedReason" (price, date_taken, no_reply, other) and may have "notClosedText". '
           + 'C5 and E6.quote: {}. F5: {"status": "qualified", '

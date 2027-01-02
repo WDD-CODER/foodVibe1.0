@@ -204,8 +204,8 @@ describe('plan 1027: who and how many', () => {
 const fakeDb = rows => ({
   collection: () => ({
     find: query => {
-      const kinds = query.kind?.$in;
-      const found = rows.filter(row => !kinds || kinds.includes(row.kind)).sort((a, b) => b.createdAt - a.createdAt);
+      const kinds = query.$or?.[0].kind.$in;
+      const found = rows.filter(row => !kinds || kinds.includes(row.kind) || row.action === 'D1').sort((a, b) => b.createdAt - a.createdAt);
       const cursor = { sort: () => cursor, limit: () => cursor, toArray: async () => found };
       return cursor;
     },
@@ -213,12 +213,12 @@ const fakeDb = rows => ({
 });
 
 describe('plan 1027: undo', () => {
-  it('undo does not reach past a waste entry or a stage move', async () => {
+  it('undo does not reach past a cancelled waste entry or a stage move', async () => {
     const row = extra => ({ businessId: 'b', userId: 'u1', row: 'step', ok: true, label: 'א', createdAt: 2, ...extra });
     const older = row({ _id: 'old', kind: 'update', action: 'C2', type: 'suppliers', targetId: 's1', createdAt: 1, before: { phone: '1' } });
     const db = mongoose.connection.db;
     try {
-      for (const newest of [{ action: 'D1', type: 'wasteEntries' }, { action: 'E3', type: 'menuEvents' }]) {
+      for (const newest of [{ action: 'D1.void', type: 'wasteEntries' }, { action: 'E3', type: 'menuEvents' }]) {
         mongoose.connection.db = fakeDb([older, row({ _id: 'new', kind: 'special', ...newest })]);
         const api = apiOf({});
         expect(await runUndoTool('undo_last', {}, { api, log: fakeLog(), user: owner }))
@@ -228,5 +228,61 @@ describe('plan 1027: undo', () => {
     } finally {
       mongoose.connection.db = db;
     }
+  });
+});
+
+describe('plan 1055: a correction of a waste entry', () => {
+  const ENTRY = {
+    _id: 'w1', businessId: 'b', createdBy: 'u1', itemName: 'עגבניות', kind: 'product', quantity: 2, unit: 'kg',
+    reason: 'spoiled', updatedAt: 9,
+  };
+  const api = (extra = {}) => apiOf({ '/data/products/p1': TOMATO, '/data/wasteEntries/w1': { ...ENTRY, ...extra } });
+  const cancel = (options = {}) => propose('D1.void', 'w1', {}, { api: api(), ...options });
+  const FIXED = { ...WASTE, quantity: 3 };
+
+  it('shows the stored entry and takes no fields', async () => {
+    const { proposal } = await cancel();
+    expect(proposal).toMatchObject({
+      action: 'D1.void', type: 'wasteEntries', targetId: 'w1', label: 'עגבניות', fields: {},
+      before: { kind: 'product', quantity: 2, unit: 'kg', reason: 'spoiled' }, baseUpdatedAt: 9,
+    });
+    expect(await propose('D1.void', 'w1', { quantity: 1 }, { api: api() })).toEqual({ error: 'bad_args', field: 'quantity' });
+  });
+
+  it('is offered only for an entry the member may cancel and that stands', async () => {
+    expect(await cancel({ api: api({ voidedAt: 5 }) })).toEqual({ error: 'already_voided' });
+    expect(await cancel({ user: staff })).toEqual({ error: 'forbidden' });
+    const { proposal } = await cancel();
+    const writeApi = writer({ status: 200, body: {} });
+    expect(await confirm(proposal, { api: api({ updatedAt: 10 }), writeApi })).toMatchObject({ error: 'changed_since' });
+    expect(writes(writeApi)).toEqual([]);
+  });
+
+  it('runs the new entry first and the cancelling second', async () => {
+    const reply = parts => ({ kind: 'ok', model: 'm1', answer: parseResponse({ candidates: [{ content: { parts } }] }) });
+    const call = (action, targetId, fields) => ({
+      functionCall: { name: 'propose_action', args: { action, targetId, fields: JSON.stringify(fields) } },
+    });
+    const ask = vi.fn()
+      .mockResolvedValueOnce(reply([{ functionCall: { name: 'load_skill', args: { id: 'waste' } } }]))
+      // Cancelling asked for first: the card still holds it last.
+      .mockResolvedValueOnce(reply([call('D1.void', 'w1', {}), call('D1', 'p1', FIXED)]))
+      .mockResolvedValueOnce(reply([{ text: 'הכנתי' }]));
+    const turn = await runOperatorTurn({ messages: [{ role: 'user', text: 'לא, 3' }], ask, api: api(), log: fakeLog(), user: owner });
+    expect(turn.plan.steps.map(step => step.action)).toEqual(['D1', 'D1.void']);
+
+    const writeApi = writer({ status: 201, body: { _id: 'w2', updatedAt: 11 } });
+    writeApi.post.mockImplementation(async path => ({ status: path === '/waste' ? 201 : 200, body: { _id: 'w2' } }));
+    expect(await confirm(turn.plan.steps, { api: api(), writeApi })).toMatchObject({ ok: true });
+    expect(writeApi.post.mock.calls.map(([path]) => path)).toEqual(['/waste', '/waste/w1/void']);
+  });
+
+  it('a refused new entry leaves the old one untouched', async () => {
+    const { proposal: added } = await waste(FIXED);
+    const { proposal: cancelled } = await cancel();
+    const writeApi = writer({ status: 400, body: { error: 'UNIT_NOT_CONVERTIBLE' } });
+    expect(await confirm([added, cancelled], { api: api(), writeApi }))
+      .toMatchObject({ ok: false, failedStep: 0, done: [] });
+    expect(writeApi.post.mock.calls.map(([path]) => path)).toEqual(['/waste']);
   });
 });

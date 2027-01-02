@@ -98,7 +98,10 @@ describe('operator skills', () => {
     expect(staff).not.toContain('suppliers');
     expect(staff).not.toContain('clients');
     expect(staff).toContain('reads');
-    expect(ids({ role: 'owner', actions: off('D1') })).not.toContain('waste');
+    // Plan 1055: the waste skill also cancels an entry (D1.void), so it goes only when both are off.
+    expect(ids({ role: 'owner', actions: off('D1') })).toContain('waste');
+    const noWaste = off('D1').filter(row => row.id !== 'D1.void');
+    expect(ids({ role: 'owner', actions: noWaste })).not.toContain('waste');
     expect(ids({ role: 'owner', actions: [] })).toEqual([]);
     expect(skillIndexText({ role: 'owner', actions: [] })).toBe('');
   });

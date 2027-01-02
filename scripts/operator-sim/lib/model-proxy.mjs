@@ -21,6 +21,15 @@ const sendError = (res, status, message) => send(res, status, JSON.stringify({
   error: { code: status, message, status: 'FAILED_PRECONDITION' },
 }))
 
+/** The code a refusal starts with (the stand-in's `claude_timeout: …`); `null` for any other message. */
+function errorCodeOf(body) {
+  try {
+    return /^([a-z]+(?:_[a-z]+)+)(?::|$)/.exec(JSON.parse(body.toString('utf8')).error.message)?.[1] ?? null
+  } catch {
+    return null
+  }
+}
+
 /** A Gemini answer as a cassette holds it: its function calls, else its text. */
 function read(answer) {
   const parts = answer?.candidates?.[0]?.content?.parts ?? []
@@ -37,6 +46,7 @@ export async function startModelProxy({ mode, upstream }) {
   let ids = 0
   let requests = 0
   let tokens = { in: null, out: null }
+  let modelError = null
 
   /** The token numbers of one answer, when it reports any. */
   function addTokens(usage) {
@@ -49,7 +59,10 @@ export async function startModelProxy({ mode, upstream }) {
 
   function scripted(res) {
     const next = script.shift()
-    if (!next) return sendError(res, 400, 'script_exhausted')
+    if (!next) {
+      modelError = 'script_exhausted'
+      return sendError(res, 400, modelError)
+    }
     const parts = next.calls
       ? next.calls.map(({ name, args }) => ({ functionCall: { name, args, id: `scripted-${++ids}` } }))
       : [{ text: next.text }]
@@ -69,8 +82,10 @@ export async function startModelProxy({ mode, upstream }) {
       answer = Buffer.from(await got.arrayBuffer())
     } catch {
       // Never the error itself: it may name the address, which holds the key.
-      return sendError(res, 400, 'upstream_failed')
+      modelError = 'upstream_failed'
+      return sendError(res, 400, modelError)
     }
+    if (status !== 200) modelError = errorCodeOf(answer)
     if (status === 200) {
       try {
         const parsed = JSON.parse(answer.toString('utf8'))
@@ -103,12 +118,15 @@ export async function startModelProxy({ mode, upstream }) {
     answers: () => [...answers],
     /** The requests since the last reset, failed ones too, and their tokens; `null` when none was reported. */
     metrics: () => ({ modelCalls: requests, tokensIn: tokens.in, tokensOut: tokens.out }),
+    /** The code of the last refused request since the last reset, or `null`. */
+    modelError: () => modelError,
     setScript: given => { script = [...given] },
     reset: () => {
       script = []
       answers = []
       requests = 0
       tokens = { in: null, out: null }
+      modelError = null
     },
     close: () => new Promise(resolve => {
       server.closeAllConnections()

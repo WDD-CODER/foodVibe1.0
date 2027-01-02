@@ -22,7 +22,7 @@ const consultant = { userId: 'u3', businessId: 'b', businessRole: 'consultant' }
 const UUID = /^[0-9a-f-]{36}$/;
 const IDS = ['C5', 'E6.quote', 'F5', 'F7'];
 /** Plan 1027: what is no send; `operator-record-actions.test.js` holds their own cases. */
-const RECORDS = ['D1', 'E3'];
+const RECORDS = ['D1', 'D1.void', 'E3'];
 const policyWith = (...off) => createPolicy(ACTIONS.map(row => (off.includes(row.id) ? { ...row, mode: 'off' } : row)));
 const fakeLog = () => ({ info: vi.fn(), warn: vi.fn(), error: vi.fn() });
 
@@ -357,6 +357,7 @@ describe('plan 1017: the confirm of a send', () => {
 /** A collection of rows in memory with the few operators the action log uses. */
 function fakeDb(rows) {
   const matches = (row, query) => Object.entries(query).every(([key, value]) => {
+    if (key === '$or') return value.some(one => matches(row, one));
     if (value && typeof value === 'object') {
       if ('$in' in value) return value.$in.includes(row[key]);
       if ('$gt' in value) return row[key] > value.$gt;

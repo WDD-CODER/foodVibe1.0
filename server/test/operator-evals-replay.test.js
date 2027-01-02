@@ -202,15 +202,28 @@ describe('plan 1054: repeats, leftovers and the verdict', () => {
     expect(await sumOf(results)).toMatchObject({ passed: 2, steady: 0 });
   });
 
-  it('puts finished jobs of other skills before a phrasing', async () => {
-    const { staleMessages } = await load('eval-run.mjs');
-    const own = { waste: /פחת|זרקתי/, suppliers: /ספק/, clients: /לקוח/ };
-    for (const { skill } of files) {
-      const messages = staleMessages(skill);
-      expect(messages.map(message => message.role))
-        .toEqual(['user', 'assistant', 'assistant', 'user', 'assistant', 'assistant']);
-      if (own[skill]) expect(JSON.stringify(messages)).not.toMatch(own[skill]);
-    }
+  it('stores one finished job of another skill and names it in the turn', async () => {
+    const { staleJob } = await load('eval-run.mjs');
+    for (const { skill } of files) expect(staleJob(skill).skill).not.toBe(skill);
+    const seen = [];
+    const setScript = given => {
+      seen.push(testDb().collection('assistantActions').find({ businessId: BUSINESS }).toArray());
+      proxy.setScript(given);
+    };
+    const [result] = await runEvalSet({
+      files, mode: 'replay', filters: one, stale: true, ctx: { ...ctx, proxy: { ...proxy, setScript } },
+    });
+    const rows = await seen[0];
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({ row: 'step', ok: true, type: 'wasteEntries' });
+    // The case's own count leaves the stored job out: one proposal and one confirmed step.
+    expect(result.actionLog).toBe(2);
+  });
+
+  it("names the stand-in's own error code of a phrasing that failed", async () => {
+    const ctxBroken = { ...ctx, proxy: { ...proxy, setScript: () => proxy.setScript([]) } };
+    const [result] = await runEvalSet({ files, mode: 'replay', filters: one, ctx: ctxBroken });
+    expect(result.reasons).toContain('turn: status 502 (script_exhausted)');
   });
 
   it('the whole replay set passes with leftovers', async () => {

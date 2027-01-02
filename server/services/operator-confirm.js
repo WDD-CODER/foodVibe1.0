@@ -6,7 +6,7 @@
  * Plan 1012: with `logHooks` a proposal id is taken in the action log and every step is a row of it.
  * Logs carry ids, action ids, kinds, types, statuses, error codes and durations only.
  */
-const { operatorPlanSchema } = require('../generated/schemas/ai-operator.schema');
+const { operatorPlanSchema, OPERATOR_JOB_IDLE_MS } = require('../generated/schemas/ai-operator.schema');
 const { moneyFieldsChanged } = require('../utils/permissions');
 const defaultPolicy = require('../operator/policy');
 const actionLog = require('../operator/action-log');
@@ -19,6 +19,8 @@ const {
 } = require('./operator-write-tools');
 
 const SEND_TIMEOUT_MS = 20000;
+/** Plan 1055: a card expires after the idle time of a job, with one minute of grace for the clocks. */
+const CARD_FOR_MS = OPERATOR_JOB_IDLE_MS + 60 * 1000;
 const USED_FOR_MS = 60 * 60 * 1000;
 const USED_MAX = 5000;
 
@@ -39,6 +41,9 @@ function reserveInMemory(user, proposal, now = Date.now()) {
 
 const ALREADY_THERE = new Set(['PRODUCT_NAME_TAKEN', 'PHONE_TAKEN', 'TERM_KEY_TAKEN']);
 const IN_USE = new Set(['CLIENT_IN_USE', 'Product is used in one or more recipes']);
+
+/** Plan 1055: did the stored card wait too long? A card with no stored row, or a row that cannot be read, did not. */
+const isExpiredCard = (row, now) => typeof row?.createdAt === 'number' && now - row.createdAt > CARD_FOR_MS;
 
 /** The error of a write the data API did not accept. */
 function writeError({ status, body }) {
@@ -232,12 +237,17 @@ async function runStep(proposal, index, ctx) {
  */
 async function confirmPlan({
   plan, api, writeApi, user, log, policy = defaultPolicy,
-  reserve = proposal => reserveInMemory(user, proposal), onStep = () => {},
+  reserve = proposal => reserveInMemory(user, proposal), onStep = () => {}, isExpired = async () => false,
 }) {
   const parsed = operatorPlanSchema.safeParse(plan);
   if (!parsed.success) {
     log.warn({ event: 'operator.write.failed', action: null, kind: null, type: null, id: null, status: null, error: 'invalid', ms: 0 });
     return { ok: false, error: 'invalid', done: [] };
+  }
+  // Before the first write, so an old plan is never half done.
+  if (await isExpired(parsed.data.steps)) {
+    log.warn({ event: 'operator.write.failed', action: null, kind: null, type: null, id: null, status: null, error: 'expired', ms: 0 });
+    return { ok: false, error: 'expired', done: [] };
   }
   const done = [];
   for (const [index, proposal] of parsed.data.steps.entries()) {
@@ -266,8 +276,14 @@ async function confirmPlan({
 }
 
 /** The `reserve` and `onStep` of `confirmPlan` that keep the action log (plan 1012). */
-function logHooks({ user, planId, requestId, log }) {
+function logHooks({ user, planId, requestId, log, now = Date.now() }) {
   return {
+    isExpired: async steps => {
+      for (const { id } of steps) {
+        if (isExpiredCard(await actionLog.proposalRow({ user, id, log }), now)) return true;
+      }
+      return false;
+    },
     reserve: async (proposal, index) => {
       const held = await actionLog.beginStep({ user, planId, proposal, index, requestId, log });
       return held.degraded ? reserveInMemory(user, proposal) : held;
@@ -276,4 +292,6 @@ function logHooks({ user, planId, requestId, log }) {
   };
 }
 
-module.exports = { confirmPlan, logHooks, writeError, readTarget, _resetUsedForTests: () => used.clear() };
+module.exports = {
+  confirmPlan, logHooks, writeError, readTarget, isExpiredCard, _resetUsedForTests: () => used.clear(),
+};

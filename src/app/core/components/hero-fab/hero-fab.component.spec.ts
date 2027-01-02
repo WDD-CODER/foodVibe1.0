@@ -16,6 +16,9 @@ import { HeroFabComponent } from './hero-fab.component'
 
 const CHAT = {
   messages: signal([]),
+  jobs: signal([]),
+  isCardExpired: signal(false),
+  refresh: () => {},
   isSending: signal(false),
   isConfirming: signal(false),
   errorKey: signal(null),

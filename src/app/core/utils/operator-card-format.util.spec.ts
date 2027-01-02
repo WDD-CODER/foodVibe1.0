@@ -54,6 +54,8 @@ const WORDS: Record<string, string> = {
   not_closed_reason_price: 'מחיר',
   op_saved_action: 'בוצע: {name}',
   op_field_name: 'שם',
+  op_step_undo: 'ביטול: {name}',
+  op_card_title_undo: 'לבטל את הפעולה האחרונה?',
   vegetables: 'ירקות',
   kg: 'ק"ג'
 }
@@ -277,12 +279,39 @@ describe('operator card format (plan 1014)', () => {
     ])
   })
 
-  it('never calls a waste entry or a stage move sent, and offers no undo', () => {
+  it('never calls a waste entry or a stage move sent, and offers undo for the waste entry only', () => {
     for (const one of [WASTE, STAGE]) {
       const lines = toResultLines(plan(step(), one), { ok: true }, translate)
       expect(lines[1].text).toBe(`בוצע: ${one.label}`)
       expect(lines[1].isSend).toBeUndefined()
-      expect(undoIndexOf(lines)).toBeNull()
+      expect(undoIndexOf(lines)).toBe(one === WASTE ? 1 : null)
     }
+  })
+
+  const VOID = step({
+    kind: 'special',
+    action: 'D1.void',
+    type: 'wasteEntries',
+    targetId: 'w1',
+    label: 'עגבניות',
+    fields: {},
+    before: { kind: 'product', quantity: 2, unit: 'kg', reason: 'spoiled' }
+  })
+
+  it('shows the entry a correction cancels, and offers no undo on it (plan 1055)', () => {
+    const [, view] = buildStepViews(plan(WASTE, VOID), translate)
+    expect(view.rows.map((row) => [row.label, row.before, row.after])).toEqual([
+      ['סוג', null, text('מוצר')],
+      ['כמות', null, text('2 ק"ג')],
+      ['סיבה', null, text('התקלקל')]
+    ])
+    expect(undoIndexOf(toResultLines(plan(WASTE, VOID), { ok: true }, translate))).toBeNull()
+  })
+
+  it('names the item of an undo card in its title (plan 1055)', () => {
+    const undo = plan(step({ kind: 'special', action: 'L1', targetId: 's1', label: 'ירקות הגליל', fields: {} }))
+    const [view] = buildStepViews(undo, translate)
+    expect(view).toEqual(jasmine.objectContaining({ title: 'ביטול: ירקות הגליל', name: '', isUndo: true }))
+    expect(operatorCardTitle(undo, translate)).toBe('לבטל את הפעולה האחרונה?')
   })
 })

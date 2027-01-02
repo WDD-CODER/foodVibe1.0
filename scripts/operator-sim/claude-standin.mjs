@@ -28,6 +28,7 @@ export const STANDIN_SYSTEM_PROMPT = [
   'The message holds the instructions of the application, the tools it offers and the conversation so far.',
   'Give only the next step of the assistant, in the JSON shape you were given: either tool calls or a text.',
   'You cannot run the tools yourself; the application runs the ones you ask for and sends you their results.',
+  'Every listed tool is available to you: you call it by putting it in `calls`. An answer with a text alone ends the turn.',
 ].join(' ')
 
 export function assertNotProduction(env) {

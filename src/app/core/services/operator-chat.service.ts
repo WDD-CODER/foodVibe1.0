@@ -1,6 +1,7 @@
 import { computed, effect, inject, Injectable, signal, untracked } from '@angular/core'
 import { HttpErrorResponse } from '@angular/common/http'
 import {
+  OPERATOR_JOB_IDLE_MS,
   OPERATOR_MAX_MESSAGES,
   OPERATOR_TEXT_MAX,
   type OperatorConfirmError,
@@ -29,6 +30,20 @@ export interface OperatorChatLine {
   role: 'user' | 'assistant'
   text: string
   at: number
+}
+
+/** Plan 1055: `answered` is a question nobody followed up on. */
+export type OperatorJobState = 'open' | 'saved' | 'cancelled' | 'expired' | 'answered'
+
+/** Plan 1055: one thing the member came to do: its lines, and what became of it. */
+export interface OperatorJob {
+  id: string
+  lines: OperatorChatLine[]
+  state: OperatorJobState
+  /** The one line of a finished job; empty while it is open. */
+  summary: string
+  /** The confirmed proposal of the job saved just before this one; sent with every turn of this job. */
+  lastStepId?: string
 }
 
 /** Plan 1026: the server names the fallback AI provider when it answered in place of the main one. */
@@ -76,12 +91,19 @@ const RECORD_PAGES: Readonly<Record<string, { labelKey: string; page: string }>>
   menuEvents: { labelKey: 'menu_library', page: '/menu-library' }
 }
 
-/** The plan of an answer; one proposal alone is a plan of one step. */
-function planOf({ plan, proposal }: OperatorTurnResponse): OperatorPlan | null {
-  return plan ?? (proposal ? { planId: proposal.id, steps: [proposal] } : null)
+/** The plan of an answer; one proposal alone, or an undo card, is a plan of one step. */
+function planOf({ plan, proposal, undo }: OperatorTurnResponse): OperatorPlan | null {
+  const single = proposal ?? undo
+  return plan ?? (single ? { planId: single.id, steps: [single] } : null)
 }
 
+/** Is this the card that takes the last change back? It is confirmed by another route. */
+const isUndoPlan = (plan: OperatorPlan): boolean => plan.steps[0].action === 'L1'
+
 /**
+ * Plan 1055: the conversation is divided into jobs. A job ends when its card is saved or cancelled, or after ten idle
+ * minutes; only the open job is sent to the model.
+ *
  * Plan 1007: the one conversation with the operator assistant. It lives in memory only (a reload starts a new one)
  * and, with the typed line, survives closing the widget and moving to another page (plan 1009). Nothing is written
  * without `confirm()`. Plan 1014: it keeps the whole plan, what became of it and its undo, and another account on the
@@ -93,8 +115,12 @@ export class OperatorChatService {
   private readonly translation_ = inject(TranslationService)
   private readonly user_ = inject(UserService).user_
 
-  private readonly messages_ = signal<OperatorChatLine[]>([])
-  readonly messages = this.messages_.asReadonly()
+  private readonly jobs_ = signal<OperatorJob[]>([])
+  readonly jobs = this.jobs_.asReadonly()
+  private readonly openJob_ = computed(() => this.jobs_().find((job) => job.state === 'open') ?? null)
+  /** The lines of the open job. */
+  readonly messages = computed<OperatorChatLine[]>(() => this.openJob_()?.lines ?? [])
+  private readonly isCardExpired_ = signal(false)
   private readonly isSending_ = signal(false)
   readonly isSending = this.isSending_.asReadonly()
   private readonly isConfirming_ = signal(false)
@@ -106,6 +132,8 @@ export class OperatorChatService {
   private readonly pending_ = signal<OperatorPlan | null>(null)
   /** The plan that waits for the member's confirm. */
   readonly pending = this.pending_.asReadonly()
+  /** The waiting card is too old to confirm. A save already on its way is not called expired. */
+  readonly isCardExpired = computed(() => this.isCardExpired_() && !this.isConfirming_())
   private readonly result_ = signal<OperatorPlanResult | null>(null)
   readonly result = this.result_.asReadonly()
   private readonly isUndoing_ = signal(false)
@@ -129,11 +157,17 @@ export class OperatorChatService {
   private attachCount_ = 0
 
   readonly canRetry = computed(() => {
-    const list = this.messages_()
+    const list = this.messages()
     return !!this.errorKey_() && list[list.length - 1]?.role === 'user'
   })
 
   private lineCount_ = 0
+  private jobCount_ = 0
+  /** The id the next job sends: the first confirmed proposal of the job just saved. */
+  private nextStepId_: string | null = null
+  /** The job of `result()`, for the line of its undo. */
+  private resultJobId_: string | null = null
+  private expiryTimer_: ReturnType<typeof setTimeout> | null = null
   /** Raised by `clear()`, so an answer to the old conversation is dropped. */
   private generation_ = 0
 
@@ -179,11 +213,21 @@ export class OperatorChatService {
     const trimmed = typed || (this.photo_ ? this.translation_.translate('op_photo_default_text') : '')
     if (!trimmed || this.isSending_()) return
     this.draft_.set('')
-    this.pending_.set(null)
+    this.closeStaleJob_()
+    this.setPending_(null)
+    this.result_.set(null)
     this.links_.set([])
     this.errorKey_.set(null)
+    if (!this.openJob_()) this.startJob_()
     this.addLine_('user', trimmed)
     await this.turn_()
+  }
+
+  /** The widget opened: a job that waited too long is closed, and a card that did shows as expired. */
+  refresh(): void {
+    if (!this.isStale_() || this.isSending_() || this.isConfirming_()) return
+    if (this.pending_()) this.isCardExpired_.set(true)
+    else this.closeStaleJob_()
   }
 
   /** Sends the same history again; no line is added. */
@@ -195,15 +239,23 @@ export class OperatorChatService {
 
   async confirm(): Promise<void> {
     const plan = this.pending_()
-    if (!plan || this.isConfirming_() || this.isUndoing_()) return
+    const jobId = this.openJob_()?.id
+    if (!plan || !jobId || this.isConfirming_() || this.isUndoing_() || this.isCardExpired_()) return
     const generation = this.generation_
     this.isConfirming_.set(true)
     this.errorKey_.set(null)
     try {
-      const saved = await this.gemini_.operatorConfirm(plan)
-      if (generation === this.generation_) this.showResult_(plan, saved)
+      if (isUndoPlan(plan)) {
+        await this.gemini_.operatorUndoCard(plan.steps[0])
+        if (generation === this.generation_) this.showUndone_(plan, jobId)
+      } else {
+        const saved = await this.gemini_.operatorConfirm(plan)
+        if (generation === this.generation_) this.showResult_(plan, saved, jobId)
+      }
     } catch (err) {
-      if (generation === this.generation_) this.showRefusal_(plan, err)
+      if (generation !== this.generation_) return
+      if (isUndoPlan(plan)) this.showUndoRefusal_(plan, jobId, err)
+      else this.showRefusal_(plan, jobId, err)
     } finally {
       if (generation === this.generation_) this.isConfirming_.set(false)
     }
@@ -214,23 +266,28 @@ export class OperatorChatService {
     const result = this.result_()
     if (!result || result.undoIndex === null || this.isUndoing_() || this.isConfirming_()) return
     const { id, name } = result.lines[result.undoIndex]
+    const jobId = this.resultJobId_
     const generation = this.generation_
     this.isUndoing_.set(true)
     this.errorKey_.set(null)
     try {
       await this.gemini_.operatorUndo(id)
       if (generation !== this.generation_) return
-      this.result_.set({ ...result, undoIndex: null, undone: true })
-      this.addLine_(
-        'assistant',
-        this.translation_.translate('op_undone').replace('{name}', () => name)
-      )
+      // A message sent meanwhile folded the result away: it does not come back.
+      if (this.result_() === result) this.result_.set({ ...result, undoIndex: null, undone: true })
+      const text = this.undoneText_(name)
+      if (jobId) {
+        this.addLine_('assistant', text, jobId)
+        this.changeJob_(jobId, (job) => (job.state === 'open' ? job : { ...job, state: 'cancelled', summary: text }))
+      }
+      // What was taken back is no fact about the next job any more.
+      if (this.nextStepId_ === id) this.nextStepId_ = null
     } catch (err) {
       if (generation !== this.generation_) return
       const code: unknown = err instanceof HttpErrorResponse ? err.error?.error : null
       const known = UNDO_ERRORS_WITH_TEXT.find((error) => error === code)
       this.errorKey_.set(`op_undo_err_${known ?? 'unavailable'}`)
-      if (known === 'nothing_to_undo') this.result_.set({ ...result, undoIndex: null })
+      if (known === 'nothing_to_undo' && this.result_() === result) this.result_.set({ ...result, undoIndex: null })
     } finally {
       if (generation === this.generation_) this.isUndoing_.set(false)
     }
@@ -238,18 +295,28 @@ export class OperatorChatService {
 
   cancel(): void {
     // A save already on its way cannot be called back, so it is never reported as cancelled.
-    if (!this.pending_() || this.isConfirming_()) return
-    this.pending_.set(null)
+    const jobId = this.openJob_()?.id
+    if (!this.pending_() || !jobId || this.isConfirming_()) return
+    const expired = this.isCardExpired_()
+    this.setPending_(null)
     this.errorKey_.set(null)
-    this.addLine_('assistant', this.translation_.translate('op_cancelled'))
+    if (expired) {
+      this.finishJob_(jobId, 'expired', this.translation_.translate('op_card_expired'))
+      return
+    }
+    const text = this.translation_.translate('op_cancelled')
+    this.addLine_('assistant', text, jobId)
+    this.finishJob_(jobId, 'cancelled', text)
   }
 
   clear(): void {
     this.generation_++
     this.detach()
-    this.messages_.set([])
+    this.jobs_.set([])
+    this.nextStepId_ = null
+    this.resultJobId_ = null
     this.draft_.set('')
-    this.pending_.set(null)
+    this.setPending_(null)
     this.result_.set(null)
     this.links_.set([])
     this.fallbackProvider_.set(null)
@@ -262,8 +329,10 @@ export class OperatorChatService {
 
   private async turn_(): Promise<void> {
     const generation = this.generation_
+    const job = this.openJob_()
+    if (!job) return
     this.isSending_.set(true)
-    const history = this.messages_()
+    const history = job.lines
       .slice(-OPERATOR_MAX_MESSAGES)
       // The server's text limit holds for the history too; the thread still shows a long reply in full.
       .map(({ role, text }) => ({ role, text: text.slice(0, OPERATOR_TEXT_MAX) }))
@@ -272,14 +341,16 @@ export class OperatorChatService {
     // A failed turn keeps the photo, so the retry sends it again.
     const photo = this.photo_
     try {
-      const answer: OperatorAnswer = await (photo
-        ? this.gemini_.operatorTurn(history, photo)
-        : this.gemini_.operatorTurn(history))
+      const answer: OperatorAnswer = await (job.lastStepId
+        ? this.gemini_.operatorTurn(history, photo ?? undefined, job.lastStepId)
+        : photo
+          ? this.gemini_.operatorTurn(history, photo)
+          : this.gemini_.operatorTurn(history))
       if (generation !== this.generation_) return
       if (photo && photo === this.photo_) this.detach()
-      this.addLine_('assistant', answer.reply)
+      this.addLine_('assistant', answer.reply, job.id)
       this.fallbackProvider_.set(answer.fallbackProvider ?? null)
-      this.pending_.set(planOf(answer))
+      this.setPending_(planOf(answer))
       this.links_.set(answer.links ?? [])
     } catch (err) {
       if (generation !== this.generation_) return
@@ -289,11 +360,14 @@ export class OperatorChatService {
     }
   }
 
-  private showResult_(plan: OperatorPlan, answer: OperatorConfirmAnswer): void {
+  private showResult_(plan: OperatorPlan, answer: OperatorConfirmAnswer, jobId: string): void {
     const translate = (key: string): string => this.translation_.translate(key)
     const lines = toResultLines(plan, answer, translate)
     const failed = lines.findIndex((line) => line.state === 'failed')
+    // A message sent while the save ran keeps its job open.
+    const isSameCard = this.pending_() === plan
     this.dropPlan_(plan)
+    this.resultJobId_ = jobId
     this.result_.set({
       lines,
       undoIndex: undoIndexOf(lines),
@@ -302,7 +376,49 @@ export class OperatorChatService {
     })
     this.links_.set(this.recordLinks_(plan, lines))
     this.refreshEvents_(plan, lines)
-    this.addLine_('assistant', operatorResultSummary(lines, translate))
+    const summary = operatorResultSummary(lines, translate)
+    this.addLine_('assistant', summary, jobId)
+    const saved = lines.find((line) => line.state === 'ok')?.id
+    if (isSameCard) {
+      this.finishJob_(jobId, saved ? 'saved' : 'cancelled', summary)
+      this.nextStepId_ = saved ?? null
+    } else if (saved) {
+      this.changeJob_(jobId, (job) => ({ ...job, lastStepId: saved }))
+    }
+  }
+
+  /** The undo card of a typed request went through. */
+  private showUndone_(plan: OperatorPlan, jobId: string): void {
+    const [step] = plan.steps
+    const isSameCard = this.pending_() === plan
+    this.dropPlan_(plan)
+    const text = this.undoneText_(step.label)
+    this.addLine_('assistant', text, jobId)
+    if (isSameCard) this.finishJob_(jobId, 'saved', text)
+    if (step.type === 'menuEvents' && step.targetId) routeLiveChange('menuEvents', [step.targetId], 'update')
+  }
+
+  private showUndoRefusal_(plan: OperatorPlan, jobId: string, err: unknown): void {
+    const code: unknown = err instanceof HttpErrorResponse ? err.error?.error : null
+    if (code === 'expired') {
+      this.expireCard_(plan, jobId)
+      return
+    }
+    const known = UNDO_ERRORS_WITH_TEXT.find((error) => error === code)
+    this.errorKey_.set(`op_undo_err_${known ?? 'unavailable'}`)
+    if (known || code === 'conflict' || code === 'not_found') this.dropPlan_(plan)
+  }
+
+  /** The server refused a card for its age: the job ends as expired. */
+  private expireCard_(plan: OperatorPlan, jobId: string): void {
+    this.errorKey_.set('op_err_expired')
+    if (this.pending_() !== plan) return
+    this.setPending_(null)
+    this.finishJob_(jobId, 'expired', this.translation_.translate('op_card_expired'))
+  }
+
+  private undoneText_(name: string): string {
+    return this.translation_.translate('op_undone').replace('{name}', () => name)
   }
 
   /**
@@ -327,10 +443,14 @@ export class OperatorChatService {
   }
 
   /** A plan that stopped on the way shows its lines; one change that was refused keeps its card, with the reason. */
-  private showRefusal_(plan: OperatorPlan, err: unknown): void {
+  private showRefusal_(plan: OperatorPlan, jobId: string, err: unknown): void {
     const failure: OperatorConfirmFailure | null = err instanceof HttpErrorResponse ? err.error : null
     if (plan.steps.length > 1 && typeof failure?.failedStep === 'number') {
-      this.showResult_(plan, failure)
+      this.showResult_(plan, failure, jobId)
+      return
+    }
+    if (failure?.error === 'expired') {
+      this.expireCard_(plan, jobId)
       return
     }
     this.errorKey_.set(operatorConfirmErrorKey(failure?.error))
@@ -339,12 +459,59 @@ export class OperatorChatService {
 
   /** A question asked meanwhile may have brought a newer card: that one stays. */
   private dropPlan_(plan: OperatorPlan): void {
-    if (this.pending_() === plan) this.pending_.set(null)
+    if (this.pending_() === plan) this.setPending_(null)
   }
 
-  private addLine_(role: 'user' | 'assistant', text: string): void {
+  /** One timer for the waiting card: it expires ten minutes after the answer that brought it. */
+  private setPending_(plan: OperatorPlan | null): void {
+    if (this.expiryTimer_ !== null) clearTimeout(this.expiryTimer_)
+    this.expiryTimer_ = null
+    this.isCardExpired_.set(false)
+    this.pending_.set(plan)
+    if (!plan) return
+    this.expiryTimer_ = setTimeout(() => this.isCardExpired_.set(true), OPERATOR_JOB_IDLE_MS)
+  }
+
+  private isStale_(): boolean {
+    const last = this.openJob_()?.lines.at(-1)
+    return !!last && Date.now() - last.at >= OPERATOR_JOB_IDLE_MS
+  }
+
+  private closeStaleJob_(): void {
+    const job = this.openJob_()
+    if (!job || !this.isStale_()) return
+    if (this.pending_()) {
+      this.finishJob_(job.id, 'expired', this.translation_.translate('op_card_expired'))
+      this.setPending_(null)
+      return
+    }
+    // A question shows its first words.
+    this.finishJob_(job.id, 'answered', job.lines[0].text)
+  }
+
+  private startJob_(): void {
+    const job: OperatorJob = {
+      id: `op-job-${++this.jobCount_}`,
+      lines: [],
+      state: 'open',
+      summary: '',
+      ...(this.nextStepId_ && { lastStepId: this.nextStepId_ })
+    }
+    this.nextStepId_ = null
+    this.jobs_.update((list) => [...list, job])
+  }
+
+  private changeJob_(id: string, change: (job: OperatorJob) => OperatorJob): void {
+    this.jobs_.update((list) => list.map((job) => (job.id === id ? change(job) : job)))
+  }
+
+  private finishJob_(id: string, state: OperatorJobState, summary: string): void {
+    this.changeJob_(id, (job) => ({ ...job, state, summary }))
+  }
+
+  private addLine_(role: 'user' | 'assistant', text: string, jobId = this.openJob_()?.id): void {
     const line: OperatorChatLine = { id: `op-${++this.lineCount_}`, role, text, at: Date.now() }
-    this.messages_.update((list) => [...list, line])
+    if (jobId) this.changeJob_(jobId, (job) => ({ ...job, lines: [...job.lines, line] }))
     this.fallbackProvider_.set(null)
   }
 

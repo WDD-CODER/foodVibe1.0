@@ -20,7 +20,7 @@ const defaultPolicy = require('../operator/policy');
 const { LOG_META } = require('../operator/action-log');
 const { skillIndex, skillIndexText, loadSkill, allSkills } = require('../operator/skills');
 const { STAGE_ONE_TOOLS, RESOLVER_NAMES, runSkillTool } = require('../operator/skill-tools');
-const { buildOperatorBody, OPERATOR_PROMPT_VERSION } = require('./operator-prompt');
+const { buildOperatorBody, jobFacts, OPERATOR_PROMPT_VERSION } = require('./operator-prompt');
 const { runTool } = require('./operator-tools');
 const { WRITE_TOOLS, runWriteTool } = require('./operator-write-tools');
 const { UNDO_TOOLS, runUndoTool } = require('./operator-undo');
@@ -54,9 +54,13 @@ const sameStep = (a, b) => ['kind', 'type', 'targetId', 'fields', 'action']
 
 const isTrash = step => step.kind === 'trash';
 
+/** Plan 1055: a correction writes the new entry first, so a refused one leaves the old entry as it was. */
+const cancelsLast = (a, b) => (a.action === 'D1.void') - (b.action === 'D1.void');
+
 /** The turn's plan, and its only proposal when there is one (what the one-change card reads). */
-function planOf(proposals) {
-  if (proposals.length === 0) return {};
+function planOf(made) {
+  if (made.length === 0) return {};
+  const proposals = [...made].sort(cancelsLast);
   return {
     plan: { planId: newId(), steps: proposals },
     ...(proposals.length === 1 && { proposal: proposals[0] }),
@@ -82,16 +86,17 @@ function loadForTurn(args, { loads, role, actions }) {
 
 /** One provider's turn. @returns `{ ok: true, reply, steps, model, plan?, proposal?, undo?, undoTargetStepId? }` or `{ ok: false, failure }`. */
 async function runOneTurn({
-  messages, ask, api, log, now = new Date(), user, policy = defaultPolicy, image,
+  messages, ask, api, log, now = new Date(), user, policy = defaultPolicy, image, saved,
 }) {
   const role = user?.businessRole;
   const actions = policy.enabledActions(role);
   const index = skillIndexText({ role, actions });
   let skill = null;
   let loads = 0;
+  const facts = jobFacts(saved);
   const offered = () => (skill ? [...skill.tools, 'load_skill'] : STAGE_ONE_TOOLS);
   const requestOf = toolsAllowed => buildOperatorBody({
-    messages, now, toolsAllowed, user, policy, toolNames: offered(), skillIndexText: index, image,
+    messages, now, toolsAllowed, user, policy, toolNames: offered(), skillIndexText: index, image, facts,
   });
   const conversation = [...requestOf(true).messages];
   const steps = [];

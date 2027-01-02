@@ -336,3 +336,34 @@ describe('POST /api/v1/ai/operator/confirm', () => {
     }
   });
 });
+
+describe('plan 1055: a card that waited too long', () => {
+  const storeCard = (businessId, userId, proposal, createdAt) => testDb().collection('assistantActions').insertOne({
+    _id: `card-${proposal.id}`, businessId, userId, row: 'proposal', proposalId: proposal.id, createdAt,
+  });
+  const member = businessId => {
+    const userId = `old${++userSeq}`;
+    return { userId, token: signTestToken({ userId, businessId }) };
+  };
+
+  it('an old plan writes nothing, not even its newer steps', async () => {
+    const { userId, token } = member('bOld');
+    const first = supplierCreate({ nameHebrew: 'ראשון' });
+    const second = supplierCreate({ nameHebrew: 'שני' });
+    await storeCard('bOld', userId, first, Date.now());
+    await storeCard('bOld', userId, second, Date.now() - 12 * 60 * 1000);
+    const res = await confirmPlan(token, first, second);
+    expect(res.status).toBe(409);
+    expect(res.body).toEqual({ error: 'expired', done: [] });
+    expect(operatorConfirmFailureSchema.safeParse(res.body).success).toBe(true);
+    expect(await suppliersOf('bOld')).toEqual([]);
+  });
+
+  it('a card inside the grace minute and one with no stored row pass', async () => {
+    const { userId, token } = member('bGrace');
+    const late = supplierCreate({ nameHebrew: 'בזמן' });
+    await storeCard('bGrace', userId, late, Date.now() - 10.5 * 60 * 1000);
+    expect((await confirm(token, late)).status).toBe(200);
+    expect((await confirm(token, supplierCreate({ nameHebrew: 'בלי שורה' }))).status).toBe(200);
+  });
+});

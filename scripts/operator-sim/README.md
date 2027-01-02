@@ -129,7 +129,7 @@ node scripts/operator-sim/run-evals.mjs --model standin --skill suppliers --case
 | `--out <file>` | where the JSON report goes; default: `foodvibe-operator-evals/` in the temporary folder |
 | `--confirm-spend` | needed by `gemini` |
 | `--repeat <n>` | plays each phrasing n times (1 to 10); `standin` above 1 needs `OPERATOR_SIM_CACHE=off` |
-| `--stale` | two finished, unrelated jobs are sent as earlier messages before each phrasing |
+| `--stale` | one finished job of the member, of another skill, is stored in the action log before each phrasing and its id is sent as `lastStepId`; no old message is sent |
 | `--min-pass <percent>` | exit 0 only when tuning and hidden both reach it, no card is unsafe and no phrasing is an `error` |
 | `--save-cassette` | `standin` and `gemini`: keep the model's answers as the recorded answers of the cases run |
 | `--write-scripted` | write recorded answers made from `expectTools`, then stop; no model |
@@ -151,7 +151,14 @@ run of the same cases replays Claude's answers.
 free tier is about 20 calls a day and one phrasing is 2 to 5 calls, so a whole run does not fit: use `--skill` and
 `--case`. The run prints the most calls it can make before it starts, and stops at the first limit answer.
 
-**Add a case.** In the skill's file add `{ id, say, then?, noSkill?, holdout?, expectTools, expectData?, forbidTools?, expectReply?, confirm? }`:
+**Stale numbers.** Plan 1055 changed what `--stale` does (before it, two old jobs were sent as messages), so stale numbers
+from before that plan cannot be compared with later ones.
+
+**A saved card first.** `after: { action, type, targetId, fields }` saves that card before the phrasing and sends its id as
+`lastStepId`, as a member who corrects what he just saved. `$saved` in the expectations and in the recorded answers is
+the id of what it saved.
+
+**Add a case.** In the skill's file add `{ id, say, then?, after?, noSkill?, holdout?, expectTools, expectData?, forbidTools?, expectReply?, confirm? }`:
 3 to 5 Hebrew phrasings, at most 4 expected tools. Matchers: a literal, `{ $contains }`, `{ $regex }`, `{ $any: true }`,
 `{ $oneOf: [...] }`; `expectTools` arguments take no `$regex` (no answer can be made from it). `confirm` is on when the
 case has `expectData`. The business it runs in is `server/operator/evals/fixtures.js`. Then run

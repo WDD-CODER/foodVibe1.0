@@ -1,14 +1,14 @@
 ---
 id: "waste"
 title: "Waste"
-version: 3
+version: 4
 useWhen: ["רישום פחת", "זרקתי, התקלקל, פג תוקף", "log waste", "something was thrown away or spoiled"]
-actions: ["D1"]
+actions: ["D1", "D1.void"]
 tools: ["resolve_item", "resolve_key", "find_items", "get_item", "propose_action"]
 slots: [{"name": "item", "required": true, "resolver": "resolve_item"}, {"name": "quantity", "required": true}, {"name": "unit", "required": true, "resolver": "resolve_key"}, {"name": "reason", "required": true, "resolver": "resolve_key"}]
 processes: ["P28"]
 ---
-Use it when the member threw something away.
+Use it when the member threw something away, or corrects a waste entry just saved.
 
 propose_action D1 makes a card; it is recorded only after the member confirms. Never say it was recorded.
 
@@ -21,6 +21,8 @@ A yes to your own offer is "כן", "צור חדש" or "תוסיף": do it now.
 4. Name all that is still missing in one question: what, how much, which unit, why. Never ask what was already said, never guess a reason.
 5. Nothing missing: call propose_action now, with action D1 and the id from resolve_item. kind is product, prep (from recipes) or dish.
 6. Several items in one message: one propose_action call per item, all on one card.
+
+Correction. When the member corrects an entry named in the facts about the finished job ("לא, 3 קילו"): first call propose_action D1 with all values of the old entry and the change (resolve_item for the item's id), then propose_action D1.void with the old entry's targetId and fields {}. Both go on one card. Ask nothing the facts already say.
 
 Example. "זרקתי 2 ק״ג עגבניות, התקלקל"
 call: resolve_item {"type": "products", "name": "עגבניות"}

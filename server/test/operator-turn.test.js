@@ -57,3 +57,41 @@ describe('operator turn', () => {
     expect(await run(async () => failure)).toEqual({ ok: false, failure });
   });
 });
+
+describe('plan 1055: the facts about the job just finished', () => {
+  const saved = [
+    {
+      action: 'D1', kind: 'special', type: 'wasteEntries', targetId: 'w1', label: 'עגבניות', createdAt: 0,
+      after: { quantity: 2, unit: 'kg' },
+    },
+    { action: 'C5', kind: 'special', type: 'purchaseOrders', targetId: 'po1', label: 'ירקות', createdAt: 0, after: { sent: true } },
+  ];
+  const systemOf = async extra => {
+    const ask = vi.fn(async () => reply([{ text: 'כן' }]));
+    await runOperatorTurn({ messages: [{ role: 'user', text: 'לא, 3 קילו' }], ask, api, log, now, ...extra });
+    return ask.mock.calls[0][0].system;
+  };
+
+  it('are one block of the system text, and a send shows no text', async () => {
+    const system = await systemOf({ saved });
+    expect(system.split('just finished a job')).toHaveLength(2);
+    const facts = JSON.parse(system.split('\n').find(line => line.startsWith('[{')));
+    expect(facts).toEqual([
+      {
+        action: 'D1', item: 'עגבניות', type: 'wasteEntries', targetId: 'w1', values: { quantity: 2, unit: 'kg' },
+        savedAt: '1970-01-01T00:00:00.000Z',
+      },
+      { action: 'C5', item: 'ירקות', type: 'purchaseOrders', targetId: 'po1', savedAt: '1970-01-01T00:00:00.000Z' },
+    ]);
+    expect(await systemOf({ saved: [] })).not.toContain('just finished a job');
+  });
+
+  it('are at most 5 steps and 1,200 characters', () => {
+    const { jobFacts } = require('../services/operator-prompt');
+    const long = { ...saved[0], after: { note: 'א'.repeat(900) } };
+    const block = jobFacts(Array.from({ length: 8 }, () => long));
+    expect(block.length).toBeLessThanOrEqual(1200);
+    expect(JSON.parse(block.split('\n')[1]).length).toBeLessThanOrEqual(5);
+    expect(jobFacts([])).toBe('');
+  });
+});

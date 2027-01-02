@@ -42,6 +42,8 @@ const CONFIRM_STATUS = Object.freeze({
   // Plan 1017: why a send did not happen.
   not_sent: 502, send_failed: 502, no_recipient: 422, too_soon: 429,
   window_closed: 409, do_not_contact: 409, not_live: 409,
+  // Plan 1055: the card waited too long.
+  expired: 409,
 });
 
 /** In production only with AI_OPERATOR=1; read on every request. */
@@ -95,8 +97,12 @@ router.post('/turn', gate, verifyToken, operatorLimiter, async (req, res) => {
     return askOperatorModel(req, request, { image, pinned });
   };
   const api = createApiCaller({ baseUrl: defaultBaseUrl(), authorization: req.headers.authorization, requestId: req.id });
-  const { image } = parsed.data;
+  const { image, lastStepId } = parsed.data;
   try {
+    // Plan 1055: what the member just saved, from the server's own log; an unknown id adds nothing.
+    const saved = lastStepId
+      ? await actionLog.stepsOfPlan({ user: req.user, proposalId: lastStepId, log: req.log })
+      : [];
     const turn = await runOperatorTurn({
       messages: parsed.data.messages,
       image,
@@ -105,6 +111,7 @@ router.post('/turn', gate, verifyToken, operatorLimiter, async (req, res) => {
       api,
       log: req.log,
       user: req.user,
+      saved,
     });
     if (!turn.ok) {
       if (turn.failure.kind === 'empty_answer') return res.status(502).json({ error: 'EMPTY_ANSWER', code: 'ai_error' });

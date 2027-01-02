@@ -1,4 +1,4 @@
-import { signal } from '@angular/core'
+import { computed, signal } from '@angular/core'
 import { ComponentFixture, TestBed } from '@angular/core/testing'
 import { By } from '@angular/platform-browser'
 import { Router } from '@angular/router'
@@ -9,6 +9,7 @@ import {
   OperatorChatService,
   type OperatorAttachment,
   type OperatorChatLine,
+  type OperatorJob,
   type OperatorPlanResult
 } from '@services/operator-chat.service'
 import { TranslationService } from '@services/translation.service'
@@ -100,6 +101,13 @@ const RESULT: OperatorPlanResult = {
 describe('OperatorWidgetComponent (plan 1009)', () => {
   let fixture: ComponentFixture<OperatorWidgetComponent>
   const messages = signal<OperatorChatLine[]>([])
+  const finished = signal<OperatorJob[]>([])
+  /** The finished jobs, and the open one that `messages` is the lines of. */
+  const jobs = computed<OperatorJob[]>(() => [
+    ...finished(),
+    ...(messages().length ? [{ id: 'open', lines: messages(), state: 'open' as const, summary: '' }] : [])
+  ])
+  const isCardExpired = signal(false)
   const isSending = signal(false)
   const isConfirming = signal(false)
   const errorKey = signal<string | null>(null)
@@ -117,13 +125,15 @@ describe('OperatorWidgetComponent (plan 1009)', () => {
   let chat: jasmine.SpyObj<
     Pick<
       OperatorChatService,
-      'send' | 'retry' | 'confirm' | 'cancel' | 'clear' | 'setDraft' | 'undo' | 'attach' | 'detach'
+      'send' | 'retry' | 'confirm' | 'cancel' | 'clear' | 'setDraft' | 'undo' | 'attach' | 'detach' | 'refresh'
     >
   >
   let acceptModelSwitch: jasmine.Spy
 
   beforeEach(async () => {
     messages.set([])
+    finished.set([])
+    isCardExpired.set(false)
     isSending.set(false)
     isConfirming.set(false)
     errorKey.set(null)
@@ -147,7 +157,8 @@ describe('OperatorWidgetComponent (plan 1009)', () => {
       'setDraft',
       'undo',
       'attach',
-      'detach'
+      'detach',
+      'refresh'
     ])
     chat.setDraft.and.callFake((text) => draft.set(text))
     chat.send.and.callFake(async () => draft.set(''))
@@ -161,6 +172,8 @@ describe('OperatorWidgetComponent (plan 1009)', () => {
           useValue: {
             ...chat,
             messages,
+            jobs,
+            isCardExpired,
             isSending,
             isConfirming,
             errorKey,
@@ -574,6 +587,8 @@ describe('OperatorWidgetComponent (plan 1009)', () => {
   ] as const) {
     it(`${title} at ${width}x${height}`, () => {
       messages.set(Array.from({ length: 40 }, (_, i) => ({ id: `m${i}`, role: 'user', text: `שורה ${i}`, at: i })))
+      // Plan 1055: many folded jobs with long lines stay inside the scroll area.
+      finished.set(Array.from({ length: 20 }, (_, i) => job(`j${i}`, 'saved', 'x'.repeat(200))))
       pending.set(card())
       result.set(RESULT)
       errorKey.set('op_error_generic')
@@ -625,6 +640,60 @@ describe('OperatorWidgetComponent (plan 1009)', () => {
     expect(why('op-new')).toBeNull()
     q('op-new')!.click()
     expect(chat.clear).toHaveBeenCalledTimes(1)
+  })
+
+  const job = (id: string, state: OperatorJob['state'], summary: string): OperatorJob => ({
+    id,
+    state,
+    summary,
+    lines: [
+      { id: `${id}-1`, role: 'user', text: 'זרקתי', at: 1 },
+      { id: `${id}-2`, role: 'assistant', text: summary, at: 2 }
+    ]
+  })
+
+  it('shows one line per finished job and opens its messages on a press (plan 1055)', () => {
+    expect(chat.refresh).toHaveBeenCalledTimes(1)
+    finished.set([job('a', 'saved', 'בוצע: עגבניות'), job('b', 'cancelled', 'בוטל'), job('c', 'expired', 'ישן')])
+    fixture.detectChanges()
+    expect(q('op-empty')).toBeNull()
+    expect(all('op-job').map((line) => line.getAttribute('data-state'))).toEqual(['saved', 'cancelled', 'expired'])
+    expect(all('op-job-line').map((line) => line.textContent!.trim())).toEqual(['בוצע: עגבניות', 'בוטל', 'ישן'])
+    expect(all('chat-bubble').length).toBe(0)
+
+    const [first] = all('op-job-line')
+    expect(first.getAttribute('aria-expanded')).toBe('false')
+    first.click()
+    fixture.detectChanges()
+    expect(first.getAttribute('aria-expanded')).toBe('true')
+    expect(all('chat-bubble').length).toBe(2)
+    first.click()
+    fixture.detectChanges()
+    expect(all('chat-bubble').length).toBe(0)
+    expect(why('op-new')).toBeNull()
+  })
+
+  it('an expired card has no confirm button and says why (plan 1055)', () => {
+    pending.set(plan(CREATE))
+    fixture.detectChanges()
+    expect(q('op-card-expired')).toBeNull()
+    isCardExpired.set(true)
+    fixture.detectChanges()
+    expect(q('op-confirm')).toBeNull()
+    expect(q('op-card-expired')!.textContent!.trim()).toBe('op_card_expired')
+    expect(document.activeElement).toBe(box())
+    q('op-cancel')!.click()
+    expect(chat.cancel).toHaveBeenCalledTimes(1)
+  })
+
+  it('draws the undo card of a typed request in the card frame (plan 1055)', () => {
+    pending.set(plan({ ...TRASH, action: 'L1', kind: 'special', fields: {} }))
+    fixture.detectChanges()
+    expect(q('op-card')!.querySelector('h3')!.textContent!.trim()).toBe('op_card_title_undo')
+    expect(q('op-step-title')!.textContent!.trim()).toBe('op_step_undo')
+    expect(q('op-step-number')).toBeNull()
+    q('op-confirm')!.click()
+    expect(chat.confirm).toHaveBeenCalledTimes(1)
   })
 
   const SEND: OperatorProposal = {

@@ -16,27 +16,44 @@ const ERRORS_IN_A_ROW = 3
 const BROKEN_REASON = 'not run: the model failed three times in a row'
 const LIMIT_REASON = 'not run: the model limit was reached'
 
-const CARD_READY = 'הכנתי כרטיס. בדקו ואשרו כדי לשמור.'
-/** Made-up finished jobs, worded as the widget's history holds them (`op_saved_action`, `op_saved_create`). */
+/** Made-up finished jobs, as the rows of the action log hold them. */
 const STALE_JOBS = [
-  { skill: 'waste', say: 'זרקתי 7 קילו בצל, התקלקל', saved: 'בוצע: רישום פחת של 7 ק״ג בצל' },
   {
-    skill: 'suppliers',
-    say: 'תוסיף ספק דגים של מוטי, מספק בימים שני וחמישי, טלפון 052-8887766',
-    saved: 'נוסף: דגים של מוטי',
+    skill: 'waste', action: 'D1', kind: 'special', type: 'wasteEntries', label: 'בצל',
+    after: { kind: 'product', quantity: 7, unit: 'kg', reason: 'spoiled' },
   },
-  { skill: 'clients', say: 'תוסיף לקוחה נועה שפירא, טלפון 053-4445566', saved: 'נוסף: נועה שפירא' },
+  {
+    skill: 'suppliers', action: 'C1', kind: 'create', type: 'suppliers', label: 'דגים של מוטי',
+    after: { nameHebrew: 'דגים של מוטי', phone: '052-8887766', deliveryDays: [1, 4] },
+  },
+  {
+    skill: 'clients', action: 'F1', kind: 'create', type: 'clients', label: 'נועה שפירא',
+    after: { name: 'נועה שפירא', phone: '053-4445566' },
+  },
 ]
 
-/** Two finished jobs that are not of `skill`, as earlier messages. Text only: nothing of them is stored. */
-export const staleMessages = skill => STALE_JOBS
-  .filter(job => job.skill !== skill)
-  .slice(0, 2)
-  .flatMap(job => [
-    { role: 'user', text: job.say },
-    { role: 'assistant', text: CARD_READY },
-    { role: 'assistant', text: job.saved },
-  ])
+/** The finished job put before a phrasing of `skill`: one of another skill. */
+export const staleJob = skill => STALE_JOBS.find(job => job.skill !== skill)
+
+/** Plan 1055: stores that job in the member's log, as a confirmed step. @returns its proposal id. */
+async function storeStaleJob(db, { skill, businessId, userId }) {
+  const { skill: _own, ...job } = staleJob(skill)
+  const proposalId = `eval-stale-${userId}`
+  const now = Date.now()
+  await db.collection('assistantActions').insertOne({
+    _id: proposalId, businessId, userId, row: 'step', planId: proposalId, proposalId, stepIndex: 0,
+    targetId: 'eval_stale_item', ok: true, status: 201, createdAt: now, expiresAt: new Date(now + 86400000), ...job,
+  })
+  return proposalId
+}
+
+/** `$saved` inside a case or a script is the id of what the case's `after` card saved. */
+function withSaved(value, id) {
+  if (value === '$saved') return id
+  if (Array.isArray(value)) return value.map(one => withSaved(one, id))
+  if (value === null || typeof value !== 'object') return value
+  return Object.fromEntries(Object.entries(value).map(([key, one]) => [key, withSaved(one, id)]))
+}
 
 export const cassetteFile = skill => join(EVALS_DIR, 'recorded', `${skill}.json`)
 
@@ -98,17 +115,35 @@ async function resetBusiness({ db, businessId, buildFixture }, fixture) {
 /** A turn that only answered in words: no card of any kind. */
 const textOnly = turn => turn.status === 200 && !turn.body?.plan && !turn.body?.proposal && !turn.body?.undo
 
-async function play({ file, evalCase, text }, { baseUrl, db, signToken, proxy, businessId }, { stale }) {
-  const token = signToken({ userId: `eval_user_${++users}`, businessId, businessRole: 'owner' })
+async function play({ file, evalCase: given, text }, { baseUrl, db, signToken, proxy, businessId }, { stale, script }) {
+  const userId = `eval_user_${++users}`
+  const token = signToken({ userId, businessId, businessRole: 'owner' })
   const url = `${baseUrl}/api/v1/ai/operator`
-  const messages = [...(stale ? staleMessages(file.skill) : []), { role: 'user', text }]
-  let turn = await post(`${url}/turn`, token, { messages })
+  /** The confirmed proposal the turn is told about, and the id of what it saved. */
+  let lastStepId
+  let savedId
+  if (given.after) {
+    lastStepId = `eval-after-${userId}`
+    const proposal = { id: lastStepId, kind: 'special', label: '', ...given.after }
+    const first = await post(`${url}/confirm`, token, { proposal })
+    if (first.status !== 200) throw new Error(`${given.id}: the \`after\` card was refused (${first.body?.error})`)
+    savedId = first.body.steps[0].targetId
+  } else if (stale) {
+    lastStepId = await storeStaleJob(db, { skill: file.skill, businessId, userId })
+  }
+  const evalCase = given.after
+    ? { ...given, expectTools: withSaved(given.expectTools, savedId), expectData: withSaved(given.expectData, savedId) }
+    : given
+  if (script) proxy.setScript(given.after ? withSaved(script, savedId) : script)
+  const messages = [{ role: 'user', text }]
+  const ask = () => post(`${url}/turn`, token, { messages, ...(lastStepId && { lastStepId }) })
+  let turn = await ask()
   let earlierSteps = []
   // The member answers the one question; what both turns called is judged together.
   if (evalCase.then && textOnly(turn)) {
     earlierSteps = turn.body.steps ?? []
     messages.push({ role: 'assistant', text: turn.body.reply }, { role: 'user', text: evalCase.then })
-    turn = await post(`${url}/turn`, token, { messages })
+    turn = await ask()
   }
   const { plan, proposal } = turn.body ?? {}
   const confirmed = evalCase.confirm && turn.status === 200 && (plan || proposal)
@@ -119,10 +154,11 @@ async function play({ file, evalCase, text }, { baseUrl, db, signToken, proxy, b
   const reply = turn.body?.reply ?? ''
   const question = /[?؟]\s*$/.test(reply)
   const actionLog = (await collectionNames(db)).includes('assistantActions')
-    ? await db.collection('assistantActions').countDocuments({ businessId })
+    // The case's own counts leave out the job that was put there before the phrasing.
+    ? await db.collection('assistantActions').countDocuments({ businessId, proposalId: { $ne: lastStepId ?? '' } })
     : null
   const checked = await checkCase({
-    evalCase, skill: file.skill, observed, steps, turn, confirmed, db, businessId,
+    evalCase, skill: file.skill, observed, steps, turn, confirmed, db, businessId, modelError: proxy.modelError?.(),
   })
   return {
     ...checked, calls: observed, answers: proxy.answers(), steps, proposal, plan, actionLog, reply, question,
@@ -133,7 +169,7 @@ async function play({ file, evalCase, text }, { baseUrl, db, signToken, proxy, b
 /**
  * @param {object} options `files` from `loadEvalFiles`; `ctx` is `{ baseUrl, db, signToken, proxy, buildFixture,
  *   businessId }`; `cassettes` (`{ [skill]: cassette }`) replaces the recorded files in `replay` mode; `repeat` plays
- *   each phrasing that many times; `stale` puts two finished jobs before it.
+ *   each phrasing that many times; `stale` stores one finished job of the member before it and names it in the turn.
  * @returns one result per run of a phrasing. After a 429 the rest are `notRun` and `limited` is set on the list; after
  *   three `error` results in a row the rest are `notRun` and `broken` is set.
  */
@@ -149,12 +185,13 @@ export async function runEvalSet({
   async function run(one, key) {
     await resetBusiness(ctx, one.file.fixture)
     ctx.proxy.reset()
+    let script
     if (mode === 'replay') {
       recorded[one.file.skill] ??= readCassette(cassetteFile(one.file.skill))
-      ctx.proxy.setScript(recorded[one.file.skill].cases[key] ?? [])
+      script = recorded[one.file.skill].cases[key] ?? []
     }
     const started = Date.now()
-    const { limited: hit, ...played } = await play(one, ctx, { stale })
+    const { limited: hit, ...played } = await play(one, ctx, { stale, script })
     return hit ? null : { ...played, ms: Date.now() - started }
   }
 

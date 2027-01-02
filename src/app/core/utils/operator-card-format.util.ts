@@ -36,6 +36,8 @@ export interface OperatorStepView {
   rows: OperatorRowView[]
   /** Plan 1017: what a send says and to whom; `null` for any other step. */
   message: OperatorMessageView | null
+  /** Plan 1055: the step of an undo card: its title holds the item's name, and it shows without a number. */
+  isUndo?: true
 }
 
 export interface OperatorMessageView {
@@ -58,6 +60,8 @@ export interface OperatorResultLine {
   isSend?: true
   /** Plan 1027: a waste entry or a stage move: only its own page takes it back. */
   isRecord?: true
+  /** Plan 1055: a waste entry, which the chat can take back although it is a record. */
+  isUndoable?: true
 }
 
 /** The confirm answer in every shape: done, stopped at a step, or the one-change answer of plan 1007. */
@@ -179,7 +183,10 @@ function valueView(path: string, values: Values, names: Names, namePath: string,
   return { ...view, text: `${view.text} ${keyWord(OPERATOR_UNIT_PAIRS[path], unit, translate)}` }
 }
 
-function rowsOf({ fields, before, names }: OperatorProposal, translate: Translate): OperatorRowView[] {
+function rowsOf(step: OperatorProposal, translate: Translate): OperatorRowView[] {
+  // Plan 1055: a cancelled waste entry changes no field: the card shows the stored entry that goes.
+  const { fields, before, names } =
+    step.action === 'D1.void' ? { fields: step.before ?? {}, before: undefined, names: undefined } : step
   const shownWithNumber = Object.keys(OPERATOR_UNIT_PAIRS)
     .filter((path) => Object.hasOwn(fields, path))
     .map((path) => OPERATOR_UNIT_PAIRS[path])
@@ -216,21 +223,26 @@ function noteOf({ kind, preview }: OperatorProposal, translate: Translate): stri
 
 /** The steps of a plan as the card shows them. */
 export function buildStepViews(plan: OperatorPlan, translate: Translate): OperatorStepView[] {
-  return plan.steps.map((step, index) => ({
-    id: step.id,
-    number: plan.steps.length > 1 ? index + 1 : null,
-    title: stepTitle(step, translate),
-    name: step.label,
-    note: noteOf(step, translate),
-    // A send shows its message, not the fields it was made from.
-    rows: step.preview ? [] : rowsOf(step, translate),
-    message: messageOf(step, translate)
-  }))
+  return plan.steps.map((step, index) => {
+    const view: OperatorStepView = {
+      id: step.id,
+      number: plan.steps.length > 1 ? index + 1 : null,
+      title: stepTitle(step, translate),
+      name: step.label,
+      note: noteOf(step, translate),
+      // A send shows its message, not the fields it was made from.
+      rows: step.preview ? [] : rowsOf(step, translate),
+      message: messageOf(step, translate)
+    }
+    if (step.action !== 'L1') return view
+    return { ...view, title: fill(translate, 'op_step_undo', { name: step.label }), name: '', isUndo: true }
+  })
 }
 
 /** The question on top of the card. */
 export function operatorCardTitle(plan: OperatorPlan, translate: Translate): string {
   const [step] = plan.steps
+  if (step.action === 'L1') return translate('op_card_title_undo')
   if (plan.steps.length > 1) return fill(translate, 'op_plan_title', { count: plan.steps.length })
   if (step.kind === 'special') return fill(translate, 'op_card_title_action', { action: stepTitle(step, translate) })
   return fill(translate, `op_card_title_${step.kind}`, { type: typeWord(step.type, translate) })
@@ -261,7 +273,13 @@ export function toResultLines(
         return { ...base, state: 'ok', text: fill(translate, 'op_saved_sent', { name }), isSend: true }
       }
       if (kind === 'special') {
-        return { ...base, state: 'ok', text: fill(translate, 'op_saved_action', { name }), isRecord: true }
+        return {
+          ...base,
+          state: 'ok',
+          text: fill(translate, 'op_saved_action', { name }),
+          isRecord: true,
+          ...(plan.steps[index].action === 'D1' && { isUndoable: true })
+        }
       }
       return { ...base, state: 'ok', text: fill(translate, `op_saved_${kind}`, { name }) }
     }
@@ -273,10 +291,12 @@ export function toResultLines(
   })
 }
 
-/** The line the undo button stands on: the last done one, or `null`. No special step is undone from here. */
+/** The line the undo button stands on: the last done one, or `null`. Of the special steps only a waste entry is undone. */
 export function undoIndexOf(lines: readonly OperatorResultLine[]): number | null {
   const index = lines.map((line) => line.state).lastIndexOf('ok')
-  return index === -1 || lines[index].isSend || lines[index].isRecord ? null : index
+  if (index === -1) return null
+  const { isSend, isRecord, isUndoable } = lines[index]
+  return isSend || (isRecord && !isUndoable) ? null : index
 }
 
 /** The one line the conversation gets after the confirm. */
