@@ -382,6 +382,14 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 - [ ] A5: Write the sentences first, then teach the skill to pass them
 - [ ] A6: Write down what the assistant can do now, for users and for the next builder
 
+### Plan 1063 — The assistant's card shows lines with amounts, and a line can be corrected or taken off
+- [ ] A1: Describe once how the lines of an order, a receipt, a count and a recipe are read
+- [ ] A2: Allow long lists on a card without loosening the other limits
+- [ ] A3: Show the lines on the card
+- [ ] A4: Let an amount be typed over and a line be taken off
+- [ ] A5: Check it in a browser at each width
+- [ ] A6: Write down what the assistant can do now, for users and for the next builder
+
 ### Plan 1064 — The assistant prepares a purchase order as a draft, from what is missing or from what the member says
 - [ ] A1: Move the calculation of an order into code that page and server share
 - [ ] A2: Let the assistant ask the server for the suggested lines of a supplier
